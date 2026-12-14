@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore();
-const { ObjectProperty, IllegalArgumentException } = page;
+const { ObjectProperty, IllegalArgumentError } = page;
 const { Type } = ObjectProperty;
 
 test('ObjectProperty(String) has no type and is displayable, modifiable and exportable', () => {
@@ -105,7 +105,7 @@ test('fromDescription(String) reads the name, the type and the attributes', () =
 
 test('fromDescription(String) refuses an empty description and a null one', () => {
   // OP:115-117: IllegalArgumentException("Description empty"); OP:115 description.length() on null: a NullPointerException
-  assert.throws(() => ObjectProperty.fromDescription(''), (e) => e instanceof IllegalArgumentException && e.message === 'Description empty');
+  assert.throws(() => ObjectProperty.fromDescription(''), (e) => e instanceof IllegalArgumentError && e.message === 'Description empty');
   assert.throws(() => ObjectProperty.fromDescription(null), (e) => e instanceof vm.runInContext('TypeError', page));
 });
 
@@ -134,12 +134,12 @@ test('fromDescription(String) refuses a type that is no constant name of Type (d
   // OP:130: Type.valueOf(attributes[0]) throws IllegalArgumentException for any other text, the names of the
   // prototype's members and the ordinals included; printed by OpenJDK 21
   for (const type of ['FOO', 'price', '0', '9', 'toString', 'constructor', '__proto__', 'hasOwnProperty', 'valueOf', 'PRICE,']) {
-    assert.throws(() => ObjectProperty.fromDescription('a:' + type), (e) => e instanceof IllegalArgumentException
+    assert.throws(() => ObjectProperty.fromDescription('a:' + type), (e) => e instanceof IllegalArgumentError
       && e.message === 'No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type.' + type, type);
   }
   // nothing after the colon: split(" ") of "" gives [""] (OP:128-129), and valueOf("") throws
   for (const description of ['a:', 'a: ', 'a:   ']) {
-    assert.throws(() => ObjectProperty.fromDescription(description), (e) => e instanceof IllegalArgumentException
+    assert.throws(() => ObjectProperty.fromDescription(description), (e) => e instanceof IllegalArgumentError
       && e.message === 'No enum constant com.eteks.sweethome3d.model.ObjectProperty.Type.', JSON.stringify(description));
   }
 });

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { DimensionLine, Level, TextStyle, IllegalArgumentException } = page;
+const { DimensionLine, Level, TextStyle, IllegalArgumentError } = page;
 
 /** The events a listener added to <code>line</code> hears, as [name, old value, new value]. */
 function events(line) {
@@ -77,7 +77,7 @@ test('DimensionLine(String, 7 floats) keeps the id and the elevations', () => {
 
 test('DimensionLine refuses a null id', () => {
   // DL:84-86, DL:93-95 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
-  const refused = (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist';
+  const refused = (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist';
   assert.throws(() => new DimensionLine(null, 1, 2, 3, 4, 5), refused);
   assert.throws(() => new DimensionLine(null, 1, 2, 3, 4, 5, 6, 7), refused);
 });

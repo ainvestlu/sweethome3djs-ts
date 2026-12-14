@@ -1063,8 +1063,8 @@ public class Shaper {
   assert.deepEqual(unmapped.defects.map((d) => d.kind).sort(), ['kept-without-branch', 'overload-without-shape']);
 });
 
-test('auditTypeScript maps java.lang.IllegalArgumentException to the IllegalArgumentException bridge of src/core.js', () => {
-  // the core throws `new IllegalArgumentException(...)` (core.js) where the Java throws java.lang.IllegalArgumentException
+test('auditTypeScript maps java.lang.IllegalArgumentException to the IllegalArgumentError bridge of src/bridges/Errors.ts', () => {
+  // the core throws `new IllegalArgumentError(...)` (Errors.ts) where the Java throws java.lang.IllegalArgumentException
   const java = `package com.eteks.sweethome3d.model;
 
 public class Homonym extends IllegalArgumentException {
@@ -1073,7 +1073,7 @@ public class Homonym extends IllegalArgumentException {
   }
 }
 `;
-  const kept = `class Homonym extends IllegalArgumentException {
+  const kept = `class Homonym extends IllegalArgumentError {
     public constructor(s?: any) {
         if (((typeof s === 'string') || s === null)) {
             super(s);

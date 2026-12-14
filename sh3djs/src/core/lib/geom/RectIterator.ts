@@ -70,7 +70,7 @@ class RectIterator implements PathIterator {
     /** Stores the current corner in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version computes. */
     public currentSegment(coords: PathCoordinates): number {
         if (this.isDone()) {
-            throw new NoSuchElementException("rect iterator out of bounds");
+            throw new NoSuchElementError("rect iterator out of bounds");
         }
         if (this.index === 5) {
             return PathIterator.SEG_CLOSE;

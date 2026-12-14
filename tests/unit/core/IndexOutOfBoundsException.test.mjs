@@ -8,17 +8,17 @@ import assert from 'node:assert/strict';
 import { loadCore, pageErrorClass } from '../support/core.mjs';
 
 const page = loadCore();
-const { IndexOutOfBoundsException } = page;
+const { IndexOutOfBoundsError } = page;
 
 test('new IndexOutOfBoundsException(String) is an Error with the message and the Java classes (java.lang.IndexOutOfBoundsException)', () => {
-  const exception = new IndexOutOfBoundsException('Invalid index 3');
+  const exception = new IndexOutOfBoundsError('Invalid index 3');
   assert.ok(exception instanceof pageErrorClass(page));
   assert.equal(exception.message, 'Invalid index 3');
   assert.deepEqual(Array.from(exception.__classes), ['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object',
     'java.lang.RuntimeException', 'java.lang.Exception']);
   // the classes are listed on each exception, not shared: changing one list leaves the next exception's as it is
   exception.__classes.push('x');
-  assert.equal(new IndexOutOfBoundsException('y').__classes.length, 5);
+  assert.equal(new IndexOutOfBoundsError('y').__classes.length, 5);
 });
 
 test('an IndexOutOfBoundsException of the bridge answers instanceof, as the other exception bridges do', () => {
@@ -26,17 +26,17 @@ test('an IndexOutOfBoundsException of the bridge answers instanceof, as the othe
   // so their instances answer instanceof too; a Java catch (IndexOutOfBoundsException e) catches its subclasses
   // ArrayIndexOutOfBoundsException and StringIndexOutOfBoundsException (the JDK's class hierarchy), which the core makes from this
   // bridge (Objects.checkArrayIndex; ObjectProperty, java.lang.String.charAt's)
-  assert.ok(new page.IllegalArgumentException('x') instanceof page.IllegalArgumentException);
-  const exception = new IndexOutOfBoundsException('Invalid index 3');
-  assert.ok(exception instanceof IndexOutOfBoundsException);
+  assert.ok(new page.IllegalArgumentError('x') instanceof page.IllegalArgumentError);
+  const exception = new IndexOutOfBoundsError('Invalid index 3');
+  assert.ok(exception instanceof IndexOutOfBoundsError);
   assert.ok(exception instanceof pageErrorClass(page));
-  assert.equal(exception.constructor, IndexOutOfBoundsException);
+  assert.equal(exception.constructor, IndexOutOfBoundsError);
   // still an Error made by Error: its name, its toString and its stack are an Error's
   assert.equal(exception.name, 'Error');
   assert.equal(String(exception), 'Error: Invalid index 3');
   assert.equal(typeof exception.stack, 'string');
-  assert.throws(() => page.Objects.checkArrayIndex(2, 2), (e) => e instanceof IndexOutOfBoundsException
+  assert.throws(() => page.Objects.checkArrayIndex(2, 2), (e) => e instanceof IndexOutOfBoundsError
     && e.__classes[1] === 'java.lang.ArrayIndexOutOfBoundsException');
-  assert.throws(() => new page.ObjectProperty('').getDisplayedName(), (e) => e instanceof IndexOutOfBoundsException
+  assert.throws(() => new page.ObjectProperty('').getDisplayedName(), (e) => e instanceof IndexOutOfBoundsError
     && e.__classes[1] === 'java.lang.StringIndexOutOfBoundsException');
 });

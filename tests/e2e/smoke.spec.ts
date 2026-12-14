@@ -216,6 +216,24 @@ test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D i
   expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', java: 'undefined', javax: 'undefined', sun: 'undefined' });
 });
 
+// The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
+// the `*Error` names are globals of the page and the Java-style names are gone.
+test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {
+  const stems = ['IllegalArgument', 'IllegalState', 'UnsupportedOperation', 'NoSuchElement', 'IndexOutOfBounds', 'Arithmetic', 'NumberFormat', 'EmptyStack', 'ConcurrentModification', 'ClassCast', 'Parse'];
+  const found = await page.evaluate((names: string[]) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const errorClass = read('errorClass');
+    return {
+      errorClass: typeof errorClass,
+      present: names.filter((n) => typeof read(`${n}Error`) === 'function'),
+      absent: names.filter((n) => read(`${n}Exception`) !== undefined),
+      javaException: typeof read('javaException'),
+      leaked: ['RUNTIME_EXCEPTION', 'Bridge', '__spreadArray'].filter((n) => read(n) !== undefined),
+    };
+  }, stems);
+  expect(found).toEqual({ errorClass: 'function', present: stems, absent: [], javaException: 'undefined', leaked: [] });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

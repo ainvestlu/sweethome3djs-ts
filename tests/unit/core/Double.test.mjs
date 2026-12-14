@@ -54,7 +54,7 @@ test('Double.parseDouble gives what OpenJDK 21 gives for 809 texts: Java\'s gram
       answer = Number.isNaN(value) ? '7ff8000000000000' : bitsOf(value);
     } catch (exception) {
       const javaClass = exception instanceof pageTypeError ? 'java.lang.NullPointerException'
-        : exception instanceof page.NumberFormatException ? exception.__classes[1] : String(exception);
+        : exception instanceof page.NumberFormatError ? exception.__classes[1] : String(exception);
       answer = [javaClass, exception.message];
     }
     if (JSON.stringify(answer) !== JSON.stringify(java)) differing.push(`${JSON.stringify(text)}: ${JSON.stringify(answer)} instead of ${JSON.stringify(java)}`);

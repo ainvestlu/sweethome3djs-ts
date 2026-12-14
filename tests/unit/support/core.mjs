@@ -1,16 +1,18 @@
 // tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to one global
 // script). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
 // tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
-// bin/build makes it from (see SOURCES). sweethome3d.min.js is the compiled core followed by the hand-written view sources
+// bin/build makes it from (see SOURCES; core.min.js is the compiled bridges followed by what is left of src/core.js).
+// sweethome3d.min.js is the compiled core followed by the hand-written view sources
 // (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
 // there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it). A test whose core class
 // needs one of the hand-written sources that follow (UserPreferences.js, the abstract preferences every controller takes) asks
 // for it by name (loadCore's application option), and the harness runs those files after the core, in their page order.
 //
-// The core is compiled by tsc from sh3djs/tsconfig.logic.json, exactly as bin/build compiles it, plus --sourceMap, into
-// .test-build/ (git-ignored): the JavaScript is the same, with a sourceMappingURL comment at its end, and the file is run
-// under its absolute path so that c8 maps its coverage back to each .ts file. .c8rc.json includes only that compiled file:
-// c8 then reports every .ts file of its source map (the core, sh3djs/src/core/**/*.ts, and the page .ts files of the logic project) and nothing else. (Including the .ts files
+// The bridges and the core are compiled by tsc from sh3djs/tsconfig.bridges.json and sh3djs/tsconfig.logic.json, exactly as bin/build
+// compiles them (bin/lib/compile-projects.mjs), plus --sourceMap, into .test-build/ (git-ignored): the JavaScript is the same, with a
+// sourceMappingURL comment at its end, and each file is run under its absolute path so that c8 maps its coverage back to each .ts
+// file. .c8rc.json includes only those two compiled files: c8 then reports every .ts file of their source maps (the bridges,
+// sh3djs/src/bridges/*.ts, the core, sh3djs/src/core/**/*.ts, and the page .ts files of the logic project) and nothing else. (Including the .ts files
 // with --exclude-after-remap instead reports every one at 100 %: c8 12.0.0 tests the source map's relative paths,
 // "../sh3djs/...", against the include list, finds them outside the repo and drops all their counts.) The report goes to
 // .coverage/ (git-ignored): the text table and coverage-summary.json.
@@ -29,29 +31,34 @@
 //
 // loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.logic.json and of every
 // file it lists with the one written at compile time).
-import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { programFiles } from '../../../bin/lib/core-files.mjs';
+import { compileProjects } from '../../../bin/lib/compile-projects.mjs';
 import { installBrowserStubs } from './browser-stubs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SH3DJS = path.join(ROOT, 'sh3djs');
-const TSCONFIG = path.join(SH3DJS, 'tsconfig.logic.json');
+const TSCONFIGS = ['tsconfig.bridges.json', 'tsconfig.logic.json'].map((name) => path.join(SH3DJS, name));
 const PAGE = path.join(ROOT, 'dev', 'index.html');
 const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 export const TEST_BUILD = path.join(ROOT, '.test-build');
 export const COMPILED_CORE = path.join(TEST_BUILD, 'SweetHome3D.js');
+export const COMPILED_BRIDGES = path.join(TEST_BUILD, 'Bridges.js');
 const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
 // The last script of the page the harness runs: the compiled core (with the view sources, not run, after it)
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
+// The script that starts with the compiled bridges (sh3djs/tsconfig.bridges.json) before its hand-written source
+const BRIDGES_SCRIPT = 'lib/core.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
 // these sources; minifying does not change what the code does)
 export const SOURCES = {
+  // after the compiled bridges, which loadCore() runs first (BRIDGES_SCRIPT)
   'lib/core.min.js': ['src/core.js'],
   'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/graphics2d.min.js': ['src/graphics2d.js'],
@@ -76,13 +83,14 @@ function fail(message) {
   throw new Error(`unit-test harness: ${message}`);
 }
 
-// The files tsc reads for the core, in tsconfig order, absolute
+// The files tsc reads for the bridges and the core, in the order of the projects, absolute: the two configs, then the logic project's program
+// (the bridges project's files first)
 function coreInputs() {
-  const config = JSON.parse(fs.readFileSync(TSCONFIG, 'utf8'));
-  if (!Array.isArray(config.files) || config.files.length === 0) {
-    fail(`${path.relative(ROOT, TSCONFIG)} has no "files" list`);
+  const files = programFiles(ROOT, 'logic');
+  if (files.length === 0) {
+    fail('sh3djs/tsconfig.logic.json has no "files" list');
   }
-  return [TSCONFIG, ...config.files.map((file) => path.join(SH3DJS, file))];
+  return [...TSCONFIGS, ...files.map((file) => path.join(ROOT, file))];
 }
 
 function inputsDigest() {
@@ -93,7 +101,7 @@ function inputsDigest() {
   return hash.digest('hex');
 }
 
-/** Compiles the core with source maps into .test-build/ (tsc as bin/build runs it, plus --sourceMap). */
+/** Compiles the bridges and the core with source maps into .test-build/ (tsc as bin/build runs it, plus --sourceMap). */
 export function compileCore() {
   if (!fs.existsSync(TSC)) {
     fail(`${path.relative(ROOT, TSC)} is missing: run npm ci first`);
@@ -101,9 +109,10 @@ export function compileCore() {
   fs.rmSync(TEST_BUILD, { recursive: true, force: true });
   fs.mkdirSync(TEST_BUILD);
   const digest = inputsDigest();
-  const tsc = spawnSync(TSC, ['-p', TSCONFIG, '--outFile', COMPILED_CORE, '--sourceMap'], { stdio: 'inherit' });
-  if (tsc.error || tsc.status !== 0) {
-    fail(`tsc failed (${tsc.error ? tsc.error.message : `exit ${tsc.status}`})`);
+  try {
+    compileProjects(TEST_BUILD, { sourceMap: true });
+  } catch (e) {
+    fail(e.message);
   }
   fs.writeFileSync(DIGEST, `${digest}\n`);
 }
@@ -154,7 +163,7 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
     }
     previous = index;
   }
-  if (!fs.existsSync(COMPILED_CORE) || !fs.existsSync(DIGEST)) {
+  if (!fs.existsSync(COMPILED_CORE) || !fs.existsSync(COMPILED_BRIDGES) || !fs.existsSync(DIGEST)) {
     fail('the core is not compiled: run `npm test` (or `node tests/unit/support/core.mjs`)');
   }
   if (fs.readFileSync(DIGEST, 'utf8').trim() !== inputsDigest()) {
@@ -166,6 +175,9 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
   for (const script of pageScripts()) {
     if (script === CORE_SCRIPT) {
       run(context, fs.readFileSync(COMPILED_CORE, 'utf8'), COMPILED_CORE);
+    } else if (script === BRIDGES_SCRIPT) {
+      run(context, fs.readFileSync(COMPILED_BRIDGES, 'utf8'), COMPILED_BRIDGES);
+      run(context, fs.readFileSync(path.join(SH3DJS, 'src/core.js'), 'utf8'), path.join(SH3DJS, 'src/core.js'));
     } else if (Object.hasOwn(SOURCES, script)) {
       const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
       const code = files.map((file) => fs.readFileSync(file, 'utf8')).join('');
@@ -189,7 +201,7 @@ const GENERIC_BASES = ['java.lang.Throwable', 'java.lang.Object', 'java.lang.Exc
   'java.lang.VirtualMachineError'];
 
 /**
- * The Java class name of a thrown exception made by core.js's javaException: the `__classes` list names the class and its superclasses,
+ * The Java class name of a thrown exception made by errorClass (src/bridges/Errors.ts): the `__classes` list names the class and its superclasses,
  * and the class is the first entry that is not one of the generic bases. A plain JavaScript error gives its own name.
  */
 export function javaClassOf(ex) {

@@ -216,7 +216,7 @@ class HomeController3D implements Controller {
         Objects.requireTarget(cameras, "java.util.List.size()", "cameras"); // defect 410
         if (homeStoredCameras.length < cameras.length) {
             // Java's ArrayList(int) refuses a negative capacity (defect 410)
-            throw new IllegalArgumentException("Illegal Capacity: " + (homeStoredCameras.length - cameras.length));
+            throw new IllegalArgumentError("Illegal Capacity: " + (homeStoredCameras.length - cameras.length));
         }
         // Build a list of cameras that will contain only the cameras not in the camera list in parameter
         const storedCameras: Camera[] = [];

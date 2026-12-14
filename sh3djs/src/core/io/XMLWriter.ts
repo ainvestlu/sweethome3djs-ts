@@ -61,7 +61,7 @@ class XMLWriter {
      */
     public writeEndElement(): void {
         if (this.elements.length === 0) {
-            throw new EmptyStackException();
+            throw new EmptyStackError();
         }
         const element = this.elements.pop();
         if (this.emptyElement) {

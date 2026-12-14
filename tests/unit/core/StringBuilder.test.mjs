@@ -24,7 +24,7 @@ test('StringBuilder.length and setLength count UTF-16 units, cut, pad with \\0 a
   // StringIndexOutOfBoundsException(newLength), a longer length appends '\0'); printed by OpenJDK 21: "ab" 2, "" 0, "a" + U+1F600 3;
   // "ab" set to 1 is "a", to 4 "ab\u0000\u0000" (length 4), to 0 ""; "a" + U+1F600 set to 2 "a\uD83D"; -1 and -5 throw
   // "String index out of range: -1" / "-5", the builder unchanged
-  const { IndexOutOfBoundsException } = page;
+  const { IndexOutOfBoundsError } = page;
   const of = (text) => new StringBuilder().append(text);
   assert.equal(of('ab').length(), 2);
   assert.equal(new StringBuilder().length(), 0);
@@ -44,7 +44,7 @@ test('StringBuilder.length and setLength count UTF-16 units, cut, pad with \\0 a
   assert.equal(split.toString(), 'a\uD83D');
   for (const length of [-1, -5]) {
     const builder = of('ab');
-    assert.throws(() => builder.setLength(length), (e) => e instanceof IndexOutOfBoundsException
+    assert.throws(() => builder.setLength(length), (e) => e instanceof IndexOutOfBoundsError
       && e.message === `String index out of range: ${length}`
       && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
         'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']));

@@ -5,7 +5,7 @@
 //   - `any` type keywords, and
 //   - the suppression directives `@ts-expect-error`, `@ts-ignore` and `@ts-nocheck` written in comments,
 // over sh3djs/src/core/**/*.ts, excluding sh3djs/src/core/types/ (declaration files), and the page .ts files that
-// sh3djs/tsconfig.logic.json lists (logicFiles of core-files.mjs).
+// sh3djs/tsconfig.logic.json lists, and the bridges project's sh3djs/src/bridges/*.ts (projectFiles of core-files.mjs).
 //
 // Usage:
 //   node bin/lib/count-any.mjs [<root>]            print the measured counts as JSON ({any, tsExpectError, tsIgnore, tsNoCheck})
@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { logicFiles } from './core-files.mjs';
+import { projectFiles } from './core-files.mjs';
 
 const ts = createRequire(import.meta.url)('typescript');
 
@@ -60,11 +60,11 @@ export function countDirectives(text) {
   return counts;
 }
 
-/** Measure the logic project under <root>: totals and the per-file lines naming the directives. */
+/** Measure the bridges and logic projects under <root>: totals and the per-file lines naming the directives. */
 export function measure(root) {
   const total = { any: 0, tsExpectError: 0, tsIgnore: 0, tsNoCheck: 0 };
   const where = [];
-  for (const rel of logicFiles(root)) {
+  for (const { path: rel } of projectFiles(root)) {
     const f = join(root, rel);
     const text = readFileSync(f, 'latin1');
     const d = countDirectives(text);

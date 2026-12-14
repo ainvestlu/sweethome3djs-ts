@@ -11,10 +11,10 @@ import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { Enum, ObjectProperty, AspectRatio, TextStyle, IllegalArgumentException } = page;
+const { Enum, ObjectProperty, AspectRatio, TextStyle, IllegalArgumentError } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 const TYPE = 'com.eteks.sweethome3d.model.ObjectProperty.Type';
-const noConstant = (message) => (e) => e instanceof IllegalArgumentException && e.message === message;
+const noConstant = (message) => (e) => e instanceof IllegalArgumentError && e.message === message;
 
 test('Enum.valueOf returns the constant of the given name (java.lang.Enum.valueOf)', () => {
   // printed by OpenJDK 21: ANY ordinal 0, PRICE 5, CONTENT 9; FREE_RATIO 0, RATIO_4_3 2, SQUARE_RATIO 7; LEFT 0, CENTER 1, RIGHT 2

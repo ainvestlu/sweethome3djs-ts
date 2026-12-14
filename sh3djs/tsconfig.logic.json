@@ -5,7 +5,11 @@
     "types": [],
     "newLine": "LF"
   },
+  "references": [
+    { "path": "tsconfig.bridges.json" }
+  ],
   "files": [
+    "src/types/es-floor.d.ts",
     "src/core/lib/svgpath/SvgPathParser.ts",
     "src/core/lib/undo/UndoableEdit.ts",
     "src/core/lib/undo/UndoableEditListener.ts",

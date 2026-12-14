@@ -11,7 +11,7 @@ import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { Integer, Long, NumberFormatException } = page;
+const { Integer, Long, NumberFormatError } = page;
 const PageError = vm.runInContext('Error', page);
 
 const fixture = (name) => readFileSync(new URL(`../fixtures/java-parse/${name}`, import.meta.url), 'utf8').split('\n')
@@ -25,7 +25,7 @@ function answer(parse) {
   try {
     return parse();
   } catch (ex) {
-    assert.ok(ex instanceof NumberFormatException && ex instanceof PageError, String(ex));
+    assert.ok(ex instanceof NumberFormatError && ex instanceof PageError, String(ex));
     assert.deepEqual(Array.from(ex.__classes).slice(0, 3), ['java.lang.Throwable', 'java.lang.NumberFormatException',
       'java.lang.IllegalArgumentException']);
     return '!' + ex.message;

@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { JavaString, IndexOutOfBoundsException } = page;
+const { JavaString, IndexOutOfBoundsError } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 test('JavaString.hashCode is java.lang.String.hashCode over the UTF-16 code units, in int arithmetic', () => {
@@ -31,7 +31,7 @@ test('JavaString.hashCode of null throws, as a call on a null String does (a Nul
 // StringIndexOutOfBoundsException formatter). Every value below printed by OpenJDK 21 (`"hello world".substring(6, 16)`, ...,
 // `new String(new char[] {'a', '&', 'c', 'd'}, 1, 5)`).
 /** Java's StringIndexOutOfBoundsException of the given message, as the core makes it (docs/TESTING.md, "Java exceptions in the core"). */
-const outOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsException && e.message === message
+const outOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsError && e.message === message
   && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
     'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
 

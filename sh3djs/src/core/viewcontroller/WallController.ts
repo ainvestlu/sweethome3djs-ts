@@ -698,7 +698,7 @@ class WallController implements Controller {
                         this.setXEnd(xStart + length * Math.cos(wallAngle), true);
                         this.setYEnd(yStart - length * Math.sin(wallAngle), true);
                     } else {
-                        throw new UnsupportedOperationException("Computing end point of a round wall from its length not supported");
+                        throw new UnsupportedOperationError("Computing end point of a round wall from its length not supported");
                     }
                 } else {
                     this.setXEnd(null);

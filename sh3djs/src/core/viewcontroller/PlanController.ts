@@ -1389,7 +1389,7 @@ class PlanController extends FurnitureController implements Controller {
                 return Double.compare(closestPoint1, closestPoint2);
             });
             if (selectedWalls.length < 2) {
-                throw new IndexOutOfBoundsException("Index 1 out of bounds for length " + selectedWalls.length);
+                throw new IndexOutOfBoundsError("Index 1 out of bounds for length " + selectedWalls.length);
             }
             if (walls[0] !== selectedWalls[1]) {
                 walls[1] = selectedWalls[1];
@@ -2237,7 +2237,7 @@ class PlanController extends FurnitureController implements Controller {
      */
     public stopDraggedItems(): void {
         if (this.state !== this.getDragAndDropState()) {
-            throw new IllegalStateException("Controller isn\'t in a drag and drop state");
+            throw new IllegalStateError("Controller isn\'t in a drag and drop state");
         }
         this.draggedItems = null;
         this.setState(this.previousState!); // V4-T9-P15
@@ -12003,7 +12003,7 @@ namespace PlanController {
                 const previousPreviousPoint = points[(pointIndex + points.length - 2) % points.length];
                 return Math.fround(Point2D.distance(points[pointIndex][0], points[pointIndex][1], previousPreviousPoint[0], previousPreviousPoint[1])); // Java's (float) cast (PlanController.java:13885, defect 529)
             } else {
-                throw new IllegalArgumentException("Room doesn\'t have at least 3 points");
+                throw new IllegalArgumentError("Room doesn\'t have at least 3 points");
             }
         }
 

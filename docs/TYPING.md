@@ -60,15 +60,15 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
 
 ## Known limits of the declarations
 
-- **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentException`, `IllegalStateException`,
-  `UnsupportedOperationException`, `NoSuchElementException`, `IndexOutOfBoundsException` and the others of `sh3djs/src/core.js` are all
-  made by one function, `javaException`: `new` gives an `Error`, an instance of the bridge, whose `__classes` lists the Java class and its
-  superclasses (docs/TESTING.md, "Java exceptions in the core"). `sh3djs/src/core/types/sweethome3djs.d.ts` declares each as
-  `extends Error` with `__classes`, and the cause of a `RecorderException` is an `Error`. A subclass in the core
+- **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentError`, `IllegalStateError`,
+  `UnsupportedOperationError`, `NoSuchElementError`, `IndexOutOfBoundsError` and the others of `sh3djs/src/bridges/Errors.ts` (named after the
+  Java class with JavaScript's `Error` suffix, P3-A) are all
+  made by one function, `errorClass`: `new` gives an `Error`, an instance of the bridge, whose `__classes` lists the Java class and its
+  superclasses (docs/TESTING.md, "Java exceptions in the core"). `Errors.ts` types each as an interface `extends Error` with `__classes`, and the cause of a `RecorderException` is an `Error`. A subclass in the core
   (`IllegalHomonymException`) takes the prototype of the class built back from `super(...)` and splices its Java class into `__classes`.
   Before item 57 four of them were plain functions (`function IllegalArgumentException(message) { this.message = message; }`: no `stack`,
   not an `Error`, `String(e)` was `[object Object]`), and `NullPointerException`, which nothing threw (a Java
-  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `GeomInternalError` (the port of Java's `java.lang.InternalError`, renamed because Firefox has a global of that name) is made by `javaException` as well,
+  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `GeomInternalError` (the port of Java's `java.lang.InternalError`, renamed because Firefox has a global of that name) is made by `errorClass` as well,
   in `sh3djs/src/core/lib/geom/GeomInternalError.ts` (the Java class `java.awt.geom` throws).
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.logic.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions

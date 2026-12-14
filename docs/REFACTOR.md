@@ -2686,6 +2686,45 @@ Rulings of Task 1 (the table and its scanner, `bin/lib/bridge-names.mjs`, `tests
   is not made. Cost if wrong: a global of a browser that no lib declares would shadow or be shadowed in a global script, and the first run in that
   browser would show it.
 
+Rulings of Task 2 (the bridges project and its tools, `sh3djs/tsconfig.bridges.json`, `sh3djs/src/bridges/Errors.ts`, `sh3djs/src/types/es-floor.d.ts`):
+
+- **P3-T2-1, one program per project, the bridges first.** `bin/lib/core-files.mjs` knows two projects: `projectFiles(root)` lists every `.ts` file of both
+  (`{ project, path }`, the bridges first, then the logic project's), which the strict check, the coverage record and the `any` count walk, and
+  `programFiles(root, project)` lists what a project's compile reads (the referenced projects' files first, then its own: the logic program holds the
+  bridges' files too, because the declarations of the referenced project are read as source by the tools that compile in memory). `bin/build`, the test
+  harness and `bin/lib/measure-page.mjs` compile through `bin/lib/compile-projects.mjs`: the bridges project, then the logic project, each with a
+  scratch copy of its config that overrides only `outFile` (and, for the logic project, nothing is written in the repository). The logic project
+  reads the bridges' declarations (`Bridges.d.ts`) through `references`, without `prepend`: project references with `outFile` need none (measured in a
+  scratch tree). Cost if wrong: the logic project would have to list the bridges' files itself, and two projects would compile one file.
+- **P3-T2-2, `core.min.js` is the compiled bridges, then `core.js`.** `bin/lib/build-dist.mjs` minifies `Bridges.js` and `src/core.js` as one
+  script. Its licence header stays the 24 lines it had (the first 24 lines of `dist/lib/core.min.js` are byte for byte those of the base commit, tested
+  by their sha256): they come from `Errors.ts`, which keeps core.js's upstream header under one added line; the one upstream doc line that ends
+  in a space (` * `) is written without it in the TypeScript file, which the style gate requires, and put back when the header is built. Cost if
+  wrong: none; the header is data of one function.
+- **P3-T2-3, item 78 is done for the bridges project only.** Each file of the bridges project is its own part of the load-order check
+  (`transpiledParts`: `ts.transpileModule`, ES5, no module; named by its path), then `core.js`: a bridges file reading at load what a later file of the
+  project, or `core.js`, defines is refused naming both. The logic project keeps its one concatenated part (`SweetHome3D.js`) until it needs the same.
+  Cost if wrong: a namespace of the logic project reading a later one is found by the page's first load, as before.
+- **P3-T2-4, `errorClass` hands `init` an arguments array.** `init(error, args)` with `args` typed by the constructor's parameters
+  (`[message: string | null, errorOffset: number]` for `ParseError`); a spread call (`init(error, ...args)`) is not used because tsc's ES5 output
+  would add a `__spreadArray` helper to the script, and a helper of a global script is a global (the leak test checks `__spreadArray`). The messages
+  are as before: `new E()` has Error's empty message and a null one stays null (a `message == null` test with `message !== undefined`, because the
+  style gate refuses `=== null`).
+- **P3-T2-5, the declarations that moved.** The ES floor (`BigInt`, `Math.fround`, `Object.assign`, `Map`, `WeakMap`, and `Object.setPrototypeOf`, now typed,
+  so that the two leftover casts of `Object` in the core are no longer needed and are left alone, being outside this family) is in `src/types/es-floor.d.ts`,
+  listed by both projects (P3-H); `sweethome3djs.d.ts` lost them, the eleven exception classes and `javaException`. `ClassCastError.cannotCast` is
+  typed by `ClassCastErrorConstructor`. Cost: none.
+- **P3-T2-6, the Java names stay Java.** The Java classes in `__classes`, the `java.lang.*` strings, the titles of tests and the Java identities keep the
+  Java text; `TS_NAMES` maps `java.lang.IllegalArgumentException` to `IllegalArgumentError` and `FOREIGN_SUPERCLASSES` follows it, so the audit still
+  finds `IllegalHomonymException`'s superclass (an entry of the table that no `lib/` file declares: the test of the table names the file of the bridge).
+  The collision scan skips `sh3djs/src/bridges/`, which declares the plain names by design, and `areaOf` counts `src/types/*.d.ts` as `d.ts` and the
+  bridges as `bridges TS`. `ShapeTools.test.mjs` prints a bridge by the Java simple name in `__classes`, so its Java fixture is unchanged.
+- **P3-T2-7, the numbers** (measured). References renamed: 356 found by the scanner at the base (core TS 103, d.ts 11, core.js 45, page JS 34, tests
+  163); 320 edits in 92 files (the d.ts and core.js declarations were removed or moved, not renamed), and `npm run names:bridges -- --family errors`
+  reports 0. `dist` 507 files, 8 759 467 bytes before and 8 759 202 now (core.min.js 51 638 to 51 919, sweethome3d.min.js 2 092 282 to 2 091 760,
+  graphics2d.min.js 10 321 to 10 317, recorderworker.min.js 34 262 to 34 242). `Errors.ts` is at 189 of 189 lines, 9 of 9 branches and 3 of 3 functions,
+  on the strict list.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -3119,7 +3158,7 @@ dialogs are stubs: item 15)
     `LOGIC_CONFIG` (`bin/lib/core-files.mjs`), `strictProgram` over `tsconfig.logic.json` only and `listProblems`' refusal of a strict-list entry outside it (`bin/lib/strict-check.mjs`), the one `tsc -p` of `bin/build`, the harness's `SOURCES` for `core.min.js`, `triangulator.min.js`, `graphics2d.min.js` and `recorderworker.min.js`
     (`tests/unit/support/core.mjs`) and `.c8rc.json`, which includes only `.test-build/SweetHome3D.js`; (c) the core's declarations of the bridges, `URLContent`, `LengthUnit` and `CoreTools` leave `sh3djs/src/core/types/` in the same commit as each conversion (duplicate identifiers); (d) the load-order check reads the page's whole chain already (P1-F);
     its false positives (a catch binding, a block `let`, a function-expression or class-expression name, a `typeof` guard, an ES2022 field) fail the build loudly and none occurs today: fix the first that does.
-78. *(Page-code wave; ruling P1-FR-5.)* Give each `files` entry of the logic project its own part of the load-order check (`ts.transpileModule`, ES5, no module), so that a namespace reading at load a namespace listed later is caught at build time with both file names.
+78. *(Page-code wave; ruling P1-FR-5.)* Give each `files` entry of the logic project its own part of the load-order check (`ts.transpileModule`, ES5, no module), so that a namespace reading at load a namespace listed later is caught at build time with both file names. *Done for the bridges project in plan 3, Task 2 (P3-T2-3); the logic project is still one part.*
 79. *(Page-code wave, P5; ruling P1-FR-4.)* When the recorder's worker is its own file, `bin/lib/dev-router.php` sends the policy with the worker script too, so that the guard sees a violation in it.
 80. *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
 81. *(Page-code wave, P3; ruling P2-T6-2.)* A bridge of `core.js` that P3 renames (`IllegalArgumentException`, `EventObject`, the `javaException` family) is also renamed in `FOREIGN_SUPERCLASSES` and the `typeOf` switch of `bin/lib/java-signatures.mjs` (not in `TS_NAMES`), or the two tables are folded into one; `Path2DFloat` of `core.js` reads beside the DOM's `Path2D` and our `GeomPath2D.Float` and is a rename candidate; `GeomInternalError` and `IllegalPathStateException` are built at load by `core.js`'s `javaException`, so `core.min.js` loads before `sweethome3d.min.js`; nine page JSDoc types name non-library Java classes (a converted file gives them real types); converted page code does not reach the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer`.

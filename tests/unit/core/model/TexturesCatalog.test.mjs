@@ -146,7 +146,7 @@ test('TexturesCatalog.delete removes the texture, then its emptied category, and
 
 test('TexturesCatalog.delete throws IllegalArgumentException for a texture it does not hold (TC:120)', () => {
   const catalog = new TexturesCatalog();
-  const refused = (name) => (e) => e instanceof page.IllegalArgumentException && e.message === `catalog doesn't contain texture ${name}`;
+  const refused = (name) => (e) => e instanceof page.IllegalArgumentError && e.message === `catalog doesn't contain texture ${name}`;
   // TC:104: a texture without category
   assert.throws(() => catalog.delete(new CatalogTexture('Ash', null, 1, 1)), refused('Ash'));
   // TC:106: a texture whose category no longer holds it (deleted twice)
@@ -252,7 +252,7 @@ test('TexturesCategory finds its textures by identity and refuses to delete one 
   const before = category.getTextures();
   // TG:101-106: IllegalArgumentException(name + " doesn't contain texture " + texture.getName())
   assert.throws(() => category.delete(new CatalogTexture('Elm', null, 1, 1)),
-    (e) => e instanceof page.IllegalArgumentException && e.message === "Floors doesn't contain texture Elm");
+    (e) => e instanceof page.IllegalArgumentError && e.message === "Floors doesn't contain texture Elm");
   // TG:103-105 with a null texture: texture.getName() throws a NullPointerException in Java, a TypeError here
   assert.throws(() => category.delete(null), (e) => e instanceof PageTypeError);
   category.delete(oak); // TG:107-109: from a copy of the list

@@ -12,7 +12,7 @@ import { loadCore, plain } from '../../support/core.mjs';
 import { testInZones } from '../../support/process-zone.mjs';
 
 const page = loadCore();
-const { Compass, IllegalArgumentException } = page;
+const { Compass, IllegalArgumentError } = page;
 
 // Greenwich (CO:673-674, key "Etc/GMT"): CO:1024 maps "UTC", the default zone's ID under TZ=UTC, straight to it
 // (timeZoneGeographicPoints.put("UTC", greenwich)); the "Etc/GMT" fallback of CO:1066-1069 is not reached. CO:1070-1071: latitude and
@@ -141,10 +141,10 @@ test('Compass.setTimeZone(null) throws IllegalArgumentException and keeps the zo
   const compass = new Compass('c-null', 0, 0, 10);
   const heard = events(compass);
   assert.throws(() => compass.setTimeZone(null),
-    (e) => e instanceof IllegalArgumentException && e.message === 'Time zone ID can\'t be null');
+    (e) => e instanceof IllegalArgumentError && e.message === 'Time zone ID can\'t be null');
   compass.setTimeZone('Europe/Madrid');
   assert.throws(() => compass.setTimeZone(null),
-    (e) => e instanceof IllegalArgumentException && e.message === 'Time zone ID can\'t be null');
+    (e) => e instanceof IllegalArgumentError && e.message === 'Time zone ID can\'t be null');
   assert.equal(compass.getTimeZone(), 'Europe/Madrid');
   assert.equal(heard.length, 1);
 });
@@ -267,7 +267,7 @@ test('Compass.setTimeZone keeps the zone Java resolves: an unknown id is GMT, a 
 
 test('Compass(String, float, float, float) refuses a null id', () => {
   // CO:83 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
-  assert.throws(() => new Compass(null, 0, 0, 10), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Compass(null, 0, 0, 10), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
 });
 
 test('Compass looks around a point within the margin square Java computes in floats (defect 102)', () => {
@@ -320,7 +320,7 @@ test('Compass.getPoints of a negative diameter throws Java\'s NoSuchElementExcep
   // CO:259-277 read the RectIterator of Rectangle2D.Float(...) directly; for a negative size it is done at once, and its
   // currentSegment throws. Printed by OpenJDK 21: java.util.NoSuchElementException: rect iterator out of bounds
   assert.throws(() => new Compass(0, 0, -50).getPoints(),
-    (error) => error instanceof page.NoSuchElementException && error.__classes[1] === 'java.util.NoSuchElementException'
+    (error) => error instanceof page.NoSuchElementError && error.__classes[1] === 'java.util.NoSuchElementException'
       && error.message === 'rect iterator out of bounds');
 });
 

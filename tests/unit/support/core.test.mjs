@@ -39,6 +39,13 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
       assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs/lib', name)), `${name} is not at the top of sh3djs/lib`);
       continue;
     }
+    if (script === 'lib/core.min.js') {
+      // the compiled bridges (tsconfig.bridges.json), then what is left of src/core.js, loaded in that order by loadCore() (BRIDGES_SCRIPT)
+      assert.deepEqual(files, ['src/core.js']);
+      assert.ok(build.includes("Buffer.concat([read(bridgesPath), src('core.js')])"), 'build-dist.mjs does not concatenate the compiled bridges and src/core.js into core.min.js');
+      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
+      continue;
+    }
     if (files.length === 1) {
       const [dir, base] = files[0].startsWith('src/') ? ['src', files[0].slice(4)] : ['vendor', files[0].slice('lib/vendor/'.length)];
       assert.ok(build.includes(`minify(${dir}('${base}')`), `build-dist.mjs does not minify ${files[0]} into ${name}`);

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore, plain } from '../support/core.mjs';
 
-const { JavaHashMapKeys, JavaKeySet, ConcurrentModificationException, NoSuchElementException } = loadCore();
+const { JavaHashMapKeys, JavaKeySet, ConcurrentModificationError, NoSuchElementError } = loadCore();
 const lines = fs.readFileSync(new URL('../fixtures/hash-map/key-order.txt', import.meta.url), 'utf8').split('\n').filter((line) => line.startsWith('ops'));
 // null is <null>, the empty string <empty>, N NUL characters <nulN> (the keys that all hash to 0)
 const key = (text) => (text === '<null>' ? null : text === '<empty>' ? '' : /^<nul\d+>$/.test(text) ? '\0'.repeat(Number(text.slice(4, -1))) : text);
@@ -50,14 +50,14 @@ test('JavaHashMapKeys.keySet is a fail-fast live set: next after a structural ch
   assert.equal(set.isEmpty(), false);
   assert.deepEqual(plain(set.toArray()), ['a', 'b']);
   assert.equal(iterator.hasNext(), true);
-  assert.throws(() => iterator.next(), (ex) => ex instanceof ConcurrentModificationException && ex.__classes[1] === 'java.util.ConcurrentModificationException');
+  assert.throws(() => iterator.next(), (ex) => ex instanceof ConcurrentModificationError && ex.__classes[1] === 'java.util.ConcurrentModificationException');
   // a put of a key that is there changes nothing structural
   const other = new JavaHashMapKeys();
   other.put('x');
   const otherIterator = other.keySet().iterator();
   other.put('x');
   assert.equal(otherIterator.next(), 'x');
-  assert.throws(() => otherIterator.next(), (ex) => ex instanceof NoSuchElementException && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
+  assert.throws(() => otherIterator.next(), (ex) => ex instanceof NoSuchElementError && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
   // a set of fixed keys never changes
   const fixed = JavaKeySet.of(['p', null]);
   assert.deepEqual(plain(fixed.toArray()), ['p', null]);

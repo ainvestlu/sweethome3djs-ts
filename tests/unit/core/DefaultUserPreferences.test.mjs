@@ -133,7 +133,7 @@ test('getLocalizedString formats %s with the parameters, takes a class name from
   assert.equal(preferences.getLocalizedString('PlanController', 'diameterToolTipFeedback', '12 cm'), 'Diameter: 12 cm');
   // UP:333-337: a constructor with __class "com.eteks...PlanController" is read as "PlanController"
   assert.equal(preferences.getLocalizedString({ __class: 'com.eteks.sweethome3d.viewcontroller.PlanController' }, 'diameterToolTipFeedback', '3'), 'Diameter: 3');
-  assert.throws(() => preferences.getLocalizedString('PlanController', 'noSuchKey'), (error) => error instanceof page.IllegalArgumentException);
+  assert.throws(() => preferences.getLocalizedString('PlanController', 'noSuchKey'), (error) => error instanceof page.IllegalArgumentError);
   // Bundles are loaded from the base file and, for a language with a country, its two files: localization_pt_BR, localization_pt, localization
   preferences.setLanguage('pt_BR');
   preferences.getLocalizedString('HomePane', 'SELECT_ALL.Name');

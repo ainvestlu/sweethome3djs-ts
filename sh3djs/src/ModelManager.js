@@ -1473,7 +1473,7 @@ ModelManager.prototype.getAreaOnFloor = function(node) {
   } else {
     var staircase = node;
     if (staircase.getStaircaseCutOutShape() === null) {
-      throw new IllegalArgumentException("No cut out shape associated to piece");
+      throw new IllegalArgumentError("No cut out shape associated to piece");
     }
     var shape = this.getShape(staircase.getStaircaseCutOutShape());
     var staircaseArea = new Area(shape);

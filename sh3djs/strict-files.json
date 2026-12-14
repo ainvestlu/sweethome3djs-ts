@@ -1,5 +1,6 @@
 [
   "sh3djs/src/ShapeTools.ts",
+  "sh3djs/src/bridges/Errors.ts",
   "sh3djs/src/core/io/HomeXMLExporter.ts",
   "sh3djs/src/core/io/HomeXMLHandler.ts",
   "sh3djs/src/core/io/ObjectXMLExporter.ts",

@@ -58,7 +58,7 @@ class LineIterator implements PathIterator {
     /** Stores the current end point in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
     public currentSegment(coords: PathCoordinates): number {
         if (this.isDone()) {
-            throw new NoSuchElementException("line iterator out of bounds");
+            throw new NoSuchElementError("line iterator out of bounds");
         }
         let type: number;
         if (this.index === 0) {

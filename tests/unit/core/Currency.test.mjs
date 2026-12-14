@@ -39,7 +39,7 @@ test('Currency.getInstance throws the exceptions of the probes: a length other t
     const match = /^probe '(.*)' (.*)$/.exec(line);
     const code = match[1];
     if (match[2].startsWith('IllegalArgumentException ')) {
-      assert.throws(() => Currency.getInstance(code), (ex) => ex.message === match[2].slice('IllegalArgumentException '.length) && ex.constructor.name === 'IllegalArgumentException', code);
+      assert.throws(() => Currency.getInstance(code), (ex) => ex.message === match[2].slice('IllegalArgumentException '.length) && ex.constructor.name === 'IllegalArgumentError', code);
     } else {
       assert.equal(Currency.getInstance(code).getDefaultFractionDigits(), Number(match[2]), code);
     }

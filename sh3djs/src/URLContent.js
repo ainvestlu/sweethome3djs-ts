@@ -128,7 +128,7 @@ URLContent.prototype.isJAREntry = function() {
  */
 URLContent.prototype.getJAREntryURL = function() {
   if (!this.isJAREntry()) {
-    throw new IllegalStateException("Content isn't a JAR entry");
+    throw new IllegalStateError("Content isn't a JAR entry");
   }
   // Use URL returned by getURL() rather that this.url to get adjusted URL
   var url = this.getURL(); 
@@ -145,7 +145,7 @@ URLContent.prototype.getJAREntryURL = function() {
  */
 URLContent.prototype.getJAREntryName = function() {
   if (!this.isJAREntry()) {
-    throw new IllegalStateException("Content isn't a JAR entry");
+    throw new IllegalStateError("Content isn't a JAR entry");
   }
   return this.url.substring(this.url.indexOf("!/") + 2);
 }
@@ -245,7 +245,7 @@ LocalURLContent.prototype.setSavedContent = function(savedContent) {
       which <code>urlReady</code> function will be called asynchronously once URL is available. 
  */
 LocalURLContent.prototype.getStreamURL = function(observer) {
-  throw new UnsupportedOperationException("LocalURLContent abstract class");
+  throw new UnsupportedOperationError("LocalURLContent abstract class");
 }
 
 /**
@@ -255,7 +255,7 @@ LocalURLContent.prototype.getStreamURL = function(observer) {
  * @return {Blob} blob content 
  */
 LocalURLContent.prototype.getBlob = function(observer) {
-  throw new UnsupportedOperationException("LocalURLContent abstract class");
+  throw new UnsupportedOperationError("LocalURLContent abstract class");
 }
 
 /**
@@ -889,7 +889,7 @@ ZIPTools.getZIP = function(url, synchronous, zipObserver) {
     var urlContent = URLContent.fromURL(url);
     if (synchronous 
         && !urlContent.isStreamURLReady()) {
-      throw new IllegalStateException("Can't run synchronously with unavailable URL");
+      throw new IllegalStateError("Can't run synchronously with unavailable URL");
     }    
     urlContent.getStreamURL({
         urlReady: function(streamUrl) {

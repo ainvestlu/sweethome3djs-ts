@@ -812,7 +812,7 @@ class Wall extends HomeObject implements Selectable, Elevatable {
             // Java's new ArrayList<float[]>((angleStepCount + 2) * 2): the int product wraps, and a negative capacity throws at once (defect 520)
             const initialCapacity = (((angleStepCount + 2) | 0) * 2) | 0;
             if (initialCapacity < 0) {
-                throw new IllegalArgumentException("Illegal Capacity: " + initialCapacity);
+                throw new IllegalArgumentError("Illegal Capacity: " + initialCapacity);
             }
             const wallPoints: number[][] = [];
             // Wall.java:971-978, the symmetric arc of every wall built. Java's other branch (Wall.java:979-989), for a wall of version

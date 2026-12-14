@@ -223,7 +223,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     private static copyOfNewRoomPoints(points: number[][]): number[][] {
         if (points.length <= 1) {
-            throw new IllegalStateException("Room points must containt at least two points");
+            throw new IllegalStateError("Room points must containt at least two points");
         }
         return Float.copyOf2D(points);
     }
@@ -258,7 +258,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         x = Math.fround(x); // Java's float parameters (Room.java:270, defect 326)
         y = Math.fround(y);
         if (index < 0 || index > this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         }
         const oldPoints = this.points;
         // the points kept are the same arrays, never changed in place (setPoint changes a copy); the event's old points share
@@ -278,7 +278,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         x = Math.fround(x); // Java's float parameters (Room.java:293, defect 326)
         y = Math.fround(y);
         if (index < 0 || index >= this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         }
         const point = this.points[index];
         // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 79)
@@ -301,9 +301,9 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public removePoint(index: number): void {
         if (index < 0 || index >= this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         } else if (this.points.length <= 1) {
-            throw new IllegalStateException("Room points must containt at least one point");
+            throw new IllegalStateError("Room points must containt at least one point");
         }
         const oldPoints = this.points;
         // the event's old points share the kept rows with the new points, as in addPoint

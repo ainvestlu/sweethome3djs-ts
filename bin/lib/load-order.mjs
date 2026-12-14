@@ -7,6 +7,8 @@
 // all count. Not counted: property names, declaration names, and the parameters and locals of a function called at once. A name
 // defined in no part (core.js, the browser) is not judged; one defined by a later part and by none up to its own fails.
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const ts = createRequire(import.meta.url)('typescript');
 
@@ -96,6 +98,18 @@ export function loadOrderProblems(parts) {
     }
   });
   return out;
+}
+
+/**
+ * The files of a TypeScript project of global scripts as load-order parts, one per file (carry item 78): each is transpiled alone (ES5, no
+ * module, as tsc compiles it), so that a file reading at load a global that a file listed later defines is found naming both. `files` are
+ * repo-relative paths under `root`, in the project's order; the parts are named by those paths.
+ */
+export function transpiledParts(root, files) {
+  return files.map((name) => ({
+    name,
+    text: ts.transpileModule(readFileSync(join(root, name), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES5, module: ts.ModuleKind.None, newLine: ts.NewLineKind.LineFeed } }).outputText,
+  }));
 }
 
 /** The `src` of every `<script src="...">` of a page, in the order the page loads them (a script without a `src` is not listed). */

@@ -66,7 +66,7 @@ class PatternsCatalog {
                     return pattern;
                 }
             }
-            throw new IllegalArgumentException("No pattern with name " + indexOrName);
+            throw new IllegalArgumentError("No pattern with name " + indexOrName);
         }
     }
 }

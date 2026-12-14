@@ -12,7 +12,7 @@ const page = loadCore();
 // the page's own Error constructor (the test's Error is another realm's)
 const PageError = pageErrorClass(page);
 const { RecorderException, DamagedHomeRecorderException, InterruptedRecorderException, NotEnoughSpaceRecorderException, Home, Room, URLContent,
-  IllegalArgumentException } = page;
+  IllegalArgumentError } = page;
 
 test('RecorderException() has no message', () => {
   // RE:32-34: super()
@@ -170,7 +170,7 @@ test('the subclasses\' fields hold the constructor\'s arguments, and each is a R
 
 test('RecorderException(String, Throwable) keeps a cause made by a bridge of src/core.js (an IllegalArgumentException) (defect 17)', () => {
   // RE:47-49: super(message, cause) takes any Throwable; java.lang.IllegalArgumentException is one
-  const cause = new IllegalArgumentException('bad argument');
+  const cause = new IllegalArgumentError('bad argument');
   const error = new RecorderException('cannot write', cause);
   assert.ok(error instanceof RecorderException);
   assert.equal(error.message, 'cannot write');
@@ -179,8 +179,8 @@ test('RecorderException(String, Throwable) keeps a cause made by a bridge of src
 
 test('a cause is a Throwable as the core holds one: an Error, which every bridged exception of src/core.js is (item 57)', () => {
   // RE:47-49 takes any Throwable. sweethome3djs.d.ts types the cause `Error | null`: the bridges are Errors with their Java classes in __classes
-  const { IllegalStateException, UnsupportedOperationException } = page;
-  for (const Bridge of [IllegalArgumentException, IllegalStateException, UnsupportedOperationException]) {
+  const { IllegalStateError, UnsupportedOperationError } = page;
+  for (const Bridge of [IllegalArgumentError, IllegalStateError, UnsupportedOperationError]) {
     const cause = new Bridge('m');
     assert.equal(cause instanceof PageError, true, Bridge.name);
     assert.equal(cause.message, 'm', Bridge.name);

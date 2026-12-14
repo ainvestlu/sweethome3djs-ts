@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { loadCore, plain } from '../support/core.mjs';
 
 const page = loadCore();
-const { Collator, IllegalArgumentException, UnsupportedOperationException } = page;
+const { Collator, IllegalArgumentError, UnsupportedOperationError } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 test('Collator.getInstance() compares strings at the TERTIARY strength (java.text.Collator.compare)', () => {
@@ -101,12 +101,12 @@ test('Collator.setStrength refuses a value that is no strength (java.text.Collat
   const collator = Collator.getInstance();
   for (const strength of [4, -1]) {
     assert.throws(() => collator.setStrength(strength),
-      (e) => e instanceof IllegalArgumentException && e.message === 'Incorrect comparison level.', `${strength}`);
+      (e) => e instanceof IllegalArgumentError && e.message === 'Incorrect comparison level.', `${strength}`);
   }
   assert.equal(collator.getStrength(), Collator.TERTIARY);
   // Java's IDENTICAL (3) is not bridged: no caller of the core uses it
   assert.equal(Collator.IDENTICAL, 3);
-  assert.throws(() => collator.setStrength(3), (e) => e instanceof UnsupportedOperationException);
+  assert.throws(() => collator.setStrength(3), (e) => e instanceof UnsupportedOperationError);
 });
 
 test('getCollationKey gives a key that compares as its collator did, at the strength it was made (java.text.CollationKey.compareTo)', () => {
@@ -144,5 +144,5 @@ test('a PRIMARY key\'s bytes hold a name\'s letters without case or accents, as 
   assert.notDeepEqual(bytes('abd'), bytes('abc'));
   // only a PRIMARY key has bytes in the bridge
   collator.setStrength(Collator.TERTIARY);
-  assert.throws(() => collator.getCollationKey('e').toByteArray(), (e) => e instanceof UnsupportedOperationException);
+  assert.throws(() => collator.getCollationKey('e').toByteArray(), (e) => e instanceof UnsupportedOperationError);
 });

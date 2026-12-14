@@ -104,7 +104,7 @@ class AreaIterator implements PathIterator {
             segtype = PathIterator.SEG_LINETO;
             numpoints = 1;
         } else if (this.thiscurve == null) {
-            throw new NoSuchElementException("area iterator out of bounds");
+            throw new NoSuchElementError("area iterator out of bounds");
         } else {
             segtype = this.thiscurve.getSegment(coords);
             numpoints = this.thiscurve.getOrder();

@@ -209,7 +209,7 @@ DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties = function(reso
                 // ObjectProperty.Type.valueOf: the name of a constant only (docs/FORK.md, defect 57)
                 type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", key.substring(colonIndex + 1));
               } catch (ex) {
-                if (!(ex instanceof IllegalArgumentException)) {
+                if (!(ex instanceof IllegalArgumentError)) {
                   throw ex;
                 }
                 // Ignore type
@@ -276,7 +276,7 @@ DefaultFurnitureCatalog.prototype.readPieceOfFurniture = function(resource, inde
       var dateParts = creationDateString.split(/-/);
       creationDate = new Date(dateParts[0], dateParts[1], dateParts[2]).getTime(); // Format: "yyyy-MM-dd"
     } catch (ex) {
-      throw new IllegalArgumentException("Can\'t parse date " + creationDateString, ex);
+      throw new IllegalArgumentError("Can\'t parse date " + creationDateString, ex);
     }
   }
   var gradeString = this.getOptionalString(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.GRADE, index), null);
@@ -474,22 +474,22 @@ DefaultFurnitureCatalog.prototype.getDoorOrWindowSashes = function(resource, ind
     var sashXAxisValues = sashXAxisString.split(/ +/);
     var sashYAxisValues = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_Y_AXIS, index)).split(/ +/);
     if (sashYAxisValues.length !== sashXAxisValues.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + sashXAxisValues.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_Y_AXIS, index) + " key");
     }
     var sashWidths = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_WIDTH, index)).split(/ +/);
     if (sashWidths.length !== sashXAxisValues.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + sashXAxisValues.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_WIDTH, index) + " key");
     }
     var sashStartAngles = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_START_ANGLE, index)).split(/ +/);
     if (sashStartAngles.length !== sashXAxisValues.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + sashXAxisValues.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_START_ANGLE, index) + " key");
     }
     var sashEndAngles = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_END_ANGLE, index)).split(/ +/);
     if (sashEndAngles.length !== sashXAxisValues.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + sashXAxisValues.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.DOOR_OR_WINDOW_SASH_END_ANGLE, index) + " key");
     }
     
@@ -524,17 +524,17 @@ DefaultFurnitureCatalog.prototype.getLightSources = function(resource, index, li
     var lightSourceX = lightSourceXString.split(/ +/);
     var lightSourceY = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_Y, index)).split(/ +/);
     if (lightSourceY.length !== lightSourceX.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + lightSourceX.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_Y, index) + " key");
     }
     var lightSourceZ = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_Z, index)).split(/ +/);
     if (lightSourceZ.length !== lightSourceX.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + lightSourceX.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_Z, index) + " key");
     }
     var lightSourceColors = CoreTools.getStringFromKey(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_COLOR, index)).split(/ +/);
     if (lightSourceColors.length !== lightSourceX.length) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected " + lightSourceX.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_COLOR, index) + " key");
     }
     var lightSourceDiametersString = this.getOptionalString(resource, this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_DIAMETER, index), null);
@@ -542,7 +542,7 @@ DefaultFurnitureCatalog.prototype.getLightSources = function(resource, index, li
     if (lightSourceDiametersString != null) {
       lightSourceDiameters = lightSourceDiametersString.split(/ +/);
       if (lightSourceDiameters.length !== lightSourceX.length) {
-        throw new IllegalArgumentException(
+        throw new IllegalArgumentError(
             "Expected " + lightSourceX.length + " values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.LIGHT_SOURCE_DIAMETER, index) + " key");
       }
     } else {
@@ -602,7 +602,7 @@ DefaultFurnitureCatalog.prototype.getShelfBoxes = function(resource, index, widt
   if (shelfBoxesString != null) {
     var values = shelfBoxesString.split(/ +/);
     if (values.length % 6 != 0) {
-      throw new IllegalArgumentException(
+      throw new IllegalArgumentError(
           "Expected a multiple of 6 values in " + this.getKey(DefaultFurnitureCatalog.PropertyKey.SHELF_BOXES, index) + " key");
     } else {
       shelfBoxes = new Array(values.length / 6);
@@ -1162,6 +1162,6 @@ DefaultFurnitureCatalog.PropertyKey = {
         return key;
       }
     }
-    throw new IllegalArgumentException("Unknow prefix " + keyPrefix);
+    throw new IllegalArgumentError("Unknow prefix " + keyPrefix);
   }
 }

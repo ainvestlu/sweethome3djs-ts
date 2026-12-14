@@ -85,7 +85,7 @@ abstract class Arc2D extends RectangularShape {
     /** Sets the closure type of this arc to the specified value: OPEN, CHORD, or PIE. */
     public setArcType(type: number): void {
         if (type < Arc2D.OPEN || type > Arc2D.PIE) {
-            throw new IllegalArgumentException("invalid type for Arc: " + type);
+            throw new IllegalArgumentError("invalid type for Arc: " + type);
         }
         this.type = type;
     }

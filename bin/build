@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# bin/build: builds the editor from source into sh3djs/dist/ (committed). tsc compiles the TypeScript core (sh3djs/src/core,
-# listed in sh3djs/tsconfig.logic.json) into SweetHome3D.js, a build intermediate in a scratch directory outside the repo; then
-# bin/lib/build-dist.mjs concatenates it with the hand-written sources, minifies with esbuild, adds the licence headers and
+# bin/build: builds the editor from source into sh3djs/dist/ (committed). tsc compiles the TypeScript bridges (sh3djs/src/bridges,
+# listed in sh3djs/tsconfig.bridges.json) into Bridges.js and the TypeScript core (sh3djs/src/core, listed in
+# sh3djs/tsconfig.logic.json, which references the bridges project) into SweetHome3D.js, build intermediates in a scratch directory
+# outside the repo (bin/lib/compile-projects.mjs); then bin/lib/build-dist.mjs concatenates them with the hand-written sources, minifies with esbuild, adds the licence headers and
 # fills sh3djs/dist/lib/ (with sh3djs/lib's files and sh3djs/resources/) and sh3djs/dist/licenses/ (licenses/).
 # Needs node, and tsc and esbuild from `npm ci` in the repo root. Downloads nothing. Idempotent.
 set -euo pipefail
@@ -22,15 +23,15 @@ command -v node > /dev/null || { echo "build: node is not on PATH (tsc and build
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/render-build.XXXXXX")"
 trap 'rm -rf "$SCRATCH"' EXIT
 
-# tsc reads the files in the order tsconfig.logic.json lists them (global scripts, no modules); --outFile overrides the
-# config's outFile so that nothing is written in the repo
-"$ROOT/node_modules/.bin/tsc" -p "$ROOT/sh3djs/tsconfig.logic.json" --outFile "$SCRATCH/SweetHome3D.js"
+# tsc reads the files in the order each project lists them (global scripts, no modules); compile-projects.mjs gives each project a
+# scratch config with its own outFile, so that nothing is written in the repo
+node "$ROOT/bin/lib/compile-projects.mjs" "$SCRATCH"
 
 # the zip library alone, for the home recorder's web worker (tsconfig.worker.json: the same files as the core's, in the same order)
 "$ROOT/node_modules/.bin/tsc" -p "$ROOT/sh3djs/tsconfig.worker.json" --outFile "$SCRATCH/zip.js"
 
 mkdir "$SCRATCH/dist-build"
-node "$ROOT/bin/lib/build-dist.mjs" "$SCRATCH/SweetHome3D.js" "$SCRATCH/zip.js" "$SCRATCH/dist-build"
+node "$ROOT/bin/lib/build-dist.mjs" "$SCRATCH/Bridges.js" "$SCRATCH/SweetHome3D.js" "$SCRATCH/zip.js" "$SCRATCH/dist-build"
 
 elapsed=$((SECONDS - start))
 printf 'build: done in %dm%02ds\n' $((elapsed / 60)) $((elapsed % 60))

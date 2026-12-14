@@ -267,9 +267,9 @@ function javaClassOf(ex) {
   } else if (ex.__classes !== undefined) {
     return ex.__classes[1];
   }
-  for (const name of ['IllegalArgumentException', 'IllegalStateException']) {
-    if (ex instanceof javaPage[name]) {
-      return 'java.lang.' + name;
+  for (const name of ['IllegalArgument', 'IllegalState']) {
+    if (ex instanceof javaPage[`${name}Error`]) {
+      return `java.lang.${name}Exception`;
     }
   }
   return 'unexpected ' + ex;
@@ -380,7 +380,7 @@ test('parseFloat reads a float attribute as Float.parseFloat does (HXH:1913-1924
   // a text Float.parseFloat refuses: SAXException("Invalid value for float attribute xStart") caused by its NumberFormatException
   // (HXH:1918-1919; java-output.txt, "float attribute not a number")
   assert.throws(() => readCase('float attribute not a number'), (ex) => ex instanceof javaPage.SAXException
-    && ex.message === 'Invalid value for float attribute xStart' && ex.exception instanceof javaPage.NumberFormatException
+    && ex.message === 'Invalid value for float attribute xStart' && ex.exception instanceof javaPage.NumberFormatError
     && ex.exception.message === 'For input string: "abc"');
 });
 
@@ -391,7 +391,7 @@ test('parseOptionalFloat reads an optional float attribute as Float.parseFloat d
   assert.deepEqual([wall.getHeight(), wall.getArcExtent()], [10, JAVA_MIDPOINT_ABOVE]);
   // java-output.txt, "optional float not a number": SAXException("Invalid value for float attribute height") (HXH:1905-1906)
   assert.throws(() => readCase('optional float not a number'), (ex) => ex instanceof javaPage.SAXException
-    && ex.message === 'Invalid value for float attribute height' && ex.exception instanceof javaPage.NumberFormatException);
+    && ex.message === 'Invalid value for float attribute height' && ex.exception instanceof javaPage.NumberFormatError);
 });
 
 test('a transformation matrix is read with Float.parseFloat (HXH:740-759, defect 255)', () => {
@@ -493,7 +493,7 @@ test('setHomeAttributes ignores an IllegalArgumentException of setFurnitureSorte
   // constant }. Home.java:1511-1527 catches an unknown name itself, so only a listener of the home (a Home made by resolveObject)
   // can throw there: Home.java:1515 stores the name before firing, and the home is read
   const handler = handlerWithHome((home) => home.addPropertyChangeListener('FURNITURE_SORTED_PROPERTY', () => {
-    throw new javaPage.IllegalArgumentException('listener');
+    throw new javaPage.IllegalArgumentError('listener');
   }));
   javaPage.XmlReader.parse('<home version="7400" furnitureSortedProperty="NAME" furnitureDescendingSorted="true"/>', handler);
   assert.equal(handler.getHome().getFurnitureSortedPropertyName(), 'NAME');
@@ -548,9 +548,9 @@ function readWithThrowingListener(kind, property, body, exception) {
 for (const [kind, property, body, lines] of LISTENED_SETTERS) {
   test(`HomeXMLHandler lets any exception but an IllegalArgumentException of a ${kind}'s ${property} listener go (HXH:${lines})`, () => {
     // an IllegalArgumentException is ignored, and the home read
-    assert.ok(readWithThrowingListener(kind, property, body, new javaPage.IllegalArgumentException('ignored')) instanceof javaPage.Home);
+    assert.ok(readWithThrowingListener(kind, property, body, new javaPage.IllegalArgumentError('ignored')) instanceof javaPage.Home);
     // another goes on, out of the parse
-    const exception = new javaPage.IllegalStateException('listener');
+    const exception = new javaPage.IllegalStateError('listener');
     assert.throws(() => readWithThrowingListener(kind, property, body, exception), (ex) => ex === exception);
   });
 }
@@ -622,10 +622,10 @@ function readThrowingIn(site, body, exception) {
 
 for (const [site, body, message, lines, defect] of NUMBER_FORMAT_SITES) {
   test(`HomeXMLHandler wraps only a NumberFormatException of the ${site} block in a SAXException (HXH:${lines}, defect ${defect})`, () => {
-    const numberFormat = new javaPage.NumberFormatException('listener');
+    const numberFormat = new javaPage.NumberFormatError('listener');
     assert.throws(() => readThrowingIn(site, body, numberFormat),
       (ex) => ex instanceof javaPage.SAXException && ex.message === message && ex.exception === numberFormat);
-    const other = new javaPage.IllegalStateException('listener');
+    const other = new javaPage.IllegalStateError('listener');
     assert.throws(() => readThrowingIn(site, body, other), (ex) => ex === other);
   });
 }
@@ -636,7 +636,7 @@ for (const [site, body, message, lines, defect] of NUMBER_FORMAT_SITES) {
 // style throwing NumberFormatException("listener"): the home is read.
 for (const [kind, property, body, lines] of LISTENED_SETTERS) {
   test(`HomeXMLHandler ignores a NumberFormatException of a ${kind}'s ${property} listener, an IllegalArgumentException (HXH:${lines}, defect 250)`, () => {
-    const home = readWithThrowingListener(kind, property, body, new javaPage.NumberFormatException('listener'));
+    const home = readWithThrowingListener(kind, property, body, new javaPage.NumberFormatError('listener'));
     assert.ok(home instanceof javaPage.Home);
   });
 }
@@ -649,7 +649,7 @@ test('HomeXMLHandler.endElement with no element open throws Java\'s EmptyStackEx
     if (started) {
       handler.startDocument();
     }
-    assert.throws(() => handler.endElement('', '', 'home'), (ex) => ex instanceof javaPage.EmptyStackException
+    assert.throws(() => handler.endElement('', '', 'home'), (ex) => ex instanceof javaPage.EmptyStackError
       && javaClassOf(ex) === 'java.util.EmptyStackException');
   }
 });

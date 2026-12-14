@@ -617,7 +617,7 @@ class HomeXMLHandler extends DefaultHandler {
                 observerCamera.setLens(camera.getLens());
                 if (!(camera instanceof ObserverCamera)) {
                     // a class a resolveObject override made has no Java name: its constructor's
-                    throw ClassCastException.cannotCast(Objects.getClassName(camera), "com.eteks.sweethome3d.model.ObserverCamera");
+                    throw ClassCastError.cannotCast(Objects.getClassName(camera), "com.eteks.sweethome3d.model.ObserverCamera");
                 }
                 observerCamera.setFixedSize(camera.isFixedSize());
             } else if ("storedCamera" === attribute) {
@@ -1687,13 +1687,13 @@ class HomeXMLHandler extends DefaultHandler {
             return HomeXMLHandler.wrapNumberFormat("Invalid value for decimal attribute " + name, () => {
                 // a text of millions of digits takes seconds to read (BigInt), and as many on each price sum: counted before it is read
                 if (HomeXMLHandler.significantDigits(value) > HomeXMLHandler.MAX_DECIMAL_DIGITS) {
-                    throw new NumberFormatException("More than " + HomeXMLHandler.MAX_DECIMAL_DIGITS + " significant digits in " + value.substring(0, 20) + "...");
+                    throw new NumberFormatError("More than " + HomeXMLHandler.MAX_DECIMAL_DIGITS + " significant digits in " + value.substring(0, 20) + "...");
                 }
                 const decimal = new BigDecimal(value);
                 // Java's BigDecimal aligns two scales by building 10^|difference|: a price with a scale of 1E+100000000 would freeze the tab
                 // at the next price sum, and no price needs more than 100 digits of scale (docs/REFACTOR.md, L1-X5, defect 583)
                 if (Math.abs(decimal.scale()) > HomeXMLHandler.MAX_DECIMAL_SCALE) {
-                    throw new NumberFormatException("Scale of " + value + " out of the range -" + HomeXMLHandler.MAX_DECIMAL_SCALE
+                    throw new NumberFormatError("Scale of " + value + " out of the range -" + HomeXMLHandler.MAX_DECIMAL_SCALE
                         + " to " + HomeXMLHandler.MAX_DECIMAL_SCALE + ".");
                 }
                 return decimal;
@@ -1759,7 +1759,7 @@ class HomeXMLHandler extends DefaultHandler {
      */
     private static peek<T>(stack: T[]): T {
         if (stack.length === 0) {
-            throw new EmptyStackException();
+            throw new EmptyStackError();
         }
         return stack[stack.length - 1];
     }
@@ -1770,7 +1770,7 @@ class HomeXMLHandler extends DefaultHandler {
      */
     private static pop<T>(stack: T[]): T {
         if (stack.length === 0) {
-            throw new EmptyStackException();
+            throw new EmptyStackError();
         }
         const top = stack[stack.length - 1];
         stack.length--;
@@ -1791,13 +1791,13 @@ class HomeXMLHandler extends DefaultHandler {
     /**
      * Runs <code>action</code> and ignores the IllegalArgumentException it may throw, as the <code>catch (IllegalArgumentException
      * ex)</code> blocks of the Java around an enum's <code>valueOf</code> and a setter, a NumberFormatException included (a subclass
-     * in Java, defect 250; the core's bridge is not an instance of the IllegalArgumentException bridge): any other exception goes on.
+     * in Java, defect 250; the core's bridge is not an instance of the IllegalArgumentError bridge): any other exception goes on.
      */
     private static ignoreIllegalArgument(action: () => void): void {
         try {
             action();
         } catch (ex) {
-            if (!(ex instanceof IllegalArgumentException) && !(ex instanceof NumberFormatException)) {
+            if (!(ex instanceof IllegalArgumentError) && !(ex instanceof NumberFormatError)) {
                 throw ex;
             }
         }
@@ -1811,7 +1811,7 @@ class HomeXMLHandler extends DefaultHandler {
         try {
             return action();
         } catch (ex) {
-            if (ex instanceof NumberFormatException) {
+            if (ex instanceof NumberFormatError) {
                 throw new SAXException(message, ex);
             }
             throw ex;

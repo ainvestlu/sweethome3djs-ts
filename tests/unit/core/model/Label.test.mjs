@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { Label, Level, TextStyle, IllegalArgumentException } = page;
+const { Label, Level, TextStyle, IllegalArgumentError } = page;
 
 /** The events a listener added to <code>label</code> hears, as [name, old value, new value]. */
 function events(label) {
@@ -62,7 +62,7 @@ test('Label keeps a null text and refuses a null id', () => {
   const label = new Label('l-1', null, 1, 2);
   assert.equal(label.getId(), 'l-1');
   assert.equal(label.getText(), null);
-  assert.throws(() => new Label(null, 'text', 1, 2), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Label(null, 'text', 1, 2), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
 });
 
 test('Label.setText fires TEXT when the text changes, null included, and nothing for an equal text', () => {

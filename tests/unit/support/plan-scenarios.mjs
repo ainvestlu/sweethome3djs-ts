@@ -153,7 +153,7 @@ export function planPreferences(page) {
   class PlanPreferences extends page.UserPreferences {
     getLocalizedString(_resourceClass, resourceKey, ...args) {
       if (this.missingKeys.has(resourceKey)) {
-        throw new page.IllegalArgumentException(`Unknown key ${resourceKey}`);
+        throw new page.IllegalArgumentError(`Unknown key ${resourceKey}`);
       }
       if (this.emptyKeys.has(resourceKey)) {
         return '';
@@ -206,7 +206,7 @@ export function playScenario(page, commands) {
   /** Names an item of the scenario; the harness's own names, the n<digits> it gives the objects it names itself and an id already used are refused. */
   const define = (name, o) => {
     if (RESERVED_IDS.includes(name) || NAMES.test(name) || items.has(name)) {
-      throw new page.IllegalArgumentException(`id ${name} is reserved or already used`);
+      throw new page.IllegalArgumentError(`id ${name} is reserved or already used`);
     }
     items.set(name, o);
     return o;
@@ -321,7 +321,7 @@ export function playScenario(page, commands) {
       const constants = { setMode: (name) => modeNamed(page, name), pressMouse: (name) => known(page.View.PointerType, name, 'View.PointerType'),
         updateEditableProperty: (name) => known(Object.fromEntries(EDITABLE_PROPERTIES.map((property) => [property, property])), name, 'PlanController.EditableProperty') };
       if (!(method in constants)) {
-        throw new page.IllegalArgumentException(`no enumeration known for ${method}`);
+        throw new page.IllegalArgumentError(`no enumeration known for ${method}`);
       }
       return constants[method](tk.slice(2));
     } else if (tk.startsWith('i32:')) {
@@ -462,7 +462,7 @@ export function playScenario(page, commands) {
             missing: () => val.split(',').forEach((key) => prefs.missingKeys.add(key)), empty: () => val.split(',').forEach((key) => prefs.emptyKeys.add(key)),
           };
           if (!(key in setters)) {
-            throw new page.IllegalArgumentException(key);
+            throw new page.IllegalArgumentError(key);
           }
           setters[key]();
         }
@@ -685,7 +685,7 @@ export function playScenario(page, commands) {
         manager.redo();
         break;
       default:
-        throw new page.IllegalArgumentException(tk[0]);
+        throw new page.IllegalArgumentError(tk[0]);
     }
   };
   // the page's clock stands still but for the "wait" verb, so that a wall or a point created "less than 300 ms" before is so whatever the machine's speed

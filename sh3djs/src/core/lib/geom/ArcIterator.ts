@@ -119,7 +119,7 @@ class ArcIterator implements PathIterator {
     /** Stores the current segment in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
     public currentSegment(coords: PathCoordinates): number {
         if (this.isDone()) {
-            throw new NoSuchElementException("arc iterator out of bounds");
+            throw new NoSuchElementError("arc iterator out of bounds");
         }
         let angle = this.angStRad;
         if (this.index === 0) {

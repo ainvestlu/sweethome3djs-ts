@@ -18,7 +18,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, plain } from '../../support/core.mjs';
 
-const { ObserverCamera, IllegalArgumentException } = loadCore();
+const { ObserverCamera, IllegalArgumentError } = loadCore();
 
 /** The events a listener added to <code>camera</code> hears, as [name, old value, new value], numbers rounded to a float. */
 function events(camera) {
@@ -64,7 +64,7 @@ test('ObserverCamera constructors leave the size free and the plan scale at 1', 
 test('ObserverCamera refuses a null id', () => {
   // OC:63 super(id), CA:74 and CA:93 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
   assert.throws(() => new ObserverCamera(null, 1, 2, 3, 4, 5, 6),
-    (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+    (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
 });
 
 test('ObserverCamera\'s width and depth stay between their bounds, the height follows the elevation', () => {

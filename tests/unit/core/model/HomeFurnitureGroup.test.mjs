@@ -164,7 +164,7 @@ test('a LocationAndSizeChangeListener without its group removes itself from the 
 // within 1E-5 relatively (ruling P3-C; closeTo). Java's NullPointerException is the page's own TypeError (docs/TESTING.md).
 const PageTypeError = vm.runInContext('TypeError', page);
 const { HomeDoorOrWindow, CatalogDoorOrWindow, Level, HomeTexture, CatalogTexture, HomeMaterial, Transformation, URLContent,
-  IllegalStateException, UnsupportedOperationException } = page;
+  IllegalStateError, UnsupportedOperationError } = page;
 const { BigDecimal } = page;
 
 /** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
@@ -355,7 +355,7 @@ test('a HomeFurnitureGroup of a piece that is not resizable keeps its own size, 
   assert.deepEqual([group.isResizable(), group.isDeformable(), group.isTexturable()], [false, false, false]); // HG:166-168
   assert.deepEqual([group.getX(), group.getY(), group.getWidth(), group.getDepth(), group.getHeight()], [40, 10, 80, 20, 100]);
   assert.deepEqual([group.getWidthInPlan(), group.getDepthInPlan(), group.getHeightInPlan()], [80, 20, 100]); // HG:463-508
-  assert.throws(() => group.setWidth(200), (error) => error instanceof IllegalStateException && error.message === "Piece isn't resizable");
+  assert.throws(() => group.setWidth(200), (error) => error instanceof IllegalStateError && error.message === "Piece isn't resizable");
   assert.deepEqual([state(fixed), state(other)], [[20, 10, 0, 40, 20, 80, 0, false], [70, 10, 0, 20, 20, 100, 0, false]]);
   // not texturable: the colors, textures, materials and shininess of its pieces stay (HG:850-918); not deformable: nor do the
   // transformations (HG:679-685)
@@ -402,7 +402,7 @@ test('a HomeFurnitureGroup refuses what only a model piece has, and answers it a
     ['setBackFaceShown', "Can't set back face shown attribute of a group"],
     ['setStaircaseCutOutShape', "Can't set staircase cut out shape of a group"]];
   for (const [setter, message] of refused) {
-    assertThrowsBridge(() => group[setter](null), IllegalStateException, message); // HG:550, 566, 582, 600, 617, 644, 662, 720
+    assertThrowsBridge(() => group[setter](null), IllegalStateError, message); // HG:550, 566, 582, 600, 617, 644, 662, 720
   }
   assert.deepEqual([group.getIcon(), group.getPlanIcon(), group.getModel(), group.getModelSize(), group.isModelCenteredAtOrigin(),
     group.getModelFlags(), group.isBackFaceShown(), group.getPitch(), group.getRoll(), group.getStaircaseCutOutShape(),
@@ -438,7 +438,7 @@ test('a HomeFurnitureGroup\'s prices are the sums of its pieces\', its own price
     ['30', '6', '36']); // HG:737-751, 805-816, 824-834
   assert.equal(priced.getValueAddedTaxPercentage(), null); // HG:780-782: c has none
   assert.equal(priced.getCurrency(), null); // HG:170-174: c has none
-  assertThrowsBridge(() => priced.setPrice(new BigDecimal('1')), UnsupportedOperationException,
+  assertThrowsBridge(() => priced.setPrice(new BigDecimal('1')), UnsupportedOperationError,
     "Can't change the price of a group containing pieces with a price"); // HG:761-765
   const same = new HomeFurnitureGroup(pageArray(page, [homePiece('d', 10, 10, 10, 0, { price: new BigDecimal('5'), percentage: new BigDecimal('0.1'), currency: 'EUR' }),
     homePiece('e', 10, 10, 10, 0, { price: new BigDecimal('5'), percentage: new BigDecimal('0.10'), currency: 'EUR' })]), 'same');
@@ -490,7 +490,7 @@ test('HomeFurnitureGroup.addPieceOfFurniture and deletePieceOfFurniture change t
   group.deletePieceOfFurniture(d); // HG:354: not in the group, nothing
   assert.equal(group.getFurniture().length, 2);
   group.deletePieceOfFurniture(e);
-  assertThrowsBridge(() => group.deletePieceOfFurniture(h), IllegalStateException, "Group can't be empty"); // HG:355, 363
+  assertThrowsBridge(() => group.deletePieceOfFurniture(h), IllegalStateError, "Group can't be empty"); // HG:355, 363
   assert.deepEqual(plain(group.getFurniture()), [h]);
 });
 
@@ -545,7 +545,7 @@ test('HomeFurnitureGroup.duplicate duplicates its pieces, with new ids, which mo
 test('each HomeFurnitureGroup constructor of an empty list throws Java\'s IndexOutOfBoundsException (defect 167)', () => {
   // HG:67 and HG:105: furniture.get(0) of an empty ArrayList. Printed by OpenJDK 21, for each of the four shapes:
   // java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0
-  const outOfBounds = (error) => error instanceof page.IndexOutOfBoundsException && error.message === 'Index 0 out of bounds for length 0'
+  const outOfBounds = (error) => error instanceof page.IndexOutOfBoundsError && error.message === 'Index 0 out of bounds for length 0'
     && error.__classes[1] === 'java.lang.IndexOutOfBoundsException';
   const empty = () => pageArray(page, []);
   assert.throws(() => new HomeFurnitureGroup(empty(), 'g'), outOfBounds);
@@ -620,7 +620,7 @@ function assertThrowsNullPointer(call, message) {
 
 /** Asserts that <code>call</code> throws the bridge IndexOutOfBoundsException with <code>message</code>. */
 function assertThrowsOutOfBounds(call, message) {
-  assert.throws(call, (error) => error instanceof page.IndexOutOfBoundsException && error.message === message
+  assert.throws(call, (error) => error instanceof page.IndexOutOfBoundsError && error.message === message
     && error.__classes[1] === 'java.lang.IndexOutOfBoundsException');
 }
 

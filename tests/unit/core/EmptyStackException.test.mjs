@@ -9,13 +9,13 @@ import assert from 'node:assert/strict';
 import { loadCore, pageErrorClass } from '../support/core.mjs';
 
 const page = loadCore();
-const { EmptyStackException } = page;
+const { EmptyStackError } = page;
 
 test('new EmptyStackException() is an Error with no message and the Java classes (java.util.EmptyStackException)', () => {
-  const exception = new EmptyStackException();
+  const exception = new EmptyStackError();
   assert.ok(exception instanceof pageErrorClass(page));
-  assert.ok(exception instanceof EmptyStackException);
-  assert.equal(exception.constructor, EmptyStackException);
+  assert.ok(exception instanceof EmptyStackError);
+  assert.equal(exception.constructor, EmptyStackError);
   // Java's message is null: the Error has no message of its own, so it reads Error's empty one
   assert.ok(!Object.prototype.hasOwnProperty.call(exception, 'message'));
   assert.equal(exception.message, '');
@@ -23,7 +23,7 @@ test('new EmptyStackException() is an Error with no message and the Java classes
     'java.lang.RuntimeException', 'java.lang.Exception']);
   // the classes are listed on each exception, not shared
   exception.__classes.push('x');
-  assert.equal(new EmptyStackException().__classes.length, 5);
+  assert.equal(new EmptyStackError().__classes.length, 5);
   // an Error made by Error: its name, its toString and its stack are an Error's
   assert.equal(String(exception), 'Error');
   assert.equal(typeof exception.stack, 'string');

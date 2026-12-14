@@ -76,21 +76,21 @@ class BasicStroke implements Stroke {
     public constructor(width: number, cap: number = BasicStroke.CAP_SQUARE, join: number = BasicStroke.JOIN_MITER, miterlimit: number = 10,
                        dash: number[] | null = null, dashPhase: number = 0) {
         if (width < 0) {
-            throw new IllegalArgumentException("negative width");
+            throw new IllegalArgumentError("negative width");
         }
         if (cap !== BasicStroke.CAP_BUTT && cap !== BasicStroke.CAP_ROUND && cap !== BasicStroke.CAP_SQUARE) {
-            throw new IllegalArgumentException("illegal end cap value");
+            throw new IllegalArgumentError("illegal end cap value");
         }
         if (join === BasicStroke.JOIN_MITER) {
             if (miterlimit < 1) {
-                throw new IllegalArgumentException("miter limit < 1");
+                throw new IllegalArgumentError("miter limit < 1");
             }
         } else if (join !== BasicStroke.JOIN_ROUND && join !== BasicStroke.JOIN_BEVEL) {
-            throw new IllegalArgumentException("illegal line join value");
+            throw new IllegalArgumentError("illegal line join value");
         }
         if (dash != null) {
             if (dashPhase < 0) {
-                throw new IllegalArgumentException("negative dash phase");
+                throw new IllegalArgumentError("negative dash phase");
             }
             let allzero = true;
             for (let i = 0; i < dash.length; i++) {
@@ -98,11 +98,11 @@ class BasicStroke implements Stroke {
                 if (d > 0) {
                     allzero = false;
                 } else if (d < 0) {
-                    throw new IllegalArgumentException("negative dash length");
+                    throw new IllegalArgumentError("negative dash length");
                 }
             }
             if (allzero) {
-                throw new IllegalArgumentException("dash lengths all zero");
+                throw new IllegalArgumentError("dash lengths all zero");
             }
         }
         this.width = width;

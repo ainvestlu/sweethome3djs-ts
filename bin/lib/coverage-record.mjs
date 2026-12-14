@@ -1,7 +1,7 @@
 // bin/lib/coverage-record.mjs: the unit-test coverage of the core, recorded per file and compared exactly (docs/TESTING.md).
 //
-// The record, tests/unit/core/coverage.json, maps each core file (repo-relative path, sh3djs/src/core/**/*.ts, `types/`
-// excluded, every one listed) to {lines, branches, functions, setAside, emitted}: lines, branches and functions each {covered, total},
+// The record, tests/unit/core/coverage.json, maps each file of the projects (repo-relative path: sh3djs/src/core/**/*.ts, `types/`
+// excluded, the converted page files and the bridges project's sh3djs/src/bridges/*.ts; every one listed) to {lines, branches, functions, setAside, emitted}: lines, branches and functions each {covered, total},
 // what `npm test` measured (c8's .coverage/coverage-summary.json). Lines alone would not do: c8 counts comment-only and
 // type-only lines as covered, so a file whose code never runs can still show a high line percentage; the function counts show
 // it. setAside is {branches: {fieldDefault, dispatch, lazyStatic, overloadThrow}, lines, functions}: how many of the uncovered
@@ -27,9 +27,9 @@ import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 import { dispatchShapes } from './java-signatures.mjs';
-import { coreFiles, logicFiles, readList } from './core-files.mjs';
+import { coreFiles, logicFiles, projectFiles, readList } from './core-files.mjs';
 
-export { coreFiles, logicFiles };
+export { coreFiles, logicFiles, projectFiles };
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
@@ -168,7 +168,7 @@ export function recordProblems(record, files) {
   const problems = [];
   const keys = Object.keys(record);
   for (const f of files) if (!(f in record)) problems.push(`${RECORD_PATH}: missing ${f}`);
-  for (const k of keys) if (!files.includes(k)) problems.push(`${RECORD_PATH}: ${k} is not a file of the logic project`);
+  for (const k of keys) if (!files.includes(k)) problems.push(`${RECORD_PATH}: ${k} is not a file of a project`);
   if (keys.join('\n') !== [...keys].sort().join('\n')) problems.push(`${RECORD_PATH}: keys must be sorted`);
   for (const k of keys) {
     const entry = record[k];
@@ -285,13 +285,13 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = args[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..');
   const found = recordFromSummary(readJson(join(root, SUMMARY_PATH)), root, readJson(join(root, FINAL_PATH)), undefined,
     treeShapes(root, process.env.RENDER_JAVA_GIT || root));
-  const files = logicFiles(root);
+  const files = projectFiles(root).map((p) => p.path);
   const measured = [];
   for (const f of files) if (!(f in found)) measured.push(`${f}: not measured by this run`);
-  for (const f of Object.keys(found)) if (!files.includes(f)) measured.push(`${f}: measured but not a logic file`);
+  for (const f of Object.keys(found)) if (!files.includes(f)) measured.push(`${f}: measured but not a file of a project`);
   if (measured.length) {
     for (const p of measured) console.error(`coverage record: ${p}`);
-    console.error('coverage record: the run must measure every file of the logic project and nothing else');
+    console.error('coverage record: the run must measure every file of the bridges and logic projects and nothing else');
     process.exit(1);
   }
   if (mode === '--write') {

@@ -11,7 +11,7 @@ import { loadCore } from '../../support/core.mjs';
 import { testInZones } from '../../support/process-zone.mjs';
 
 const page = loadCore();
-const { Camera, ObserverCamera, IllegalArgumentException } = page;
+const { Camera, ObserverCamera, IllegalArgumentError } = page;
 const { Lens } = Camera;
 const DAY = 24 * 3600 * 1000;
 
@@ -101,7 +101,7 @@ test('Camera(String, 6 floats, long, Lens) and Camera(6 floats, long, Lens) keep
 test('Camera refuses a null id', () => {
   // CA:74 and CA:93 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
   for (const create of [() => new Camera(null, 1, 2, 3, 4, 5, 6), () => new Camera(null, 1, 2, 3, 4, 5, 6, 7, Lens.NORMAL)]) {
-    assert.throws(create, (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+    assert.throws(create, (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
   }
 });
 

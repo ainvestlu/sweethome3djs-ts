@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "target": "ES5",
+    "outFile": ".tsc-out/Bridges.js",
+    "types": [],
+    "newLine": "LF"
+  },
+  "files": [
+    "src/types/es-floor.d.ts",
+    "src/bridges/Errors.ts"
+  ]
+}

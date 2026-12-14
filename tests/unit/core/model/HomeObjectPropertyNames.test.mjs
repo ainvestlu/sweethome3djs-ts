@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadCore, plain } from '../../support/core.mjs';
 
-const { Label, Home, NoSuchElementException } = loadCore();
+const { Label, Home, NoSuchElementError } = loadCore();
 const lines = fs.readFileSync(new URL('../../fixtures/home-object/property-names.txt', import.meta.url), 'utf8').split('\n').filter((line) => !line.startsWith('#') && line !== '');
 const key = (text) => (text === '<null>' ? null : text);
 const show = (name) => (name === null ? '<null>' : name);
@@ -105,7 +105,7 @@ test('getPropertyNames is a live Set as Java\'s keySet() is: size, isEmpty, cont
   assert.equal(fresh.next(), 'b');
   assert.equal(fresh.next(), 'z');
   assert.equal(fresh.hasNext(), false);
-  assert.throws(() => fresh.next(), (ex) => ex instanceof NoSuchElementException && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
+  assert.throws(() => fresh.next(), (ex) => ex instanceof NoSuchElementError && ex.__classes[1] === 'java.util.NoSuchElementException' && ex.message === '');
   // the empty map and the singleton map list what they have and cannot change
   const none = new Label('t', 0, 0).getPropertyNames();
   assert.equal(none.isEmpty(), true);

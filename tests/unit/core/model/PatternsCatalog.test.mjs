@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { PatternsCatalog, CatalogTexture, URLContent, IllegalArgumentException } = page;
+const { PatternsCatalog, CatalogTexture, URLContent, IllegalArgumentError } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
 // a CatalogTexture is a TextureImage (it has a name)
@@ -33,7 +33,7 @@ test('PatternsCatalog.getPattern(String) returns the pattern with that name and 
   assert.equal(catalog.getPattern('crossHatch'), crossHatch);
   assert.equal(catalog.getPattern('hatchUp'), hatchs);
   assert.throws(() => catalog.getPattern('unknown'),
-    (e) => e instanceof IllegalArgumentException && e.message === 'No pattern with name unknown');
+    (e) => e instanceof IllegalArgumentError && e.message === 'No pattern with name unknown');
 });
 
 test('PatternsCatalog.getPattern((String) null) throws as Java does: a NullPointerException once a pattern is reached (PC:67-74) (defect 27)', () => {
@@ -43,7 +43,7 @@ test('PatternsCatalog.getPattern((String) null) throws as Java does: a NullPoint
   assert.throws(() => catalog.getPattern(null), (e) => e instanceof PageTypeError);
   const empty = new PatternsCatalog(pageArray(page, []));
   assert.throws(() => empty.getPattern(null),
-    (e) => e instanceof IllegalArgumentException && e.message === 'No pattern with name null');
+    (e) => e instanceof IllegalArgumentError && e.message === 'No pattern with name null');
 });
 
 test('PatternsCatalog.getPattern(int) throws IndexOutOfBoundsException for an index out of range (PC:59-61) (defect 29)', () => {

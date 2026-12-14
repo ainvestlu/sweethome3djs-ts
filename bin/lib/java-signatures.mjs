@@ -70,7 +70,8 @@ const MAX_DEPTH = 16;
 
 /**
  * The TypeScript name of each library type of `sh3djs/src/core/lib/`, by the Java qualified name it is checked against (page-code wave, plan 2,
- * P2-B). The Java side stays Java: this table is the one place that maps the two, so a rename of a library class is one entry here.
+ * P2-B), and of a bridge of `sh3djs/src/bridges/` that the audit names (`IllegalArgumentError`, the superclass of IllegalHomonymException; plan 3).
+ * The Java side stays Java: this table is the one place that maps the two, so a rename of a class is one entry here.
  */
 export const TS_NAMES = {
   'java.awt.Shape': 'Shape',
@@ -111,6 +112,7 @@ export const TS_NAMES = {
   'sun.java2d.pisces.Dasher': 'Dasher',
   'sun.java2d.pisces.Stroker': 'Stroker',
   'java.lang.InternalError': 'GeomInternalError',
+  'java.lang.IllegalArgumentException': 'IllegalArgumentError',
   'java.math.BigDecimal': 'BigDecimal',
   'java.math.RoundingMode': 'RoundingMode',
   'javax.swing.undo.AbstractUndoableEdit': 'AbstractUndoableEdit',
@@ -1672,7 +1674,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   // a Java superclass outside the core, and the TS class JSweet gives it (its type mappings and core.js / the j4ts libraries)
   const FOREIGN_SUPERCLASSES = {
     'java.lang.Exception': 'Error', 'java.lang.RuntimeException': 'Error', 'java.lang.Throwable': 'Error',
-    'java.lang.IllegalArgumentException': 'IllegalArgumentException', // the bridge of src/core.js, which the core throws for it
+    'java.lang.IllegalArgumentException': tsNameOf('java.lang.IllegalArgumentException', tsNames), // the bridge of src/bridges/Errors.ts, which the core throws for it
     'java.util.EventObject': 'EventObject', 'javax.swing.undo.AbstractUndoableEdit': tsNameOf('javax.swing.undo.AbstractUndoableEdit', tsNames),
     'org.xml.sax.helpers.DefaultHandler': 'DefaultHandler', // SAXParserJSweetAdapter's type mapping
   };
@@ -3076,7 +3078,9 @@ export function scriptSources({ tree = ROOT, at = null, repo = gitDir } = {}) {
     : (dir) => readdirSync(join(tree, dir));
   // the logic project's config was sh3djs/tsconfig.core.json before the page-code wave (P1-T1): a commit before the rename has the old name
   const tsconfig = JSON.parse(read(list('sh3djs').includes('tsconfig.logic.json') ? 'sh3djs/tsconfig.logic.json' : 'sh3djs/tsconfig.core.json'));
-  const tsFiles = tsconfig.files.map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
+  // the bridges project (page-code wave, plan 3) is compiled first, and its ES floor declarations are listed by both projects: a commit before it has no such config
+  const bridges = list('sh3djs').includes('tsconfig.bridges.json') ? JSON.parse(read('sh3djs/tsconfig.bridges.json')).files : [];
+  const tsFiles = [...new Set([...bridges, ...tsconfig.files])].map((f) => ({ path: 'sh3djs/' + f, text: read('sh3djs/' + f) }));
   const js = list('sh3djs/src').filter((f) => f.endsWith('.js')).sort().map((f) => ({ path: 'sh3djs/src/' + f, text: read('sh3djs/src/' + f) }));
   // the hand-written files the build ships: those bin/lib/build-dist.mjs names
   const buildDist = read('bin/lib/build-dist.mjs');

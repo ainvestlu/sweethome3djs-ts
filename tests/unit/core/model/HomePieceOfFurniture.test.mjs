@@ -119,7 +119,7 @@ test('HomePieceOfFurniture.setModelTransformations(Transformation[]) fires once 
 // values printed by OpenJDK 21 running HomePieceOfFurniture.java of bb90e71 (a probe building the same pieces) are Java floats; the
 // core computes in doubles, so they are compared within 1E-5 relatively (ruling P3-C; closeTo).
 const PageTypeError = vm.runInContext('TypeError', page);
-const { IllegalStateException, Level, HomeMaterial, HomeTexture, CatalogTexture, Transformation, TextStyle, Wall, HomeFurnitureGroup } = page;
+const { IllegalStateError, Level, HomeMaterial, HomeTexture, CatalogTexture, Transformation, TextStyle, Wall, HomeFurnitureGroup } = page;
 
 /** Asserts <code>actual</code> is within 1E-5 of the Java float <code>expected</code>, relatively (P3-C). */
 function closeTo(actual, expected, message) {
@@ -135,7 +135,7 @@ function allEventsOf(piece) {
 
 /** Asserts that <code>call</code> throws Java's IllegalStateException with <code>message</code>. */
 function assertIllegalState(call, message) {
-  assert.throws(call, (error) => error instanceof IllegalStateException && error.message === message);
+  assert.throws(call, (error) => error instanceof IllegalStateError && error.message === message);
 }
 
 // A catalog piece fixed in size, texture and horizontal rotation: the 31-argument constructor with resizable, deformable, texturable

@@ -72,7 +72,7 @@ abstract class HomeObject {
      */
     public constructor(id: string | null = HomeObject.createId(HomeObject.ID_DEFAULT_PREFIX)) {
         if (id == null) {
-            throw new IllegalArgumentException("ID must exist");
+            throw new IllegalArgumentError("ID must exist");
         }
         this.id = id;
     }
@@ -205,7 +205,7 @@ abstract class HomeObject {
      */
     public setProperty(name: string | null, value: Object | null): void {
         if (value != null && typeof value !== "string" && !Objects.implementsInterface<Content>(value, "com.eteks.sweethome3d.model.Content")) {
-            throw new IllegalArgumentException("Property value can be only a string or a content, not an instance of class "
+            throw new IllegalArgumentError("Property value can be only a string or a content, not an instance of class "
                 + Objects.getClassName(value));
         }
         const oldValue = this.getPropertyValue(name);

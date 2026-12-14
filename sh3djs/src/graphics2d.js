@@ -705,7 +705,7 @@ AbstractAction.LARGE_ICON_KEY = "SwingLargeIconKey";
  * @param {java.awt.event.ActionEvent} ev
  */
 AbstractAction.prototype.actionPerformed = function(ev) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**

@@ -291,7 +291,7 @@ function ModelPreviewComponent(canvasId, pitchAndScaleChangeSupported, transform
             if (nodeParent instanceof Group3D) {
               mat4.mul(transform, userActionsListener.getTransformBetweenNodes(nodeParent, parent, ignoreTranslation), transform);
             } else {
-              throw new IllegalStateException("Can't retrieve node transform");
+              throw new IllegalStateError("Can't retrieve node transform");
             }
           }
           return transform;

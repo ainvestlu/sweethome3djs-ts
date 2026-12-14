@@ -33,7 +33,7 @@ test('a file missing from the record, or an extra key, is refused', () => {
   delete r[B];
   assert.deepEqual(recordProblems(r, files), [`tests/unit/core/coverage.json: missing ${B}`]);
   const extra = { ...record(), 'sh3djs/src/core/model/C.ts': entry() };
-  assert.deepEqual(recordProblems(extra, files), ['tests/unit/core/coverage.json: sh3djs/src/core/model/C.ts is not a file of the logic project']);
+  assert.deepEqual(recordProblems(extra, files), ['tests/unit/core/coverage.json: sh3djs/src/core/model/C.ts is not a file of a project']);
 });
 
 test('unsorted keys are refused', () => {

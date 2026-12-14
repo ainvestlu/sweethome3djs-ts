@@ -238,7 +238,7 @@ class Compass extends HomeObject implements Selectable {
     public setTimeZone(timeZone: string | null): void {
         if (timeZone !== this.timeZone) {
             if (timeZone == null) {
-                throw new IllegalArgumentException("Time zone ID can't be null");
+                throw new IllegalArgumentError("Time zone ID can't be null");
             }
             const oldTimeZone = this.timeZone;
             this.timeZone = TimeZone.getTimeZone(timeZone).getID();
@@ -255,7 +255,7 @@ class Compass extends HomeObject implements Selectable {
         if (this.pointsCache == null) {
             if (this.diameter < 0) {
                 // Java reads its RectIterator, done at once for a negative size: currentSegment throws (defect 174)
-                throw new NoSuchElementException("rect iterator out of bounds");
+                throw new NoSuchElementError("rect iterator out of bounds");
             }
             const rotation = AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
             const square = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);

@@ -354,7 +354,7 @@ UserPreferences.prototype.getLocalizedStringKeys = function(resourceFamily) {
     }
     return Object.getOwnPropertyNames(keys);
   } else {
-    throw new IllegalArgumentException("unsupported family");
+    throw new IllegalArgumentError("unsupported family");
   }
 }
 
@@ -1984,7 +1984,7 @@ RecordedUserPreferences.prototype.resetIgnoredActionTips = function() {
  * @ignore
  */
 RecordedUserPreferences.prototype.addLanguageLibrary = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -1992,7 +1992,7 @@ RecordedUserPreferences.prototype.addLanguageLibrary = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.languageLibraryExists = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -2000,7 +2000,7 @@ RecordedUserPreferences.prototype.languageLibraryExists = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.furnitureLibraryExists = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -2008,7 +2008,7 @@ RecordedUserPreferences.prototype.furnitureLibraryExists = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.addFurnitureLibrary = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -2016,7 +2016,7 @@ RecordedUserPreferences.prototype.addFurnitureLibrary = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.texturesLibraryExists = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -2024,7 +2024,7 @@ RecordedUserPreferences.prototype.texturesLibraryExists = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.addTexturesLibrary = function(location) {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**
@@ -2032,7 +2032,7 @@ RecordedUserPreferences.prototype.addTexturesLibrary = function(location) {
  * @ignore
  */
 RecordedUserPreferences.prototype.getLibraries = function() {
-  throw new UnsupportedOperationException();
+  throw new UnsupportedOperationError();
 }
 
 /**

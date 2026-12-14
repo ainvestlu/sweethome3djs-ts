@@ -588,7 +588,7 @@ class HomeFurnitureController implements Controller {
                                     this.modelPresetTransformations.push(transformations);
                                 } catch (ex) {
                                     // Java catches a NumberFormatException only, and prints it with System.out (its toString: the class and the message)
-                                    if (!(ex instanceof NumberFormatException)) {
+                                    if (!(ex instanceof NumberFormatError)) {
                                         throw ex;
                                     }
                                     console.info("Invalid value in preset transformations matrices for " + catalogId + "\n" + "java.lang.NumberFormatException: " + ex.message);
@@ -1451,7 +1451,7 @@ class HomeFurnitureController implements Controller {
     public getModelPresetTransformations(index: number): Transformation[] {
         // Collections.emptyList().get(index) of an empty selection says "Index: <index>", an ArrayList's get its length (defect 434)
         if (this.modelPresetTransformations === HomeFurnitureController.EMPTY_PRESETS) {
-            throw new IndexOutOfBoundsException("Index: " + index);
+            throw new IndexOutOfBoundsError("Index: " + index);
         }
         return this.modelPresetTransformations[Objects.checkIndex(index, this.modelPresetTransformations.length)];
     }
@@ -1712,7 +1712,7 @@ class HomeFurnitureController implements Controller {
                             price = price.setScale(fractionDigits, RoundingMode.HALF_UP);
                         } catch (ex) {
                             // Unknown currency: Java catches an IllegalArgumentException only, a null currency is its NullPointerException
-                            if (!(ex instanceof IllegalArgumentException)) {
+                            if (!(ex instanceof IllegalArgumentError)) {
                                 throw ex;
                             }
                         }
@@ -1843,7 +1843,7 @@ class HomeFurnitureController implements Controller {
             if (modification.lightPower != null) {
                 // (HomeLight)piece (HFC:2118): a piece that is not a light is a ClassCastException (defect 435)
                 if (!(piece instanceof HomeLight)) {
-                    throw ClassCastException.cannotCast(Objects.getClassName(piece), "com.eteks.sweethome3d.model.HomeLight");
+                    throw ClassCastError.cannotCast(Objects.getClassName(piece), "com.eteks.sweethome3d.model.HomeLight");
                 }
                 piece.setPower(modification.lightPower);
             }

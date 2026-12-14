@@ -122,7 +122,7 @@ test('Polyline.addPoint(float, float, int) inserts the point at the index and sh
 // HO:<line>). The values marked "printed by OpenJDK 21" were checked by running Polyline.java, HomeObject.java and Level.java of
 // bb90e71 (Ruling L). Lengths are Java floats computed here in doubles: compared within 1E-5 relative (P3-C).
 const TypeErrorOfPage = vm.runInContext('TypeError', page);
-const { IllegalArgumentException, Level } = page;
+const { IllegalArgumentError, Level } = page;
 
 /** The events the polyline fires, as [property, old value, new value], arrays copied into this realm. */
 function events(line) {
@@ -160,7 +160,7 @@ test('Polyline constructors keep null styles as Java stores them, and set no sty
 
 test('Polyline(String, ...) refuses a null id (HO:69-72)', () => {
   // PL:103-105 and PL:133-137 call HomeObject(id), which throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
-  const refused = (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist';
+  const refused = (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist';
   assert.throws(() => new Polyline(null, points()), refused);
   assert.throws(() => new Polyline(null, points(), 1, CapStyle.BUTT, JoinStyle.MITER, DashStyle.SOLID, 0, ArrowStyle.NONE,
     ArrowStyle.NONE, false, 0), refused);

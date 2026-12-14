@@ -1108,7 +1108,7 @@ test('levels are ordered by Float.compare of their elevations: -0 before 0, NaN 
 
 /** Asserts that `call` throws the bridge IndexOutOfBoundsException with OpenJDK 21's message of ArrayList.add(int, E) (rangeCheckForAdd). */
 function assertAddOutOfBounds(call, index, size) {
-  assert.throws(call, (e) => e instanceof page.IndexOutOfBoundsException && e.__classes[1] === 'java.lang.IndexOutOfBoundsException'
+  assert.throws(call, (e) => e instanceof page.IndexOutOfBoundsError && e.__classes[1] === 'java.lang.IndexOutOfBoundsException'
     && e.message === `Index: ${index}, Size: ${size}`);
 }
 
@@ -1456,7 +1456,7 @@ test('clone and Home(Home) throw Java\'s IndexOutOfBoundsException for an item, 
   // HJ:2025-2073: destination.levels.get(source.levels.indexOf(level)) for each item's level, the selected level and each printed
   // level; ArrayList.get(-1) throws; printed by OpenJDK 21: "Index -1 out of bounds for length 2" for each kind, "... length 0" for a
   // printed level of a home without levels
-  const outOfBounds = (length) => (e) => e instanceof page.IndexOutOfBoundsException
+  const outOfBounds = (length) => (e) => e instanceof page.IndexOutOfBoundsError
     && e.__classes[1] === 'java.lang.IndexOutOfBoundsException' && e.message === `Index -1 out of bounds for length ${length}`;
   const foreign = new Level('foreign', 0, 12, 250);
   const kinds = [
