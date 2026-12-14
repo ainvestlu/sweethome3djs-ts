@@ -260,9 +260,9 @@ test('TexturesCategory finds its textures by identity and refuses to delete one 
   assert.equal(before.length, 1);
 });
 
-// Review Focus 3: the page subclasses TexturesCatalog as sh3djs/src/DefaultTexturesCatalog.js:29-53 does,
+// Review Focus 3: the page subclasses TexturesCatalog as sh3djs/src/DefaultTexturesCatalog.ts does,
 // `TexturesCatalog.call(this)` then `DefaultTexturesCatalog.prototype = Object.create(TexturesCatalog.prototype)`.
-test('a JS subclass made with TexturesCatalog.call(this) gets the catalog\'s state and methods (DefaultTexturesCatalog.js:29-53)', () => {
+test('a JS subclass made with TexturesCatalog.call(this) gets the catalog\'s state and methods (DefaultTexturesCatalog.ts)', () => {
   const Subclass = vm.runInContext(`(function () {
     function Subclass() {
       TexturesCatalog.call(this);

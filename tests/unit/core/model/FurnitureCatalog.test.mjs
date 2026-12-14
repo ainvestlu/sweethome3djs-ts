@@ -299,10 +299,10 @@ test('FurnitureCategory.hashCode() is its name\'s String.hashCode (FG:121-124)',
   assert.throws(() => new FurnitureCategory(null).hashCode(), (e) => e instanceof PageTypeError);
 });
 
-// Review Focus 2: the page subclasses FurnitureCatalog as sh3djs/src/DefaultFurnitureCatalog.js:29-50 does,
+// Review Focus 2: the page subclasses FurnitureCatalog as sh3djs/src/DefaultFurnitureCatalog.ts does,
 // `FurnitureCatalog.call(this)` then `DefaultFurnitureCatalog.prototype = Object.create(FurnitureCatalog.prototype)`. The page file
 // is loaded read-only (its two-argument form with no catalog URL reads nothing).
-const pageWithCatalog = loadCore({ application: ['DefaultFurnitureCatalog.js'] });
+const pageWithCatalog = loadCore({ application: [] });
 
 function defaultCatalog() {
   return new pageWithCatalog.DefaultFurnitureCatalog(pageArray(pageWithCatalog, []), 'test://furniture/');
@@ -312,7 +312,7 @@ function pagePiece(id, name) {
     pageArray(pageWithCatalog, IDENTITY), null, true, true, true, null, null);
 }
 
-test('DefaultFurnitureCatalog, made with FurnitureCatalog.call(this), gets the catalog\'s state and methods (DefaultFurnitureCatalog.js:29-50)', () => {
+test('DefaultFurnitureCatalog, made with FurnitureCatalog.call(this), gets the catalog\'s state and methods (DefaultFurnitureCatalog.ts)', () => {
   const catalog = defaultCatalog();
   const other = defaultCatalog();
   assert.ok(catalog instanceof pageWithCatalog.FurnitureCatalog);
@@ -384,7 +384,7 @@ test('two furniture listener objects are told and removed each on its own (FC:60
 });
 
 test('DefaultFurnitureCatalog keeps its furniture listener objects as FurnitureCatalog does: added twice, removed once, never added (FC:60-69) (defect 48)', () => {
-  // Review Focus 2 with listener objects (DefaultFurnitureCatalog.js:29-50, FurnitureCatalog.call(this))
+  // Review Focus 2 with listener objects (DefaultFurnitureCatalog.ts, FurnitureCatalog.call(this))
   const catalog = defaultCatalog();
   const other = defaultCatalog();
   let count = 0;

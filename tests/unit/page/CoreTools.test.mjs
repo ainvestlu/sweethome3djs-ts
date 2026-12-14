@@ -228,6 +228,10 @@ test('a map object holds a string key as a property and any other key in a list 
   assert.equal(CoreTools.removeFromMap(map, 'a'), null);
   assert.equal(CoreTools.removeFromMap(map, 'b'), 0);
   assert.deepEqual(plain(CoreTools.valuesFromMap(map)), []);
+  // a get with an object key before any put (PlanComponent's caches are asked first): nothing is found, and the entry list is there
+  const untouched = pageObject(page, {});
+  assert.equal(CoreTools.getFromMap(untouched, pageKey(7).key), null);
+  assert.deepEqual(plain(untouched.entries), []);
   // objects with equals and hashCode: an equal key finds the entry, another does not
   const first = pageKey(1);
   const equalToFirst = pageKey(1);

@@ -23,7 +23,7 @@ const unescape = (text) => text.replace(/\\(\\|u[0-9a-f]{4})/g, (m, e) => (e ===
 const LABEL_ROWS = fs.readFileSync(path.join(ROOT, 'tests', 'unit', 'fixtures', 'page', 'resource-action', 'java-output.txt'), 'utf8')
   .split('\n').filter((line) => line.startsWith('L\t')).map((line) => line.split('\t').slice(1).map(unescape));
 
-const page = loadCore({ application: ['UserPreferences.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js'], stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout', 'navigator'] });
+const page = loadCore({ application: ['UserPreferences.js'], stubs: ['XMLHttpRequest', 'localStorage', 'setTimeout', 'navigator'] });
 const { ResourceAction, AbstractAction } = page;
 
 /** Preferences whose localized strings are the given ones; `asked` lists the (family, key, arguments) of every getLocalizedString. A key that is not given is Java's IllegalArgumentException. */

@@ -6,7 +6,7 @@
 // The page code reads its resources with a synchronous XMLHttpRequest, writes with localStorage and schedules with setTimeout: the
 // minimal stubs of tests/unit/support/browser-stubs.mjs ('XMLHttpRequest', 'localStorage', 'setTimeout') stand in for them; the
 // scripts are loaded in their page order, with the sources they need (LengthUnit.js gives the units,
-// DefaultFurnitureCatalog.js and DefaultTexturesCatalog.js read the catalogues).
+// DefaultFurnitureCatalog.ts and DefaultTexturesCatalog.ts read the catalogues).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +16,7 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const RESOURCES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs', 'resources');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(RESOURCES, name), 'utf8'));
-const APPLICATION = ['UserPreferences.js', 'DefaultFurnitureCatalog.js', 'DefaultTexturesCatalog.js'];
+const APPLICATION = ['UserPreferences.js'];
 const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */
@@ -200,7 +200,7 @@ test('DefaultUserPreferences() reads the furniture and textures catalogues from 
 });
 
 test('the bundled catalogue\'s sizes hold their floats, and setWidth of a home copy with the size read changes nothing (CPF:778-870, defect 333)', () => {
-  // DefaultFurnitureCatalog.js:294-296 reads width, depth and height with parseFloat, doubles; Java's reader parses floats
+  // DefaultFurnitureCatalog.ts reads width, depth and height with Floats.parseFloat, as Java's reader parses floats (defect 664)
   // (DefaultFurnitureCatalog.java:762-764), which CatalogPieceOfFurniture stores (CPF:808-810) and HomePieceOfFurniture compares
   // (HPF setWidth: `width != this.width`). Counted from the JSON file: 35 of the sizes are not floats.
   const page = fresh('en');
@@ -213,7 +213,7 @@ test('the bundled catalogue\'s sizes hold their floats, and setWidth of a home c
   const pieceKeys = Object.keys(furnitureJson).filter((key) => /^name#\d+$/.test(key));
   const expected = pieceKeys.map((key) => {
     const index = key.slice(5);
-    return [furnitureJson[key], ...['width', 'depth', 'height'].map((size) => f(parseFloat(furnitureJson[`${size}#${index}`])))];
+    return [furnitureJson[key], ...['width', 'depth', 'height'].map((size) => page.Floats.parseFloat(furnitureJson[`${size}#${index}`]))];
   });
   const pieces = plain(preferences.getFurnitureCatalog().getCategories()).flatMap((category) => plain(category.getFurniture()));
   const actual = pieces.map((piece) => [piece.getName(), piece.getWidth(), piece.getDepth(), piece.getHeight()]);

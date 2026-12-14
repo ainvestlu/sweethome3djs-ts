@@ -217,6 +217,10 @@ The names in a `NullPointerException`'s message (plan 4, Task 8 review; `docs/RE
 names a parameter and a source local as `-g` prints them (defects 53, 196, 209), and a synthetic local, which javac never names (a
 for-each's array or index), by the `<localN>` printed.
 
+### The default catalogues' Java fixture
+
+`tests/unit/fixtures/page/default-catalogs/java-output.txt` holds what Java's `DefaultFurnitureCatalog` and `DefaultTexturesCatalog` (bb90e71) read, printed by OpenJDK 21: one line per piece of furniture and per texture, sorted by id, as `name=value` fields separated by tabs (floats as `Float.toString`, contents by the last segment of their URL, an array's length after a `#`). Its `#` lines are the program (`Probe.java`) and the commands that print the file again, with the harness above (the stub of `com.apple.eio.FileManager` included). Runs: `bundled` in four locales (the first prints every line, a later one only the fields that differ from the first's), `synthetic` (the root bundles shadowed by `synthetic/com/eteks/sweethome3d/io/*.properties`, which hold entries the bundled catalogue lacks and intentional trailing spaces) and `dates` (`SimpleDateFormat("yyyy-MM-dd").parse` of 36 texts). `tests/unit/page/DefaultCatalogs.test.mjs` reads the same catalogues in the page (the JSON files of `sh3djs/resources` through the `XMLHttpRequest` stub, the synthetic ones as bundles) and prints each object with `tests/unit/support/catalog-lines.mjs`, in the same format. A difference names the id and the field. Content URLs are compared by file name only: Java's are classpath URLs, the page's are the base URL plus the file name.
+
 ## Libraries (`sh3djs/src/core/lib/`)
 
 The libraries that used to be vendored (JSweet conversions of Java, JavaScript ports) are rewritten as our own TypeScript, one

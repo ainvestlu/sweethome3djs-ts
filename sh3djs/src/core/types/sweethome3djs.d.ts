@@ -18,6 +18,9 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 declare class UserPreferences {
+    /** Returns the bundles of the catalogue <code>resourceClass</code> (<code>"DefaultFurnitureCatalog"</code>, UserPreferences.js), the most specific locale first. */
+    getResourceBundles(resourceClass: string): (CoreTools.ResourceBundle | null | undefined)[];
+
     /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
     getPatternsCatalog(): PatternsCatalog | null;
 
