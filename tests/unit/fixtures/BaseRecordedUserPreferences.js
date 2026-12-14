@@ -1,24 +1,6 @@
-/*
- * UserPreferences.js
- *
- * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
- */
-
-// Requires core.js
+// The RecordedUserPreferences of the base commit ed99785 (sh3djs/src/UserPreferences.js, lines 28-897, upstream's JS edition), renamed
+// BaseRecordedUserPreferences and otherwise unchanged. tests/unit/page/RecordedUserPreferences.test.mjs runs it in the page next to the
+// TypeScript class to check that each reads what the other wrote (plan 4, Task 5, review focus 2). Never edited: it is the oracle.
 
 /**
  * User's preferences, synchronized with a backend.
@@ -46,7 +28,7 @@
  * @author Louis Grignon
  * @author Emmanuel Puybaret
  */
-function RecordedUserPreferences(configuration) {
+function BaseRecordedUserPreferences(configuration) {
   UserPreferences.call(this);
 
   if (configuration !== undefined) {
@@ -85,42 +67,42 @@ function RecordedUserPreferences(configuration) {
   }
 
 }
-RecordedUserPreferences.prototype = Object.create(UserPreferences.prototype);
-RecordedUserPreferences.prototype.constructor = RecordedUserPreferences;
+BaseRecordedUserPreferences.prototype = Object.create(UserPreferences.prototype);
+BaseRecordedUserPreferences.prototype.constructor = BaseRecordedUserPreferences;
 
-RecordedUserPreferences.LANGUAGE                                  = "language";
-RecordedUserPreferences.UNIT                                      = "unit";
-RecordedUserPreferences.CURRENCY                                  = "currency";
-RecordedUserPreferences.VALUE_ADDED_TAX_ENABLED                   = "valueAddedTaxEnabled";
-RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE        = "defaultValueAddedTaxPercentage";
-RecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE          = "furnitureCatalogViewedInTree";
-RecordedUserPreferences.NAVIGATION_PANEL_VISIBLE                  = "navigationPanelVisible";
-RecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED                = "editingIn3DViewEnabled";
-RecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED = "aerialViewCenteredOnSelectionEnabled";
-RecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE        = "observerCameraSelectedAtChange";
-RecordedUserPreferences.MAGNETISM_ENABLED                         = "magnetismEnabled";
-RecordedUserPreferences.RULERS_VISIBLE                            = "rulersVisible";
-RecordedUserPreferences.GRID_VISIBLE                              = "gridVisible";
-RecordedUserPreferences.DEFAULT_FONT_NAME                         = "defaultFontName";
-RecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP                 = "furnitureViewedFromTop";
-RecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE                 = "furnitureModelIconSize";
-RecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED            = "roomFloorColoredOrTextured";
-RecordedUserPreferences.WALL_PATTERN                              = "wallPattern";
-RecordedUserPreferences.NEW_WALL_PATTERN                          = "newWallPattern";
-RecordedUserPreferences.NEW_WALL_THICKNESS                        = "newWallThickness";
-RecordedUserPreferences.NEW_WALL_HEIGHT                           = "newHomeWallHeight";
-RecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS              = "newWallBaseboardThickness";
-RecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT                 = "newWallBaseboardHeight";
-RecordedUserPreferences.NEW_FLOOR_THICKNESS                       = "newFloorThickness";
-RecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY              = "autoSaveDelayForRecovery";
-RecordedUserPreferences.RECENT_HOMES                              = "recentHomes#";
-RecordedUserPreferences.IGNORED_ACTION_TIP                        = "ignoredActionTip#";
-RecordedUserPreferences.TEXTURE_NAME                              = "textureName#";
-RecordedUserPreferences.TEXTURE_CREATOR                           = "textureCreator#";
-RecordedUserPreferences.TEXTURE_CATEGORY                          = "textureCategory#";
-RecordedUserPreferences.TEXTURE_IMAGE                             = "textureImage#";
-RecordedUserPreferences.TEXTURE_WIDTH                             = "textureWidth#";
-RecordedUserPreferences.TEXTURE_HEIGHT                            = "textureHeight#";
+BaseRecordedUserPreferences.LANGUAGE                                  = "language";
+BaseRecordedUserPreferences.UNIT                                      = "unit";
+BaseRecordedUserPreferences.CURRENCY                                  = "currency";
+BaseRecordedUserPreferences.VALUE_ADDED_TAX_ENABLED                   = "valueAddedTaxEnabled";
+BaseRecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE        = "defaultValueAddedTaxPercentage";
+BaseRecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE          = "furnitureCatalogViewedInTree";
+BaseRecordedUserPreferences.NAVIGATION_PANEL_VISIBLE                  = "navigationPanelVisible";
+BaseRecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED                = "editingIn3DViewEnabled";
+BaseRecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED = "aerialViewCenteredOnSelectionEnabled";
+BaseRecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE        = "observerCameraSelectedAtChange";
+BaseRecordedUserPreferences.MAGNETISM_ENABLED                         = "magnetismEnabled";
+BaseRecordedUserPreferences.RULERS_VISIBLE                            = "rulersVisible";
+BaseRecordedUserPreferences.GRID_VISIBLE                              = "gridVisible";
+BaseRecordedUserPreferences.DEFAULT_FONT_NAME                         = "defaultFontName";
+BaseRecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP                 = "furnitureViewedFromTop";
+BaseRecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE                 = "furnitureModelIconSize";
+BaseRecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED            = "roomFloorColoredOrTextured";
+BaseRecordedUserPreferences.WALL_PATTERN                              = "wallPattern";
+BaseRecordedUserPreferences.NEW_WALL_PATTERN                          = "newWallPattern";
+BaseRecordedUserPreferences.NEW_WALL_THICKNESS                        = "newWallThickness";
+BaseRecordedUserPreferences.NEW_WALL_HEIGHT                           = "newHomeWallHeight";
+BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS              = "newWallBaseboardThickness";
+BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT                 = "newWallBaseboardHeight";
+BaseRecordedUserPreferences.NEW_FLOOR_THICKNESS                       = "newFloorThickness";
+BaseRecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY              = "autoSaveDelayForRecovery";
+BaseRecordedUserPreferences.RECENT_HOMES                              = "recentHomes#";
+BaseRecordedUserPreferences.IGNORED_ACTION_TIP                        = "ignoredActionTip#";
+BaseRecordedUserPreferences.TEXTURE_NAME                              = "textureName#";
+BaseRecordedUserPreferences.TEXTURE_CREATOR                           = "textureCreator#";
+BaseRecordedUserPreferences.TEXTURE_CATEGORY                          = "textureCategory#";
+BaseRecordedUserPreferences.TEXTURE_IMAGE                             = "textureImage#";
+BaseRecordedUserPreferences.TEXTURE_WIDTH                             = "textureWidth#";
+BaseRecordedUserPreferences.TEXTURE_HEIGHT                            = "textureHeight#";
 
 /**
  * Returns value of property in properties map, and return defaultValue if value is null or undefined.
@@ -130,7 +112,7 @@ RecordedUserPreferences.TEXTURE_HEIGHT                            = "textureHeig
  * @return {any} property's value
  * @private
  */
-RecordedUserPreferences.prototype.getProperty = function(properties, propertyKey, defaultValue) {
+BaseRecordedUserPreferences.prototype.getProperty = function(properties, propertyKey, defaultValue) {
   if (properties[propertyKey] === undefined || properties[propertyKey] === null) {
     return defaultValue;
   }
@@ -142,7 +124,7 @@ RecordedUserPreferences.prototype.getProperty = function(properties, propertyKey
  * @return {string, string}
  * @private
  */
-RecordedUserPreferences.prototype.getProperties = function() {
+BaseRecordedUserPreferences.prototype.getProperties = function() {
   return this.properties;
 }
 
@@ -153,7 +135,7 @@ RecordedUserPreferences.prototype.getProperties = function() {
  * @param {any} propertyValue
  * @private
  */
-RecordedUserPreferences.prototype.setProperty = function(properties, propertyKey, propertyValue) {
+BaseRecordedUserPreferences.prototype.setProperty = function(properties, propertyKey, propertyValue) {
   properties[propertyKey] = propertyValue;
 }
 
@@ -163,7 +145,7 @@ RecordedUserPreferences.prototype.setProperty = function(properties, propertyKey
  * @param {string} propertyKey
  * @private
  */
-RecordedUserPreferences.prototype.removeProperty = function(properties, propertyKey) {
+BaseRecordedUserPreferences.prototype.removeProperty = function(properties, propertyKey) {
   delete properties[propertyKey];
 }
 
@@ -174,8 +156,8 @@ RecordedUserPreferences.prototype.removeProperty = function(properties, property
  * @param {boolean}        updateCatalogs  
  * @private
  */
-RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(properties, defaultUserLanguage, updateCatalogs) {
-  this.setLanguage(this.getProperty(properties, RecordedUserPreferences.LANGUAGE, defaultUserLanguage));
+BaseRecordedUserPreferences.prototype.updatePreferencesFromProperties = function(properties, defaultUserLanguage, updateCatalogs) {
+  this.setLanguage(this.getProperty(properties, BaseRecordedUserPreferences.LANGUAGE, defaultUserLanguage));
 
   // Read default furniture and textures catalog
   if (updateCatalogs) {
@@ -191,17 +173,17 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
   this.setPatternsCatalog(patternsCatalog);
 
   // Read other preferences
-  var unit = LengthUnit[this.getProperty(properties, RecordedUserPreferences.UNIT)];
+  var unit = LengthUnit[this.getProperty(properties, BaseRecordedUserPreferences.UNIT)];
   if (!unit) {
     unit = defaultPreferences.getLengthUnit();
   }
   this.setUnit(unit);
 
-  this.setCurrency(this.getProperty(properties, RecordedUserPreferences.CURRENCY, defaultPreferences.getCurrency()));
+  this.setCurrency(this.getProperty(properties, BaseRecordedUserPreferences.CURRENCY, defaultPreferences.getCurrency()));
   this.setValueAddedTaxEnabled(
-      this.getProperty(properties, RecordedUserPreferences.VALUE_ADDED_TAX_ENABLED, 
+      this.getProperty(properties, BaseRecordedUserPreferences.VALUE_ADDED_TAX_ENABLED, 
           '' + defaultPreferences.isValueAddedTaxEnabled()) == 'true');
-  var percentage = this.getProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE);
+  var percentage = this.getProperty(properties, BaseRecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE);
   var valueAddedTaxPercentage = defaultPreferences.getDefaultValueAddedTaxPercentage();
   if (percentage !== null) {
     try {
@@ -211,38 +193,38 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
   }
   this.setDefaultValueAddedTaxPercentage(valueAddedTaxPercentage);
   this.setFurnitureCatalogViewedInTree(
-      this.getProperty(properties, RecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE, 
+      this.getProperty(properties, BaseRecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE, 
           '' + defaultPreferences.isFurnitureCatalogViewedInTree()) == 'true');
   this.setNavigationPanelVisible(
-      this.getProperty(properties, RecordedUserPreferences.NAVIGATION_PANEL_VISIBLE, 
+      this.getProperty(properties, BaseRecordedUserPreferences.NAVIGATION_PANEL_VISIBLE, 
           '' + defaultPreferences.isNavigationPanelVisible()) == 'true');
   this.setEditingIn3DViewEnabled(
-      this.getProperty(properties, RecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED, 
+      this.getProperty(properties, BaseRecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED, 
           '' + defaultPreferences.isEditingIn3DViewEnabled()) == 'true');
   this.setAerialViewCenteredOnSelectionEnabled(
-      this.getProperty(properties, RecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED,
+      this.getProperty(properties, BaseRecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED,
           '' + defaultPreferences.isAerialViewCenteredOnSelectionEnabled()) == 'true');
   this.setObserverCameraSelectedAtChange(
-      this.getProperty(properties, RecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE, 
+      this.getProperty(properties, BaseRecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE, 
           '' + defaultPreferences.isObserverCameraSelectedAtChange()) == 'true');
   this.setMagnetismEnabled(
-      this.getProperty(properties, RecordedUserPreferences.MAGNETISM_ENABLED, 'true') == 'true');
+      this.getProperty(properties, BaseRecordedUserPreferences.MAGNETISM_ENABLED, 'true') == 'true');
   this.setRulersVisible(
-      this.getProperty(properties, RecordedUserPreferences.RULERS_VISIBLE, '' + defaultPreferences.isRulersVisible()) == 'true');
+      this.getProperty(properties, BaseRecordedUserPreferences.RULERS_VISIBLE, '' + defaultPreferences.isRulersVisible()) == 'true');
   this.setGridVisible(
-      this.getProperty(properties, RecordedUserPreferences.GRID_VISIBLE, '' + defaultPreferences.isGridVisible()) == 'true');
-  this.setDefaultFontName(this.getProperty(properties, RecordedUserPreferences.DEFAULT_FONT_NAME, defaultPreferences.getDefaultFontName()));
+      this.getProperty(properties, BaseRecordedUserPreferences.GRID_VISIBLE, '' + defaultPreferences.isGridVisible()) == 'true');
+  this.setDefaultFontName(this.getProperty(properties, BaseRecordedUserPreferences.DEFAULT_FONT_NAME, defaultPreferences.getDefaultFontName()));
   this.setFurnitureViewedFromTop(
-      this.getProperty(properties, RecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP, 
+      this.getProperty(properties, BaseRecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP, 
           '' + defaultPreferences.isFurnitureViewedFromTop()) == 'true');
-  this.setFurnitureModelIconSize(parseInt(this.getProperty(properties, RecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE,  
+  this.setFurnitureModelIconSize(parseInt(this.getProperty(properties, BaseRecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE,  
       '' + defaultPreferences.getFurnitureModelIconSize())));
   this.setFloorColoredOrTextured(
-      this.getProperty(properties, RecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED, 
+      this.getProperty(properties, BaseRecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED, 
           '' + defaultPreferences.isRoomFloorColoredOrTextured()) == 'true');
 
   try {
-    this.setWallPattern(patternsCatalog.getPattern(this.getProperty(properties, RecordedUserPreferences.WALL_PATTERN, 
+    this.setWallPattern(patternsCatalog.getPattern(this.getProperty(properties, BaseRecordedUserPreferences.WALL_PATTERN, 
         defaultPreferences.getWallPattern().getName())));
   } catch (ex) {
     // Ensure wall pattern always exists even if new patterns are added in future versions
@@ -251,31 +233,31 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
 
   try {
     if (defaultPreferences.getNewWallPattern() != null) {
-      this.setNewWallPattern(patternsCatalog.getPattern(this.getProperty(properties, RecordedUserPreferences.NEW_WALL_PATTERN,
+      this.setNewWallPattern(patternsCatalog.getPattern(this.getProperty(properties, BaseRecordedUserPreferences.NEW_WALL_PATTERN,
           defaultPreferences.getNewWallPattern().getName())));
     }
   } catch (ex) {
     // Keep new wall pattern unchanged
   }
 
-  this.setNewWallThickness(parseFloat(this.getProperty(properties, RecordedUserPreferences.NEW_WALL_THICKNESS,
+  this.setNewWallThickness(parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.NEW_WALL_THICKNESS,
       '' + defaultPreferences.getNewWallThickness())));
-  this.setNewWallHeight(parseFloat(this.getProperty(properties, RecordedUserPreferences.NEW_WALL_HEIGHT,
+  this.setNewWallHeight(parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.NEW_WALL_HEIGHT,
       '' + defaultPreferences.getNewWallHeight())));
   this.setNewWallBaseboardThickness(defaultPreferences.getNewWallBaseboardThickness());
   this.setNewWallBaseboardHeight(defaultPreferences.getNewWallBaseboardHeight());
-  this.setNewWallBaseboardThickness(parseFloat(this.getProperty(properties, RecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS,
+  this.setNewWallBaseboardThickness(parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS,
       '' + defaultPreferences.getNewWallBaseboardThickness())));
-  this.setNewWallBaseboardHeight(parseFloat(this.getProperty(properties, RecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT,
+  this.setNewWallBaseboardHeight(parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT,
       '' + defaultPreferences.getNewWallBaseboardHeight())));
-  this.setNewFloorThickness(parseFloat(this.getProperty(properties, RecordedUserPreferences.NEW_FLOOR_THICKNESS,
+  this.setNewFloorThickness(parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.NEW_FLOOR_THICKNESS,
       '' + defaultPreferences.getNewFloorThickness())));
-  this.setAutoSaveDelayForRecovery(parseInt(this.getProperty(properties, RecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY,
+  this.setAutoSaveDelayForRecovery(parseInt(this.getProperty(properties, BaseRecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY,
        '' + defaultPreferences.getAutoSaveDelayForRecovery())));
   // Read recent homes list
   var recentHomes = [];
   for (var i = 1; i <= this.getRecentHomesMaxCount(); i++) {
-    var recentHome = this.getProperty(properties, RecordedUserPreferences.RECENT_HOMES + i);
+    var recentHome = this.getProperty(properties, BaseRecordedUserPreferences.RECENT_HOMES + i);
     if (recentHome != null) {
       recentHomes.push(recentHome);
     }
@@ -284,7 +266,7 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
 
   // Read ignored action tips
   for (var i = 1; ; i++) {
-    var ignoredActionTip = this.getProperty(properties, RecordedUserPreferences.IGNORED_ACTION_TIP + i, "");
+    var ignoredActionTip = this.getProperty(properties, BaseRecordedUserPreferences.IGNORED_ACTION_TIP + i, "");
     if (ignoredActionTip.length == 0) {
       break;
     } else {
@@ -297,7 +279,7 @@ RecordedUserPreferences.prototype.updatePreferencesFromProperties = function(pro
  * Adds listeners to update catalogs and follow properties to save.
  * @private
  */
-RecordedUserPreferences.prototype.addListeners = function() {
+BaseRecordedUserPreferences.prototype.addListeners = function() {
   var preferences = this;
   this.addPropertyChangeListener("LANGUAGE", function() {
       preferences.updateDefaultCatalogs();
@@ -324,7 +306,7 @@ RecordedUserPreferences.prototype.addListeners = function() {
  * @param {string, string} properties
  * @private
  */
-RecordedUserPreferences.prototype.readPreferences = function(properties, defaultUserLanguage) {
+BaseRecordedUserPreferences.prototype.readPreferences = function(properties, defaultUserLanguage) {
   try {
     var preferences = this;
     var updateJsonPreferences = function(jsonPreferences) {
@@ -392,7 +374,7 @@ RecordedUserPreferences.prototype.readPreferences = function(properties, default
 /**
  * @private
  */
-RecordedUserPreferences.prototype.updateDefaultCatalogs = function() {
+BaseRecordedUserPreferences.prototype.updateDefaultCatalogs = function() {
   // Delete default pieces of current furniture catalog
   var furnitureCatalog = this.getFurnitureCatalog();
   for (var i = furnitureCatalog.getCategories().length - 1; i >= 0; i--) {
@@ -453,7 +435,7 @@ RecordedUserPreferences.prototype.updateDefaultCatalogs = function() {
  * @param {String} furnitureResourcesUrlBase
  * @protected
  */
-RecordedUserPreferences.prototype.readFurnitureCatalogFromResource = function(furnitureCatalogUrls, furnitureResourcesUrlBase) {
+BaseRecordedUserPreferences.prototype.readFurnitureCatalogFromResource = function(furnitureCatalogUrls, furnitureResourcesUrlBase) {
   return new DefaultFurnitureCatalog(furnitureCatalogUrls, furnitureResourcesUrlBase);
 }
 
@@ -463,7 +445,7 @@ RecordedUserPreferences.prototype.readFurnitureCatalogFromResource = function(fu
  * @param {String} texturesResourcesUrlBase
  * @protected
  */
-RecordedUserPreferences.prototype.readTexturesCatalogFromResource = function(texturesCatalogUrls, texturesResourcesUrlBase) {
+BaseRecordedUserPreferences.prototype.readTexturesCatalogFromResource = function(texturesCatalogUrls, texturesResourcesUrlBase) {
   return new DefaultTexturesCatalog(texturesCatalogUrls, texturesResourcesUrlBase);
 }
 
@@ -472,7 +454,7 @@ RecordedUserPreferences.prototype.readTexturesCatalogFromResource = function(tex
  * @param {string, string} properties 
  * @private
  */
-RecordedUserPreferences.prototype.readModifiableTexturesCatalog = function(properties) {
+BaseRecordedUserPreferences.prototype.readModifiableTexturesCatalog = function(properties) {
   var texture;
   for (var i = 1; (texture = this.readModifiableTexture(properties, i)) != null; i++) {
     if (texture.getImage().getURL() != "") {
@@ -489,16 +471,16 @@ RecordedUserPreferences.prototype.readModifiableTexturesCatalog = function(prope
  * @return the read texture or <code>null</code> if the texture at the given index doesn't exist.
  * @protected
  */
-RecordedUserPreferences.prototype.readModifiableTexture = function(properties, index) {
-  var name = this.getProperty(properties, RecordedUserPreferences.TEXTURE_NAME + index, null);
+BaseRecordedUserPreferences.prototype.readModifiableTexture = function(properties, index) {
+  var name = this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_NAME + index, null);
   if (name == null) {
     // Return null if key textureName# doesn't exist
     return null;
   }
-  var image = URLContent.fromURL(this.getProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index, ""));
-  var width = parseFloat(this.getProperty(properties, RecordedUserPreferences.TEXTURE_WIDTH + index, "0.1"));
-  var height = parseFloat(this.getProperty(properties, RecordedUserPreferences.TEXTURE_HEIGHT + index, "0.1"));
-  var creator = this.getProperty(properties, RecordedUserPreferences.TEXTURE_CREATOR + index, null);
+  var image = URLContent.fromURL(this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_IMAGE + index, ""));
+  var width = parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_WIDTH + index, "0.1"));
+  var height = parseFloat(this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_HEIGHT + index, "0.1"));
+  var creator = this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_CREATOR + index, null);
   return new CatalogTexture(null, name, image, width, height, creator, true);
 }
 
@@ -509,8 +491,8 @@ RecordedUserPreferences.prototype.readModifiableTexture = function(properties, i
  * @param {number} index  the index of the read texture
  * @protected
 */
-RecordedUserPreferences.prototype.readModifiableTextureCategory = function(properties, index) {
-  var category = this.getProperty(properties, RecordedUserPreferences.TEXTURE_CATEGORY + index, "");
+BaseRecordedUserPreferences.prototype.readModifiableTextureCategory = function(properties, index) {
+  var category = this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_CATEGORY + index, "");
   return new TexturesCategory(category);
 }
 
@@ -518,7 +500,7 @@ RecordedUserPreferences.prototype.readModifiableTextureCategory = function(prope
  * Writes user preferences to properties, and sends to the <code>writePreferencesUrl</code> (if
  * given at the creation) a JSON content describing preferences.
  */
-RecordedUserPreferences.prototype.write = function() {
+BaseRecordedUserPreferences.prototype.write = function() {
   UserPreferences.prototype.write.call(this);
 
   // Write actually preferences only if written properties were updated
@@ -527,60 +509,60 @@ RecordedUserPreferences.prototype.write = function() {
     this.writeModifiableTexturesCatalog(properties);
    
     // Write other preferences
-    this.setProperty(properties, RecordedUserPreferences.LANGUAGE, this.getLanguage());
-    this.setProperty(properties, RecordedUserPreferences.UNIT, this.getLengthUnit().name());
+    this.setProperty(properties, BaseRecordedUserPreferences.LANGUAGE, this.getLanguage());
+    this.setProperty(properties, BaseRecordedUserPreferences.UNIT, this.getLengthUnit().name());
     var currency = this.getCurrency();
     if (currency === null) {
-      this.removeProperty(properties, RecordedUserPreferences.CURRENCY);
+      this.removeProperty(properties, BaseRecordedUserPreferences.CURRENCY);
     } else {
-      this.setProperty(properties, RecordedUserPreferences.CURRENCY, currency);
+      this.setProperty(properties, BaseRecordedUserPreferences.CURRENCY, currency);
     }
-    this.setProperty(properties, RecordedUserPreferences.VALUE_ADDED_TAX_ENABLED, '' + this.isValueAddedTaxEnabled());
+    this.setProperty(properties, BaseRecordedUserPreferences.VALUE_ADDED_TAX_ENABLED, '' + this.isValueAddedTaxEnabled());
     var valueAddedTaxPercentage = this.getDefaultValueAddedTaxPercentage();
     if (valueAddedTaxPercentage === null) {
-      this.removeProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE);
+      this.removeProperty(properties, BaseRecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE);
     } else {
-      this.setProperty(properties, RecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE, valueAddedTaxPercentage.toPlainString());
+      this.setProperty(properties, BaseRecordedUserPreferences.DEFAULT_VALUE_ADDED_TAX_PERCENTAGE, valueAddedTaxPercentage.toPlainString());
     }
-    this.setProperty(properties, RecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE, '' + this.isFurnitureCatalogViewedInTree());
-    this.setProperty(properties, RecordedUserPreferences.NAVIGATION_PANEL_VISIBLE, '' + this.isNavigationPanelVisible());
-    this.setProperty(properties, RecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED, '' + this.isEditingIn3DViewEnabled());
-    this.setProperty(properties, RecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED, '' + this.isAerialViewCenteredOnSelectionEnabled());
-    this.setProperty(properties, RecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE, '' + this.isObserverCameraSelectedAtChange());
-    this.setProperty(properties, RecordedUserPreferences.MAGNETISM_ENABLED, '' + this.isMagnetismEnabled());
-    this.setProperty(properties, RecordedUserPreferences.RULERS_VISIBLE, '' + this.isRulersVisible());
-    this.setProperty(properties, RecordedUserPreferences.GRID_VISIBLE, '' + this.isGridVisible());
+    this.setProperty(properties, BaseRecordedUserPreferences.FURNITURE_CATALOG_VIEWED_IN_TREE, '' + this.isFurnitureCatalogViewedInTree());
+    this.setProperty(properties, BaseRecordedUserPreferences.NAVIGATION_PANEL_VISIBLE, '' + this.isNavigationPanelVisible());
+    this.setProperty(properties, BaseRecordedUserPreferences.EDITING_IN_3D_VIEW_ENABLED, '' + this.isEditingIn3DViewEnabled());
+    this.setProperty(properties, BaseRecordedUserPreferences.AERIAL_VIEW_CENTERED_ON_SELECTION_ENABLED, '' + this.isAerialViewCenteredOnSelectionEnabled());
+    this.setProperty(properties, BaseRecordedUserPreferences.OBSERVER_CAMERA_SELECTED_AT_CHANGE, '' + this.isObserverCameraSelectedAtChange());
+    this.setProperty(properties, BaseRecordedUserPreferences.MAGNETISM_ENABLED, '' + this.isMagnetismEnabled());
+    this.setProperty(properties, BaseRecordedUserPreferences.RULERS_VISIBLE, '' + this.isRulersVisible());
+    this.setProperty(properties, BaseRecordedUserPreferences.GRID_VISIBLE, '' + this.isGridVisible());
     var defaultFontName = this.getDefaultFontName();
     if (defaultFontName == null) {
-      this.removeProperty(properties, RecordedUserPreferences.DEFAULT_FONT_NAME);
+      this.removeProperty(properties, BaseRecordedUserPreferences.DEFAULT_FONT_NAME);
     } else {
-      this.setProperty(properties, RecordedUserPreferences.DEFAULT_FONT_NAME, defaultFontName);
+      this.setProperty(properties, BaseRecordedUserPreferences.DEFAULT_FONT_NAME, defaultFontName);
     }
-    this.setProperty(properties, RecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP, '' + this.isFurnitureViewedFromTop());
-    this.setProperty(properties, RecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE, '' + this.getFurnitureModelIconSize());
-    this.setProperty(properties, RecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED, '' + this.isRoomFloorColoredOrTextured());
-    this.setProperty(properties, RecordedUserPreferences.WALL_PATTERN, this.getWallPattern().getName());
+    this.setProperty(properties, BaseRecordedUserPreferences.FURNITURE_VIEWED_FROM_TOP, '' + this.isFurnitureViewedFromTop());
+    this.setProperty(properties, BaseRecordedUserPreferences.FURNITURE_MODEL_ICON_SIZE, '' + this.getFurnitureModelIconSize());
+    this.setProperty(properties, BaseRecordedUserPreferences.ROOM_FLOOR_COLORED_OR_TEXTURED, '' + this.isRoomFloorColoredOrTextured());
+    this.setProperty(properties, BaseRecordedUserPreferences.WALL_PATTERN, this.getWallPattern().getName());
     var newWallPattern = this.getNewWallPattern();
     if (newWallPattern != null) {
-      this.setProperty(properties, RecordedUserPreferences.NEW_WALL_PATTERN, newWallPattern.getName());
+      this.setProperty(properties, BaseRecordedUserPreferences.NEW_WALL_PATTERN, newWallPattern.getName());
     }
-    this.setProperty(properties, RecordedUserPreferences.NEW_WALL_THICKNESS, '' + this.getNewWallThickness());
-    this.setProperty(properties, RecordedUserPreferences.NEW_WALL_HEIGHT, '' + this.getNewWallHeight());
-    this.setProperty(properties, RecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS, '' + this.getNewWallBaseboardThickness());
-    this.setProperty(properties, RecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT, '' + this.getNewWallBaseboardHeight());
-    this.setProperty(properties, RecordedUserPreferences.NEW_FLOOR_THICKNESS, '' + this.getNewFloorThickness());
-    this.setProperty(properties, RecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY, '' + this.getAutoSaveDelayForRecovery());
+    this.setProperty(properties, BaseRecordedUserPreferences.NEW_WALL_THICKNESS, '' + this.getNewWallThickness());
+    this.setProperty(properties, BaseRecordedUserPreferences.NEW_WALL_HEIGHT, '' + this.getNewWallHeight());
+    this.setProperty(properties, BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_THICKNESS, '' + this.getNewWallBaseboardThickness());
+    this.setProperty(properties, BaseRecordedUserPreferences.NEW_WALL_BASEBOARD_HEIGHT, '' + this.getNewWallBaseboardHeight());
+    this.setProperty(properties, BaseRecordedUserPreferences.NEW_FLOOR_THICKNESS, '' + this.getNewFloorThickness());
+    this.setProperty(properties, BaseRecordedUserPreferences.AUTO_SAVE_DELAY_FOR_RECOVERY, '' + this.getAutoSaveDelayForRecovery());
      // Write recent homes list
     var recentHomes = this.getRecentHomes();
     for (var i = 0; i < recentHomes.length && i < this.getRecentHomesMaxCount(); i++) {
-      this.setProperty(properties, RecordedUserPreferences.RECENT_HOMES + (i + 1), recentHomes[i]);
+      this.setProperty(properties, BaseRecordedUserPreferences.RECENT_HOMES + (i + 1), recentHomes[i]);
     }
     // Write ignored action tips
     var ignoredActionTipsKeys = Object.keys(this.ignoredActionTips);
     for (var i = 0; i < ignoredActionTipsKeys.length; i++) {
       var key = ignoredActionTipsKeys[i];
       if (this.ignoredActionTips[key]) {
-        this.setProperty(properties, RecordedUserPreferences.IGNORED_ACTION_TIP + (i + 1), key);
+        this.setProperty(properties, BaseRecordedUserPreferences.IGNORED_ACTION_TIP + (i + 1), key);
       }
     }
 
@@ -602,7 +584,7 @@ RecordedUserPreferences.prototype.write = function() {
  * @param {string, string} properties
  * @private
  */
-RecordedUserPreferences.prototype.writePreferences = function(properties) {
+BaseRecordedUserPreferences.prototype.writePreferences = function(properties) {
   if (this.writePreferencesUrl) {
     var preferences = this;
     if (this.writingPreferences) {
@@ -683,7 +665,7 @@ RecordedUserPreferences.prototype.writePreferences = function(properties) {
  * Sets which action tip should be ignored.
  * @ignore
  */
-RecordedUserPreferences.prototype.setActionTipIgnored = function(actionKey) {
+BaseRecordedUserPreferences.prototype.setActionTipIgnored = function(actionKey) {
   this.ignoredActionTips[actionKey] = true;
   UserPreferences.prototype.setActionTipIgnored.call(this, actionKey);
 }
@@ -692,7 +674,7 @@ RecordedUserPreferences.prototype.setActionTipIgnored = function(actionKey) {
  * Returns whether an action tip should be ignored or not.
  * @ignore
  */
-RecordedUserPreferences.prototype.isActionTipIgnored = function(actionKey) {
+BaseRecordedUserPreferences.prototype.isActionTipIgnored = function(actionKey) {
   var ignoredActionTip = this.ignoredActionTips[actionKey];
   return ignoredActionTip === true;
 }
@@ -701,7 +683,7 @@ RecordedUserPreferences.prototype.isActionTipIgnored = function(actionKey) {
  * Resets the display flag of action tips.
  * @ignore
  */
-RecordedUserPreferences.prototype.resetIgnoredActionTips = function() {
+BaseRecordedUserPreferences.prototype.resetIgnoredActionTips = function() {
   var keys = Object.keys(this.ignoredActionTips);
   for (var i = 0; i < keys.length; i++) {
     this.ignoredActionTips[keys[i]] = false;
@@ -713,7 +695,7 @@ RecordedUserPreferences.prototype.resetIgnoredActionTips = function() {
  * Throws an exception because these user preferences can't manage language libraries.
  * @ignore
  */
-RecordedUserPreferences.prototype.addLanguageLibrary = function(location) {
+BaseRecordedUserPreferences.prototype.addLanguageLibrary = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -721,7 +703,7 @@ RecordedUserPreferences.prototype.addLanguageLibrary = function(location) {
  * Throws an exception because these user preferences can't manage additional language libraries.
  * @ignore
  */
-RecordedUserPreferences.prototype.languageLibraryExists = function(location) {
+BaseRecordedUserPreferences.prototype.languageLibraryExists = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -729,7 +711,7 @@ RecordedUserPreferences.prototype.languageLibraryExists = function(location) {
  * Returns <code>true</code> if the furniture library at the given <code>location</code> exists.
  * @ignore
  */
-RecordedUserPreferences.prototype.furnitureLibraryExists = function(location) {
+BaseRecordedUserPreferences.prototype.furnitureLibraryExists = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -737,7 +719,7 @@ RecordedUserPreferences.prototype.furnitureLibraryExists = function(location) {
  * Throws an exception because these user preferences can't manage additional furniture libraries.
  * @ignore
  */
-RecordedUserPreferences.prototype.addFurnitureLibrary = function(location) {
+BaseRecordedUserPreferences.prototype.addFurnitureLibrary = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -745,7 +727,7 @@ RecordedUserPreferences.prototype.addFurnitureLibrary = function(location) {
  * Returns <code>true</code> if the textures library at the given <code>location</code> exists.
  * @ignore
  */
-RecordedUserPreferences.prototype.texturesLibraryExists = function(location) {
+BaseRecordedUserPreferences.prototype.texturesLibraryExists = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -753,7 +735,7 @@ RecordedUserPreferences.prototype.texturesLibraryExists = function(location) {
  * Throws an exception because these user preferences can't manage additional textures libraries.
  * @ignore
  */
-RecordedUserPreferences.prototype.addTexturesLibrary = function(location) {
+BaseRecordedUserPreferences.prototype.addTexturesLibrary = function(location) {
   throw new UnsupportedOperationError();
 }
 
@@ -761,7 +743,7 @@ RecordedUserPreferences.prototype.addTexturesLibrary = function(location) {
  * Throws an exception because these user preferences don't manage additional libraries.
  * @ignore
  */
-RecordedUserPreferences.prototype.getLibraries = function() {
+BaseRecordedUserPreferences.prototype.getLibraries = function() {
   throw new UnsupportedOperationError();
 }
 
@@ -770,7 +752,7 @@ RecordedUserPreferences.prototype.getLibraries = function() {
  * @param {string, string} properties 
  * @private
  */
-RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(properties) {
+BaseRecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(properties) {
   if (this.writeResourceUrl && this.readResourceUrl) {
     var index = 1;
     var texturesCatalog = this.getTexturesCatalog();
@@ -782,14 +764,14 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
         var textureImage = catalogTexture.getImage();
         if (catalogTexture.isModifiable() 
             && textureImage instanceof URLContent) {
-          this.setProperty(properties, RecordedUserPreferences.TEXTURE_NAME + index, catalogTexture.getName());
-          this.setProperty(properties, RecordedUserPreferences.TEXTURE_CATEGORY + index, textureCategory.getName());
-          this.setProperty(properties, RecordedUserPreferences.TEXTURE_WIDTH + index, catalogTexture.getWidth());
-          this.setProperty(properties, RecordedUserPreferences.TEXTURE_HEIGHT + index, catalogTexture.getHeight());
+          this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_NAME + index, catalogTexture.getName());
+          this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_CATEGORY + index, textureCategory.getName());
+          this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_WIDTH + index, catalogTexture.getWidth());
+          this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_HEIGHT + index, catalogTexture.getHeight());
           if (catalogTexture.getCreator() != null) {
-            this.setProperty(properties, RecordedUserPreferences.TEXTURE_CREATOR + index, catalogTexture.getCreator());
+            this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_CREATOR + index, catalogTexture.getCreator());
           } else {
-            this.removeProperty(properties, RecordedUserPreferences.TEXTURE_CREATOR + index);
+            this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_CREATOR + index);
           }
   
           if (textureImage instanceof LocalURLContent
@@ -813,7 +795,7 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
                             textureImage.setSavedContent(savedContent);
                           }
                           delete preferences.uploadingBlobs[textureImage.getURL()];
-                          preferences.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + textureIndex, textureImage.getSavedContent().getURL());
+                          preferences.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_IMAGE + textureIndex, textureImage.getSavedContent().getURL());
                         };
                       preferences.writeResource(textureImage, textureImageFileName + imageExtension, index, loadListener);
                     },
@@ -825,10 +807,10 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
             } else {
               // Always update uploading blobs map because blob may have been saved elsewhere
               delete preferences.uploadingBlobs[textureImage.getURL()];
-              this.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index, textureImage.getSavedContent().getURL());
+              this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_IMAGE + index, textureImage.getSavedContent().getURL());
             }
           } else if (textureImage instanceof URLContent) {
-            this.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index, textureImage.getURL());
+            this.setProperty(properties, BaseRecordedUserPreferences.TEXTURE_IMAGE + index, textureImage.getURL());
           }
           index++;
         }
@@ -836,13 +818,13 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
     }
     
     // Remove obsolete keys
-    for ( ; this.getProperty(properties, RecordedUserPreferences.TEXTURE_NAME + index, null) != null; index++) {
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_NAME + index);
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index);
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_CATEGORY + index);
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_WIDTH + index);
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_HEIGHT + index);
-      this.removeProperty(properties, RecordedUserPreferences.TEXTURE_CREATOR + index);
+    for ( ; this.getProperty(properties, BaseRecordedUserPreferences.TEXTURE_NAME + index, null) != null; index++) {
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_NAME + index);
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_IMAGE + index);
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_CATEGORY + index);
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_WIDTH + index);
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_HEIGHT + index);
+      this.removeProperty(properties, BaseRecordedUserPreferences.TEXTURE_CREATOR + index);
     }
   }
 }
@@ -853,7 +835,7 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
  * @param {URLContent} urlContent  content
  * @private
  */
-RecordedUserPreferences.prototype.isSavedContentInResourceScope = function(urlContent) {
+BaseRecordedUserPreferences.prototype.isSavedContentInResourceScope = function(urlContent) {
   var savedContent = urlContent.getSavedContent();
   return savedContent !== null
       && (!(savedContent instanceof IndexedDBURLContent)
@@ -868,7 +850,7 @@ RecordedUserPreferences.prototype.isSavedContentInResourceScope = function(urlCo
  * @param {function()} loadListener called when content is uploaded
  * @private
  */
-RecordedUserPreferences.prototype.writeResource = function(urlContent, path, index, loadListener) {
+BaseRecordedUserPreferences.prototype.writeResource = function(urlContent, path, index, loadListener) {
   var preferences = this;
   urlContent.writeBlob(this.writeResourceUrl, path, {
       blobSaved: function(content, name) {

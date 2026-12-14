@@ -1,4 +1,4 @@
-// Unit tests of the JS preferences of the page, sh3djs/src/UserPreferences.js: UserPreferences, DefaultUserPreferences and the
+// Unit tests of the preferences of the page (the base commit ed99785 had them in sh3djs/src/UserPreferences.js, cited UP:<line>): UserPreferences, DefaultUserPreferences and the
 // RecordedUserPreferences that stores them in the browser's localStorage. This is JS-only code of upstream's JS edition (no Java
 // counterpart, no conversion), so the expected values are what the file says and what the JSON resources it reads hold
 // (sh3djs/resources/, read by the test itself with fs, never through the code under test), cited by UP:<line> of UserPreferences.js.
@@ -16,7 +16,7 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const RESOURCES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs', 'resources');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(RESOURCES, name), 'utf8'));
-const APPLICATION = ['UserPreferences.js'];
+const APPLICATION = [];
 const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */
@@ -251,7 +251,7 @@ test('a catalogue read in French takes the names of DefaultFurnitureCatalog_fr.j
     ['DefaultFurnitureCatalog_fr_FR.json', 'DefaultFurnitureCatalog_fr.json', 'DefaultFurnitureCatalog.json']);
 });
 
-test('RecordedUserPreferences writes its preferences as JSON to localStorage and reads them back (UP:1319-1355, 1446-1565, 1790-1915)', () => {
+test('RecordedUserPreferences writes its preferences as JSON to localStorage and reads them back (BRUP:159-280, 309-381, 503-585, at ed99785)', () => {
   const page = fresh('en');
   const key = 'localstorage://preferences'; // LocalStorageURLContent.LOCAL_STORAGE_PREFIX, URLContent.js:560
   const configuration = { writePreferencesURL: key, readPreferencesURL: key, defaultUserLanguage: 'en' };
@@ -275,7 +275,7 @@ test('RecordedUserPreferences writes its preferences as JSON to localStorage and
   const stored = JSON.parse(writtenValue);
   assert.equal(stored.unit, 'INCH'); // UP:1800
   assert.equal(stored.magnetismEnabled, 'false'); // UP:1819: every boolean and number is written as a string
-  assert.equal(stored.newWallThickness, '9'); // UP:1836
+  assert.equal(stored.newWallThickness, '9.0'); // UP:1836 (Float.toString writes 9.0: defect 690)
   assert.equal(stored.language, 'fr'); // UP:1799
   assert.equal(stored.wallPattern, 'hatchUp'); // UP:1831
   // A second instance reads the document back (UP:1596-1612)
@@ -285,9 +285,8 @@ test('RecordedUserPreferences writes its preferences as JSON to localStorage and
   assert.equal(second.getNewWallThickness(), 9);
   assert.equal(second.getLanguage(), 'fr');
   assert.equal(second.getWallPattern().getName(), 'hatchUp');
-  // The 500 ms bookkeeping after a write (UP:1888-1892) was scheduled, never run
-  assert.equal(page.timers.length, 1);
-  assert.equal(page.timers[0][1], 500);
+  // A write to localStorage is synchronous: no 500 ms bookkeeping behind it (UP:1888-1892 kept one; defect 689)
+  assert.equal(page.timers.length, 0);
 });
 
 test('UserPreferences.setSupportedLanguages keeps the language and fires only SUPPORTED_LANGUAGES, as Java does (UserPreferences.java:365-372; P4-T4-9)', () => {

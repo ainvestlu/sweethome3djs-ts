@@ -92,3 +92,9 @@ test('StorageURLs is in the worker, whose scripts load no bridge, no core and no
   assert.equal(vm.runInContext('typeof StorageURLs + typeof IndexedDBStore', worker), 'objectobject');
   assert.equal(vm.runInContext('StorageURLs.localStorageKey("localstorage://a%20b")', worker), 'a b');
 });
+
+test('localStorageItem is the URL after the prefix, whole: not decoded, not cut at a ? (UserPreferences.js:342 at ed99785, the key the preferences keep their document under; P4-T5-4)', () => {
+  assert.equal(StorageURLs.localStorageItem('localstorage://preferences'), 'preferences');
+  assert.equal(StorageURLs.localStorageItem('localstorage://my%20home?x=1'), 'my%20home?x=1');
+  assert.equal(StorageURLs.localStorageItem('localstorage://'), '');
+});

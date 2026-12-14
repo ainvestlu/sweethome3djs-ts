@@ -94,6 +94,14 @@ namespace StorageURLs {
     }
 
     /**
+     * Returns the part of a <code>localstorage://</code> URL after its prefix, whole and as written: the key under which the preferences
+     * keep their document since the JS edition (neither decoded nor cut at a <code>?</code>, which <code>localStorageKey</code> does for the contents).
+     */
+    export function localStorageItem(url: string): string {
+        return url.substring(LOCAL_STORAGE_PREFIX.length);
+    }
+
+    /**
      * Returns the key of the item a <code>localstorage://key</code> URL names.
      * @throws URIError if the key is not well encoded
      */

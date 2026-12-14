@@ -265,6 +265,15 @@ const CASES = [
           reader.readAsDataURL(blob);
         });
       };
+      const readText = function (blob) {
+        return new Promise(function (resolve) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            resolve(reader.result);
+          };
+          reader.readAsText(blob);
+        });
+      };
       const blob = new Blob([new Uint8Array([104, 105])], { type: 'text/plain' });
       const first = URL.createObjectURL(blob);
       return {
@@ -276,11 +285,13 @@ const CASES = [
         typed: await read(blob),
         untypedRead: await read(new Blob(['a'])),
         emptyRead: await read(new Blob([])),
+        text: await readText(new Blob(['{"a":"\u00f1"}'], { type: 'application/json' })),
+        emptyText: await readText(new Blob([])),
         isBlob: blob instanceof Blob,
       };
     },
     expected: {
-      distinctUrls: true, emptyRead: 'data:application/octet-stream;base64,', isBlob: true, size: 2, type: 'text/plain', typed: 'data:text/plain;base64,aGk=', untyped: '',
+      distinctUrls: true, emptyRead: 'data:application/octet-stream;base64,', emptyText: '', isBlob: true, size: 2, type: 'text/plain', text: '{"a":"\u00f1"}', typed: 'data:text/plain;base64,aGk=', untyped: '',
       untypedRead: 'data:application/octet-stream;base64,YQ==', urlPrefix: 'blob:',
     },
   },

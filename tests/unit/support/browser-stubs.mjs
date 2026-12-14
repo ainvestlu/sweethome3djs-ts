@@ -53,7 +53,7 @@
 //                   character and a font ascent and descent of 0.9 and 0.2 of the size, rounded up: the browser's depend on its fonts, only their relations are the same). The 2D context's `canvas` is its canvas
 //   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL`, `atob` and `btoa` (TextureManager.test.mjs), which are Node's own
 //                   (a Blob is cloneable and has size, type and arrayBuffer() as the browser's; Node's object URLs read `blob:nodedata:<uuid>` where Chromium's read
-//                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsDataURL(blob)` sets `result` to
+//                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsText(blob)` sets `result` to the blob's UTF-8 text and calls `onload`, asynchronously; `readAsDataURL(blob)` sets `result` to
 //                   `data:<the blob's type, application/octet-stream when it has none>;base64,<bytes>` and calls `onload` after the blob is read, asynchronously, as the browser does)
 //   'indexedDB'     the same test and fidelity case: `indexedDB.open(name[, version])`, `deleteDatabase(name)`, databases with versions, object stores with a key path, transactions, `put` and `get` of
 //                   structured clones. An open request fires `upgradeneeded` (a new database or a higher version) then `success`, or `error` (a lower version: VersionError); a
@@ -754,6 +754,13 @@ function blobStubs(context) {
     readAsDataURL(blob) {
       blob.arrayBuffer().then((bytes) => {
         this.result = `data:${blob.type === '' ? 'application/octet-stream' : blob.type};base64,${Buffer.from(bytes).toString('base64')}`;
+        this.onload();
+      });
+    }
+
+    readAsText(blob) {
+      blob.arrayBuffer().then((bytes) => {
+        this.result = Buffer.from(bytes).toString('utf8');
         this.onload();
       });
     }

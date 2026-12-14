@@ -924,6 +924,23 @@ the 15 counted are, in order:
 | 684 | page-code wave plan 4, Task 5 (P4-T5, latent): an `indexeddb://` URL with no object store, query, database or content field opened a database named by the pieces of a failed parse (`indexeddb://db` opened `indexeddb://`); it is told as an error and opens nothing | `git log --grep "P4-T5, defects 684-686"` |
 | 685 | P4-T5 (latent): `IndexedDBURLContent.getStreamURL` never told `urlError` for a URL that is not an indexedDB one | `git log --grep "P4-T5, defects 684-686"` |
 | 686 | P4-T5 (latent): a record with no blob in its content field threw a `TypeError` in the request's listener and never told the observer | `git log --grep "P4-T5, defects 684-686"` |
+| 687 | P4-T5: a stored document that is not JSON (or not an object), a server or a record that answers one, an `indexeddb://` read URL that is not one, a record with no blob or a blob that cannot be read: the XHR and IndexedDB reads parsed outside the `try`, or never answered, so the catalogues and the listeners were never set up | `git log --grep "P4-T5, defects 687-703"` |
+| 688 | P4-T5: a preferences write that failed was tried again every 10 s for ever, and had marked the properties written before it succeeded (a later `write` sent nothing) | `git log --grep "P4-T5, defects 687-703"` |
+| 689 | P4-T5: a write to localStorage deleted its pending flag twice (at once, and 500 ms later, when the stale timer could free a later write) | `git log --grep "P4-T5, defects 687-703"` |
+| 690 | P4-T5: P4-T4-10: the float setters' doubles were written as `"7.619999885559082"`, Java writes `Float.toString` (`"7.62"`); a texture's width and height were JSON numbers | `git log --grep "P4-T5, defects 687-703"` |
+| 691 | P4-T5: the ignored action tips were written at their index among all the keys (the false ones left gaps, and reading stops at the first gap) and the keys of tips that were reset stayed | `git log --grep "P4-T5, defects 687-703"` |
+| 692 | P4-T5: a shorter list of recent homes left the old keys `recentHomes#n`, so the homes came back at the next read | `git log --grep "P4-T5, defects 687-703"` |
+| 693 | P4-T5: an image whose blob could not be read called `contentsObserver`, which is not defined (a `ReferenceError` in the request's listener) | `git log --grep "P4-T5, defects 687-703"` |
+| 694 | P4-T5: a texture saved elsewhere while its upload failed called the load listener with two arguments (the image went to the key `textureImage#undefined`) | `git log --grep "P4-T5, defects 687-703"` |
+| 695 | P4-T5: an upload that kept failing was tried every 10 s for ever, and the preferences waited for it for ever | `git log --grep "P4-T5, defects 687-703"` |
+| 696 | P4-T5: reading the preferences from IndexedDB made an object URL (in `IndexedDBURLContent`) that nothing revoked | `git log --grep "P4-T5, defects 687-703"` |
+| 697 | P4-T5: a change of the rulers, the wall pattern, the auto-save delay, the recent homes or an ignored tip alone was never written (they were not in the list of written properties) | `git log --grep "P4-T5, defects 687-703"` |
+| 698 | P4-T5: an image whose blob was read later (IndexedDB) was written at the index the loop had reached by then, and the shared `textureImage` variable was the last texture's | `git log --grep "P4-T5, defects 687-703"` |
+| 699 | P4-T5: a change of the baseboard of the new walls was never written (the listener names `NEW_WALL_BASEBOARD_*`, the properties fired are `NEW_WALL_SIDEBOARD_*`) | `git log --grep "P4-T5, defects 687-703"` |
+| 700 | P4-T5: the preferences were written while an image's blob was still being read, so its image key was missing until a later write | `git log --grep "P4-T5, defects 687-703"` |
+| 701 | P4-T5: a stored boolean other than the exact text `true` was false, where `Preferences.getBoolean` reads `true` and `false` in any case and the default for any other text | `git log --grep "P4-T5, defects 687-703"` |
+| 702 | P4-T5: a stored float or int that is not a number gave `NaN`, where `Preferences.getFloat` and `getInt` give the default | `git log --grep "P4-T5, defects 687-703"` |
+| 703 | P4-T5: a stored unit that is not one of the seven was any property of `LengthUnit` (`name`, `constructor`), where Java's `valueOf` fails and the default unit is used | `git log --grep "P4-T5, defects 687-703"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8561,6 +8578,17 @@ Reference: the JavaScript at ed99785 (no Java original), played on the harness's
 Defect 684 (latent: no page URL lacks a part): a URL that has not the shape (no object store, no query, a first parameter with no `=`, no database name, a reading URL with no content field, a writing URL with no `contentField`) is told as `urlError(1, "<url> not an indexedDB url")` (`blobError` with the same status for a write, `"<url> has no contentField"` for the missing field), and no database is opened; the base took the pieces of a failed `indexOf` for the database, the store and the key (`indexeddb://db` opened a database named `indexeddb://`) and told `Blob with key indexeddb://db not found`. Defect 685 (latent): `IndexedDBURLContent.getStreamURL` told `urlError` for nothing: its inner observer had no `urlError`, so a URL that is not an indexedDB one left the caller waiting (`LocalStorageURLContent` was fixed the same way by defect 627). Defect 686 (latent): a record with no blob in its content field threw a `TypeError` in the request's listener (`blob[name]` of `undefined`) and never told the observer; it is told as `blobError(undefined, "Record with key <k> has no blob in <field>")`.
 
 The IndexedDB stub gained `IDBObjectStore.delete` (a missing key succeeds; `ReadOnlyError`, `DataError`; `failNext('delete')`) with its fidelity case, whose answers Chromium gave at the first run.
+
+### RecordedUserPreferences in TypeScript (2026-12-15, page-code wave plan 4, Task 5, step 2; defects 687 to 703)
+
+`sh3djs/src/RecordedUserPreferences.ts` (the logic project, strict) replaces the 870 lines of `UserPreferences.js` that were left, and the file is deleted.
+The document it stores is the base's: one JSON object of strings under the keys `language`, `unit`, `newHomeWallHeight`, `recentHomes#n`,
+`ignoredActionTip#n`, `textureName#n` ... in localStorage (`localstorage://key`, the key as written after the prefix), in an IndexedDB record
+(`indexeddb://db/store/field?keyField=key` to read, `indexeddb://db/store?keyPathField=..&contentField=..&..` to write) or on a server (GET with
+`requestId`, POST with `updateId`). `tests/unit/page/RecordedUserPreferences.test.mjs` runs the base class
+(`tests/unit/fixtures/BaseRecordedUserPreferences.js`, the file at ed99785 renamed) next to the new one: a document the base wrote is read back with every
+value by the new class, and the other way, on each storage, and both write the same keys. Floats are now written as Java's `Float.toString`: the base reads
+them as before (`parseFloat`).
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
