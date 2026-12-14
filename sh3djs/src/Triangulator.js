@@ -228,7 +228,6 @@ Triangulator.prototype.copyToTriangles = function(vertexIndices, textureCoordina
 
   if (normalIndices !== null
       && normalIndices.length) {
-    currIndex = 0;
     for (var i = 0; i < this.triangles.length; i++) {
       var index = this.list[this.triangles[i].v1].getCommonIndex();
       triangleNormalIndices.push(normalIndices[index]);
@@ -1503,7 +1502,7 @@ Triangulator.prototype.handleDegeneracies = function(i1, ind1, i2, i3, i4, ind4)
 
   var i0   = i1;
   var ind0 = ind1;
-  var aera = 0.; 
+  var area = 0.;
   var area1 = 0.;
   ind1 = this.fetchNextData(ind1);
   i1 = this.fetchData(ind1);

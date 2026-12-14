@@ -24,12 +24,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allCases, digest, floatsCrc, RANDOM_COUNT, readDivergences, readJavaOutput } from '../support/triangulator-corpus.mjs';
+import vm from 'node:vm';
 import { makeRunner, printResult } from '../support/triangulator-run.mjs';
 
 const CAUSES = ['geometry-info', 'float-arithmetic'];
 const answers = readJavaOutput();
 const divergences = readDivergences();
 const runner = makeRunner();
+/** The page's global names (own properties of its global object), the harness's own `__` ones apart. */
+const globalNames = () => Array.from(vm.runInContext('Object.getOwnPropertyNames(globalThis)', runner.page)).filter((name) => !name.startsWith('__'));
+const globalsBefore = globalNames();
 const cases = allCases();
 const results = new Map();
 const started = Date.now();
@@ -116,6 +120,13 @@ test('defect 645: handleDegeneracies compared the areas with `this.ZERO`, which 
   const full = ids.map((id) => answers.get(id).result);
   assert.deepEqual(full.filter((r) => r.startsWith('=')), []);
   assert.deepEqual(ids.map((id) => printResult(results.get(id))), full);
+});
+
+test('defects 646 and 647: the corpus leaves no global behind (`area`, an undeclared assignment of handleDegeneracies where `var aera` was meant, and `currIndex`, an undeclared assignment of copyToTriangles that nothing reads, were written to the page\'s global object)', () => {
+  assert.deepEqual(globalNames().filter((name) => !globalsBefore.includes(name)), []);
+  // the two paths that wrote them are in the corpus: handleDegeneracies runs (the hand case below) and a case with normal indices
+  assert.ok(cases.some((c) => c.id === 'h-cov-degeneracies-next-vertex-in-triangle'));
+  assert.ok(cases.some((c) => c.id === 'h-texture-normals-quad' && c.normals.length > 0));
 });
 
 test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: its call for them throws nothing', () => {
