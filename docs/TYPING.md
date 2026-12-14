@@ -75,8 +75,8 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   that no bridge supplies. Two ES2015 ones are reached when the script loads: `Map` (the model's static caches, such as
   `CatalogPieceOfFurniture.recentFilters`) and `WeakMap` (`Objects.identityHashCode`, and the side tables that `HomeObject`, `Home` and `CatalogPieceOfFurniture` build in a static initializer: `HomeObject.propertyKeys`, `Home.propertyKeys`, `CatalogPieceOfFurniture.propertyNames`). Every other one is reached at its first call,
   not when the script loads, so a browser without it loads the core and fails there (the one place that lists them; found by the
-  final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of `core.js` lazy again).
-  `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.js`, `core.min.js` and the compiled core, and loads the page's
+  final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of the former `core.js` lazy again).
+  `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.min.js` and the compiled core, and loads the page's
   scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
   - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
     ruling PR-5), `Math.sign` (the browser's own, which stands for Java's `Math.signum`: P3-T4-7) and `Math.log10` (`Floats.toString`'s exact search), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
@@ -85,8 +85,8 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
   - declared in the same file for the bridges (P3-T5-3): `String.prototype.normalize` (ES2015; the `Collator`'s PRIMARY key bytes) and, of ECMA-402's `Intl.DateTimeFormat`, the options `calendar` and `numberingSystem` (2nd edition, 2015), `hourCycle`
     (5th edition, 2018) and `formatToParts` (4th edition, 2017), which the zone bridge (`TimeZone`) reads; `Intl.Collator` (the `Collator`) is in the ES5 library;
-  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ECMA-402's `Intl.NumberFormat` (`CurrencyFormat`);
-  - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in
+  - ECMA-402's `Intl.NumberFormat`, declared by the ES5 library (`CurrencyFormat` of `sh3djs/src/bridges/`: where the browser refuses the currency it falls back to `DecimalFormat`);
+  - ES2020's `BigInt` (called as a function, so the syntax stays ES5, never at load): `NumberFormat.compareToExact` of `sh3djs/src/bridges/NumberFormat.ts` (`DecimalFormat.format` and `IntegerFormat.format`, only for a number whose shortest digits end on the 5 of a tie of the last fraction wanted: `0.125` with `0.##`; every other number prints without it, P3-T6-3), `BigDecimal` of `sh3djs/src/core/lib/decimal/` (the unscaled integer, read at call time: the price and VAT of a piece, the XML text, the preferences) and, in
     `sh3djs/src/bridges/`, `Floats.parseFloat` and `Doubles.parseDouble` (`Floats.parseNumber`) and `Floats.toString` of the floats its fast path declines (a power of two, a midpoint, a tie, the largest exponent: about 1 in
     80 floats of random bits, P3-T4-4), through the exact arithmetic `Floats` builds at its first call, and `Ints.parseInt`, `Longs.parseLong` and
     `Longs.parseLongToInt` (`Ints.parseInRange`; Java's parses; the handler reads its float, integer, long and colour attributes with them and the exporter

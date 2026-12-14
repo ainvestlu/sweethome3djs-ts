@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { programFiles, projectFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 import { referencesIn } from './java-names.mjs';
+import { BRIDGE_NAMES, bridgeNameReferences } from './bridge-names.mjs';
 import { TS_NAMES } from './java-signatures.mjs';
 
 export { readList, LIST_PATH };
@@ -347,6 +348,11 @@ export function idiomProblems(root, files) {
       const plain = r.kind === 'namespace' ? 'remove the namespace wrapper' : r.name.includes('.') ? `write ${TS_NAMES[r.name] ?? r.name.slice(r.name.lastIndexOf('.') + 1)}` : 'write the class name';
       out.push(`${f}:${r.line}: java.* reference ${r.name} (the library classes are plain globals: ${plain})`);
     }
+  }
+  // the Java-style bridge names have plain names (page-code wave, plan 3, ruling P3-A): an old name in code is refused, read from the syntax tree
+  // and the type checker, so a comment, a `__classes` string, `GeomPath2D.Float` and a local of the same name are not references
+  for (const r of bridgeNameReferences(root, files)) {
+    out.push(`${r.path}:${r.line}: old bridge name ${r.old} (write ${BRIDGE_NAMES.find((e) => e.old === r.old).name})`);
   }
   return out;
 }

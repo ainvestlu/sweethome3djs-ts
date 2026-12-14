@@ -2,21 +2,11 @@
 # Java's are floats (docs/REFACTOR.md, plan 4, Task 1's findings). java-divergences.txt is what OpenJDK 21 prints for them, and
 # PlanControllerScenarios.test.mjs asserts the lines the core prints instead, so that neither side can move unnoticed. A later task fixes each one and moves its
 # scenario to scenarios.txt.
-@ the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235
-room r1 359389.95,281471.26;359589.95,281471.26;359589.95,281621.26;359389.95,281621.26
-call r1.addPoint 383488.16 276647.75 1
-call r1.setAreaVisible true
-new
-select r1
-call r1.getArea
-call c.getSelectableItemAt 1 1
-call c.getRoomAreaAt 359489.95 281546.26
-@ the length of a wall in a tool tip is formatted as Java's DecimalFormat does: a tie rounded half even and NaN without its unit (item 73)
+@ the length of a wall in a tool tip is NaN without its unit, as Java's DecimalFormat prints it (item 73 (b))
 prefs unit=CENTIMETER magnetism=false
 new
 mode WALL_CREATION
 click 0 0
-move 100.25 0
 move NaN 0
 escape
 @ a typed wall length beyond the maximum in inches is clamped to the maximum of Java's float product, 99974.40625 (item 73)

@@ -63,7 +63,6 @@ test('loadFacts reads the top-level declarations: functions, classes and variabl
 
 test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class a later file defines, naming both; it runs in a scratch copy, so the real sh3djs/dist is never at stake', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-  const [, firstKind, firstGlobal] = /^(var|function) (\w+)/m.exec(readFileSync(join(root, 'sh3djs/src/core.js'), 'utf8'));
   const tmp = mkdtempSync(join(tmpdir(), 'load-order-'));
   try {
     // the script's ROOT is two folders above it: a copy of the script and of the check, with the sources and tools linked
@@ -108,11 +107,14 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /dev\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
     // a bundle that needs another's global, loaded before it, is found across bundles: the page's order is the judge
     writeFileSync(join(tmp, 'dev/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
+    const names = ['Floats', 'Locales', 'Ints', 'Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Doubles', 'Longs', 'Booleans', 'Angles', 'Currency', 'TimeZone', 'Collator', 'NumberFormat', 'DecimalFormat', 'EventObject'];
+    for (const n of names) writeFileSync(join(tmp, `sh3djs/src/bridges/${n}.ts`), `namespace ${n} {\n    export const y: number = 1;\n}\n`);
+    bridgesConfig(['Errors.ts', ...names.map((n) => `${n}.ts`)]);
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the page loads a global before its definition:[^]*defines it later in the bundle/);
-    // core.min.js: each file of the bridges project is its own part (carry item 78), then src/core.js. A bridges file reading at load a namespace that a later file
-    // of the project defines fails naming both files; one reading what src/core.js defines fails too, as core.js comes after the bridges
+    // core.min.js: each file of the bridges project is its own part (carry item 78). A bridges file reading at load a namespace that a later file
+    // of the project defines fails naming both files
     writeFileSync(join(tmp, 'dev/index.html'), page);
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'namespace Early {\n    export const x: number = Later.y;\n}\n');
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Later.ts'), 'namespace Later {\n    export const y: number = 1;\n}\n');
@@ -122,19 +124,14 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Later is used while loading but sh3djs\/src\/bridges\/Later\.ts defines it later in the bundle/);
     bridgesConfig(['Errors.ts', 'Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
-    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), `var early = ${firstGlobal};\n`);
-    bridgesConfig(['Errors.ts', 'Early.ts']);
-    r = run('var ok = 1;\n');
-    assert.equal(r.status, 1);
-    assert.match(r.stderr, new RegExp(`sh3djs/src/bridges/Early\\.ts:\\d+: ${firstGlobal} is used while loading but src/core\\.js defines it later in the bundle`));
     // core.min.js's licence header keeps the bytes it had before the bridges were TypeScript: its 24 lines, the upstream header of core.js under core.min.js's name
     bridgesConfig(['Errors.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
     const minified = readFileSync(join(tmp, 'sh3djs/dist/lib/core.min.js'), 'utf8');
     assert.equal(createHash('sha256').update(minified.split('\n').slice(0, 24).join('\n') + '\n').digest('hex'), CORE_HEADER_SHA256);
     assert.equal(readFileSync(join(root, 'sh3djs/dist/lib/core.min.js'), 'utf8').split('\n').slice(0, 24).join('\n') + '\n', minified.split('\n').slice(0, 24).join('\n') + '\n');
-    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (whose first global is firstGlobal)
-    assert.match(minified.split('\n')[24], new RegExp(firstKind === 'var' ? `^var bridged=1,${firstGlobal}=` : `^var bridged=1;function ${firstGlobal}\\(`));
+    // core.min.js is the compiled bridges (the scratch's bridges.js) alone, minified
+    assert.equal(minified.split('\n').slice(24).join('\n'), 'var bridged=1;\n');
   } finally { rmSync(tmp, { recursive: true }); }
 });
 

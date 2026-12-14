@@ -840,6 +840,10 @@ the 15 counted are, in order:
 | 600 | libraries wave plan 2, Task 6 fix round 1: `AreaOp.MAX_LINK_COUNT` (1 024 pending links) was absent from `geom.js`, so a union of many shapes cut into more segments | `git log --grep "defects 597-600"` (2f2e136) |
 | 601 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getStroke` scaled the dash pattern and summed the dash phase in doubles where Java's `float` arithmetic rounds each step; the phase of a dashed polyline differed in the last bit | `git log --grep "P1-T1, defect 601"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
 | 602 | page-code wave plan 1, Task 1 (P1-T1): `ShapeTools.getPolylineShape` computed the control points of a curved polyline in doubles (the bisector vectors, the division by 3.625, the sums) where Java rounds each of them to a float; a control point differed in the last bit | `git log --grep "P1-T1, defect 602"` (the fix commit of e1afd30's review; the change itself is e1afd30) |
+| 603 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` rounded the double 51.235 (51.2349999999999994...) up to `51.24` (it rounded `Math.round(number * 10^digits)`, and the product 5123.5 is exact in a double) where Java's `DecimalFormat` rounds the exact value of the double, `51.23`: every double a hair below a tie printed one digit high (item 72) | `git log --grep "P3-T6, defect 603"` |
+| 604 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` and `IntegerFormat.format` rounded an exact tie half up (`100.25` with `0.#` printed `100.3`, `2.5` printed `3`) where Java's default `HALF_EVEN` gives `100.2` and `2` (item 73 (a)) | `git log --grep "P3-T6, defect 604"` |
+| 605 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat` with no default locale (a browser whose language is neither a two-letter code nor a language-region tag: `Locales.getDefault()` is null) never chose its separators and printed the text `undefined` in their place (`1undefined234undefined567undefined89`); it now uses those of `Locale.ROOT`, `.` and `,` | `git log --grep "P3-T6, defect 605"` |
+| 606 | page-code wave plan 3, Task 6 (P3-T6): `DecimalFormat.format` gave NaN and the infinities the minimum fraction digits (`NaN.00`, `∞.00`, `N ∞.000` with `0.00#` and `N ##0.000;S ##0.000`) where Java prints `NaN` and `∞` | `git log --grep "P3-T6, defect 606"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8250,6 +8254,39 @@ Defect 602:
 - Before: the JavaScript computed them in doubles and rounded once at `setCurve`, which differs from three roundings on some inputs.
 - After: each operation is `Math.fround(...)`.
 - Proof: "getPolylineShape ... with the control points in floats (... defect 602)".
+
+### The formats, DecimalFormat's rounding (2026-12-14, page-code wave plan 3, Task 6; defects 603 to 606)
+
+`Format`, `ParsePosition`, `NumberFormat`, `DecimalFormat`, `IntegerFormat` and `CurrencyFormat` became TypeScript files of the bridges project (`sh3djs/src/bridges/`), and `sh3djs/src/core.js` is deleted.
+`DecimalFormat.format` no longer asks `toLocaleString` for its digits and rounds them itself, as `java.text.DecimalFormat` does by default: the digits of the shortest decimal that reads back as the double
+(Java's `DigitList` takes them from `FloatingDecimal`), rounded half even only where they go beyond the last fraction wanted, a digit string ending on the 5 of a tie being judged by the exact value of the double
+(below the tie it rounds down, above it up, exactly on it to the even digit: `DigitList.shouldRoundUp`, `HALF_EVEN`). Every expected value below is printed by OpenJDK 21 from the program in the `#` lines of
+`tests/unit/fixtures/decimal-format/java-output.txt` (15 800 rows: 7 patterns the page builds, grouping off and on, `NumberFormat.getIntegerInstance`, in the locales en, fr, de and the root locale, 263 doubles
+each at ties, either side of them, powers of ten, subnormals, NaN and the infinities), and read by `tests/unit/core/DecimalFormat.test.mjs`.
+
+Defect 603 (item 72):
+- Java: `51.235` with `0.##` is `51.23` (the double is 51.2349999999999994..., below the tie); `2.675` is `2.67`, `1.005` is `1`, `0.045` is `0.04`, `1.45` with `0.#` is `1.4`.
+- Before: `51.24`, `2.68`, `1.01`, `0.05`, `1.5` (`Math.round(number * 100)`: the product of 51.235 by 100 is the double 5123.5, which rounds up).
+- After: `51.23`, `2.67`, `1`, `0.04`, `1.4`. Proof: "a double just below a tie of the last digit rounds down, as Java does ...", and the plan-controller scenario "the area of a room is formatted with the half-even rounding of a double ... (item 72, defect 603)" (moved from `divergences.txt` to `scenarios.txt`: the text `'51.23 m²'`).
+
+Defect 604 (item 73 (a)):
+- Java: `100.25` with `0.#` is `100.2`, `100.75` is `100.8`, `0.125` with `0.##` is `0.12`, `0.375` is `0.38`, `2.5` with `0` is `2`, `3.5` is `4`, `-2.5` is `-2`, `12.0625` with `0.###` is `12.062`, `NumberFormat.getIntegerInstance()` of `-0.5` is `-0`.
+- Before: `100.3`, `100.8`, `0.13`, `0.38`, `3`, `4`, `-3`, `12.063`, and `-1` for the integer instance.
+- After: Java's. Proof: "an exact tie rounds to the even digit, as Java does ...", and the scenario "the length of a wall in a tool tip rounds a tie half even ... (item 73 (a), defect 604)" (moved out of `divergences.txt`; its text `wallLengthToolTipFeedback=100.2 cm`).
+
+Defect 605:
+- Java: with no default locale the closest is `Locale.ROOT`: `1234567.891` with `0.##` and grouping is `1,234,567.89`.
+- Before: `1undefined234undefined567undefined89` (`checkLocaleChange` compared `null != undefined`, which is false, and chose nothing).
+- After: `1,234,567.89`; a default locale set later is followed as before. Proof: "with no default locale the separators are those of Locale.ROOT ...".
+
+Defect 606:
+- Java: NaN is `NaN`, the infinities `∞` and `-∞` (`N ∞` and `S ∞` with a prefix), whatever the minimum fraction digits.
+- Before: `NaN.00`, `∞.00`, `-∞.00` with `0.00#`; `NaN.000`, `N ∞.000`, `S ∞.000` with `N ##0.000;S ##0.000`.
+- After: Java's. Proof: "NaN and the infinities print with no fraction digits ...".
+
+Kept differences from Java, asserted in the same suite as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of French is U+00A0 (Java's CLDR: U+202F); the positive prefix of +0 is
+missing (`0.000` where Java prints `N 0.000` with `N ##0.000;S ##0.000`); `0.0005` with three fraction digits prints `0.001` (the double is 5.0000000000000001e-4, above the tie) where OpenJDK 21 prints `0` / `0.00`
+(`FloatingDecimal`'s rounding flag for that digit string is wrong). The "(b)" of item 73 (a length of NaN printed with its unit) is `LengthUnit.js`'s and stays open for its conversion.
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 

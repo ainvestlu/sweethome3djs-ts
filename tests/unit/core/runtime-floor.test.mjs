@@ -37,7 +37,7 @@ function regularExpressionLiterals(file) {
 }
 
 test('the core holds no regular expression literal an ES5 engine cannot parse: flags g, i, m only, no \\p{...} (TYPING.md)', () => {
-  for (const file of ['sh3djs/src/core.js', 'sh3djs/dist/lib/core.min.js', COMPILED_CORE]) {
+  for (const file of ['sh3djs/dist/lib/core.min.js', COMPILED_CORE]) {
     const literals = regularExpressionLiterals(file);
     assert.ok(literals.length > 0, `${file}: its literals are found`);
     const beyondES5 = literals.filter(([, text]) => !/\/[gim]*$/.test(text) || /\\[pP]\{/.test(text));
@@ -58,6 +58,16 @@ test('without BigInt (ES2020) the core loads, and Float.toString of a float its 
   }
   // what needs no BigInt works, the text of an ordinary float included (the browser's number printing answers it)
   assert.deepEqual([Floats.compare(1, 2), Floats.floatToIntBits(1), Floats.toString(1.5), Floats.toString(3.1415927)], [-1, 0x3f800000, '1.5', '3.1415927']);
+});
+
+test('without BigInt (ES2020) DecimalFormat prints every number but one whose digits end on a tie of its last fraction, which fails at its first call (P3-T6)', () => {
+  const page = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
+  page.navigator = { language: 'en' };
+  const format = new page.DecimalFormat('0.##');
+  // no rounding, or digits beyond the last fraction that decide without the exact value: no BigInt
+  assert.deepEqual([1.5, 2.25, 3.1415927, 0.126, 0.124, -7].map((x) => format.format(x)), ['1.5', '2.25', '3.14', '0.13', '0.12', '-7']);
+  // 0.125 ends on the 5 of its tie: the exact value of the double decides, on BigInts
+  assert.throws(() => format.format(0.125), (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
 });
 
 test('with a RegExp that refuses \\p{...} (before ES2018) the core loads, and a digit of another script fails at its first read', () => {

@@ -28332,3 +28332,19 @@ state
 undo
 redo
 state
+@ the area of a room is formatted with the half-even rounding of a double, as Java formats the double 51.235 (item 72, defect 603)
+room r1 359389.95,281471.26;359589.95,281471.26;359589.95,281621.26;359389.95,281621.26
+call r1.addPoint 383488.16 276647.75 1
+call r1.setAreaVisible true
+new
+select r1
+call r1.getArea
+call c.getSelectableItemAt 1 1
+call c.getRoomAreaAt 359489.95 281546.26
+@ the length of a wall in a tool tip rounds a tie half even, as Java's DecimalFormat does: 100.25 is 100.2 (item 73 (a), defect 604)
+prefs unit=CENTIMETER magnetism=false
+new
+mode WALL_CREATION
+click 0 0
+move 100.25 0
+escape
