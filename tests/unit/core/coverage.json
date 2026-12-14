@@ -7426,16 +7426,16 @@
   },
   "sh3djs/src/recorder/CoreTools.ts": {
     "lines": {
-      "covered": 413,
-      "total": 413
+      "covered": 406,
+      "total": 406
     },
     "branches": {
-      "covered": 107,
-      "total": 107
+      "covered": 110,
+      "total": 110
     },
     "functions": {
-      "covered": 17,
-      "total": 17
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
