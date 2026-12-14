@@ -618,3 +618,12 @@ test('the four classes are in the worker, whose scripts load no bridge, no core 
   assert.equal(vm.runInContext('URLContent.fromURL("indexeddb://db/s/f?k=1") instanceof IndexedDBURLContent', worker), true);
   assert.equal(vm.runInContext('BlobURLContent.BLOB_PREFIX + LocalStorageURLContent.LOCAL_STORAGE_PREFIX + IndexedDBURLContent.INDEXED_DB_PREFIX', worker), 'blob:localstorage://indexeddb://');
 });
+
+test('getStreamURL of the stored contents refuses a blob that is read with no URL, which getBlob never gives (P3b-T4 fix round: no type assertion)', () => {
+  const { page } = setup();
+  for (const Content of [page.LocalStorageURLContent, page.IndexedDBURLContent]) {
+    const content = new Content('x://k');
+    content.getBlob = (observer) => observer.blobReady(new Blob(['a']));
+    assert.throws(() => content.getStreamURL({ urlReady() {} }), (ex) => ex.name === 'TypeError' && /no URL/.test(ex.message));
+  }
+});

@@ -52,7 +52,11 @@ class LocalStorageURLContent extends LocalURLContent {
             this.getBlob({
                 blobReady: (): void => {
                     // The blob of this content is read, so its URL is made
-                    observer.urlReady(this.blobUrl as string);
+                    const blobUrl = this.blobUrl;
+                    if (blobUrl == null) {
+                        throw new TypeError("The blob is read but has no URL");
+                    }
+                    observer.urlReady(blobUrl);
                 },
                 urlError: (status: unknown, error: string): void => {
                     if (observer.urlError !== undefined) {

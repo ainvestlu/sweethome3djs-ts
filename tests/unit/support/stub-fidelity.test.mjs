@@ -21,7 +21,9 @@ for (const fidelityCase of CASES) {
     // an asynchronous case waits for the requests and events the test delivers: they are delivered until the case has answered, as the browser's come by themselves
     let settled = false;
     const result = Promise.resolve(answered).then((value) => { settled = true; return value; });
-    while (!settled) {
+    // bounded: a case whose promise never settles (a stub that drops an event) fails with its name instead of looping for ever
+    for (let round = 0; !settled; round++) {
+      assert.ok(round < 1000, `the case "${fidelityCase.name}" did not settle in 1000 rounds`);
       page.xhr?.flush();
       page.indexedDB?.flush();
       await new Promise((resolve) => setImmediate(resolve));

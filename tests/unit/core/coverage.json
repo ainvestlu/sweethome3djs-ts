@@ -7558,12 +7558,12 @@
   },
   "sh3djs/src/recorder/IndexedDBURLContent.ts": {
     "lines": {
-      "covered": 191,
-      "total": 191
+      "covered": 195,
+      "total": 195
     },
     "branches": {
-      "covered": 44,
-      "total": 45
+      "covered": 45,
+      "total": 46
     },
     "functions": {
       "covered": 11,
@@ -7591,12 +7591,12 @@
   },
   "sh3djs/src/recorder/LocalStorageURLContent.ts": {
     "lines": {
-      "covered": 103,
-      "total": 103
+      "covered": 107,
+      "total": 107
     },
     "branches": {
-      "covered": 24,
-      "total": 25
+      "covered": 25,
+      "total": 26
     },
     "functions": {
       "covered": 5,
