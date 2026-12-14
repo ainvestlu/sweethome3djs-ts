@@ -58,6 +58,9 @@ namespace Collator {
      */
     export const IDENTICAL = 3;
 
+    /** The combining marks U+0300 to U+036F, written with escapes of the escape so that the minified script stays ASCII. */
+    const COMBINING_MARKS = new RegExp("[\\u0300-\\u036f]", "g");
+
     /** The sensitivity of the Intl.Collator of each strength. */
     const SENSITIVITIES: ("base" | "accent" | "variant")[] = ["base", "accent", "variant"];
 
@@ -146,7 +149,7 @@ namespace Collator {
             if (this.strength !== PRIMARY) {
                 throw new UnsupportedOperationError("Only the bytes of a PRIMARY collation key are bridged");
             }
-            const primary = this.source.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+            const primary = this.source.normalize("NFD").replace(COMBINING_MARKS, "").toLowerCase();
             const bytes: number[] = [];
             for (let i = 0; i < primary.length; i++) {
                 bytes.push(primary.charCodeAt(i) >> 8, primary.charCodeAt(i) & 255);
