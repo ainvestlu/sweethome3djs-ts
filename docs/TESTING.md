@@ -47,7 +47,7 @@ A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, 
 the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
 `tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`projectFiles` of `bin/lib/core-files.mjs`, which reads the table of projects).
 
-The other compiled projects of the page (page-code wave, plan 3b: `zip`, `recorder`, `graphics2d` and `view`, each its own `sh3djs/tsconfig.<project>.json`
+The other compiled projects of the page (page-code wave, plan 3b: `zip`, `recorder`, `graphics2d` and `view`; plan 3c: `triangulator`, tested by `tests/unit/page/Triangulator.test.mjs` against the Java3D oracle below, on the compiled project and on the built `triangulator.min.js`, each its own `sh3djs/tsconfig.<project>.json`
 and script, `PROJECTS` in `bin/lib/core-files.mjs`) are loaded by `loadCore()` and `loadWorker()` in the order the page loads them; their suites are
 `tests/unit/page/<File>.test.mjs`. Their expected values come from the references of ruling P3b-E (`docs/REFACTOR.md`), cited in each test's header: the Java at bb90e71
 or OpenJDK 21 where a Java original or a JDK class exists (`ResourceAction`, `TextureManager`, `CoreTools.format`, the URL contents, `AbstractAction`), else the base's JavaScript
@@ -80,7 +80,7 @@ sources. Its expected values are Java3D 1.6.2's own answers: `j3dcore.jar`, `j3d
 (`java -Djava.awt.headless=true -cp j3dcore.jar:j3dutils.jar:vecmath.jar Probe.java inputs.txt java-full.txt`). The jars are never committed or
 shipped (git-ignored, outside the tree); the program is the fixture's `#` lines, so `sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java` rebuilds it, and
 `node tests/unit/support/triangulator-corpus.mjs inputs <file>` writes the corpus it reads. Where its bytecode explains a value it is read with
-`java -m jdk.jdeps/com.sun.tools.javap.Main -c -p -cp j3dutils.jar com.sun.j3d.utils.geometry.<class>` and cited as `j3dutils.jar <class>.<method>`.
+`java -m jdk.jdeps/com.sun.tools.javap.Main -c -p -cp j3dutils.jar com.sun.j3d.utils.geometry.<class>` and cited as `j3dutils.jar <class>.<method>`; in the sources and tests the form is `J3U:<class>.<method>` (a class of `vecmath.jar`, as `Matrix4f.transform`, is named with its jar).
 The fixture keeps Java3D's full answer for every hand and real case and a 16-digit sha256 for each random one (whose inputs a seeded generator
 rebuilds, with only `+ - * /`: no `Math.sin`), plus the CRC32 of the floats it read; a case where the JavaScript differs is in `js-divergences.txt`
 until a numbered defect fixes it.

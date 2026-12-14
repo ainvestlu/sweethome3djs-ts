@@ -1,12 +1,12 @@
-// Triangulator (sh3djs/src/triangulator/Triangulator.ts, upstream's JavaScript port of Java3D's com.sun.j3d.utils.geometry.Triangulator), checked against Java3D 1.6.2
-// (page-code wave, plan 3c, Task 3, rulings P3c-C to P3c-E and P3c-T3-n of docs/REFACTOR.md), on the JavaScript as it was before the conversion.
+// Triangulator (sh3djs/src/triangulator/Triangulator.ts, upstream's port of Java3D's com.sun.j3d.utils.geometry.Triangulator), checked against Java3D 1.6.2
+// (page-code wave, plan 3c, Task 3, rulings P3c-C to P3c-E and P3c-T3-n of docs/REFACTOR.md), first on the JavaScript as it was before the conversion, now on the compiled TypeScript.
 //
 // The oracle is Java3D 1.6.2's Triangulator run through GeometryInfo (POLYGON_ARRAY, strip counts, no contour counts, as GeometryInfo3D calls ours,
 // scene3d.js), printed once by the program in the "#" lines of tests/unit/fixtures/page/triangulator/java-output.txt (OpenJDK 21, the jars named there by file
-// name and sha256; no gate needs a JDK) and committed. Where Java3D's bytecode explains a value it is cited as `j3dutils.jar <class>.<method>`
+// name and sha256; no gate needs a JDK) and committed. Where Java3D's bytecode explains a value it is cited as `j3dutils.jar <class>.<method>`, written `J3U:<class>.<method>` below (`docs/TESTING.md`)
 // (J3U:Triangulator.triangulate: GeometryInfo.indexify() then the strips, `new Triangulator()` reads no contour counts, so no face has a hole and Bridge
 // is never run; J3U:Basic.det2D, lengthL2, dotProduct, vectorProduct, divScalar and J3U:Numerics.baseLength, sideLength: float arithmetic; J3U:Project.projectPoints:
-// javax.vecmath.Matrix4f.transform, float arithmetic; J3U:Simple.simpleFace: the messages on System.out).
+// vecmath.jar javax.vecmath.Matrix4f.transform, float arithmetic; J3U:Simple.simpleFace: the messages on System.out).
 //
 // The corpus (tests/unit/support/triangulator-corpus.mjs, shared with the Java program): 57 hand cases, 1 570 real ones (the polygons GeometryInfo3D handed the
 // Triangulator, captured in Chromium from the dev page: the e2e fixture home and the 100 pieces of the default catalogue (OBJ models), more rooms, walls with
@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { allCases, digest, floatsCrc, RANDOM_COUNT, readDivergences, readJavaOutput } from '../support/triangulator-corpus.mjs';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-import { makeRunner, printResult } from '../support/triangulator-run.mjs';
+import { CASE_TIME_LIMIT_MS, makeRunner, printResult } from '../support/triangulator-run.mjs';
 
 const CAUSES = ['geometry-info'];
 const answers = readJavaOutput();
@@ -85,7 +85,7 @@ function mismatches(list) {
   return wrong;
 }
 
-test('hand cases: the JavaScript returns Java3D\'s indices (texture and normal indices too), except the six GeometryInfo refuses', () => {
+test('hand cases: the page Triangulator returns Java3D\'s indices (texture and normal indices too), except the six GeometryInfo refuses', () => {
   assert.deepEqual(mismatches(casesOf('hand')), []);
 });
 
@@ -94,7 +94,7 @@ test('real cases: every polygon GeometryInfo3D handed the Triangulator (rooms, g
   assert.deepEqual(casesOf('real').filter((c) => divergences.has(c.id)), []);
 });
 
-test('random cases: the JavaScript returns Java3D\'s triangles in all 6 000 (the full value for the ones the table of the base listed, the digest of the result for the others)', () => {
+test('random cases: the page Triangulator returns Java3D\'s triangles in all 6 000 (the full value for the ones the table of the base listed, the digest of the result for the others)', () => {
   assert.deepEqual(mismatches(casesOf('random')), []);
 });
 
@@ -289,7 +289,7 @@ test('defect 656: simpleFace (a polygon of four vertices) took the normal that p
   }
 });
 
-test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: its call for them throws nothing', () => {
+test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the page Triangulator does not raise: its call for them throws nothing', () => {
   const printed = [...answers].filter(([, answer]) => answer.out !== '').map(([id, answer]) => [id, answer.out]);
   assert.deepEqual(printed, [
     ['h-two-vertices', '***** polygon with only two vertices?! *****\\n\\n'],
@@ -303,7 +303,8 @@ test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one 
 });
 
 test('clipEar of a ring whose clipped ear has its two neighbours at the same point, the first stored reflex: it leaves the reflex list, as J3U:EarClip.clipEar does (P3c-T4-4)', () => {
-  // The state is built by hand (no polygon of the corpus reaches the arm: i0, i1 and i3 equal with the stored angle of ind1 reflex) and set in
+  // The state is built by hand (no polygon of the corpus reaches the arm: i0, i1 and i3 equal with the stored angle of ind1 reflex). It is reachable with a
+  // stale stored angle: Desperate.handleCrossOver's second branch unlinks ind3 and leaves ind4's angle unrecomputed. It is set in
   // Java3D's own Triangulator by reflection (a scratch program as the corpus's, OpenJDK 21: EarClip.clipEar called with the heap holding the ear 2
   // between 1 and 3, the reflex list holding 1): Java3D prints the line below, which the page must print too.
   // A ring of five nodes: point index 0, 0, 1, 0, 2 (the points (0,0), (1,0), (0,1)); the second node is reflex, the others convex.
@@ -346,17 +347,24 @@ test('the BUILT triangulator.min.js, run alone in a bare context, gives the tria
     new Triangulator().triangulate(vertices, c.indices.slice(), c.texture.slice(), c.normals.slice(), c.strips === null ? null : c.strips.slice(), tri, tex, nor);
     return JSON.stringify([tri, tex, nor]);
   };`, context);
+  const script = new vm.Script('globalThis.__result = __triangulate(__case)');
   const built = (c) => {
     context.__case = c;
-    const [coordinates, texture, normals] = JSON.parse(vm.runInContext('__triangulate(__case)', context));
+    try {
+      script.runInContext(context, { timeout: CASE_TIME_LIMIT_MS });
+    } catch (e) {
+      return printResult(e && e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT' ? { timeout: true } : { error: e && e.name });
+    }
+    const [coordinates, texture, normals] = JSON.parse(context.__result);
     return printResult({ coordinates, texture, normals });
   };
-  const wrong = cases.filter((c) => !divergences.has(c.id) && built(c) !== printResult(results.get(c.id))).map((c) => c.id);
+  // every case, the 6 GeometryInfo refuses included (their value is the table's, which the harness run has as `results`)
+  const wrong = cases.filter((c) => built(c) !== printResult(results.get(c.id))).map((c) => c.id);
   assert.deepEqual(wrong, []);
   for (const id of ['r583', 'r718', 'r867', 'r954', 'r1974', 'r2621', 'r2656', 'r2750', 'r3997', 'r4289', 'r5428', 'r5561', 'r5897', 'r5988']) {
     assert.equal(built(caseById.get(id)), answers.get(id).result, id);
   }
-  assert.deepEqual(Object.getOwnPropertyNames(context).filter((name) => !before.includes(name) && name !== '__case'), ['__triangulate']);
+  assert.deepEqual(Object.getOwnPropertyNames(context).filter((name) => !before.includes(name) && name !== '__case' && name !== '__result'), ['__triangulate']);
   for (const name of ['area', 'currIndex', 'ori']) assert.ok(!(name in context), name);
 });
 
