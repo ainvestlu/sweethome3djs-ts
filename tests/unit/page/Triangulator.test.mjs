@@ -19,14 +19,14 @@
 // The causes (each checked by making that one change in a scratch copy of the JavaScript, after which the cases listed under it agree with Java3D): geometry-info
 // (6 hand cases: Java3D's GeometryInfo refuses the input before the triangulator runs, GeometryInfo3D checks nothing: not the Triangulator's own behaviour),
 // float-arithmetic (69: Java3D works in float, javax.vecmath's Tuple3f and Point2f, where the JavaScript works in double or with gl-matrix's single rounding:
-// the plane's normal, the projection, the 2D determinants, lengths and dot products, the midpoint of a split), zero-undefined (14: the JavaScript reads
-// `this.ZERO`, which does not exist, where Java3D compares with 1.0E-8).
+// the plane's normal, the projection, the 2D determinants, lengths and dot products, the midpoint of a split). A third cause, 14 cases where the JavaScript
+// read `this.ZERO`, which does not exist, was defect 645 (fixed; its cases are asserted as Java3D's below).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allCases, digest, floatsCrc, RANDOM_COUNT, readDivergences, readJavaOutput } from '../support/triangulator-corpus.mjs';
 import { makeRunner, printResult } from '../support/triangulator-run.mjs';
 
-const CAUSES = ['geometry-info', 'float-arithmetic', 'zero-undefined'];
+const CAUSES = ['geometry-info', 'float-arithmetic'];
 const answers = readJavaOutput();
 const divergences = readDivergences();
 const runner = makeRunner();
@@ -88,15 +88,15 @@ test('real cases: every polygon GeometryInfo3D handed the Triangulator (rooms, g
   assert.deepEqual(casesOf('real').filter((c) => divergences.has(c.id)), []);
 });
 
-test('random cases: the JavaScript returns Java3D\'s triangles, except the 83 of the table (digest of the result for the others)', () => {
+test('random cases: the JavaScript returns Java3D\'s triangles, except the 69 of the table (digest of the result for the others)', () => {
   assert.deepEqual(mismatches(casesOf('random')), []);
 });
 
-test('the table of divergences: 6 refused by GeometryInfo, 69 of float arithmetic, 14 of `this.ZERO`, each a case of the corpus whose two values differ', () => {
+test('the table of divergences: 6 refused by GeometryInfo and 69 of float arithmetic, each a case of the corpus whose two values differ', () => {
   const rows = [...divergences].map(([id, row]) => ({ id, ...row }));
   assert.deepEqual(rows.filter((row) => !CAUSES.includes(row.cause)), []);
   const byCause = (cause) => rows.filter((row) => row.cause === cause).length;
-  assert.deepEqual(CAUSES.map(byCause), [6, 69, 14]);
+  assert.deepEqual(CAUSES.map(byCause), [6, 69]);
   assert.deepEqual(rows.filter((row) => !answers.has(row.id)), []);
   // geometry-info: the hand cases GeometryInfo (J3U:GeometryInfo.checkForBadData, called by indexify) refuses with an exception, which the JavaScript does not check
   assert.deepEqual(rows.filter((row) => row.cause === 'geometry-info').map((row) => [row.id, answers.get(row.id).result.split(':')[0], row.result]), [
@@ -107,11 +107,15 @@ test('the table of divergences: 6 refused by GeometryInfo, 69 of float arithmeti
     ['h-strips-short-of-indices', '!java.lang.IllegalArgumentException', '0 1 2'],
     ['h-no-strips', '!java.lang.IllegalArgumentException', ''],
   ]);
-  // the `this.ZERO` ones are the random cases that repeat a vertex index (pinch, 11) or have several strips (multi, 3): handleDegeneracies's last test
-  const kindOf = new Map(cases.map((c) => [c.id, c.kind]));
-  const zero = {};
-  for (const row of rows.filter((r) => r.cause === 'zero-undefined')) zero[kindOf.get(row.id)] = (zero[kindOf.get(row.id)] ?? 0) + 1;
-  assert.deepEqual(zero, { pinch: 11, multi: 3 });
+});
+
+test('defect 645: handleDegeneracies compared the areas with `this.ZERO`, which does not exist, so its last test was always false; the 14 cases it changed (11 pinch, 3 multi, listed in the table at ef4ffb6) get Java3D\'s triangles (J3U:Degenerate.handleDegeneracies: Numerics.le and ge against 1.0E-8)', () => {
+  const ids = ['r583', 'r718', 'r867', 'r954', 'r1974', 'r2621', 'r2656', 'r2750', 'r3997', 'r4289', 'r5428', 'r5561', 'r5897', 'r5988'];
+  assert.deepEqual(cases.filter((c) => ids.includes(c.id)).map((c) => c.kind).sort(), [...Array(11).fill('pinch'), ...Array(3).fill('multi')].sort());
+  assert.equal(ids.filter((id) => divergences.has(id)).length, 0);
+  const full = ids.map((id) => answers.get(id).result);
+  assert.deepEqual(full.filter((r) => r.startsWith('=')), []);
+  assert.deepEqual(ids.map((id) => printResult(results.get(id))), full);
 });
 
 test('what Java3D prints on System.out (J3U:Simple.simpleFace: a polygon of one or two vertices) the JavaScript says nowhere: its call for them throws nothing', () => {

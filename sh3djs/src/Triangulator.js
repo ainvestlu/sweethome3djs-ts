@@ -1528,9 +1528,9 @@ Triangulator.prototype.handleDegeneracies = function(i1, ind1, i2, i3, i4, ind4)
     i1     = i2;
   }
 
-  if (area1 <= this.ZERO && area2 <= this.ZERO) {
+  if (area1 <= Triangulator.ZERO && area2 <= Triangulator.ZERO) {
     return false;
-  } else if (!(area1 <= -this.ZERO) && !(area2 <= -this.ZERO)) { 
+  } else if (!(area1 <= -Triangulator.ZERO) && !(area2 <= -Triangulator.ZERO)) { 
     return false;
   } else {
     return true;
@@ -1888,7 +1888,7 @@ Triangulator.prototype.checkArea = function(ind4, ind5) {
     i1     = i2;
   }
 
-  if (area1 <= this.ZERO) {
+  if (area1 <= Triangulator.ZERO) {
     return false;
   }
 
@@ -1904,7 +1904,7 @@ Triangulator.prototype.checkArea = function(ind4, ind5) {
     i1     = i2;
   }
 
-  return !(area2 <= this.ZERO);
+  return !(area2 <= Triangulator.ZERO);
 }
 
 Triangulator.prototype.checkBottleNeck = function(i1, i2, i3, ind4) {
