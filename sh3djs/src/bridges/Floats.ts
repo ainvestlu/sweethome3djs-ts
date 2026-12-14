@@ -206,6 +206,11 @@ namespace Floats {
         return decimal < binary ? -1 : decimal > binary ? 1 : 0;
     }
 
+    /** The digits without their trailing zeros, but for the first digit ("100" is "1", "0" is "0"). */
+    function withoutTrailingZeros(digits: string): string {
+        return digits.replace(/([^0])0+$/, "$1");
+    }
+
     /**
      * Returns the decimal Java's <code>Float.toString</code> picks for the positive float <code>x</code> (a significand of
      * <code>significand</code> times 2^<code>exponent</code>), by the exact arithmetic: the decimal of the fewest digits that rounds to
@@ -279,11 +284,9 @@ namespace Floats {
                 q -= 1;
             }
         }
-        let digits = chosen.toString();
-        while (digits.length > 1 && digits.charAt(digits.length - 1) === "0") {
-            digits = digits.substring(0, digits.length - 1);
-            q++;
-        }
+        const printed = chosen.toString();
+        const digits = withoutTrailingZeros(printed);
+        q += printed.length - digits.length;
         return { digits, point: q + digits.length };
     }
 
@@ -305,11 +308,10 @@ namespace Floats {
      * <code>x</code> and a neighbouring float (the browser would round twice: to a double, then to a float), a tie of two decimals of the length
      * (Java takes the even one, the browser the greater) and the largest exponent.
      */
-    function fastDecimal(x: number, significand: number, biasedExponent: number): Decimal | null {
+    function fastDecimal(x: number, bits: number, significand: number, biasedExponent: number): Decimal | null {
         if ((significand & (significand - 1)) === 0 || biasedExponent === 254) {
             return null;
         }
-        const bits = floatToIntBits(x);
         intView[0] = bits + 1;
         const above = floatView[0];
         intView[0] = bits - 1;
@@ -329,11 +331,7 @@ namespace Floats {
                     return null;
                 }
                 const decimal = exponentialDigits(text);
-                let digits = decimal.digits;
-                while (digits.length > 1 && digits.charAt(digits.length - 1) === "0") {
-                    digits = digits.substring(0, digits.length - 1);
-                }
-                return { digits, point: decimal.point };
+                return { digits: withoutTrailingZeros(decimal.digits), point: decimal.point };
             }
         }
         return null;
@@ -373,7 +371,7 @@ namespace Floats {
         // x = significand * 2^exponent
         const significand = biasedExponent === 0 ? bits : (bits & 0x7fffff) + 0x800000;
         const exponent = biasedExponent === 0 ? -149 : biasedExponent - 150;
-        const fast = fastDecimal(magnitude, significand, biasedExponent);
+        const fast = fastDecimal(magnitude, bits, significand, biasedExponent);
         const decimal = fast == null ? exactDecimal(magnitude, significand, biasedExponent, exponent) : fast;
         const digits = decimal.digits;
         // d = 0.digits * 10^(point)

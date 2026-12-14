@@ -2,8 +2,8 @@
 // defect 4 (docs/AUDIT.md). Expected values: IllegalHomonymException.java at bb90e71
 // (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/IllegalHomonymException.java`), cited IHE:<line>.
 //
-// The JS edition's java.lang.IllegalArgumentException is the bridge of src/core.js (`function IllegalArgumentException(message)`,
-// declared `class IllegalArgumentException extends Error` in sh3djs/src/core/types/sweethome3djs.d.ts): the core throws it
+// The JS edition's java.lang.IllegalArgumentException is the bridge IllegalArgumentError of sh3djs/src/bridges/Errors.ts (made by `errorClass`,
+// declared `class IllegalArgumentError extends Error` in sh3djs/src/core/types/sweethome3djs.d.ts): the core throws it
 // wherever the Java throws an IllegalArgumentException (HomeObject, FurnitureCatalog, PatternsCatalog, ...).
 import test from 'node:test';
 import assert from 'node:assert/strict';

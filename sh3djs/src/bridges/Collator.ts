@@ -131,11 +131,11 @@ namespace Collator {
          * "e"), and no caller of the core compares such keys.
          * Adapted from java.text.CollationKey.compareTo(CollationKey)
          */
-        public compareTo(target: CollationKey | null): number {
+        public compareTo(target: StringCollationKey | null): number {
             if (target == null) {
                 throw new TypeError("Cannot read field \"key\" because \"target\" is null");
             }
-            return compareAt(this.source, (target as StringCollationKey).source, this.strength);
+            return compareAt(this.source, target.source, this.strength);
         }
 
         /**

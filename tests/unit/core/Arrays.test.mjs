@@ -1,4 +1,4 @@
-// Unit tests of the java.util.Arrays bridge of the page, sh3djs/src/bridges/Arrays.ts (Arrays, with System.arraycopy).
+// Unit tests of the java.util.Arrays bridge of the page, sh3djs/src/bridges/Arrays.ts (Arrays, with arraycopy, which stands for java.lang.System.arraycopy).
 // Expected values: java.util.Arrays (the JDK). equals(float[], float[]): "Two arrays are considered equal if they contain the same
 // elements in the same order ... Two floats f1 and f2 are considered equal if: new Float(f1).equals(new Float(f2)) (Unlike the ==
 // operator, this method considers NaN equal to itself, and 0.0f unequal to -0.0f.)", two null arrays equal; equals(Object[], Object[])

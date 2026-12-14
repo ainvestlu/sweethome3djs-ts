@@ -258,7 +258,7 @@ class PatternPreferences extends javaPage.UserPreferences {
   }
 }
 
-/** The Java class of an exception thrown by the page: a SAXException, a bridge of src/core.js (its __classes) or a page's Error. */
+/** The Java class of an exception thrown by the page: a SAXException, a bridge of sh3djs/src/bridges (its __classes) or a page's Error. */
 function javaClassOf(ex) {
   if (ex instanceof javaPage.SAXException) {
     return 'org.xml.sax.SAXException';

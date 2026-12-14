@@ -18,7 +18,7 @@
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
 //                   the clock
 //   'crypto'        tests/unit/core/golden/roundtrip.test.mjs and bin/lib/golden.mjs (through tests/unit/core/golden/homes.mjs):
-//                   crypto.randomUUID, which UUID.randomUUID (sh3djs/src/core.js:850-860) calls for every id the model makes
+//                   crypto.randomUUID, which Uuids.randomUUID (sh3djs/src/bridges/Uuids.ts) calls for every id the model makes
 //                   itself (HomeObject.createId). The browser returns a random version-4 UUID; the stub returns a seeded
 //                   sequence of version-4 UUIDs (the seed 1, then 2, ... in the last group), so that two runs build the
 //                   same homes with the same ids. Without it the core falls back to Math.random

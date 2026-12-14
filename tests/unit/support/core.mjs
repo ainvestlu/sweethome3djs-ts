@@ -52,7 +52,7 @@ const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
 // The last script of the page the harness runs: the compiled core (with the view sources, not run, after it)
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
-// The script that starts with the compiled bridges (sh3djs/tsconfig.bridges.json) before its hand-written source
+// The first script of the page: the compiled bridges (sh3djs/tsconfig.bridges.json), alone
 const BRIDGES_SCRIPT = 'lib/core.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from

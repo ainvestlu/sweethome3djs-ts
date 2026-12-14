@@ -4,7 +4,7 @@
 // subclass written here for the constructors and Label (Label.java: text, x, y) for everything else.
 // The two listener methods are upstream's replacements (@Replace) in its JS edition, tested as written, citing the adapter
 // (`git show bb90e71:sh3djs/tools/JSweet/src/com/eteks/sweethome3d/jsweet/SweetHome3DJSweetAdapter.java`), AD:<line>; they hand the
-// listener to the page's PropertyChangeSupport (sh3djs/src/core.js), the bridge of java.beans.PropertyChangeSupport (OpenJDK).
+// listener to the page's PropertyChangeSupport (sh3djs/src/bridges/PropertyChangeSupport.ts), the bridge of java.beans.PropertyChangeSupport (OpenJDK).
 // The values marked "printed by OpenJDK 21" were checked by running HomeObject.java of bb90e71 (Ruling L).
 // Review Focus 1 builds each subclass with its shortest Java constructor, citing its createId line: Wall.java WL:, Room.java RM:,
 // Polyline.java PL:, DimensionLine.java DL:, Label.java LB:, Compass.java CP:, Camera.java CM:, ObserverCamera.java OC:, Level.java LV:,

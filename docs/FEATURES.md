@@ -46,9 +46,9 @@ Statuses: works / works with limits / fails.
   decide how attribution is given or replace the models with our own.
 - **The core needs an ES2018 browser.** It compiles to ES5 but calls later built-ins (`Math.fround`, `Map`, `Intl.DateTimeFormat`'s
   `formatToParts`, a `\p{Nd}` regular expression, ...), listed in `docs/TYPING.md`, "Known limits of the declarations".
-- **Exceptions of the core have no stack.** The `IllegalArgumentException` the core throws (the bridge of `src/core.js`) and its
-  subclass `IllegalHomonymException` are plain objects, not `Error`s: no `stack`, `String(e)` is `[object Object]`; read
-  `e.message` (`docs/TYPING.md`, "Known limits of the declarations").
+- **Exceptions of the core are `Error`s.** The bridged exceptions (`IllegalArgumentError` and the other ten of `sh3djs/src/bridges/Errors.ts`) and the core's own
+  (`IllegalHomonymException`, `RecorderException`) extend `Error`, so they carry a `stack` and `String(e)` gives their message; Java's
+  `getMessage()` is `e.message` (`docs/TYPING.md`, "Known limits of the declarations").
 - **Language.** The e2e suite pins `en-US` (plus one Spanish test, `Spanish UI`): the first catalogue item differs by locale (es-ES lists other items first).
 - **Collection listeners passed as objects cannot be removed.** JSweet wraps an object listener in a new closure at each
   `addXListener` / `removeXListener` call (45 wrapper lines in the core, none another live mismatch; property listeners are not concerned; the rule matters for page code), so `remove` never matches. `TexturesCatalog`, `FurnitureCatalog` and `HomeApplication` no longer do: their listeners may be objects (`docs/FORK.md`, defects 28, 48 and 49).

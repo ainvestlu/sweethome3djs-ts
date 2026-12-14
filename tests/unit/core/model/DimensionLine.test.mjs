@@ -547,7 +547,7 @@ test('DimensionLine\'s shape is built on the float ends Java computes (defect 13
 test('DimensionLine\'s end mark circle is Java\'s float path of an Ellipse2D.Float (defect 173)', () => {
   // DL:629-630 (a line between two elevations): the circle Ellipse2D.Float(...) appended to the GeneralPath through its path iterator,
   // EllipseIterator computing each point of its curves as a float, the GeneralPath (a Path2D.Float) storing floats (ruling PF4-6, the
-  // bridge Path2DFloat). Printed by OpenJDK 21: the line from (-923.7161f, -850.09576f) at 45.489037f to the same point at 182.91559f,
+  // bridge FloatPaths). Printed by OpenJDK 21: the line from (-923.7161f, -850.09576f) at 45.489037f to the same point at 182.91559f,
   // offset -4.127668f, end mark 9.447452f wide, does not intersect the rectangle from (-924.92365f, -849.49976f) to
   // (-916.25397f, -845.11346f)
   const F = Math.fround;

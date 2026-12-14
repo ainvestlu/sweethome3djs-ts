@@ -1,4 +1,4 @@
-// Unit tests of the java.lang.NumberFormatException bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated
+// Unit tests of the java.lang.NumberFormatException bridge of the page, sh3djs/src/bridges/Errors.ts (NumberFormatError; "Various classes of OpenJDK 8 translated
 // to Javascript"), which Float.parseFloat throws. Expected values: java.lang.NumberFormatException(String) (the JDK): getMessage() is
 // the message given (printed by OpenJDK 21: `new NumberFormatException("multiple points").getMessage()` is "multiple points"), and the
 // class extends IllegalArgumentException, RuntimeException, Exception and Throwable. The core's form of such an exception is an Error

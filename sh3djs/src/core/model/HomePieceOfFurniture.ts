@@ -35,7 +35,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
     public static readonly __transients: string[] = ["shapeCache", "propertyChangeSupport"];
 
     // The statics of HPF:45-49 and the comparators of its static initializer (HPF:71-258): plain initializers, none of which reads
-    // another class at load but the Collator and Math.toRadians bridges of core.js, loaded first
+    // another class at load but the Collator and Angles bridges (core.min.js), loaded first
 
     private static readonly STRAIGHT_WALL_ANGLE_MARGIN: number = Angles.toRadians(1);
 

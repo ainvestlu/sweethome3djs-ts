@@ -269,6 +269,32 @@ test('the fraction-digit setters keep the minimum at or below the maximum and re
   assert.deepEqual(seen, ['5 5', '1 1', '0 0', '0 0', '0 1000']);
 });
 
+test('a minimum of fraction digits is printed at most 340 times, as Java\'s DecimalFormat caps it, while the getters answer the value set (defect 621)', () => {
+  // OpenJDK 21, DecimalFormat("0.##") on Locale.ROOT, setMinimumFractionDigits(n) then format(1.5): n = 339 prints "1." and 339 digits, 340 and 341 and 400 and 1000
+  // print "1." and 340 digits (the text is 342 characters), and getMinimum / getMaximumFractionDigits answer n n for each; setMaximumFractionDigits(400) then
+  // setMinimumFractionDigits(400) then format(0.25) is 342 characters too; setMinimumFractionDigits(341) then format(-2) is "-2." and 340 zeros (343 characters).
+  // Before: n digits (400 for 400)
+  const page = loadPage();
+  const fractionOf = (text) => text.length - text.indexOf('.') - 1;
+  const seen = [];
+  for (const n of [339, 340, 341, 400, 1000]) {
+    const format = new page.DecimalFormat('0.##');
+    format.setMinimumFractionDigits(n);
+    const text = format.format(1.5);
+    seen.push([n, text.length, fractionOf(text), format.getMinimumFractionDigits(), format.getMaximumFractionDigits()]);
+  }
+  assert.deepEqual(seen, [[339, 341, 339, 339, 339], [340, 342, 340, 340, 340], [341, 342, 340, 341, 341], [400, 342, 340, 400, 400], [1000, 342, 340, 1000, 1000]]);
+  const both = new page.DecimalFormat('0.##');
+  both.setMaximumFractionDigits(400);
+  both.setMinimumFractionDigits(400);
+  assert.equal(both.format(0.25).length, 342);
+  const negative = new page.DecimalFormat('0.##');
+  negative.setMinimumFractionDigits(341);
+  const text = negative.format(-2);
+  assert.equal(text.length, 343);
+  assert.equal(text, `-2.${'0'.repeat(340)}`);
+});
+
 test('the pattern gives the fraction digits and the prefixes: 0 none, 0.# up to one, 0.00# two to three, a minimum above the default maximum raises the maximum', () => {
   const page = loadPage();
   const digits = (pattern) => { const f = new page.DecimalFormat(pattern); return [f.getMinimumFractionDigits(), f.getMaximumFractionDigits()]; };

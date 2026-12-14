@@ -1,4 +1,4 @@
-// Unit tests of the java.util.Objects bridge of the page, sh3djs/src/bridges/Objects.ts (Objects, with System.identityHashCode).
+// Unit tests of the java.util.Objects bridge of the page, sh3djs/src/bridges/Objects.ts (Objects, with identityHashCode, which stands for java.lang.System.identityHashCode).
 // Expected values: java.util.Objects.checkIndex(int, int) (JDK 9 and later; java.util.ArrayList.get checks its index with it):
 // "Returns: index if it is within bounds of the range; Throws: IndexOutOfBoundsException - if the index is out of bounds", with the
 // message "Index <index> out of bounds for length <length>" (printed by OpenJDK 21: `Objects.checkIndex(2, 2)`, `(-1, 2)`, `(0, 0)`).

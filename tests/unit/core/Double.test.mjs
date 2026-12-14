@@ -1,4 +1,4 @@
-// Unit tests of the core.js bridge Double (viewcontroller wave, plan 3, Task 5, defect 419): java.lang.Double.compare. Every expected value is
+// Unit tests of the Doubles bridge (sh3djs/src/bridges/Doubles.ts) (viewcontroller wave, plan 3, Task 5, defect 419): java.lang.Double.compare. Every expected value is
 // printed by OpenJDK 21 for each pair of 14 doubles (zeros, the signed ones, NaN, the infinities, the extremes, two close values), by the program
 // in the "#" lines of tests/unit/fixtures/float/double-compare.txt. Double.parseDouble (the audit pass, Task 5 fix wave, ruling AP-T5-3) is checked against
 // double-parse.txt, 809 texts OpenJDK 21 parsed.

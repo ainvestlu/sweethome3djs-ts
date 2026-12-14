@@ -1405,7 +1405,7 @@ test('getNumericProperty parses as Java\'s Long and Double constructors parse, a
 });
 
 test('getNumericProperty catches only the NumberFormatException of the long parse: any other error of it goes through', () => {
-  // HJ:1855-1857: catch (NumberFormatException ex). The parse is core.js's Long.parseLong (final review of the io wave, M1), whose only
+  // HJ:1855-1857: catch (NumberFormatException ex). The parse is the Longs.parseLong bridge (final review of the io wave, M1), whose only
   // other error is the ReferenceError of an engine without BigInt (docs/TYPING.md, "Known limits of the declarations")
   const olderPage = loadCore();
   const home = new olderPage.Home();
