@@ -74,10 +74,11 @@ test('a root used alone in page or core code is a bare reference (typeof java, j
     'const h = java.awt.geom.Area, i = window.java.awt.Shape;',  // 6: chains, not bare
     'function j(sun) { return sun; }',                   // 7 (twice: the parameter and its use)
     'const k = java;',                                   // 8
+    'const l = window["java"], m = globalThis["javax"].swing, n = window["Area"];',  // 9 (twice)
   ].join('\n'));
   assert.deepEqual(page.map((r) => [r.line, r.name, r.kind]), [
     [1, 'java', 'bare'], [2, 'java', 'bare'], [3, 'java', 'bare'], [4, 'sun', 'bare'], [4, 'javax', 'bare'],
-    [6, 'java.awt.geom.Area', 'use'], [6, 'java.awt.Shape', 'use'], [7, 'sun', 'bare'], [7, 'sun', 'bare'], [8, 'java', 'bare'],
+    [6, 'java.awt.geom.Area', 'use'], [6, 'java.awt.Shape', 'use'], [7, 'sun', 'bare'], [7, 'sun', 'bare'], [8, 'java', 'bare'], [9, 'java', 'bare'], [9, 'javax', 'bare'],
   ]);
   const core = referencesIn('sh3djs/src/core/c.ts', 'let x: java; const y = java;\n');
   assert.deepEqual(core.map((r) => r.kind), ['bare', 'bare']);

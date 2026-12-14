@@ -143,6 +143,8 @@ export function referencesIn(path, text) {
     if (inCode && ts.isIdentifier(n) && ROOTS.has(n.text) && !isMemberName(n) && !ts.isModuleDeclaration(n.parent) && !followedByPackage(n)) add(n, n.text, 'bare');
     if (inCode && ts.isPropertyAccessExpression(n) && ROOTS.has(n.name.text) && ts.isIdentifier(n.expression) && GLOBAL_OBJECTS.has(n.expression.text)
       && !followedByPackage(n.name) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n && PACKAGES[n.name.text].includes(n.parent.name.text))) add(n, n.name.text, 'bare');
+    if (inCode && ts.isElementAccessExpression(n) && ts.isIdentifier(n.expression) && GLOBAL_OBJECTS.has(n.expression.text)
+      && ts.isStringLiteralLike(n.argumentExpression) && ROOTS.has(n.argumentExpression.text)) add(n, n.argumentExpression.text, 'bare');
     ts.forEachChild(n, visit);
   };
   visit(sf);

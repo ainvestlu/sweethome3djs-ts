@@ -93,7 +93,7 @@ From `SweetHome3DJSweetAdapter.java` (lines from the file at bb90e71):
 - A member of an erased type is `erased(type erased)`.
 
 **Cross-check against the TypeScript.** Each non-erased shape is run through the TS with arguments of its Java types (an `int` is
-a number, a `String`, a `*Property` enum, a `URL` are strings, a `BigDecimal` a `java.math.BigDecimal` (our own, `lib/decimal/`), a `List` an array, a JSweet enum a number, a
+a number, a `String`, a `*Property` enum, a `URL` are strings, a `BigDecimal` our own `BigDecimal` (`lib/decimal/`), a `List` an array, a JSweet enum a number, a
 core class an instance, a core interface an object carrying it in `__interfaces`), first through the dispatcher of its own class,
 then (for an inherited shape) through each subclass that declares the name again. A subclass method whose parameters are the
 inherited ones with the superclasses' type parameters bound as the subclass binds them overrides it, as one of the same erased types

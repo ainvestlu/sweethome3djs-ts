@@ -8,6 +8,7 @@
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
 //                                                     (stage 3, docs/TYPING.md: the keyword count of bin/lib/count-any.mjs, as the ratchet counts it)
+//                                                     and no `java.*`, `javax.*` or `sun.*` name in code (the library classes are plain globals; P2-T5)
 //                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
 //                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
 //                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write
@@ -21,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { logicFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 import { referencesIn } from './java-names.mjs';
+import { TS_NAMES } from './java-signatures.mjs';
 
 export { readList, LIST_PATH };
 
@@ -339,7 +341,8 @@ export function idiomProblems(root, files) {
     // the library classes are plain globals (page-code wave, plan 2): a java.*, javax.* or sun.* name in code is refused. Read from the syntax
     // tree, so a comment and a `__class` string (a Java identity) are not code.
     for (const r of referencesIn(f, text)) {
-      const plain = r.name.includes('.') ? `write ${r.name.slice(r.name.lastIndexOf('.') + 1)}` : 'write the class name';
+      // the plain name is the Java simple name, except where P2-A renamed it (`java.awt.geom.Path2D` is `GeomPath2D`)
+      const plain = r.kind === 'namespace' ? 'remove the namespace wrapper' : r.name.includes('.') ? `write ${TS_NAMES[r.name] ?? r.name.slice(r.name.lastIndexOf('.') + 1)}` : 'write the class name';
       out.push(`${f}:${r.line}: java.* reference ${r.name} (the library classes are plain globals: ${plain})`);
     }
   }

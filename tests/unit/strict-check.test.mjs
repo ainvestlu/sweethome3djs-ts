@@ -255,6 +255,8 @@ test('idiomProblems refuses a java.*, javax.* or sun.* reference in the code of 
     'var b: javax.swing.undo.UndoManager;',                               // 4: a type
     'var c = { java: 1 }.java;',                                          // 5: a member
     'var d = typeof java;',                                               // 6: the global
+    'var e = new java.awt.geom.Path2D();',                                // 7: renamed by P2-A
+    'namespace java.awt.geom { }',                                        // 8: a wrapper
   ].join('\n') + '\n';
   const { root } = tree({ [GOOD]: 'var a = 1;\n', [BAD]: text });
   try {
@@ -263,6 +265,8 @@ test('idiomProblems refuses a java.*, javax.* or sun.* reference in the code of 
       `${BAD}:1: java.* reference java.awt.geom.Area (the library classes are plain globals: write Area)`,
       `${BAD}:4: java.* reference javax.swing.undo.UndoManager (the library classes are plain globals: write UndoManager)`,
       `${BAD}:6: java.* reference java (the library classes are plain globals: write the class name)`,
+      `${BAD}:7: java.* reference java.awt.geom.Path2D (the library classes are plain globals: write GeomPath2D)`,
+      `${BAD}:8: java.* reference java.awt.geom (the library classes are plain globals: remove the namespace wrapper)`,
     ]);
   } finally { rmSync(root, { recursive: true }); }
 });
