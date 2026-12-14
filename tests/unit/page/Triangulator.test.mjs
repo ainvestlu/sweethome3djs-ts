@@ -25,6 +25,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { allCases, digest, floatsCrc, RANDOM_COUNT, readDivergences, readJavaOutput } from '../support/triangulator-corpus.mjs';
 import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
 import { makeRunner, printResult } from '../support/triangulator-run.mjs';
 
 const CAUSES = ['geometry-info'];
@@ -327,10 +328,36 @@ test('clipEar of a ring whose clipped ear has its two neighbours at the same poi
     'result true done false numReflex 0 reflexVertices -1 numTriangles 1 triangle 1 2 3 angles 1 1 1 1 1 links 4/1 0/3 2/2 1/4 3/0 numHeap 2 numZero 2');
 });
 
-test('the built triangulator.min.js keeps the names of the class and of its nested classes (keep-names, defect 628), and declares one global, Triangulator', () => {
+test('the page\'s Triangulator (the compiled project, not minified) has the class and its six nested classes under their names', () => {
   const names = vm.runInContext('[Triangulator, Triangulator.ListNode, Triangulator.Triangle, Triangulator.BoundingBox, Triangulator.HeapNode, Triangulator.Distance, Triangulator.PointNode]'
     + '.map(function (c) { return c.name; })', runner.page);
   assert.deepEqual(Array.from(names), ['Triangulator', 'ListNode', 'Triangle', 'BoundingBox', 'HeapNode', 'Distance', 'PointNode']);
+});
+
+// The built script, sh3djs/dist/lib/triangulator.min.js (minified with keep-names, the dist the page loads), in a bare vm context: the corpus on it
+test('the BUILT triangulator.min.js, run alone in a bare context, gives the triangles of the harness run (Java3D\'s, as the tests above prove) for the whole corpus, Java3D\'s for the defect 645 cases, and leaks no global (`area`, `currIndex`, `ori`)', () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(new URL('../../../sh3djs/dist/lib/triangulator.min.js', import.meta.url), 'utf8'), context, { filename: 'triangulator.min.js' });
+  const before = Object.getOwnPropertyNames(context);
+  vm.runInContext(`globalThis.__triangulate = function (c) {
+    var vertices = [];
+    for (var i = 0; i < c.coordinates.length; i += 3) vertices.push(new Float32Array([c.coordinates[i], c.coordinates[i + 1], c.coordinates[i + 2]]));
+    var tri = [], tex = [], nor = [];
+    new Triangulator().triangulate(vertices, c.indices.slice(), c.texture.slice(), c.normals.slice(), c.strips === null ? null : c.strips.slice(), tri, tex, nor);
+    return JSON.stringify([tri, tex, nor]);
+  };`, context);
+  const built = (c) => {
+    context.__case = c;
+    const [coordinates, texture, normals] = JSON.parse(vm.runInContext('__triangulate(__case)', context));
+    return printResult({ coordinates, texture, normals });
+  };
+  const wrong = cases.filter((c) => !divergences.has(c.id) && built(c) !== printResult(results.get(c.id))).map((c) => c.id);
+  assert.deepEqual(wrong, []);
+  for (const id of ['r583', 'r718', 'r867', 'r954', 'r1974', 'r2621', 'r2656', 'r2750', 'r3997', 'r4289', 'r5428', 'r5561', 'r5897', 'r5988']) {
+    assert.equal(built(caseById.get(id)), answers.get(id).result, id);
+  }
+  assert.deepEqual(Object.getOwnPropertyNames(context).filter((name) => !before.includes(name) && name !== '__case'), ['__triangulate']);
+  for (const name of ['area', 'currIndex', 'ori']) assert.ok(!(name in context), name);
 });
 
 test('defect 657: BoundingBox.isInBoundingBox and overlaps answered false for a NaN where J3U:BBox.pntInBBox and BBoxOverlap, which return false early on < and > (dcmpg, dcmpl), answer true', () => {
