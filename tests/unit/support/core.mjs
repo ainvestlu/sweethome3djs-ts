@@ -68,7 +68,6 @@ const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 export const SOURCES = {
   // the compiled projects alone (the bridges, the zip library), which loadCore() runs; the logic project's script is CORE_SCRIPT
   ...Object.fromEntries(PROJECTS.filter((project) => `lib/${project.script}` !== CORE_SCRIPT).map((project) => [`lib/${project.script}`, []])),
-  'lib/triangulator.min.js': ['src/Triangulator.js'],
   'lib/recorderworker.min.js': ['src/HomeRecorder.js'],
 };
 

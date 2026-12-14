@@ -29,6 +29,7 @@ test('the table holds the projects in build order, each with its config, referen
     ['recorder', 'sh3djs/tsconfig.recorder.json', ['bridges', 'zip'], 'recorderworker.min.js', 'Recorder.js'],
     ['logic', 'sh3djs/tsconfig.logic.json', ['bridges', 'zip', 'recorder'], 'sweethome3d.min.js', 'SweetHome3D.js'],
     ['graphics2d', 'sh3djs/tsconfig.graphics2d.json', ['bridges', 'logic'], 'graphics2d.min.js', 'Graphics2D.js'],
+    ['triangulator', 'sh3djs/tsconfig.triangulator.json', [], 'triangulator.min.js', 'Triangulator.js'],
     ['view', 'sh3djs/tsconfig.view.json', ['bridges', 'zip', 'recorder', 'logic', 'graphics2d'], 'sweethome3d.min.js', 'View.js']]);
   for (const p of PROJECTS) {
     assert.ok(existsSync(join(ROOT, p.config)), p.config);

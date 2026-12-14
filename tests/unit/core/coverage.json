@@ -7919,6 +7919,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/triangulator/Triangulator.ts": {
+    "lines": {
+      "covered": 1696,
+      "total": 1696
+    },
+    "branches": {
+      "covered": 508,
+      "total": 509
+    },
+    "functions": {
+      "covered": 97,
+      "total": 97
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/ResourceAction.ts": {
     "lines": {
       "covered": 197,

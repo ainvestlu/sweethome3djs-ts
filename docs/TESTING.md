@@ -74,7 +74,7 @@ the JDK API and its documented behaviour, and, when the value was checked by run
 
 ### The Java3D oracle (the `Triangulator`, plan 3c)
 
-`sh3djs/src/Triangulator.js` is upstream's JavaScript port of Java3D's `com.sun.j3d.utils.geometry.Triangulator`, which is not part of the bb90e71
+`sh3djs/src/triangulator/Triangulator.ts` is upstream's JavaScript port (TypeScript since plan 3c, Task 4) of Java3D's `com.sun.j3d.utils.geometry.Triangulator`, which is not part of the bb90e71
 sources. Its expected values are Java3D 1.6.2's own answers: `j3dcore.jar`, `j3dutils.jar` and `vecmath.jar` (sha256
 `ab5f27b9...`, `118bab7c...`, `c5926f33...`, in full in the `#` lines of `tests/unit/fixtures/page/triangulator/java-output.txt`), run headless by OpenJDK 21
 (`java -Djava.awt.headless=true -cp j3dcore.jar:j3dutils.jar:vecmath.jar Probe.java inputs.txt java-full.txt`). The jars are never committed or

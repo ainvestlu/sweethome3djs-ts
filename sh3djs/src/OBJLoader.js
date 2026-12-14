@@ -21,7 +21,6 @@
 // Requires core.js
 //          SweetHome3D.js
 //          scene3d.js
-//          Triangulator.js
 //          ModelLoader.js
 
 /**

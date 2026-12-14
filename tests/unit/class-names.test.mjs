@@ -59,3 +59,14 @@ test('sweethome3d.min.js is built keeping names: each class of the logic and vie
     assert.match(script, new RegExp(`[A-Za-z_$][\\w$]*\\([\\w$]+,"${cls.replace(/[$]/g, "\\$&")}"\\)`), cls);
   }
 });
+
+test('triangulator.min.js keeps the name of Triangulator and of its six nested classes: the class and its prototype\'s constructor (defect 628)', () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync(join(DIST, 'triangulator.min.js'), 'utf8'), context, { filename: 'triangulator.min.js' });
+  for (const cls of ['Triangulator', 'Triangulator.ListNode', 'Triangulator.Triangle', 'Triangulator.BoundingBox', 'Triangulator.HeapNode', 'Triangulator.Distance',
+    'Triangulator.PointNode']) {
+    const name = cls.replace('Triangulator.', '');
+    const found = vm.runInContext(`[${cls}.name, ${cls}.prototype.constructor.name]`, context);
+    assert.equal(JSON.stringify(found), JSON.stringify([name, name]), cls);
+  }
+});
