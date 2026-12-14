@@ -33,7 +33,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { javaDefaultPreferences } from '../../support/test-preferences.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 const { Home, Level, HomePieceOfFurniture } = page;
 
 // LevelTest.java:310-345 (testLevelsOrder); the table rows (LevelTest.java:347-351, assertFurnitableTableContentEquals)

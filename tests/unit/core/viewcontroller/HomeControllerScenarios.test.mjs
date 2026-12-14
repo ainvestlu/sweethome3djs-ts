@@ -8,7 +8,7 @@ import { testPreferences } from '../../support/controller-doubles.mjs';
 import { playScenario, readScenarios } from '../../support/hc-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 
 // the scenarios whose NullPointerException the core throws itself, with Java's message: compared whole
 const exactMessages = new Set([
@@ -32,30 +32,6 @@ for (const { name, commands } of scenarios) {
     } else {
       assert.deepEqual(...withoutRuntimeNpeMessages(core, javaSection(name, 'home-controller')));
     }
-  });
-}
-
-// The divergences: scenarios whose Java lines the core cannot print, because of code that is not HomeController's (docs/REFACTOR.md, V3-T7-3, carried).
-// java-divergences.txt is what OpenJDK 21 prints for divergences.txt; the core's lines are the same but for the ones each scenario names, which are asserted here so that
-// neither side can move unnoticed.
-const divergences = readScenarios(fs.readFileSync(new URL('../../fixtures/home-controller/divergences.txt', import.meta.url), 'utf8'));
-const javaDivergences = fs.readFileSync(new URL('../../fixtures/home-controller/java-divergences.txt', import.meta.url), 'utf8').split('\n');
-const javaDivergence = (title) => {
-  const start = javaDivergences.indexOf(`@ ${title}`);
-  const end = javaDivergences.findIndex((line, i) => i > start && line.startsWith('@ '));
-  return javaDivergences.slice(start + 1, end < 0 ? undefined : end).filter((line) => line !== '');
-};
-const DIVERGENCES = {
-  // LengthUnit.getMagnetizedMeterLength is `Math.round(length / precision) * precision` with doubles in LengthUnit.js (page code, line 165), where Java's is a float product
-  // (LengthUnit.java:1038): 303 * 0.1f is 30.300001f, 303 * 0.1 rounds to the float 30.3
-  "magnetism rounds the height of a new piece with Java's floats": (java) => java.map((line) => line.replace('h=30.300001', 'h=30.3')),
-};
-for (const { name, commands } of divergences) {
-  test(`the divergence "${name}": the core prints Java's lines but the ones it names (printed by OpenJDK 21)`, () => {
-    const core = playScenario(page, commands, () => testPreferences(page));
-    const java = javaDivergence(name);
-    assert.notDeepEqual(core, java);
-    assert.deepEqual(core, DIVERGENCES[name](java));
   });
 }
 

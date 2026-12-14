@@ -7,7 +7,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 import { contentManager, recorder, recordingViewFactory, testPreferences } from '../../support/controller-doubles.mjs';
 import { javaActLines, javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { ModelMaterialsController, HomeMaterial, URLContent, TextureChoiceController, PieceOfFurniture, Transformation } = page;
 const preferences = testPreferences(page);
 const manager = contentManager();

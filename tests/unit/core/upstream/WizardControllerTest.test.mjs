@@ -34,7 +34,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 import { javaDefaultPreferences } from '../../support/test-preferences.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 const { WizardController } = page;
 
 // WizardPane.java:92-203, as far as the test looks

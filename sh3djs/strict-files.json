@@ -1,4 +1,5 @@
 [
+  "sh3djs/src/LengthUnit.ts",
   "sh3djs/src/ShapeTools.ts",
   "sh3djs/src/bridges/Angles.ts",
   "sh3djs/src/bridges/Arrays.ts",

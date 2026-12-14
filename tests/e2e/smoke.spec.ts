@@ -318,6 +318,23 @@ test('the formats are plain globals and the helpers of NumberFormat are not', as
   expect(found).toEqual({ present: ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'], absent: [], members: ['undefined', 'function', 'function'], rounded: '51.23' });
 });
 
+// LengthUnit is page code in strict TypeScript (page-code wave, plan 3, P3-T7): its seven units are constants of one class, and the format, parser and unit classes it
+// nests are not globals.
+test('LengthUnit holds the seven units and none of its nested classes is a global', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const units = Object(read('LengthUnit'));
+    const unit = (name: string): unknown => Reflect.get(units, name);
+    return {
+      type: typeof units,
+      units: ['MILLIMETER', 'CENTIMETER', 'METER', 'INCH', 'INCH_FRACTION', 'INCH_DECIMALS', 'FOOT_DECIMALS'].map((name) => String(Reflect.apply(Reflect.get(Object(unit(name)), 'name'), unit(name), []))),
+      leaked: ['MeterFamilyFormat', 'SquareMeterAreaFormatWithUnit', 'InchFractionFormat', 'SquareFootAreaFormatWithUnit', 'InchDecimalsFormat', 'FootDecimalsFormat', 'MeterFamilyUnit', 'InchFamilyUnit',
+        'InchFractionUnit', 'InchDecimalsUnit', 'FootDecimalsUnit', 'LengthFormat'].filter((name) => read(name) !== undefined || name in units),
+    };
+  });
+  expect(found).toEqual({ type: 'function', units: ['MILLIMETER', 'CENTIMETER', 'METER', 'INCH', 'INCH_FRACTION', 'INCH_DECIMALS', 'FOOT_DECIMALS'], leaked: [] });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

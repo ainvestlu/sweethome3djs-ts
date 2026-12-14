@@ -12,7 +12,7 @@ import { recorder, recordingViewFactory, testPreferences, undoRecorder } from '.
 import { playScenario, readScenarios } from '../../support/home3d-scenarios.mjs';
 import { javaSection, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { HomeController3D, Home, PlanController, Level, HomePieceOfFurniture, CatalogPieceOfFurniture, PropertyChangeEvent, View } = page;
 const preferences = testPreferences(page);
 

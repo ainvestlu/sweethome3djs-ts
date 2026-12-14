@@ -9,7 +9,7 @@ import { shapeTrace } from '../../support/shape-controller-trace.mjs';
 import { tracePreferences } from '../../support/preferences-double.mjs';
 import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wizard-trace.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { PolylineController, Home, Polyline, Label } = page;
 const { CapStyle, JoinStyle, DashStyle, ArrowStyle } = Polyline;
 const preferences = testPreferences(page);
@@ -268,8 +268,8 @@ test('PolylineController.addPropertyChangeListener and removePropertyChangeListe
 });
 
 test('PolylineController keeps as floats the lengths typed in inches, converted by the preferences\' unit (PLC:299-305, 404-410, 483-490, 616-659; printed by OpenJDK 21)', () => {
-  // OpenJDK 21 on bb90e71 prints LengthUnit.INCH.unitToCentimeter of 0.5f, 1.25f, 3.5f, 10.5f and 96f; the page's unit answers doubles
-  // (LengthUnit.js, docs/REFACTOR.md item 43): the controller rounds what it is given, so the values that agree reach the polyline as Java's.
+  // OpenJDK 21 on bb90e71 prints LengthUnit.INCH.unitToCentimeter of 0.5f, 1.25f, 3.5f, 10.5f and 96f; the page's unit answers the same
+  // floats (LengthUnit.ts, defect 611, item 43).
   const t = tracer(page);
   const P = printers(t);
   const unit = page.LengthUnit.INCH;
@@ -277,9 +277,8 @@ test('PolylineController keeps as floats the lengths typed in inches, converted 
   const inches = java.filter((line) => line.startsWith('S inch ')).map((line) => /^S inch (\S+) = (\S+)$/.exec(line));
   assert.deepEqual(inches.map((m) => Number(m[1])), [0.5, 1.25, 3.5, 10.5, 96]);
   const printed = new Map(inches.map((m) => [Number(m[1]), Math.fround(Number(m[2]))]));
-  // the page's double rounds to Java's float for these three (3.5 inches does not: item 43)
-  for (const x of [0.5, 1.25, 10.5, 96]) {
-    assert.equal(Math.fround(unit.unitToCentimeter(x)), printed.get(x), `${x} inches`);
+  for (const x of [0.5, 1.25, 3.5, 10.5, 96]) {
+    assert.equal(unit.unitToCentimeter(x), printed.get(x), `${x} inches`);
   }
   const home = new Home();
   const ps = threePolylines(t, home);

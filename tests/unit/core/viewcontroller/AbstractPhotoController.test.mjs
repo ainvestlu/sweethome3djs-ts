@@ -11,7 +11,7 @@ import { javaActLines, tracer } from '../../support/wizard-trace.mjs';
 import { floatOfBits, ratios, views } from '../../support/photo-ratio-fixture.mjs';
 import { contentManager, plainView, recorder, testPreferences, trace } from '../../support/controller-doubles.mjs';
 
-const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['UserPreferences.js'] });
 const { AbstractPhotoController, Home, AspectRatio, HomeEnvironment, PropertyChangeEvent } = page;
 const preferences = testPreferences(page);
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException

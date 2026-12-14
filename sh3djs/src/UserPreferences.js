@@ -19,7 +19,6 @@
  */
 
 // Requires core.js
-//          LengthUnit.js
 //          URLContent.js
 
 /**

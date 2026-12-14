@@ -36,7 +36,7 @@ import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { recordingView, recordingViewFactory } from '../../support/controller-doubles.mjs';
 import { javaDefaultPreferences, javaCatalogPiece } from '../../support/test-preferences.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 const { Home, Wall, PlanController, HomePieceOfFurniture, HomeFurnitureGroup, CollectionEvent } = page;
 const { UndoManager, UndoableEditSupport } = page;
 

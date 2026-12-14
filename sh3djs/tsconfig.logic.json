@@ -199,6 +199,7 @@
     "src/core/model/HomeLight.ts",
     "src/core/model/HomeShelfUnit.ts",
     "src/core/viewcontroller/PlanController.ts",
-    "src/ShapeTools.ts"
+    "src/ShapeTools.ts",
+    "src/LengthUnit.ts"
   ]
 }

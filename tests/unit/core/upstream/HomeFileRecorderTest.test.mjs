@@ -35,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { loadCore, plain } from '../../support/core.mjs';
 import { javaDefaultPreferences } from '../../support/test-preferences.mjs';
 
-const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+const page = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
 const { HomeXMLHandler, XmlReader } = page;
 const HOME_TEST_XML = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'upstream-junit', 'resources', 'homeTest.xml');
 

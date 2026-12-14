@@ -1,4 +1,37 @@
 {
+  "sh3djs/src/LengthUnit.ts": {
+    "lines": {
+      "covered": 897,
+      "total": 897
+    },
+    "branches": {
+      "covered": 203,
+      "total": 216
+    },
+    "functions": {
+      "covered": 67,
+      "total": 67
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 12,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ShapeTools.ts": {
     "lines": {
       "covered": 140,
@@ -298,8 +331,8 @@
   },
   "sh3djs/src/bridges/DecimalFormat.ts": {
     "lines": {
-      "covered": 134,
-      "total": 134
+      "covered": 135,
+      "total": 135
     },
     "branches": {
       "covered": 30,
