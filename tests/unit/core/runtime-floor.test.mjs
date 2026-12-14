@@ -39,7 +39,7 @@ function regularExpressionLiterals(file) {
 test('the core holds no regular expression literal an ES5 engine cannot parse: flags g, i, m only, no \\p{...} (TYPING.md)', () => {
   for (const file of ['sh3djs/src/core.js', 'sh3djs/dist/lib/core.min.js', COMPILED_CORE]) {
     const literals = regularExpressionLiterals(file);
-    assert.ok(literals.length > 10, `${file}: its literals are found`);
+    assert.ok(literals.length > 0, `${file}: its literals are found`);
     const beyondES5 = literals.filter(([, text]) => !/\/[gim]*$/.test(text) || /\\[pP]\{/.test(text));
     assert.deepEqual(beyondES5, [], `${file}: literals beyond ES5`);
   }

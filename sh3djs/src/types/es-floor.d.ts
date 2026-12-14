@@ -85,3 +85,25 @@ interface WeakMapConstructor {
 }
 
 declare var WeakMap: WeakMapConstructor;
+
+/** The ES2015 String method the ES5 library lacks. */
+interface String {
+    /** Returns the string in the given Unicode normalization form: the browser's own ES2015 <code>String.prototype.normalize</code> (the <code>Collator</code>'s PRIMARY key bytes). */
+    normalize(form: string): string;
+}
+
+/** The ECMA-402 members of <code>Intl.DateTimeFormat</code> the ES5 library lacks: the options and the parts the zone bridge (<code>TimeZone</code>) reads. */
+declare namespace Intl {
+    interface DateTimeFormatOptions {
+        /** The calendar: "gregory" (ECMA-402, 2nd edition). */
+        calendar?: string;
+        /** The numbering system: "latn" (ECMA-402, 2nd edition). */
+        numberingSystem?: string;
+        /** The hour cycle: "h23" (ECMA-402, 5th edition). */
+        hourCycle?: string;
+    }
+    interface DateTimeFormat {
+        /** Returns the formatted date as its typed parts, as <code>{ type, value }</code> (ECMA-402, 4th edition). */
+        formatToParts(date: number): { type: string; value: string }[];
+    }
+}

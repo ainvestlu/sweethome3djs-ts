@@ -289,12 +289,12 @@ abstract class HomeObject {
         if (keys == null || (this.getPropertyCount() === 1 && existing)) {
             HomeObject.propertyKeys.set(this, { singleton: name });
         } else {
-            let hash: JavaHashMapKeys;
+            let hash: HashMapKeys;
             if (this.getPropertyCount() === 1) {
-                hash = new JavaHashMapKeys([keys.singleton !== undefined ? keys.singleton : keys.hash.order()[0]]);
+                hash = new HashMapKeys([keys.singleton !== undefined ? keys.singleton : keys.hash.order()[0]]);
                 HomeObject.propertyKeys.set(this, { hash });
             } else {
-                hash = keys.hash as JavaHashMapKeys;
+                hash = keys.hash as HashMapKeys;
             }
             hash.put(name);
         }
@@ -324,12 +324,12 @@ abstract class HomeObject {
      * it is read after, as HashMap's does). The map of one property is a singleton and an empty one lists nothing, neither can change: a modification gives the object a new map.
      * @return a collection of all the names of the properties set with {@link #setProperty(String, String) setProperty}
      */
-    public getPropertyNames(): JavaKeySet {
+    public getPropertyNames(): HashMapKeySet {
         const keys = this.getPropertyKeys();
         if (keys == null) {
-            return JavaKeySet.of([]);
+            return HashMapKeySet.of([]);
         } else if (keys.hash === undefined) {
-            return JavaKeySet.of([keys.singleton]);
+            return HashMapKeySet.of([keys.singleton]);
         }
         return keys.hash.keySet();
     }
@@ -375,7 +375,7 @@ abstract class HomeObject {
         // clone.properties.size() == 1 ? Collections.singletonMap(...) : new HashMap(this.properties) (HomeObject.java:316-319)
         const keys = this.getPropertyKeys();
         HomeObject.propertyKeys.set(clone, keys == null ? null : this.getPropertyCount() === 1 ? { singleton: this.getStoredPropertyNames()[0] }
-            : { hash: new JavaHashMapKeys(this.getPropertyNames().toArray()) });
+            : { hash: new HashMapKeys(this.getPropertyNames().toArray()) });
         clone.propertyChangeSupport = null;
         return clone;
     }
@@ -386,7 +386,7 @@ namespace HomeObject {
     export type Listener = PropertyChangeListener | ((event: PropertyChangeEvent) => void);
 
     /** The keys of the map of the properties: the name of a singleton map, or the keys of a HashMap. */
-    export type PropertyKeys = { singleton: string | null; hash?: undefined } | { hash: JavaHashMapKeys; singleton?: undefined };
+    export type PropertyKeys = { singleton: string | null; hash?: undefined } | { hash: HashMapKeys; singleton?: undefined };
 
     /** The properties with a name and their value. */
     export type Properties = { [name: string]: string | Content };

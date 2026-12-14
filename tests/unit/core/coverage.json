@@ -164,6 +164,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/Collator.ts": {
+    "lines": {
+      "covered": 191,
+      "total": 191
+    },
+    "branches": {
+      "covered": 35,
+      "total": 35
+    },
+    "functions": {
+      "covered": 10,
+      "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Collections.ts": {
     "lines": {
       "covered": 73,
@@ -329,6 +362,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/EventObject.ts": {
+    "lines": {
+      "covered": 46,
+      "total": 46
+    },
+    "branches": {
+      "covered": 5,
+      "total": 5
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Floats.ts": {
     "lines": {
       "covered": 520,
@@ -341,6 +407,72 @@
     "functions": {
       "covered": 27,
       "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/HashMapKeySet.ts": {
+    "lines": {
+      "covered": 112,
+      "total": 112
+    },
+    "branches": {
+      "covered": 17,
+      "total": 17
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/HashMapKeys.ts": {
+    "lines": {
+      "covered": 720,
+      "total": 720
+    },
+    "branches": {
+      "covered": 227,
+      "total": 227
+    },
+    "functions": {
+      "covered": 24,
+      "total": 24
     },
     "setAside": {
       "branches": {
@@ -527,6 +659,105 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/PropertyChangeEvent.ts": {
+    "lines": {
+      "covered": 57,
+      "total": 57
+    },
+    "branches": {
+      "covered": 6,
+      "total": 6
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/PropertyChangeListenerProxy.ts": {
+    "lines": {
+      "covered": 66,
+      "total": 66
+    },
+    "branches": {
+      "covered": 6,
+      "total": 6
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/PropertyChangeSupport.ts": {
+    "lines": {
+      "covered": 231,
+      "total": 231
+    },
+    "branches": {
+      "covered": 60,
+      "total": 60
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Rounding.ts": {
     "lines": {
       "covered": 90,
@@ -638,6 +869,39 @@
     "functions": {
       "covered": 7,
       "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/TimeZone.ts": {
+    "lines": {
+      "covered": 310,
+      "total": 310
+    },
+    "branches": {
+      "covered": 86,
+      "total": 86
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {

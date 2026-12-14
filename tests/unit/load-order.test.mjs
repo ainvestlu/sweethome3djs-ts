@@ -63,7 +63,7 @@ test('loadFacts reads the top-level declarations: functions, classes and variabl
 
 test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class a later file defines, naming both; it runs in a scratch copy, so the real sh3djs/dist is never at stake', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-  const firstGlobal = /^var (\w+)/m.exec(readFileSync(join(root, 'sh3djs/src/core.js'), 'utf8'))[1];
+  const [, firstKind, firstGlobal] = /^(var|function) (\w+)/m.exec(readFileSync(join(root, 'sh3djs/src/core.js'), 'utf8'));
   const tmp = mkdtempSync(join(tmpdir(), 'load-order-'));
   try {
     // the script's ROOT is two folders above it: a copy of the script and of the check, with the sources and tools linked
@@ -134,7 +134,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.equal(createHash('sha256').update(minified.split('\n').slice(0, 24).join('\n') + '\n').digest('hex'), CORE_HEADER_SHA256);
     assert.equal(readFileSync(join(root, 'sh3djs/dist/lib/core.min.js'), 'utf8').split('\n').slice(0, 24).join('\n') + '\n', minified.split('\n').slice(0, 24).join('\n') + '\n');
     // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (whose first global is firstGlobal)
-    assert.match(minified.split('\n')[24], new RegExp(`^var bridged=1,${firstGlobal}=`));
+    assert.match(minified.split('\n')[24], new RegExp(firstKind === 'var' ? `^var bridged=1,${firstGlobal}=` : `^var bridged=1;function ${firstGlobal}\\(`));
   } finally { rmSync(tmp, { recursive: true }); }
 });
 

@@ -165,7 +165,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * The key set of Java's map of the properties and contents, which tells their order: an empty or a singleton map, or the HashMap made as a copy of the properties, then given
      * the contents. A side table, not a field: the recorders neither record nor copy it, and the map never changes (a clone keeps the one of its original).
      */
-    private static readonly propertyNames: WeakMap<CatalogPieceOfFurniture, JavaKeySet> = new WeakMap<CatalogPieceOfFurniture, JavaKeySet>();
+    private static readonly propertyNames: WeakMap<CatalogPieceOfFurniture, HashMapKeySet> = new WeakMap<CatalogPieceOfFurniture, HashMapKeySet>();
 
     private category: FurnitureCategory | null;
 
@@ -483,18 +483,18 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * <code>new HashMap(properties)</code> (or of the contents when there is no property) given the contents with <code>putAll</code>. The keys of a map are in the order of
      * its iteration, which for the JavaScript object a caller gives is the order of the puts.
      */
-    private static keySetOf(properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null): JavaKeySet {
+    private static keySetOf(properties: { [name: string]: string } | null, contents: { [name: string]: Content } | null): HashMapKeySet {
         const propertyKeys = properties != null ? Object.keys(properties) : [];
         const contentKeys = contents != null ? Object.keys(contents) : [];
         if (propertyKeys.length === 0) {
             if (contentKeys.length < 2) {
-                return JavaKeySet.of(contentKeys);
+                return HashMapKeySet.of(contentKeys);
             }
-            return new JavaHashMapKeys(contentKeys).keySet();
+            return new HashMapKeys(contentKeys).keySet();
         } else if (propertyKeys.length === 1 && contentKeys.length === 0) {
-            return JavaKeySet.of(propertyKeys);
+            return HashMapKeySet.of(propertyKeys);
         }
-        const names = new JavaHashMapKeys(propertyKeys);
+        const names = new HashMapKeys(propertyKeys);
         names.putAll(contentKeys);
         return names.keySet();
     }
@@ -728,8 +728,8 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
      * Returns the names of the additional properties of this piece. The constructor fills the side table for every piece (and `clone()` for every clone), so the
      * lookup always finds its key set: there is no null path to throw on.
      */
-    public getPropertyNames(): JavaKeySet {
-        return CatalogPieceOfFurniture.propertyNames.get(this) as JavaKeySet;
+    public getPropertyNames(): HashMapKeySet {
+        return CatalogPieceOfFurniture.propertyNames.get(this) as HashMapKeySet;
     }
 
     /**

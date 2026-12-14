@@ -30,6 +30,14 @@
     "src/bridges/StringWriter.ts",
     "src/bridges/Locales.ts",
     "src/bridges/Uuids.ts",
-    "src/bridges/KeyStrokes.ts"
+    "src/bridges/KeyStrokes.ts",
+    "src/bridges/EventObject.ts",
+    "src/bridges/PropertyChangeEvent.ts",
+    "src/bridges/PropertyChangeListenerProxy.ts",
+    "src/bridges/HashMapKeys.ts",
+    "src/bridges/HashMapKeySet.ts",
+    "src/bridges/PropertyChangeSupport.ts",
+    "src/bridges/TimeZone.ts",
+    "src/bridges/Collator.ts"
   ]
 }

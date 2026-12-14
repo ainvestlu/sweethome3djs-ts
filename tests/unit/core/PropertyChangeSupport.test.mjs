@@ -218,6 +218,15 @@ test('a proxy of getPropertyChangeListeners() adds and removes its listener for 
   assert.equal(support.getPropertyChangeListeners().length, 0);
 });
 
+test('a proxy of a listener object passes an event to its propertyChange method, as java.beans.PropertyChangeListenerProxy.propertyChange does', () => {
+  const { PropertyChangeListenerProxy } = page;
+  const events = [];
+  const proxy = new PropertyChangeListenerProxy('N', { propertyChange: (event) => events.push(`${event.getPropertyName()}:${event.getOldValue()}>${event.getNewValue()}`) });
+  assert.equal(proxy.getPropertyName(), 'N');
+  proxy.propertyChange(new PropertyChangeEvent({}, 'N', 1, 2));
+  assert.deepEqual(events, ['N:1>2']);
+});
+
 test('getPropertyChangeListeners() lists the names in the order of Java\'s HashMap, which grows with them (defect 106)', () => {
   // ChangeListenerMap.map is a java.util.HashMap: its keys iterate by bucket ((capacity - 1) & (h ^ h >>> 16), h the String hash
   // code), then in the order they came into the bucket; its table of 16 doubles past 12 keys. Printed by OpenJDK 21 (`java

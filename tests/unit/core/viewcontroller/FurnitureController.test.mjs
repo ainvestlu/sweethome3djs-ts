@@ -300,7 +300,7 @@ test('createHomePieceOfFurniture throws a NullPointerException for a piece with 
   const { controller } = setUp();
   // FC:594 calls property.startsWith(...) on each name of the piece (the helpful message of OpenJDK 21 names the local variable `property`, as the
   // fixture's other messages do); the scenario commands make no piece with a property named null (a Proxy of the piece, or a hand-made one as here, would), and the page's catalog pieces have no such key
-  const piece = { getPropertyNames: () => page.JavaKeySet.of(pageArray(page, [null, 'k'])) };
+  const piece = { getPropertyNames: () => page.HashMapKeySet.of(pageArray(page, [null, 'k'])) };
   assert.throws(() => controller.createHomePieceOfFurniture(piece), (error) => error.name === 'TypeError' // the page's own realm
     && error.message === 'Cannot invoke "String.startsWith(String)" because "property" is null');
 });

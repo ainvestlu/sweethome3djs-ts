@@ -35,12 +35,12 @@ test('getPropertyNames lists the names in the order of Java\'s map for 600 pairs
 });
 
 test('getPropertyNames lists the names of 80 pairs for which putAll doubles the table before the puts, which decides the order (CPF:817-832, HashMap.putAll; item 68 (c))', () => {
-  const { JavaHashMapKeys } = page;
+  const { HashMapKeys } = page;
   lines.slice(600).forEach((line) => {
     const { properties, contents, names } = parse(line);
     assert.deepEqual(plain(piece(0, properties, contents).getPropertyNames().toArray()), names, line);
     // the pair is a witness: the keys put one at a time into the copy of the properties, with no doubling first, come out in another order
-    const oneByOne = new JavaHashMapKeys(properties);
+    const oneByOne = new HashMapKeys(properties);
     contents.forEach((name) => oneByOne.put(name));
     assert.notDeepEqual(plain(oneByOne.order()), names, line);
   });
