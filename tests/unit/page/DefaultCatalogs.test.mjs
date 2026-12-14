@@ -202,15 +202,15 @@ test('the digest of a content is told to the content digest manager, unless it i
   assert.equal(textures.ContentDigestManager.getInstance().getPermanentContentDigest(texture.getImage()), texture.getImage());
 });
 
-test('an ignored piece or texture still tells the digests of its contents, and an empty digest none', () => {
+test('an ignored piece or texture still tells the digests of its contents, and an empty digest none (defect 675: the image key of a texture)', () => {
   const page = pageServing({
     'https://t.test/f.json': { 'ignored#1': 'true', 'icon#1': 'i.png', 'iconDigest#1': 'aWNvbg==', 'planIcon#1': 'p.png', 'planIconDigest#1': '', 'model#1': 'm.obj', 'modelDigest#1': 'bW9kZWw=' },
-    'https://t.test/t.json': { 'ignored#1': 'true', 'image#1': 'i.png', 'imageDigest#1': 'dGV4' },
+    'https://t.test/t.json': { 'ignored#1': 'true', 'image#1': 't.png', 'imageDigest#1': 'dGV4' },
   });
   new page.DefaultFurnitureCatalog(['https://t.test/f.json'], 'https://base.test/');
   new page.DefaultTexturesCatalog(['https://t.test/t.json'], 'https://base.test/');
   const manager = page.ContentDigestManager.getInstance();
-  for (const file of ['i.png', 'm.obj']) {
+  for (const file of ['i.png', 'm.obj', 't.png']) {
     assert.equal(manager.getPermanentContentDigest(page.URLContent.fromURL(`https://base.test/${file}`)).getURL(), `https://base.test/${file}`);
   }
   assert.equal(manager.getPermanentContentDigest(page.URLContent.fromURL('https://base.test/p.png')), null);

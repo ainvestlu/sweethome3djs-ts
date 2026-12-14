@@ -105,11 +105,11 @@ class DefaultFurnitureCatalog extends FurnitureCatalog {
                 // Read model contents to store its digests if they exist
                 const PropertyKey = DefaultFurnitureCatalog.PropertyKey;
                 this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.ICON, index),
-            ResourceBundleTools.getKey(PropertyKey.ICON_DIGEST, index), furnitureResourcesUrlBase, true);
+                    ResourceBundleTools.getKey(PropertyKey.ICON_DIGEST, index), furnitureResourcesUrlBase, true);
                 this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.PLAN_ICON, index),
-            ResourceBundleTools.getKey(PropertyKey.PLAN_ICON_DIGEST, index), furnitureResourcesUrlBase, true);
+                    ResourceBundleTools.getKey(PropertyKey.PLAN_ICON_DIGEST, index), furnitureResourcesUrlBase, true);
                 this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.MODEL, index),
-            ResourceBundleTools.getKey(PropertyKey.MODEL_DIGEST, index), furnitureResourcesUrlBase, true);
+                    ResourceBundleTools.getKey(PropertyKey.MODEL_DIGEST, index), furnitureResourcesUrlBase, true);
             }
         }
     }
@@ -260,7 +260,7 @@ class DefaultFurnitureCatalog extends FurnitureCatalog {
         const icon = this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.ICON, index),
             ResourceBundleTools.getKey(PropertyKey.ICON_DIGEST, index), furnitureResourcesUrlBase, false);
         const planIcon = this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.PLAN_ICON, index),
-            ResourceBundleTools.getKey(PropertyKey.PLAN_ICON_DIGEST, index), furnitureResourcesUrlBase, true);
+                    ResourceBundleTools.getKey(PropertyKey.PLAN_ICON_DIGEST, index), furnitureResourcesUrlBase, true);
         const model = this.getContent(resource, ResourceBundleTools.getKey(PropertyKey.MODEL, index),
             ResourceBundleTools.getKey(PropertyKey.MODEL_DIGEST, index), furnitureResourcesUrlBase, false);
         const width = requiredFloat(PropertyKey.WIDTH);

@@ -2,7 +2,7 @@
 // Expected values: ObjectProperty.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/ObjectProperty.java`), cited OP:<line>.
 // The values marked "printed by OpenJDK 21" were checked by running ObjectProperty.java of bb90e71 (Ruling L).
 // DefaultFurnitureCatalog.java at bb90e71 (sh3d/src/com/eteks/sweethome3d/io/), cited DFC:<line>, for the page's catalog reader
-// sh3djs/src/DefaultFurnitureCatalog.js, loaded read-only (PF-7).
+// sh3djs/src/DefaultFurnitureCatalog.ts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';

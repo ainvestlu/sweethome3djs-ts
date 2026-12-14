@@ -739,16 +739,12 @@ test('16 arguments with doorOrWindow (CPF:133-139) keeps the prices', () => {
   assert.deepEqual(plain(piece.getModelRotation()), IDENTITY);
 });
 
-// Review Focus 1 of plan 4: the page builds every piece of its furniture catalog in DefaultFurnitureCatalog.js:254-386
-// (readPieceOfFurniture), with the 31-argument CatalogPieceOfFurniture constructor and the 35-, 33- and 33-argument ones of its
-// subclasses (DefaultFurnitureCatalog.js:346, 357, 366, 372). The page file is loaded read-only (ruling PF-7) and runs on a resource
+// Review Focus 1 of plan 4: the page builds every piece of its furniture catalog in DefaultFurnitureCatalog.ts (readPieceOfFurniture), with
+// the 31-argument CatalogPieceOfFurniture constructor and the 35-, 33- and 33-argument ones of its subclasses. The reader runs on a resource
 // bundle as the page reads it (CoreTools.getStringFromKey: a key `<property>#<index>`); each getter is checked against the Java
 // constructor the page calls, which stores each argument as given (CPF:612-628 for the piece, CDW:594-615, CL:522-545, CS:78-99).
-// The creation date is left out: the page reads "yyyy-MM-dd" with JavaScript's 0-based months (DefaultFurnitureCatalog.js:276),
-// a month later than Java's SimpleDateFormat (DefaultFurnitureCatalog.java:789), page code listed under docs/FORK.md "Findings
-// left unfixed". So are the model flags: the page's PropertyKey has no MODEL_FLAGS (DefaultFurnitureCatalog.js:303 reads the key
-// "undefined#<index>", Java's is "modelFlags#<index>", DefaultFurnitureCatalog.java:320, 815), so a piece of the page's catalog
-// never has flags and a "modelFlags" entry becomes an additional property; the entries below give none.
+// The creation date and the model flags are left out here: tests/unit/page/DefaultCatalogs.test.mjs compares them with Java's reader
+// (defects 668 and 669); the entries below give none.
 const catalogPage = loadCore({ application: [] });
 
 /** The piece the page's reader makes of the given entries of one piece (index 1). */
