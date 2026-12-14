@@ -8,6 +8,9 @@
 //   stubs     the optional stubs the unit run installs (loadCore's `stubs`)
 //   serve     the unit run only: the files the asynchronous XMLHttpRequest stub serves, by path under ORIGIN (Chromium serves its own, dev/ and lib/)
 //   images    the unit run only: the images { width, height } the Image stub loads from a URL under ORIGIN (Chromium loads the file its server has: 30x63 here)
+//   failures  the unit run only: the URLs the asynchronous XMLHttpRequest stub fails with a network error (Chromium cannot reach them)
+//   cspBlocked the e2e run only: a URL the editor's Content-Security-Policy refuses (connect-src), so Chromium reports a violation the guard of the suite would fail on; a refused request ends
+//             as an unreachable server's does (the case's answer), and the suite takes that URL's reports out of the guard's list, after checking they are there
 //   answers   the unit run only: the answers { status, text } the stub gives to a POST, by path under ORIGIN (Chromium's server answers by itself)
 //   run       a self-contained function (it is sent to Chromium as text: no closure, no import) taking the page's origin and returning plain data, or a promise of it
 //   expected  what Chromium returns, as JSON
@@ -529,6 +532,32 @@ const CASES = [
       notIndexedDB: ['url error', 1, 'http://h/a not an indexedDB url'],
       notLocalStorage: ['url error', 1, 'http://h/a not a local storage url'],
     },
+  },
+  {
+    name: 'an asynchronous GET that cannot be made, as ContentDigestManager.getURLContentDigest sends it',
+    stubs: ['asyncXMLHttpRequest'],
+    serve: {},
+    failures: ['http://127.0.0.1:1/unreachable'],
+    cspBlocked: 'http://127.0.0.1:1/unreachable',
+    run: function () {
+      return new Promise(function (resolve) {
+        const request = new XMLHttpRequest();
+        const events = [];
+        request.open('GET', 'http://127.0.0.1:1/unreachable', true);
+        request.responseType = 'arraybuffer';
+        ['readystatechange', 'load', 'error', 'abort', 'timeout'].forEach(function (type) {
+          request.addEventListener(type, function () {
+            events.push(type + ' ' + request.readyState);
+          });
+        });
+        request.addEventListener('loadend', function () {
+          events.push('loadend');
+          resolve({ events: events, status: request.status, response: request.response });
+        });
+        request.send();
+      });
+    },
+    expected: { events: ['readystatechange 4', 'error 4', 'loadend'], status: 0, response: null },
   },
   {
     name: 'an asynchronous POST, as LocalURLContent.writeBlob sends it',

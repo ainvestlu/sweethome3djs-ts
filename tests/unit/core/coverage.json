@@ -1,4 +1,37 @@
 {
+  "sh3djs/src/ContentDigestManager.ts": {
+    "lines": {
+      "covered": 279,
+      "total": 279
+    },
+    "branches": {
+      "covered": 79,
+      "total": 79
+    },
+    "functions": {
+      "covered": 21,
+      "total": 21
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/LengthUnit.ts": {
     "lines": {
       "covered": 897,
@@ -3701,8 +3734,8 @@
       "total": 159
     },
     "branches": {
-      "covered": 73,
-      "total": 73
+      "covered": 74,
+      "total": 74
     },
     "functions": {
       "covered": 8,

@@ -76,11 +76,11 @@ function toPage(page, bytes) {
   return copy.buffer;
 }
 
-/** A page of the editor; with `digests`, ContentDigestManager too (a home is then read and saved through the digests of its contents, asynchronously) */
+/** A page of the editor; with `digests`, ContentDigestManager is there (a home is then read and saved through the digests of its contents, asynchronously), without it is hidden */
 function newPage(digests = false) {
   const page = loadCore({
     application: ['scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js',
-      ...(digests ? ['ModelManager.js'] : []), 'UserPreferences.js', ...(digests ? ['ContentDigestManager.js'] : [])],
+      'UserPreferences.js'],
     stubs: ['crypto'],
     prepare: (context) => {
       context.XMLHttpRequest = class extends FakeRequest {
@@ -103,6 +103,11 @@ function newPage(digests = false) {
   });
   page.Locales.setDefault('en');
   Object.defineProperty(page.crypto, 'subtle', { value: webcrypto.subtle });
+  if (!digests) {
+    // ContentDigestManager is part of the compiled core since plan 4 (Task 2), so every page has it; HomeRecorder.readHome reads a home without it when
+    // `typeof ContentDigestManager === "undefined"` (the sync tests below): the page's global is set to undefined
+    page.ContentDigestManager = undefined;
+  }
   return page;
 }
 

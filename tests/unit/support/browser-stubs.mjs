@@ -19,7 +19,7 @@
 //                   the test calls `xhr.flush()`, with the events the browser fires (readystatechange 2 and 3, progress for a file, readystatechange 4, load, loadend); `abort()` fires
 //                   readystatechange 4, abort and loadend at once with status 0 and a null response, then goes back to state 0. `xhr.created` holds every
 //                   request made. A POST (what LocalURLContent.writeBlob sends) keeps its `body`, is answered from `xhr.answers` (a Map of URL to { status, text }; 200 and an empty text when the URL has none)
-//                   or, for a URL in `xhr.failures`, with a network error (readystatechange 4, status 0, `error`, `loadend`), and reports its `responseText`. A synchronous request refuses a responseType with InvalidAccessError, as a document's does (the fidelity
+//                   or, for a URL in `xhr.failures` (a GET too), with a network error (readystatechange 4, status 0, `error`, `loadend`), and reports its `responseText`. A synchronous request refuses a responseType with InvalidAccessError, as a document's does (the fidelity
 //                   case of Chromium's answer), which is all ZIPTools.getZIP(url, true, ...) meets on the page; one with no type is answered inside send(), with readystatechange 4, load and loadend and no
 //                   other event, as the browser does (the fidelity case), the text of the file as `response` and `responseText` (UTF-8, as the browser decodes a body; an asynchronous request with no
 //                   responseType too)
@@ -234,6 +234,14 @@ function asyncRequestClass(context) {
     deliver() {
       if (this.method === 'POST') {
         this.deliverPost();
+        return;
+      }
+      if (xhr.failures.has(this.url)) {
+        // a network error (plan 4, ContentDigestManager.js): readystatechange 4 with status 0 and a null response, `error`, `loadend`, and no `load`
+        this.status = 0;
+        this.setState(4);
+        this.fire('error');
+        this.fire('loadend');
         return;
       }
       const bytes = xhr.files.get(this.url);
