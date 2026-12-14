@@ -155,7 +155,7 @@ class DimensionLineController implements Controller {
             const firstDimensionLine = selectedDimensionLines[0];
             let xStart: number | null = firstDimensionLine.getXStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(xStart, selectedDimensionLines[i].getXStart())) { // Float.equals (defect 375)
+                if (!Floats.equals(xStart, selectedDimensionLines[i].getXStart())) { // Floats.equals (defect 375)
                     xStart = null;
                     break;
                 }
@@ -165,7 +165,7 @@ class DimensionLineController implements Controller {
             // Search the common yStart value among dimension lines
             let yStart: number | null = firstDimensionLine.getYStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(yStart, selectedDimensionLines[i].getYStart())) {
+                if (!Floats.equals(yStart, selectedDimensionLines[i].getYStart())) {
                     yStart = null;
                     break;
                 }
@@ -175,7 +175,7 @@ class DimensionLineController implements Controller {
             // Search the common elevationStart value among dimension lines
             let elevationStart: number | null = firstDimensionLine.getElevationStart();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(elevationStart, selectedDimensionLines[i].getElevationStart())) {
+                if (!Floats.equals(elevationStart, selectedDimensionLines[i].getElevationStart())) {
                     elevationStart = null;
                     break;
                 }
@@ -185,7 +185,7 @@ class DimensionLineController implements Controller {
             // Search the common xEnd value among dimension lines
             let xEnd: number | null = firstDimensionLine.getXEnd();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(xEnd, selectedDimensionLines[i].getXEnd())) {
+                if (!Floats.equals(xEnd, selectedDimensionLines[i].getXEnd())) {
                     xEnd = null;
                     break;
                 }
@@ -195,7 +195,7 @@ class DimensionLineController implements Controller {
             // Search the common yEnd value among dimension lines
             let yEnd: number | null = firstDimensionLine.getYEnd();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(yEnd, selectedDimensionLines[i].getYEnd())) {
+                if (!Floats.equals(yEnd, selectedDimensionLines[i].getYEnd())) {
                     yEnd = null;
                     break;
                 }
@@ -206,7 +206,7 @@ class DimensionLineController implements Controller {
             let elevationEnd: number | null = firstDimensionLine.getElevationEnd();
             const elevationDimensionLine = firstDimensionLine.isElevationDimensionLine();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(elevationEnd, selectedDimensionLines[i].getElevationEnd())
+                if (!Floats.equals(elevationEnd, selectedDimensionLines[i].getElevationEnd())
                     || elevationDimensionLine !== selectedDimensionLines[i].isElevationDimensionLine()) {
                     elevationEnd = null;
                     break;
@@ -242,7 +242,7 @@ class DimensionLineController implements Controller {
             // Search the common offset value among dimension lines
             let offset: number | null = firstDimensionLine.getOffset();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(offset, selectedDimensionLines[i].getOffset())) {
+                if (!Floats.equals(offset, selectedDimensionLines[i].getOffset())) {
                     offset = null;
                     break;
                 }
@@ -255,7 +255,7 @@ class DimensionLineController implements Controller {
             let fontSize: number | null = firstLengthStyle != null ? firstLengthStyle.getFontSize() : defaultFontSize;
             for (let i = 1; i < selectedDimensionLines.length; i++) {
                 const lengthStyle = selectedDimensionLines[i].getLengthStyle();
-                if (!Float.equals(fontSize, lengthStyle != null ? lengthStyle.getFontSize() : defaultFontSize)) {
+                if (!Floats.equals(fontSize, lengthStyle != null ? lengthStyle.getFontSize() : defaultFontSize)) {
                     fontSize = null;
                     break;
                 }
@@ -286,7 +286,7 @@ class DimensionLineController implements Controller {
             // Search the common pitch value among dimension lines
             let pitch: number | null = firstDimensionLine.getPitch();
             for (let i = 1; i < selectedDimensionLines.length; i++) {
-                if (!Float.equals(pitch, selectedDimensionLines[i].getPitch())) {
+                if (!Floats.equals(pitch, selectedDimensionLines[i].getPitch())) {
                     pitch = null;
                     break;
                 }
@@ -300,7 +300,7 @@ class DimensionLineController implements Controller {
         if (xStart != null) {
             xStart = Math.fround(xStart);
         }
-        if ((fresh && xStart != null) || !Float.equals(xStart, this.xStart)) {
+        if ((fresh && xStart != null) || !Floats.equals(xStart, this.xStart)) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange("X_START", oldXStart, xStart);
@@ -323,7 +323,7 @@ class DimensionLineController implements Controller {
         if (yStart != null) {
             yStart = Math.fround(yStart);
         }
-        if ((fresh && yStart != null) || !Float.equals(yStart, this.yStart)) {
+        if ((fresh && yStart != null) || !Floats.equals(yStart, this.yStart)) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange("Y_START", oldYStart, yStart);
@@ -346,7 +346,7 @@ class DimensionLineController implements Controller {
         if (elevationStart != null) {
             elevationStart = Math.fround(elevationStart);
         }
-        if ((fresh && elevationStart != null) || !Float.equals(elevationStart, this.elevationStart)) {
+        if ((fresh && elevationStart != null) || !Floats.equals(elevationStart, this.elevationStart)) {
             const oldElevationStart = this.elevationStart;
             this.elevationStart = elevationStart;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_START", oldElevationStart, elevationStart);
@@ -369,7 +369,7 @@ class DimensionLineController implements Controller {
         if (xEnd != null) {
             xEnd = Math.fround(xEnd);
         }
-        if ((fresh && xEnd != null) || !Float.equals(xEnd, this.xEnd)) {
+        if ((fresh && xEnd != null) || !Floats.equals(xEnd, this.xEnd)) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange("X_END", oldXEnd, xEnd);
@@ -392,7 +392,7 @@ class DimensionLineController implements Controller {
         if (yEnd != null) {
             yEnd = Math.fround(yEnd);
         }
-        if ((fresh && yEnd != null) || !Float.equals(yEnd, this.yEnd)) {
+        if ((fresh && yEnd != null) || !Floats.equals(yEnd, this.yEnd)) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange("Y_END", oldYEnd, yEnd);
@@ -415,7 +415,7 @@ class DimensionLineController implements Controller {
         if (elevationEnd != null) {
             elevationEnd = Math.fround(elevationEnd);
         }
-        if ((fresh && elevationEnd != null) || !Float.equals(elevationEnd, this.elevationEnd)) {
+        if ((fresh && elevationEnd != null) || !Floats.equals(elevationEnd, this.elevationEnd)) {
             const oldElevationEnd = this.elevationEnd;
             this.elevationEnd = elevationEnd;
             this.propertyChangeSupport.firePropertyChange("ELEVATION_END", oldElevationEnd, elevationEnd);
@@ -458,7 +458,7 @@ class DimensionLineController implements Controller {
         if (distanceToEndPoint != null) {
             distanceToEndPoint = Math.fround(distanceToEndPoint);
         }
-        if (!Float.equals(distanceToEndPoint, this.distanceToEndPoint)) {
+        if (!Floats.equals(distanceToEndPoint, this.distanceToEndPoint)) {
             const oldDistance = this.distanceToEndPoint;
             this.distanceToEndPoint = distanceToEndPoint;
             this.propertyChangeSupport.firePropertyChange("DISTANCE_TO_END_POINT", oldDistance, distanceToEndPoint);
@@ -502,7 +502,7 @@ class DimensionLineController implements Controller {
             if (updateEndPointAndPitch) {
                 if (orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
                     // Java unboxes the pitch (defect 378) and compares floats (defect 372)
-                    const pitch = Float.unbox(this.pitch, '"this.pitch"');
+                    const pitch = Floats.unbox(this.pitch, '"this.pitch"');
                     if (pitch !== 0 && pitch !== Math.fround(Math.PI / 2)) {
                         this.setPitch(0);
                     }
@@ -515,11 +515,11 @@ class DimensionLineController implements Controller {
                     if (orientation === DimensionLineController.DimensionLineOrientation.PLAN) {
                         this.setElevationEnd(elevationStart, false);
                         this.setYEnd(yStart, false);
-                        this.setXEnd(Float.unbox(xStart, '"xStart"') + distanceToEndPoint, false, true);
+                        this.setXEnd(Floats.unbox(xStart, '"xStart"') + distanceToEndPoint, false, true);
                     } else if (orientation === DimensionLineController.DimensionLineOrientation.ELEVATION) {
                         this.setXEnd(xStart, false);
                         this.setYEnd(yStart, false);
-                        this.setElevationEnd(Float.unbox(elevationStart, '"elevationStart"') + distanceToEndPoint, false, true);
+                        this.setElevationEnd(Floats.unbox(elevationStart, '"elevationStart"') + distanceToEndPoint, false, true);
                     }
                 }
             }
@@ -549,7 +549,7 @@ class DimensionLineController implements Controller {
         if (offset != null) {
             offset = Math.fround(offset);
         }
-        if (!Float.equals(offset, this.offset)) {
+        if (!Floats.equals(offset, this.offset)) {
             const oldOffset = this.offset;
             this.offset = offset;
             this.propertyChangeSupport.firePropertyChange("OFFSET", oldOffset, offset);
@@ -566,7 +566,7 @@ class DimensionLineController implements Controller {
         if (lengthFontSize != null) {
             lengthFontSize = Math.fround(lengthFontSize);
         }
-        if (!Float.equals(lengthFontSize, this.lengthFontSize)) {
+        if (!Floats.equals(lengthFontSize, this.lengthFontSize)) {
             const oldLengthFontSize = this.lengthFontSize;
             this.lengthFontSize = lengthFontSize;
             this.propertyChangeSupport.firePropertyChange("LENGTH_FONT_SIZE", oldLengthFontSize, lengthFontSize);
@@ -614,7 +614,7 @@ class DimensionLineController implements Controller {
         if (pitch != null) {
             pitch = Math.fround(pitch);
         }
-        if (!Float.equals(pitch, this.pitch)) {
+        if (!Floats.equals(pitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
@@ -683,7 +683,7 @@ class DimensionLineController implements Controller {
 
     /** Returns <code>value</code>, the answer of the getter <code>getter</code> of this class, as Java unboxes it (defect 378). */
     private static unboxedGetter(value: number | null, getter: string): number {
-        return Float.unbox(value, 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.' + getter + '()"');
+        return Floats.unbox(value, 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.' + getter + '()"');
     }
 
     /** Adds dimension line to home and selects it; public (Java's private static) because the undoable edit calls it. */

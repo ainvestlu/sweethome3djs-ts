@@ -208,6 +208,8 @@ export function bridgeNameReferences(root, files, family = 'all') {
 /** The TypeScript libs `bridgeNameCollisions` reads: the ES5 and DOM and worker globals (read from the compiler's own `lib/`; no Firefox-only list is kept, ruling P3-T1-5). */
 export const COLLISION_LIBS = ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts'];
 const TS_LIB_DIR = join(ROOT, 'node_modules/typescript/lib');
+/** `FloatPaths` (was `Path2DFloat`) is a namespace of the logic project, not of the bridges project (ruling P3-E): its file declares its own name. */
+const FLOAT_PATHS = 'sh3djs/src/core/lib/geom/FloatPaths.ts';
 
 /** The plain names that something else already declares: the top-level names of the core's and the page's files (`sh3djs/src/` but the bridges project's own, `dev/`) and of `COLLISION_LIBS`. `[{ name, where }]`. */
 export function bridgeNameCollisions(root = ROOT) {
@@ -218,8 +220,8 @@ export function bridgeNameCollisions(root = ROOT) {
   const where = new Map();
   const add = (name, why) => where.set(name, [...(where.get(name) ?? []), why]);
   for (const f of bridgeNameFiles(root)) {
-    // the bridges project declares the plain names itself (that is what a converted family is): it is not a collision
-    if ((!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) || f.startsWith('sh3djs/src/bridges/')) continue;
+    // the bridges project declares the plain names itself (that is what a converted family is), and so does the one file of the logic project that holds a family's name (P3-E): not a collision
+    if ((!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) || f.startsWith('sh3djs/src/bridges/') || f === FLOAT_PATHS) continue;
     for (const n of topLevelNames(f, readFileSync(join(root, f), 'utf8'))) if (plain.has(n)) add(n, f);
   }
   for (const lib of COLLISION_LIBS) {

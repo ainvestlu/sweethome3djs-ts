@@ -226,7 +226,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      */
     public setPitch(pitch: number | null): void {
         const positivePitch = pitch != null ? HomeObject.toPositiveAngle(Math.fround(pitch)) : pitch; // Java's float parameter (LB:262, defect 327)
-        if (!Float.equals(positivePitch, this.pitch)) {
+        if (!Floats.equals(positivePitch, this.pitch)) {
             const oldPitch = this.pitch;
             this.pitch = positivePitch;
             this.firePropertyChange("PITCH", oldPitch, positivePitch);
@@ -275,7 +275,7 @@ class Label extends HomeObject implements Selectable, Elevatable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 214)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return rectangle.contains(this.x, this.y);
     }
 

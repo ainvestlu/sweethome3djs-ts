@@ -126,7 +126,7 @@ export function playScenario(page, commands, makePreferences) {
     return found === undefined ? fallback : found.slice(key.length + 1);
   };
   const text = (word) => word.replace(/_/g, ' ');
-  const points = (s) => s.split(';').map((xy) => xy.split(',').map((n) => page.Float.parseFloat(n)));
+  const points = (s) => s.split(';').map((xy) => xy.split(',').map((n) => page.Floats.parseFloat(n)));
   const sel = () => `SEL${home.getSelectedItems().map((s) => ` ${id(s)}`).join('')}`;
   const viewNamed = (name) => {
     switch (name) {
@@ -163,7 +163,7 @@ export function playScenario(page, commands, makePreferences) {
     } else if (tk.startsWith('types:')) {
       return tk.length === 6 ? [] : tk.slice(6).split(',').map((name) => page.TransferableView.DataType[name]);
     } else if (/^-?[0-9]|^NaN$/.test(tk)) {
-      return page.Float.parseFloat(tk);
+      return page.Floats.parseFloat(tk);
     }
     return tk;
   };
@@ -344,7 +344,7 @@ export function playScenario(page, commands, makePreferences) {
     }
     return name;
   };
-  const floatOf = (s) => page.Float.parseFloat(s);
+  const floatOf = (s) => page.Floats.parseFloat(s);
   const pieceLines = (list, indent) => {
     for (const p of list) {
       const mats = p.getModelMaterials();

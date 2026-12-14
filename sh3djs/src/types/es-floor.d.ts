@@ -7,9 +7,14 @@
 
 /**
  * The browser's ES2020 BigInt, which the ES5 library the core is compiled with does not declare: the exact Java longs of
- * <code>Math.roundToLong</code> (src/core.js) and their arithmetic.
+ * <code>Rounding.roundToLong</code> and their arithmetic.
  */
 declare function BigInt(value: number | string): bigint;
+/** The members of a <code>bigint</code> the code reads. */
+interface BigInt {
+    /** Returns the digits of the value in the given radix (10 when omitted). */
+    toString(radix?: number): string;
+}
 declare namespace BigInt {
     /** Returns <code>value</code> wrapped to a signed integer of <code>bits</code> bits: Java's long overflow for 64. */
     function asIntN(bits: number, value: bigint): bigint;
@@ -22,6 +27,10 @@ interface Math {
      * <code>Math.fround</code>, which the ES5 library the core is compiled with does not declare (no bridge in src/core.js).
      */
     fround(x: number): number;
+    /** Returns 1 for a positive value, -1 for a negative one, and the value itself for 0, -0 and NaN: the browser's own ES2015 <code>Math.sign</code>, Java's <code>Math.signum</code>. */
+    sign(x: number): number;
+    /** Returns the base 10 logarithm of <code>x</code>: the browser's own ES2015 <code>Math.log10</code>, which <code>Floats.toString</code> starts its exact search with. */
+    log10(x: number): number;
 }
 
 /**

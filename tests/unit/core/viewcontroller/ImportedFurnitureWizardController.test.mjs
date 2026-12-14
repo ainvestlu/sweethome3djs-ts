@@ -278,7 +278,7 @@ test('ImportedFurnitureWizardController\'s float setters take the float of the n
     controller.getIconPitch(), controller.getIconScale()], [f(50.3), f(40.1), f(90.7), f(0.1), f(3.14159265), f(-0.2), f(2.2)]);
   assert.deepEqual(events, [['WIDTH', f(50.3)], ['DEPTH', f(40.1)], ['HEIGHT', f(90.7)], ['ELEVATION', f(0.1)], ['ICON_YAW', f(3.14159265)],
     ['ICON_PITCH', f(-0.2)], ['ICON_SCALE', f(2.2)]]);
-  assert.equal(page.Float.toString(controller.getIconYaw()), '3.1415927');
+  assert.equal(page.Floats.toString(controller.getIconYaw()), '3.1415927');
 });
 
 test('ImportedFurnitureWizardController.setModelRotation(float [][]) holds and fires the floats of a double array, and keeps an array of floats by reference (IFWC:90, 451-456; ruling V1-FR-2; defect 339)', () => {
@@ -323,7 +323,7 @@ test('ImportedFurnitureWizardController\'s attributes step keeps the proportions
   // Printed by OpenJDK 21 on bb90e71 ("@ IFWC ratio"): the ratio 0.13f / 7f is a float, and so are the products 3f and 11f times it:
   // DEPTH 3.0 -> 0.05571428 and HEIGHT 11.0 -> 0.2042857 (a double quotient gives 0.055714283 and 0.20428571)
   controller.setWidth(0.13);
-  assert.deepEqual([controller.getDepth(), controller.getHeight()].map(page.Float.toString), ['0.05571428', '0.2042857']);
+  assert.deepEqual([controller.getDepth(), controller.getHeight()].map(page.Floats.toString), ['0.05571428', '0.2042857']);
   assert.deepEqual([controller.getDepth(), controller.getHeight()], [Math.fround(0.05571428), Math.fround(0.2042857)]);
 });
 

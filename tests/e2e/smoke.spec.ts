@@ -255,6 +255,31 @@ test('the text and runtime bridges are plain globals; System, JavaString, Enum, 
     absent: [], booleanUnbox: 'undefined', moved: ['function', 'function', 'function', 'function', 'function'], leaked: [], privateMembers: [], uuid: true });
 });
 
+// The number bridges are plain globals (page-code wave, plan 3, P3-T4): Floats, Doubles, Ints, Longs, Currency, Rounding and Angles come from the compiled bridges that
+// core.min.js starts with, FloatPaths from sweethome3d.min.js; Float, Double, Integer, Long, parseJavaInteger, Path2DFloat and the Math additions are gone.
+test('the number bridges are plain globals; Float, Double, Integer, Long, parseJavaInteger, Path2DFloat and the patches of Math are gone', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const names = ['Floats', 'Doubles', 'Ints', 'Longs', 'Currency', 'Rounding', 'Angles', 'FloatPaths'];
+    const member = (holder: string, name: string): unknown => Reflect.get(Object(read(holder)), name);
+    return {
+      present: names.filter((name) => typeof read(name) === 'object'),
+      absent: ['Float', 'Double', 'Integer', 'Long', 'parseJavaInteger', 'Path2DFloat'].filter((name) => read(name) !== undefined),
+      mathPatches: ['signum', 'toDegrees', 'toRadians', 'roundToInt', 'roundToLong', 'roundToLongAsInt'].filter((name) => Reflect.get(Math, name) !== undefined),
+      mathSign: typeof Reflect.get(Math, 'sign'),
+      leaked: ['exact', 'exactArithmetic', 'exactDecimal', 'fastDecimal', 'exponentialDigits', 'zeros', 'cachedArithmetic', 'fractionDigits', 'parse', 'ELLIPSE_CONTROL_POINTS', 'CONTROL', 'PCV', 'NCV']
+        .filter((name) => read(name) !== undefined),
+      privateMembers: ['Floats:exact', 'Floats:fastDecimal', 'Floats:cachedArithmetic', 'Currency:fractionDigits', 'Longs:parse', 'FloatPaths:ELLIPSE_CONTROL_POINTS']
+        .filter((entry) => entry.split(':')[1] in Object(read(entry.split(':')[0]))),
+      text: [member('Floats', 'toString'), member('Ints', 'parseInt'), member('Rounding', 'roundToInt'), member('Angles', 'toRadians')]
+        .map((fn) => typeof fn),
+      floatText: String(Reflect.apply(Reflect.get(Object(read('Floats')), 'toString'), undefined, [0.1])),
+    };
+  });
+  expect(found).toEqual({ present: ['Floats', 'Doubles', 'Ints', 'Longs', 'Currency', 'Rounding', 'Angles', 'FloatPaths'], absent: [], mathPatches: [], mathSign: 'function',
+    leaked: [], privateMembers: [], text: ['function', 'function', 'function', 'function'], floatText: '0.1' });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

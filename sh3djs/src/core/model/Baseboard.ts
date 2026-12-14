@@ -115,7 +115,7 @@ class Baseboard {
 
     /** Returns a hash code for this baseboard, in Java's int arithmetic (docs/FORK.md, defect 24). */
     public hashCode(): number {
-        let hashCode = (Float.floatToIntBits(this.thickness) + Float.floatToIntBits(this.height)) | 0;
+        let hashCode = (Floats.floatToIntBits(this.thickness) + Floats.floatToIntBits(this.height)) | 0;
         if (this.color != null) {
             // java.lang.Integer.hashCode is the value
             hashCode = (hashCode + this.color) | 0;

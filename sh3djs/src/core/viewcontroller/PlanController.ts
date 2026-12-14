@@ -1108,7 +1108,7 @@ class PlanController extends FurnitureController implements Controller {
      * @param flippedItems list of all the items that must be flipped
      */
     protected flipItem(item: Selectable, itemTextBaseOffsets: number[] | null, offsetIndex: number, axisCoordinate: number, horizontalFlip: boolean, flippedItems: Selectable[]): void {
-        itemTextBaseOffsets = itemTextBaseOffsets == null ? null : Float.toFloatArray(itemTextBaseOffsets);
+        itemTextBaseOffsets = itemTextBaseOffsets == null ? null : Floats.toFloatArray(itemTextBaseOffsets);
         axisCoordinate = Math.fround(axisCoordinate);
         if (item instanceof HomePieceOfFurniture) {
             const piece = item;
@@ -1386,7 +1386,7 @@ class PlanController extends FurnitureController implements Controller {
                 const intersection2: number[] = PlanController.computeIntersection(wall2.getXStart(), wall2.getYStart(), wall2.getXEnd(), wall2.getYEnd(), firstWall.getXStart(), firstWall.getYStart(), firstWall.getXEnd(), firstWall.getYEnd());
                 const closestPoint1 = Math.min(Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection1[0], intersection1[1]), Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection1[0], intersection1[1]));
                 const closestPoint2 = Math.min(Point2D.distanceSq(firstWall.getXStart(), firstWall.getYStart(), intersection2[0], intersection2[1]), Point2D.distanceSq(firstWall.getXEnd(), firstWall.getYEnd(), intersection2[0], intersection2[1]));
-                return Double.compare(closestPoint1, closestPoint2);
+                return Doubles.compare(closestPoint1, closestPoint2);
             });
             if (selectedWalls.length < 2) {
                 throw new IndexOutOfBoundsError("Index 1 out of bounds for length " + selectedWalls.length);
@@ -1868,30 +1868,30 @@ class PlanController extends FurnitureController implements Controller {
                 itemsWithText.push(label);
                 const oldLabelStyle = this.getItemTextStyle(item, label.getStyle());
                 oldTextStyles.push(oldLabelStyle);
-                textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLabelStyle.getFontSize() * factor))));
+                textStyles.push(oldLabelStyle.deriveStyleWithFontSize(Rounding.roundToInt(Math.fround(oldLabelStyle.getFontSize() * factor))));
             } else if (item instanceof HomePieceOfFurniture) {
                 const piece = item;
                 if (piece.isVisible()) {
                     itemsWithText.push(piece);
                     const oldNameStyle = this.getItemTextStyle(piece, piece.getNameStyle());
                     oldTextStyles.push(oldNameStyle);
-                    textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
+                    textStyles.push(oldNameStyle.deriveStyleWithFontSize(Rounding.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
                 }
             } else if (item instanceof Room) {
                 const room = item;
                 itemsWithText.push(room);
                 const oldNameStyle = this.getItemTextStyle(room, room.getNameStyle());
                 oldTextStyles.push(oldNameStyle);
-                textStyles.push(oldNameStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
+                textStyles.push(oldNameStyle.deriveStyleWithFontSize(Rounding.roundToInt(Math.fround(oldNameStyle.getFontSize() * factor))));
                 const oldAreaStyle = this.getItemTextStyle(room, room.getAreaStyle());
                 oldTextStyles.push(oldAreaStyle);
-                textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldAreaStyle.getFontSize() * factor))));
+                textStyles.push(oldAreaStyle.deriveStyleWithFontSize(Rounding.roundToInt(Math.fround(oldAreaStyle.getFontSize() * factor))));
             } else if (item instanceof DimensionLine) {
                 const dimensionLine = item;
                 itemsWithText.push(dimensionLine);
                 const oldLengthStyle = this.getItemTextStyle(dimensionLine, dimensionLine.getLengthStyle());
                 oldTextStyles.push(oldLengthStyle);
-                textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Math.roundToInt(Math.fround(oldLengthStyle.getFontSize() * factor))));
+                textStyles.push(oldLengthStyle.deriveStyleWithFontSize(Rounding.roundToInt(Math.fround(oldLengthStyle.getFontSize() * factor))));
             }
         }
         this.modifyTextStyle(itemsWithText.slice(0), oldTextStyles.slice(0), textStyles.slice(0));
@@ -1970,7 +1970,7 @@ class PlanController extends FurnitureController implements Controller {
                 this.moveMouse(this.getView().convertXPixelToModel(x), this.getView().convertYPixelToModel(y));
             }
             this.propertyChangeSupport.firePropertyChange("SCALE", oldScale, scale);
-            this.planHome.setProperty(PlanController.SCALE_VISUAL_PROPERTY, Float.toString(scale));
+            this.planHome.setProperty(PlanController.SCALE_VISUAL_PROPERTY, Floats.toString(scale));
         }
     }
 
@@ -2399,8 +2399,8 @@ class PlanController extends FurnitureController implements Controller {
                 const centerLine: Line2D = new Line2D.Float(referenceWall.getXStart(), referenceWall.getYStart(), referenceWall.getXEnd(), referenceWall.getYEnd());
                 const pieceBoundingBox: Shape = this.getRotatedRectangle(0, 0, piece.getWidthInPlan(), piece.getDepthInPlan(), pieceAngle - wallAngle);
                 const rotatedBoundingBoxDepth = pieceBoundingBox.getBounds2D().getHeight();
-                const relativeCCWToPieceCenterSignum = Math.signum(centerLine.relativeCCW(piece.getX(), piece.getY()));
-                const relativeCCWToPointSignum = Math.signum(centerLine.relativeCCW(x, y));
+                const relativeCCWToPieceCenterSignum = Math.sign(centerLine.relativeCCW(piece.getX(), piece.getY()));
+                const relativeCCWToPointSignum = Math.sign(centerLine.relativeCCW(x, y));
                 let distance = relativeCCWToPieceCenterSignum * (-referenceWall.getThickness() / 2 + centerLine.ptLineDist(piece.getX(), piece.getY()) - rotatedBoundingBoxDepth / 2);
                 if (includeBaseboards) {
                     if (relativeCCWToPieceCenterSignum > 0 && referenceWall.getLeftSideBaseboard() != null) {
@@ -2445,9 +2445,9 @@ class PlanController extends FurnitureController implements Controller {
                                 }
                                 const rotation = AffineTransform.getRotateInstance(-wallAngle);
                                 const adjustingAreaBounds = adjustingArea.createTransformedArea(rotation).getBounds2D();
-                                const adjustedPiecePathInAreaBounds = Path2DFloat.createTransformedShape(adjustedPiecePathInArea!, rotation).getBounds2D(); // V4-T9-P3
+                                const adjustedPiecePathInAreaBounds = FloatPaths.createTransformedShape(adjustedPiecePathInArea!, rotation).getBounds2D(); // V4-T9-P3
                                 if (!adjustingAreaBounds.contains(adjustedPiecePathInAreaBounds)) {
-                                    const adjustLeftBorder = Math.signum(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
+                                    const adjustLeftBorder = Math.sign(adjustedPiecePathInAreaBounds.getCenterX() - adjustingAreaBounds.getCenterX());
                                     xPiece += adjustingAreaBounds.getWidth() * cosWallAngle * adjustLeftBorder;
                                     yPiece += adjustingAreaBounds.getWidth() * sinWallAngle * adjustLeftBorder;
                                 }
@@ -2635,7 +2635,7 @@ class PlanController extends FurnitureController implements Controller {
                     y = Math.fround(Math.fround(alpha1 * x) + beta1);
                 }
             } else {
-                const sameSignum = Math.signum(alpha1) === Math.signum(alpha2);
+                const sameSignum = Math.sign(alpha1) === Math.sign(alpha2);
                 if (Math.abs(Math.fround(alpha1 - alpha2)) > 1.0E-5 && (!sameSignum || Math.fround(Math.abs(alpha1) > Math.abs(alpha2) ? alpha1 / alpha2 : alpha2 / alpha1) > 1.004)) {
                     const beta1 = Math.fround(yPoint2 - Math.fround(alpha1 * xPoint2));
                     const beta2 = Math.fround(yPoint4 - Math.fround(alpha2 * xPoint4));
@@ -3050,7 +3050,7 @@ class PlanController extends FurnitureController implements Controller {
         height = Math.fround(height);
         angle = Math.fround(angle);
         const rotation = AffineTransform.getRotateInstance(angle, Math.fround(x + (width / 2)), Math.fround(y + (height / 2)));
-        return Path2DFloat.rectangle(x, y, width, height, rotation);
+        return FloatPaths.rectangle(x, y, width, height, rotation);
     }
 
     /**
@@ -3095,7 +3095,7 @@ class PlanController extends FurnitureController implements Controller {
      * or <code>null</code> if it doesn't exist.
      */
     private getDimensionLineBetweenPointsAt(points: number[][], x: number, y: number, margin: number, magnetismEnabled: boolean): DimensionLine | null {
-        points = Float.toFloatArray2D(points);
+        points = Floats.toFloatArray2D(points);
         x = Math.fround(x);
         y = Math.fround(y);
         margin = Math.fround(margin);
@@ -3111,15 +3111,15 @@ class PlanController extends FurnitureController implements Controller {
 
     /** Private in Java, public here: other classes call it. */
     getDimensionLineBetweenPoints(point1: number[], point2: number[], offset: number, magnetismEnabled: boolean): DimensionLine {
-        point1 = Float.toFloatArray(point1);
-        point2 = Float.toFloatArray(point2);
+        point1 = Floats.toFloatArray(point1);
+        point2 = Floats.toFloatArray(point2);
         offset = Math.fround(offset);
         return this.getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1, point2, offset, Point2D.distanceSq(point1[0], point1[1], point2[0], point2[1]), magnetismEnabled);
     }
 
     private getDimensionLineBetweenPointsWithDistanceBetweenPointsSq(point1: number[], point2: number[], offset: number, distanceBetweenPointsSq: number, magnetismEnabled: boolean): DimensionLine {
-        point1 = Float.toFloatArray(point1);
-        point2 = Float.toFloatArray(point2);
+        point1 = Floats.toFloatArray(point1);
+        point2 = Floats.toFloatArray(point2);
         offset = Math.fround(offset);
         const angle = Math.atan2(Math.fround(point1[1] - point2[1]), Math.fround(point2[0] - point1[0]));
         const reverse = angle <= -Math.PI / 2 || angle > Math.PI / 2;
@@ -3498,7 +3498,7 @@ class PlanController extends FurnitureController implements Controller {
      * Protected in Java, public here: other classes call it.
      */
     createRoom(roomPoints: number[][]): Room {
-        roomPoints = Float.toFloatArray2D(roomPoints);
+        roomPoints = Floats.toFloatArray2D(roomPoints);
         const newRoom = new Room(roomPoints);
         newRoom.setFloorColor(this.planPreferences.getNewRoomFloorColor());
         this.planHome.addRoom(newRoom);
@@ -3552,7 +3552,7 @@ class PlanController extends FurnitureController implements Controller {
                                     const halfWidth = (door.getWidth() / 2);
                                     const doorMiddlePoints: number[] = [Math.fround(door.getX() - halfWidth), doorMiddleY, Math.fround(door.getX() + halfWidth), doorMiddleY];
                                     const rotation = AffineTransform.getRotateInstance(door.getAngle(), door.getX(), door.getY());
-                                    Path2DFloat.transformed(doorMiddlePoints, rotation);
+                                    FloatPaths.transformed(doorMiddlePoints, rotation);
                                     for (let i = 0; i < intersectionPoints.length - 1; i++) {
                                         if (roomPath.intersects(Math.fround(intersectionPoints[i][0] - (epsilon / 2)), Math.fround(intersectionPoints[i][1] - (epsilon / 2)), epsilon, epsilon)) {
                                             const inPoint1 = i;
@@ -3623,7 +3623,7 @@ class PlanController extends FurnitureController implements Controller {
                             const scale = (min + epsilon) / min;
                             transform.scale(scale, scale);
                             transform.translate(-bounds2D.getCenterX(), -bounds2D.getCenterY());
-                            const doorStepPath: Shape = Path2DFloat.createTransformedShape(path, transform);
+                            const doorStepPath: Shape = FloatPaths.createTransformedShape(path, transform);
                             const halfDoorRoomUnion = new Area(doorStepPath);
                             halfDoorRoomUnion.add(new Area(roomPath));
                             roomPath = this.getPathWithArea(halfDoorRoomUnion);
@@ -4178,7 +4178,7 @@ class PlanController extends FurnitureController implements Controller {
             }
             return [foundPiece];
         } else {
-            foundFurniture.sort((p1, p2) => -Float.compare(p1.getGroundElevation(), p2.getGroundElevation()));
+            foundFurniture.sort((p1, p2) => -Floats.compare(p1.getGroundElevation(), p2.getGroundElevation()));
             for (const added of foundFurniture) {
                 items.push(added);
             }
@@ -5478,7 +5478,7 @@ class PlanController extends FurnitureController implements Controller {
         if (oldArcExtent != null) {
             oldArcExtent = Math.fround(oldArcExtent);
         }
-        if (newArcExtent == null ? oldArcExtent != null : !Float.equals(newArcExtent, oldArcExtent)) {
+        if (newArcExtent == null ? oldArcExtent != null : !Floats.equals(newArcExtent, oldArcExtent)) {
             this.planUndoSupport.postEdit(new PlanController.WallArcExtentModificationUndoableEdit(this, this.planPreferences, oldArcExtent, wall, newArcExtent));
         }
     }
@@ -6572,7 +6572,7 @@ namespace PlanController {
         public undo(): void {
             super.undo();
             if (this.remainingLevel != null) {
-                this.remainingLevel.setElevation(Float.unbox(this.remainingLevelElevation, '"this.remainingLevelElevation"'));
+                this.remainingLevel.setElevation(Floats.unbox(this.remainingLevelElevation, '"this.remainingLevelElevation"'));
                 this.remainingLevel.setViewable(this.remainingLevelViewable);
             }
             this.home.addLevel(this.oldSelectedLevel);
@@ -8611,10 +8611,10 @@ namespace PlanController {
             this.y = y;
             if (xStart === x) {
                 const magnetizedLength = unit.getMagnetizedLength(Math.abs(Math.fround(yStart - y)), maxLengthDelta);
-                this.y = Math.fround(yStart + Math.fround(magnetizedLength * Math.signum(y - yStart)));
+                this.y = Math.fround(yStart + Math.fround(magnetizedLength * Math.sign(y - yStart)));
             } else if (yStart === y) {
                 const magnetizedLength = unit.getMagnetizedLength(Math.abs(Math.fround(xStart - x)), maxLengthDelta);
-                this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.signum(x - xStart)));
+                this.x = Math.fround(xStart + Math.fround(magnetizedLength * Math.sign(x - xStart)));
             } else {
                 const angleStep = 2 * Math.PI / circleSteps;
                 const angle = Math.atan2(Math.fround(yStart - y), Math.fround(x - xStart));
@@ -9804,7 +9804,7 @@ namespace PlanController {
         protected getToolTipFeedbackText(wall: Wall, ignoreArcExtent: boolean): string {
             const arcExtent = wall.getArcExtent();
             if (!ignoreArcExtent && arcExtent != null) {
-                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Math.roundToLong(Math.toDegrees(arcExtent))); // Java's long Math.round(double) (defect 519)
+                return "<html>" + CoreTools.format(this.wallArcExtentToolTipFeedback, Rounding.roundToLong(Angles.toDegrees(arcExtent))); // Java's long Math.round(double) (defect 519)
             } else {
                 const startPointToEndPointDistance = wall.getStartPointToEndPointDistance();
                 let toolTipFeedbackText = "<html>" + CoreTools.format(this.wallLengthToolTipFeedback, this.__parent.planPreferences.getLengthUnit().getFormatWithUnit().format(startPointToEndPointDistance));
@@ -9837,7 +9837,7 @@ namespace PlanController {
                         xWallAtStartVector = -xWallAtStartVector;
                         yWallAtStartVector = -yWallAtStartVector;
                     }
-                    let wallAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
+                    let wallAngle = Rounding.roundToLongAsInt(180 - Angles.toDegrees(Math.atan2(Math.fround(Math.fround(yWallVector * xWallAtStartVector) - Math.fround(xWallVector * yWallAtStartVector)),
                         Math.fround(Math.fround(xWallVector * xWallAtStartVector) + Math.fround(yWallVector * yWallAtStartVector)))));
                     if (wallAngle > 180) {
                         wallAngle -= 360;
@@ -9848,7 +9848,7 @@ namespace PlanController {
             if (startPointToEndPointDistance === 0) {
                 return 0;
             } else {
-                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))));
+                return Rounding.roundToLongAsInt(Angles.toDegrees(Math.atan2(Math.fround(wall.getYStart() - wall.getYEnd()), Math.fround(wall.getXEnd() - wall.getXStart()))));
             }
         }
 
@@ -10005,7 +10005,7 @@ namespace PlanController {
                 let newAngle = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:11525, defect 500)
+                    newAngle = Math.fround(Rounding.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:11525, defect 500)
                 }
                 this.selectedPiece.setAngle(newAngle);
                 const planView = this.__parent.getView();
@@ -10048,7 +10048,7 @@ namespace PlanController {
         private getToolTipFeedbackText(angle: number): string {
             angle = Math.fround(angle);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11579, defect 500)
-            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Rounding.roundToLong(Angles.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
         public constructor(__parent: PlanController) {
@@ -10134,7 +10134,7 @@ namespace PlanController {
         private getToolTipFeedbackText(pitch: number): string {
             pitch = Math.fround(pitch);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11665, defect 502)
-            return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.pitchRotationToolTipFeedback, BigInt.asIntN(64, Rounding.roundToLong(Angles.toDegrees(pitch)) + BigInt(360)) % BigInt(360));
         }
 
         public constructor(__parent: PlanController) {
@@ -10220,7 +10220,7 @@ namespace PlanController {
         private getToolTipFeedbackText(roll: number): string {
             roll = Math.fround(roll);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:11751, defect 504)
-            return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(roll)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rollRotationToolTipFeedback, BigInt.asIntN(64, Rounding.roundToLong(Angles.toDegrees(roll)) + BigInt(360)) % BigInt(360));
         }
 
         public constructor(__parent: PlanController) {
@@ -10535,7 +10535,7 @@ namespace PlanController {
                 newDepth = Math.min(Math.max(newDepth, Math.fround(this.__parent.planPreferences.getLengthUnit().getMinimumLength())), this.__parent.planPreferences.getLengthUnit().getMaximumLength());
                 doorOrWindowBoundToWall = newDepth === this.resizedPiece.getDepth();
                 if (this.widthOrDepthResizingActivated) {
-                    if (Math.signum(Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) >= 0) {
+                    if (Math.sign(Line2D.relativeCCW(this.topLeftPoint[0], this.topLeftPoint[1], this.resizePoint[0], this.resizePoint[1], Math.fround(x - this.deltaXToResizePoint), Math.fround(y - this.deltaYToResizePoint))) >= 0) {
                         newDepth = this.resizedPiece.getDepth();
                     } else {
                         newWidth = this.resizedPiece.getWidth();
@@ -10682,7 +10682,7 @@ namespace PlanController {
 
         private getToolTipFeedbackText(power: number): string {
             power = Math.fround(power);
-            return CoreTools.format(this.lightPowerToolTipFeedback, Math.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
+            return CoreTools.format(this.lightPowerToolTipFeedback, Rounding.roundToInt(Math.fround(power * 100))); // Java's float product (defect 508) and int Math.round(float) (defect 509) (PlanController.java:12266)
         }
 
         public constructor(__parent: PlanController) {
@@ -10814,7 +10814,7 @@ namespace PlanController {
                 let newAngle = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / PieceOfFurnitureNameRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:12394, defect 512)
+                    newAngle = Math.fround(Rounding.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:12394, defect 512)
                 }
                 this.selectedPiece.setNameAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
@@ -10897,7 +10897,7 @@ namespace PlanController {
                 // Java's float differences, products, sums and casts (PlanController.java:12480-12495, defect 513); the sign of the products' difference needs no round of the difference
                 const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCamera.getY() - y), Math.fround(x - this.selectedCamera.getX())));
                 let deltaYaw = Math.fround(this.angleLastMouseMove - angleMouseMove);
-                const orientation = Math.signum(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
+                const orientation = Math.sign(Math.fround(Math.fround(y - this.selectedCamera.getY()) * Math.fround(this.xLastMouseMove - this.selectedCamera.getX()))
                     - Math.fround(Math.fround(this.yLastMouseMove - this.selectedCamera.getY()) * Math.fround(x - this.selectedCamera.getX())));
                 if (orientation < 0 && deltaYaw > 0) {
                     deltaYaw = Math.fround(deltaYaw - Math.fround(Math.PI * 2.0));
@@ -10933,7 +10933,7 @@ namespace PlanController {
         private getToolTipFeedbackText(angle: number): string {
             angle = Math.fround(angle);
             // Java's long Math.round(double), its long sum and remainder (PlanController.java:12528-12529, defect 514)
-            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Math.roundToLong(Math.toDegrees(angle)) + BigInt(360)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, BigInt.asIntN(64, Rounding.roundToLong(Angles.toDegrees(angle)) + BigInt(360)) % BigInt(360));
         }
 
         public constructor(__parent: PlanController) {
@@ -11003,7 +11003,7 @@ namespace PlanController {
         private getToolTipFeedbackText(angle: number): string {
             angle = Math.fround(angle);
             // Java's long Math.round(double) and its long remainder (PlanController.java:12603-12604, defect 516)
-            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle)) % BigInt(360));
+            return CoreTools.format(this.rotationToolTipFeedback, Rounding.roundToLong(Angles.toDegrees(angle)) % BigInt(360));
         }
 
         public constructor(__parent: PlanController) {
@@ -11173,7 +11173,7 @@ namespace PlanController {
                 const distanceToDimensionLine = Line2D.ptLineDist(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
                 if (this.newDimensionLine!.getLength() > 0) { // V4-T9-P13
                     const relativeCCW = Line2D.relativeCCW(this.newDimensionLine!.getXStart(), this.newDimensionLine!.getYStart(), this.newDimensionLine!.getXEnd(), this.newDimensionLine!.getYEnd(), x, y); // V4-T9-P13
-                    this.newDimensionLine!.setOffset(-Math.signum(relativeCCW) * distanceToDimensionLine); // V4-T9-P13
+                    this.newDimensionLine!.setOffset(-Math.sign(relativeCCW) * distanceToDimensionLine); // V4-T9-P13
                 }
             } else {
                 let newX: number;
@@ -11282,7 +11282,7 @@ namespace PlanController {
                 } else if (this.offsetChoice) {
                     planView.setToolTipEditedProperties(["OFFSET"], [this.newDimensionLine.getOffset()], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 } else {
-                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), Math.roundToLongAsInt(Math.toDegrees(this.getDimensionLineAngle()))], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
+                    planView.setToolTipEditedProperties(["LENGTH", "ANGLE"], [this.newDimensionLine.getLength(), Rounding.roundToLongAsInt(Angles.toDegrees(this.getDimensionLineAngle()))], this.newDimensionLine.getXEnd(), this.newDimensionLine.getYEnd());
                 }
                 this.showDimensionLineFeedback();
             } else {
@@ -11333,7 +11333,7 @@ namespace PlanController {
                     newY = this.yStart - length * Math.sin(dimensionLineAngle);
                     break;
                 case "ANGLE":
-                    dimensionLineAngle = Math.toRadians(value != null ? Math.fround(value) : 0);
+                    dimensionLineAngle = Angles.toRadians(value != null ? Math.fround(value) : 0);
                     const dimensionLineLength = this.newDimensionLine.getLength();
                     newX = this.xStart + dimensionLineLength * Math.cos(dimensionLineAngle);
                     newY = this.yStart - dimensionLineLength * Math.sin(dimensionLineAngle);
@@ -11683,7 +11683,7 @@ namespace PlanController {
                 relativeCCW = Line2D.relativeCCW(this.selectedDimensionLine.getXStart(), this.selectedDimensionLine.getYStart(), this.selectedDimensionLine.getXStart() + Math.cos(this.selectedDimensionLine.getPitch()), this.selectedDimensionLine.getYStart() + Math.sin(this.selectedDimensionLine.getPitch()), newX, newY);
             }
             let newOffset: number;
-            newOffset = -Math.signum(relativeCCW) * distanceToDimensionLine;
+            newOffset = -Math.sign(relativeCCW) * distanceToDimensionLine;
             this.selectedDimensionLine.setOffset(newOffset);
             this.__parent.getView().makePointVisible(x, y);
         }
@@ -11757,7 +11757,7 @@ namespace PlanController {
                 let newPitch = Math.fround((Math.fround(Math.fround(this.oldPitch - angleMouseMove) + this.pitchMousePress) + 2 * Math.PI) % (2 * Math.PI));
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / DimensionLinePitchRotationState.STEP_COUNT);
-                    newPitch = Math.fround(Math.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13543, defect 526)
+                    newPitch = Math.fround(Rounding.roundToInt(Math.fround(newPitch / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:13543, defect 526)
                 }
                 this.selectedDimensionLine.setPitch(newPitch);
                 this.__parent.planView!.makePointVisible(x, y); // V4-T9-P12
@@ -12054,7 +12054,7 @@ namespace PlanController {
                 const ySideVector = Math.fround(Math.fround(point[1] - previousPoint[1]) / sideLength);
                 const xPreviousSideVector = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSideLength);
                 const yPreviousSideVector = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSideLength);
-                let sideAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))));
+                let sideAngle = Rounding.roundToLongAsInt(180 - Angles.toDegrees(Math.atan2(Math.fround(Math.fround(ySideVector * xPreviousSideVector) - Math.fround(xSideVector * yPreviousSideVector)), Math.fround(Math.fround(xSideVector * xPreviousSideVector) + Math.fround(ySideVector * yPreviousSideVector)))));
                 if (sideAngle > 180) {
                     sideAngle -= 360;
                 }
@@ -12063,7 +12063,7 @@ namespace PlanController {
             if (sideLength === 0) {
                 return 0;
             } else {
-                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
+                return Rounding.roundToLongAsInt(Angles.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
             }
         }
 
@@ -12209,7 +12209,7 @@ namespace PlanController {
                 let newAngle = Math.fround(Math.fround(this.oldNameAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / RoomNameRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14675, defect 534)
+                    newAngle = Math.fround(Rounding.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14675, defect 534)
                 }
                 this.selectedRoom.setNameAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
@@ -12369,7 +12369,7 @@ namespace PlanController {
                 let newAngle = Math.fround(Math.fround(this.oldAreaAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / RoomAreaRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14842, defect 537)
+                    newAngle = Math.fround(Rounding.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:14842, defect 537)
                 }
                 this.selectedRoom.setAreaAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
@@ -12463,7 +12463,7 @@ namespace PlanController {
                 const ySegmentVector = Math.fround(Math.fround(point[1] - previousPoint[1]) / segmentLength);
                 const xPreviousSegmentVector = Math.fround(Math.fround(previousPoint[0] - previousPreviousPoint[0]) / previousSegmentLength);
                 const yPreviousSegmentVector = Math.fround(Math.fround(previousPoint[1] - previousPreviousPoint[1]) / previousSegmentLength);
-                let segmentAngle = Math.roundToLongAsInt(180 - Math.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))));
+                let segmentAngle = Rounding.roundToLongAsInt(180 - Angles.toDegrees(Math.atan2(Math.fround(Math.fround(ySegmentVector * xPreviousSegmentVector) - Math.fround(xSegmentVector * yPreviousSegmentVector)), Math.fround(Math.fround(xSegmentVector * xPreviousSegmentVector) + Math.fround(ySegmentVector * yPreviousSegmentVector)))));
                 if (segmentAngle > 180) {
                     segmentAngle -= 360;
                 }
@@ -12472,7 +12472,7 @@ namespace PlanController {
             if (segmentLength === 0) {
                 return 0;
             } else {
-                return Math.roundToLongAsInt(Math.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
+                return Rounding.roundToLongAsInt(Angles.toDegrees(Math.atan2(Math.fround(previousPoint[1] - point[1]), Math.fround(point[0] - previousPoint[0]))));
             }
         }
 
@@ -12540,7 +12540,7 @@ namespace PlanController {
                 let newAngle = Math.fround(Math.fround(this.oldAngle - angleMouseMove) + this.angleMousePress);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     const angleStep = Math.fround(2 * Math.fround(Math.PI) / LabelRotationState.STEP_COUNT);
-                    newAngle = Math.fround(Math.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15586, defect 542)
+                    newAngle = Math.fround(Rounding.roundToInt(Math.fround(newAngle / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15586, defect 542)
                 }
                 this.selectedLabel.setAngle(newAngle);
                 this.__parent.getView().makePointVisible(x, y);
@@ -12718,7 +12718,7 @@ namespace PlanController {
                 const angleMouseMove = Math.fround(Math.atan2(Math.fround(this.selectedCompass.getY() - y), Math.fround(x - this.selectedCompass.getX())));
                 let newNorthDirection = Math.fround(Math.fround(this.oldNorthDirection - angleMouseMove) + this.angleMousePress);
                 const angleStep = Math.fround(Math.fround(Math.PI) / 180);
-                newNorthDirection = Math.fround(Math.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15782, defect 545)
+                newNorthDirection = Math.fround(Rounding.roundToInt(Math.fround(newNorthDirection / angleStep)) * angleStep); // Java's int Math.round(float) (PlanController.java:15782, defect 545)
                 newNorthDirection = Math.fround((newNorthDirection + 2 * Math.PI) % (2 * Math.PI));
                 this.selectedCompass.setNorthDirection(newNorthDirection);
                 const planView = this.__parent.getView();
@@ -12747,7 +12747,7 @@ namespace PlanController {
 
         private getToolTipFeedbackText(angle: number): string {
             angle = Math.fround(angle);
-            return CoreTools.format(this.rotationToolTipFeedback, Math.roundToLong(Math.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15816, defect 545)
+            return CoreTools.format(this.rotationToolTipFeedback, Rounding.roundToLong(Angles.toDegrees(angle))); // Java's long Math.round(double) (PlanController.java:15816, defect 545)
         }
 
         public constructor(__parent: PlanController) {
@@ -13374,7 +13374,7 @@ namespace PlanController {
                 this.wallArcExtent = this.getArcExtent(this.newWall.getXStart(), this.newWall.getXEnd(), this.newWall.getYStart(), this.newWall.getYEnd(), x, y);
                 if (this.alignmentActivated || this.magnetismEnabled) {
                     // Java's float cast (PlanController.java:10694, defect 495)
-                    this.wallArcExtent = Math.fround(Math.toRadians(Number(Math.roundToLong(Math.toDegrees(this.wallArcExtent))))); // Java's long Math.round(double): 0 for NaN (defect 519)
+                    this.wallArcExtent = Math.fround(Angles.toRadians(Number(Rounding.roundToLong(Angles.toDegrees(this.wallArcExtent))))); // Java's long Math.round(double): 0 for NaN (defect 519)
                 }
                 this.newWall.setArcExtent(this.wallArcExtent);
             } else {
@@ -13528,7 +13528,7 @@ namespace PlanController {
                         }
                     }
                     if (roomSideWalls.length > 0) {
-                        roomSideWalls.sort((wall1, wall2) => Double.compare(Point2D.distanceSq(wall1.getXStart(), wall1.getYStart(), sidePoint[0], sidePoint[1]), Point2D.distanceSq(wall2.getXStart(), wall2.getYStart(), sidePoint[0], sidePoint[1])));
+                        roomSideWalls.sort((wall1, wall2) => Doubles.compare(Point2D.distanceSq(wall1.getXStart(), wall1.getYStart(), sidePoint[0], sidePoint[1]), Point2D.distanceSq(wall2.getXStart(), wall2.getYStart(), sidePoint[0], sidePoint[1])));
                         for (const added of roomSideWalls) {
                             this.newWalls.push(added);
                         }
@@ -13577,7 +13577,7 @@ namespace PlanController {
                     if (this.wallArcExtent == null) {
                         planView.setToolTipEditedProperties(["LENGTH", "ANGLE", "THICKNESS"], [this.newWall!.getLength(), this.getWallAngleInDegrees(this.newWall!), this.newWall!.getThickness()], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
                     } else {
-                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [Math.roundToLongAsInt(Math.toDegrees(this.wallArcExtent))], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
+                        planView.setToolTipEditedProperties(["ARC_EXTENT"], [Rounding.roundToLongAsInt(Angles.toDegrees(this.wallArcExtent))], this.newWall!.getXEnd(), this.newWall!.getYEnd()); // V4-T9-P13
                     }
                 }
                 if (this.__parent.feedbackDisplayed) {
@@ -13654,9 +13654,9 @@ namespace PlanController {
                     thickness = Math.max(0.01, Math.min(thickness, 1000));
                     this.newWall.setThickness(thickness);
                 } else if (editableProperty === "ARC_EXTENT") {
-                    const arcExtent = Math.toRadians(value != null ? value : 0);
+                    const arcExtent = Angles.toRadians(value != null ? value : 0);
                     // Java's Math.signum(double), which keeps a zero's sign (PlanController.java:11056, defect 496)
-                    this.wallArcExtent = Math.fround(Math.signum(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
+                    this.wallArcExtent = Math.fround(Math.sign(arcExtent) * Math.min(Math.abs(arcExtent), 3 * Math.PI / 2));
                     this.newWall.setArcExtent(this.wallArcExtent);
                     if (this.__parent.feedbackDisplayed) {
                         this.showWallAngleFeedback(this.newWall, false);
@@ -13672,7 +13672,7 @@ namespace PlanController {
                         this.yLastEnd = Math.fround(this.yStart - length * Math.sin(wallAngle));
                         break;
                     case "ANGLE":
-                        wallAngle = Math.toRadians(value != null ? value : 0);
+                        wallAngle = Angles.toRadians(value != null ? value : 0);
                         const previousWall = this.newWall.getWallAtStart();
                         if (previousWall != null && previousWall.getStartPointToEndPointDistance() > 0) {
                             wallAngle -= Math.atan2(Math.fround(previousWall.getYStart() - previousWall.getYEnd()), Math.fround(previousWall.getXStart() - previousWall.getXEnd()));
@@ -13978,7 +13978,7 @@ namespace PlanController {
             const newY = y - this.deltaYToMiddlePoint;
             let arcExtent = this.getArcExtent(this.selectedWall.getXStart(), this.selectedWall.getYStart(), this.selectedWall.getXEnd(), this.selectedWall.getYEnd(), newX, newY);
             if (this.alignmentActivated || this.magnetismEnabled) {
-                arcExtent = Math.fround(Math.toRadians(Number(Math.roundToLong(Math.toDegrees(arcExtent))))); // Java's long Math.round(double) (defect 519)
+                arcExtent = Math.fround(Angles.toRadians(Number(Rounding.roundToLong(Angles.toDegrees(arcExtent))))); // Java's long Math.round(double) (defect 519)
             }
             this.selectedWall.setArcExtent(arcExtent);
             if (this.__parent.feedbackDisplayed) {
@@ -14301,7 +14301,7 @@ namespace PlanController {
                     const previousSideLength = this.getRoomSideLength(this.newRoom, roomPoints.length - 2);
                     if (diagonalLength >= sideLength && diagonalLength <= sideLength + previousSideLength) {
                         const cosAngle = Math.fround(Math.fround(Math.fround(Math.fround(sideLength * sideLength) + Math.fround(previousSideLength * previousSideLength)) - Math.fround(diagonalLength * diagonalLength)) / Math.fround(2 * sideLength * previousSideLength));
-                        sideAngle = Math.signum(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
+                        sideAngle = Math.sign(this.getRoomSideAngle(this.newRoom, roomPoints.length - 1)) * Math.acos(cosAngle);
                         // a room of two points has no roomPoints [length - 3]: Java's ArrayIndexOutOfBoundsException (PlanController.java:14329-14330, defect 547)
                         sideAngle -= Math.atan2(Math.fround(roomPoints[Objects.checkArrayIndex(roomPoints.length - 3, roomPoints.length)][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                         newX = previousPoint[0] + sideLength * Math.cos(sideAngle);
@@ -14311,7 +14311,7 @@ namespace PlanController {
                     }
                     break;
                 case "ANGLE":
-                    sideAngle = Math.toRadians(value != null ? Math.fround(value) : 0);
+                    sideAngle = Angles.toRadians(value != null ? Math.fround(value) : 0);
                     if (roomPoints.length > 2) {
                         sideAngle -= Math.atan2(Math.fround(roomPoints[roomPoints.length - 3][1] - previousPoint[1]), Math.fround(roomPoints[roomPoints.length - 3][0] - previousPoint[0]));
                     }
@@ -14752,7 +14752,7 @@ namespace PlanController {
                     newY = previousPoint[1] - length * Math.sin(segmentAngle);
                     break;
                 case "ANGLE":
-                    segmentAngle = Math.toRadians(value != null ? Math.fround(value) : 0);
+                    segmentAngle = Angles.toRadians(value != null ? Math.fround(value) : 0);
                     if (points.length > 2) {
                         segmentAngle -= Math.atan2(Math.fround(points[points.length - 3][1] - previousPoint[1]), Math.fround(points[points.length - 3][0] - previousPoint[0]));
                     }

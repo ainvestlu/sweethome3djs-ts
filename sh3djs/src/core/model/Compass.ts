@@ -93,8 +93,8 @@ class Compass extends HomeObject implements Selectable {
         // The point of the default zone: Greenwich, the one entry of Java's table of 603 zone ids that the default zone "UTC" reads
         // (Compass.java:673, :1024, :1066; no other id is ever read, so the table is not kept: ruling AP-T5-6)
         const point = new Compass.GeographicPoint(51.466667, 0.0);
-        this.latitude = Math.fround(Math.toRadians(point.getLatitudeInDegrees())); // (float) as Compass.java:1070 casts (defect 337)
-        this.longitude = Math.fround(Math.toRadians(point.getLongitudeInDegrees())); // (float), Compass.java:1071 (defect 337)
+        this.latitude = Math.fround(Angles.toRadians(point.getLatitudeInDegrees())); // (float) as Compass.java:1070 casts (defect 337)
+        this.longitude = Math.fround(Angles.toRadians(point.getLongitudeInDegrees())); // (float), Compass.java:1071 (defect 337)
     }
 
     /** Returns the abscissa of the center of this compass. */
@@ -249,7 +249,7 @@ class Compass extends HomeObject implements Selectable {
     /**
      * Returns the corner points of the square that contains compass disc: its float corner (defect 115), and the points Java's
      * <code>RectIterator.currentSegment(float[])</code> gives, the size added to the corner in floats before the rotation and each
-     * rotated point a float (defect 172, the bridge Path2DFloat; the geom.js of the time added in doubles).
+     * rotated point a float (defect 172, FloatPaths; the geom.js of the time added in doubles).
      */
     public getPoints(): number[][] {
         if (this.pointsCache == null) {
@@ -258,7 +258,7 @@ class Compass extends HomeObject implements Selectable {
                 throw new NoSuchElementError("rect iterator out of bounds");
             }
             const rotation = AffineTransform.getRotateInstance(this.northDirection, this.x, this.y);
-            const square = Path2DFloat.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);
+            const square = FloatPaths.rectangle(this.getXLeft(), this.getYTop(), this.diameter, this.diameter, rotation);
             const points = [[0, 0], [0, 0], [0, 0], [0, 0]];
             const it = square.getPathIterator(null);
             for (const point of points) {
@@ -276,7 +276,7 @@ class Compass extends HomeObject implements Selectable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 216)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getDisc().intersects(rectangle);
     }
 

@@ -200,7 +200,7 @@ class ObserverCameraController implements Controller {
             this.yawInDegrees = yawInDegrees;
             this.propertyChangeSupport.firePropertyChange("YAW_IN_DEGREES", oldYawInDegrees, yawInDegrees);
             if (updateYaw) {
-                this.setYaw(Math.toRadians(yawInDegrees), false);
+                this.setYaw(Angles.toRadians(yawInDegrees), false);
             }
         }
     }
@@ -218,7 +218,7 @@ class ObserverCameraController implements Controller {
             this.yaw = yaw;
             this.propertyChangeSupport.firePropertyChange("YAW", oldYaw, yaw);
             if (updateYawInDegrees) {
-                this.setYawInDegrees(Math.roundToLongAsInt(Math.toDegrees(yaw)), false);
+                this.setYawInDegrees(Rounding.roundToLongAsInt(Angles.toDegrees(yaw)), false);
             }
         }
     }
@@ -235,7 +235,7 @@ class ObserverCameraController implements Controller {
             this.pitchInDegrees = pitchInDegrees;
             this.propertyChangeSupport.firePropertyChange("PITCH_IN_DEGREES", oldPitchInDegrees, pitchInDegrees);
             if (updatePitch) {
-                this.setPitch(Math.toRadians(pitchInDegrees), false);
+                this.setPitch(Angles.toRadians(pitchInDegrees), false);
             }
         }
     }
@@ -253,7 +253,7 @@ class ObserverCameraController implements Controller {
             this.pitch = pitch;
             this.propertyChangeSupport.firePropertyChange("PITCH", oldPitch, pitch);
             if (updatePitchInDegrees) {
-                this.setPitchInDegrees(Math.roundToLongAsInt(Math.toDegrees(pitch)), false);
+                this.setPitchInDegrees(Rounding.roundToLongAsInt(Angles.toDegrees(pitch)), false);
             }
         }
     }
@@ -270,7 +270,7 @@ class ObserverCameraController implements Controller {
             this.fieldOfViewInDegrees = fieldOfViewInDegrees;
             this.propertyChangeSupport.firePropertyChange("FIELD_OF_VIEW_IN_DEGREES", oldFieldOfViewInDegrees, fieldOfViewInDegrees);
             if (updateFieldOfView) {
-                this.setFieldOfView(Math.toRadians(fieldOfViewInDegrees), false);
+                this.setFieldOfView(Angles.toRadians(fieldOfViewInDegrees), false);
             }
         }
     }
@@ -288,7 +288,7 @@ class ObserverCameraController implements Controller {
             this.fieldOfView = fieldOfView;
             this.propertyChangeSupport.firePropertyChange("FIELD_OF_VIEW", oldFieldOfView, fieldOfView);
             if (updateFieldOfViewInDegrees) {
-                this.setFieldOfViewInDegrees(Math.roundToLongAsInt(Math.toDegrees(fieldOfView)), false);
+                this.setFieldOfViewInDegrees(Rounding.roundToLongAsInt(Angles.toDegrees(fieldOfView)), false);
             }
         }
     }

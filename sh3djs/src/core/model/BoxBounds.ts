@@ -93,8 +93,8 @@ class BoxBounds {
      * those of the upper ones, in Java's int arithmetic (docs/FORK.md, defect 19).
      */
     public hashCode(): number {
-        const lower = (Float.floatToIntBits(this.xLower) + Float.floatToIntBits(this.yLower) + Float.floatToIntBits(this.zLower)) | 0;
-        const upper = (Float.floatToIntBits(this.xUpper) + Float.floatToIntBits(this.yUpper) + Float.floatToIntBits(this.zUpper)) | 0;
+        const lower = (Floats.floatToIntBits(this.xLower) + Floats.floatToIntBits(this.yLower) + Floats.floatToIntBits(this.zLower)) | 0;
+        const upper = (Floats.floatToIntBits(this.xUpper) + Floats.floatToIntBits(this.yUpper) + Floats.floatToIntBits(this.zUpper)) | 0;
         return (lower + 31 * upper) | 0;
     }
 }

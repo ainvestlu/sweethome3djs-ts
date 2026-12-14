@@ -410,7 +410,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 215)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 
@@ -580,7 +580,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
 
     /** Returns the side of the offset: 1 or -1 as its sign, -1 for an offset 0. */
     private getOffsetSide(): number {
-        const sign = Math.signum(this.offset);
+        const sign = Math.sign(this.offset);
         return sign === 0 ? -1 : sign;
     }
 
@@ -631,7 +631,7 @@ class DimensionLine extends HomeObject implements Selectable, Elevatable {
                 const halfEndMarkSize = Math.fround(this.endMarkSize / 2);
                 // Java's Ellipse2D.Float appended through its path iterator: the float points of EllipseIterator and of a Path2D.Float,
                 // which geom.js computed in doubles before the switch (defect 173)
-                dimensionLineShape.append(Path2DFloat.ellipse(Math.fround(xStartMoved - halfEndMarkSize),
+                dimensionLineShape.append(FloatPaths.ellipse(Math.fround(xStartMoved - halfEndMarkSize),
                     Math.fround(yStartMoved - halfEndMarkSize), this.endMarkSize, this.endMarkSize, null), false);
             }
             dimensionLineShape.append(new Line2D.Float(this.xStart, this.yStart, xStartMoved, yStartMoved), false);

@@ -117,7 +117,7 @@ const INCH_CENTIMETERS = new Map(javaSection('unit conversions', FIXTURE).filter
   .map((line) => [Number(line.split(' ')[2]), Math.fround(Number(line.split(' ')[4]))]));
 const KINDS = { VIEWABLE: 'value', NAME: 'value', ELEVATION: 'float', ELEVATION_INDEX: 'value', FLOOR_THICKNESS: 'float', HEIGHT: 'float',
   SELECT_LEVEL_INDEX: 'value' };
-const label = (f) => page.Float.toString(Math.fround(f));
+const label = (f) => page.Floats.toString(Math.fround(f));
 const FLOATS = [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217, 7.62];
 
 const lv = (t, level) => `${level.getName()}@${t.float(level.getElevation())}/${level.getElevationIndex()}`;

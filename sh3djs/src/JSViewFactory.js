@@ -2321,17 +2321,17 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
 
     // 2) Set values
     if (this.controller.getAngle() != null) {
-      angleInput.setValue(Math.toDegrees(this.controller.getAngle()));
+      angleInput.setValue(Angles.toDegrees(this.controller.getAngle()));
     } else {
       angleInput.setValue(null);
     }
     if (this.controller.getRoll() != null) {
-      rollInput.setValue(Math.toDegrees(this.controller.getRoll()));
+      rollInput.setValue(Angles.toDegrees(this.controller.getRoll()));
     } else {
       rollInput.setValue(null);
     }
     if (this.controller.getPitch() != null) {
-      pitchInput.setValue(Math.toDegrees(this.controller.getPitch()));
+      pitchInput.setValue(Angles.toDegrees(this.controller.getPitch()));
     } else {
       pitchInput.setValue(null);
     }
@@ -2345,21 +2345,21 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
     // 3) Add property listeners
     this.registerPropertyChangeListener(this.controller, "ANGLE", function(ev) {
         if (controller.getAngle() != null) {
-          angleInput.setValue(Math.toDegrees(controller.getAngle()));
+          angleInput.setValue(Angles.toDegrees(controller.getAngle()));
         } else {
           angleInput.setValue(null);
         }
       });
     this.registerPropertyChangeListener(this.controller, "ROLL", function(ev) {
         if (controller.getRoll() != null) {
-          rollInput.setValue(Math.toDegrees(controller.getRoll()));
+          rollInput.setValue(Angles.toDegrees(controller.getRoll()));
         } else {
           rollInput.setValue(null);
         }
       });
     this.registerPropertyChangeListener(this.controller, "PITCH", function(ev) {
         if (controller.getPitch() != null) {
-          pitchInput.setValue(Math.toDegrees(controller.getPitch()));
+          pitchInput.setValue(Angles.toDegrees(controller.getPitch()));
         } else {
           pitchInput.setValue(null);
         }
@@ -2373,14 +2373,14 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
         if (angleInput.getValue() == null) {
           controller.setAngle(null);
         } else {
-          controller.setAngle(Math.toRadians(angleInput.getValue()));
+          controller.setAngle(Angles.toRadians(angleInput.getValue()));
         }
       });
     this.registerEventListener(rollInput, "input", function(ev) {
         if (rollInput.getValue() == null) {
           controller.setRoll(null);
         } else {
-          controller.setRoll(Math.toRadians(rollInput.getValue()));
+          controller.setRoll(Angles.toRadians(rollInput.getValue()));
           controller.setHorizontalAxis(HomeFurnitureController.FurnitureHorizontalAxis.ROLL);
         }
       });
@@ -2388,7 +2388,7 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
         if (pitchInput.getValue() == null) {
           controller.setPitch(null);
         } else {
-          controller.setPitch(Math.toRadians(pitchInput.getValue()));
+          controller.setPitch(Angles.toRadians(pitchInput.getValue()));
           controller.setHorizontalAxis(HomeFurnitureController.FurnitureHorizontalAxis.PITCH);
         }
       });
@@ -4661,7 +4661,7 @@ JSViewFactory.prototype.createObserverCameraView = function(preferences, control
     var yawInput = new JSSpinner(this.preferences, this.getElement("yaw-input"), 
         {
           format: angleDecimalFormat,
-          value: Math.toDegrees(this.controller.getYaw()),
+          value: Angles.toDegrees(this.controller.getYaw()),
           minimum: -10000,
           maximum: 10000,
           stepSize: 5
@@ -4669,7 +4669,7 @@ JSViewFactory.prototype.createObserverCameraView = function(preferences, control
     var pitchInput = new JSSpinner(this.preferences, this.getElement("pitch-input"), 
         {
           format: angleDecimalFormat,
-          value: Math.toDegrees(this.controller.getPitch()),
+          value: Angles.toDegrees(this.controller.getPitch()),
           minimum: -90,
           maximum: 90,
           stepSize: 5
@@ -4678,7 +4678,7 @@ JSViewFactory.prototype.createObserverCameraView = function(preferences, control
         {
           nullable: this.controller.getFieldOfView() == null,
           format: angleDecimalFormat,
-          value: Math.toDegrees(this.controller.getFieldOfView()),
+          value: Angles.toDegrees(this.controller.getFieldOfView()),
           minimum: 2,
           maximum: 120,
           stepSize: 1
@@ -4687,24 +4687,24 @@ JSViewFactory.prototype.createObserverCameraView = function(preferences, control
     // add property listeners
     var controller = this.controller;
     this.registerPropertyChangeListener(this.controller, "YAW", function (ev) {
-      yawInput.setValue(Math.toDegrees(this.controller.getYaw()));
+      yawInput.setValue(Angles.toDegrees(this.controller.getYaw()));
     });
     this.registerPropertyChangeListener(this.controller, "PITCH", function (ev) {
-      pitchInput.setValue(Math.toDegrees(this.controller.getPitch()));
+      pitchInput.setValue(Angles.toDegrees(this.controller.getPitch()));
     });
     this.registerPropertyChangeListener(this.controller, "FIELD_OF_VIEW", function (ev) {
-      fieldOfViewInput.setValue(Math.toDegrees(this.controller.getFieldOfView()));
+      fieldOfViewInput.setValue(Angles.toDegrees(this.controller.getFieldOfView()));
     });
 
     // add change listeners
     this.registerEventListener(yawInput, "input", function (ev) {
-        controller.setYaw(yawInput.getValue() != null ? Math.toRadians(yawInput.getValue()) : null);
+        controller.setYaw(yawInput.getValue() != null ? Angles.toRadians(yawInput.getValue()) : null);
       });
     this.registerEventListener(pitchInput, "input", function (ev) {
-        controller.setPitch(pitchInput.getValue() != null ? Math.toRadians(pitchInput.getValue()) : null);
+        controller.setPitch(pitchInput.getValue() != null ? Angles.toRadians(pitchInput.getValue()) : null);
       });
     this.registerEventListener(fieldOfViewInput, "input", function (ev) {
-        controller.setFieldOfView(fieldOfViewInput.getValue() != null ? Math.toRadians(fieldOfViewInput.getValue()) : null);
+        controller.setFieldOfView(fieldOfViewInput.getValue() != null ? Angles.toRadians(fieldOfViewInput.getValue()) : null);
       });
   };
 

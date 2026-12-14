@@ -69,7 +69,7 @@ const DEGREES = [0, 45, 90, 33.3, 51.466667, -10, 180, 360, 1e-30, 123456.79, 1e
 const RADIANS = [0, 0.5, 1, Math.fround(Math.PI), -2.5, 1e-30, 123456.79, 1e30, NaN, 6.2831855];
 const kinds = { X: 'float', Y: 'float', DIAMETER: 'float', VISIBLE: 'value', NORTH_DIRECTION_IN_DEGREES: 'float', LATITUDE_IN_DEGREES: 'float',
   LONGITUDE_IN_DEGREES: 'float', TIME_ZONE: 'value' };
-const label = (f) => page.Float.toString(Math.fround(f));
+const label = (f) => page.Floats.toString(Math.fround(f));
 
 function controllerState(t, c) {
   return `x=${t.float(c.getX())} y=${t.float(c.getY())} d=${t.float(c.getDiameter())} v=${c.isVisible()} n=${t.float(c.getNorthDirectionInDegrees())}`

@@ -113,7 +113,7 @@ class HomeShelfUnit extends HomePieceOfFurniture implements ShelfUnit {
     public setShelfElevations(shelfElevations: number[] | null): void {
         // Java's float [] parameter holds floats (HS:99, docs/FORK.md, defect 398): a double that is not a float is rounded in a copy (V1-T7-1)
         if (shelfElevations != null) {
-            shelfElevations = Float.toFloatArray(shelfElevations);
+            shelfElevations = Floats.toFloatArray(shelfElevations);
         }
         if (!Arrays.equals(shelfElevations, this.shelfElevations)) {
             // Java's NullPointerExceptions at HS:101 and HS:104 (messages printed by OpenJDK 21, compiled with -g: the parameter's name)

@@ -68,7 +68,7 @@ abstract class Arc2D extends RectangularShape {
 
     /** Returns the starting point of the arc. */
     public getStartPoint(): Point2D {
-        const angle = Math.toRadians(-this.getAngleStart());
+        const angle = Angles.toRadians(-this.getAngleStart());
         const x = this.getX() + (Math.cos(angle) * 0.5 + 0.5) * this.getWidth();
         const y = this.getY() + (Math.sin(angle) * 0.5 + 0.5) * this.getHeight();
         return new Point2D.Double(x, y);
@@ -76,7 +76,7 @@ abstract class Arc2D extends RectangularShape {
 
     /** Returns the ending point of the arc. */
     public getEndPoint(): Point2D {
-        const angle = Math.toRadians(-this.getAngleStart() - this.getAngleExtent());
+        const angle = Angles.toRadians(-this.getAngleStart() - this.getAngleExtent());
         const x = this.getX() + (Math.cos(angle) * 0.5 + 0.5) * this.getWidth();
         const y = this.getY() + (Math.sin(angle) * 0.5 + 0.5) * this.getHeight();
         return new Point2D.Double(x, y);
@@ -125,7 +125,7 @@ abstract class Arc2D extends RectangularShape {
                 // 5 is the ending angle
                 angle += this.getAngleExtent();
             }
-            const rads = Math.toRadians(-angle);
+            const rads = Angles.toRadians(-angle);
             const xe = Math.cos(rads);
             const ye = Math.sin(rads);
             x1 = Math.min(x1, xe);
@@ -214,7 +214,7 @@ abstract class Arc2D extends RectangularShape {
         if (angExt >= 360.0) {
             return true;
         }
-        const inarc = this.containsAngle(-Math.toDegrees(Math.atan2(normy, normx)));
+        const inarc = this.containsAngle(-Angles.toDegrees(Math.atan2(normy, normx)));
         if (this.type === Arc2D.PIE) {
             return inarc;
         }
@@ -231,10 +231,10 @@ abstract class Arc2D extends RectangularShape {
             // point must be outside the "pie triangle"
         }
         // The point is inside the pie triangle iff it is on the same side of the line connecting the ends of the arc as the center.
-        let angle = Math.toRadians(-this.getAngleStart());
+        let angle = Angles.toRadians(-this.getAngleStart());
         const x1 = Math.cos(angle);
         const y1 = Math.sin(angle);
-        angle += Math.toRadians(-this.getAngleExtent());
+        angle += Angles.toRadians(-this.getAngleExtent());
         const x2 = Math.cos(angle);
         const y2 = Math.sin(angle);
         const inside = (Line2D.relativeCCW(x1, y1, x2, y2, 2 * normx, 2 * normy) * Line2D.relativeCCW(x1, y1, x2, y2, 0, 0) >= 0);
@@ -314,13 +314,13 @@ abstract class Arc2D extends RectangularShape {
         const halfH = this.getHeight() / 2.0;
         const xc = this.getX() + halfW;
         const yc = this.getY() + halfH;
-        let angle = Math.toRadians(-this.getAngleStart());
+        let angle = Angles.toRadians(-this.getAngleStart());
         let xe = xc + halfW * Math.cos(angle);
         let ye = yc + halfH * Math.sin(angle);
         if (origrect.intersectsLine(xc, yc, xe, ye)) {
             return false;
         }
-        angle += Math.toRadians(-this.getAngleExtent());
+        angle += Angles.toRadians(-this.getAngleExtent());
         xe = xc + halfW * Math.cos(angle);
         ye = yc + halfH * Math.sin(angle);
         return !origrect.intersectsLine(xc, yc, xe, ye);

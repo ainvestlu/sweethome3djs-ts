@@ -215,7 +215,7 @@ class WallController implements Controller {
             this.setEditablePoints(!multipleSelection);
             let xStart: number | null = firstWall.getXStart();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(xStart, selectedWalls[i].getXStart())) {
+                if (!Floats.equals(xStart, selectedWalls[i].getXStart())) {
                     xStart = null;
                     break;
                 }
@@ -223,7 +223,7 @@ class WallController implements Controller {
             this.setXStart(xStart);
             let yStart: number | null = firstWall.getYStart();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(yStart, selectedWalls[i].getYStart())) {
+                if (!Floats.equals(yStart, selectedWalls[i].getYStart())) {
                     yStart = null;
                     break;
                 }
@@ -231,7 +231,7 @@ class WallController implements Controller {
             this.setYStart(yStart);
             let xEnd: number | null = firstWall.getXEnd();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(xEnd, selectedWalls[i].getXEnd())) {
+                if (!Floats.equals(xEnd, selectedWalls[i].getXEnd())) {
                     xEnd = null;
                     break;
                 }
@@ -239,7 +239,7 @@ class WallController implements Controller {
             this.setXEnd(xEnd);
             let yEnd: number | null = firstWall.getYEnd();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(yEnd, selectedWalls[i].getYEnd())) {
+                if (!Floats.equals(yEnd, selectedWalls[i].getYEnd())) {
                     yEnd = null;
                     break;
                 }
@@ -284,7 +284,7 @@ class WallController implements Controller {
             }
             let leftSideShininess: number | null = firstWall.getLeftSideShininess();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(leftSideShininess, selectedWalls[i].getLeftSideShininess())) {
+                if (!Floats.equals(leftSideShininess, selectedWalls[i].getLeftSideShininess())) {
                     leftSideShininess = null;
                     break;
                 }
@@ -302,7 +302,7 @@ class WallController implements Controller {
             let leftSideBaseboardThickness: number | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < selectedWalls.length; i++) {
                 const baseboard = selectedWalls[i].getLeftSideBaseboard();
-                if (!Float.equals(leftSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
+                if (!Floats.equals(leftSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
                     leftSideBaseboardThickness = null;
                     break;
                 }
@@ -311,7 +311,7 @@ class WallController implements Controller {
             let leftSideBaseboardHeight: number | null = firstWallLeftSideBaseboard != null ? firstWallLeftSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < selectedWalls.length; i++) {
                 const baseboard = selectedWalls[i].getLeftSideBaseboard();
-                if (!Float.equals(leftSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
+                if (!Floats.equals(leftSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
                     leftSideBaseboardHeight = null;
                     break;
                 }
@@ -395,7 +395,7 @@ class WallController implements Controller {
             }
             let rightSideShininess: number | null = firstWall.getRightSideShininess();
             for (let i = 1; i < selectedWalls.length; i++) {
-                if (!Float.equals(rightSideShininess, selectedWalls[i].getRightSideShininess())) {
+                if (!Floats.equals(rightSideShininess, selectedWalls[i].getRightSideShininess())) {
                     rightSideShininess = null;
                     break;
                 }
@@ -413,7 +413,7 @@ class WallController implements Controller {
             let rightSideBaseboardThickness: number | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getThickness() : this.preferences.getNewWallBaseboardThickness();
             for (let i = 1; i < selectedWalls.length; i++) {
                 const baseboard = selectedWalls[i].getRightSideBaseboard();
-                if (!Float.equals(rightSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
+                if (!Floats.equals(rightSideBaseboardThickness, (baseboard != null ? baseboard.getThickness() : this.preferences.getNewWallBaseboardThickness()))) {
                     rightSideBaseboardThickness = null;
                     break;
                 }
@@ -422,7 +422,7 @@ class WallController implements Controller {
             let rightSideBaseboardHeight: number | null = firstWallRightSideBaseboard != null ? firstWallRightSideBaseboard.getHeight() : this.preferences.getNewWallBaseboardHeight();
             for (let i = 1; i < selectedWalls.length; i++) {
                 const baseboard = selectedWalls[i].getRightSideBaseboard();
-                if (!Float.equals(rightSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
+                if (!Floats.equals(rightSideBaseboardHeight, (baseboard != null ? baseboard.getHeight() : this.preferences.getNewWallBaseboardHeight()))) {
                     rightSideBaseboardHeight = null;
                     break;
                 }
@@ -527,7 +527,7 @@ class WallController implements Controller {
             let heightAtEnd = firstWall.getHeightAtEnd();
             if (heightAtEnd != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    if (!Float.equals(heightAtEnd, selectedWalls[i].getHeightAtEnd())) {
+                    if (!Floats.equals(heightAtEnd, selectedWalls[i].getHeightAtEnd())) {
                         heightAtEnd = null;
                         break;
                     }
@@ -561,14 +561,14 @@ class WallController implements Controller {
             let arcExtent = firstWall.getArcExtent();
             if (arcExtent != null) {
                 for (let i = 1; i < selectedWalls.length; i++) {
-                    if (!Float.equals(arcExtent, selectedWalls[i].getArcExtent())) {
+                    if (!Floats.equals(arcExtent, selectedWalls[i].getArcExtent())) {
                         arcExtent = null;
                         break;
                     }
                 }
             }
             if (arcExtent != null) {
-                this.setArcExtentInDegrees(Math.fround(Math.toDegrees(arcExtent))); // (float)Math.toDegrees, the bridge of Java's constant (item 6, V2-T6-1)
+                this.setArcExtentInDegrees(Math.fround(Angles.toDegrees(arcExtent))); // (float)Angles.toDegrees, the bridge of Java's constant (item 6, V2-T6-1)
             } else {
                 this.setArcExtentInDegrees(selectedWalls.length === 1 ? 0 : null);
             }
@@ -580,7 +580,7 @@ class WallController implements Controller {
         if (xStart != null) {
             xStart = Math.fround(xStart);
         }
-        if (!Float.equals(xStart, this.xStart)) {
+        if (!Floats.equals(xStart, this.xStart)) {
             const oldXStart = this.xStart;
             this.xStart = xStart;
             this.propertyChangeSupport.firePropertyChange("X_START", oldXStart, xStart);
@@ -599,7 +599,7 @@ class WallController implements Controller {
         if (yStart != null) {
             yStart = Math.fround(yStart);
         }
-        if (!Float.equals(yStart, this.yStart)) {
+        if (!Floats.equals(yStart, this.yStart)) {
             const oldYStart = this.yStart;
             this.yStart = yStart;
             this.propertyChangeSupport.firePropertyChange("Y_START", oldYStart, yStart);
@@ -622,7 +622,7 @@ class WallController implements Controller {
         if (xEnd != null) {
             xEnd = Math.fround(xEnd);
         }
-        if (fresh || !Float.equals(xEnd, this.xEnd)) {
+        if (fresh || !Floats.equals(xEnd, this.xEnd)) {
             const oldXEnd = this.xEnd;
             this.xEnd = xEnd;
             this.propertyChangeSupport.firePropertyChange("X_END", oldXEnd, xEnd);
@@ -641,7 +641,7 @@ class WallController implements Controller {
         if (yEnd != null) {
             yEnd = Math.fround(yEnd);
         }
-        if (fresh || !Float.equals(yEnd, this.yEnd)) {
+        if (fresh || !Floats.equals(yEnd, this.yEnd)) {
             const oldYEnd = this.yEnd;
             this.yEnd = yEnd;
             this.propertyChangeSupport.firePropertyChange("Y_END", oldYEnd, yEnd);
@@ -665,7 +665,7 @@ class WallController implements Controller {
             const wall = new Wall(xStart, yStart, xEnd, yEnd, 0, 0);
             const arcExtent = this.getArcExtentInDegrees();
             if (arcExtent != null) {
-                wall.setArcExtent(Math.fround(Math.toRadians(arcExtent)));
+                wall.setArcExtent(Math.fround(Angles.toRadians(arcExtent)));
             }
             this.setLength(wall.getLength(), false);
         } else {
@@ -681,7 +681,7 @@ class WallController implements Controller {
         if (length != null) {
             length = Math.fround(length);
         }
-        if (!Float.equals(length, this.length)) {
+        if (!Floats.equals(length, this.length)) {
             const oldLength = this.length;
             this.length = length;
             this.propertyChangeSupport.firePropertyChange("LENGTH", oldLength, length);
@@ -735,7 +735,7 @@ class WallController implements Controller {
         if (distanceToEndPoint != null) {
             distanceToEndPoint = Math.fround(distanceToEndPoint);
         }
-        if (!Float.equals(distanceToEndPoint, this.distanceToEndPoint)) {
+        if (!Floats.equals(distanceToEndPoint, this.distanceToEndPoint)) {
             const oldDistance = this.distanceToEndPoint;
             this.distanceToEndPoint = distanceToEndPoint;
             this.propertyChangeSupport.firePropertyChange("DISTANCE_TO_END_POINT", oldDistance, distanceToEndPoint);
@@ -810,7 +810,7 @@ class WallController implements Controller {
         if (leftSideShininess != null) {
             leftSideShininess = Math.fround(leftSideShininess);
         }
-        if (!Float.equals(leftSideShininess, this.leftSideShininess)) {
+        if (!Floats.equals(leftSideShininess, this.leftSideShininess)) {
             const oldLeftSideShininess = this.leftSideShininess;
             this.leftSideShininess = leftSideShininess;
             this.propertyChangeSupport.firePropertyChange("LEFT_SIDE_SHININESS", oldLeftSideShininess, leftSideShininess);
@@ -857,7 +857,7 @@ class WallController implements Controller {
         if (rightSideShininess != null) {
             rightSideShininess = Math.fround(rightSideShininess);
         }
-        if (!Float.equals(rightSideShininess, this.rightSideShininess)) {
+        if (!Floats.equals(rightSideShininess, this.rightSideShininess)) {
             const oldRightSideShininess = this.rightSideShininess;
             this.rightSideShininess = rightSideShininess;
             this.propertyChangeSupport.firePropertyChange("RIGHT_SIDE_SHININESS", oldRightSideShininess, rightSideShininess);
@@ -950,7 +950,7 @@ class WallController implements Controller {
         if (rectangularWallHeight != null) {
             rectangularWallHeight = Math.fround(rectangularWallHeight);
         }
-        if (!Float.equals(rectangularWallHeight, this.rectangularWallHeight)) {
+        if (!Floats.equals(rectangularWallHeight, this.rectangularWallHeight)) {
             const oldRectangularWallHeight = this.rectangularWallHeight;
             this.rectangularWallHeight = rectangularWallHeight;
             this.propertyChangeSupport.firePropertyChange("RECTANGULAR_WALL_HEIGHT", oldRectangularWallHeight, rectangularWallHeight);
@@ -973,7 +973,7 @@ class WallController implements Controller {
         if (slopingWallHeightAtStart != null) {
             slopingWallHeightAtStart = Math.fround(slopingWallHeightAtStart);
         }
-        if (!Float.equals(slopingWallHeightAtStart, this.slopingWallHeightAtStart)) {
+        if (!Floats.equals(slopingWallHeightAtStart, this.slopingWallHeightAtStart)) {
             const oldSlopingHeightHeightAtStart = this.slopingWallHeightAtStart;
             this.slopingWallHeightAtStart = slopingWallHeightAtStart;
             this.propertyChangeSupport.firePropertyChange("SLOPING_WALL_HEIGHT_AT_START", oldSlopingHeightHeightAtStart, slopingWallHeightAtStart);
@@ -1000,7 +1000,7 @@ class WallController implements Controller {
         if (sloppingWallHeightAtEnd != null) {
             sloppingWallHeightAtEnd = Math.fround(sloppingWallHeightAtEnd);
         }
-        if (!Float.equals(sloppingWallHeightAtEnd, this.sloppingWallHeightAtEnd)) {
+        if (!Floats.equals(sloppingWallHeightAtEnd, this.sloppingWallHeightAtEnd)) {
             const oldSlopingWallHeightAtEnd = this.sloppingWallHeightAtEnd;
             this.sloppingWallHeightAtEnd = sloppingWallHeightAtEnd;
             this.propertyChangeSupport.firePropertyChange("SLOPING_WALL_HEIGHT_AT_END", oldSlopingWallHeightAtEnd, sloppingWallHeightAtEnd);
@@ -1027,7 +1027,7 @@ class WallController implements Controller {
         if (thickness != null) {
             thickness = Math.fround(thickness);
         }
-        if (!Float.equals(thickness, this.thickness)) {
+        if (!Floats.equals(thickness, this.thickness)) {
             const oldThickness = this.thickness;
             this.thickness = thickness;
             this.propertyChangeSupport.firePropertyChange("THICKNESS", oldThickness, thickness);
@@ -1044,7 +1044,7 @@ class WallController implements Controller {
         if (arcExtentInDegrees != null) {
             arcExtentInDegrees = Math.fround(arcExtentInDegrees);
         }
-        if (!Float.equals(arcExtentInDegrees, this.arcExtentInDegrees)) {
+        if (!Floats.equals(arcExtentInDegrees, this.arcExtentInDegrees)) {
             const oldArcExtent = this.arcExtentInDegrees;
             this.arcExtentInDegrees = arcExtentInDegrees;
             this.propertyChangeSupport.firePropertyChange("ARC_EXTENT_IN_DEGREES", oldArcExtent, arcExtentInDegrees);
@@ -1065,7 +1065,7 @@ class WallController implements Controller {
         const arcExtentInDegrees = this.getArcExtentInDegrees();
         if (xStart != null && yStart != null && xEnd != null && yEnd != null && arcExtentInDegrees != null) {
             const wall = new Wall(xStart, yStart, xEnd, yEnd, 0.00001, 0);
-            wall.setArcExtent(Math.fround(Math.toRadians(arcExtentInDegrees)));
+            wall.setArcExtent(Math.fround(Angles.toRadians(arcExtentInDegrees)));
             return wall.getLength();
         } else {
             return null;
@@ -1107,7 +1107,7 @@ class WallController implements Controller {
             const thickness = this.getThickness();
             let arcExtent = this.getArcExtentInDegrees();
             if (arcExtent != null) {
-                arcExtent = Math.fround(Math.toRadians(arcExtent)); // (float)Math.toRadians (defect 386)
+                arcExtent = Math.fround(Angles.toRadians(arcExtent)); // (float)Angles.toRadians (defect 386)
             }
             let height: number | null;
             if (this.getShape() === WallController.WallShape.SLOPING_WALL) {
@@ -1292,7 +1292,7 @@ class WallController implements Controller {
             if (height != null) {
                 wall.setHeight(height);
                 if (heightAtEnd != null) {
-                    if (Float.equals(heightAtEnd, height)) { // Float.equals (defect 382)
+                    if (Floats.equals(heightAtEnd, height)) { // Floats.equals (defect 382)
                         wall.setHeightAtEnd(null);
                     } else {
                         wall.setHeightAtEnd(heightAtEnd);

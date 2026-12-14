@@ -46,7 +46,7 @@ class Home {
 
     /** The order of the levels (Home.java:58-67): their elevations by Float.compare, then their elevation indices. */
     private static readonly LEVEL_ELEVATION_COMPARATOR = (level1: Level, level2: Level): number => {
-        const elevationComparison = Float.compare(level1.getElevation(), level2.getElevation());
+        const elevationComparison = Floats.compare(level1.getElevation(), level2.getElevation());
         if (elevationComparison !== 0) {
             return elevationComparison;
         } else {
@@ -1433,12 +1433,12 @@ class Home {
             // HJ:1855-1862: Long.parseLong, else Double.parseDouble (both core.js, Java's); only a NumberFormatException is caught
             try {
                 try {
-                    return Long.parseLong(value);
+                    return Longs.parseLong(value);
                 } catch (ex) {
                     if (!(ex instanceof NumberFormatError)) {
                         throw ex;
                     }
-                    return Double.parseDouble(value);
+                    return Doubles.parseDouble(value);
                 }
             } catch (ex) {
                 if (!(ex instanceof NumberFormatError)) {

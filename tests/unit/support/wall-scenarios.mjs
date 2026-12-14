@@ -90,7 +90,7 @@ export function playScenario(page, commands, makePreferences) {
     if (tk === 'null') {
       return null;
     } else if (tk.startsWith('in:')) {
-      return page.LengthUnit.INCH.unitToCentimeter(page.Float.parseFloat(tk.slice(3)));
+      return page.LengthUnit.INCH.unitToCentimeter(page.Floats.parseFloat(tk.slice(3)));
     } else if (tk.startsWith('d:')) {
       return Number(tk.slice(2));
     } else if (tk.startsWith('c:')) {
@@ -107,11 +107,11 @@ export function playScenario(page, commands, makePreferences) {
       return tex(tk.slice(4));
     } else if (tk.startsWith('bb:')) {
       const p = tk.slice(3).split(',');
-      return Baseboard.getInstance(page.Float.parseFloat(p[0]), page.Float.parseFloat(p[1]), p[2] === '-' ? null : parseInt(p[2], 16) | 0, p[3] === '-' ? null : tex(p[3]));
+      return Baseboard.getInstance(page.Floats.parseFloat(p[0]), page.Floats.parseFloat(p[1]), p[2] === '-' ? null : parseInt(p[2], 16) | 0, p[3] === '-' ? null : tex(p[3]));
     } else if (walls.has(tk)) {
       return walls.get(tk);
     }
-    return page.Float.parseFloat(tk);
+    return page.Floats.parseFloat(tk);
   };
   const target = (name) => ({
     c, left: c.getLeftSideBaseboardController(), right: c.getRightSideBaseboardController(), lt: c.getLeftSideTextureController(),
@@ -129,13 +129,13 @@ export function playScenario(page, commands, makePreferences) {
         } else if (tk[1] === 'wallPattern') {
           prefs.v.wallPattern = tk[2] === 'null' ? null : tk[2].startsWith('pat:') ? plain(tk[2].slice(4)) : tex(tk[2]);
         } else if (tk[1] === 'baseboardThickness') {
-          prefs.setNewWallBaseboardThickness(page.Float.parseFloat(tk[2]));
+          prefs.setNewWallBaseboardThickness(page.Floats.parseFloat(tk[2]));
         } else {
-          prefs.setNewWallBaseboardHeight(page.Float.parseFloat(tk[2]));
+          prefs.setNewWallBaseboardHeight(page.Floats.parseFloat(tk[2]));
         }
         break;
       case 'wall': {
-        const w = new Wall(...tk.slice(2).map((s) => page.Float.parseFloat(s)));
+        const w = new Wall(...tk.slice(2).map((s) => page.Floats.parseFloat(s)));
         walls.set(tk[1], w);
         home.addWall(w);
         break;
@@ -175,7 +175,7 @@ export function playScenario(page, commands, makePreferences) {
         c.addPropertyChangeListener(tk[1], () => {
           if (!done) {
             done = true;
-            c.setArcExtentInDegrees(page.Float.parseFloat(tk[2]));
+            c.setArcExtentInDegrees(page.Floats.parseFloat(tk[2]));
           }
         });
         break;

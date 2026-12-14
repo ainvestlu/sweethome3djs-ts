@@ -844,7 +844,7 @@ class FurnitureController implements Controller {
         }
         sortedFurniture.push(...furniture);
         // Double.compare orders a signed zero (defect 419, FC:1465-1466)
-        sortedFurniture.sort((p1, p2) => Double.compare(orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * orthogonalAxis.relativeCCW(p2.getX(), p2.getY()),
+        sortedFurniture.sort((p1, p2) => Doubles.compare(orthogonalAxis.ptLineDistSq(p2.getX(), p2.getY()) * orthogonalAxis.relativeCCW(p2.getX(), p2.getY()),
             orthogonalAxis.ptLineDistSq(p1.getX(), p1.getY()) * orthogonalAxis.relativeCCW(p1.getX(), p1.getY())));
         return sortedFurniture;
     }

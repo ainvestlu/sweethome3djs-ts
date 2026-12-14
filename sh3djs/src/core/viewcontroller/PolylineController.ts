@@ -279,7 +279,7 @@ class PolylineController implements Controller {
         if (thickness != null) {
             thickness = Math.fround(thickness);
         }
-        if (!Float.equals(thickness, this.thickness)) {
+        if (!Floats.equals(thickness, this.thickness)) {
             const oldThickness = this.thickness;
             this.thickness = thickness;
             this.propertyChangeSupport.firePropertyChange("THICKNESS", oldThickness, thickness);
@@ -349,7 +349,7 @@ class PolylineController implements Controller {
      */
     public setDashPattern(dashPattern: number[] | null): void {
         if (dashPattern != null) {
-            dashPattern = Float.toFloatArray(dashPattern);
+            dashPattern = Floats.toFloatArray(dashPattern);
         }
         if (!Arrays.equals(dashPattern, this.dashPattern)) {
             const oldDashPattern = this.dashPattern;
@@ -368,7 +368,7 @@ class PolylineController implements Controller {
         if (dashOffset != null) {
             dashOffset = Math.fround(dashOffset);
         }
-        if (!Float.equals(dashOffset, this.dashOffset)) {
+        if (!Floats.equals(dashOffset, this.dashOffset)) {
             const oldDashOffset = this.dashOffset;
             this.dashOffset = dashOffset;
             this.propertyChangeSupport.firePropertyChange("DASH_OFFSET", oldDashOffset, dashOffset);
@@ -432,7 +432,7 @@ class PolylineController implements Controller {
         if (elevation != null) {
             elevation = Math.fround(elevation);
         }
-        if (!Float.equals(elevation, this.elevation)) {
+        if (!Floats.equals(elevation, this.elevation)) {
             const oldElevation = this.elevation;
             this.elevation = elevation;
             this.propertyChangeSupport.firePropertyChange("ELEVATION", oldElevation, elevation);

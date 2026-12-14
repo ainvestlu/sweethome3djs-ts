@@ -94,7 +94,7 @@ export function playScenario(page, commands, makePreferences) {
     if (tk === 'null') {
       return null;
     } else if (tk.startsWith('in:')) {
-      return page.LengthUnit.INCH.unitToCentimeter(page.Float.parseFloat(tk.slice(3)));
+      return page.LengthUnit.INCH.unitToCentimeter(page.Floats.parseFloat(tk.slice(3)));
     } else if (tk.startsWith('d:')) {
       return Number(tk.slice(2));
     } else if (tk.startsWith('c:')) {
@@ -110,13 +110,13 @@ export function playScenario(page, commands, makePreferences) {
       return tex(tk.slice(4));
     } else if (tk.startsWith('bb:')) {
       const p = tk.slice(3).split(',');
-      return Baseboard.getInstance(page.Float.parseFloat(p[0]), page.Float.parseFloat(p[1]), p[2] === '-' ? null : parseInt(p[2], 16) | 0, p[3] === '-' ? null : tex(p[3]));
+      return Baseboard.getInstance(page.Floats.parseFloat(p[0]), page.Floats.parseFloat(p[1]), p[2] === '-' ? null : parseInt(p[2], 16) | 0, p[3] === '-' ? null : tex(p[3]));
     } else if (levels.has(tk)) {
       return levels.get(tk);
     } else if (/^[A-Za-z]/.test(tk) && !['NaN', 'Infinity'].includes(tk)) {
       return tk; // a String
     }
-    return page.Float.parseFloat(tk);
+    return page.Floats.parseFloat(tk);
   };
   const target = (name) => ({
     c, b: c.getWallSidesBaseboardController(), ft: c.getFloorTextureController(), ct: c.getCeilingTextureController(), wt: c.getWallSidesTextureController(),
@@ -128,13 +128,13 @@ export function playScenario(page, commands, makePreferences) {
         if (tk[1] === 'unit') {
           prefs.v.unit = page.LengthUnit[tk[2]];
         } else if (tk[1] === 'baseboardThickness') {
-          prefs.setNewWallBaseboardThickness(page.Float.parseFloat(tk[2]));
+          prefs.setNewWallBaseboardThickness(page.Floats.parseFloat(tk[2]));
         } else {
-          prefs.setNewWallBaseboardHeight(page.Float.parseFloat(tk[2]));
+          prefs.setNewWallBaseboardHeight(page.Floats.parseFloat(tk[2]));
         }
         break;
       case 'level': {
-        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s)));
+        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Floats.parseFloat(s)));
         levels.set(tk[1], level);
         home.addLevel(level);
         break;
@@ -149,13 +149,13 @@ export function playScenario(page, commands, makePreferences) {
         items.get(tk[1]).setLevel(tk[2] === 'null' ? null : levels.get(tk[2]));
         break;
       case 'room': {
-        const r = new Room(pageArray(page, tk.slice(2).map((p) => p.split(',').map((s) => page.Float.parseFloat(s)))));
+        const r = new Room(pageArray(page, tk.slice(2).map((p) => p.split(',').map((s) => page.Floats.parseFloat(s)))));
         items.set(tk[1], r);
         home.addRoom(r);
         break;
       }
       case 'wall': {
-        const w = new Wall(...tk.slice(2).map((s) => page.Float.parseFloat(s)));
+        const w = new Wall(...tk.slice(2).map((s) => page.Floats.parseFloat(s)));
         items.set(tk[1], w);
         home.addWall(w);
         break;

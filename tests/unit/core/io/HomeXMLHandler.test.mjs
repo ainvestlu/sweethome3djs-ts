@@ -295,7 +295,7 @@ function properties(owner, object) {
 }
 
 /** A float as Java's Float.toString prints it, or "<double> (not a float)" for a number that is not a float. */
-const javaFloat = (value) => Math.fround(value) === value || value !== value ? javaPage.Float.toString(value) : `${value} (not a float)`;
+const javaFloat = (value) => Math.fround(value) === value || value !== value ? javaPage.Floats.toString(value) : `${value} (not a float)`;
 
 /** What the Java program prints for each document of a case, read by one handler. */
 function readWithHandler(name, text) {

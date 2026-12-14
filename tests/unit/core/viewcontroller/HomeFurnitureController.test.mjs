@@ -440,7 +440,7 @@ test('a price of another scale is not the price, as in Java (HFC:966-967, printe
 test('the core computes the radians of 800001 whole degrees and the whole degrees of 4808601 floats near half degrees as Java does (HFC:1098, 1128; V3-T6-1)', () => {
   const lines = fs.readFileSync(new URL('../../fixtures/home-furniture-controller/degrees-sweeps.txt', import.meta.url), 'utf8').split('\n').filter((line) => !line.startsWith('#') && line !== '');
   const [radians, degrees, doubles] = lines;
-  const pageMath = vm.runInContext('Math', page);
+  const { Angles } = page;
   const float = new Float32Array(1);
   const bits = new Int32Array(float.buffer);
   assert.match(radians, /^toRadians whole degrees from -400000 to 400000: 800001 values, differing from the arrow 0, checksum (-?\d+)$/);
@@ -448,7 +448,7 @@ test('the core computes the radians of 800001 whole degrees and the whole degree
   assert.match(doubles, /differing 528361$/);
   let radiansChecksum = 0;
   for (let n = -400000; n <= 400000; n++) {
-    float[0] = Math.fround(pageMath.toRadians(n));
+    float[0] = Math.fround(Angles.toRadians(n));
     radiansChecksum = (Math.imul(31, radiansChecksum) + bits[0]) | 0;
   }
   assert.equal(String(radiansChecksum), /checksum (-?\d+)$/.exec(radians)[1]);

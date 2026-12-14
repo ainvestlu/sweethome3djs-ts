@@ -186,7 +186,7 @@ class TextStyle {
 
     /** Returns a hash code for this text style, in Java's int arithmetic (docs/FORK.md, defect 23). */
     public hashCode(): number {
-        let hashCode = Float.floatToIntBits(this.fontSize);
+        let hashCode = Floats.floatToIntBits(this.fontSize);
         if (this.fontName != null) {
             hashCode = (hashCode + Strings.hashCode(this.fontName)) | 0;
         }

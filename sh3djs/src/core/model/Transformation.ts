@@ -38,7 +38,7 @@ class Transformation {
         if (matrix == null) {
             this.matrix = null;
         } else {
-            const rows = matrix.map((row) => (row == null ? row : Float.toFloatArray(row)));
+            const rows = matrix.map((row) => (row == null ? row : Floats.toFloatArray(row)));
             this.matrix = rows.every((row, i) => row === matrix[i]) ? matrix : rows;
         }
     }
@@ -124,7 +124,7 @@ class Transformation {
                 if (row != null) {
                     rowHashCode = 1;
                     for (const value of row) {
-                        rowHashCode = (31 * rowHashCode + Float.floatToIntBits(value)) | 0;
+                        rowHashCode = (31 * rowHashCode + Floats.floatToIntBits(value)) | 0;
                     }
                 }
                 matrixHashCode = (31 * matrixHashCode + rowHashCode) | 0;

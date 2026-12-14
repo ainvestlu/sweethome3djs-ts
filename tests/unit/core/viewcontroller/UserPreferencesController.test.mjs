@@ -114,7 +114,7 @@ const state = (t, c) => `language=${t.value(c.getLanguage())} unit=${unitName(c.
  *  used to round it itself, which hid the old value of 2147483647). */
 function listen(t, controller) {
   const show = (name, v, old) => (v == null ? 'null' : name === 'UNIT' ? unitName(v) : name.startsWith('NEW_') && name.endsWith('NESS') || name === 'NEW_WALL_HEIGHT'
-    ? t.float(v) : name === 'AUTO_SAVE_DELAY_FOR_RECOVERY' && old ? (Math.fround(v) === v ? page.Float.toString(v) : `${v} (not a float)`) : t.value(v));
+    ? t.float(v) : name === 'AUTO_SAVE_DELAY_FOR_RECOVERY' && old ? (Math.fround(v) === v ? page.Floats.toString(v) : `${v} (not a float)`) : t.value(v));
   for (const name of PROPERTIES) {
     controller.addPropertyChangeListener(name, (ev) => t.line(`E ${name} ${show(name, ev.getOldValue(), true)} ${show(name, ev.getNewValue(), false)}`));
   }
@@ -193,9 +193,9 @@ test('UserPreferencesController\'s setters fire Java\'s events, the currency tak
     t.act(`setNewWallPattern ${t.value(v)}`, () => controller.setNewWallPattern(v));
   }
   for (const v of [7.62, 7.62, 0, -0, 0, NaN, NaN, 1e-45, 3.4028235e38, -1.5, 16777217].map(Math.fround)) {
-    t.act(`setNewWallThickness ${page.Float.toString(v)}`, () => controller.setNewWallThickness(v));
-    t.act(`setNewWallHeight ${page.Float.toString(v)}`, () => controller.setNewWallHeight(v));
-    t.act(`setNewFloorThickness ${page.Float.toString(v)}`, () => controller.setNewFloorThickness(v));
+    t.act(`setNewWallThickness ${page.Floats.toString(v)}`, () => controller.setNewWallThickness(v));
+    t.act(`setNewWallHeight ${page.Floats.toString(v)}`, () => controller.setNewWallHeight(v));
+    t.act(`setNewFloorThickness ${page.Floats.toString(v)}`, () => controller.setNewFloorThickness(v));
   }
   t.line(`S ${state(t, controller)}`);
   compare(t, 'UPC setters');
@@ -308,7 +308,7 @@ test('UserPreferencesController(...) clamps the new wall thickness, height and f
     t.line(`S unit ${unit.name()} min=${t.float(min)} max=${t.float(max)}`);
     for (const value of LENGTHS) {
       const c = new UserPreferencesController(tracePreferences(page, t, { unit: javaUnit, thickness: value, height: value, floor: value }), recordingViewFactory(), null);
-      t.line(`S ${unit.name()} ${page.Float.toString(value)} thickness=${t.float(c.getNewWallThickness())} height=${t.float(c.getNewWallHeight())}`
+      t.line(`S ${unit.name()} ${page.Floats.toString(value)} thickness=${t.float(c.getNewWallThickness())} height=${t.float(c.getNewWallHeight())}`
         + ` floor=${t.float(c.getNewFloorThickness())}`);
     }
   }

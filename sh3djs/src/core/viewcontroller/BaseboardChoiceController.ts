@@ -109,7 +109,7 @@ class BaseboardChoiceController implements Controller {
             baseboardThickness = Math.fround(baseboardThickness);
         }
         // Java compares two Float objects by reference: a new one replaces the held one and java.beans fires unless Float.equals holds
-        if (!Float.equals(baseboardThickness, this.thickness)) {
+        if (!Floats.equals(baseboardThickness, this.thickness)) {
             const oldThickness = this.thickness;
             this.thickness = baseboardThickness;
             this.propertyChangeSupport.firePropertyChange("THICKNESS", oldThickness, baseboardThickness);
@@ -126,7 +126,7 @@ class BaseboardChoiceController implements Controller {
         if (baseboardHeight != null) {
             baseboardHeight = Math.fround(baseboardHeight);
         }
-        if (!Float.equals(baseboardHeight, this.height)) {
+        if (!Floats.equals(baseboardHeight, this.height)) {
             const oldHeight = this.height;
             this.height = baseboardHeight;
             this.propertyChangeSupport.firePropertyChange("HEIGHT", oldHeight, baseboardHeight);
@@ -143,7 +143,7 @@ class BaseboardChoiceController implements Controller {
         if (maxHeight != null) {
             maxHeight = Math.fround(maxHeight);
         }
-        if (this.maxHeight == null || !Float.equals(maxHeight, this.maxHeight)) {
+        if (this.maxHeight == null || !Floats.equals(maxHeight, this.maxHeight)) {
             const oldMaxHeight = this.maxHeight;
             this.maxHeight = maxHeight;
             this.propertyChangeSupport.firePropertyChange("MAX_HEIGHT", oldMaxHeight, maxHeight);

@@ -83,7 +83,7 @@ export function playScenario(page, commands, makePreferences) {
     } else if (method === 'setTime' || method === 'storeCamera' || method === 'setName' || method === 'setRenderer') {
       return method === 'setTime' ? Number(tk) : tk;
     }
-    return page.Float.parseFloat(tk);
+    return page.Floats.parseFloat(tk);
   };
   const factory = (() => {
     const target = {};
@@ -157,24 +157,24 @@ export function playScenario(page, commands, makePreferences) {
         }
         break;
       case 'newlevel': {
-        items.set(tk[1], new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s))));
+        items.set(tk[1], new Level(tk[2], ...tk.slice(3).map((s) => page.Floats.parseFloat(s))));
         break;
       }
       case 'level': {
-        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Float.parseFloat(s)));
+        const level = new Level(tk[2], ...tk.slice(3).map((s) => page.Floats.parseFloat(s)));
         items.set(tk[1], level);
         home.addLevel(level);
         break;
       }
       case 'wall': {
-        const w = new Wall(...tk.slice(2).map((s) => page.Float.parseFloat(s)));
+        const w = new Wall(...tk.slice(2).map((s) => page.Floats.parseFloat(s)));
         items.set(tk[1], w);
         home.addWall(w);
         break;
       }
       case 'room':
       case 'poly': {
-        const points = pageArray(page, tk.slice(2).map((p) => pageArray(page, p.split(',').map((s) => page.Float.parseFloat(s)))));
+        const points = pageArray(page, tk.slice(2).map((p) => pageArray(page, p.split(',').map((s) => page.Floats.parseFloat(s)))));
         if (tk[0] === 'room') {
           const r = new Room(points);
           items.set(tk[1], r);
@@ -187,20 +187,20 @@ export function playScenario(page, commands, makePreferences) {
         break;
       }
       case 'dim': {
-        const n = tk.slice(2).map((s) => page.Float.parseFloat(s));
+        const n = tk.slice(2).map((s) => page.Floats.parseFloat(s));
         const d = n.length > 5 ? new DimensionLine(n[0], n[1], n[5], n[2], n[3], n[6], n[4]) : new DimensionLine(...n);
         items.set(tk[1], d);
         home.addDimensionLine(d);
         break;
       }
       case 'label': {
-        const l = new Label(tk[2].replace(/_/g, ' '), page.Float.parseFloat(tk[3]), page.Float.parseFloat(tk[4]));
+        const l = new Label(tk[2].replace(/_/g, ' '), page.Floats.parseFloat(tk[3]), page.Floats.parseFloat(tk[4]));
         items.set(tk[1], l);
         home.addLabel(l);
         break;
       }
       case 'piece': {
-        const n = tk.slice(2).map((s) => page.Float.parseFloat(s));
+        const n = tk.slice(2).map((s) => page.Floats.parseFloat(s));
         const p = new HomePieceOfFurniture(new CatalogPieceOfFurniture('Chair', null, null, n[0], n[1], n[2], 0, true, null, null, null, 0, null, null, 0, 0, 1, false));
         p.setX(n[3]);
         p.setY(n[4]);
@@ -229,7 +229,7 @@ export function playScenario(page, commands, makePreferences) {
       }
       case 'cam':
       case 'ocam': {
-        const n = tk.slice(2).map((s) => page.Float.parseFloat(s));
+        const n = tk.slice(2).map((s) => page.Floats.parseFloat(s));
         items.set(tk[1], tk[0] === 'cam' ? new Camera(...n) : new ObserverCamera(...n));
         break;
       }
@@ -260,7 +260,7 @@ export function playScenario(page, commands, makePreferences) {
         views.closest = tk[1] === 'null' ? null : items.get(tk[1]);
         break;
       case 'world':
-        views.world.set(`${tk[1]},${tk[2]}`, tk.slice(3).map((s) => page.Float.parseFloat(s)));
+        views.world.set(`${tk[1]},${tk[2]}`, tk.slice(3).map((s) => page.Floats.parseFloat(s)));
         break;
       case 'new': {
         const nulls = tk.slice(1).filter((word) => word.startsWith('null=')).map((word) => word.slice(5));

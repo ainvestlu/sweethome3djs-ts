@@ -225,7 +225,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
         if (points.length <= 1) {
             throw new IllegalStateError("Room points must containt at least two points");
         }
-        return Float.copyOf2D(points);
+        return Floats.copyOf2D(points);
     }
 
     /**
@@ -234,7 +234,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      * change notification.
      */
     public setPoints(points: number[][]): void {
-        points = Float.toFloatArray2D(points); // Java's float [][] parameter (Room.java:239, defect 326)
+        points = Floats.toFloatArray2D(points); // Java's float [][] parameter (Room.java:239, defect 326)
         if (!Arrays.deepEquals(this.points, points)) {
             this.updatePoints(points);
         }
@@ -657,7 +657,7 @@ class Room extends HomeObject implements Selectable, Elevatable {
      */
     public intersectsRectangle(x0: number, y0: number, x1: number, y1: number): boolean {
         // the rectangle Java stores in floats (defect 211)
-        const rectangle = Path2DFloat.spanningRectangle(x0, y0, x1, y1);
+        const rectangle = FloatPaths.spanningRectangle(x0, y0, x1, y1);
         return this.getShape().intersects(rectangle);
     }
 

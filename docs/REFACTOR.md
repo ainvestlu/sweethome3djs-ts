@@ -2770,6 +2770,48 @@ Rulings of Task 3 (the text and runtime bridges: `sh3djs/src/bridges/` `Objects.
   list and in the record at 100 % lines, branches and functions (`Arrays` 101 lines, `Objects` 143, `Strings` 152, `KeyStrokes` 162, ...). `core.js` 3 024 lines (3 828 before);
   `dist` 507 files, 8 759 202 bytes before and 8 756 499 now (`core.min.js` 51 919 to 49 251, `sweethome3d.min.js` 2 091 760 to 2 091 723, `recorderworker.min.js` 34 242 to 34 244). `npm test` 4 502 tests, the record 201 files (188 before the bridges project, plus `Errors.ts` and the 12 here), `npm run e2e` 20.
 
+Rulings of Task 4 (the number bridges: `sh3djs/src/bridges/` `Floats.ts`, `Doubles.ts`, `Ints.ts`, `Longs.ts`, `Currency.ts`, `Rounding.ts`, `Angles.ts`, and `sh3djs/src/core/lib/geom/FloatPaths.ts`):
+
+- **P3-T4-1, the sections are found by name, not by the brief's line ranges** (as P3-T3-1; `core.js` had lost 800 lines to Task 3). `Float` to `Long` (with `Float.exact`, `Float.formats`, `Float.parseNumber`, `parseJavaInteger`),
+  `Currency`, `Path2DFloat` and the six `Math.` patches were cut at their doc comments; `core.js` is 2 120 lines now (3 024 before). The `Collator` and the formats stay for Task 5.
+- **P3-T4-2, two members of the bridges are shared and not Java's.** `Doubles.parseDouble` reads its number with the same grammar as `Floats.parseFloat`, and `Longs.parseLong` with the parse of `Ints.parseInt`: `Floats.formats` and
+  `Floats.parseNumber(text, format)` (were `@private` members of `Float`) and `Ints.parseInRange` (the plan's table, was `parseJavaInteger`) are exported and documented as not methods of the Java class, as `Strings.indexOutOfBounds` was (P3-T3-2).
+  Everything else that was private is local to its namespace (`exact`, `exactArithmetic`, the cache, `Currency.fractionDigits`, `Longs.parse`, `FloatPaths`' control points) and not a global: `NumberBridges.test.mjs` and the e2e probe assert it. Cost: two more members of `Floats` and one of `Ints`.
+- **P3-T4-3, the ES floor grew by three declarations** (`sh3djs/src/types/es-floor.d.ts`): `Math.sign` (the replacement of `Math.signum`), `Math.log10` (the exact search of `Floats.toString` starts from it) and `BigInt.prototype.toString(radix)`
+  (`bitLength` and the digits of the exact arithmetic). All three exist in the browsers that have `BigInt`; `docs/TYPING.md` lists them. Cost: none.
+- **P3-T4-4, `Floats.toString` has an exact fast path (item 25), and declines what it cannot prove.** For a length of 2 to 9 digits the decimal closest to the float (`toExponential(length - 1)`, the browser's number printing, correctly rounded
+  from the exact value of the float; the brief said `toPrecision`, which rounds the same but prints plain notation for some exponents, so `toExponential` is parsed with one rule) is the answer of that length when it reads back to the float,
+  because the decimals that round to a float lie as far on one side of it as on the other: the closest one is among them whenever one is. Declined, to the exact arithmetic (today's code, now `exactDecimal`): a significand that is a power of two
+  (its interval is asymmetric), the largest exponent, a decimal that is the midpoint of the float and a neighbour (`Number` then `Math.fround` would round twice) and a tie of two decimals of the length (Java takes the even one, the browser
+  the greater: `toExponential(length)` ends in 5 and reads back to the float). The length starts at 2: Java takes the closest decimal of one or two digits when one is enough and every one-digit decimal is a two-digit one.
+  Proof by comparison, not by argument alone: the 20 000 floats of `to-string.txt` (below) through both paths equal Java's text; and, in a scratch run that is not a gate, 3 000 000 random bit patterns, 300 000 floats nearest short decimals and 300 000 floats
+  of 2^24 to 2^27 (where the midpoints of neighbours are integers) gave the same text through the fast path and through the exact arithmetic alone: 0 differences; the fast path declined 1.2 % of the random floats, 0.7 % of the short decimals and 27 % of the
+  floats near 2^24 to 2^27. The views of a float and its bits are two typed arrays of the namespace (`floatView`, `intView`), made at load, so a call allocates none. Cost if wrong: a float written one digit off in a saved home; the fixture and the
+  exact path as reference are what the next change to the function must keep.
+- **P3-T4-5, the fast path needs no `BigInt` for the floats it answers.** `runtime-floor.test.mjs` said `Float.toString(1.5)` fails without `BigInt`; it now prints `1.5` and `3.1415927`, and `Floats.toString(2)` (a power of two) still fails
+  with `BigInt is not defined`, as `parseFloat` and the integer parses. `docs/TYPING.md` says which calls need `BigInt` (about 1 float in 80 of random bits is declined). Cost: none: a home still cannot be opened without `BigInt`.
+- **P3-T4-6, the tests of the two paths.** `to-string.txt` (20 000 floats printed by OpenJDK 21, its program in its `#` lines: every power of two from 2^-149 to 2^127, three ulps either side of each power of ten from 10^-45 to 10^38, up to 4 000 floats whose exact value
+  ends in 5 with at most ten digits (the ties of two decimals), up to 4 000 floats of 2^17 to 2^27 (the midpoints of neighbours), up to 3 000 floats nearest short decimals (each picked at random, a repeat counted once), seeded random bit patterns up to 20 000) is read three times by `Float.test.mjs`: through the page,
+  through a page whose `Number.prototype.toExponential` answers nothing usable (so the fast path declines every float and the exact arithmetic answers: a fresh realm of the harness, never the shared core), and through a page whose `BigInt` counts its
+  calls (the exact arithmetic starts each call with one): the fast path answers more than 18 000 of the 20 000 and every power of two goes to the exact arithmetic. A hexadecimal number far below the smallest float (`0x1p-152`, printed by OpenJDK 21: 0) is
+  new, because the `leadingBit < binaryUnderflow` branch was never run by a fixture. Cost: none.
+- **P3-T4-7, `Math.sign` is Java's `Math.signum`.** `math/signum.txt` (24 doubles: -0, 0, NaN, the infinities, the floats' and doubles' smallest and largest, others; printed by OpenJDK 21 as bits) equals `Math.sign` of the page's own realm for every value, the zeros'
+  signs and NaN included, before `Math.signum` was removed (`Math.test.mjs`). The page and core call `Math.sign` in 36 places. Cost: none.
+- **P3-T4-8, `FloatPaths` moved to the logic project (P3-E)** after `GeneralPath` in `tsconfig.logic.json`; `bin/lib/bridge-names.mjs` does not count its own name as a collision (its file is listed beside the bridges project's, with a test).
+  `Path2DFloat.test.mjs` keeps its file name (P3-F: the Java class it pins) and its tests are titled `FloatPaths.`. Cost: none.
+- **P3-T4-9, kept as they were.** `Ints.parseInt` and `Longs.parseLong` take `string` (a null is still `Cannot parse null string: null`: the check stays and a test passes null); the types of the exported members are the declarations the core compiled against, as P3-T3-3.
+  `Currency.getInstance(null)` is still a `TypeError` with the JDK's message. `docs/TESTING.md` lists the two new fixtures. The `#` text of `tests/unit/fixtures/plan-controller/float-steps.txt` (a historical mutation report quoting source text) still names `Path2DFloat`.
+- **P3-T4-10, the speed of item 25** (measured with `bin/build`'s `Bridges.js` and the golden page of `tests/unit/core/golden/homes.mjs`: the `furniture` home, 6 252 bytes, 122 floats, median of 2 500 exports after 500 warm-up exports, the same process and the
+  exact-only page for "before"). In the unit harness (a Node `vm` context, where every global lookup goes through the context's interceptor, so absolute numbers are slower than a browser's): the export takes 1.33 ms through the exact arithmetic alone
+  (the number the carry list gave, 1.3 ms) and 0.69 ms through the fast path; with `Floats.toString` replaced by `String` (the floor: everything but the floats' text) it takes 0.31 ms; the 20 000 floats of the fixture take 15.5 µs each before and 4.7 µs after.
+  In the main realm of Node (the compiled `Bridges.js` run in it): 4.43 µs per float before and 1.43 µs after (3.1 times). Item 25 closes if the export is within 2 times of 0.25 ms (0.5 ms): it is not (0.69 ms), so **item 25 stays carried** with
+  these numbers.
+- **P3-T4-11, the numbers** (measured). Scanner at the base: 686 references of the family (core TS 361, d.ts 11, core.js 63, page JS 21, tests 230; by name `Float` 369, `Path2DFloat` 57, `Math.toDegrees` 46, `Math.toRadians` 46, `Math.roundToInt` 40,
+  `Math.signum` 36, `Integer` 21, `Long` 21, `Math.roundToLongAsInt` 17, `Math.roundToLong` 16, `Double` 14, `parseJavaInteger` 3) plus 32 string mentions (not code); the rewrite edited 75 files by the scanner's lines (a script in scratch), then
+  `Math.test.mjs`, `HomeFurnitureController.test.mjs` and `plan-scenarios.mjs` by hand (the holders of the patches); `npm run names:bridges -- --family numbers` reports 0. The eight files are on the strict list and in the record (`Floats.ts` 520 lines,
+  `FloatPaths.ts` 170, ... all at 100 %: see `tests/unit/core/coverage.json`, 209 files). New suites and fixtures: `NumberBridges.test.mjs`, `float/to-string.txt`, `math/signum.txt`. `dist` 507 files, 8 756 499 bytes before and 8 757 444 now (`core.min.js` 49 251 to 47 890,
+  `sweethome3d.min.js` 2 091 723 to 2 094 029). `npm test` 4 510 tests, `npm run e2e` 21 tests (20 before).
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -2903,8 +2945,11 @@ follows ruling V1-FR-2.
     1.1 ms). The page already saves periodically (final review of the io wave, M3): `AutoRecoveryManager`
     (`sh3djs/src/SweetHome3DJSApplication.js:853-889`) writes each modified home through the same exporter every
     `getAutoSaveDelayForRecovery()` milliseconds, and `dev/index.html` turns it on (`autoRecovery: true`), so each of those saves pays the
-    same 7 µs per float written (about 1 ms more for a home the size of the golden `furniture.xml`). Speed up `Float.toString`
-    (`sh3djs/src/core.js`) if large homes make that save noticeable.
+    same 7 µs per float written (about 1 ms more for a home the size of the golden `furniture.xml`). *Partly done in the page-code wave, plan 3, Task 4
+    (P3-T4-4, P3-T4-10): `Floats.toString` has an exact fast path (the browser's number printing, declining what it cannot prove, 20 000 floats of OpenJDK 21 and
+    3.6 million compared with the exact arithmetic); the golden export takes 0.69 ms in the unit harness (1.33 ms before; the floor without the floats' text is 0.31 ms), 4.4 to 1.4 µs per float in a plain realm. Not closed: it is above the 2 times of 0.25 ms (0.5 ms) that closes it.
+    What is left is the read (`Floats.parseFloat`, 3 µs per float, the exact arithmetic on BigInts) and the 0.38 ms the fast path still costs: a faster
+    parse, or fewer probes per float (a binary search over the lengths; the decision is monotone in the length).*
 
 **Found by the photo and video family** (viewcontroller wave, plan 1, Task 3; none is reached by the page today, whose photo and video
 dialogs are stubs: item 15)

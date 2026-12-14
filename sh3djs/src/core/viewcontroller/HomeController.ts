@@ -1145,7 +1145,7 @@ class HomeController implements Controller {
                 throw ClassCastError.cannotCast(Objects.getClassName(first), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
             const piece = first as HomePieceOfFurniture | null;
-            const elevation = Float.unbox(dz, '"dz"');
+            const elevation = Floats.unbox(dz, '"dz"');
             Objects.requireTarget(piece, "com.eteks.sweethome3d.model.HomePieceOfFurniture.setElevation(float)", "piece");
             piece.setElevation(Math.max(0, elevation));
             if (level !== oldSelectedLevel) {

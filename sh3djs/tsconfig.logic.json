@@ -68,6 +68,7 @@
     "src/core/lib/geom/FlatteningPathIterator.ts",
     "src/core/lib/geom/GeomPath2D.ts",
     "src/core/lib/geom/GeneralPath.ts",
+    "src/core/lib/geom/FloatPaths.ts",
     "src/core/lib/geom/EllipseIterator.ts",
     "src/core/lib/geom/Ellipse2D.ts",
     "src/core/lib/geom/ArcIterator.ts",

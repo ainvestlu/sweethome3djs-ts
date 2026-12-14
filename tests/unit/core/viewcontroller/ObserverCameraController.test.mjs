@@ -114,7 +114,7 @@ const ULP_YAWS = [174196512, 589607680, 2426217472];
 const ULP_DEGS = [1367586143, -1367586143];
 const kinds = { X: 'float', Y: 'float', ELEVATION: 'float', MINIMUM_ELEVATION: 'float', YAW_IN_DEGREES: 'value', YAW: 'float', PITCH_IN_DEGREES: 'value',
   PITCH: 'float', FIELD_OF_VIEW_IN_DEGREES: 'value', FIELD_OF_VIEW: 'float', OBSERVER_CAMERA_ELEVATION_ADJUSTED: 'value' };
-const label = (f) => page.Float.toString(Math.fround(f));
+const label = (f) => page.Floats.toString(Math.fround(f));
 
 function controllerState(t, c) {
   return `x=${t.float(c.getX())} y=${t.float(c.getY())} e=${t.float(c.getElevation())} min=${t.float(c.getMinimumElevation())} yawd=${c.getYawInDegrees()}`
