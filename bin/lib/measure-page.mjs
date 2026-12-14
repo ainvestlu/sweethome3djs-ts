@@ -19,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { compileProjects } from './compile-projects.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = path.join(ROOT, 'sh3djs', 'src');
@@ -26,6 +27,7 @@ const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
 const DEFAULT_PORT = 8295;
 const MAPPED_APART = ['URLContent.js', 'HomeRecorder.js'];
 const COMPILED_LABEL = 'compiled logic project (core + converted page files)';
+const COMPILED_BRIDGES_LABEL = 'compiled bridges project';
 
 // ---------------------------------------------------------------- helpers (unit-tested: tests/unit/measure-page.test.mjs)
 
@@ -364,13 +366,12 @@ async function e2eSection(scratch, port, withNames) {
   const pw = path.join(dir, 'pw');
   const coverageDir = path.join(dir, 'coverage');
   for (const d of [runDir, path.join(runDir, 'data'), path.join(pw, 'tests', 'support'), coverageDir]) fs.mkdirSync(d, { recursive: true });
-  // 1. the unminified bundle, in a copy of the editor: the compiled logic project, then the application sources
-  const compiled = path.join(dir, 'SweetHome3D.js');
-  run(path.join(ROOT, 'node_modules', '.bin', 'tsc'), ['-p', path.join(SRC, '..', 'tsconfig.logic.json'), '--outFile', compiled]);
+  // 1. the unminified bundle, in a copy of the editor: the compiled bridges project then core.js, the compiled logic project then the application sources
+  const { bridges, logic: compiled } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
   const scripts = {
-    'lib/core.min.js': [{ name: 'core.js', text: read(path.join(SRC, 'core.js')) }],
+    'lib/core.min.js': [{ name: COMPILED_BRIDGES_LABEL, text: read(bridges) }, { name: 'core.js', text: read(path.join(SRC, 'core.js')) }],
     'lib/triangulator.min.js': [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }],
     'lib/graphics2d.min.js': [{ name: 'graphics2d.js', text: read(path.join(SRC, 'graphics2d.js')) }],
     'lib/sweethome3d.min.js': [{ name: COMPILED_LABEL, text: read(compiled) },
@@ -453,7 +454,7 @@ export default defineConfig({
       for (const fn of hit) matched.add(start + fn.start);
       total.functions += functions.length;
       total.reached += hit.length;
-      if (part.name !== COMPILED_LABEL) {
+      if (part.name !== COMPILED_LABEL && part.name !== COMPILED_BRIDGES_LABEL) {
         total.pageFunctions += functions.length;
         total.pageReached += hit.length;
       }

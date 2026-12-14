@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
-const { Level, BackgroundImage, URLContent, IllegalArgumentException } = page;
+const { Level, BackgroundImage, URLContent, IllegalArgumentError } = page;
 const UUID = /^level-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** The events a listener added to <code>level</code> hears, as [name, old value, new value]. */
@@ -58,7 +58,7 @@ test('Level keeps a null name and refuses a null id', () => {
   assert.equal(level.getId(), 'lv-1');
   assert.equal(level.getName(), null);
   assert.throws(() => new Level(null, 'Ground floor', 0, 12, 250),
-    (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+    (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
 });
 
 test('Level.setName fires NAME when the name changes, null included, and nothing for an equal name', () => {

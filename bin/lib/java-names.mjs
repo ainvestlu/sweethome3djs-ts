@@ -44,9 +44,10 @@ export function javaNameFiles(root = ROOT) {
 
 /** Where a name's code lives: the area the counts are given by. */
 export function areaOf(path) {
-  if (path.startsWith('sh3djs/src/core/types/') && path.endsWith('.d.ts')) return 'd.ts';
+  if ((path.startsWith('sh3djs/src/core/types/') || path.startsWith('sh3djs/src/types/')) && path.endsWith('.d.ts')) return 'd.ts';
   if (path === 'sh3djs/src/core.js') return 'core.js';
   if (path.startsWith('sh3djs/src/core/')) return 'core TS';
+  if (path.startsWith('sh3djs/src/bridges/')) return 'bridges TS';
   if (path.startsWith('sh3djs/src/') || path.startsWith('dev/')) return 'page JS'; // the page's .js files, ShapeTools.ts and dev/main.js
   if (path.startsWith('tests/')) return 'tests';
   return 'tools';

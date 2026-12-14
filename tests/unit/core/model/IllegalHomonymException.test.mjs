@@ -10,11 +10,11 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
-const { IllegalHomonymException, IllegalArgumentException } = page;
+const { IllegalHomonymException, IllegalArgumentError } = page;
 
 test('the exception is an IllegalArgumentException (IHE:26, extends IllegalArgumentException)', () => {
-  assert.equal(new IllegalHomonymException('Homonym') instanceof IllegalArgumentException, true);
-  assert.equal(new IllegalHomonymException() instanceof IllegalArgumentException, true);
+  assert.equal(new IllegalHomonymException('Homonym') instanceof IllegalArgumentError, true);
+  assert.equal(new IllegalHomonymException() instanceof IllegalArgumentError, true);
   assert.equal(new IllegalHomonymException('Homonym') instanceof IllegalHomonymException, true);
 });
 

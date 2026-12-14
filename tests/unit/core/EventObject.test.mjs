@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore();
-const { EventObject, PropertyChangeEvent, IllegalArgumentException } = page;
-const refused = (e) => e instanceof IllegalArgumentException && e.message === 'null source';
+const { EventObject, PropertyChangeEvent, IllegalArgumentError } = page;
+const refused = (e) => e instanceof IllegalArgumentError && e.message === 'null source';
 
 test('EventObject keeps its source and refuses a null one (java.util.EventObject(Object): IllegalArgumentException "null source") (defect 18)', () => {
   const source = {};

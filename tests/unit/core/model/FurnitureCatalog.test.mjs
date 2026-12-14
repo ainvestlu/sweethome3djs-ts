@@ -10,7 +10,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { FurnitureCatalog, FurnitureCategory, CatalogPieceOfFurniture, IllegalArgumentException } = page;
+const { FurnitureCatalog, FurnitureCategory, CatalogPieceOfFurniture, IllegalArgumentError } = page;
 const { ADD, DELETE } = page.CollectionEvent.Type;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
@@ -177,7 +177,7 @@ test('FurnitureCatalog.delete removes an emptied category between others and kee
 test('FurnitureCatalog.delete throws IllegalArgumentException for a piece it does not hold (FC:122)', () => {
   // printed by OpenJDK 21: "catalog doesn't contain piece Ash", then "... Pine"; a null piece: NullPointerException (FC:104)
   const catalog = new FurnitureCatalog();
-  const refused = (name) => (e) => e instanceof IllegalArgumentException && e.message === `catalog doesn't contain piece ${name}`;
+  const refused = (name) => (e) => e instanceof IllegalArgumentError && e.message === `catalog doesn't contain piece ${name}`;
   assert.throws(() => catalog.delete(piece('a', 'Ash')), refused('Ash')); // FC:106: a piece without category
   const pine = piece('p', 'Pine');
   catalog.add(new FurnitureCategory('Kitchen'), pine);
@@ -252,7 +252,7 @@ test('FurnitureCategory finds its pieces by identity and refuses to delete one i
   const before = category.getFurniture();
   // FG:102-106: IllegalArgumentException(name + " doesn't contain piece " + piece.getName()), printed by OpenJDK 21
   assert.throws(() => category.delete(piece('e', 'Elm')),
-    (e) => e instanceof IllegalArgumentException && e.message === "Kitchen doesn't contain piece Elm");
+    (e) => e instanceof IllegalArgumentError && e.message === "Kitchen doesn't contain piece Elm");
   // FG:105 with a null piece: piece.getName() throws a NullPointerException in Java, a TypeError here
   assert.throws(() => category.delete(null), (e) => e instanceof PageTypeError);
   category.delete(oak); // FG:107-109: from a copy of the list

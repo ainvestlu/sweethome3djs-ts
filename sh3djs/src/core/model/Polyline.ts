@@ -244,7 +244,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         x = Math.fround(x); // Java's float parameters (Polyline.java:253, defect 328)
         y = Math.fround(y);
         if (index < 0 || index > this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         }
         const oldPoints = this.points;
         // the points kept are the same arrays, never changed in place (setPoint changes a copy)
@@ -262,7 +262,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
         x = Math.fround(x); // Java's float parameters (Polyline.java:274, defect 328)
         y = Math.fround(y);
         if (index < 0 || index >= this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         }
         const point = this.points[index];
         // a shorter point throws Java's ArrayIndexOutOfBoundsException, at the read of [1] only when [0] equals x (defect 74)
@@ -284,7 +284,7 @@ class Polyline extends HomeObject implements Selectable, Elevatable {
      */
     public removePoint(index: number): void {
         if (index < 0 || index >= this.points.length) {
-            throw new IndexOutOfBoundsException("Invalid index " + index);
+            throw new IndexOutOfBoundsError("Invalid index " + index);
         }
         const oldPoints = this.points;
         this.points = oldPoints.slice(0, index).concat(oldPoints.slice(index + 1));

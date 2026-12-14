@@ -18,78 +18,6 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 /**
- * A bridge to the JavaScript implementation of java.lang.IllegalArgumentException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
- * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null), and null when null was given.
- */
-declare class IllegalArgumentException extends Error {
-    /** The Java class, then its superclasses, as JSweet lists them: java.lang.Throwable first. */
-    public __classes: string[];
-    public constructor(message?: string | null);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.IllegalStateException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
- * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null).
- */
-declare class IllegalStateException extends Error {
-    public constructor(message?: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.UnsupportedOperationException(String) (src/core.js): <code>new</code> gives an Error, an instance of this bridge, with
- * the Java classes in <code>__classes</code>; its message is empty when none was given (Java's null).
- */
-declare class UnsupportedOperationException extends Error {
-    public constructor(message?: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.util.NoSuchElementException (src/core.js): <code>new</code> gives an Error (its message is empty when none was
- * given, Java's null), an instance of this bridge, with the Java classes in <code>__classes</code>.
- */
-declare class NoSuchElementException extends Error {
-    public constructor(message?: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.IndexOutOfBoundsException(String) (src/core.js): <code>new</code> gives an
- * Error, an instance of this bridge, with the Java classes in <code>__classes</code>; a subclass (ArrayIndexOutOfBoundsException,
- * StringIndexOutOfBoundsException) is made from it with its class spliced in after Throwable, and is told by <code>__classes</code>.
- */
-declare class IndexOutOfBoundsException extends Error {
-    public constructor(message: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.ArithmeticException(String) (src/core.js), which java.math.BigDecimal throws:
- * <code>new</code> gives an Error, an instance of this bridge, with the Java classes in <code>__classes</code>.
- */
-declare class ArithmeticException extends Error {
-    public constructor(message: string);
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.NumberFormatException(String) (src/core.js), which
- * <code>Float.parseFloat</code> throws: <code>new</code> gives an Error, an instance of this bridge, with the Java classes in
- * <code>__classes</code> (IllegalArgumentException's, NumberFormatException after Throwable). Not an instance of the
- * IllegalArgumentException bridge.
- */
-declare class NumberFormatException extends Error {
-    public constructor(message?: string);
-    /** The exception that caused this one, set by <code>java.math.BigDecimal</code>'s parse (the ArrayIndexOutOfBoundsException of its array read). */
-    public cause?: unknown;
-}
-
-/**
- * A bridge to the JavaScript implementation of java.util.EmptyStackException() (src/core.js), which
- * <code>XMLWriter.writeEndElement</code> throws when no element is open: <code>new</code> gives an Error with no message (Java's
- * is null), an instance of this bridge, with the Java classes in <code>__classes</code>.
- */
-declare class EmptyStackException extends Error {
-    public constructor();
-}
-
-/**
  * A bridge of src/core.js: the keys of a <code>java.util.HashMap&lt;String, ?&gt;</code> as far as they tell the order of its iterator (the table of bins and the trees of
  * HashMap and HashMap.TreeNode without the values: the order of the puts in a bin, the doublings, the trees, the table a copy gets) and its key set. The values stay in a Map of the caller.
  */
@@ -132,19 +60,6 @@ declare class JavaKeySet {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.lang.ClassCastException(String) (src/core.js): <code>new</code> gives an Error
- * with the message, an instance of this bridge, with the Java classes in <code>__classes</code>.
- */
-declare class ClassCastException extends Error {
-    /**
-     * Returns the exception of a cast of an object of the Java class <code>fromClass</code> to <code>toClass</code>, with OpenJDK 21's
-     * message for two classes of the application.
-     */
-    static cannotCast(fromClass: string, toClass: string): ClassCastException;
-    public constructor(message: string);
-}
-
-/**
  * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
  */
 declare namespace System {
@@ -153,12 +68,6 @@ declare namespace System {
     /** Copies <code>size</code> elements of <code>src</code> from <code>srcOff</code> to <code>dst</code> from <code>dstOff</code>: Java's <code>System.arraycopy</code> on number arrays. */
     function arraycopy(src: number[] | Float32Array, srcOff: number, dst: number[] | Float32Array, dstOff: number, size: number): void;
 }
-
-/**
- * The bridge of src/core.js that makes a Java exception class: an Error subclass named <code>name</code>, whose <code>__classes</code>
- * lists the Java class name <code>javaClass</code> and the names of its superclasses.
- */
-declare function javaException(name: string, javaClass: string, superclasses: string[]): new (message?: string | null) => Error & { __classes: string[] };
 
 /**
  * A bridge to the JavaScript implementation of java.util.Objects (src/core.js).
@@ -328,7 +237,7 @@ declare class StringBuilder {
     public length(): number;
     /**
      * Cuts this builder to <code>newLength</code> characters, or pads it with '\u0000'; a negative length throws Java's
-     * StringIndexOutOfBoundsException (the IndexOutOfBoundsException bridge).
+     * StringIndexOutOfBoundsException (the IndexOutOfBoundsError bridge).
      */
     public setLength(newLength: number): void;
 }
@@ -344,16 +253,6 @@ declare namespace Integer {
     function parseInt(text: string, radix?: number): number;
     /** Returns <code>value</code> as Java unboxes an <code>Integer</code>: a null one throws OpenJDK 21's NullPointerException, <code>because</code> being what its message names. */
     function unbox(value: number | null, because: string): number;
-}
-
-/**
- * The browser's ES2020 BigInt, which the ES5 library the core is compiled with does not declare: the exact Java longs of
- * <code>Math.roundToLong</code> (src/core.js) and their arithmetic.
- */
-declare function BigInt(value: number | string): bigint;
-declare namespace BigInt {
-    /** Returns <code>value</code> wrapped to a signed integer of <code>bits</code> bits: Java's long overflow for 64. */
-    function asIntN(bits: number, value: bigint): bigint;
 }
 
 /**
@@ -476,8 +375,7 @@ declare namespace Path2DFloat {
 }
 
 /**
- * The java.lang.Math methods the bridges of src/core.js add to the browser's Math, and the ES2015 Math methods the browser has
- * that the ES5 library the core is compiled with lacks (fround).
+ * The java.lang.Math methods the bridges of src/core.js add to the browser's Math.
  */
 interface Math {
     /**
@@ -501,61 +399,7 @@ interface Math {
     toRadians(angdeg: number): number;
     /** Returns <code>angrad</code> in radians in degrees: Java's <code>Math.toDegrees</code> (one multiplication by 180 / PI). */
     toDegrees(angrad: number): number;
-    /**
-     * Returns the float nearest to <code>x</code>, as Java's <code>(float)</code> cast: the browser's own ES2015
-     * <code>Math.fround</code>, which the ES5 library the core is compiled with does not declare (no bridge in src/core.js).
-     */
-    fround(x: number): number;
 }
-
-/**
- * The ES2015 Object methods the browser has that the ES5 library the core is compiled with lacks.
- */
-interface ObjectConstructor {
-    /**
-     * Copies the own enumerable properties of <code>source</code> to <code>target</code>, in their order, and returns
-     * <code>target</code>: the browser's own ES2015 <code>Object.assign</code> (no bridge in src/core.js). Java's
-     * <code>Object.clone</code> copies the fields of an object into a new one of its class this way (ruling P4-D).
-     */
-    assign<T extends object, U>(target: T, source: U): T & U;
-}
-
-/**
- * The ES2015 Map the browser has, which the ES5 library the core is compiled with lacks: the members the core uses (no bridge in
- * src/core.js). Keys compare as <code>Object.is</code> does, except that 0 and -0 are one key; any string is a key of its own,
- * the names of Object.prototype's members included.
- */
-interface Map<K, V> {
-    get(key: K): V | undefined;
-    set(key: K, value: V): this;
-    has(key: K): boolean;
-    delete(key: K): boolean;
-    /** Removes every entry. */
-    clear(): void;
-    /** Calls <code>callback</code> with each value and key, in the order the keys were first set. */
-    forEach(callback: (value: V, key: K, map: Map<K, V>) => void): void;
-    readonly size: number;
-}
-
-/** The constructor of the ES2015 Map. */
-interface MapConstructor {
-    new <K, V>(): Map<K, V>;
-}
-
-declare var Map: MapConstructor;
-
-/** The ES2015 WeakMap, as far as the core uses it: a side table of an object that is not a field of it (neither recorded nor copied). */
-interface WeakMap<K extends object, V> {
-    get(key: K): V | undefined;
-    set(key: K, value: V): this;
-}
-
-/** The constructor of the ES2015 WeakMap. */
-interface WeakMapConstructor {
-    new <K extends object, V>(): WeakMap<K, V>;
-}
-
-declare var WeakMap: WeakMapConstructor;
 
 /**
  * A bridge to the JavaScript implementation of java.util.TimeZone and of the wall time computation of a lenient

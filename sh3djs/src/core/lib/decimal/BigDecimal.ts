@@ -50,7 +50,7 @@ class BigDecimal {
             try {
                 Objects.checkArrayIndex(index, text.length);
             } catch (ex) {
-                const exception = new NumberFormatException();
+                const exception = new NumberFormatError();
                 exception.cause = ex;
                 throw exception;
             }
@@ -76,24 +76,24 @@ class BigDecimal {
                 scale += point ? 1 : 0;
             } else if (c === ".") {
                 if (point) {
-                    throw new NumberFormatException("Character array contains more than one decimal point.");
+                    throw new NumberFormatError("Character array contains more than one decimal point.");
                 }
                 point = true;
             } else if (c === "e" || c === "E") {
                 exponent = BigDecimal.parseExponent(offset, length, arrayRead);
                 break;
             } else if (compact) {
-                throw new NumberFormatException("Character " + c + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.");
+                throw new NumberFormatError("Character " + c + " is neither a decimal digit number, decimal point, nor \"e\" notation exponential mark.");
             } else {
-                throw new NumberFormatException("Character array is missing \"e\" notation exponential mark.");
+                throw new NumberFormatError("Character array is missing \"e\" notation exponential mark.");
             }
         }
         if (digits.length === 0) {
-            throw new NumberFormatException("No digits found.");
+            throw new NumberFormatError("No digits found.");
         }
         scale -= exponent;
         if (scale > BigDecimal.MAX_SCALE || scale < BigDecimal.MIN_SCALE) {
-            throw new NumberFormatException("Exponent overflow.");
+            throw new NumberFormatError("Exponent overflow.");
         }
         const unscaled = BigInt(digits);
         return { unscaled: negative ? -unscaled : unscaled, scale };
@@ -117,13 +117,13 @@ class BigDecimal {
             length--;
         }
         if (length > 10) {
-            throw new NumberFormatException("Too many nonzero exponent digits.");
+            throw new NumberFormatError("Too many nonzero exponent digits.");
         }
         let exponent = 0;
         for (; ; length--) {
             const digit = characterDigit(c, 10);
             if (digit < 0) {
-                throw new NumberFormatException("Not a digit.");
+                throw new NumberFormatError("Not a digit.");
             }
             exponent = exponent * 10 + digit;
             if (length === 1) {
@@ -157,7 +157,7 @@ class BigDecimal {
     private checkScale(scale: number): number {
         if (scale > BigDecimal.MAX_SCALE || scale < BigDecimal.MIN_SCALE) {
             if (this.unscaled !== BigInt(0)) {
-                throw new ArithmeticException(scale > BigDecimal.MAX_SCALE ? "Underflow" : "Overflow");
+                throw new ArithmeticError(scale > BigDecimal.MAX_SCALE ? "Underflow" : "Overflow");
             }
             return scale > BigDecimal.MAX_SCALE ? BigDecimal.MAX_SCALE : BigDecimal.MIN_SCALE;
         }
@@ -199,7 +199,7 @@ class BigDecimal {
     public divide(divisor: BigDecimal): BigDecimal {
         const zero = BigInt(0);
         if (divisor.unscaled === zero) {
-            throw new ArithmeticException(this.unscaled === zero ? "Division undefined" : "Division by zero");
+            throw new ArithmeticError(this.unscaled === zero ? "Division undefined" : "Division by zero");
         }
         const preferredScale = this.scaleValue - divisor.scaleValue;
         if (this.unscaled === zero) {
@@ -214,7 +214,7 @@ class BigDecimal {
         const quotientScale = preferredScale + normalizedDivisorPrecision - dividendPrecision + precision;
         const nonTerminating = "Non-terminating decimal expansion; no exact representable decimal result.";
         if (quotientScale > BigDecimal.MAX_SCALE || quotientScale < BigDecimal.MIN_SCALE) {
-            throw new ArithmeticException(nonTerminating);
+            throw new ArithmeticError(nonTerminating);
         }
         // the exact quotient has digits after the point as long as the reduced divisor holds the factors 2 and 5 only
         let reducedDivisor = BigDecimal.abs(divisor.unscaled) / BigDecimal.gcd(this.unscaled, divisor.unscaled);
@@ -229,12 +229,12 @@ class BigDecimal {
             fives++;
         }
         if (reducedDivisor !== BigInt(1)) {
-            throw new ArithmeticException(nonTerminating);
+            throw new ArithmeticError(nonTerminating);
         }
         const extraDigits = Math.max(twos, fives);
         const scale = preferredScale + extraDigits;
         if (scale > BigDecimal.MAX_SCALE || scale < BigDecimal.MIN_SCALE) {
-            throw new ArithmeticException(nonTerminating);
+            throw new ArithmeticError(nonTerminating);
         }
         return BigDecimal.of(this.unscaled * BigDecimal.powerOfTen(extraDigits) / divisor.unscaled, scale);
     }

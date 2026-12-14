@@ -15,7 +15,7 @@ import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore();
 const { BigDecimal, RoundingMode } = page;
-const { NumberFormatException, ArithmeticException } = page;
+const { NumberFormatError, ArithmeticError } = page;
 
 /** The data lines of a fixture, split at tabs. */
 const lines = (path) => readFileSync(new URL(path, import.meta.url), 'utf8').split('\n')
@@ -44,7 +44,7 @@ const outcome = (operation) => {
     const result = operation();
     return result instanceof BigDecimal ? show(result) : String(result);
   } catch (ex) {
-    assert.ok(ex instanceof ArithmeticException || ex instanceof NumberFormatException, String(ex));
+    assert.ok(ex instanceof ArithmeticError || ex instanceof NumberFormatError, String(ex));
     return `!${ex.__classes[1]} ${ex.message}`;
   }
 };
@@ -56,7 +56,7 @@ test('new BigDecimal(text) gives the unscaled value and scale of Java, or its ex
     if (unscaledOrError.startsWith('!')) {
       assert.throws(() => new BigDecimal(text), (ex) => {
         const [javaClass, message] = classAndMessage(unscaledOrError.slice(1));
-        assert.ok(ex instanceof NumberFormatException, json);
+        assert.ok(ex instanceof NumberFormatError, json);
         assert.equal(ex.__classes[1], javaClass, json);
         // a null message is the Error's empty one
         assert.equal(ex.message, message === 'null' ? '' : JSON.parse(message), json);
@@ -180,7 +180,7 @@ test('BigDecimal and RoundingMode are java.math\'s: their names, and an Arithmet
   assert.equal(BigDecimal.__class, 'java.math.BigDecimal');
   assert.equal(RoundingMode[RoundingMode.HALF_UP], 'HALF_UP');
   assert.throws(() => new BigDecimal('1').divide(new BigDecimal('0')), (ex) => {
-    assert.ok(ex instanceof ArithmeticException);
+    assert.ok(ex instanceof ArithmeticError);
     assert.deepEqual(Array.from(ex.__classes), ['java.lang.Throwable', 'java.lang.ArithmeticException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
     assert.equal(ex.message, 'Division by zero');
     return true;

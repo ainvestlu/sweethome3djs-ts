@@ -107,7 +107,7 @@ class FurnitureCatalog {
                 return;
             }
         }
-        throw new IllegalArgumentException("catalog doesn't contain piece " + piece.getName());
+        throw new IllegalArgumentError("catalog doesn't contain piece " + piece.getName());
     }
 
     /**

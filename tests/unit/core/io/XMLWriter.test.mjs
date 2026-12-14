@@ -22,7 +22,7 @@ import vm from 'node:vm';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['CoreTools.js'] });
-const { XMLWriter, StringWriter, IndexOutOfBoundsException } = page;
+const { XMLWriter, StringWriter, IndexOutOfBoundsError } = page;
 const { BigDecimal } = page;
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm)
 
@@ -361,7 +361,7 @@ test('write(char[], int, int) and write(String, int, int) of null throw NullPoin
 test('writeEndElement() with no element open throws EmptyStackException and writes nothing (XW:65-66) (defect 220)', () => {
   // XW:66: Stack.pop of an empty stack throws java.util.EmptyStackException, whose message is null (printed by OpenJDK 21:
   // "java.util.EmptyStackException: null", the declaration alone written; after <a/>, "<a/>" and nothing more)
-  const emptyStack = (e) => e instanceof page.EmptyStackException && e.message === ''
+  const emptyStack = (e) => e instanceof page.EmptyStackError && e.message === ''
     && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.util.EmptyStackException',
       'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
   const out = new StringWriter();
@@ -375,7 +375,7 @@ test('writeEndElement() with no element open throws EmptyStackException and writ
 });
 
 /** Java's StringIndexOutOfBoundsException of the given message, as the core makes it (docs/TESTING.md, "Java exceptions in the core"). */
-const stringIndexOutOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsException && e.message === message
+const stringIndexOutOfBounds = (message) => (e) => e instanceof IndexOutOfBoundsError && e.message === message
   && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
     'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
 

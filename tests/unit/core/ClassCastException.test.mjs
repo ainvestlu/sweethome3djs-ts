@@ -10,26 +10,26 @@ import assert from 'node:assert/strict';
 import { loadCore, pageErrorClass } from '../support/core.mjs';
 
 const page = loadCore();
-const { ClassCastException } = page;
+const { ClassCastError } = page;
 
 test('new ClassCastException(message) is an Error with the message and the Java classes (java.lang.ClassCastException)', () => {
-  const exception = new ClassCastException('cannot cast');
+  const exception = new ClassCastError('cannot cast');
   assert.ok(exception instanceof pageErrorClass(page));
-  assert.ok(exception instanceof ClassCastException);
-  assert.equal(exception.constructor, ClassCastException);
+  assert.ok(exception instanceof ClassCastError);
+  assert.equal(exception.constructor, ClassCastError);
   assert.equal(exception.message, 'cannot cast');
   assert.deepEqual(Array.from(exception.__classes), ['java.lang.Throwable', 'java.lang.ClassCastException', 'java.lang.Object',
     'java.lang.RuntimeException', 'java.lang.Exception']);
   // the classes are listed on each exception, not shared
   exception.__classes.push('x');
-  assert.equal(new ClassCastException('m').__classes.length, 5);
+  assert.equal(new ClassCastError('m').__classes.length, 5);
   assert.equal(String(exception), 'Error: cannot cast');
   assert.equal(typeof exception.stack, 'string');
 });
 
 test('ClassCastException.cannotCast(fromClass, toClass) has OpenJDK 21\'s message for two classes of the application', () => {
-  const exception = ClassCastException.cannotCast('com.eteks.sweethome3d.model.Camera', 'com.eteks.sweethome3d.model.ObserverCamera');
-  assert.ok(exception instanceof ClassCastException);
+  const exception = ClassCastError.cannotCast('com.eteks.sweethome3d.model.Camera', 'com.eteks.sweethome3d.model.ObserverCamera');
+  assert.ok(exception instanceof ClassCastError);
   assert.equal(exception.message, 'class com.eteks.sweethome3d.model.Camera cannot be cast to class '
     + 'com.eteks.sweethome3d.model.ObserverCamera (com.eteks.sweethome3d.model.Camera and '
     + 'com.eteks.sweethome3d.model.ObserverCamera are in unnamed module of loader \'app\')');

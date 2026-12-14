@@ -1,7 +1,9 @@
 // bin/lib/build-dist.mjs: writes sh3djs/dist/ (committed) from the compiled core and the committed sources. Run by bin/build.
 //
-// Usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <zip.js> <scratch dir>
-//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.logic.json), a build intermediate outside the repo
+// Usage: node bin/lib/build-dist.mjs <Bridges.js> <SweetHome3D.js> <zip.js> <scratch dir>
+//   <Bridges.js>      the bridges compiled by tsc (sh3djs/tsconfig.bridges.json), a build intermediate outside the repo: dist/lib/core.min.js
+//                     is these, then what is left of src/core.js, minified
+//   <SweetHome3D.js>  the core compiled by tsc (sh3djs/tsconfig.logic.json, which references the bridges project), likewise
 //   <zip.js>          the zip library alone compiled by tsc (sh3djs/tsconfig.worker.json), likewise: dist/lib/zip.min.js
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
@@ -19,7 +21,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadOrderProblems, pageScripts } from './load-order.mjs';
+import { programFiles } from './core-files.mjs';
+import { loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -44,9 +47,9 @@ function fail(message) {
   process.exit(1);
 }
 
-const [corePath, zipPath, scratch] = process.argv.slice(2);
-if (!corePath || !zipPath || !scratch || process.argv.length !== 5) {
-  fail('usage: node bin/lib/build-dist.mjs <SweetHome3D.js> <zip.js> <scratch dir>');
+const [bridgesPath, corePath, zipPath, scratch] = process.argv.slice(2);
+if (!bridgesPath || !corePath || !zipPath || !scratch || process.argv.length !== 6) {
+  fail('usage: node bin/lib/build-dist.mjs <Bridges.js> <SweetHome3D.js> <zip.js> <scratch dir>');
 }
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
@@ -98,6 +101,16 @@ function replaceAll(bytes, from, to) {
   }
   parts.push(bytes.subarray(start));
   return Buffer.concat(parts);
+}
+
+// core.min.js's licence header, from the first file of the bridges project, which keeps core.js's upstream header under one added line:
+// its first line, then the upstream lines (the added line and its separator skipped), 24 lines in all, with core.js's name replaced
+const BRIDGES_HEADER_FILE = 'bridges/Errors.ts';
+function bridgesLicenceHeader() {
+  const file = lines(src(BRIDGES_HEADER_FILE));
+  // the upstream header has one doc line with a trailing space (` * `, between the two copyright lines), which the style gate refuses in a TypeScript file
+  const header = Buffer.concat([file[0], ...file.slice(3, 26)]).toString('latin1').replace(/(Space Mushrooms <info@sweethome3d\.com>\n) \*\n/, '$1 * \n');
+  return replaceAll(Buffer.from(header, 'latin1'), 'core.js', `core.min.js  version ${VERSION}`);
 }
 
 // The licence header of a minified file: the first count lines of a source, its name replaced by the minified file's
@@ -152,7 +165,7 @@ fs.mkdirSync(stageLib, { recursive: true });
 const write = (name, ...parts) => fs.writeFileSync(path.join(stageLib, name), Buffer.concat(parts));
 
 // commonLibrariesDistribution
-write('core.min.js', licenceHeader('core.js', 24, 'core.min.js'), minify(src('core.js'), 'src/core.js'));
+write('core.min.js', bridgesLicenceHeader(), minify(Buffer.concat([read(bridgesPath), src('core.js')]), 'core.js (the compiled bridges + src/core.js)'));
 write('triangulator.min.js',
   licenceHeader('Triangulator.js', 41, 'triangulator.min.js'),
   minify(src('Triangulator.js'), 'src/Triangulator.js'));
@@ -171,9 +184,11 @@ write('recorderworker.min.js',
 // The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
+const bridgeFiles = programFiles(ROOT, 'bridges').filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  'lib/core.min.js': () => [sourcePart('core.js')],
+  // each file of the bridges project is a part (carry item 78), then what is left of core.js
+  'lib/core.min.js': () => [...transpiledParts(ROOT, bridgeFiles), sourcePart('core.js')],
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
   'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
   'lib/recorderworker.min.js': () => RECORDER_WORKER_SOURCES.map(sourcePart),

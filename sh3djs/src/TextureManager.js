@@ -85,7 +85,7 @@ TextureManager.prototype.loadTexture = function(content, angle, synchronous, tex
   }
   if (synchronous 
       && !content.isStreamURLReady()) {
-    throw new IllegalStateException("Can't run synchronously with unavailable URL");
+    throw new IllegalStateError("Can't run synchronously with unavailable URL");
   }    
   var textureManager = this;
   var contentUrl = content.getURL();

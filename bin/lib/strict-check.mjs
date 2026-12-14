@@ -2,8 +2,9 @@
 //
 // sh3djs/strict-files.json lists, sorted, the core and page files that a stage 3 commit finished: each must compile with no
 // `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
-// the single concatenated output): the strict pass is a separate --noEmit program over sh3djs/tsconfig.logic.json's files with
-// `types: []`, keeping only the diagnostics whose file is listed.
+// the single concatenated output): the strict pass is a separate --noEmit program over the files of both projects (the bridges project's
+// sh3djs/tsconfig.bridges.json, then sh3djs/tsconfig.logic.json, which references it) with `types: []`, keeping only the diagnostics whose
+// file is listed.
 //
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
@@ -19,7 +20,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { logicFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
+import { programFiles, projectFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 import { referencesIn } from './java-names.mjs';
 import { TS_NAMES } from './java-signatures.mjs';
@@ -30,14 +31,14 @@ const ts = createRequire(import.meta.url)('typescript');
 
 const CONFIG = 'sh3djs/tsconfig.logic.json';
 
-/** The list's own problems: an array of strings, sorted, unique, each an existing .ts file of the logic project (<logicFiles>, repo-relative). */
+/** The list's own problems: an array of strings, sorted, unique, each an existing .ts file of a project (<core>: the files of projectFiles, repo-relative). */
 export function listProblems(list, core) {
   if (!Array.isArray(list)) return [`${LIST_PATH}: must be an array of paths`];
   if (list.some((e) => typeof e !== 'string')) return [`${LIST_PATH}: entries must be strings`];
   const out = [];
   const known = new Set(core);
   list.forEach((e, i) => {
-    if (!known.has(e)) out.push(`${LIST_PATH}: ${e} is not a file of the logic project`);
+    if (!known.has(e)) out.push(`${LIST_PATH}: ${e} is not a file of a project`);
     if (i > 0 && list[i - 1] === e) out.push(`${LIST_PATH}: duplicate entry ${e}`);
   });
   const sorted = [...list].sort();
@@ -65,7 +66,7 @@ export function projectProblems(root) {
   }
   const out = [];
   for (const f of pageFilesOnDisk(root)) {
-    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)`);
+    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.${f.startsWith('sh3djs/src/bridges/') ? 'bridges' : 'logic'}.json)`);
   }
   for (const [f, names] of count) {
     if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a page file is in one project, once`);
@@ -73,11 +74,11 @@ export function projectProblems(root) {
   return out;
 }
 
-/** The page .ts files of the logic project that are not on the strict list: a converted page file is strict from its birth (docs/TYPING.md). */
+/** The page .ts files of a project (the bridges included) that are not on the strict list: a converted page file is strict from its birth (docs/TYPING.md). */
 export function pageListProblems(list, files) {
   const listed = new Set(list);
   return files.filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/') && !listed.has(f))
-    .map((f) => `${f}: a page .ts file of the logic project that is not on ${LIST_PATH} (it is strict from its birth)`);
+    .map((f) => `${f}: a page .ts file of a project that is not on ${LIST_PATH} (it is strict from its birth)`);
 }
 
 /** The page's bans (P1-T2), as `path:line: <label>`, over the page .ts files of `files` (repo-relative; the core has its own idiom table). */
@@ -154,8 +155,9 @@ export function workerProblems(root) {
 }
 
 /**
- * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of
- * <root>/sh3djs/tsconfig.logic.json's files, strict, no emit, `types: []`; diagnostics of unlisted files are dropped.
+ * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of the files of
+ * both projects under <root> (`programFiles(root, 'logic')`: the bridges project's, then the logic project's), strict, no emit, `types: []`;
+ * diagnostics of unlisted files are dropped.
  */
 export function strictProblems(root, files) {
   if (files.length === 0) return [];
@@ -173,14 +175,14 @@ export function strictProblems(root, files) {
   return out;
 }
 
-/** The program of <root>/sh3djs/tsconfig.logic.json's files, strict, no emit, `types: []`. */
+/** The program of the files of both projects, with the logic project's options, strict, no emit, `types: []` (one program: the bridges project's declarations are its own files here). */
 function strictProgram(root) {
   const configPath = join(root, CONFIG);
   const read = ts.readConfigFile(configPath, ts.sys.readFile);
   if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
-  const options = { ...parsed.options, strict: true, noEmit: true, types: [] };
-  return ts.createProgram({ rootNames: parsed.fileNames, options });
+  const options = { ...parsed.options, strict: true, noEmit: true, types: [], composite: false, declaration: false };
+  return ts.createProgram({ rootNames: programFiles(root, 'logic').map((f) => join(root, f)), options });
 }
 
 /**
@@ -381,7 +383,7 @@ function main(argv) {
     return 2;
   }
   const root = resolve(argv[1] ?? join(dirname(fileURLToPath(import.meta.url)), '../..'));
-  const core = logicFiles(root);
+  const core = projectFiles(root).map((p) => p.path);
   let list;
   try { list = readList(root); } catch (e) {
     console.error(e.message);

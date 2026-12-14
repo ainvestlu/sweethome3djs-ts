@@ -192,7 +192,7 @@ CoreTools.getStringFromKey = function(resourceBundles, key, parameters) {
       return CoreTools.format.apply(null, [resourceBundles[i][key]].concat(Array.prototype.slice.call(arguments, 2)));
     }
   }
-  throw new IllegalArgumentException("Can't find resource bundle for " + key);
+  throw new IllegalArgumentError("Can't find resource bundle for " + key);
 }
 
 /**

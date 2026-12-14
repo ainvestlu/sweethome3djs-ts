@@ -61,7 +61,7 @@ test('a support of null source fires nothing without listener and refuses to bui
   support.fireCollectionChanged({ name: 'an item' }, CollectionEvent.Type.ADD);
   support.fireCollectionChanged({ name: 'an item' }, 0, CollectionEvent.Type.ADD);
   const events = recorder(support);
-  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  const refused = (e) => e instanceof page.IllegalArgumentError && e.message === 'null source';
   assert.throws(() => support.fireCollectionChanged({ name: 'an item' }, CollectionEvent.Type.ADD), refused);
   assert.throws(() => support.fireCollectionChanged({ name: 'an item' }, 0, CollectionEvent.Type.DELETE), refused);
   assert.equal(events.length, 0);

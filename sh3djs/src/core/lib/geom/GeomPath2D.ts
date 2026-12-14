@@ -110,7 +110,7 @@ abstract class GeomPath2D implements Shape {
     /** Sets the winding rule for this path to the specified value: <code>WIND_EVEN_ODD</code> or <code>WIND_NON_ZERO</code>. */
     public setWindingRule(rule: number): void {
         if (rule !== GeomPath2D.WIND_EVEN_ODD && rule !== GeomPath2D.WIND_NON_ZERO) {
-            throw new IllegalArgumentException("winding rule must be WIND_EVEN_ODD or WIND_NON_ZERO");
+            throw new IllegalArgumentError("winding rule must be WIND_EVEN_ODD or WIND_NON_ZERO");
         }
         this.windingRule = rule;
     }

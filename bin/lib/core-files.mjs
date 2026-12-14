@@ -5,6 +5,9 @@ import { join, relative, sep } from 'node:path';
 
 export const LIST_PATH = 'sh3djs/strict-files.json';
 const LOGIC_CONFIG = 'sh3djs/tsconfig.logic.json';
+const BRIDGES_CONFIG = 'sh3djs/tsconfig.bridges.json';
+/** The projects whose files the gates read, in build order: each one's config, and the projects it references (their files come first). */
+const PROJECTS = [{ name: 'bridges', config: BRIDGES_CONFIG, references: [] }, { name: 'logic', config: LOGIC_CONFIG, references: ['bridges'] }];
 
 /** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
 export function coreFiles(root) {
@@ -60,6 +63,37 @@ export function logicFiles(root) {
     .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.startsWith('src/core/'))
     .map((f) => `sh3djs/${f}`);
   return [...coreFiles(root), ...page].sort();
+}
+
+/** The `files` of a project's config, repo-relative; none when the project has no config (a scratch tree of a test). */
+function configFiles(root, config) {
+  try {
+    return JSON.parse(readFileSync(join(root, config), 'utf8')).files.map((f) => `sh3djs/${f}`);
+  } catch (e) {
+    if (e.code === 'ENOENT') return [];
+    throw e;
+  }
+}
+
+/**
+ * Every .ts file of every project (declaration files are not code) under <root>, `{ project: 'bridges'|'logic', path }`, repo-relative with
+ * '/', the bridges project's first, each project's sorted: the files the strict list, the coverage record and the typing debt cover.
+ * `logicFiles` keeps the logic project's alone.
+ */
+export function projectFiles(root) {
+  const bridges = configFiles(root, BRIDGES_CONFIG).filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).sort();
+  return [...bridges.map((path) => ({ project: 'bridges', path })), ...logicFiles(root).map((path) => ({ project: 'logic', path }))];
+}
+
+/**
+ * The files of a program of `project` ('bridges' or 'logic'): the files of the projects it references, in their order, then its own, a file
+ * listed by both once (the ES floor declarations): the declaration files and the sources, repo-relative, in the order tsc reads them.
+ */
+export function programFiles(root, project) {
+  const wanted = PROJECTS.find((p) => p.name === project);
+  if (!wanted) throw new Error(`unknown project ${project}`);
+  const names = [...wanted.references, wanted.name];
+  return [...new Set(names.flatMap((n) => configFiles(root, PROJECTS.find((p) => p.name === n).config)))];
 }
 
 /**

@@ -2,11 +2,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, symlinkSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync, mkdirSync, rmSync, copyFileSync, symlinkSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadFacts, loadOrderProblems, pageScripts } from '../../bin/lib/load-order.mjs';
+import { createHash } from 'node:crypto';
+import { loadFacts, loadOrderProblems, pageScripts, transpiledParts } from '../../bin/lib/load-order.mjs';
+
+// the first 24 lines of dist/lib/core.min.js (its licence header) at the plan's base, 0019224, from core.js's upstream header: the sha256 of those bytes
+const CORE_HEADER_SHA256 = 'ff81a934b402de9135bbd1ae2848753f0576e4c3c3da34e1548725f325adb8ea';
 
 const BASE = 'function Base() {}\nBase.prototype.go = function() {};\n';
 const SUB = 'function Sub() {}\nSub.prototype = Object.create(Base.prototype);\n';
@@ -65,20 +69,28 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'bin/lib'), { recursive: true });
     mkdirSync(join(tmp, 'sh3djs'));
     mkdirSync(join(tmp, 'out'));
-    for (const f of ['build-dist.mjs', 'load-order.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
+    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
     for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
-    for (const l of ['src', 'lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
+    for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
+    // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
+    mkdirSync(join(tmp, 'sh3djs/src/bridges'), { recursive: true });
+    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
+    copyFileSync(join(root, 'sh3djs/src/bridges/Errors.ts'), join(tmp, 'sh3djs/src/bridges/Errors.ts'));
+    const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
+    bridgesConfig(['Errors.ts']);
+    writeFileSync(join(tmp, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: [] }));
     mkdirSync(join(tmp, 'dev'));
     const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
     writeFileSync(join(tmp, 'dev/index.html'), page);
     copyFileSync(join(root, 'dev/main.js'), join(tmp, 'dev/main.js'));
     const script = join(tmp, 'bin/lib/build-dist.mjs');
     writeFileSync(join(tmp, 'zip.js'), 'var z = 1;\n');
+    writeFileSync(join(tmp, 'bridges.js'), 'var bridged = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'core.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });
       mkdirSync(join(tmp, 'out'));
-      return spawnSync(process.execPath, [script, join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
+      return spawnSync(process.execPath, [script, join(tmp, 'bridges.js'), join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
     };
     let r = run('var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
     assert.equal(r.status, 1);
@@ -98,6 +110,30 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
     assert.match(r.stderr, /the page loads a global before its definition:[^]*defines it later in the bundle/);
+    // core.min.js: each file of the bridges project is its own part (carry item 78), then src/core.js. A bridges file reading at load a namespace that a later file
+    // of the project defines fails naming both files; one reading what src/core.js defines fails too, as core.js comes after the bridges
+    writeFileSync(join(tmp, 'dev/index.html'), page);
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'namespace Early {\n    export const x: number = Later.y;\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Later.ts'), 'namespace Later {\n    export const y: number = 1;\n}\n');
+    bridgesConfig(['Errors.ts', 'Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Later is used while loading but sh3djs\/src\/bridges\/Later\.ts defines it later in the bundle/);
+    bridgesConfig(['Errors.ts', 'Later.ts', 'Early.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'var early = System;\n');
+    bridgesConfig(['Errors.ts', 'Early.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: System is used while loading but src\/core\.js defines it later in the bundle/);
+    // core.min.js's licence header keeps the bytes it had before the bridges were TypeScript: its 24 lines, the upstream header of core.js under core.min.js's name
+    bridgesConfig(['Errors.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    const minified = readFileSync(join(tmp, 'sh3djs/dist/lib/core.min.js'), 'utf8');
+    assert.equal(createHash('sha256').update(minified.split('\n').slice(0, 24).join('\n') + '\n').digest('hex'), CORE_HEADER_SHA256);
+    assert.equal(readFileSync(join(root, 'sh3djs/dist/lib/core.min.js'), 'utf8').split('\n').slice(0, 24).join('\n') + '\n', minified.split('\n').slice(0, 24).join('\n') + '\n');
+    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (which starts with System)
+    assert.match(minified.split('\n')[24], /^var bridged=1,System=\{\};/);
   } finally { rmSync(tmp, { recursive: true }); }
 });
 
@@ -111,4 +147,19 @@ test('the real page loads the five bundles and main.js, in that order (the chain
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
     'lib/core.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);
+});
+
+test('transpiledParts makes each file of a project a part named by its path, so that a file reading at load what a later file defines is found naming both (carry item 78)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'load-order-parts-'));
+  try {
+    mkdirSync(join(tmp, 'p'));
+    writeFileSync(join(tmp, 'p/a.ts'), 'interface Shape { n: number; }\nvar first: Shape = { n: Later.y };\n');
+    writeFileSync(join(tmp, 'p/b.ts'), 'namespace Later {\n    export const y: number = 1;\n}\n');
+    const parts = transpiledParts(tmp, ['p/a.ts', 'p/b.ts']);
+    assert.deepEqual(parts.map((p) => p.name), ['p/a.ts', 'p/b.ts']);
+    assert.ok(!parts[0].text.includes('interface'), 'a type is gone from the part');
+    assert.equal(loadOrderProblems(parts).length, 1);
+    assert.match(loadOrderProblems(parts)[0], /^p\/a\.ts:\d+: Later is used while loading but p\/b\.ts defines it later in the bundle$/);
+    assert.deepEqual(loadOrderProblems(transpiledParts(tmp, ['p/b.ts', 'p/a.ts'])), []);
+  } finally { rmSync(tmp, { recursive: true }); }
 });

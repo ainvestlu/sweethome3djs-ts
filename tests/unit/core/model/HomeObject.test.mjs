@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray, plain } from '../../support/core.mjs';
 
 const page = loadCore();
-const { HomeObject, Label, URLContent, IllegalArgumentException } = page;
+const { HomeObject, Label, URLContent, IllegalArgumentError } = page;
 const UUID_SUFFIX = /-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 class TestObject extends HomeObject {
@@ -36,7 +36,7 @@ test('HomeObject() makes an id with the prefix "object"', () => {
 test('HomeObject(String) keeps the id and refuses a null one', () => {
   // HO:69-74: id == null throws IllegalArgumentException("ID must exist"), else this.id = id; HO:171 getId
   assert.equal(new TestObject('my-id').getId(), 'my-id');
-  assert.throws(() => new TestObject(null), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new TestObject(null), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
 });
 
 test('addPropertyChangeListener(listener) hears every property and removePropertyChangeListener(listener) stops it', () => {
@@ -115,8 +115,8 @@ test('setProperty(String, Object) takes a Content, which getContentProperty retu
 test('setProperty(String, Object) refuses a value that is neither a String nor a Content', () => {
   // HO:236-240: IllegalArgumentException("Property value can be only a string or a content, not an instance of " + class)
   const object = label();
-  assert.throws(() => object.setProperty('number', 42), (e) => e instanceof IllegalArgumentException);
-  assert.throws(() => object.setProperty('object', {}), (e) => e instanceof IllegalArgumentException);
+  assert.throws(() => object.setProperty('number', 42), (e) => e instanceof IllegalArgumentError);
+  assert.throws(() => object.setProperty('object', {}), (e) => e instanceof IllegalArgumentError);
   assert.equal(object.getProperty('number'), null);
 });
 
@@ -465,12 +465,12 @@ test('setProperty(String, Object) names the class of a refused value in its mess
   // class). A plain object or one without a constructor has no Java class: only the exception and the "class " prefix are checked
   const message = 'Property value can be only a string or a content, not an instance of class ';
   const refused = (value, className) => assert.throws(() => label().setProperty('k', value),
-    (e) => e instanceof IllegalArgumentException && e.message === message + className);
+    (e) => e instanceof IllegalArgumentError && e.message === message + className);
   refused(label(), 'com.eteks.sweethome3d.model.Label');
   refused(42, 'Number');
   for (const value of [{}, Object.create(null)]) {
     assert.throws(() => label().setProperty('k', value),
-      (e) => e instanceof IllegalArgumentException && e.message.startsWith(message));
+      (e) => e instanceof IllegalArgumentError && e.message.startsWith(message));
   }
 });
 

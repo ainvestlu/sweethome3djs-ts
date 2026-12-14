@@ -77,7 +77,8 @@ test('getStroke gives the cap, the join, the dashes scaled by the thickness and 
       answer = [bits(stroke.getLineWidth()), stroke.getEndCap(), stroke.getLineJoin(), bits(stroke.getMiterLimit()), bits(stroke.getDashPhase()),
         array === null ? '-' : plain(array).map(bits).join(';')].join(' ');
     } catch (ex) {
-      answer = `ERR ${ex.constructor.name}: ${ex.message}`;
+      // the Java program prints the class's simple name: a bridge lists its Java class in __classes
+      answer = `ERR ${ex.__classes === undefined ? ex.constructor.name : ex.__classes[1].split('.').pop()}: ${ex.message}`;
     }
     assert.equal(answer, java, input);
   }

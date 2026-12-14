@@ -2520,7 +2520,7 @@ PlanComponent.prototype.createTransferData = function(dataType) {
  * @return {HTMLImageElement}
  */
 PlanComponent.prototype.getClipboardImage = function() {
-  throw new UnsupportedOperationException("Not implemented");
+  throw new UnsupportedOperationError("Not implemented");
 }
 
 /**
@@ -2539,7 +2539,7 @@ PlanComponent.prototype.isFormatTypeSupported = function(formatType) {
  * @param {Object} settings
  */
 PlanComponent.prototype.exportData = function(out, formatType, settings) {
-  throw new UnsupportedOperationException("Unsupported format " + formatType);
+  throw new UnsupportedOperationError("Unsupported format " + formatType);
 }
 
 /**
@@ -6359,7 +6359,7 @@ PlanComponent.prototype.dispose = function() {
  * @return {Object}
  */
 PlanComponent.prototype.getHorizontalRuler = function() {
-  throw new UnsupportedOperationException("No rulers");
+  throw new UnsupportedOperationError("No rulers");
 }
 
 /**
@@ -6367,7 +6367,7 @@ PlanComponent.prototype.getHorizontalRuler = function() {
  * @return {Object}
  */
 PlanComponent.prototype.getVerticalRuler = function() {
-  throw new UnsupportedOperationException("No rulers");
+  throw new UnsupportedOperationError("No rulers");
 }
 
 

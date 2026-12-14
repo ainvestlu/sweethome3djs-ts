@@ -133,7 +133,7 @@ test('HomeEnvironment(String, int, HomeTexture, int, HomeTexture, int, float) ke
 });
 
 // HomeEnvironment.java at bb90e71 again, cited HE:<line> as in the first tests.
-const { Camera, IllegalArgumentException } = page;
+const { Camera, IllegalArgumentError } = page;
 const { DrawingMode } = HomeEnvironment;
 
 /** The events a listener added to <code>environment</code> hears, as [name, old value, new value]. */
@@ -176,7 +176,7 @@ test('HomeEnvironment(int, HomeTexture, int, int, float) keeps a null ground tex
 
 test('HomeEnvironment(String) and HomeEnvironment(String, int, HomeTexture, int, HomeTexture, int, float) refuse a null id', () => {
   // HE:94, HE:132 super(id); HO:70-72 throws IllegalArgumentException("ID must exist"); printed by OpenJDK 21
-  const refused = (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist';
+  const refused = (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist';
   assert.throws(() => new HomeEnvironment(null), refused);
   assert.throws(() => new HomeEnvironment(null, 1, null, 2, null, 3, 0), refused);
 });
@@ -387,7 +387,7 @@ test('HomeEnvironment.setVideoAspectRatio names the refused ratio by its name (d
   for (const name of ['FREE_RATIO', 'VIEW_3D_RATIO']) {
     const environment = new HomeEnvironment('env-refused');
     assert.throws(() => environment.setVideoAspectRatio(AspectRatio[name]),
-      (e) => e instanceof IllegalArgumentException && e.message === `Unsupported aspect ratio ${name}`, name);
+      (e) => e instanceof IllegalArgumentError && e.message === `Unsupported aspect ratio ${name}`, name);
   }
 });
 

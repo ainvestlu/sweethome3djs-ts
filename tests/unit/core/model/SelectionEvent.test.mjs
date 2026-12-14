@@ -30,7 +30,7 @@ test('SelectionEvent(Object, List, List) keeps the old and the new selection', (
 // `if (source == null) throw new IllegalArgumentException("null source");`, so both shapes refuse a null source at super(source)
 // (SE:45; SE:37 delegates to it).
 test('SelectionEvent(Object, List) and SelectionEvent(Object, List, List) refuse a null source (SE:45 super(source), java.util.EventObject: IllegalArgumentException "null source") (defect 18)', () => {
-  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  const refused = (e) => e instanceof page.IllegalArgumentError && e.message === 'null source';
   assert.throws(() => new SelectionEvent(null, pageArray(page, ['a'])), refused);
   assert.throws(() => new SelectionEvent(null, pageArray(page, ['a']), pageArray(page, ['b'])), refused);
 });

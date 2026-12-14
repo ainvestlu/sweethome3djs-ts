@@ -242,14 +242,14 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   `JavaString.valueOf(char[], int, int)` (`sh3djs/src/core.js`, Java's string range checks, used by `ObjectProperty` and
   `XMLWriter`) and `StringBuilder.setLength` (used by `HomeXMLExporter`) do; only `__classes` tells a subclass apart. The message is
   OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
-- **IllegalArgumentException**, **IllegalStateException**, **UnsupportedOperationException**, **ParseException**, **NumberFormatException**,
-  **EmptyStackException**, **ClassCastException**, **NoSuchElementException** and **ConcurrentModificationException** are the bridges of
-  `sh3djs/src/core.js` (`new IllegalArgumentException(...)`), made as the IndexOutOfBoundsException bridge is (all by the one function
-  `javaException`): an `Error` and an instance of the bridge, its classes in `__classes`. A test that prints a thrown exception's class
+- **IllegalArgumentError**, **IllegalStateError**, **UnsupportedOperationError**, **ParseError**, **NumberFormatError**,
+  **EmptyStackError**, **ClassCastError**, **NoSuchElementError** and **ConcurrentModificationError** (the bridges of the Java exceptions of those
+  names) are in `sh3djs/src/bridges/Errors.ts` (`new IllegalArgumentError(...)`), made as the IndexOutOfBoundsError bridge is (all by the one function
+  `errorClass`); the harness loads the compiled bridges project (`Bridges.js`) before `src/core.js` for `core.min.js`. Each is an `Error` and an instance of the bridge, its classes in `__classes`. A test that prints a thrown exception's class
   reads `ex.__classes[1]` (`tests/unit/support/wizard-trace.mjs`), never the constructor's name. `NumberFormatException` comes from `Float.parseFloat`,
   `Integer.parseInt`, `Long.parseLong` and `new BigDecimal(String)` (with Java's messages; it is not an instance of the
-  IllegalArgumentException bridge, although it lists it in `__classes`: a test or a helper that must treat it as one, as `HomeXMLHandler`'s `ignoreIllegalArgument` does, checks `__classes`, defect 250), `EmptyStackException` from `XMLWriter` and `HomeXMLHandler`'s stacks, `ClassCastException`
-  (`ClassCastException.cannotCast(from, to)`, OpenJDK 21's message) from `HomeXMLHandler`'s cast of a camera.
+  IllegalArgumentError bridge, although it lists it in `__classes`: a test or a helper that must treat it as one, as `HomeXMLHandler`'s `ignoreIllegalArgument` does, checks `__classes`, defect 250), `EmptyStackError` from `XMLWriter` and `HomeXMLHandler`'s stacks, `ClassCastError`
+  (`ClassCastError.cannotCast(from, to)`, OpenJDK 21's message) from `HomeXMLHandler`'s cast of a camera.
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:
   the page runs in its own realm, and `page.TypeError` is undefined) or the `__classes` and the message.
 

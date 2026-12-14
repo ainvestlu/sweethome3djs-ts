@@ -382,7 +382,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
         piece.setLevel(this.getLevel());
         // ArrayList.add(int, E): an index out of [0, size] throws (defect 177; message printed by OpenJDK 21)
         if (index < 0 || index > this.furniture.length) {
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.furniture.length);
+            throw new IndexOutOfBoundsError("Index: " + index + ", Size: " + this.furniture.length);
         }
         this.furniture.splice(index, 0, piece);
         piece.addPropertyChangeListener(this.furnitureListener);
@@ -403,7 +403,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
                 this.furniture.splice(index, 1);
                 this.updateLocationAndSize(this.furniture, this.getAngle(), false);
             } else {
-                throw new IllegalStateException("Group can't be empty");
+                throw new IllegalStateError("Group can't be empty");
             }
         }
     }
@@ -563,7 +563,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setIcon(icon: Content | null): void {
-        throw new IllegalStateException("Can't set icon of a group");
+        throw new IllegalStateError("Can't set icon of a group");
     }
 
     /**
@@ -577,7 +577,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setPlanIcon(planIcon: Content | null): void {
-        throw new IllegalStateException("Can't set plan icon of a group");
+        throw new IllegalStateError("Can't set plan icon of a group");
     }
 
     /**
@@ -591,7 +591,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setModel(model: Content | null): void {
-        throw new IllegalStateException("Can't set model of a group");
+        throw new IllegalStateError("Can't set model of a group");
     }
 
     /**
@@ -605,7 +605,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setModelSize(modelSize: number | null): void {
-        throw new IllegalStateException("Can't set model size of a group");
+        throw new IllegalStateError("Can't set model size of a group");
     }
 
     /**
@@ -619,7 +619,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setModelRotation(modelRotation: number[][]): void {
-        throw new IllegalStateException("Can't set model rotation of a group");
+        throw new IllegalStateError("Can't set model rotation of a group");
     }
 
     /**
@@ -640,7 +640,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setModelFlags(modelFlags: number): void {
-        throw new IllegalStateException("Can't set model flags attribute of a group");
+        throw new IllegalStateError("Can't set model flags attribute of a group");
     }
 
     /**
@@ -655,7 +655,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @deprecated
      */
     public setBackFaceShown(backFaceShown: boolean): void {
-        throw new IllegalStateException("Can't set back face shown attribute of a group");
+        throw new IllegalStateError("Can't set back face shown attribute of a group");
     }
 
     /**
@@ -702,7 +702,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
      * @throws IllegalStateException
      */
     public setStaircaseCutOutShape(staircaseCutOutShape: string | null): void {
-        throw new IllegalStateException("Can't set staircase cut out shape of a group");
+        throw new IllegalStateError("Can't set staircase cut out shape of a group");
     }
 
     /**
@@ -749,7 +749,7 @@ class HomeFurnitureGroup extends HomePieceOfFurniture {
         for (let index = 0; index < this.furniture.length; index++) {
             const piece = this.furniture[index];
             if (piece.getPrice() != null) {
-                throw new UnsupportedOperationException("Can't change the price of a group containing pieces with a price");
+                throw new UnsupportedOperationError("Can't change the price of a group containing pieces with a price");
             }
         }
         super.setPrice(price);

@@ -206,7 +206,7 @@ test('Wall.clone(List) clones the walls, ids included, and keeps the joins betwe
 // relative (P3-C), relative to the larger coordinate of the corner and at least 1 cm, as a float near 0 holds the rounding of the
 // larger values it was computed from (Java's corner (104.99999, -6.1035156E-5) of a half circle is (105, -1.1E-13) in doubles).
 const TypeErrorOfPage = vm.runInContext('TypeError', page);
-const { IllegalArgumentException, HomeTexture } = page;
+const { IllegalArgumentError, HomeTexture } = page;
 
 /** The events the wall fires, as [property, old value, new value]. */
 function events(target) {
@@ -245,8 +245,8 @@ const roundWall = (xStart, yStart, xEnd, yEnd, thickness, arcExtent) => {
 test('Wall(String, ...) refuses a null id, and the other fields start at the Java defaults (Wall.java:47-73, 123-132)', () => {
   // HomeObject.java:69-72: IllegalArgumentException("ID must exist"). Printed by OpenJDK 21: no arc, no joins, no height at end, no
   // colors, textures or baseboards, shininess 0, no top color, no level, not trapezoidal
-  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250, null), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
-  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250, null), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
+  assert.throws(() => new Wall(null, 0, 0, 100, 0, 10, 250), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
   const fresh = new Wall('d', 0, 0, 100, 0, 10, 250);
   for (const getter of ['getArcExtent', 'getHeightAtEnd', 'getLeftSideColor', 'getRightSideColor', 'getLeftSideTexture',
     'getRightSideTexture', 'getLeftSideBaseboard', 'getRightSideBaseboard', 'getTopColor', 'getLevel', 'getPattern']) {

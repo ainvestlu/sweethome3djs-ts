@@ -103,6 +103,6 @@ class TexturesCatalog {
                 return;
             }
         }
-        throw new IllegalArgumentException("catalog doesn't contain texture " + texture.getName());
+        throw new IllegalArgumentError("catalog doesn't contain texture " + texture.getName());
     }
 }

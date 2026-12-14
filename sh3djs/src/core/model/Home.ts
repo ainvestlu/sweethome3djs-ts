@@ -532,7 +532,7 @@ class Home {
      */
     private static checkIndexForAdd(index: number, size: number): void {
         if (index < 0 || index > size) {
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+            throw new IndexOutOfBoundsError("Index: " + index + ", Size: " + size);
         }
     }
 
@@ -1435,13 +1435,13 @@ class Home {
                 try {
                     return Long.parseLong(value);
                 } catch (ex) {
-                    if (!(ex instanceof NumberFormatException)) {
+                    if (!(ex instanceof NumberFormatError)) {
                         throw ex;
                     }
                     return Double.parseDouble(value);
                 }
             } catch (ex) {
-                if (!(ex instanceof NumberFormatException)) {
+                if (!(ex instanceof NumberFormatError)) {
                     throw ex;
                 }
                 return null;

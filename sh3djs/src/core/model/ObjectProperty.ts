@@ -104,7 +104,7 @@ class ObjectProperty {
      */
     public static fromDescription(description: string): ObjectProperty {
         if (description.length === 0) {
-            throw new IllegalArgumentException("Description empty");
+            throw new IllegalArgumentError("Description empty");
         }
         const colonIndex = description.indexOf(":");
         const propertyName = JavaString.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));

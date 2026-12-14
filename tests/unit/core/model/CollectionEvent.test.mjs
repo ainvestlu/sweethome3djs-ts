@@ -36,7 +36,7 @@ test('CollectionEvent(Object, item, int, Type) keeps the index', () => {
 // `if (source == null) throw new IllegalArgumentException("null source");`, so both shapes refuse a null source at super(source)
 // (CE:57; CE:46 delegates to it).
 test('CollectionEvent(Object, item, Type) and CollectionEvent(Object, item, int, Type) refuse a null source (CE:57 super(source), java.util.EventObject: IllegalArgumentException "null source") (defect 18)', () => {
-  const refused = (e) => e instanceof page.IllegalArgumentException && e.message === 'null source';
+  const refused = (e) => e instanceof page.IllegalArgumentError && e.message === 'null source';
   assert.throws(() => new CollectionEvent(null, { name: 'item' }, Type.ADD), refused);
   assert.throws(() => new CollectionEvent(null, { name: 'item' }, 2, Type.DELETE), refused);
 });

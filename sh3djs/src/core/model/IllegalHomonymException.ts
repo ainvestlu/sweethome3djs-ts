@@ -21,11 +21,11 @@
  * Exception thrown when a method didn't accept an homonym.
  * @author Emmanuel Puybaret
  */
-// IllegalHomonymException.java:26 at bb90e71 extends IllegalArgumentException (the bridge of src/core.js that the core throws for
+// IllegalHomonymException.java:26 at bb90e71 extends IllegalArgumentException (the IllegalArgumentError bridge of src/bridges/Errors.ts that the core throws for
 // it); JSweet emitted no superclass and no super(s), so the message was lost (docs/FORK.md, "Defects fixed after the conversion").
 // The bridge's constructor returns the Error it makes, whose prototype is the bridge's: the class built (new.target) takes it
 // back and puts its own Java class after Throwable in __classes, as a subclass of a bridged exception does
-class IllegalHomonymException extends IllegalArgumentException {
+class IllegalHomonymException extends IllegalArgumentError {
     public static readonly __class: string = "com.eteks.sweethome3d.model.IllegalHomonymException";
 
     /**

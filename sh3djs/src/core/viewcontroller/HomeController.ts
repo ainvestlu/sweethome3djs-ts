@@ -880,11 +880,11 @@ class HomeController implements Controller {
     private getFirstSelectedGroup(): HomeFurnitureGroup {
         const selectedItems = this.home.getSelectedItems();
         if (selectedItems.length === 0) {
-            throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+            throw new IndexOutOfBoundsError("Index 0 out of bounds for length 0");
         }
         const item = selectedItems[0];
         if (!(item instanceof HomeFurnitureGroup)) {
-            throw ClassCastException.cannotCast(Objects.getClassName(item), "com.eteks.sweethome3d.model.HomeFurnitureGroup");
+            throw ClassCastError.cannotCast(Objects.getClassName(item), "com.eteks.sweethome3d.model.HomeFurnitureGroup");
         }
         return item;
     }
@@ -1138,11 +1138,11 @@ class HomeController implements Controller {
             const undoSupport = this.getUndoableEditSupport();
             undoSupport.beginUpdate();
             if (items.length === 0) {
-                throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+                throw new IndexOutOfBoundsError("Index 0 out of bounds for length 0");
             }
             const first: unknown = items[0];
             if (first != null && !(first instanceof HomePieceOfFurniture)) {
-                throw ClassCastException.cannotCast(Objects.getClassName(first), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+                throw ClassCastError.cannotCast(Objects.getClassName(first), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
             }
             const piece = first as HomePieceOfFurniture | null;
             const elevation = Float.unbox(dz, '"dz"');
@@ -1189,7 +1189,7 @@ class HomeController implements Controller {
                 let beforePiece: HomePieceOfFurniture | null = null;
                 if (beforeItem != null) {
                     if (!(beforeItem instanceof HomePieceOfFurniture)) {
-                        throw ClassCastException.cannotCast(Objects.getClassName(beforeItem), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
+                        throw ClassCastError.cannotCast(Objects.getClassName(beforeItem), "com.eteks.sweethome3d.model.HomePieceOfFurniture");
                     }
                     beforePiece = beforeItem;
                 }
@@ -1284,7 +1284,7 @@ class HomeController implements Controller {
             throw new TypeError('Cannot invoke "java.util.List.get(int)" because the return value of "com.eteks.sweethome3d.viewcontroller.HomeView.getClipboardItems()" is null');
         }
         if (clipboardItems.length === 0) {
-            throw new IndexOutOfBoundsException("Index 0 out of bounds for length 0");
+            throw new IndexOutOfBoundsError("Index 0 out of bounds for length 0");
         }
         const clipboardItem = clipboardItems[0];
         const selectedItems = this.home.getSelectedItems();

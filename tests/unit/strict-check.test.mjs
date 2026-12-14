@@ -36,7 +36,7 @@ test('listProblems: sorted, unique, every entry an existing core file', () => {
   assert.deepEqual(listProblems([BAD, GOOD], core), []);
   assert.match(listProblems([GOOD, BAD], core).join('\n'), /must be sorted/);
   assert.match(listProblems([BAD, BAD], core).join('\n'), /duplicate/);
-  assert.match(listProblems(['sh3djs/src/core/model/Nope.ts'], core).join('\n'), /Nope\.ts is not a file of the logic project/);
+  assert.match(listProblems(['sh3djs/src/core/model/Nope.ts'], core).join('\n'), /Nope\.ts is not a file of a project/);
   assert.match(listProblems('x', core).join('\n'), /must be an array/);
   assert.match(listProblems([3], core).join('\n'), /strings/);
 });
@@ -538,7 +538,7 @@ test('--check, spawned, fails on a page .ts file with an any, an innerHTML, a st
     put(LIST_PATH, '[]');
     const r = run();
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /Page\.ts: a page \.ts file of the logic project that is not on sh3djs\/strict-files\.json/);
+    assert.match(r.stderr, /Page\.ts: a page \.ts file of a project that is not on sh3djs\/strict-files\.json/);
     put(LIST_PATH, JSON.stringify([PAGE]));
     assert.equal(run().status, 0);
   } finally { rmSync(root, { recursive: true }); }
@@ -547,7 +547,7 @@ test('--check, spawned, fails on a page .ts file with an any, an innerHTML, a st
 test('pageListProblems: a page file of the project off the strict list is one problem; core files are not its business', () => {
   assert.deepEqual(pageListProblems([PAGE], [PAGE, GOOD]), []);
   assert.deepEqual(pageListProblems([], [GOOD]), []);
-  assert.deepEqual(pageListProblems([], [PAGE]), [`${PAGE}: a page .ts file of the logic project that is not on ${LIST_PATH} (it is strict from its birth)`]);
+  assert.deepEqual(pageListProblems([], [PAGE]), [`${PAGE}: a page .ts file of a project that is not on ${LIST_PATH} (it is strict from its birth)`]);
 });
 
 test('projectProblems: a page .ts file in no project and one listed twice (in a list or in two projects) are problems; declaration files, core files and one listing are none (P1-T2)', () => {
@@ -604,4 +604,19 @@ test('--history, run as main runs it, knows the page files of the logic project 
     rmSync(join(dir, 'sh3djs/src/Page.ts'));
     assert.equal(run().status, 0);
   } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('the bridges project is a project like the logic one: its file in no project or off the strict list is refused, the floor declarations may be listed by both projects, a .ts file by both is refused (P3-B)', () => {
+  const BRIDGE = 'sh3djs/src/bridges/Errors.ts';
+  const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var b = 1;\n', [BRIDGE]: 'var e = 1;\n', 'sh3djs/src/types/es-floor.d.ts': 'interface Floor { n: number; }\n' });
+  try {
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/Page.ts', 'src/core/model/Good.ts'] }));
+    assert.deepEqual(projectProblems(root), [`${BRIDGE}: a page .ts file that is in no project (list it in sh3djs/tsconfig.bridges.json)`]);
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/Page.ts', 'src/core/model/Good.ts'], references: [{ path: 'tsconfig.bridges.json' }] }));
+    put('sh3djs/tsconfig.bridges.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts'] }));
+    assert.deepEqual(projectProblems(root), []);
+    assert.deepEqual(pageListProblems([PAGE], [PAGE, BRIDGE]), [`${BRIDGE}: a page .ts file of a project that is not on ${LIST_PATH} (it is strict from its birth)`]);
+    put('sh3djs/tsconfig.bridges.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts', 'src/Page.ts'] }));
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.bridges.json, tsconfig.logic.json): a page file is in one project, once']);
+  } finally { rmSync(root, { recursive: true }); }
 });

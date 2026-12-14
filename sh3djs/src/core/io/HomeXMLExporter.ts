@@ -57,7 +57,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
             const id = this.wallIds.get(object);
             return id === undefined ? null : id;
         } else {
-            throw new IllegalArgumentException("No Id provided for object of class " + Objects.getClassName(object));
+            throw new IllegalArgumentError("No Id provided for object of class " + Objects.getClassName(object));
         }
     }
 

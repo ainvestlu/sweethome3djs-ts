@@ -747,7 +747,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("DEPTH", oldDepth, depth);
             }
         } else {
-            throw new IllegalStateException("Piece isn't resizable");
+            throw new IllegalStateError("Piece isn't resizable");
         }
     }
 
@@ -793,7 +793,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("HEIGHT", oldHeight, height);
             }
         } else {
-            throw new IllegalStateException("Piece isn't resizable");
+            throw new IllegalStateError("Piece isn't resizable");
         }
     }
 
@@ -839,7 +839,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("WIDTH", oldWidth, width);
             }
         } else {
-            throw new IllegalStateException("Piece isn't resizable");
+            throw new IllegalStateError("Piece isn't resizable");
         }
     }
 
@@ -1043,7 +1043,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("MODEL_MATERIALS", oldModelMaterials, modelMaterials);
             }
         } else {
-            throw new IllegalStateException("Piece isn't texturable");
+            throw new IllegalStateError("Piece isn't texturable");
         }
     }
 
@@ -1069,7 +1069,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("COLOR", oldColor, color);
             }
         } else {
-            throw new IllegalStateException("Piece isn't texturable");
+            throw new IllegalStateError("Piece isn't texturable");
         }
     }
 
@@ -1095,7 +1095,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("TEXTURE", oldTexture, texture);
             }
         } else {
-            throw new IllegalStateException("Piece isn't texturable");
+            throw new IllegalStateError("Piece isn't texturable");
         }
     }
 
@@ -1121,7 +1121,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("SHININESS", oldShininess, shininess);
             }
         } else {
-            throw new IllegalStateException("Piece isn't texturable");
+            throw new IllegalStateError("Piece isn't texturable");
         }
     }
 
@@ -1350,7 +1350,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("PITCH", oldPitch, pitch);
             }
         } else {
-            throw new IllegalStateException("Piece can't be rotated around an horizontal axis");
+            throw new IllegalStateError("Piece can't be rotated around an horizontal axis");
         }
     }
 
@@ -1376,7 +1376,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("ROLL", oldRoll, roll);
             }
         } else {
-            throw new IllegalStateException("Piece can't be rotated around an horizontal axis");
+            throw new IllegalStateError("Piece can't be rotated around an horizontal axis");
         }
     }
 
@@ -1427,7 +1427,7 @@ class HomePieceOfFurniture extends HomeObject implements PieceOfFurniture, Selec
                 this.firePropertyChange("MODEL_MIRRORED", !modelMirrored, modelMirrored);
             }
         } else {
-            throw new IllegalStateException("Piece isn't resizable");
+            throw new IllegalStateError("Piece isn't resizable");
         }
     }
 

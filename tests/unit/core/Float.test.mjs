@@ -113,7 +113,7 @@ test('Float.parseFloat gives what OpenJDK 21 gives for 784 texts: Java\'s gramma
       if (Number.isNaN(Float.parseFloat(text))) answer = '7fc00000';
     } catch (exception) {
       const javaClass = exception instanceof pageTypeError ? 'java.lang.NullPointerException'
-        : exception instanceof page.NumberFormatException ? exception.__classes[1] : String(exception);
+        : exception instanceof page.NumberFormatError ? exception.__classes[1] : String(exception);
       answer = [javaClass, exception.message];
     }
     if (JSON.stringify(answer) !== JSON.stringify(java)) differing.push(`${JSON.stringify(text)}: ${JSON.stringify(answer)} instead of ${JSON.stringify(java)}`);
@@ -151,7 +151,7 @@ test('Float.parseFloat refuses as Java does: NumberFormatException with Java\'s 
     try {
       Float.parseFloat(text);
     } catch (exception) {
-      return [exception instanceof page.NumberFormatException, Array.from(exception.__classes), exception.message];
+      return [exception instanceof page.NumberFormatError, Array.from(exception.__classes), exception.message];
     }
     return null;
   };

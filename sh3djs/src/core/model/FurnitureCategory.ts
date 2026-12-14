@@ -84,7 +84,7 @@ class FurnitureCategory {
     delete(piece: CatalogPieceOfFurniture): void {
         const pieceIndex = this.furniture.indexOf(piece);
         if (pieceIndex === -1) {
-            throw new IllegalArgumentException(this.name + " doesn't contain piece " + piece.getName());
+            throw new IllegalArgumentError(this.name + " doesn't contain piece " + piece.getName());
         }
         // a copy of the list, so that a list returned by getFurniture before is not changed
         this.furniture = this.furniture.slice(0);

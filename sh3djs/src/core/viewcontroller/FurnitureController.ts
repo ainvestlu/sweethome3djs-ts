@@ -147,7 +147,7 @@ class FurnitureController implements Controller {
      */
     public addFurnitureToGroup(furniture: HomePieceOfFurniture[], group: HomeFurnitureGroup): void {
         if (group == null) {
-            throw new IllegalArgumentException("Group shouldn't be null");
+            throw new IllegalArgumentError("Group shouldn't be null");
         }
         this.addFurnitureWithFurnitureLevels(furniture, null, group, null);
     }

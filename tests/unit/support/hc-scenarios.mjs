@@ -83,7 +83,7 @@ export function playScenario(page, commands, makePreferences) {
     if (mode === 'true') {
       throw new page.RecorderException('failed');
     } else if (mode === 'runtime') {
-      throw new page.IllegalStateException('boom');
+      throw new page.IllegalStateError('boom');
     }
   };
   let c = null;

@@ -209,7 +209,7 @@ export function bridgeNameReferences(root, files, family = 'all') {
 export const COLLISION_LIBS = ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts'];
 const TS_LIB_DIR = join(ROOT, 'node_modules/typescript/lib');
 
-/** The plain names that something else already declares: the top-level names of the core's and the page's files (`sh3djs/src/`, `dev/`) and of `COLLISION_LIBS`. `[{ name, where }]`. */
+/** The plain names that something else already declares: the top-level names of the core's and the page's files (`sh3djs/src/` but the bridges project's own, `dev/`) and of `COLLISION_LIBS`. `[{ name, where }]`. */
 export function bridgeNameCollisions(root = ROOT) {
   const plain = new Set();
   for (const e of BRIDGE_NAMES) plain.add(e.name.split('.')[0]);
@@ -218,7 +218,8 @@ export function bridgeNameCollisions(root = ROOT) {
   const where = new Map();
   const add = (name, why) => where.set(name, [...(where.get(name) ?? []), why]);
   for (const f of bridgeNameFiles(root)) {
-    if (!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) continue;
+    // the bridges project declares the plain names itself (that is what a converted family is): it is not a collision
+    if ((!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) || f.startsWith('sh3djs/src/bridges/')) continue;
     for (const n of topLevelNames(f, readFileSync(join(root, f), 'utf8'))) if (plain.has(n)) add(n, f);
   }
   for (const lib of COLLISION_LIBS) {

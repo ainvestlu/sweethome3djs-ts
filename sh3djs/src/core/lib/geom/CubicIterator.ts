@@ -58,7 +58,7 @@ class CubicIterator implements PathIterator {
     /** Stores the current segment in <code>coords</code>: a Float32Array holds it rounded to floats, as Java's float[] version stores it. */
     public currentSegment(coords: PathCoordinates): number {
         if (this.isDone()) {
-            throw new NoSuchElementException("cubic iterator iterator out of bounds");
+            throw new NoSuchElementError("cubic iterator iterator out of bounds");
         }
         let type: number;
         if (this.index === 0) {

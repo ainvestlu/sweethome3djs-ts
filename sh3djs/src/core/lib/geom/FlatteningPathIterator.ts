@@ -73,7 +73,7 @@ class FlatteningPathIterator implements PathIterator {
 
     public constructor(src: PathIterator, flatness: number) {
         if (flatness < 0.0) {
-            throw new IllegalArgumentException("flatness must be >= 0");
+            throw new IllegalArgumentError("flatness must be >= 0");
         }
         this.src = src;
         this.squareflat = flatness * flatness;
@@ -219,7 +219,7 @@ class FlatteningPathIterator implements PathIterator {
      */
     public currentSegment(coords: PathCoordinates): number {
         if (this.isDone()) {
-            throw new NoSuchElementException("flattening iterator out of bounds");
+            throw new NoSuchElementError("flattening iterator out of bounds");
         }
         let type = this.holdType;
         if (type !== PathIterator.SEG_CLOSE) {

@@ -14,7 +14,7 @@ Step 1d, all 62 model files rewritten strict, no `any` left in the model; 2026-1
 | `any` type keywords in `sh3djs/src/core/**/*.ts`, `types/` excluded, and the page `.ts` files of the logic project (3971 on 2026-11-22, 3820 at the end of Step 1d plan 1, 3605 at the end of plan 2, 3328 at the end of plan 3, 2244 at the end of Step 1d, 1840 at the end of the io wave, 1536 at the end of viewcontroller plan 1, 1387 at the end of plan 2, 727 at the end of plan 3, 0 at the end of plan 4 and of the audit pass: 0 in `model/`, `io/` and the 45 files of `viewcontroller/`, all at stage 3) | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-expect-error` comments (the 12 of `model/CatalogDoorOrWindow.ts`, `docs/FORK.md` "TypeScript 5.9.3", went with the fix of its constructors, "Defects fixed after the conversion") | 0 | ratcheted: must equal the record (never above; lowered in the commit that removes some) |
 | `@ts-ignore` and `@ts-nocheck` comments | 0 | forbidden: any one fails the check |
-| `tsc --strict --noEmit -p sh3djs/tsconfig.logic.json` errors (2026-12-08, measured at the close of the audit pass, 62e3103, and since batch 4 of its fix wave: none, the declaration file `sh3djs/src/core/types/sweethome3djs.d.ts` having lost its 3D block, its unread classes and members and gained the `: void` of its setters (AP-T5-17); 84 on 2026-12-07, at the end of viewcontroller plan 4: all in that file, TS7010 declarations without a return type, which the 1466 of the end of plan 3 (2026-12-04; 1382 of them in `PlanController.ts`) held too, and none is in a `.ts` file of the core; 2606 at the end of viewcontroller plan 2; 3890 at the end of viewcontroller plan 1; 5113 at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of Step 1d plan 3; 8432 at the end of Step 1d plan 2; 8885 on 2026-11-25, at the end of Step 1d plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 0 | recorded, not ratcheted (the core is compiled non-strict; `bin/lib/strict-check.mjs --check` holds every file of the core to it, and the d.ts is clean too) |
+| `tsc --strict` errors of the logic project (`node bin/lib/compile-projects.mjs --strict <scratch>`, which compiles the bridges project first; 2026-12-08, measured at the close of the audit pass, 62e3103, and since batch 4 of its fix wave: none, the declaration file `sh3djs/src/core/types/sweethome3djs.d.ts` having lost its 3D block, its unread classes and members and gained the `: void` of its setters (AP-T5-17); 84 on 2026-12-07, at the end of viewcontroller plan 4: all in that file, TS7010 declarations without a return type, which the 1466 of the end of plan 3 (2026-12-04; 1382 of them in `PlanController.ts`) held too, and none is in a `.ts` file of the core; 2606 at the end of viewcontroller plan 2; 3890 at the end of viewcontroller plan 1; 5113 at the end of the io wave; 5288 at the end of Step 1d plan 4; 7398 at the end of Step 1d plan 3; 8432 at the end of Step 1d plan 2; 8885 on 2026-11-25, at the end of Step 1d plan 1; 9152 on 2026-11-23, at the end of the core unit tests, step 1c, which counted the `super(null)` of `IllegalHomonymException`, gone since the class went strict) | 0 | recorded, not ratcheted (the core is compiled non-strict; `bin/lib/strict-check.mjs --check` holds every file of the core to it, and the d.ts is clean too) |
 
 An `any` is every `any` type keyword the TypeScript parser sees: `: any`, `<any>x`, `x as any`, `any[]`, `Array<any>`,
 `Map<string, any>`. Comments, strings and identifiers such as `company` or `anyway` are not counted. Directives are counted
@@ -24,7 +24,7 @@ only when they are written in a comment.
 
     node bin/lib/count-any.mjs            # {"any":0,"tsExpectError":0,"tsIgnore":0,"tsNoCheck":0}
     node bin/lib/count-any.mjs --check    # the same against sh3djs/typing-debt.json; exit 1 when the ratchet is broken
-    npx tsc --strict --noEmit -p sh3djs/tsconfig.logic.json | grep -c 'error TS'     # the strict count
+    node bin/lib/compile-projects.mjs --strict "$(mktemp -d)" | grep -c 'error TS'     # the strict count (both projects, into a scratch folder)
 
 `bin/check-build` runs `--check` on its copy of the tracked files (what you are about to commit) and fails naming the found and
 the allowed numbers. The counter's own tests: `npm test` (`tests/unit/count-any.test.mjs`).
@@ -60,15 +60,15 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
 
 ## Known limits of the declarations
 
-- **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentException`, `IllegalStateException`,
-  `UnsupportedOperationException`, `NoSuchElementException`, `IndexOutOfBoundsException` and the others of `sh3djs/src/core.js` are all
-  made by one function, `javaException`: `new` gives an `Error`, an instance of the bridge, whose `__classes` lists the Java class and its
-  superclasses (docs/TESTING.md, "Java exceptions in the core"). `sh3djs/src/core/types/sweethome3djs.d.ts` declares each as
-  `extends Error` with `__classes`, and the cause of a `RecorderException` is an `Error`. A subclass in the core
+- **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentError`, `IllegalStateError`,
+  `UnsupportedOperationError`, `NoSuchElementError`, `IndexOutOfBoundsError` and the others of `sh3djs/src/bridges/Errors.ts` (named after the
+  Java class with JavaScript's `Error` suffix, P3-A) are all
+  made by one function, `errorClass`: `new` gives an `Error`, an instance of the bridge, whose `__classes` lists the Java class and its
+  superclasses (docs/TESTING.md, "Java exceptions in the core"). `Errors.ts` types each as an interface `extends Error` with `__classes`, and the cause of a `RecorderException` is an `Error`. A subclass in the core
   (`IllegalHomonymException`) takes the prototype of the class built back from `super(...)` and splices its Java class into `__classes`.
   Before item 57 four of them were plain functions (`function IllegalArgumentException(message) { this.message = message; }`: no `stack`,
   not an `Error`, `String(e)` was `[object Object]`), and `NullPointerException`, which nothing threw (a Java
-  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `GeomInternalError` (the port of Java's `java.lang.InternalError`, renamed because Firefox has a global of that name) is made by `javaException` as well,
+  NullPointerException is a `TypeError`), was bridged and declared too; it is gone. `GeomInternalError` (the port of Java's `java.lang.InternalError`, renamed because Firefox has a global of that name) is made by `errorClass` as well,
   in `sh3djs/src/core/lib/geom/GeomInternalError.ts` (the Java class `java.awt.geom` throws).
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.logic.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions
@@ -78,14 +78,14 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
   final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of `core.js` lazy again).
   `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.js`, `core.min.js` and the compiled core, and loads the page's
   scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
-  - declared in `sh3djs/src/core/types/sweethome3djs.d.ts` for the TypeScript (ES2015): `Math.fround` (every float of Java's,
-    ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Map` (the caches and the property maps) and `WeakMap` (the three side
-    tables above); the file declares only what the core's TypeScript reads (AP-T5-17), so `Object.is`, which the bridge
+  - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
+    ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Map` (the caches and the property maps), `WeakMap` (the three side
+    tables above) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`); the file declares only what the TypeScript reads (AP-T5-17), so `Object.is`, which the bridge
     `Float.equals` of `core.js` uses for Java's `Float.equals` and `Double.equals` (AP-T5-2), is not declared any more;
   - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
   - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `WeakMap`
-    (`System.identityHashCode`), `Object.setPrototypeOf` (`IndexOutOfBoundsException`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
+    (`System.identityHashCode`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
     `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
     (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
     and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);

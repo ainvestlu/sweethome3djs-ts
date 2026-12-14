@@ -81,7 +81,7 @@ class TexturesCategory {
     delete(texture: CatalogTexture): void {
         const textureIndex = this.textures.indexOf(texture);
         if (textureIndex === -1) {
-            throw new IllegalArgumentException(this.name + " doesn't contain texture " + texture.getName());
+            throw new IllegalArgumentError(this.name + " doesn't contain texture " + texture.getName());
         }
         // a copy of the list, so that a list returned by getTextures before is not changed
         this.textures = this.textures.slice(0);

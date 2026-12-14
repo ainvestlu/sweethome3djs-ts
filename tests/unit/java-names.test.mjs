@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -142,11 +142,16 @@ test('the families: geom, stroke, undo; --family stroke keeps only the stroke na
   } finally { rmSync(dir, { recursive: true }); }
 });
 
-test('every TS_NAMES key is declared by the lib/ folder of its family, and a namespace declaration takes its file\'s family', () => {
+test('every TS_NAMES key is declared by the lib/ folder of its family or is a bridge of sh3djs/src/bridges/, and a namespace declaration takes its file\'s family', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const declared = new Map(libraryDeclarations(root, TS_NAMES).map((d) => [d.qualified, d.file]));
   const folderFamily = { geom: 'geom', stroke: 'stroke', undo: 'undo', decimal: 'undo' };
-  for (const key of Object.keys(TS_NAMES)) {
+  // the bridges the audit names by their TS name (the superclass of IllegalHomonymException): declared by the bridges project, not by lib/
+  const bridges = { 'java.lang.IllegalArgumentException': 'sh3djs/src/bridges/Errors.ts' };
+  for (const [key, file] of Object.entries(bridges)) {
+    assert.match(readFileSync(join(root, file), 'utf8'), new RegExp(`^var ${TS_NAMES[key]} = errorClass`, 'm'), `${key} is declared by ${file}`);
+  }
+  for (const key of Object.keys(TS_NAMES).filter((k) => !Object.hasOwn(bridges, k))) {
     const file = declared.get(key);
     assert.ok(file, `${key} is declared by no library file`);
     assert.equal(familyOf(key), folderFamily[/lib\/(\w+)\//.exec(file)[1]], `${key} (${file})`);

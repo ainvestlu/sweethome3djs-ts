@@ -26,144 +26,6 @@
 // Various classes of OpenJDK 8 translated to Javascript
 
 /**
- * Returns the constructor of a bridged Java exception: <code>new</code> gives a JavaScript Error, an instance of the bridge
- * (<code>instanceof</code> the bridge and <code>instanceof Error</code> both hold), whose <code>__classes</code> lists the Java
- * class and its superclasses, as JSweet wrote them (docs/TESTING.md, "Java exceptions in the core"): <code>java.lang.Throwable</code>,
- * <code>javaClass</code>, then <code>superclasses</code>. Each exception has its own list, which a subclass changes by splicing its
- * class in after Throwable (<code>Objects.checkArrayIndex</code>, <code>JavaString</code>). With no message Java's is null: the
- * Error has none of its own (<code>message</code> is Error's empty one); a null message is kept null. <code>init</code>, when given,
- * is called on the new exception with the arguments of the call (a <code>ParseException</code>'s offset).
- * The bridge is named <code>name</code>, so that <code>constructor.name</code> is the class's simple name.
- * @param {string} name the simple name of the Java class
- * @param {string} javaClass the Java class
- * @param {string[]} superclasses the Java superclasses, in JSweet's order (<code>java.lang.Object</code> first)
- * @param {function(...*)} [init]
- * @return {function(string=)}
- */
-function javaException(name, javaClass, superclasses, init) {
-  var classes = ["java.lang.Throwable", javaClass].concat(superclasses);
-  function Bridge(message) {
-    var exception = Object.defineProperty(new Error(message === null ? undefined : message), "__classes",
-        { configurable: true, value: classes.slice() });
-    if (message === null) {
-      exception.message = null;
-    }
-    // an Error made by Error (its stack and its toString unchanged), then given this bridge's prototype, which derives from Error's
-    Object.setPrototypeOf(exception, Bridge.prototype);
-    if (init !== undefined) {
-      init.apply(exception, arguments);
-    }
-    return exception;
-  }
-  Object.defineProperty(Bridge, "name", { configurable: true, value: name });
-  Bridge.prototype = Object.create(Error.prototype,
-      { constructor: { configurable: true, writable: true, value: Bridge } });
-  return Bridge;
-}
-
-var RUNTIME_EXCEPTION = ["java.lang.Object", "java.lang.RuntimeException", "java.lang.Exception"];
-
-/**
- * Creates an IllegalArgumentException instance. Its subclass in the core is IllegalHomonymException.
- * Adapted from java.lang.IllegalArgumentException(String)
- * @constructor
- */
-var IllegalArgumentException = javaException("IllegalArgumentException", "java.lang.IllegalArgumentException", RUNTIME_EXCEPTION);
-
-/**
- * Creates an ArithmeticException instance, as <code>java.math.BigDecimal</code> throws it (a division by zero, an exact division with no
- * exact quotient, a scale out of an int).
- * Adapted from java.lang.ArithmeticException(String)
- * @constructor
- */
-var ArithmeticException = javaException("ArithmeticException", "java.lang.ArithmeticException", RUNTIME_EXCEPTION);
-
-/**
- * Creates an IllegalStateException instance.
- * Adapted from java.lang.IllegalStateException(String)
- * @constructor
- */
-var IllegalStateException = javaException("IllegalStateException", "java.lang.IllegalStateException", RUNTIME_EXCEPTION);
-
-/**
- * Creates an UnsupportedOperationException instance.
- * Adapted from java.lang.UnsupportedOperationException(String)
- * @constructor
- */
-var UnsupportedOperationException = javaException("UnsupportedOperationException", "java.lang.UnsupportedOperationException",
-    RUNTIME_EXCEPTION);
-
-/**
- * Creates a ParseException instance, as <code>Format.parseObject</code> throws it: <code>errorOffset</code> is its
- * <code>getErrorOffset()</code>.
- * Adapted from java.text.ParseException(String, int)
- * @constructor
- */
-var ParseException = javaException("ParseException", "java.text.ParseException", ["java.lang.Object", "java.lang.Exception"],
-    function(message, errorOffset) {
-      this.errorOffset = errorOffset;
-    });
-
-/**
- * Creates a NoSuchElementException instance. Users: <code>Compass.getPoints</code> and the iterator of <code>JavaKeySet</code>.
- * Adapted from java.util.NoSuchElementException(String)
- * @constructor
- */
-var NoSuchElementException = javaException("NoSuchElementException", "java.util.NoSuchElementException", RUNTIME_EXCEPTION);
-
-/**
- * Creates an IndexOutOfBoundsException instance, as every IndexOutOfBoundsException of the core is. The subclasses the core makes
- * from it (<code>Objects.checkArrayIndex</code>'s ArrayIndexOutOfBoundsException, <code>JavaString</code>'s
- * StringIndexOutOfBoundsException) are instances of this bridge, which only their <code>__classes</code> tell apart.
- * Adapted from java.lang.IndexOutOfBoundsException(String)
- * @constructor
- */
-var IndexOutOfBoundsException = javaException("IndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException", RUNTIME_EXCEPTION);
-
-/**
- * Creates a NumberFormatException instance, as <code>Float.parseFloat</code> throws it: the class of an IllegalArgumentException with
- * NumberFormatException added after Throwable. It is not an instance of the IllegalArgumentException bridge: only its
- * <code>__classes</code> names that class.
- * Adapted from java.lang.NumberFormatException(String)
- * @constructor
- */
-var NumberFormatException = javaException("NumberFormatException", "java.lang.NumberFormatException",
-    ["java.lang.IllegalArgumentException"].concat(RUNTIME_EXCEPTION));
-
-/**
- * Creates an EmptyStackException instance, as <code>XMLWriter.writeEndElement</code> throws it when no element is open
- * (<code>java.util.Stack.pop</code>); Java's message is null.
- * Adapted from java.util.EmptyStackException()
- * @constructor
- */
-var EmptyStackException = javaException("EmptyStackException", "java.util.EmptyStackException", RUNTIME_EXCEPTION);
-
-/**
- * Creates a ConcurrentModificationException instance, as the iterator of a <code>java.util.HashMap</code> key set throws it
- * (<code>JavaHashMapKeys.keySet</code>); Java's message is null.
- * Adapted from java.util.ConcurrentModificationException()
- * @constructor
- */
-var ConcurrentModificationException = javaException("ConcurrentModificationException", "java.util.ConcurrentModificationException",
-    RUNTIME_EXCEPTION);
-
-/**
- * Creates a ClassCastException instance, as a Java cast of an object to a class it is not an instance of throws it.
- * <code>ClassCastException.cannotCast(fromClass, toClass)</code> makes the one of a cast from the object of class
- * <code>fromClass</code> to <code>toClass</code> (two Java class names), with the message OpenJDK 21 gives for two classes of the
- * application (the unnamed module of the class loader 'app').
- * Adapted from java.lang.ClassCastException(String) and the message of SharedRuntime::generate_class_cast_message (OpenJDK 21)
- * @constructor
- */
-var ClassCastException = javaException("ClassCastException", "java.lang.ClassCastException", RUNTIME_EXCEPTION);
-
-ClassCastException.cannotCast = function(fromClass, toClass) {
-  return new ClassCastException("class " + fromClass + " cannot be cast to class " + toClass + " (" + fromClass + " and "
-      + toClass + " are in unnamed module of loader 'app')");
-}
-
-
-/**
  * System class.
  * @class
  * @ignore
@@ -228,7 +90,7 @@ var Objects = {}
  */
 Objects.checkIndex = function(index, length) {
   if (index < 0 || index >= length) {
-    throw new IndexOutOfBoundsException("Index " + index + " out of bounds for length " + length);
+    throw new IndexOutOfBoundsError("Index " + index + " out of bounds for length " + length);
   }
   return index;
 }
@@ -244,7 +106,7 @@ Objects.checkIndex = function(index, length) {
  */
 Objects.checkArrayIndex = function(index, length) {
   if (index < 0 || index >= length) {
-    var exception = new IndexOutOfBoundsException("Index " + index + " out of bounds for length " + length);
+    var exception = new IndexOutOfBoundsError("Index " + index + " out of bounds for length " + length);
     // its own list (each exception has one): the subclass after Throwable, as the core lists an array's exception
     exception.__classes.splice(1, 0, "java.lang.ArrayIndexOutOfBoundsException");
     throw exception;
@@ -527,9 +389,9 @@ Collator.getInstance = function() {
     },
     setStrength: function(newStrength) {
       if (newStrength === Collator.IDENTICAL) {
-        throw new UnsupportedOperationException("Collator.IDENTICAL is not bridged");
+        throw new UnsupportedOperationError("Collator.IDENTICAL is not bridged");
       } else if (newStrength !== Collator.PRIMARY && newStrength !== Collator.SECONDARY && newStrength !== Collator.TERTIARY) {
-        throw new IllegalArgumentException("Incorrect comparison level.");
+        throw new IllegalArgumentError("Incorrect comparison level.");
       }
       strength = newStrength;
     },
@@ -576,7 +438,7 @@ Collator.CollationKey.prototype.compareTo = function(target) {
  */
 Collator.CollationKey.prototype.toByteArray = function() {
   if (this.strength !== Collator.PRIMARY) {
-    throw new UnsupportedOperationException("Only the bytes of a PRIMARY collation key are bridged");
+    throw new UnsupportedOperationError("Only the bytes of a PRIMARY collation key are bridged");
   }
   var primary = this.source.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   var bytes = [];
@@ -668,14 +530,14 @@ JavaString.valueOf = function(data, offset, count) {
 }
 
 /**
- * Returns Java's StringIndexOutOfBoundsException with the given message: the IndexOutOfBoundsException bridge with its subclass
+ * Returns Java's StringIndexOutOfBoundsException with the given message: the IndexOutOfBoundsError bridge with its subclass
  * after Throwable (docs/TESTING.md, "Java exceptions in the core").
  * @param {string} message
- * @return {IndexOutOfBoundsException}
+ * @return {IndexOutOfBoundsError}
  * @private
  */
 JavaString.indexOutOfBounds = function(message) {
-  var exception = new IndexOutOfBoundsException(message);
+  var exception = new IndexOutOfBoundsError(message);
   exception.__classes.splice(1, 0, "java.lang.StringIndexOutOfBoundsException");
   return exception;
 }
@@ -766,7 +628,7 @@ Enum.valueOf = function(enumType, className, name) {
   }
   var value = Object.prototype.hasOwnProperty.call(enumType, name) ? enumType[name] : undefined;
   if (typeof value !== "number") {
-    throw new IllegalArgumentException("No enum constant " + className + "." + name);
+    throw new IllegalArgumentError("No enum constant " + className + "." + name);
   }
   return value;
 }
@@ -965,10 +827,10 @@ Currency.getInstance = function(currencyCode) {
     throw new TypeError('Cannot invoke "Object.hashCode()" because "key" is null');
   }
   if (currencyCode.length !== 3) {
-    throw new IllegalArgumentException('The input currency code: "' + currencyCode + '" must have a length of 3 characters');
+    throw new IllegalArgumentError('The input currency code: "' + currencyCode + '" must have a length of 3 characters');
   }
   if (!/^[A-Z][A-Z]/.test(currencyCode)) {
-    throw new IllegalArgumentException('The country code: "' + currencyCode.substring(0, 2) + '" is not a valid ISO 3166 code');
+    throw new IllegalArgumentError('The country code: "' + currencyCode.substring(0, 2) + '" is not a valid ISO 3166 code');
   }
   for (var i = 0; i < Currency.fractionDigits.length; i++) {
     var entry = Currency.fractionDigits[i];
@@ -978,7 +840,7 @@ Currency.getInstance = function(currencyCode) {
       return { getDefaultFractionDigits: function() { return fractionDigits; } };
     }
   }
-  throw new IllegalArgumentException('The input currency code: "' + currencyCode + '" is not a valid ISO 4217 code');
+  throw new IllegalArgumentError('The input currency code: "' + currencyCode + '" is not a valid ISO 4217 code');
 }
 
 /**
@@ -1203,10 +1065,10 @@ Float.parseNumber = function(text, format) {
   var exact = Float.exact();
   var trimmed = JavaString.trim(text);
   if (trimmed.length === 0) {
-    throw new NumberFormatException("empty String");
+    throw new NumberFormatError("empty String");
   }
   var invalid = function() {
-    return new NumberFormatException("For input string: \"" + trimmed + "\"");
+    return new NumberFormatError("For input string: \"" + trimmed + "\"");
   };
   var negative = trimmed.charAt(0) === "-";
   var start = negative || trimmed.charAt(0) === "+" ? 1 : 0;
@@ -1251,7 +1113,7 @@ Float.parseNumber = function(text, format) {
   // readJavaFormatString reads the digits and points first, and throws at the second point
   var digitsAndPoints = /^[0-9.]*/.exec(unsigned)[0];
   if (digitsAndPoints.indexOf(".") !== digitsAndPoints.lastIndexOf(".")) {
-    throw new NumberFormatException("multiple points");
+    throw new NumberFormatError("multiple points");
   }
   var decimal = /^([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?)([0-9]+))?[fFdD]?$/.exec(unsigned);
   if (decimal == null || decimal[1].length === 0 && (decimal[2] === undefined || decimal[2].length === 0)) {
@@ -1430,7 +1292,7 @@ characterDigit.isDecimal = function(c) {
  */
 function parseJavaInteger(text, radix, min, max) {
   if (text == null) {
-    throw new NumberFormatException("Cannot parse null string: null");
+    throw new NumberFormatError("Cannot parse null string: null");
   }
   var negative = text.charAt(0) === "-";
   var start = negative || text.charAt(0) === "+" ? 1 : 0;
@@ -1445,7 +1307,7 @@ function parseJavaInteger(text, radix, min, max) {
   }
   value = negative ? -value : value;
   if (start === text.length || i < text.length || value < min || value > max) {
-    throw new NumberFormatException("For input string: \"" + text + "\"" + (radix === 10 ? "" : " under radix " + radix));
+    throw new NumberFormatError("For input string: \"" + text + "\"" + (radix === 10 ? "" : " under radix " + radix));
   }
   return value;
 }
@@ -2025,7 +1887,7 @@ TimeZone.prototype.computeTime = function(year, month, dayOfMonth, hourOfDay, mi
  */
 function EventObject(source) {
   if (source == null) {
-    throw new IllegalArgumentException("null source");
+    throw new IllegalArgumentError("null source");
   }
   this.source = source;
 }
@@ -2933,10 +2795,10 @@ JavaKeySet.prototype.iterator = function() {
       },
       next: function() {
         if (map.modCount !== expectedModCount) {
-          throw new ConcurrentModificationException();
+          throw new ConcurrentModificationError();
         }
         if (index >= keys.length) {
-          throw new NoSuchElementException();
+          throw new NoSuchElementError();
         }
         return keys[index++];
       }
@@ -3190,7 +3052,7 @@ Format.prototype.format = function(object) {
  * @param {string} string
  * @param {ParsePosition} [parsePosition]
  * @return the parsed object or if the string can't be parsed, <code>null</code> when position is given
- *              or throws a ParseException if position isn't given
+ *              or throws a ParseError if position isn't given
  */
 Format.prototype.parseObject = function(string, position) {
   var exactParsing = position === undefined;
@@ -3199,7 +3061,7 @@ Format.prototype.parseObject = function(string, position) {
   }
   var value = this.parse(string, position);
   if (exactParsing && position.getIndex() !== string.length) {
-    throw new ParseException(string, position.getIndex());
+    throw new ParseError(string, position.getIndex());
   }
   return value;
 }
@@ -3209,7 +3071,7 @@ Format.prototype.parseObject = function(string, position) {
  * @param {string} string a date or number with English notation
  * @param {ParsePosition} [parsePosition]
  * @return the parsed date or number or if the string can't be parsed, <code>null</code> when position is given
- *              or throws a ParseException if position isn't given
+ *              or throws a ParseError if position isn't given
  */
 Format.prototype.parse = function(string, position) {
   var s = position === undefined
@@ -3222,7 +3084,7 @@ Format.prototype.parse = function(string, position) {
       value = parseFloat(s);
       if (isNaN(value)) {
         if (position === undefined) {
-          throw new ParseException(s, 0);
+          throw new ParseError(s, 0);
         } else {
           return null;
         }

@@ -456,12 +456,12 @@ test('HomeXMLExporter.floatToString writes the float nearest the value as Float.
 
 test('HomeXMLExporter.getId throws IllegalArgumentException for an object that is neither a level nor a wall (HXE:81-91)', () => {
   // HXE:88-89; printed by OpenJDK 21: "No Id provided for object of class com.eteks.sweethome3d.model.Room", and "... Camera"
-  const { Room, Camera, IllegalArgumentException } = page;
+  const { Room, Camera, IllegalArgumentError } = page;
   const exporter = new HomeXMLExporter();
   assert.throws(() => exporter.getId(new Room(pageArray(page, [[0, 0], [1, 1]]))),
-    (e) => e instanceof IllegalArgumentException && e.message === 'No Id provided for object of class com.eteks.sweethome3d.model.Room');
+    (e) => e instanceof IllegalArgumentError && e.message === 'No Id provided for object of class com.eteks.sweethome3d.model.Room');
   assert.throws(() => exporter.getId(new Camera(0, 0, 0, 0, 0, 0)),
-    (e) => e instanceof IllegalArgumentException && e.message === 'No Id provided for object of class com.eteks.sweethome3d.model.Camera');
+    (e) => e instanceof IllegalArgumentError && e.message === 'No Id provided for object of class com.eteks.sweethome3d.model.Camera');
 });
 
 test('HomeXMLExporter.setSavedContentNames sets the names getExportedContentName gives, else the URL (HXE:73-75, the adapter\'s getExportedContentName)', () => {
@@ -857,13 +857,13 @@ test('HomeXMLExporter.getId names the constructor of a value of no Java class in
   // java.lang.String". A JavaScript value outside the core has no Java class (a number may stand for an Integer, a Float or a Double):
   // the JS edition names its constructor, "String" (docs/FORK.md, "Findings left unfixed"). A core object gets its Java class name
   // (the getId test above).
-  const { IllegalArgumentException } = page;
+  const { IllegalArgumentError } = page;
   assert.throws(() => new HomeXMLExporter().getId('x'),
-    (e) => e instanceof IllegalArgumentException && e.message === 'No Id provided for object of class String');
+    (e) => e instanceof IllegalArgumentError && e.message === 'No Id provided for object of class String');
 });
 
 // Defects of the io wave, Task 3 (docs/FORK.md), each printed by OpenJDK 21 running HomeXMLExporter.java of bb90e71 on the same objects
-const shortPoint = (index, length) => (e) => e instanceof page.IndexOutOfBoundsException
+const shortPoint = (index, length) => (e) => e instanceof page.IndexOutOfBoundsError
   && e.message === `Index ${index} out of bounds for length ${length}`
   && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.ArrayIndexOutOfBoundsException',
     'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']);
@@ -1014,11 +1014,11 @@ test('HomeXMLExporter.writePolyline throws StringIndexOutOfBoundsException for a
   // dashPattern.setLength(dashPattern.length() - 1) is setLength(-1). Printed by OpenJDK 21: StringIndexOutOfBoundsException 'String
   // index out of range: -1' after dashStyle='CUSTOMIZED'. A CUSTOMIZED style without a pattern: HXE:692's for-each reads the length of
   // null, NullPointerException at the same point
-  const { Polyline, IndexOutOfBoundsException } = page;
+  const { Polyline, IndexOutOfBoundsError } = page;
   const polyline = new Polyline('polyline-1', pageArray(page, [[0.5, 0.5], [1.5, 1.5]]));
   polyline.setDashPattern(pageArray(page, []));
   let { out, writer } = newWriter();
-  assert.throws(() => new HomeXMLExporter().writePolyline(writer, polyline), (e) => e instanceof IndexOutOfBoundsException
+  assert.throws(() => new HomeXMLExporter().writePolyline(writer, polyline), (e) => e instanceof IndexOutOfBoundsError
     && e.message === 'String index out of range: -1'
     && JSON.stringify(Array.from(e.__classes)) === JSON.stringify(['java.lang.Throwable', 'java.lang.StringIndexOutOfBoundsException',
       'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException', 'java.lang.Exception']));

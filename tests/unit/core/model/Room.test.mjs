@@ -8,7 +8,7 @@ import { loadCore, pageArray, plain } from '../../support/core.mjs';
 import { exportHomeXml, loadGoldenPage, readHomeXml } from '../golden/homes.mjs';
 
 const page = loadCore();
-const { Room, IllegalStateException } = page;
+const { Room, IllegalStateError } = page;
 
 const RECTANGLE = [[0, 0], [500, 0], [500, 400], [0, 400]];
 const room = (points) => new Room(pageArray(page, points));
@@ -29,7 +29,7 @@ test('the constructor sets the Java defaults', () => {
 
 test('a room needs at least two points', () => {
   // Room.java:89-91: IllegalStateException
-  assert.throws(() => room([[0, 0]]), (error) => error instanceof IllegalStateException
+  assert.throws(() => room([[0, 0]]), (error) => error instanceof IllegalStateError
     && error.message === 'Room points must containt at least two points');
   assert.equal(room([[0, 0], [100, 0]]).getPointCount(), 2);
 });
@@ -107,7 +107,7 @@ test('Room(String, float[][]) keeps the id and has the same defaults', () => {
   assert.equal(rectangle.isCeilingVisible(), true);
   assert.equal(rectangle.isCeilingFlat(), true);
   // Room.java:89-91 applies to this shape too
-  assert.throws(() => new Room('room-short', pageArray(page, [[0, 0]])), (error) => error instanceof IllegalStateException);
+  assert.throws(() => new Room('room-short', pageArray(page, [[0, 0]])), (error) => error instanceof IllegalStateError);
 });
 
 // The tests below cover the rest of Room.java at bb90e71 (cited Room.java:<line> as above), HomeObject.java at bb90e71 (cited
@@ -115,7 +115,7 @@ test('Room(String, float[][]) keeps the id and has the same defaults', () => {
 // "printed by OpenJDK 21" were checked by running Room.java, HomeObject.java, Level.java, TextStyle.java and HomeTexture.java of
 // bb90e71 (Ruling L). Areas, centers and angles are Java floats computed here in doubles: compared within 1E-5 relative (P3-C).
 const TypeErrorOfPage = vm.runInContext('TypeError', page);
-const { IllegalArgumentException, Level, TextStyle, HomeTexture, CatalogTexture } = page;
+const { IllegalArgumentError, Level, TextStyle, HomeTexture, CatalogTexture } = page;
 
 /** The events the room fires, as [property, old value, new value], arrays copied into this realm. */
 function events(target) {
@@ -136,10 +136,10 @@ test('Room(String, float[][]) refuses a null id, and both constructors throw a N
   // HomeObject.java:69-72: IllegalArgumentException("ID must exist"); deepCopy (Room.java:227-228) and Room.java:89 read the length of
   // null points. Printed by OpenJDK 21: 'ID must exist'; NullPointerException 'Cannot read the array length because "points" is null'
   // for Room(null) and Room("r", null); IllegalStateException for an empty array
-  assert.throws(() => new Room(null, pageArray(page, RECTANGLE)), (e) => e instanceof IllegalArgumentException && e.message === 'ID must exist');
+  assert.throws(() => new Room(null, pageArray(page, RECTANGLE)), (e) => e instanceof IllegalArgumentError && e.message === 'ID must exist');
   assert.throws(() => new Room('r', null), TypeErrorOfPage);
   assert.throws(() => new Room(null), TypeErrorOfPage);
-  assert.throws(() => room([]), (e) => e instanceof IllegalStateException && e.message === 'Room points must containt at least two points');
+  assert.throws(() => room([]), (e) => e instanceof IllegalStateError && e.message === 'Room points must containt at least two points');
 });
 
 test('Room\'s other fields start at the Java defaults (Room.java:51-75, 87-98)', () => {
@@ -248,7 +248,7 @@ test('Room.setPoint and removePoint throw IndexOutOfBoundsException out of range
   assert.deepEqual(plain(triangle.getPoints()), [[6, 5], [3, 1], [4, 2]]);
   const single = room(RECTANGLE);
   single.setPoints(pageArray(page, [[5, 5]]));
-  assert.throws(() => single.removePoint(0), (e) => e instanceof IllegalStateException
+  assert.throws(() => single.removePoint(0), (e) => e instanceof IllegalStateError
     && e.message === 'Room points must containt at least one point');
   assert.throws(() => single.removePoint(1), indexOutOfBounds('Invalid index 1'));
   assert.deepEqual(plain(single.getPoints()), [[5, 5]]);
