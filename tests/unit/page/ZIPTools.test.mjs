@@ -217,6 +217,20 @@ test('defect 644 (P3b-T8): an observer with no zipError is not told of a failure
   assert.throws(() => page.ZIPTools.getZIP(ZIP_URL, true), (ex) => ex instanceof vm.runInContext('TypeError', page) && ex.message === 'getZIP needs an observer');
 });
 
+test('zipReady is the one notification a caller must give: it is called without a test, from the cache at once and from the request\'s callback (a missing one is the request\'s TypeError, told to zipError)', () => {
+  const page = newPage();
+  const errors = [];
+  const observer = { zipError: (error) => errors.push(error.message) };
+  page.ZIPTools.getZIP(ZIP_URL, observer);
+  page.xhr.flush();
+  assert.deepEqual(errors, ['zipObserver.zipReady is not a function']);
+  const kept = [];
+  page.ZIPTools.getZIP(ZIP_URL, { zipReady: (zip) => kept.push(zip) });
+  page.xhr.flush();
+  assert.equal(kept.length, 1);
+  assert.throws(() => page.ZIPTools.getZIP(ZIP_URL, observer), /zipReady is not a function/);
+});
+
 test('synchronous: a URL that is not ready throws Java\'s IllegalStateException before any request (URLContent.js:889-893)', () => {
   const page = newPage();
   assert.throws(() => page.ZIPTools.getZIP('indexeddb://db/store/field?id=1', true, { zipReady: () => assert.fail('no archive') }),

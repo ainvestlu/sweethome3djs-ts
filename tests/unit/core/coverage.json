@@ -7393,8 +7393,8 @@
   },
   "sh3djs/src/graphics2d/AbstractAction.ts": {
     "lines": {
-      "covered": 259,
-      "total": 259
+      "covered": 256,
+      "total": 256
     },
     "branches": {
       "covered": 34,

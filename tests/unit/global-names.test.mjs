@@ -28,9 +28,16 @@ test('sharedNameProblems refuses a name two scripts declare, naming both, and le
 });
 
 test('the shipped page scripts declare no top-level name twice, nor do the worker\'s two (the one-letter helpers of --keep-names included)', () => {
-  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8')).filter((script) => script.startsWith('lib/')).map((script) => shipped(script.slice(4)));
-  assert.ok(page.length >= 6, `${page.length} scripts`);
+  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
+    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
+  assert.ok(page.length >= 7, `${page.length} scripts`);
+  assert.ok(page.some((script) => script.name === 'main.js'), 'the dev page\'s own main.js is checked too');
   assert.deepEqual(sharedNameProblems(page, 'the page', SHARED), []);
+  // a top-level function of main.js named like a keep-names helper of a shipped script is refused
+  const helper = keepNamesHelpers(shipped('core.min.js').text)[1];
+  const planted = sharedNameProblems([...page, { name: 'main.js', text: `function ${helper}(){}` }], 'the page', SHARED);
+  assert.equal(planted.length, 1);
+  assert.match(planted[0], new RegExp(`main\\.js declares the top-level name \`${helper}\`, which core\\.min\\.js declares too`));
   assert.deepEqual(sharedNameProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain", SHARED), []);
   // the helpers exist: each compiled script starts with its pair
   for (const script of ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'sweethome3d.min.js']) {

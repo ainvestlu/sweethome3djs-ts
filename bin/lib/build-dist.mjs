@@ -249,7 +249,7 @@ const pageShipped = pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toStr
   .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'dev', script), 'utf8') }));
 const workerShipped = WORKER_SCRIPTS.map((script) => shipped(path.basename(script)));
 const nameProblems = [
-  ...sharedNameProblems(pageShipped.filter((script) => !script.name.endsWith('main.js')), 'the page', SHARED_NAMES),
+  ...sharedNameProblems(pageShipped, 'the page', SHARED_NAMES),
   ...sharedNameProblems(workerShipped, "the worker's chain", SHARED_NAMES),
   ...implicitGlobalProblems(pageShipped, 'the page'),
   ...implicitGlobalProblems(workerShipped, "the worker's chain"),
