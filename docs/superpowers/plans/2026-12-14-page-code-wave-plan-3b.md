@@ -29,7 +29,7 @@ other five files.
 
 ## Global Constraints
 
-- **Repo and commits.** `<repo>`, branch `main`, no remote: never push, never amend. Commit with
+- **Repo and commits.** `<repo>`, branch `main`; the repository has a public remote, which only the owner pushes to: never push, never amend. Commit with
   `git -c user.name="AInvest" -c user.email="197125361+ainvestlu@users.noreply.github.com" commit`, each message ending with exactly
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Counts in messages are measured, after the run.
 - **Gates before every commit:** `timeout 1500 npm test`; `bin/build` then `bin/check-build`; `node bin/lib/strict-check.mjs --check`;

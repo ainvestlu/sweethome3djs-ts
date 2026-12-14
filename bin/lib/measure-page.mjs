@@ -151,12 +151,14 @@ export function table(headers, rows) {
 
 // ---------------------------------------------------------------- shared inputs
 
-function applicationSources() {
+/** The page JavaScript files a list of build-dist.mjs (`APPLICATION_SOURCES`, `RECORDER_WORKER_SOURCES`) appends to a script. */
+function sourcesListed(listName) {
   const text = fs.readFileSync(path.join(ROOT, 'bin', 'lib', 'build-dist.mjs'), 'utf8');
-  const list = text.match(/const APPLICATION_SOURCES = \[([^\]]*)\];/);
-  if (list === null) throw new Error('build-dist.mjs has no APPLICATION_SOURCES list');
+  const list = text.match(new RegExp(`const ${listName} = \\[([^\\]]*)\\];`));
+  if (list === null) throw new Error(`build-dist.mjs has no ${listName} list`);
   return Array.from(list[1].matchAll(/'([^']+)'/g), (match) => match[1]);
 }
+const applicationSources = () => sourcesListed('APPLICATION_SOURCES');
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const pct = (covered, total) => (total === 0 ? '-' : `${Math.round((100 * covered) / total)} %`);
@@ -381,6 +383,8 @@ async function e2eSection(scratch, port, withNames) {
   }
   scripts['lib/triangulator.min.js'] = [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }];
   scripts['lib/sweethome3d.min.js'].push(...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) })));
+  // recorderworker.min.js: the compiled recorder project, then the page files the worker runs (HomeRecorder.js), as build-dist.mjs builds it
+  scripts['lib/recorderworker.min.js'].push(...sourcesListed('RECORDER_WORKER_SOURCES').map((name) => ({ name, text: read(path.join(SRC, name)) })));
   const offsets = {};
   for (const [script, parts] of Object.entries(scripts)) {
     fs.writeFileSync(path.join(runDir, script), parts.map((part) => part.text).join(''));

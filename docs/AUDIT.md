@@ -230,7 +230,7 @@ code fixes it:
 - the page's `UserPreferences` (hand-written, its own `(property, listener)`), 14, among them the `ev.getSource()` of a listener
   added to the preferences only (`ResourceAction.js`, `HomePane.js`, `PlanComponent.js`, `HomeController.ts`, `HomeController3D.ts`,
   `FurnitureCatalogController.ts`);
-- a `ResourceAction` (`AbstractAction` of `graphics2d.js`, hand-written), 3 (`HomePane.js`);
+- a `ResourceAction` (`ResourceAction.ts` of the view project, a subclass of `AbstractAction.ts` of the graphics2d project; hand-written until plan 3b), 3 (`HomePane.js`);
 - a controller or the preferences given to `JSComponent.registerPropertyChangeListener` (`toolkit.js`), 2.
 
 | File (`sh3djs/src/`) | In | Call (normalised; rank if not the first) | Why |

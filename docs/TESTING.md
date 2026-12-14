@@ -45,7 +45,16 @@ The bridges (`sh3djs/src/bridges/*.ts`, the project `sh3djs/tsconfig.bridges.jso
 
 A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, listed in `sh3djs/tsconfig.logic.json` after the core) is compiled with
 the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
-`tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`logicFiles` of `bin/lib/core-files.mjs`).
+`tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`projectFiles` of `bin/lib/core-files.mjs`, which reads the table of projects).
+
+The other compiled projects of the page (page-code wave, plan 3b: `zip`, `recorder`, `graphics2d` and `view`, each its own `sh3djs/tsconfig.<project>.json`
+and script, `PROJECTS` in `bin/lib/core-files.mjs`) are loaded by `loadCore()` and `loadWorker()` in the order the page loads them; their suites are
+`tests/unit/page/<File>.test.mjs`. Their expected values come from the references of ruling P3b-E (`docs/REFACTOR.md`), cited in each test's header: the Java at bb90e71
+or OpenJDK 21 where a Java original or a JDK class exists (`ResourceAction`, `TextureManager`, `CoreTools.format`, the URL contents, `AbstractAction`), else the base's JavaScript
+(`9915b72`, `9114070`, cited `JS:<line>`; `Graphics2D`, the local contents, `OperatingSystem`, `ZIPTools`). The browser is played by the harness's stubs
+(`asyncXMLHttpRequest`, `navigator`, `document`, the canvas, `Image`, Blob and IndexedDB in `tests/unit/support/browser-stubs.mjs`); a stub is only as good as its
+fidelity, so each has a case in `tests/unit/support/stub-fidelity-cases.cjs` that `stub-fidelity.test.mjs` runs against the stub and `tests/e2e/stub-fidelity.spec.ts` runs
+in Chromium, both against one expected result.
 
 ## Expected values
 
