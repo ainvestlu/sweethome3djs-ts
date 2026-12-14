@@ -35,7 +35,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const ALL = 'ddraw,dtyped,dresize,doff,dpitch,dheight,delev,rdraw,rtyped,rresize,rnoff,rnrot,raoff,rarot,pdraw,ptyped,presize,lrot,lelev,crot,cres,creat'.split(',');
 # const KINDS = (process.argv[4] || ALL.join(',')).split(',');
@@ -183,7 +183,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const fr = Math.fround; const pick = (a) => a[Math.floor(rnd() * a.length)];
@@ -209,7 +209,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const kind = process.argv[2]; let seed = Number(process.argv[3]); const N = Number(process.argv[4]);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const fr = Math.fround; const out = [];
@@ -254,7 +254,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const f = Math.fround; let seed = Number(process.argv[2]); const H = Number(process.argv[3]);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const model = (cx, cy, px, py, mx, my, old, fl) => {
@@ -287,7 +287,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const f = Math.fround; let seed = Number(process.argv[2]); const H = Number(process.argv[3]);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const mag = (length, maxDelta) => { maxDelta = f(maxDelta * 2); let p = f(1 / 10); if (maxDelta > 100) p = 100; else if (maxDelta > 10) p = 10; else if (maxDelta > 5) p = 5; else if (maxDelta > 1) p = 1; else if (maxDelta > f(0.5)) p = f(0.5);
@@ -396,7 +396,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const { hits } = await import('./hit.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const KINDS = (process.argv[4] || 'lrot,lelev,rnrot,rarot,rnoff,raoff,crot,cres,dpitch,dresize,doff,dheight,delev,rresize,presize,rdraw,pdraw,ddraw,rtyped,ptyped,dtyped').split(',');
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -462,7 +462,7 @@
 # const R = process.env.REPO || '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const KINDS = (process.argv[4] || 'draw,typed,wresize,warc,rot,pitch,roll,elev,height,size,light,noff,nrot,yaw,cpitch,celev').split(',');
 # const EDGE = process.env.EDGE === '1';
@@ -716,7 +716,7 @@
 #     return m === 0 && length > 0 ? length : m;
 #   };
 # };
-# const load = () => { const p = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] }); javaLu(p); return p; };
+# const load = () => { const p = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] }); javaLu(p); return p; };
 # const scenarios = files.flatMap((f) => readScenarios(fs.readFileSync(f, 'utf8')).map((s) => ({ ...s, file: f })));
 # const basePage = load();
 # const play = (page, commands) => { try { return playScenario(page, commands).join('\n'); } catch (e) { return 'ERR ' + e.message; } };

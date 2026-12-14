@@ -7391,6 +7391,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/recorder/ColorTools.ts": {
+    "lines": {
+      "covered": 112,
+      "total": 112
+    },
+    "branches": {
+      "covered": 21,
+      "total": 21
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/CoreTools.ts": {
+    "lines": {
+      "covered": 407,
+      "total": 407
+    },
+    "branches": {
+      "covered": 112,
+      "total": 112
+    },
+    "functions": {
+      "covered": 18,
+      "total": 18
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/recorder/HomeURLContent.ts": {
     "lines": {
       "covered": 32,
@@ -7403,6 +7469,39 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/ImageTools.ts": {
+    "lines": {
+      "covered": 79,
+      "total": 79
+    },
+    "branches": {
+      "covered": 13,
+      "total": 13
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
     },
     "setAside": {
       "branches": {

@@ -1,0 +1,173 @@
+# // Prints the data of tests/unit/fixtures/page/core-tools/java-output.txt, whose "#" lines are this program (page-code wave, plan 3b, Task 3):
+# // what OpenJDK 21's String.format(Locale.ROOT, ...) gives for the place holder forms of the 22 localization files that a page or core caller formats
+# // (%s, %d, %1$s to %4$s, %1$d to %4$d, %%, and %08X of XMLWriter) and for the URL templates the recorders escape (CoreTools.format(url.replace(/(%[^s])/g, "%$1"), name)).
+# // Texts have every char above U+007E, below U+0020 and the backslash written as a backslash, u and four hex digits (a backslash as two backslashes). One kind of line:
+# //   F <format> <arguments> <result>   the arguments are joined by "|", each "s:<text>" (a String), "i:<n>" (an Integer), "l:<n>" (a Long, the JS edition's bigint) or "null";
+# //                                     the result is the formatted text, or "E <exception class> <message>" when String.format throws
+# // Run: sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java; (sed -n '/^#/p' java-output.txt; java Probe.java) > java-output.new && mv java-output.new java-output.txt
+# import java.util.Locale;
+#
+# public class Probe {
+#   static String esc(String s) {
+#     StringBuilder b = new StringBuilder();
+#     for (char c : s.toCharArray()) {
+#       if (c == '\\') b.append("\\\\");
+#       else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+#       else b.append(c);
+#     }
+#     return b.toString();
+#   }
+#
+#   static Object parse(String token) {
+#     if (token.equals("null")) return null;
+#     String value = token.substring(2);
+#     switch (token.charAt(0)) {
+#       case 's': return value;
+#       case 'i': return Integer.valueOf(value);
+#       default: return Long.valueOf(value);
+#     }
+#   }
+#
+#   static void row(String format, String arguments) {
+#     Object[] values = arguments.isEmpty() ? new Object[0] : new Object[arguments.split("\\|", -1).length];
+#     if (!arguments.isEmpty()) {
+#       String[] tokens = arguments.split("\\|", -1);
+#       for (int i = 0; i < tokens.length; i++) values[i] = parse(tokens[i]);
+#     }
+#     String result;
+#     try {
+#       result = String.format(Locale.ROOT, format, values);
+#     } catch (Exception ex) {
+#       result = "E " + ex.getClass().getName() + " " + ex.getMessage();
+#     }
+#     System.out.println("F\t" + esc(format) + "\t" + esc(arguments) + "\t" + esc(result));
+#   }
+#
+#   public static void main(String[] args) {
+#     // the forms of the localization files
+#     row("Length: %s", "s:3.5 m");
+#     row("Angle: %d\u00b0", "i:45");
+#     row("Angle: %d\u00b0", "l:-90");
+#     row("Level %d", "i:0");
+#     row("Group -%d-", "i:12");
+#     row("Power: %s%%", "i:50");
+#     row("Power: %s%%", "s:50");
+#     row("%d%% out of %d MB", "i:5|i:64");
+#     row("Page %1$d/%2$d", "i:2|i:10");
+#     row("%1$d images to generate - Video duration: %2$s", "i:120|s:00:05");
+#     row("%1$dx%2$d pixels - %3$s - %4$d frames/second", "i:1280|i:720|s:H.264|i:25");
+#     row("<h2 class=\"update\"><b>%1$s</b> version <b>%2$s</b></h2><p class=\"releaseDateAndSize\">released on %3$s %4$s</p>", "s:Sweet Home 3D|s:7.5|s:12/3/2024|s:(23 MB)");
+#     row("%2$s before %1$s", "s:a|s:b");
+#     row("%1$s %1$s %2$s", "s:a|s:b");
+#     row("%s %1$s %s", "s:a|s:b");
+#     row("%2$s %s %s", "s:a|s:b");
+#     row("\u00ab%1$s\u00bb \u2192 %2$d \u00d7 %3$d", "s:caf\u00e9|i:3|i:4");
+#     row("\u5df2\u9078\u53d6 %d \u500b \"%s\"", "i:7|s:\u7246");
+#     row("%s", "s:50%");
+#     row("100%%", "s:ignored");
+#     row("%%%s%%", "s:x");
+#     row("%%s", "s:x");
+#     row("a%%20b?h=%s", "s:n");
+#     row("http://h/read?name=%s&x=%%20y%%2Fz", "s:a%20b");
+#     row("%%%%", "s:x");
+#     // the arguments the callers pass: strings (an empty one included), numbers, bigints, null
+#     row("%s", "s:");
+#     row("<%s>", "s:");
+#     row("%s and %s", "s:|s:");
+#     row("%d", "l:9223372036854775807");
+#     row("%d", "l:-9223372036854775808");
+#     row("%d", "i:-2147483648");
+#     row("%s", "null");
+#     row("%s %s", "null|s:x");
+#     row("%d", "null");
+#     row("%s", "l:360");
+#     row("%s", "i:0");
+#     row("%s", "s:\u00e9\u00e8 \u4e2d");
+#     // an argument more than the place holders is ignored; no place holder at all
+#     row("no place holder", "s:x");
+#     row("%s", "s:a|s:b");
+#     row("%1$s", "s:a|s:b");
+#     // %08X (XMLWriter writes a color with it)
+#     row("%08X", "i:0");
+#     row("%08X", "i:255");
+#     row("%08X", "i:16744576");
+#     row("%08X", "i:-1");
+#     row("%08X", "i:-2147483648");
+#     row("%08X", "i:2147483647");
+#     row("%08X", "i:-16777216");
+#     row("%08X", "i:305419896");
+#     row("%08X", "l:4294967296");
+#     row("%s %08X", "s:a|i:255");
+#     row("%08X %s", "i:255|s:a");
+#     row("%08X%08X", "i:1|i:2");
+#     // what Java refuses: fewer arguments than place holders, a wrong type, a lone %
+#     row("%s", "");
+#     row("%s %s", "s:a");
+#     row("%1$s %2$s", "s:a");
+#     row("%d", "s:12");
+#     row("%s%", "s:a");
+#     row("%y", "s:a");
+#     row("100%", "s:a");
+#     row("%08X", "s:12");
+#   }
+# }
+F	Length: %s	s:3.5 m	Length: 3.5 m
+F	Angle: %d\u00b0	i:45	Angle: 45\u00b0
+F	Angle: %d\u00b0	l:-90	Angle: -90\u00b0
+F	Level %d	i:0	Level 0
+F	Group -%d-	i:12	Group -12-
+F	Power: %s%%	i:50	Power: 50%
+F	Power: %s%%	s:50	Power: 50%
+F	%d%% out of %d MB	i:5|i:64	5% out of 64 MB
+F	Page %1$d/%2$d	i:2|i:10	Page 2/10
+F	%1$d images to generate - Video duration: %2$s	i:120|s:00:05	120 images to generate - Video duration: 00:05
+F	%1$dx%2$d pixels - %3$s - %4$d frames/second	i:1280|i:720|s:H.264|i:25	1280x720 pixels - H.264 - 25 frames/second
+F	<h2 class="update"><b>%1$s</b> version <b>%2$s</b></h2><p class="releaseDateAndSize">released on %3$s %4$s</p>	s:Sweet Home 3D|s:7.5|s:12/3/2024|s:(23 MB)	<h2 class="update"><b>Sweet Home 3D</b> version <b>7.5</b></h2><p class="releaseDateAndSize">released on 12/3/2024 (23 MB)</p>
+F	%2$s before %1$s	s:a|s:b	b before a
+F	%1$s %1$s %2$s	s:a|s:b	a a b
+F	%s %1$s %s	s:a|s:b	a a b
+F	%2$s %s %s	s:a|s:b	b a b
+F	\u00ab%1$s\u00bb \u2192 %2$d \u00d7 %3$d	s:caf\u00e9|i:3|i:4	\u00abcaf\u00e9\u00bb \u2192 3 \u00d7 4
+F	\u5df2\u9078\u53d6 %d \u500b "%s"	i:7|s:\u7246	\u5df2\u9078\u53d6 7 \u500b "\u7246"
+F	%s	s:50%	50%
+F	100%%	s:ignored	100%
+F	%%%s%%	s:x	%x%
+F	%%s	s:x	%s
+F	a%%20b?h=%s	s:n	a%20b?h=n
+F	http://h/read?name=%s&x=%%20y%%2Fz	s:a%20b	http://h/read?name=a%20b&x=%20y%2Fz
+F	%%%%	s:x	%%
+F	%s	s:	
+F	<%s>	s:	<>
+F	%s and %s	s:|s:	 and 
+F	%d	l:9223372036854775807	9223372036854775807
+F	%d	l:-9223372036854775808	-9223372036854775808
+F	%d	i:-2147483648	-2147483648
+F	%s	null	null
+F	%s %s	null|s:x	null x
+F	%d	null	null
+F	%s	l:360	360
+F	%s	i:0	0
+F	%s	s:\u00e9\u00e8 \u4e2d	\u00e9\u00e8 \u4e2d
+F	no place holder	s:x	no place holder
+F	%s	s:a|s:b	a
+F	%1$s	s:a|s:b	a
+F	%08X	i:0	00000000
+F	%08X	i:255	000000FF
+F	%08X	i:16744576	00FF8080
+F	%08X	i:-1	FFFFFFFF
+F	%08X	i:-2147483648	80000000
+F	%08X	i:2147483647	7FFFFFFF
+F	%08X	i:-16777216	FF000000
+F	%08X	i:305419896	12345678
+F	%08X	l:4294967296	100000000
+F	%s %08X	s:a|i:255	a 000000FF
+F	%08X %s	i:255|s:a	000000FF a
+F	%08X%08X	i:1|i:2	0000000100000002
+F	%s		E java.util.MissingFormatArgumentException Format specifier '%s'
+F	%s %s	s:a	E java.util.MissingFormatArgumentException Format specifier '%s'
+F	%1$s %2$s	s:a	E java.util.MissingFormatArgumentException Format specifier '%2$s'
+F	%d	s:12	E java.util.IllegalFormatConversionException d != java.lang.String
+F	%s%	s:a	E java.util.UnknownFormatConversionException Conversion = '%'
+F	%y	s:a	E java.util.UnknownFormatConversionException Conversion = 'y'
+F	100%	s:a	E java.util.UnknownFormatConversionException Conversion = '%'
+F	%08X	s:12	E java.util.IllegalFormatConversionException x != java.lang.String

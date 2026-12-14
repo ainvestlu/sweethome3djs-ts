@@ -492,7 +492,7 @@
 # import { javaLength, pageLength } from './pwam-emu.mjs';
 # const R = '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -562,7 +562,7 @@
 # import { pwam, javaLength, pageLength } from './pwam-emu.mjs';
 # const R = '<repo>';
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -761,7 +761,7 @@
 # // double boundary leaves gets the answer of the nearest float from Java (its float parameter) and the other answer from a model that does not round. usage: node gen24.mjs <seed> <tries per method>
 # const R = '<repo>';
 # const { loadCore, pageArray } = await import(R + '/tests/unit/support/core.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1); const T = Number(process.argv[3] || 30);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -857,7 +857,7 @@
 # const { loadCore } = await import(REPO + '/tests/unit/support/core.mjs');
 # const { playScenario, readScenarios } = await import(REPO + '/tests/unit/support/home3d-scenarios.mjs');
 # const { withUndoExceptions } = await import(REPO + '/tests/unit/support/wizard-trace.mjs');
-# const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
+# const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 # if (process.env.JAVA_LU) {
 #   // item 61 set aside: the page's getMagnetizedMeterLength replaced by Java's float one (LengthUnit.java:1023-1044), to tell its differences from the controller's
 #   const f = Math.fround;

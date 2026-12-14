@@ -24,7 +24,16 @@
 //                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
 //   'document'      tests/unit/page/URLContent.test.mjs and ZIPTools.test.mjs: `document.getElementsByTagName("script")` (the one call URLContent.getURL and
 //                   ZIPTools.getScriptFolder make) answering the scripts of dev/index.html under SCRIPTS_ORIGIN, each with its `src` as the browser gives it (an
-//                   absolute URL, "" for a script without a src); `documentMode` is absent, as in every browser but Internet Explorer
+//                   absolute URL, "" for a script without a src); `documentMode` is absent, as in every browser but Internet Explorer. tests/unit/page/CoreTools.test.mjs:
+//                   `document.fonts`, the FontFaceSet CoreTools.loadAvailableFontNames asks: `check(font)` answers true for any
+//                   font, as Chromium does (even for a family that cannot exist: measured by the fidelity case), `fonts.checked` records every font it was asked, `ready` is a resolved
+//                   promise. A test that needs a browser which tells fonts apart (the one the code was written for) replaces `check` itself, or deletes `fonts` to be a browser without one
+//   'canvas'        tests/unit/page/ImageTools.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs (needs 'document'): `document.createElement("canvas")`
+//                   and `Image`, which ImageTools reads. A canvas is 300x150 until its width and height are set (setting one clears it); its 2D context (the same object at each
+//                   getContext("2d"), null for any other type) has fillStyle (an "#rrggbb", "rgb(r, g, b)" or "rgba(r, g, b, a)" colour), fillRect, drawImage (the image's pixels, nearest
+//                   neighbour, replace the canvas's: the canvases ImageTools draws on are new) and getImageData (the Uint8ClampedArray of RGBA pixels the browser gives, alpha rounded to 255);
+//                   toDataURL(type) answers "data:<image/png, image/jpeg or image/webp; any other type is png>;base64,<n>" and keeps the pixels of that URL (jpeg has no alpha: it flattens
+//                   the pixels on black). An Image loads asynchronously (a microtask) the URLs toDataURL made: `width`, `height` and the "load" event, "error" for any other URL
 //   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
@@ -224,6 +233,154 @@ function seededRandomUUID() {
   return () => `00000000-0000-4000-8000-${(next++).toString(16).padStart(12, '0')}`;
 }
 
+// An "#rgb", "#rrggbb", "rgb(r, g, b)" or "rgba(r, g, b, a)" colour as [r, g, b, a] (alpha rounded to 0-255 as the browser stores it), null for any other text
+function parseColor(text) {
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (hex !== null) {
+    const digits = hex[1].length === 3 ? [...hex[1]].map((digit) => digit + digit) : hex[1].match(/../g);
+    return [...digits.map((digit) => parseInt(digit, 16)), 255];
+  }
+  const rgb = /^rgba?\((\d+), *(\d+), *(\d+)(?:, *([\d.]+))?\)$/.exec(text);
+  return rgb === null ? null : [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), rgb[4] === undefined ? 255 : Math.round(Number(rgb[4]) * 255)];
+}
+
+// The `document.createElement("canvas")` and `Image` of the 'canvas' stub (see the header)
+function canvasStubs(context) {
+  const decoded = new Map();
+  const bytes = (length) => new (vm.runInContext('Uint8ClampedArray', context))(length);
+  class Context2D {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.fillStyle = '#000000';
+    }
+
+    fillRect(x, y, width, height) {
+      const color = parseColor(this.fillStyle);
+      if (color === null) {
+        throw new Error(`stub canvas: no colour in fillStyle ${this.fillStyle}`);
+      }
+      const { canvas } = this;
+      for (let row = Math.max(0, y); row < Math.min(canvas.height, y + height); row++) {
+        for (let column = Math.max(0, x); column < Math.min(canvas.width, x + width); column++) {
+          canvas.pixels.set(color, (row * canvas.width + column) * 4);
+        }
+      }
+    }
+
+    drawImage(image, x, y, width, height) {
+      const source = image.decoded;
+      if (source === undefined) {
+        return;
+      }
+      const { canvas } = this;
+      for (let row = Math.max(0, y); row < Math.min(canvas.height, y + height); row++) {
+        for (let column = Math.max(0, x); column < Math.min(canvas.width, x + width); column++) {
+          const sourceRow = Math.floor(((row - y) * source.height) / height);
+          const sourceColumn = Math.floor(((column - x) * source.width) / width);
+          canvas.pixels.set(source.pixels.subarray((sourceRow * source.width + sourceColumn) * 4, (sourceRow * source.width + sourceColumn) * 4 + 4), (row * canvas.width + column) * 4);
+        }
+      }
+    }
+
+    getImageData(x, y, width, height) {
+      const { canvas } = this;
+      const data = bytes(width * height * 4);
+      for (let row = 0; row < height; row++) {
+        for (let column = 0; column < width; column++) {
+          if (x + column >= 0 && x + column < canvas.width && y + row >= 0 && y + row < canvas.height) {
+            const from = ((y + row) * canvas.width + x + column) * 4;
+            data.set(canvas.pixels.subarray(from, from + 4), (row * width + column) * 4);
+          }
+        }
+      }
+      return { width, height, data };
+    }
+  }
+  class Canvas {
+    constructor() {
+      this.widthValue = 300;
+      this.heightValue = 150;
+      this.clear();
+    }
+
+    clear() {
+      this.pixels = bytes(this.widthValue * this.heightValue * 4);
+    }
+
+    get width() {
+      return this.widthValue;
+    }
+
+    set width(width) {
+      this.widthValue = width;
+      this.clear();
+    }
+
+    get height() {
+      return this.heightValue;
+    }
+
+    set height(height) {
+      this.heightValue = height;
+      this.clear();
+    }
+
+    getContext(type) {
+      this.context ??= new Context2D(this);
+      return type === '2d' ? this.context : null;
+    }
+
+    toDataURL(type) {
+      const mime = ['image/png', 'image/jpeg', 'image/webp'].includes(type) ? type : 'image/png';
+      const pixels = bytes(this.pixels.length);
+      for (let i = 0; i < pixels.length; i += 4) {
+        // a JPEG has no alpha: the pixels are flattened on black
+        const alpha = mime === 'image/jpeg' ? this.pixels[i + 3] / 255 : 1;
+        pixels.set([this.pixels[i] * alpha, this.pixels[i + 1] * alpha, this.pixels[i + 2] * alpha, mime === 'image/jpeg' ? 255 : this.pixels[i + 3]], i);
+      }
+      const url = `data:${mime};base64,${decoded.size}`;
+      decoded.set(url, { width: this.widthValue, height: this.heightValue, pixels });
+      return url;
+    }
+  }
+  class StubImage {
+    constructor() {
+      this.width = 0;
+      this.height = 0;
+      this.listeners = {};
+    }
+
+    addEventListener(type, listener) {
+      (this.listeners[type] ??= []).push(listener);
+    }
+
+    get src() {
+      return this.srcValue ?? '';
+    }
+
+    set src(url) {
+      this.srcValue = url;
+      queueMicrotask(() => {
+        this.decoded = decoded.get(url);
+        if (this.decoded !== undefined) {
+          this.width = this.decoded.width;
+          this.height = this.decoded.height;
+        }
+        for (const listener of this.listeners[this.decoded === undefined ? 'error' : 'load'] ?? []) {
+          listener({ type: this.decoded === undefined ? 'error' : 'load', target: this });
+        }
+      });
+    }
+  }
+  context.Image = StubImage;
+  context.document.createElement = (name) => {
+    if (name !== 'canvas') {
+      throw new Error(`stub document: createElement(${name}): only "canvas" is stubbed`);
+    }
+    return new Canvas();
+  };
+}
+
 const STUBS = {
   XMLHttpRequest(context) {
     context.XMLHttpRequest = resourceRequestClass([]);
@@ -236,7 +393,22 @@ const STUBS = {
   },
   document(context) {
     const scripts = scriptSources(fs.readFileSync(path.join(SH3DJS, '..', 'dev', 'index.html'), 'utf8'), SCRIPTS_ORIGIN);
-    context.document = { getElementsByTagName: (name) => (name === 'script' ? scripts : []) };
+    // Chromium 1243's FontFaceSet answers true for any family, one that cannot exist included (CSS Font Loading: no font of the list needs loading; the fidelity case measures it)
+    const fonts = {
+      checked: [],
+      check(font) {
+        fonts.checked.push(font);
+        return true;
+      },
+      ready: vm.runInContext('Promise.resolve()', context),
+    };
+    context.document = { getElementsByTagName: (name) => (name === 'script' ? scripts : []), fonts };
+  },
+  canvas(context) {
+    if (context.document === undefined) {
+      throw new Error("unit-test harness: the 'canvas' stub needs the 'document' stub before it");
+    }
+    canvasStubs(context);
   },
   localStorage(context) {
     context.localStorage = storage();
@@ -272,7 +444,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'localStorage', 'setTimeout', 'crypto', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'canvas', 'localStorage', 'setTimeout', 'crypto', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

@@ -235,7 +235,7 @@ test('startElement keeps an attribute value as XmlReader decoded it, once: &quot
 //   "Java exceptions in the core");
 //   any other exception has Java's class and message, and so has each cause.
 const FIXTURES = new URL('../../fixtures/home-xml-handler/', import.meta.url);
-const javaPage = loadCore({ application: ['CoreTools.js', 'UserPreferences.js'] });
+const javaPage = loadCore({ application: ['UserPreferences.js'] });
 javaPage.Locales.setDefault('en');
 const JavaPageTypeError = vm.runInContext('TypeError', javaPage);
 

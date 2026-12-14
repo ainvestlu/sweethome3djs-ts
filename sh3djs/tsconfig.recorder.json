@@ -20,6 +20,9 @@
     "src/recorder/HomeURLContent.ts",
     "src/recorder/SimpleURLContent.ts",
     "src/recorder/OperatingSystem.ts",
-    "src/recorder/ZIPTools.ts"
+    "src/recorder/ZIPTools.ts",
+    "src/recorder/CoreTools.ts",
+    "src/recorder/ColorTools.ts",
+    "src/recorder/ImageTools.ts"
   ]
 }

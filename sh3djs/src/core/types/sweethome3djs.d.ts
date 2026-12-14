@@ -17,10 +17,6 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
-declare class CoreTools {
-    public static format(formatString: string, ...args: unknown[]): string;
-}
-
 declare class UserPreferences {
     /** Returns the patterns catalog available to fill plan areas (UserPreferences.js), null when none was set. */
     getPatternsCatalog(): PatternsCatalog | null;
