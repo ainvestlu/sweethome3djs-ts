@@ -26,7 +26,7 @@
  */
 interface StreamURLObserver {
     urlReady(url: string): void;
-    urlError(status: number, error: string): void;
+    urlError?(status: unknown, error: string): void;
 }
 
 /**

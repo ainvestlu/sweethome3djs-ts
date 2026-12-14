@@ -7,6 +7,7 @@
 // A case is { name, stubs, serve, run, expected }:
 //   stubs     the optional stubs the unit run installs (loadCore's `stubs`)
 //   serve     the unit run only: the files the asynchronous XMLHttpRequest stub serves, by path under ORIGIN (Chromium serves its own, dev/ and lib/)
+//   answers   the unit run only: the answers { status, text } the stub gives to a POST, by path under ORIGIN (Chromium's server answers by itself)
 //   run       a self-contained function (it is sent to Chromium as text: no closure, no import) taking the page's origin and returning plain data, or a promise of it
 //   expected  what Chromium returns, as JSON
 // The e2e suite runs on Linux (the installed Chromium 1243): the `navigator` case expects its platform.
@@ -244,6 +245,355 @@ const CASES = [
       urls: ['data:image/png', 'data:image/jpeg', 'data:image/webp', 'data:image/png'],
       resized: [[2, 3, 'data:image/png'], [2, 2, 'data:image/jpeg'], [2, 2, 'data:image/png'], [2, 2, 'data:image/webp']],
       resizedWithAlpha: [true, false],
+    },
+  },
+  {
+    name: 'a Blob, URL.createObjectURL and FileReader, as LocalURLContent reads them',
+    stubs: ['blob'],
+    serve: {},
+    run: async function () {
+      const read = function (blob) {
+        return new Promise(function (resolve) {
+          const reader = new FileReader();
+          reader.onload = function () {
+            resolve(reader.result);
+          };
+          reader.readAsDataURL(blob);
+        });
+      };
+      const blob = new Blob([new Uint8Array([104, 105])], { type: 'text/plain' });
+      const first = URL.createObjectURL(blob);
+      return {
+        size: blob.size,
+        type: blob.type,
+        untyped: new Blob(['a']).type,
+        urlPrefix: first.slice(0, 5),
+        distinctUrls: first !== URL.createObjectURL(blob),
+        typed: await read(blob),
+        untypedRead: await read(new Blob(['a'])),
+        emptyRead: await read(new Blob([])),
+        isBlob: blob instanceof Blob,
+      };
+    },
+    expected: {
+      distinctUrls: true, emptyRead: 'data:application/octet-stream;base64,', isBlob: true, size: 2, type: 'text/plain', typed: 'data:text/plain;base64,aGk=', untyped: '',
+      untypedRead: 'data:application/octet-stream;base64,YQ==', urlPrefix: 'blob:',
+    },
+  },
+  {
+    name: 'an indexedDB: versions, upgrades, object stores, transactions, put and get, as the local contents use it',
+    stubs: ['blob', 'indexedDB'],
+    serve: {},
+    run: async function () {
+      const NAME = 'fidelity-indexed-db';
+      const open = function (version) {
+        return new Promise(function (resolve) {
+          const request = version === undefined ? indexedDB.open(NAME) : indexedDB.open(NAME, version);
+          const events = [];
+          request.addEventListener('upgradeneeded', function () {
+            events.push('upgradeneeded');
+            if (version === 2) {
+              request.result.createObjectStore('files', { keyPath: 'name' });
+              request.result.createObjectStore('outOfLine', { keyPath: null });
+            }
+          });
+          request.addEventListener('error', function () {
+            events.push('error ' + request.error.name);
+            resolve({ events: events, database: null });
+          });
+          request.addEventListener('success', function () {
+            events.push('success');
+            resolve({ events: events, database: request.result });
+          });
+        });
+      };
+      const errorName = function (action) {
+        try {
+          action();
+          return 'none';
+        } catch (ex) {
+          return ex.name;
+        }
+      };
+      const errorText = function (action) {
+        try {
+          action();
+          return 'none';
+        } catch (ex) {
+          return ex.message;
+        }
+      };
+      const settle = function (transaction, requests) {
+        return new Promise(function (resolve) {
+          const events = [];
+          requests.forEach(function (request, index) {
+            request.addEventListener('success', function () {
+              events.push('success ' + index);
+            });
+          });
+          transaction.addEventListener('complete', function () {
+            events.push('complete');
+            resolve(events);
+          });
+        });
+      };
+      const answer = {};
+      const created = await open();
+      answer.created = [created.events, created.database.version, created.database.objectStoreNames.contains('files'), errorName(function () {
+        created.database.createObjectStore('late', { keyPath: 'name' });
+      })];
+      created.database.close();
+      answer.afterClose = errorName(function () {
+        created.database.transaction('files', 'readonly');
+      });
+      const upgraded = await open(2);
+      const database = upgraded.database;
+      answer.upgraded = [upgraded.events, database.version, database.objectStoreNames.contains('files'), database.objectStoreNames.contains('other')];
+      const blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'application/octet-stream' });
+      const writing = database.transaction('files', 'readwrite');
+      const store = writing.objectStore('files');
+      const put = store.put({ name: 'k', content: blob, date: 5, other: 'v' });
+      const second = store.put({ name: 'k2', content: blob });
+      answer.writeEvents = await settle(writing, [put, second]);
+      answer.putKey = put.result;
+      const reading = database.transaction('files', 'readonly');
+      const get = reading.objectStore('files').get('k');
+      const missing = reading.objectStore('files').get('nope');
+      answer.readEvents = await settle(reading, [get, missing]);
+      const record = get.result;
+      answer.record = [Object.keys(record).sort(), record.date, record.other, record.content instanceof Blob, record.content === blob, record.content.size, record.content.type, missing.result === undefined];
+      answer.errors = {
+        noKey: errorName(function () {
+          database.transaction('files', 'readwrite').objectStore('files').put({ content: blob });
+        }),
+        nullKey: errorName(function () {
+          database.transaction('files', 'readwrite').objectStore('files').put({ name: null });
+        }),
+        readOnly: errorName(function () {
+          database.transaction('files', 'readonly').objectStore('files').put({ name: 'x' });
+        }),
+        badGet: errorName(function () {
+          database.transaction('files', 'readonly').objectStore('files').get(undefined);
+        }),
+        outOfLine: errorName(function () {
+          database.transaction('outOfLine', 'readwrite').objectStore('outOfLine').put({ name: 'x' });
+        }),
+        noStore: errorName(function () {
+          database.transaction('nope', 'readonly');
+        }),
+        otherStore: errorName(function () {
+          database.transaction('files', 'readonly').objectStore('outOfLine');
+        }),
+      };
+      answer.messages = {
+        noKey: errorText(function () {
+          database.transaction('files', 'readwrite').objectStore('files').put({ content: blob });
+        }),
+        nullKey: errorText(function () {
+          database.transaction('files', 'readwrite').objectStore('files').put({ name: null });
+        }),
+      };
+      const aborting = database.transaction('files', 'readwrite');
+      const aborted = aborting.objectStore('files').put({ name: 'aborted' });
+      // an IDBRequest has no errorCode, which the editor's error handlers read (they pass undefined)
+      answer.errorCode = 'errorCode' in aborted;
+      answer.abortEvents = await new Promise(function (resolve) {
+        const events = [];
+        aborted.addEventListener('success', function () {
+          events.push('success');
+        });
+        aborted.addEventListener('error', function () {
+          events.push('error ' + aborted.error.name);
+        });
+        aborting.addEventListener('complete', function () {
+          events.push('complete');
+        });
+        aborting.addEventListener('abort', function () {
+          events.push('abort');
+          resolve(events);
+        });
+        aborting.abort();
+      });
+      database.close();
+      const lower = await open(1);
+      answer.lower = lower.events;
+      const reopened = await open();
+      answer.reopened = [reopened.events, reopened.database.version];
+      reopened.database.close();
+      await new Promise(function (resolve) {
+        const request = indexedDB.deleteDatabase(NAME);
+        request.addEventListener('success', resolve);
+      });
+      const recreated = await open();
+      answer.recreated = [recreated.events, recreated.database.version, recreated.database.objectStoreNames.contains('files')];
+      recreated.database.close();
+      await new Promise(function (resolve) {
+        const request = indexedDB.deleteDatabase(NAME);
+        request.addEventListener('success', resolve);
+      });
+      return answer;
+    },
+    expected: {
+      abortEvents: ['error AbortError', 'abort'],
+      afterClose: 'InvalidStateError',
+      created: [['upgradeneeded', 'success'], 1, false, 'InvalidStateError'],
+      errorCode: false,
+      errors: { badGet: 'DataError', noKey: 'DataError', noStore: 'NotFoundError', nullKey: 'DataError', otherStore: 'NotFoundError', outOfLine: 'DataError', readOnly: 'ReadOnlyError' },
+      lower: ['error VersionError'],
+      messages: {
+        noKey: "Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path did not yield a value.",
+        nullKey: "Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path yielded a value that is not a valid key.",
+      },
+      putKey: 'k',
+      readEvents: ['success 0', 'success 1', 'complete'],
+      record: [['content', 'date', 'name', 'other'], 5, 'v', true, false, 3, 'application/octet-stream', true],
+      recreated: [['upgradeneeded', 'success'], 1, false],
+      reopened: [['success'], 2],
+      upgraded: [['upgradeneeded', 'success'], 2, true, false],
+      writeEvents: ['success 0', 'success 1', 'complete'],
+    },
+  },
+  {
+    name: 'the local contents on localStorage and IndexedDB, with Blob and FileReader (BlobURLContent, LocalStorageURLContent, IndexedDBURLContent)',
+    stubs: ['blob', 'indexedDB', 'localStorage'],
+    serve: {},
+    run: async function () {
+      const NAME = 'fidelity-local-contents';
+      const blob = new Blob([new Uint8Array([1, 2, 3, 4])], { type: 'application/octet-stream' });
+      const content = new BlobURLContent(blob);
+      const write = function (url, name) {
+        return new Promise(function (resolve) {
+          content.writeBlob(url, name, {
+            blobSaved: function (saved, savedName) {
+              resolve(['saved', savedName, saved === content]);
+            },
+            blobError: function (status, error) {
+              resolve(['error', typeof status, error]);
+            },
+          });
+        });
+      };
+      const read = function (stored) {
+        return new Promise(function (resolve) {
+          stored.getBlob({
+            blobReady: function (read) {
+              resolve(['ready', read.size, read.type, typeof read.date, read.other === undefined ? 'none' : read.other, typeof read.name]);
+            },
+            blobError: function (status, error) {
+              resolve(['error', status, error]);
+            },
+            urlError: function (status, error) {
+              resolve(['url error', status, error]);
+            },
+          });
+        });
+      };
+      const answer = {};
+      answer.blobContent = [content.getURL().slice(0, 5), content.getBlob() === blob, BlobURLContent.fromBlob(blob) === content, content.getSavedContent()];
+      answer.localStorageWrite = await write('localstorage://fidelity-key-%s', 'a b');
+      const stored = localStorage.getItem('fidelity-key-a b');
+      answer.localStorageData = stored.slice(0, stored.indexOf(',') + 1);
+      const fromStorage = new LocalStorageURLContent('localstorage://fidelity-key-a%20b');
+      answer.localStorageRead = [await read(fromStorage), fromStorage.isStreamURLReady()];
+      answer.localStorageMissing = await read(new LocalStorageURLContent('localstorage://fidelity-no-such-key'));
+      answer.notLocalStorage = await read(new LocalStorageURLContent('http://h/a'));
+      localStorage.removeItem('fidelity-key-a b');
+      const url = 'indexeddb://' + NAME + '/files?keyPathField=name&contentField=content&dateField=date&other=v&name=%s';
+      answer.indexedDBWrite = await write(url, 'k 1');
+      const fromDatabase = new IndexedDBURLContent('indexeddb://' + NAME + '/files/content?name=k%201');
+      answer.beforeRead = fromDatabase.isStreamURLReady();
+      answer.indexedDBRead = [await read(fromDatabase), fromDatabase.isStreamURLReady()];
+      answer.indexedDBMissing = await read(new IndexedDBURLContent('indexeddb://' + NAME + '/files/content?name=nope'));
+      answer.newStore = await read(new IndexedDBURLContent('indexeddb://' + NAME + '/other/content?name=nope'));
+      answer.noKey = await write('indexeddb://' + NAME + '/files?keyPathField=name&contentField=content', 'k 2');
+      answer.notIndexedDB = await read(new IndexedDBURLContent('http://h/a'));
+      await new Promise(function (resolve) {
+        const request = indexedDB.deleteDatabase(NAME);
+        request.addEventListener('success', resolve);
+      });
+      return answer;
+    },
+    expected: {
+      beforeRead: false,
+      blobContent: ['blob:', true, false, null],
+      indexedDBMissing: ['error', -1, 'Blob with key nope not found'],
+      indexedDBRead: [['ready', 4, 'application/octet-stream', 'number', 'v', 'undefined'], true],
+      indexedDBWrite: ['saved', 'k 1', true],
+      localStorageData: 'data:application/octet-stream;base64,',
+      localStorageMissing: ['url error', 1, "No key 'fidelity-no-such-key' in localStorage"],
+      localStorageRead: [['ready', 4, 'application/octet-stream', 'undefined', 'none', 'undefined'], true],
+      localStorageWrite: ['saved', 'a b', true],
+      newStore: ['error', -1, 'Blob with key nope not found'],
+      noKey: ['error', 'object', "Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path yielded a value that is not a valid key."],
+      notIndexedDB: ['url error', 1, 'http://h/a not an indexedDB url'],
+      notLocalStorage: ['url error', 1, 'http://h/a not a local storage url'],
+    },
+  },
+  {
+    name: 'an asynchronous POST, as LocalURLContent.writeBlob sends it',
+    stubs: ['asyncXMLHttpRequest', 'blob'],
+    serve: {},
+    answers: { '/lib/no-such-file.js': { status: 404, text: 'Not Found' }, '/__csp-report': { status: 204, text: '' } },
+    run: async function (origin) {
+      const content = new BlobURLContent(new Blob([]));
+      const post = function (path) {
+        return new Promise(function (resolve) {
+          content.writeBlob(origin + path, 'a b', {
+            blobSaved: function (saved, name) {
+              resolve(['saved', name]);
+            },
+            blobError: function (status, error) {
+              resolve(['error', status, typeof error]);
+            },
+          });
+        });
+      };
+      return { missing: await post('/lib/no-such-file.js'), noContent: await post('/__csp-report') };
+    },
+    expected: { missing: ['error', 404, 'string'], noContent: ['error', 204, 'string'] },
+  },
+  {
+    name: 'canvas.toBlob and BlobURLContent.fromImage',
+    stubs: ['document', 'canvas', 'blob'],
+    serve: {},
+    run: async function () {
+      const canvas = function (width, height) {
+        const made = document.createElement('canvas');
+        made.width = width;
+        made.height = height;
+        made.getContext('2d').fillRect(0, 0, width, height);
+        return made;
+      };
+      const toBlob = function (made, type) {
+        return new Promise(function (resolve) {
+          made.toBlob(function (blob) {
+            resolve(blob === null ? null : [blob.type, blob.size > 0]);
+          }, type, 0.7);
+        });
+      };
+      const image = await new Promise(function (resolve) {
+        const loaded = new Image();
+        loaded.addEventListener('load', function () {
+          resolve(loaded);
+        });
+        loaded.src = canvas(4, 4).toDataURL();
+      });
+      const fromImage = function (type) {
+        return new Promise(function (resolve) {
+          BlobURLContent.fromImage(image, type, resolve);
+        });
+      };
+      const jpeg = await fromImage('image/jpeg');
+      return {
+        types: [await toBlob(canvas(4, 4)), await toBlob(canvas(4, 4), 'image/png'), await toBlob(canvas(4, 4), 'image/jpeg'), await toBlob(canvas(4, 4), 'image/webp'), await toBlob(canvas(4, 4), 'image/bogus')],
+        empty: await toBlob(canvas(0, 0)),
+        content: [jpeg instanceof BlobURLContent, jpeg.getBlob().type, jpeg.getURL().slice(0, 5), BlobURLContent.fromBlob(jpeg.getBlob()) === jpeg, URLContent.fromURL(jpeg.getURL()) === jpeg],
+      };
+    },
+    expected: {
+      content: [true, 'image/jpeg', 'blob:', true, true],
+      empty: null,
+      types: [['image/png', true], ['image/png', true], ['image/jpeg', true], ['image/webp', true], ['image/png', true]],
     },
   },
 ];

@@ -18,8 +18,6 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-// Requires URLContent.js
-
 /**
  * Creates a home recorder able to save homes and its resources directly on server, 
  * in local storage or in indexedDB.

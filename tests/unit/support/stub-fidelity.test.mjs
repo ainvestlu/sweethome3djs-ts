@@ -14,11 +14,18 @@ for (const fidelityCase of CASES) {
     for (const [path, text] of Object.entries(fidelityCase.serve)) {
       page.xhr.files.set(`${ORIGIN}${path}`, Buffer.from(text));
     }
-    const answered = vm.runInContext(`(${fidelityCase.run.toString()})`, page)(ORIGIN);
-    // an asynchronous case waits for the requests the test delivers
-    if (page.xhr !== undefined) {
-      page.xhr.flush();
+    for (const [path, answer] of Object.entries(fidelityCase.answers ?? {})) {
+      page.xhr.answers.set(`${ORIGIN}${path}`, answer);
     }
-    assert.deepEqual(JSON.parse(JSON.stringify(await answered)), fidelityCase.expected);
+    const answered = vm.runInContext(`(${fidelityCase.run.toString()})`, page)(ORIGIN);
+    // an asynchronous case waits for the requests and events the test delivers: they are delivered until the case has answered, as the browser's come by themselves
+    let settled = false;
+    const result = Promise.resolve(answered).then((value) => { settled = true; return value; });
+    while (!settled) {
+      page.xhr?.flush();
+      page.indexedDB?.flush();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(await result)), fidelityCase.expected);
   });
 }

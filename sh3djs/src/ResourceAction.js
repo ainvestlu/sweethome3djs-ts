@@ -20,7 +20,6 @@
 
 // Requires graphics2d.js
 // Requires UserPreferences.js
-// Requires URLContent.js
 
 /**
  * Creates an action with properties retrieved from a resource bundle

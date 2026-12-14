@@ -242,7 +242,7 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
     const scripts = Array.from(document.scripts, (script) => script.src.slice(script.src.lastIndexOf('/') + 1)).filter((name) => name !== '');
     const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
     const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
-    const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
+    const names = ['URLContent', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
     const worker = await text('recorderworker.min.js');
     const application = await text('sweethome3d.min.js');
     return {
@@ -252,7 +252,7 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
       globals: names.filter((name) => Reflect.get(window, name) !== undefined),
     };
   });
-  const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
+  const names = ['URLContent', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
   expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names });
 });
 

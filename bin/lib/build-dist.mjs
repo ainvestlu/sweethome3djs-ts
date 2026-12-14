@@ -40,7 +40,7 @@ const APPLICATION_SOURCES = [
   'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
 ];
 // The home recorder's web worker, in order (recorderWorkerConcat): the compiled recorder project, then these files of sh3djs/src
-const RECORDER_WORKER_SOURCES = ['URLContent.js', 'HomeRecorder.js'];
+const RECORDER_WORKER_SOURCES = ['HomeRecorder.js'];
 // The scripts the worker imports, in order (HomeRecorder.js builds its `importScripts`): a context of its own, without core.min.js
 const WORKER_SCRIPTS = ['lib/zip.min.js', 'lib/recorderworker.min.js'];
 
@@ -188,7 +188,7 @@ write('zip.min.js',
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(Buffer.concat([read(recorderPath), ...RECORDER_WORKER_SOURCES.map(src)]),
-    'recorderworker.js (Recorder.js + URLContent.js + HomeRecorder.js)'));
+    'recorderworker.js (Recorder.js + HomeRecorder.js)'));
 // The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.

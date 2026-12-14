@@ -21,7 +21,6 @@
 // Requires core.js
 //          SweetHome3D.js
 //          scene3d.js
-//          URLContent.js
 
 /**
  * Creates an instance of a model loader.
