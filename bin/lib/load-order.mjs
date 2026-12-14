@@ -133,6 +133,22 @@ export function transpiledParts(root, files) {
   }));
 }
 
+/**
+ * The files of a project whose place in the compiled script (tsc's `outFile`) is not the place the project lists it: tsc writes the files in
+ * its program's order, which is the config's `files` order except that a `/// <reference>` or an import is read first. The parts of the
+ * load-order check are the project's `files` in that order, so a file with such a directive is a problem (`files` are repo-relative paths
+ * under `root`): `<file>: <directive> would make tsc write it in another place than the project's list, which the load-order check follows`.
+ */
+export function listedOrderProblems(root, files) {
+  const out = [];
+  for (const name of files) {
+    const info = ts.preProcessFile(readFileSync(join(root, name), 'utf8'), true, true);
+    const directives = [...info.referencedFiles, ...info.typeReferenceDirectives, ...info.libReferenceDirectives, ...info.importedFiles].map((d) => d.fileName);
+    if (directives.length > 0) out.push(`${name}: ${directives[0]} would make tsc write it in another place than the project's list, which the load-order check follows`);
+  }
+  return out;
+}
+
 /** The `src` of every `<script src="...">` of a page, in the order the page loads them (a script without a `src` is not listed). */
 export function pageScripts(html) {
   const out = [];

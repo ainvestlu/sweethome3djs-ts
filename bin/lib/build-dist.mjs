@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, projectFiles } from './core-files.mjs';
 import { SHARED_HELPERS, implicitGlobalProblems, sharedNameProblems } from './global-names.mjs';
-import { chainProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
+import { chainProblems, listedOrderProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -204,22 +204,33 @@ write('recorderworker.min.js',
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
 // a project's own files (not those of the projects it references: those are parts of their own scripts)
-const sourceFiles = (project) => projectFiles(ROOT).filter((f) => f.project === project).map((f) => f.path);
+// the files are the parts' order, so each must be written by tsc where the project lists it (no reference or import that moves it)
+const sourceFiles = (project) => {
+  const files = projectFiles(ROOT).filter((f) => f.project === project).map((f) => f.path);
+  const moved = listedOrderProblems(ROOT, files);
+  if (moved.length > 0) fail(`the ${project} project's files are not written in the order it lists them:\n${moved.join('\n')}`);
+  return files;
+};
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
-const BUNDLE_PARTS = {
-  // each file of the bridges, zip, recorder, graphics2d and view projects is a part (carry item 78, P3b-G)
+const PART_BUILDERS = {
+  // each file of the bridges, zip, recorder, logic, graphics2d and view projects is a part (carry item 78, P3b-G, P3c-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
   'lib/graphics2d.min.js': () => transpiledParts(ROOT, sourceFiles('graphics2d')),
   'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
   'lib/sweethome3d.min.js': () => [
-    { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
+    ...transpiledParts(ROOT, sourceFiles('logic')),
     ...transpiledParts(ROOT, sourceFiles('view')),
     ...APPLICATION_SOURCES.map(sourcePart),
   ],
   'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
 };
+// each script's parts are made once: the page's check and the worker's chain both read them
+const BUNDLE_PARTS = Object.fromEntries(Object.entries(PART_BUILDERS).map(([script, build]) => {
+  let parts;
+  return [script, () => (parts ??= build())];
+}));
 const pageParts = [];
 for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))) {
   const parts = BUNDLE_PARTS[script];
