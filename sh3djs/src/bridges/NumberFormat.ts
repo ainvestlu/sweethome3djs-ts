@@ -132,16 +132,16 @@ class NumberFormat extends Format {
      * Returns the number parsed from the given string and updates parse position.
      * @param parsePosition where to start and where the parsing ended
      * @param options
-     *  - decimalSeparator: if omitted the string only integer is parsed
-     *  - positivePrefix: optionally specify a prefix before positive numbers which should be ignored for parsing (default: '')
-     *  - negativePrefix: optionally specify a prefix before negative numbers which should be ignored for parsing (default: '')
+     *  - decimalSeparator: the decimal separator of the locale
+     *  - positivePrefix: the prefix before positive numbers which is ignored for parsing ('' for none)
+     *  - negativePrefix: the prefix before negative numbers which is replaced by a minus sign for parsing ('' for none)
      * @return the parsed number or <code>null</code> if the string can't be parsed
      */
     protected static parseLocalizedNumber(string: string, parsePosition: ParsePosition,
-            options: { decimalSeparator?: string; positivePrefix?: string; negativePrefix?: string }): number | null {
+            options: { decimalSeparator: string; positivePrefix: string; negativePrefix: string }): number | null {
         const decimalSeparator = options.decimalSeparator;
-        const positivePrefix = options.positivePrefix == null ? "" : options.positivePrefix;
-        const negativePrefix = options.negativePrefix == null ? "" : options.negativePrefix;
+        const positivePrefix = options.positivePrefix;
+        const negativePrefix = options.negativePrefix;
 
         let text = string.substring(parsePosition.getIndex(), string.length);
 
@@ -151,17 +151,13 @@ class NumberFormat extends Format {
             text = text.replace(negativePrefix, "-");
         }
 
-        const numberRegExp = decimalSeparator === undefined
-            ? /\d+/g
-            : new RegExp("^\\-?"
-                + "((\\d+\\" + decimalSeparator + "?\\d*)"
-                + "|(\\" + decimalSeparator + "\\d+))", "g"); // Same as /^\-?((\d+\.?\d*)|(\.\d+))/g
+        const numberRegExp = new RegExp("^\\-?"
+            + "((\\d+\\" + decimalSeparator + "?\\d*)"
+            + "|(\\" + decimalSeparator + "\\d+))", "g"); // Same as /^\-?((\d+\.?\d*)|(\.\d+))/g
         if (numberRegExp.test(text)
                 && numberRegExp.lastIndex > 0) {
             text = text.substring(0, numberRegExp.lastIndex);
-            const number = decimalSeparator === undefined
-                ? parseInt(text)
-                : parseFloat(text.replace(decimalSeparator, "."));
+            const number = parseFloat(text.replace(decimalSeparator, "."));
             parsePosition.setIndex(parsePosition.getIndex() + numberRegExp.lastIndex);
             return number;
         } else {

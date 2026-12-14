@@ -857,6 +857,7 @@ the 15 counted are, in order:
 | 617 | page-code wave plan 3, Task 7 (P3-T7): a typed length skipped the white spaces of JavaScript's `\s` (the no-break spaces U+00A0, U+2007, U+202F and U+FEFF) where Java's `Character.isWhitespace` skips U+001C to U+001F and the other separators except those three | `git log --grep "P3-T7, defects 611-619"` |
 | 618 | page-code wave plan 3, Task 7 (P3-T7): the feet typed in an inch format were a double (`2147483648'` read as 65455301591.04 cm) where Java's `(int)` of the parsed long wraps them (to -2147483648) and a value beyond the longs saturates | `git log --grep "P3-T7, defects 611-619"` |
 | 619 | page-code wave plan 3, Task 7 (P3-T7): with no default locale (`Locales.getDefault()` null) every `LengthUnit` format and name threw a `TypeError` (`getLocalizedUnit` read `null.indexOf`) where Java falls back to the root bundle | `git log --grep "P3-T7, defects 611-619"` |
+| 620 | page-code wave plan 3, Task 7 fix round 1 (P3-T7): `IntegerFormat.parse` (a bridge) searched the text with an unanchored `/\d+/g` and cut the text from its start, so a feet text with a non-digit before the digits (`.5'3"`, `⅝9 '302`, `"17'`, a leading no-break space) parsed to NaN or to a number where Java's `getIntegerInstance().parse` returns null (and `LengthUnit`'s feet parse, with defect 618's `intValue`, turned the NaN into 0) | `git log --grep "P3-T7, defect 620"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8310,12 +8311,12 @@ Defect 610 (fix round 2): Java's `setMinimumFractionDigits` raises the maximum t
 
 Kept differences from Java, asserted in the same suite as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of French is U+00A0 (Java's CLDR: U+202F); the positive prefix of +0 is missing (`0.000` where Java prints `N 0.000` with `N ##0.000;S ##0.000`); and an integer double from 2^53 to 2^63 whose digits Java takes from `FloatingDecimal`'s long path (`50144348174390968` in Java, `50144348174390970` here; 2^62 is `4611686018427387900` in Java, `4611686018427388000` here). The "(b)" of item 73 (a length of NaN printed with its unit) is `LengthUnit.js`'s and stays open for its conversion.
 
-### LengthUnit (2026-12-14, page-code wave plan 3, Task 7; defects 611 to 619)
+### LengthUnit (2026-12-14, page-code wave plan 3, Task 7; defects 611 to 620)
 
 `sh3djs/src/LengthUnit.js` is `sh3djs/src/LengthUnit.ts`, in the logic project after `ShapeTools.ts` and on the strict list: an abstract class `LengthUnit` whose seven units (`MILLIMETER`, `CENTIMETER`, `METER`, `INCH`,
 `INCH_FRACTION`, `INCH_DECIMALS`, `FOOT_DECIMALS`) are constants of a namespace merged with it (ruling P3-I); the format and unit classes it uses are nested in that namespace and not exported, so none is a page global
 (a test and the e2e probe assert it). Every expected value below is printed by OpenJDK 21 from the program in the `#` lines of `tests/unit/fixtures/page/length-unit/java-output.txt` (`LengthUnit.java` and its
-`LengthUnit*.properties` of bb90e71, cited `LU:<line>`): 28 unit rows, 2 574 conversions, 5 075 magnetisms, 13 104 formats and 5 830 typed lengths in en, fr, de and the root locale, the names and area units of 32 locales,
+`LengthUnit*.properties` of bb90e71, cited `LU:<line>`): 28 unit rows, 2 574 conversions, 5 075 magnetisms, 13 104 formats and 6 116 typed lengths in en, fr, de and the root locale, the names and area units of 32 locales,
 read by `tests/unit/page/LengthUnit.test.mjs`. The page's float arithmetic is Java's: a `Math.fround` after each float operation, as item 39's idiom does.
 
 Defect 611 (items 43 and 73 (c)):
@@ -8331,7 +8332,7 @@ Before: `0'11⅞"`, `11⅞"`, `11.937` and `1.008` for the values of the table a
 
 Defect 614: Java's message of the `INCH_FRACTION` format is `{0,number,integer}"` with the inches' grouping on (`LU:851-858`): 39 360 inches print `39,360"`. Before: `39360"`. After: grouped, and ungrouped when the format's grouping is set off (the spinner's focused format, which the parser reads back). Proof: "the inches of the INCH_FRACTION format are grouped ...".
 
-Defect 615: the parsers (`LU:501`, `:623`, `:748-765`, `:882-995`) divide or multiply floats. Before: doubles (0.1 cm, 12 meters, 12 inches printed in the table above). After: the doubles of Java's floats. Proof: "a typed length is read as the float Java reads ..." and the 5 830 typed lengths (value, position after the parse).
+Defect 615: the parsers (`LU:501`, `:623`, `:748-765`, `:882-995`) divide or multiply floats. Before: doubles (0.1 cm, 12 meters, 12 inches printed in the table above). After: the doubles of Java's floats. Proof: "a typed length is read as the float Java reads ..." and the 6 116 typed lengths (value, position after the parse).
 
 Defect 616 (item 73 (b)): `NaN` printed with the unit of the pattern (the unit in the pattern: `LU:76`, `:159`, `:243-244`, `:327`). Before: `NaN cm`. After: `NaN`, and `NaN"` for `INCH_DECIMALS`' format with unit (its unit is in the message). The plan-controller scenario "the length of a wall in a tool tip is NaN without its unit, as Java's DecimalFormat prints it (item 73 (b))" moved to `scenarios.txt`. Proof: "NaN prints with no unit where ...".
 
@@ -8340,6 +8341,8 @@ Defect 617: `Character.isWhitespace` (`LU:1077`) is true for U+001C to U+001F, t
 Defect 618: `(int) feetFormat.parse(...)` of a long (`LU:899`: `footToCentimeter(feet.intValue())`) wraps (`2147483648'` is -2147483648 ft), and a double beyond the longs saturates. Before: the double (65455301591.04 cm for `2147483648'`). After: the int's wrap and saturation. Proof: "feet and inches are read as Java reads them ...".
 
 Defect 619: with no default locale `getLocalizedUnit` threw (`null.indexOf`). After: the root bundle, as Java's `ResourceBundle` falls back. Proof: "with no default locale the units answer the root locale's names and formats ...".
+
+Defect 620 (fix round 1; found by the review's differential of 99 000 texts): Java's `NumberFormat.getIntegerInstance().parse(text, position)` reads from the position an optional minus sign and digits, skips no space, stops at the decimal separator and returns null, the position unchanged, when there is no digit (`LU:892-896` refuses the text then). Java: `.5'`, `.5'3"`, `-.5'`, `.25' 3"`, `\u215d9 '302`, `"17'`, `\u00a08'`, `abc5'` are null in en (INCH and INCH_FRACTION; the fixture's rows). Before: the unanchored search found a digit run later in the text, and `parseInt` of the text cut from the start gave NaN (`.5'3"`), which defect 618's `intValue` made 0, or read a later number (`\u215d9 '302`). After: null, as Java. Proof: "the feet of a typed length are read by Java's integer parse ..." and the 286 rows added to the typed lengths. The grouping separator, an exponent and U+202F of `DecimalFormat.parse` stay carried (item 88, ruling P3-T7-8).
 
 Kept differences, asserted as ours in the same suite with Java's value cited (ruling P3-T7-2, carry items 85, 86 and 87): the foot mark of `FOOT_DECIMALS`' format with unit (Java's properties file opens a quote in `{0,number}'`, which `MessageFormat` reads to the end, so Java prints `3.281` and no mark; the page prints `3.281'`), French's grouping separator (Java's U+202F, the bridge's U+00A0) and the error index of a failed parse (Java's is the index where it failed, the bridge's `DecimalFormat` never sets it and stays -1).
 

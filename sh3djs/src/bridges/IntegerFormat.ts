@@ -39,6 +39,13 @@ class IntegerFormat extends NumberFormat {
     }
 
     public parse(text: string, parsePosition: ParsePosition): number | null {
-        return NumberFormat.parseLocalizedNumber(text, parsePosition, {}); // No decimal separator to parse integer
+        // Java's NumberFormat.getIntegerInstance().parse reads from the position: an optional minus sign and digits, no skipped space, and null with no digit
+        // (the position unchanged); it stops at a decimal separator (defect 620)
+        const digits = /^-?\d+/.exec(text.substring(parsePosition.getIndex()));
+        if (digits == null) {
+            return null;
+        }
+        parsePosition.setIndex(parsePosition.getIndex() + digits[0].length);
+        return parseInt(digits[0], 10);
     }
 }

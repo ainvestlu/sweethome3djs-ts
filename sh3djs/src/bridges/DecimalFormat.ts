@@ -31,8 +31,8 @@
  * @author Emmanuel Puybaret
  */
 class DecimalFormat extends NumberFormat {
-    private positivePrefix: string | undefined;
-    private negativePrefix: string | undefined;
+    private positivePrefix = "";
+    private negativePrefix = "";
     private formatLocale: string | null | undefined;
     /** The decimal separator of the default locale (read by a subclass that scans a text for it, as the page's fraction format of inches does). */
     protected decimalSeparator = ".";

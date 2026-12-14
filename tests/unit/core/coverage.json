@@ -628,12 +628,12 @@
   },
   "sh3djs/src/bridges/IntegerFormat.ts": {
     "lines": {
-      "covered": 44,
-      "total": 44
+      "covered": 51,
+      "total": 51
     },
     "branches": {
-      "covered": 6,
-      "total": 6
+      "covered": 9,
+      "total": 9
     },
     "functions": {
       "covered": 3,
@@ -793,12 +793,12 @@
   },
   "sh3djs/src/bridges/NumberFormat.ts": {
     "lines": {
-      "covered": 245,
-      "total": 245
+      "covered": 241,
+      "total": 241
     },
     "branches": {
-      "covered": 95,
-      "total": 95
+      "covered": 87,
+      "total": 87
     },
     "functions": {
       "covered": 15,

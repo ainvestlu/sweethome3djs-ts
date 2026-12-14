@@ -3,10 +3,11 @@
 // LengthUnit*.properties): tests/unit/fixtures/page/length-unit/java-output.txt, whose "#" lines are the program and the commands that regenerate it.
 // Defects fixed (docs/FORK.md): 611 the conversions, the limits and the step in floats (items 43 and 73 (c)), 612 the magnetism in floats (item 61), 613 the formats of
 // the inch and the foot and the multiplier of the meter family in floats, 614 the inches of the INCH_FRACTION format grouped as Java's message prints them, 615 the parsers
-// in floats, 616 NaN printed with no unit (item 73 (b)), 617 Java's white spaces, 618 the feet typed as an int, 619 no default locale.
+// in floats, 616 NaN printed with no unit (item 73 (b)), 617 Java's white spaces, 618 the feet typed as an int, 619 no default locale, 620 IntegerFormat.parse (the feet) reads Java's way.
 // Differences kept on purpose, asserted as ours with Java's value cited: the foot mark of FOOT_DECIMALS' format with unit, which Java's properties file swallows (ruling
 // P3-T7-2, carry item 87), French's grouping separator (Java's U+202F, ours U+00A0: carry item 85) and the error index of a failed parse (Java's is the index where it
-// failed, ours stays -1, the bridge's DecimalFormat never sets it: carry item 86).
+// failed, ours stays -1, the bridge's DecimalFormat never sets it: carry item 86). A text with a grouping separator of the locale, an exponent or U+202F is not in the fixture:
+// the bridge's DecimalFormat.parse reads them unlike Java (en `1,277.3` cm is 1277.3 in Java, 1 here; carry item 88, ruling P3-T7-8).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -68,8 +69,8 @@ function parsed(name, locale, kind, start, text) {
     : ['V', doubleBits(value), String(position.getIndex()), String(position.getErrorIndex())];
 }
 
-test('the fixture holds 28 unit rows, 2574 conversions, 5075 magnetisms, 13104 formats, 224 names, 2 messages and 5830 typed lengths', () => {
-  assert.deepEqual(Object.fromEntries(Object.entries(ROWS).map(([kind, rows]) => [kind, rows.length])), { U: 28, C: 2574, M: 5075, F: 13104, N: 224, Q: 2, P: 5830 });
+test('the fixture holds 28 unit rows, 2574 conversions, 5075 magnetisms, 13104 formats, 224 names, 2 messages and 6116 typed lengths', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(ROWS).map(([kind, rows]) => [kind, rows.length])), { U: 28, C: 2574, M: 5075, F: 13104, N: 224, Q: 2, P: 6116 });
 });
 
 test('the seven units are the constants of Java\'s enum, each with its enum name, and the inch formats with and without unit are one (LU:39-681, :302-304 and :379-381)', () => {
@@ -186,7 +187,7 @@ test('getMagnetizedLength keeps a small positive length that rounds to 0 (LU:103
 
 /** The text the page prints where it differs from Java on purpose: the foot mark of FOOT_DECIMALS' format with unit (ruling P3-T7-2), French's grouping separator (item 85). */
 function ours(name, kind, javaText) {
-  const text = javaText.replace(/ /g, '\xa0');
+  const text = javaText.replace(/\u202f/g, '\xa0');
   return name === 'FOOT_DECIMALS' && kind === 'u' ? `${text}'` : text;
 }
 
@@ -197,7 +198,7 @@ test('getFormat, getFormatWithUnit and getAreaFormatWithUnit print what Java pri
     const expected = unescape(javaText);
     assert.equal(formatOf(name, kind).format(doubleOf(bits)), ours(name, kind, expected), `${name} ${locale} ${kind} ${doubleOf(bits)}`);
     kept.mark += name === 'FOOT_DECIMALS' && kind === 'u' ? 1 : 0;
-    kept.french += expected.includes(' ') ? 1 : 0;
+    kept.french += expected.includes('\u202f') ? 1 : 0;
   }
   assert.deepEqual(kept, { mark: 624, french: 677 });
 });
@@ -275,7 +276,7 @@ test('parseObject returns Java\'s value, as the double of a float, and leaves th
       assert.deepEqual(got, ['V', ...columns], label);
     }
   }
-  assert.equal(nulls, 815);
+  assert.equal(nulls, 1139);
 });
 
 test('a typed length is read as the float Java reads: 0.1 cm is 0.10000000149011612, 12 m is 12 / 0.01f (LU:753, defect 615)', () => {
@@ -303,14 +304,30 @@ test('feet and inches are read as Java reads them, an int of feet that wraps, an
 });
 
 test('the white spaces of a typed length are the ones of Character.isWhitespace: the no-break spaces are not skipped, the controls U+001C to U+001F and the ideographic space are (LU:1077, defect 617)', () => {
-  const texts = ['5\' 3"', '5 \'', '5　\'', '\u001f5', '﻿5', '5\u000b\'', '5 \'', '5 \'', '5  \'', '5\'  3', '3　　"', '5\'\t 3"'];
+  const texts = ['5\'\u00a03"', '5\u2007\'', '5\u3000\'', '\u001f5', '\ufeff5', '5\u000b\'', '5\u2028\'', '5\u2008\'', '5 \u00a0\'', '5\'\u2007 3', '3\u3000\u3000"', '5\'\t 3"'];
   for (const text of texts) {
     for (const name of ['INCH', 'INCH_FRACTION', 'INCH_DECIMALS', 'FOOT_DECIMALS']) {
       assertParsedAsJava(name, 'en', 'f', 0, text);
     }
   }
-  assert.deepEqual(javaParse('INCH', 'en', 'f', 0, '5　\''), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12)), '3', '-1']);
-  assert.deepEqual(parsed('INCH', 'en', 'f', 0, '5　\''), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12)), '3', '-1'], 'the ideographic space is skipped');
-  assert.deepEqual(javaParse('INCH', 'en', 'f', 0, '5 \'').slice(0, 2), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12))].slice(0, 1).concat([javaParse('INCH', 'en', 'f', 0, '5 \'')[1]]));
-  assert.equal(javaParse('INCH_FRACTION', 'en', 'f', 0, '\u001f5')[0], 'V', 'U+001F is skipped as white space, as Java does');
+  assert.deepEqual(javaParse('INCH', 'en', 'f', 0, '5\u3000\''), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12)), '3', '-1']);
+  assert.deepEqual(parsed('INCH', 'en', 'f', 0, '5\u3000\''), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12)), '3', '-1'], 'the ideographic space is skipped');
+  assert.deepEqual(javaParse('INCH', 'en', 'f', 0, '5\u2007\'').slice(0, 2), ['V', doubleBits(Math.fround(Math.fround(5 * Math.fround(2.54)) * 12))].slice(0, 1).concat([javaParse('INCH', 'en', 'f', 0, '5\u2007\'')[1]]));
+});
+
+test('the feet of a typed length are read by Java\'s integer parse: from the position, an optional minus and digits, no skipped space, null with no digit; no NaN reaches the int (defect 620)', () => {
+  for (const text of ['.5\'', '.5\'3"', '-.5\'', '\u215d9 \'302', '"17\'', '\u00a08\'', 'abc5\'', '.25\' 3"']) {
+    for (const name of ['INCH', 'INCH_FRACTION']) {
+      assert.equal(javaParse(name, 'en', 'f', 0, text)[0], 'N', `Java refuses ${JSON.stringify(text)}`);
+      assertParsedAsJava(name, 'en', 'f', 0, text);
+    }
+  }
+  assert.deepEqual(parsed('INCH', 'en', 'f', 0, '.5\''), ['N', '0', '-1']);
+  assert.equal(javaParse('INCH', 'en', 'f', 0, '5\'')[0], 'V');
+  setLocale('en');
+  const integers = page.NumberFormat.getIntegerInstance();
+  const position = new page.ParsePosition(2);
+  assert.equal(integers.parseObject('ab-12.5', position), -12);
+  assert.equal(position.getIndex(), 5);
+  assert.equal(integers.parseObject('x.5', new page.ParsePosition(1)), null);
 });
