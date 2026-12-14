@@ -47,7 +47,7 @@ Statuses: works / works with limits / fails.
 - **The core needs an ES2018 browser.** It compiles to ES5 but calls later built-ins (`Math.fround`, `Map`, `Intl.DateTimeFormat`'s
   `formatToParts`, a `\p{Nd}` regular expression, ...), listed in `docs/TYPING.md`, "Known limits of the declarations".
 - **Exceptions of the core are `Error`s.** The bridged exceptions (`IllegalArgumentError` and the other ten of `sh3djs/src/bridges/Errors.ts`) and the core's own
-  (`IllegalHomonymException`, `RecorderException`) extend `Error`, so they carry a `stack` and `String(e)` gives their message; Java's
+  (`IllegalHomonymException`, `RecorderException`) extend `Error`, so they carry a `stack` and `String(e)` gives `"Error: <message>"`; Java's
   `getMessage()` is `e.message` (`docs/TYPING.md`, "Known limits of the declarations").
 - **Language.** The e2e suite pins `en-US` (plus one Spanish test, `Spanish UI`): the first catalogue item differs by locale (es-ES lists other items first).
 - **Collection listeners passed as objects cannot be removed.** JSweet wraps an object listener in a new closure at each

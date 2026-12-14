@@ -165,10 +165,10 @@ class NumberFormat extends Format {
         }
     }
 
-    /** Returns <code>count</code> zeros (none for a count below 1). */
     /** The most fraction digits a double needs, and the most Java's <code>DecimalFormat</code> prints (its DOUBLE_FRACTION_DIGITS): a larger minimum is stored and read back but printed as this. */
     private static readonly DOUBLE_FRACTION_DIGITS = 340;
 
+    /** Returns <code>count</code> zeros (none for a count below 1). */
     private static zeros(count: number): string {
         return count > 0 ? new Array(count + 1).join("0") : "";
     }
