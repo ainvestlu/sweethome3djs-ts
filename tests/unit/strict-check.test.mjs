@@ -611,7 +611,7 @@ test('the bridges project is a project like the logic one: its file in no projec
   const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var b = 1;\n', [BRIDGE]: 'var e = 1;\n', 'sh3djs/src/types/es-floor.d.ts': 'interface Floor { n: number; }\n' });
   try {
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/Page.ts', 'src/core/model/Good.ts'] }));
-    assert.deepEqual(projectProblems(root), [`${BRIDGE}: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)`]);
+    assert.deepEqual(projectProblems(root), [`${BRIDGE}: a page .ts file that is in no project (list it in sh3djs/tsconfig.bridges.json)`]);
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/Page.ts', 'src/core/model/Good.ts'], references: [{ path: 'tsconfig.bridges.json' }] }));
     put('sh3djs/tsconfig.bridges.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts'] }));
     assert.deepEqual(projectProblems(root), []);

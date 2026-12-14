@@ -66,7 +66,7 @@ export function projectProblems(root) {
   }
   const out = [];
   for (const f of pageFilesOnDisk(root)) {
-    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)`);
+    if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.${f.startsWith('sh3djs/src/bridges/') ? 'bridges' : 'logic'}.json)`);
   }
   for (const [f, names] of count) {
     if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a page file is in one project, once`);

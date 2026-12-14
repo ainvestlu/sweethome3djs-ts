@@ -82,7 +82,7 @@ test('errorClass and the eleven *Error bridges are globals of the page, usable w
     assert.ok(error instanceof PageError);
     // the Java class is the first of __classes after Throwable, and the rest of the list ends at Object's superclass chain
     assert.equal(error.__classes[0], 'java.lang.Throwable');
-    assert.match(error.__classes[1], /^java\.(lang|util|text)\.\w+Exception$/);
+    assert.match(error.__classes[1], new RegExp(`^java\\.(lang|util|text)\\.${stem}Exception$`));
     // the Java-style name is gone: the page has no such global
     assert.equal(Reflect.get(page, `${stem}Exception`), undefined, `${stem}Exception`);
   }

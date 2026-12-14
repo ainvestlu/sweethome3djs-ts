@@ -3052,7 +3052,7 @@ Format.prototype.format = function(object) {
  * @param {string} string
  * @param {ParsePosition} [parsePosition]
  * @return the parsed object or if the string can't be parsed, <code>null</code> when position is given
- *              or throws a ParseException if position isn't given
+ *              or throws a ParseError if position isn't given
  */
 Format.prototype.parseObject = function(string, position) {
   var exactParsing = position === undefined;
@@ -3071,7 +3071,7 @@ Format.prototype.parseObject = function(string, position) {
  * @param {string} string a date or number with English notation
  * @param {ParsePosition} [parsePosition]
  * @return the parsed date or number or if the string can't be parsed, <code>null</code> when position is given
- *              or throws a ParseException if position isn't given
+ *              or throws a ParseError if position isn't given
  */
 Format.prototype.parse = function(string, position) {
   var s = position === undefined

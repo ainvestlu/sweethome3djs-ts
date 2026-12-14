@@ -27,8 +27,8 @@ Time on this machine: about 4 s. If a build fails half way, restore the committe
 
 What it does:
 
-1. `node_modules/.bin/tsc -p sh3djs/tsconfig.logic.json --outFile <scratch>/SweetHome3D.js`: the core, then the converted page files, in the order the config lists
-   its files (global scripts, no modules). The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
+1. `node bin/lib/compile-projects.mjs <scratch>`: the bridges project (`sh3djs/tsconfig.bridges.json`, into `Bridges.js`), then the logic project (`sh3djs/tsconfig.logic.json`: the core,
+   then the converted page files, in the order the config lists its files; into `SweetHome3D.js`), global scripts, no modules. The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: first checks the load order of every script `dev/index.html` loads, in the page's order (a global read while a script loads must be defined by an earlier part, `bin/lib/load-order.mjs`; a script the page loads that the build does not know stops it), then concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into

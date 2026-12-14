@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pageFilesOnDisk } from '../../bin/lib/core-files.mjs';
 import { fileURLToPath } from 'node:url';
+import { projectFiles, programFiles } from '../../bin/lib/core-files.mjs';
 import { coreFiles, logicFiles, recordFromSummary, recordProblems, compareProblems, checkProblems, dropProblems, stageOf, strictStageProblems } from '../../bin/lib/coverage-record.mjs';
 
 const count = (covered, total) => ({ covered, total });
@@ -456,6 +457,33 @@ test('logicFiles adds the page .ts files that sh3djs/tsconfig.logic.json lists, 
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('projectFiles lists the bridges project first, then the logic project; programFiles reads the referenced project first and lists a shared declaration once; without a bridges config there are no bridges (P3-T2)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cov-record-'));
+  try {
+    mkdirSync(join(root, 'sh3djs/src/core/model'), { recursive: true });
+    writeFileSync(join(root, 'sh3djs/src/core/model/Wall.ts'), '');
+    writeFileSync(join(root, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/core/model/Wall.ts'] }));
+    assert.deepEqual(projectFiles(root), [{ project: 'logic', path: 'sh3djs/src/core/model/Wall.ts' }]);
+    writeFileSync(join(root, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts', 'src/bridges/Alpha.ts'] }));
+    assert.deepEqual(projectFiles(root), [{ project: 'bridges', path: 'sh3djs/src/bridges/Alpha.ts' }, { project: 'bridges', path: 'sh3djs/src/bridges/Errors.ts' },
+      { project: 'logic', path: 'sh3djs/src/core/model/Wall.ts' }]);
+    assert.deepEqual(programFiles(root, 'bridges'), ['sh3djs/src/types/es-floor.d.ts', 'sh3djs/src/bridges/Errors.ts', 'sh3djs/src/bridges/Alpha.ts']);
+    assert.deepEqual(programFiles(root, 'logic'), ['sh3djs/src/types/es-floor.d.ts', 'sh3djs/src/bridges/Errors.ts', 'sh3djs/src/bridges/Alpha.ts', 'sh3djs/src/core/model/Wall.ts']);
+    assert.throws(() => programFiles(root, 'nope'), /unknown project nope/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the committed record holds the bridges project\'s Errors.ts at 100 %, on the strict list', () => {
+  const root = fileURLToPath(new URL('../..', import.meta.url));
+  const record = JSON.parse(readFileSync(join(root, 'tests/unit/core/coverage.json'), 'utf8'));
+  const entry = record['sh3djs/src/bridges/Errors.ts'];
+  assert.ok(entry);
+  for (const metric of ['lines', 'branches', 'functions']) assert.equal(entry[metric].covered, entry[metric].total, metric);
+  assert.ok(JSON.parse(readFileSync(join(root, 'sh3djs/strict-files.json'), 'utf8')).includes('sh3djs/src/bridges/Errors.ts'));
 });
 
 test('pageFilesOnDisk lists the .ts files in sh3djs/src and its subfolders, listed in a project or not, without declaration files, scripts or the core', () => {

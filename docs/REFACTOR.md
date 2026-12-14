@@ -2711,11 +2711,11 @@ Rulings of Task 2 (the bridges project and its tools, `sh3djs/tsconfig.bridges.j
   are as before: `new E()` has Error's empty message and a null one stays null (a `message == null` test with `message !== undefined`, because the
   style gate refuses `=== null`).
 - **P3-T2-5, the declarations that moved.** The ES floor (`BigInt`, `Math.fround`, `Object.assign`, `Map`, `WeakMap`, and `Object.setPrototypeOf`, now typed,
-  so that the two leftover casts of `Object` in the core are no longer needed and are left alone, being outside this family) is in `src/types/es-floor.d.ts`,
+  so that the seven casts `(Object as unknown as { setPrototypeOf(...) })` of the core, which say the ES5 library does not declare it, are no longer needed: carried, item 82) is in `src/types/es-floor.d.ts`,
   listed by both projects (P3-H); `sweethome3djs.d.ts` lost them, the eleven exception classes and `javaException`. `ClassCastError.cannotCast` is
   typed by `ClassCastErrorConstructor`. Cost: none.
 - **P3-T2-6, the Java names stay Java.** The Java classes in `__classes`, the `java.lang.*` strings, the titles of tests and the Java identities keep the
-  Java text; `TS_NAMES` maps `java.lang.IllegalArgumentException` to `IllegalArgumentError` and `FOREIGN_SUPERCLASSES` follows it, so the audit still
+  Java text (`__classes` lists Throwable first, then the Java class, as `javaException` did: the brief's `__classes[0]` of the Java class would have changed that, and nothing reads it that way; the test asserts the exact `__classes[1]`); `TS_NAMES` maps `java.lang.IllegalArgumentException` to `IllegalArgumentError` and `FOREIGN_SUPERCLASSES` follows it, so the audit still
   finds `IllegalHomonymException`'s superclass (an entry of the table that no `lib/` file declares: the test of the table names the file of the bridge).
   The collision scan skips `sh3djs/src/bridges/`, which declares the plain names by design, and `areaOf` counts `src/types/*.d.ts` as `d.ts` and the
   bridges as `bridges TS`. `ShapeTools.test.mjs` prints a bridge by the Java simple name in `__classes`, so its Java fixture is unchanged.
@@ -3162,6 +3162,7 @@ dialogs are stubs: item 15)
 79. *(Page-code wave, P5; ruling P1-FR-4.)* When the recorder's worker is its own file, `bin/lib/dev-router.php` sends the policy with the worker script too, so that the guard sees a violation in it.
 80. *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
 81. *(Page-code wave, P3; ruling P2-T6-2.)* A bridge of `core.js` that P3 renames (`IllegalArgumentException`, `EventObject`, the `javaException` family) is also renamed in `FOREIGN_SUPERCLASSES` and the `typeOf` switch of `bin/lib/java-signatures.mjs` (not in `TS_NAMES`), or the two tables are folded into one; `Path2DFloat` of `core.js` reads beside the DOM's `Path2D` and our `GeomPath2D.Float` and is a rename candidate; `GeomInternalError` and `IllegalPathStateException` are built at load by `core.js`'s `javaException`, so `core.min.js` loads before `sweethome3d.min.js`; nine page JSDoc types name non-library Java classes (a converted file gives them real types); converted page code does not reach the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer`.
+82. *(Page-code wave, plan 3 or later; ruling P3-T2-5.)* Remove the seven `(Object as unknown as { setPrototypeOf(...) })` casts and their comments (`IllegalHomonymException.ts`, `RecorderException.ts`, `ZipException.ts`, `CannotUndoException.ts`, `CannotRedoException.ts`, `SAXException.ts`, `SvgPathParser.ts`): `es-floor.d.ts` declares `Object.setPrototypeOf`.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);
