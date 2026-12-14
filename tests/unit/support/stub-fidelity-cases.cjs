@@ -7,6 +7,7 @@
 // A case is { name, stubs, serve, run, expected }:
 //   stubs     the optional stubs the unit run installs (loadCore's `stubs`)
 //   serve     the unit run only: the files the asynchronous XMLHttpRequest stub serves, by path under ORIGIN (Chromium serves its own, dev/ and lib/)
+//   images    the unit run only: the images { width, height } the Image stub loads from a URL under ORIGIN (Chromium loads the file its server has: 30x63 here)
 //   answers   the unit run only: the answers { status, text } the stub gives to a POST, by path under ORIGIN (Chromium's server answers by itself)
 //   run       a self-contained function (it is sent to Chromium as text: no closure, no import) taking the page's origin and returning plain data, or a promise of it
 //   expected  what Chromium returns, as JSON
@@ -849,7 +850,8 @@ const CASES = [
     name: 'an Image: the list of available images, data URLs of PNG bytes with or without a type, a refused image, removeEventListener, as TextureManager loads textures',
     stubs: ['document', 'canvas'],
     serve: {},
-    run: async function () {
+    images: { '/lib/resources/wallOrientation.png': { width: 30, height: 63 } },
+    run: async function (origin) {
       // a PNG of 3x2 pixels with an alpha channel, and one with none (the colour type of the IHDR is 6 and 2)
       const RGBA = 'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAYAAACddGYaAAAAIklEQVR4nGM4IafRcMJGo+FElEYDwwm5gIYTNgENJ6ICGgCGNgqBPj8JFwAAAABJRU5ErkJggg==';
       const RGB = 'iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAHElEQVR4nGM4IadxwkbjRJQGwwm5gBM2ASeiAgBKnAeBHhzJjAAAAABJRU5ErkJggg==';
@@ -857,9 +859,12 @@ const CASES = [
         return image.width + 'x' + image.height;
       };
       // the size when src is set, then the first event and the size it finds
-      const attempt = function (url) {
+      const attempt = function (url, anonymous) {
         return new Promise(function (resolve) {
           const image = new Image();
+          if (anonymous) {
+            image.crossOrigin = 'anonymous';
+          }
           const events = [];
           const listener = function (ev) {
             events.push(ev.type + ' ' + size(image));
@@ -898,6 +903,8 @@ const CASES = [
         noSlashAvailable: await attempt('data:image;base64,' + RGB),
         refused: await attempt('data:image;base64,AAAA'),
         refusedAgain: await attempt('data:image;base64,AAAA'),
+        served: await attempt(origin + '/lib/resources/wallOrientation.png', true),
+        servedAvailable: await attempt(origin + '/lib/resources/wallOrientation.png', true),
         removed: removed,
       };
     },
@@ -910,6 +917,8 @@ const CASES = [
       noSlashAvailable: ['src 3x2', 'load 3x2'],
       refused: ['src 0x0', 'error 0x0'],
       refusedAgain: ['src 0x0', 'error 0x0'],
+      served: ['src 0x0', 'load 30x63'],
+      servedAvailable: ['src 30x63', 'load 30x63'],
       removed: ['kept'],
     },
   },

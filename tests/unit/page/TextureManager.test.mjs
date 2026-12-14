@@ -1,7 +1,6 @@
 // TextureManager (sh3djs/src/view/TextureManager.ts, the view project: page-code wave, plan 3b, Task 7), against the references of ruling P3b-E:
 //  - the Java at bb90e71, `git show bb90e71:sh3d/src/com/eteks/sweethome3d/j3d/TextureManager.java` (cited TM.java:<line>), for the contract of the singleton: a texture in the cache is
-//    notified at once (TM.java:226-229), an observer that asks while the texture loads joins the list of the loading and is notified once with the others (TM.java:195-219), clear() empties
-//    the caches and the list of the loading (TM.java:93-103), the three shapes of loadTexture (TM.java:147-151: the 3-argument one is the 4-argument one with an angle of 0), the error and
+//    notified at once (TM.java:226-229), an observer that asks while the texture loads joins the list of the loading and is notified once with the others (TM.java:195-219), the three shapes of loadTexture (TM.java:147-151: the 3-argument one is the 4-argument one with an angle of 0), the error and
 //    wait images red and white (TM.java:73-74, 108-120: 1x1 there, 2x2 in the JavaScript edition);
 //  - the JavaScript at the base, `git show b491f0e:sh3djs/src/TextureManager.js` (cited JS:<line>), for what has no Java original: the image loading (JS:184-256), the transparency probe
 //    (JS:199-212), the `jar:` URLs (JS:214-245), the notification order, the error text (JS:192, 240) and the 2x2 coloured images (JS:324-336); played on the harness's stubs (asynchronous
@@ -9,7 +8,7 @@
 // Numbered defects (docs/FORK.md): the 3-argument shape (content, synchronous, observer) dropped its flag, where Java's passes it on (JS:79-83, TM.java:147-151: defect 641); a failing stream URL
 // called textureError of an observer that has none, which every other notification tests (JS:165-167, against JS:93, :106-108: defect 642); a call with an angle and an observer but an
 // undefined flag lost its observer (JS:74-78: defect 643).
-// Ours, not the base's (rulings P3b-T7-n, docs/REFACTOR.md): an observer that is not an object is refused with a TypeError; getRotatedTextureWidth and getRotatedTextureHeight, and the statics
+// Ours, not the base's (rulings P3b-T7-n, docs/REFACTOR.md): an observer that is not an object is refused with a TypeError; getRotatedTextureWidth and getRotatedTextureHeight, and clear(), the statics
 // `instance`, `errorImage` and `waitImage`, are gone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -88,7 +87,7 @@ test('the singleton: one instance; its statics and the two rotated-size methods 
   assert.equal(TextureManager.READING_TEXTURE, 'Reading texture');
   assert.equal(TextureManager.getInstance(), TextureManager.getInstance());
   assert.equal(TextureManager.getInstance().constructor, TextureManager);
-  for (const name of ['getRotatedTextureWidth', 'getRotatedTextureHeight', 'load', 'getColoredImage']) {
+  for (const name of ['clear', 'getRotatedTextureWidth', 'getRotatedTextureHeight', 'load', 'getColoredImage']) {
     assert.equal(name in TextureManager.prototype, name === 'load' || name === 'getColoredImage', name);
   }
   for (const name of ['instance', 'errorImage', 'waitImage']) {
@@ -96,7 +95,7 @@ test('the singleton: one instance; its statics and the two rotated-size methods 
   }
 });
 
-test('the error and wait images are 2x2 images, red and white, each made once with the data URL of its canvas as src and url (JS:300-336; Java: 1x1, TM.java:108-120), whatever clear() does', () => {
+test('the error and wait images are 2x2 images, red and white, each made once with the data URL of its canvas as src and url (JS:300-336; Java: 1x1, TM.java:108-120), and asking again gives the same ones', () => {
   const page = newPage();
   const canvases = [];
   const make = page.document.elements.canvas;
@@ -114,7 +113,6 @@ test('the error and wait images are 2x2 images, red and white, each made once wi
   assert.deepEqual([error.src, error.url], [error.url, error.src]);
   assert.match(error.src, /^data:image\/png;base64,/);
   assert.notEqual(error.src, wait.src);
-  manager.clear();
   assert.equal(manager.getErrorImage(), error);
   assert.equal(manager.getWaitImage(), wait);
   assert.equal(canvases.length, 2);
@@ -214,36 +212,19 @@ test('a texture that cannot be loaded tells every observer that waits "Can\'t lo
   assert.deepEqual(told(events).slice(1), [`C error Can't load ${missing}`]);
 });
 
-test('clear() forgets the loaded images: the next request loads again, and an image that is already there is told at once (JS:50-53; TM.java:93-103)', async () => {
+test('an image the browser already has is told inside the call: the whole loading, the request of the transparency included, happens before loadTexture returns (JS:251-254)', async () => {
   const page = newPage();
   serve(page, URL_A);
   const manager = page.TextureManager.getInstance();
   const events = [];
-  manager.loadTexture(new page.URLContent(URL_A), observerOf(events, 'A'));
+  manager.loadTexture(contentOf(URL_A, { key: 'first' }), observerOf(events, 'A'));
   await settle(page);
   const first = events[events.length - 1][2];
-  manager.clear();
   events.length = 0;
-  manager.loadTexture(new page.URLContent(URL_A), observerOf(events, 'B'));
-  // the browser has the image (its list of available images): the whole loading, the request of the transparency included, happens inside the call
+  // another content with the same stream URL: not in the cache, the browser has the image (its list of available images)
+  manager.loadTexture(contentOf(URL_A, { key: 'second' }), observerOf(events, 'B'));
   assert.deepEqual(told(events), [`B progression ${READING} ${URL_A} 0`, `B progression ${READING} ${URL_A} 1`, `B updated image ${URL_A}`]);
   assert.notEqual(events[2][2], first);
-});
-
-test('clear() while a texture loads: the observers that wait are forgotten, nothing is told and nothing kept (JS:128-130, :141-143, :152-153; TM.java:102)', async () => {
-  const page = newPage();
-  serve(page, URL_A);
-  serve(page, 'http://tex.test/b.png');
-  const manager = page.TextureManager.getInstance();
-  const events = [];
-  manager.loadTexture(new page.URLContent(URL_A), observerOf(events, 'A'));
-  manager.loadTexture(new page.URLContent('http://tex.test/missing.png'), observerOf(events, 'M'));
-  manager.clear();
-  events.length = 0;
-  await settle(page);
-  assert.deepEqual(events, []);
-  manager.loadTexture(new page.URLContent(URL_A), observerOf(events, 'B'));
-  assert.deepEqual(told(events), [`B progression ${READING} ${URL_A} 0`, `B progression ${READING} ${URL_A} 1`, `B updated image ${URL_A}`]);
 });
 
 test('the probe of the transparency: an image without alpha, an answer other than 200 or 0, and the transparent flag a caller already set (JS:199-212)', async () => {
@@ -291,7 +272,7 @@ test('the request of the transparency is the base\'s: synchronous for an image l
   assert.deepEqual(page.xhr.created.map((request) => [request.url, request.async]), [[URL_A, false], ['http://tex.test/b.png', true], ['app://tex/c.png', true]]);
 });
 
-test('synchronous with a URL that is not ready is an IllegalStateException before anything is read (JS:84-87; the check of ZIPTools.getZIP, URLContent.js:889-893)', () => {
+test('synchronous with a URL that is not ready is an IllegalStateException before anything is read (JS:84-87; the check of ZIPTools.getZIP, sh3djs/src/recorder/ZIPTools.ts:64-66)', () => {
   const page = newPage();
   const manager = page.TextureManager.getInstance();
   const events = [];
@@ -406,15 +387,14 @@ test('the entry name of a jar: URL is decoded (a space, a #, an accent) and the 
   assert.deepEqual(told(events), [`A updated image ${jar('my%20wood%231%C3%A9.png')}`]);
 });
 
-test('a jar: image already read once is there at once: with the archive in the cache of ZIPTools the whole loading is inside the call (JS:231-234)', async () => {
-  const page = newZipPage([['wood.png', TRANSPARENT_PNG]]);
+test('a jar: image of an archive already read is there at once: with the archive in the cache of ZIPTools and the same bytes already in the list of available images of the browser (a second entry of the archive) the whole loading is inside the call (JS:231-234)', async () => {
+  const page = newZipPage([['wood.png', TRANSPARENT_PNG], ['b.png', TRANSPARENT_PNG]]);
   const manager = page.TextureManager.getInstance();
   manager.loadTexture(contentOf(jar('wood.png')), {});
   await settle(page);
-  manager.clear();
   const events = [];
-  manager.loadTexture(contentOf(jar('wood.png')), observerOf(events, 'A'));
-  assert.deepEqual(told(events), [`A progression ${READING} ${jar('wood.png')} 0`, `A progression ${READING} ${jar('wood.png')} 1`, `A updated image ${jar('wood.png')}`]);
+  manager.loadTexture(contentOf(jar('b.png')), observerOf(events, 'A'));
+  assert.deepEqual(told(events), [`A progression ${READING} ${jar('b.png')} 0`, `A progression ${READING} ${jar('b.png')} 1`, `A updated image ${jar('b.png')}`]);
   assert.equal(page.xhr.created.length, 1);
 });
 

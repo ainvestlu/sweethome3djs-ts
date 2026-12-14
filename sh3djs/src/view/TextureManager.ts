@@ -30,8 +30,8 @@ class TextureManager {
     // The singleton: a static field holding a value that changes is not allowed, so the holder is the constant
     private static readonly shared: { instance: TextureManager | null } = { instance: null };
 
-    private loadedTextureImages: Record<string, TextureManager.TextureImage> = {};
-    private loadingTextureObservers: Record<string, TextureManager.TextureObserver[]> = {};
+    private readonly loadedTextureImages: Record<string, TextureManager.TextureImage> = {};
+    private readonly loadingTextureObservers: Record<string, TextureManager.TextureObserver[]> = {};
     private errorImage: TextureManager.TextureImage | undefined;
     private waitImage: TextureManager.TextureImage | undefined;
 
@@ -46,14 +46,6 @@ class TextureManager {
             TextureManager.shared.instance = new TextureManager();
         }
         return TextureManager.shared.instance;
-    }
-
-    /**
-     * Clears loaded texture images cache.
-     */
-    public clear(): void {
-        this.loadedTextureImages = {};
-        this.loadingTextureObservers = {};
     }
 
     /**
@@ -139,38 +131,32 @@ class TextureManager {
                     this.load(streamUrl, synchronous, {
                         textureLoaded: (textureImage: TextureManager.TextureImage): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            if (observers) {
-                                delete this.loadingTextureObservers[contentUrl];
-                                // Note that angle is managed with appearance#setTextureTransform
-                                this.loadedTextureImages[contentUrl] = textureImage;
-                                for (let i = 0; i < observers.length; i++) {
-                                    const observer = observers[i];
-                                    if (observer.textureUpdated !== undefined) {
-                                        observer.textureUpdated(textureImage);
-                                    }
+                            delete this.loadingTextureObservers[contentUrl];
+                            // Note that angle is managed with appearance#setTextureTransform
+                            this.loadedTextureImages[contentUrl] = textureImage;
+                            for (let i = 0; i < observers.length; i++) {
+                                const observer = observers[i];
+                                if (observer.textureUpdated !== undefined) {
+                                    observer.textureUpdated(textureImage);
                                 }
                             }
                         },
                         textureError: (error: string): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            if (observers) {
-                                delete this.loadingTextureObservers[contentUrl];
-                                for (let i = 0; i < observers.length; i++) {
-                                    const observer = observers[i];
-                                    if (observer.textureError !== undefined) {
-                                        observer.textureError(error);
-                                    }
+                            delete this.loadingTextureObservers[contentUrl];
+                            for (let i = 0; i < observers.length; i++) {
+                                const observer = observers[i];
+                                if (observer.textureError !== undefined) {
+                                    observer.textureError(error);
                                 }
                             }
                         },
                         progression: (part: string, info: string, percentage: number): void => {
                             const observers = this.loadingTextureObservers[contentUrl];
-                            if (observers) {
-                                for (let i = 0; i < observers.length; i++) {
-                                    const observer = observers[i];
-                                    if (observer.progression !== undefined) {
-                                        observer.progression(part, info, percentage);
-                                    }
+                            for (let i = 0; i < observers.length; i++) {
+                                const observer = observers[i];
+                                if (observer.progression !== undefined) {
+                                    observer.progression(part, info, percentage);
                                 }
                             }
                         }

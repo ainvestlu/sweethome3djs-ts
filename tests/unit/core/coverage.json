@@ -7954,16 +7954,16 @@
   },
   "sh3djs/src/view/TextureManager.ts": {
     "lines": {
-      "covered": 342,
-      "total": 342
+      "covered": 328,
+      "total": 328
     },
     "branches": {
-      "covered": 75,
-      "total": 75
+      "covered": 71,
+      "total": 71
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 21,
+      "total": 21
     },
     "setAside": {
       "branches": {
