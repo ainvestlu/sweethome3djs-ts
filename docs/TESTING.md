@@ -72,6 +72,19 @@ minimally and gets a line in `docs/FORK.md`, "Defects fixed after the conversion
 the JDK API and its documented behaviour, and, when the value was checked by running the bb90e71 Java, says "printed by OpenJDK 21"
 (Ruling L: running the Java is a confirmation aid only; no test or gate needs a JDK).
 
+### The Java3D oracle (the `Triangulator`, plan 3c)
+
+`sh3djs/src/Triangulator.js` is upstream's JavaScript port of Java3D's `com.sun.j3d.utils.geometry.Triangulator`, which is not part of the bb90e71
+sources. Its expected values are Java3D 1.6.2's own answers: `j3dcore.jar`, `j3dutils.jar` and `vecmath.jar` (sha256
+`ab5f27b9...`, `118bab7c...`, `c5926f33...`, in full in the `#` lines of `tests/unit/fixtures/page/triangulator/java-output.txt`), run headless by OpenJDK 21
+(`java -Djava.awt.headless=true -cp j3dcore.jar:j3dutils.jar:vecmath.jar Probe.java inputs.txt java-full.txt`). The jars are never committed or
+shipped (git-ignored, outside the tree); the program is the fixture's `#` lines, so `sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java` rebuilds it, and
+`node tests/unit/support/triangulator-corpus.mjs inputs <file>` writes the corpus it reads. Where its bytecode explains a value it is read with
+`java -m jdk.jdeps/com.sun.tools.javap.Main -c -p -cp j3dutils.jar com.sun.j3d.utils.geometry.<class>` and cited as `j3dutils.jar <class>.<method>`.
+The fixture keeps Java3D's full answer for every hand and real case and a 16-digit sha256 for each random one (whose inputs a seeded generator
+rebuilds, with only `+ - * /`: no `Math.sin`), plus the CRC32 of the floats it read; a case where the JavaScript differs is in `js-divergences.txt`
+until a numbered defect fixes it.
+
 ### The OpenJDK 21 harness (not committed)
 
 The values "printed by OpenJDK 21" and the float witness searches (defects 91-104 of plan 3, 110 on of plan 4, ruling PR-5) come from a
