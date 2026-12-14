@@ -1,10 +1,10 @@
 // AbstractAction (sh3djs/src/graphics2d/AbstractAction.ts, the graphics2d project: page-code wave, plan 3b, Task 5), adapted from javax.swing.AbstractAction. The reference is OpenJDK 21's
-// class (ruling P3b-E (2)), played with recording PropertyChangeListeners: tests/unit/fixtures/page/graphics2d/java-output.txt holds, in its "A" lines, what each call of seven sequences
+// class (ruling P3b-E (2)), played with recording PropertyChangeListeners: tests/unit/fixtures/page/graphics2d/java-output.txt holds, in its "A" lines, what each call of eight sequences
 // gave (the result and the events the listeners L1 and L2 received) and, in its "K" lines, the key constants; the calls are replayed from the fixture's own text ("#" lines: the
 // program and the command that regenerates it). A value is s:<string>, i:<Integer>, b:<Boolean> or null; the JS edition has one kind of number, so an Integer is a number.
 // Numbered defects (docs/FORK.md): putValue("enabled", ...) (a ReferenceError for `enabled`, graphics2d.js:738: defect 633), putValue(key, null) kept the key (`delete this.arrayTable.key`, :749), getKeys() (a call of a
 // method objects do not have, :790), getPropertyChangeListeners() with no listener (`new PropertyChangeListener[0]`, :846), a change from true to 1, which
-// OpenJDK 21's equals tells apart and the base's `==` did not (graphics2d.js:828, defect 637).
+// OpenJDK 21's equals tells apart and the base's `==` did not (graphics2d.js:799-805, defect 637); getValue of a key never put, once another was put, gave undefined, and of a name of Object.prototype its function (graphics2d.js:717-725, `this.arrayTable[key]`, defect 638: Java's ArrayTable.get gives null; the fixture's sequence 7).
 // Kept on purpose, asserted as ours with Java's value cited (ruling P3b-T5-4): getKeys lists the keys in the order they were put; Java does the same up to 8 keys, then keeps them in a
 // Hashtable and lists them in its own order (the fixture's sequence 6). actionPerformed has no Java original to compare with (the class is abstract there): it throws an
 // UnsupportedOperationError, as the base did (graphics2d.js:705-707), which ResourceAction.js:196 calls through AbstractAction.prototype.
@@ -28,8 +28,8 @@ const { AbstractAction } = page;
 const show = (value) => (value === null ? 'null' : typeof value === 'string' ? `s:${value}` : typeof value === 'number' ? `i:${value}` : `b:${value}`);
 const parse = (text) => (text === 'null' ? null : text.startsWith('s:') ? text.slice(2) : text.startsWith('i:') ? Number(text.slice(2)) : text.slice(2) === 'true');
 
-test('the fixture of OpenJDK 21 holds 7 sequences of actions and 11 key constants', () => {
-  assert.equal(new Set(ROWS.A.map((row) => row[0])).size, 7);
+test('the fixture of OpenJDK 21 holds 8 sequences of actions and 11 key constants', () => {
+  assert.equal(new Set(ROWS.A.map((row) => row[0])).size, 8);
   assert.equal(ROWS.K.length, 11);
 });
 
@@ -117,4 +117,12 @@ test('removing a listener from an action that never had one, and listing none, i
   const action = new AbstractAction();
   action.removePropertyChangeListener(() => {});
   assert.deepEqual(Array.from(action.getPropertyChangeListeners()), []);
+});
+
+test('getValue of a key never put gives null once another key was put, and of a name of Object.prototype too (defect 638; OpenJDK 21: ArrayTable.get gives null)', () => {
+  const action = new AbstractAction();
+  action.putValue('a', '1');
+  assert.equal(action.getValue('b'), null);
+  assert.equal(action.getValue('toString'), null);
+  assert.equal(action.getValue('constructor'), null);
 });

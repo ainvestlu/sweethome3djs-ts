@@ -7,10 +7,10 @@
 //    tests/e2e/stub-fidelity.spec.ts compares it with Chromium's) must follow getTransform() after every call, which is what keeps hit tests and drawing together;
 //  - the JavaScript at the base (bd0730b, sh3djs/src/graphics2d.js, cited graphics2d.js:<line>) for the calls on the context that have no Java original, which
 //    tests/unit/fixtures/page/graphics2d/base-output.txt records for the scenarios of tests/unit/support/graphics2d-scenarios.mjs: the constructor (:36-47), draw, fill and the path
-//    (:60-91), the images (:100-125), the text (:197-215), setColor and setPaint (:223-232, :383-390), setAlpha (:244-255), setFont (:315-327), setStroke (:393-424), the clip (:141-175).
+//    (:64-112), the images (:114-136), the text (:197-215), setColor and setPaint (:228-243, :383-390), setAlpha (:249-263), setFont (:315-327), setStroke (:393-424), the clip (:138-185).
 // Numbered defects (docs/FORK.md; each proved by the Java or the canvas specification, not by the base): rotate about a point translated by -x, -y first where Java's
 // AffineTransform.rotate(theta, x, y) is translate(x, y), rotate, translate(-x, -y) (graphics2d.js:271-280); shear passed (0, shx, shy, 0, 0, 0), which is no shear (:298-301);
-// transform passed the two shear terms of the matrix swapped (:430-433); a quadratic segment was drawn as a line to its control point (:52-54).
+// transform passed the two shear terms of the matrix swapped (:363-366); a quadratic segment was drawn as a line to its control point (:89-91).
 // Kept on purpose, asserted as ours with Java's value cited (ruling P3b-T5-3): getClip returns the shape of the last clip as it was given, where Java returns the intersection of the
 // clips in the current user space.
 import test from 'node:test';

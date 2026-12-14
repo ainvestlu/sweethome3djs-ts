@@ -91,7 +91,7 @@ class AbstractAction {
      * commonly used to specify a mnemonic.  For example:
      * <code>myAction.putValue(Action.MNEMONIC_KEY, KeyEvent.VK_A)</code>
      * sets the mnemonic of <code>myAction</code> to 'a', while
-     * <code>myAction.putValue(Action.MNEMONIC_KEY, KeyEvent.getExtendedKeyCodeForChar('ф'))</code>
+     * <code>myAction.putValue(Action.MNEMONIC_KEY, KeyEvent.getExtendedKeyCodeForChar('\u0444'))</code>
      * sets the mnemonic of <code>myAction</code> to Cyrillic letter "Ef".
      */
     public static readonly MNEMONIC_KEY: string = "MnemonicKey";
@@ -209,7 +209,7 @@ class AbstractAction {
      * @param enabled true to enable the action, false to disable it
      */
     public setEnabled(enabled: boolean): void {
-        if (this.enabled !== enabled) {
+        if (this.enabled != enabled) {
             this.enabled = enabled;
             this.firePropertyChange("enabled", !enabled, enabled);
         }

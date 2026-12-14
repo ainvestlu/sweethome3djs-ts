@@ -143,7 +143,7 @@ export const SCENARIOS = [
   },
   {
     group: 'graphics2d',
-    name: 'the clip: the page\'s getClip, clip and setClip, a second clip, setClip with a shape, clipRect and no clip',
+    name: 'the clip: the page\'s getClip, clip and setClip, a second clip, setClip with a shape and no clip',
     run(page) {
       const shape = (x) => new page.Rectangle2D.Double(x, x, 10, 10);
       return steps(page, [
@@ -156,7 +156,6 @@ export const SCENARIOS = [
         ['clip', (g) => { g.setClip(null); return g.getClip(); }],
         ['clip', (g) => { g.clip(shape(1)); g.clip(shape(2)); return g.getClip().getBounds2D().getX(); }],
         ['clip', (g) => { g.setClip(shape(3)); return g.getClip().getBounds2D().getX(); }],
-        ['clip', (g) => { g.clipRect(4, 5, 6, 7); const bounds = g.getClip().getBounds2D(); return [bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight()]; }],
         ['clip', (g) => { g.setClip(null); g.setClip(null); return g.getClip(); }],
       ]);
     },

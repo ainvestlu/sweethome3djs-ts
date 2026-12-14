@@ -182,17 +182,6 @@ class Graphics2D {
     }
 
     /**
-     * Sets the current clip as a rectangle region.
-     * @param x
-     * @param y
-     * @param width
-     * @param height
-     */
-    public clipRect(x: number, y: number, width: number, height: number): void {
-        this.setClip(new Rectangle2D.Double(x, y, width, height));
-    }
-
-    /**
      * Translates the canvas transform matrix.
      * @param x
      * @param y

@@ -2,9 +2,9 @@
 // own classes, which stand for java.awt.Font and java.awt.FontMetrics): the reference is the JavaScript at the base (bd0730b, sh3djs/src/graphics2d.js, cited graphics2d.js:<line>),
 // played on the harness's stubs 'document', 'getComputedStyle' and 'canvas' (tests/unit/support/browser-stubs.mjs; the cases "getComputedStyle of a hidden span..." and
 // "a 2D canvas context..." of tests/unit/support/stub-fidelity-cases.cjs compare them with Chromium's answers). The scenarios of tests/unit/support/graphics2d-scenarios.mjs
-// were run against the base once and their lines are tests/unit/fixtures/page/graphics2d/base-output.txt: FontMetrics (graphics2d.js:441-545: ascent, descent, height and the
+// were run against the base once and their lines are tests/unit/fixtures/page/graphics2d/base-output.txt: FontMetrics (graphics2d.js:438-531: ascent, descent, height and the
 // bounds of a text, from measureText's font box where the browser has one, else approximated from the size: 1.18 of it but for Times, Serif and Helvetica, 0.23 of that for the descent)
-// and Font (:553-591: a descriptor as a CSS text or as an object, normalized by the browser's computed style, and toString).
+// and Font (:534-586: a descriptor as a CSS text or as an object, normalized by the browser's computed style, and toString).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,7 +56,7 @@ function measuringPage() {
   return { page, measured };
 }
 
-test('FontMetrics measures "Llp" for the font and keeps the answer, but measures again after the bounds of a text, which leave it uncached (graphics2d.js:458-533)', () => {
+test('FontMetrics measures "Llp" for the font and keeps the answer, but measures again after the bounds of a text, which leave it uncached (graphics2d.js:438-531)', () => {
   const { page, measured } = measuringPage();
   const metrics = new page.FontMetrics('10px Arial');
   assert.equal(metrics.getAscent(), 9);
@@ -69,7 +69,7 @@ test('FontMetrics measures "Llp" for the font and keeps the answer, but measures
   assert.deepEqual(measured.map((entry) => entry[0]), ['Llp', 'abcd', 'Llp']);
 });
 
-test('FontMetrics of a browser with no font box approximates the heights once and measures the width each time (graphics2d.js:513-532)', () => {
+test('FontMetrics of a browser with no font box approximates the heights once and measures the width each time (graphics2d.js:504-531)', () => {
   const { page, measured } = measuringPage();
   const original = page.document.createElement;
   page.document.createElement = (name) => {
@@ -99,7 +99,7 @@ test('a canvas with no 2D context is a TypeError for FontMetrics, as for ImageTo
   assert.throws(() => new page.FontMetrics('10px Arial').getAscent(), (error) => error.constructor.name === 'TypeError' && error.message === 'The canvas has no 2D context');
 });
 
-test('a Font keeps its size and family; the other parts of the normalized style are in toString only (graphics2d.js:553-591)', () => {
+test('a Font keeps its size and family; the other parts of the normalized style are in toString only (graphics2d.js:534-586)', () => {
   const page = loadCore({ stubs: STUBS });
   const font = new page.Font('italic bold 10px Arial');
   assert.equal(font.size, '10px');

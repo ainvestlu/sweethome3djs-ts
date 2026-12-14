@@ -161,7 +161,7 @@ call	translate	-1.5	2
 call	rotate	-1.25
 got	transform	[-2.53163149567149,-3.1652937526318077,1.8949517065413923,3.159258688292247,9.5,11]
 got	copy	[-2.53163149567149,-3.1652937526318077,1.8949517065413923,3.159258688292247,9.5,11]
-S	graphics2d	the clip: the page's getClip, clip and setClip, a second clip, setClip with a shape, clipRect and no clip
+S	graphics2d	the clip: the page's getClip, clip and setClip, a second clip, setClip with a shape and no clip
 call	set imageSmoothingEnabled	true
 call	setTransform	1	0	0	1	0	0
 call	set font	"italic 700 12px Arial"
@@ -211,17 +211,6 @@ call	lineTo	3	3
 call	closePath
 call	clip
 got	clip	3
-call	restore
-call	save
-call	beginPath
-call	moveTo	4	5
-call	lineTo	10	5
-call	lineTo	10	12
-call	lineTo	4	12
-call	lineTo	4	5
-call	closePath
-call	clip
-got	clip	[4,5,6,7]
 call	restore
 got	clip	null
 S	font	FontMetrics with a browser that tells the height of a font

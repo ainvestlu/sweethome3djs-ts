@@ -7492,16 +7492,16 @@
   },
   "sh3djs/src/graphics2d/Graphics2D.ts": {
     "lines": {
-      "covered": 428,
-      "total": 428
+      "covered": 417,
+      "total": 417
     },
     "branches": {
-      "covered": 59,
-      "total": 59
+      "covered": 58,
+      "total": 58
     },
     "functions": {
-      "covered": 34,
-      "total": 34
+      "covered": 33,
+      "total": 33
     },
     "setAside": {
       "branches": {

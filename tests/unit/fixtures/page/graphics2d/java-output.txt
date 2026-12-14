@@ -139,6 +139,7 @@
 #       {"add L1", "put k b:true", "put k i:1", "put k s:1", "put k i:1", "put k i:0", "put k b:false", "put k s:", "put k i:0", "put k s:0"},
 #       {"get toString", "get constructor", "put toString s:x", "get toString", "keys"},
 #       {"put a s:1", "put b s:1", "put c s:1", "put d s:1", "put e s:1", "put f s:1", "put g s:1", "put h s:1", "keys", "put i s:1", "keys", "put j s:1", "keys"},
+#       {"put a s:1", "get b", "get toString", "get constructor"},
 #     };
 #     for (int s = 0; s < sequences.length; s++) {
 #       final AbstractAction[] holder = new AbstractAction[1];
@@ -338,6 +339,10 @@ A	6	9	put i s:1
 A	6	10	keys	[f, g, h, i, a, b, c, d, e]	
 A	6	11	put j s:1		
 A	6	12	keys	[f, g, h, i, j, a, b, c, d, e]	
+A	7	0	put a s:1		
+A	7	1	get b	null	
+A	7	2	get toString	null	
+A	7	3	get constructor	null	
 K	DEFAULT	Default
 K	NAME	Name
 K	SHORT_DESCRIPTION	ShortDescription
