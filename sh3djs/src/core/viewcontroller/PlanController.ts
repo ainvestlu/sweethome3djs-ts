@@ -1345,7 +1345,7 @@ class PlanController extends FurnitureController implements Controller {
         if (name == null) {
             throw new TypeError('Cannot invoke "String.trim()" because the return value of "com.eteks.sweethome3d.model.HomePieceOfFurniture.getName()" is null');
         }
-        return JavaString.trim(name);
+        return Strings.trim(name);
     }
 
     /**
@@ -3684,7 +3684,7 @@ class PlanController extends FurnitureController implements Controller {
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
             const room = selectedItems[0];
             const margin = this.getIndicatorMargin();
-            if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()!).length > 0 && room.isNameCenterPointAt(x, y, margin)) {
+            if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && Strings.trim(room.getName()!).length > 0 && room.isNameCenterPointAt(x, y, margin)) {
                 return room;
             }
         }
@@ -3703,7 +3703,7 @@ class PlanController extends FurnitureController implements Controller {
         if (selectedItems.length === 1 && (selectedItems[0] instanceof Room) && this.isItemMovable(selectedItems[0])) {
             const room = selectedItems[0];
             const margin = this.getIndicatorMargin();
-            if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && JavaString.trim(room.getName()!).length > 0 && this.isTextAnglePointAt(room, room.getName()!, room.getNameStyle(), Math.fround(room.getXCenter() + room.getNameXOffset()), Math.fround(room.getYCenter() + room.getNameYOffset()), room.getNameAngle(), x, y, margin)) {
+            if (room.isAtLevel(this.planHome.getSelectedLevel()) && room.getName() != null && Strings.trim(room.getName()!).length > 0 && this.isTextAnglePointAt(room, room.getName()!, room.getNameStyle(), Math.fround(room.getXCenter() + room.getNameXOffset()), Math.fround(room.getYCenter() + room.getNameYOffset()), room.getNameAngle(), x, y, margin)) {
                 return room;
             }
         }

@@ -15,7 +15,7 @@ import { loadCore, pageArray } from '../../support/core.mjs';
 import { isNullAccess } from '../../support/wizard-trace.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
-page.Locale.setDefault('en');
+page.Locales.setDefault('en');
 const { HomeXMLHandler, XmlReader, HomePrint, TextStyle } = page;
 
 // HomeXMLHandler's constructor takes the preferences (HXH:509); the default one builds a
@@ -236,7 +236,7 @@ test('startElement keeps an attribute value as XmlReader decoded it, once: &quot
 //   any other exception has Java's class and message, and so has each cause.
 const FIXTURES = new URL('../../fixtures/home-xml-handler/', import.meta.url);
 const javaPage = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-javaPage.Locale.setDefault('en');
+javaPage.Locales.setDefault('en');
 const JavaPageTypeError = vm.runInContext('TypeError', javaPage);
 
 /** The cases of a file: a "=== <name>" line then the text, as a map of name to text (comment lines "#" left out). */

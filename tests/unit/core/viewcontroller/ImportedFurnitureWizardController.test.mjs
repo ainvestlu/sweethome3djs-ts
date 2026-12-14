@@ -23,7 +23,7 @@ import { javaSection, tracer, withoutRuntimeNpeMessages } from '../../support/wi
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
 const { ImportedFurnitureWizardController, CatalogDoorOrWindow, FurnitureCatalog, FurnitureCategory, PieceOfFurniture, URLContent } = page;
 const { CatalogPieceOfFurniture, FurnitureController, Home, HomePieceOfFurniture } = page;
-page.Locale.setDefault('en');
+page.Locales.setDefault('en');
 const PageTypeError = vm.runInContext('TypeError', page); // the page's TypeError (its own realm): Java's NullPointerException
 
 class TestPreferences extends page.UserPreferences {

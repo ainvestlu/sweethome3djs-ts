@@ -365,7 +365,7 @@ class LabelController implements Controller {
         } else {
             const text = this.getText();
 
-            if (text != null && JavaString.trim(text).length > 0) { // String.trim (defect 370)
+            if (text != null && Strings.trim(text).length > 0) { // String.trim (defect 370)
                 // Apply modification
                 const oldSelection = this.home.getSelectedItems();
                 const basePlanLocked = this.home.isBasePlanLocked();
@@ -440,7 +440,7 @@ class LabelController implements Controller {
         const selectedLabels = Home.getLabelsSubList(oldSelection);
         if (selectedLabels.length !== 0) {
             let text = this.getText();
-            if (text != null && JavaString.trim(text).length === 0) { // String.trim (defect 370)
+            if (text != null && Strings.trim(text).length === 0) { // String.trim (defect 370)
                 text = null;
             }
             const alignment = this.getAlignment();

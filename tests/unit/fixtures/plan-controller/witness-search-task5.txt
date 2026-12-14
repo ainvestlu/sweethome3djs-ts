@@ -868,7 +868,7 @@
 #     return m === 0 && length > 0 ? length : m;
 #   };
 # }
-# function prefs() { page.Locale.setDefault('en'); class P extends page.UserPreferences { constructor() { super(); this.max = 50; } getLocalizedString(_c, k, ...a) { return a.length === 0 ? k : `${k}:${a.join(',')}`; } getStoredCamerasMaxCount() { return this.max; } } return new P(); }
+# function prefs() { page.Locales.setDefault('en'); class P extends page.UserPreferences { constructor() { super(); this.max = 50; } getLocalizedString(_c, k, ...a) { return a.length === 0 ? k : `${k}:${a.join(',')}`; } getStoredCamerasMaxCount() { return this.max; } } return new P(); }
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 # const fr = Math.fround;

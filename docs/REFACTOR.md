@@ -2725,6 +2725,51 @@ Rulings of Task 2 (the bridges project and its tools, `sh3djs/tsconfig.bridges.j
   graphics2d.min.js 10 321 to 10 317, recorderworker.min.js 34 262 to 34 242). `Errors.ts` is at 189 of 189 lines, 9 of 9 branches and 3 of 3 functions,
   on the strict list.
 
+Rulings of Task 3 (the text and runtime bridges: `sh3djs/src/bridges/` `Objects.ts`, `Arrays.ts`, `Collections.ts`, `Enums.ts`, `Strings.ts`, `Chars.ts`, `Booleans.ts`, `StringBuilder.ts`, `StringWriter.ts`, `Locales.ts`, `Uuids.ts`, `KeyStrokes.ts`):
+
+- **P3-T3-1, the sections are found by name, not by the brief's line ranges.** `core.js` had lost 138 lines to Task 2, so the brief's ranges were stale; the sections
+  (`System` to `Collections`, `JavaString` to `StringBuilder`, `Boolean.unbox`, `characterDigit` with `isDecimal`, `StringWriter`, `Locale` with `UUID`, `KeyStroke`)
+  were cut at their doc comments. The `Collator`, which sits between `Collections` and `JavaString`, is the events family's and stays in `core.js` for Task 5.
+  `Boolean.unbox` and `characterDigit` are no longer in the middle of the number bridges: `Float` reads `Strings.trim`, `Chars.digit` and `Chars.isDecimal`, the bridges
+  being loaded first. Cost: none.
+- **P3-T3-2, a namespace per global, its private parts local.** Each helper global is a TypeScript `namespace` (as `StrokeHelpers` is), each class (`StringBuilder`,
+  `StringWriter`) a class. What was private is a local of the namespace and no global (`Arrays.equalArrays`, the identity-hash table, the key table of `KeyStrokes`,
+  the lazy `\p{Nd}` RegExp of `Chars`); the unit suite and the e2e probe assert it. One exception: `Strings.indexOutOfBounds` was marked private but `StringBuilder.setLength`
+  reads it, so it is exported and documented as not a method of `java.lang.String` (the style gate refuses `@private`). Cost: one more member of `Strings`.
+- **P3-T3-3, the signatures are the declarations the core compiled against.** The brief wrote `Objects.identityHashCode(value: object): number`; the bridge answers 0 for
+  null and the core's declaration said `object | null`, so that stays (behaviour does not change). `Objects.getClassName(object: NonNullable<unknown>)` takes what
+  `HomeController` passes (a value narrowed by `!= null`). Cost: none.
+- **P3-T3-4, `StringWriter.write` returns nothing.** The JavaScript returned the buffer (`return this.buffer += string`), the declaration said `void`, Java's
+  `Writer.write(String)` is void, and no caller read the value (the scanner's list and `grep` of the page and the core); the test pins `undefined`. Cost: a caller that read
+  the returned text would get `undefined`; none exists.
+- **P3-T3-5, `Locales` and `Uuids` read the browser without the dead tests.** `window && window.x` and `navigator && navigator.language` became `window.x` and `navigator.language`
+  (an undeclared `window` or `navigator` threw a `ReferenceError` in the old test too), and the order of reading is as before: the language that was set, then the browser's.
+  An empty set language is none, as before. `window.defaultLocaleLanguageAndCountry` is declared by an `interface Window` in `Locales.ts` (the declarations the project emits).
+  `Uuids.randomUUID` keeps its `self.crypto` test (a browser without `crypto`). Cost: none.
+- **P3-T3-6, `KeyStrokes` is compared with Java by modifiers as a set; its order is upstream's, not Java's.** The brief said the bridge's text is what `KeyStroke.toString()`
+  prints. It is not: Java prints `ctrl` for `control`, the modifiers in the order shift, ctrl, meta, alt, and always `pressed` or `released`; the bridge writes `control alt meta shift`
+  (upstream `core.js`'s order, which `PlanComponent` and `HomePane` match) and leaves the event word out without an event type. Not every key of the page matches that order:
+  16 keys of `HomeComponent3D.js` (lines 1554 to 1601, such as `"shift alt pressed ALT"` and `"meta control pressed CONTROL"`) are written in other orders, so the bridge can never
+  produce them and, in the 3D view, duplication with shift or meta held alongside alt or control never switches; Java parses a key stroke order-free. Upstream behaviour, left
+  as it is: carry item 83. The test (`tests/unit/core/KeyStroke.test.mjs`, fixture `tests/unit/fixtures/keystroke/java-output.txt`: 3 040 lines, 95 keys of the browsers by
+  16 modifier combinations by pressed and released) compares the modifiers as a set with Java's text, the key and the event word as written, and pins the bridge's order as our
+  own divergence from Java's. The fixture also shows where a browser's code is not `java.awt.event.KeyEvent`'s (13, 45, 46, 91, 92, 186 to 188, 190, 191, 219 to 221). The key table is
+  an object literal read at call time (it was an array built at the first call). Cost: none.
+- **P3-T3-10, `Locales.getDefault` differs from `Locale.toString` for a three-letter language and for a script tag.** OpenJDK 21: `fra` gives `fra`, `fil` gives `fil`,
+  `zh-Hant-TW` gives `zh_TW_#Hant`, `sr-Latn-RS` gives `sr_RS_#Latn` (`locale/tags.txt`); the bridge gives null for the first two (no two-letter language, no dash) and `zh_HANT`,
+  `sr_LATN` for the others (the part after the first dash, upper-cased). What it returns picks the resource bundles, so changing it changes the page: not a defect of this task,
+  carry item 84. The test asserts the bridge's values and cites Java's. Cost: a browser set to one of those languages gets the default bundle.
+- **P3-T3-7, `Object.is` is declared in `es-floor.d.ts`.** `Objects.equals` is the first TypeScript that reads it; `docs/TYPING.md` says so and no longer lists it as read by the
+  untyped bridges alone. Cost: none.
+- **P3-T3-8, one test now names `Collator` where it named `System`.** `tests/unit/load-order.test.mjs` plants a bridges file that reads a global `src/core.js` defines
+  later; `System` is gone from `core.js`, so it reads `Collator`, the first global of what is left (Task 5 moves it). Cost: a second edit then.
+- **P3-T3-9, the numbers** (measured). Scanner at the base: 341 references of the family (core TS 52, d.ts 9, core.js 136, page JS 44, tests 100) plus 19 string mentions
+  (not code); `npm run names:bridges -- --family text` reports 0 now; 98 files changed. New fixtures, each with its program in its `#` lines and read by one suite:
+  `arraycopy/arraycopy.txt` (22 lines, `Arrays.test.mjs`), `locale/tags.txt` (16, `Locale.test.mjs`), `uuid/random-uuid.txt` (4, `UUID.test.mjs`) and `keystroke/java-output.txt`
+  (`KeyStroke.test.mjs`); new suites `KeyStroke`, `Locale`, `Uuid`, `StringWriter` and `TextBridges` (the names present, the old ones and the private parts absent). The 12 files are on the strict
+  list and in the record at 100 % lines, branches and functions (`Arrays` 101 lines, `Objects` 143, `Strings` 152, `KeyStrokes` 162, ...). `core.js` 3 024 lines (3 828 before);
+  `dist` 507 files, 8 759 202 bytes before and 8 756 499 now (`core.min.js` 51 919 to 49 251, `sweethome3d.min.js` 2 091 760 to 2 091 723, `recorderworker.min.js` 34 242 to 34 244). `npm test` 4 502 tests, the record 201 files (188 before the bridges project, plus `Errors.ts` and the 12 here), `npm run e2e` 20.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -3163,6 +3208,8 @@ dialogs are stubs: item 15)
 80. *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
 81. *(Page-code wave, P3; ruling P2-T6-2.)* A bridge of `core.js` that P3 renames (`IllegalArgumentException`, `EventObject`, the `javaException` family) is also renamed in `FOREIGN_SUPERCLASSES` and the `typeOf` switch of `bin/lib/java-signatures.mjs` (not in `TS_NAMES`), or the two tables are folded into one; `Path2DFloat` of `core.js` reads beside the DOM's `Path2D` and our `GeomPath2D.Float` and is a rename candidate; `GeomInternalError` and `IllegalPathStateException` are built at load by `core.js`'s `javaException`, so `core.min.js` loads before `sweethome3d.min.js`; nine page JSDoc types name non-library Java classes (a converted file gives them real types); converted page code does not reach the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer`.
 82. *(Page-code wave, plan 3 or later; ruling P3-T2-5.)* Remove the seven `(Object as unknown as { setPrototypeOf(...) })` casts and their comments (`IllegalHomonymException.ts`, `RecorderException.ts`, `ZipException.ts`, `CannotUndoException.ts`, `CannotRedoException.ts`, `SAXException.ts`, `SvgPathParser.ts`): `es-floor.d.ts` declares `Object.setPrototypeOf`.
+83. *(Page-code wave, the plan that converts `HomeComponent3D`; ruling P3-T3-6.)* 16 keys of `HomeComponent3D.js`'s input map (lines 1554, 1556, 1558, 1559, 1565, 1567, 1569, 1570, 1577, 1581, 1582, 1588, 1592, 1593, 1597, 1601) list their modifiers in an order `KeyStrokes.getKeyStrokeForEvent` never writes (it writes control, alt, meta, shift), so they never match. Normalise the order (the keys, or the event's text when the map is read) and fix it as a numbered defect with a test of each of the 16 keys.
+84. *(Page-code wave, P3b or later; ruling P3-T3-10.)* `Locales.getDefault` returns null for a three-letter language (`fra`, `fil`) and `zh_HANT` / `sr_LATN` for a script tag, where Java's `Locale.toString` gives `fra`, `fil`, `zh_TW_#Hant`, `sr_RS_#Latn`. Decide what the bundle lookup of `UserPreferences` should receive, then fix it as a numbered defect.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

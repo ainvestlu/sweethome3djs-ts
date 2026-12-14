@@ -22,7 +22,7 @@ const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */
 function fresh(locale) {
   const page = loadCore({ application: APPLICATION, stubs: STUBS });
-  page.Locale.setDefault(locale);
+  page.Locales.setDefault(locale);
   return page;
 }
 function recorder(preferences, ...properties) {
@@ -84,7 +84,7 @@ test('the language follows the default locale among the supported languages (UP:
     const page = fresh(locale);
     const preferences = new page.UserPreferences();
     assert.equal(preferences.getLanguage(), language, locale);
-    assert.equal(page.Locale.getDefault(), resultingLocale, locale);
+    assert.equal(page.Locales.getDefault(), resultingLocale, locale);
   }
 });
 
@@ -117,7 +117,7 @@ test('setLanguage changes the language, the default locale and the localized str
   assert.equal(preferences.getLocalizedString('HomePane', 'SELECT_ALL.Name'), english['HomePane.SELECT_ALL.Name']);
   preferences.setLanguage('fr');
   assert.deepEqual(events, [['LANGUAGE', 'en', 'fr']]);
-  assert.equal(page.Locale.getDefault(), 'fr');
+  assert.equal(page.Locales.getDefault(), 'fr');
   // UP:326-345: the key is "<resourceClass>.<resourceKey>" in the bundles from the most specific language to the default
   assert.equal(preferences.getLocalizedString('HomePane', 'SELECT_ALL.Name'), french['HomePane.SELECT_ALL.Name']);
   assert.notEqual(french['HomePane.SELECT_ALL.Name'], english['HomePane.SELECT_ALL.Name']);
@@ -305,7 +305,7 @@ test('UserPreferences.setSupportedLanguages fires LANGUAGE with the new language
   const events = recorder(preferences, 'SUPPORTED_LANGUAGES', 'LANGUAGE');
   assert.equal(preferences.getLanguage(), 'en');
   // the default locale is German and 'en' is no longer supported: initSupportedLanguages (UP:91-127) takes the locale's language
-  page.Locale.setDefault('de');
+  page.Locales.setDefault('de');
   preferences.setSupportedLanguages(['de', 'fr']);
   assert.equal(preferences.getLanguage(), 'de');
   // UserPreferences.java:324-325: firePropertyChange(LANGUAGE.name(), oldLanguage, language), the new language

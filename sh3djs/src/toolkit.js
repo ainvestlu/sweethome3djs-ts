@@ -1533,7 +1533,7 @@ JSSpinner.prototype.initIncrementDecrementButtons = function(spanElement) {
   this.registerEventListener(component.decrementButton, "mousedown", repeatDecrementValue);
 
   this.registerEventListener(component.textInput, "keydown", function(ev) {
-      var keyStroke = KeyStroke.getKeyStrokeForEvent(ev, "keydown");
+      var keyStroke = KeyStrokes.getKeyStrokeForEvent(ev, "keydown");
       if (keyStroke.lastIndexOf(" UP") > 0) {
         ev.stopImmediatePropagation();
         incrementValue();

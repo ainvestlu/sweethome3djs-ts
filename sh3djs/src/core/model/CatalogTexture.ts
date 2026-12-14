@@ -178,7 +178,7 @@ class CatalogTexture implements TextureImage, CatalogItem {
 
     /** Returns default hash code: Object.hashCode, the identity hash (docs/FORK.md, defect 25). */
     public hashCode(): number {
-        return System.identityHashCode(this);
+        return Objects.identityHashCode(this);
     }
 
     /** Compares the names of this texture and the one in parameter, then puts the unmodifiable texture first. */

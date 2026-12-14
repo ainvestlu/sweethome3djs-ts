@@ -230,7 +230,7 @@ class HomeTexture implements TextureImage {
 
     /** Returns a hash code for this texture, in Java's int arithmetic (docs/FORK.md, defect 40). */
     public hashCode(): number {
-        return ((this.name != null ? JavaString.hashCode(this.name) : 0)
+        return ((this.name != null ? Strings.hashCode(this.name) : 0)
             + (this.image != null ? HomeTexture.contentHashCode(this.image) : 0)
             + Float.floatToIntBits(this.width)
             + Float.floatToIntBits(this.height)
@@ -242,10 +242,10 @@ class HomeTexture implements TextureImage {
 
     /**
      * Returns <code>content.hashCode()</code>: the content's own <code>hashCode</code>, else Java's <code>Object.hashCode</code>,
-     * the identity hash of the bridge <code>System.identityHashCode</code> (docs/FORK.md, defect 109).
+     * the identity hash of the bridge <code>Objects.identityHashCode</code> (docs/FORK.md, defect 109).
      */
     private static contentHashCode(content: Content): number {
         const javaObject = content as { hashCode?(): number };
-        return javaObject.hashCode != null ? javaObject.hashCode() : System.identityHashCode(content);
+        return javaObject.hashCode != null ? javaObject.hashCode() : Objects.identityHashCode(content);
     }
 }

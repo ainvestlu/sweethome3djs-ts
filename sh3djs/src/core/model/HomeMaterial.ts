@@ -109,10 +109,10 @@ class HomeMaterial {
     public hashCode(): number {
         let hashCode = 0;
         if (this.name != null) {
-            hashCode = (hashCode + JavaString.hashCode(this.name)) | 0;
+            hashCode = (hashCode + Strings.hashCode(this.name)) | 0;
         }
         if (this.key != null) {
-            hashCode = (hashCode + JavaString.hashCode(this.key)) | 0;
+            hashCode = (hashCode + Strings.hashCode(this.key)) | 0;
         }
         if (this.color != null) {
             // java.lang.Integer.hashCode is the value

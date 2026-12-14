@@ -183,7 +183,7 @@ test('HomeController3D.getTopCameraState() and getObserverCameraState() return t
 // HomeController3D prints under OpenJDK 21 (java-output.txt; tests/unit/support/home3d-scenarios.mjs describes the commands).
 /** The preferences of a scenario: the real UserPreferences, with the stored cameras maximum a field (Java's Prefs does the same). */
 function scenarioPreferences() {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   class ScenarioPreferences extends page.UserPreferences {
     constructor() {
       super();

@@ -36,7 +36,7 @@ const TIME = 1795348800000;
 export function loadGoldenPage() {
   const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'], stubs: ['crypto'] });
   // The default preferences ask Locale.getDefault(), which reads navigator.language unless a default is set (core.js)
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   return page;
 }
 

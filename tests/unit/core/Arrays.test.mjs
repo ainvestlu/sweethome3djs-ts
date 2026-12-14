@@ -1,4 +1,4 @@
-// Unit tests of the java.util.Arrays bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to Javascript").
+// Unit tests of the java.util.Arrays bridge of the page, sh3djs/src/bridges/Arrays.ts (Arrays, with System.arraycopy).
 // Expected values: java.util.Arrays (the JDK). equals(float[], float[]): "Two arrays are considered equal if they contain the same
 // elements in the same order ... Two floats f1 and f2 are considered equal if: new Float(f1).equals(new Float(f2)) (Unlike the ==
 // operator, this method considers NaN equal to itself, and 0.0f unequal to -0.0f.)", two null arrays equal; equals(Object[], Object[])
@@ -8,6 +8,7 @@
 // a.equals(b)`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { loadCore, pageArray } from '../support/core.mjs';
 
 const page = loadCore();
@@ -105,4 +106,23 @@ test('Arrays.deepCopy copies a two-dimensional array and each of its rows, the e
   assert.equal(Arrays.deepCopy(A([])).length, 0);
   // a null array is Java's NullPointerException, a TypeError
   assert.throws(() => Arrays.deepCopy(null), (e) => e.name === 'TypeError');
+});
+
+// Arrays.arraycopy (page-code wave, plan 3, Task 3; was System.arraycopy): java.lang.System.arraycopy, onto the same array (overlapping ranges are copied as
+// through a temporary array) and onto another one; the eight elements each case leaves are printed by OpenJDK 21, by the program in the "#" lines of
+// tests/unit/fixtures/arraycopy/arraycopy.txt.
+test('Arrays.arraycopy leaves what java.lang.System.arraycopy leaves, onto the same array and onto another, in number arrays and Float32Arrays', () => {
+  const cases = readFileSync(new URL('../fixtures/arraycopy/arraycopy.txt', import.meta.url), 'utf8').split('\n').filter((line) => line !== '' && !line.startsWith('#'));
+  assert.equal(cases.length, 22);
+  const eight = (first) => Array.from({ length: 8 }, (_, i) => first + i);
+  for (const line of cases) {
+    const [kind, srcOff, dstOff, size, , ...expected] = line.replace(/[\[\],]/g, '').split(' ');
+    const wanted = expected.map(Number);
+    for (const make of [(values) => values.slice(), (values) => Float32Array.from(values)]) {
+      const source = make(eight(0));
+      const destination = kind === 'same' ? source : make(eight(100));
+      Arrays.arraycopy(source, Number(srcOff), destination, Number(dstOff), Number(size));
+      assert.deepEqual(Array.from(destination), wanted, line);
+    }
+  }
 });

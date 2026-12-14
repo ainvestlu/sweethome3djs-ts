@@ -776,7 +776,7 @@ class CatalogPieceOfFurniture implements PieceOfFurniture, CatalogItem {
     /** Returns default hash code. */
     public hashCode(): number {
         // Object.hashCode, the identity hash (docs/FORK.md, defect 149)
-        return System.identityHashCode(this);
+        return Objects.identityHashCode(this);
     }
 
     /** Compares the names of this piece and the one in parameter. */

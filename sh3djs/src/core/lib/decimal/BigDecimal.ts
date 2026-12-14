@@ -70,7 +70,7 @@ class BigDecimal {
         let exponent = 0;
         for (; length > 0; offset++, length--) {
             const c = text.charAt(offset);
-            const digit = characterDigit.isDecimal(c) ? characterDigit(c, 10) : -1;
+            const digit = Chars.isDecimal(c) ? Chars.digit(c, 10) : -1;
             if (digit >= 0) {
                 digits += digit;
                 scale += point ? 1 : 0;
@@ -111,7 +111,7 @@ class BigDecimal {
             length--;
         }
         // leading zeros skipped while more than 10 characters are left: 11 digits or more after them are too many
-        while (length > 10 && characterDigit(c, 10) === 0) {
+        while (length > 10 && Chars.digit(c, 10) === 0) {
             offset++;
             c = arrayRead(offset);
             length--;
@@ -121,7 +121,7 @@ class BigDecimal {
         }
         let exponent = 0;
         for (; ; length--) {
-            const digit = characterDigit(c, 10);
+            const digit = Chars.digit(c, 10);
             if (digit < 0) {
                 throw new NumberFormatError("Not a digit.");
             }

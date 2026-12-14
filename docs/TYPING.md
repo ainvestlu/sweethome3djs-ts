@@ -73,19 +73,17 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
 - **The core needs an ES2020 browser, though it compiles to ES5.** `sh3djs/tsconfig.logic.json` targets ES5 with the ES5 library, so
   the core's syntax is ES5 (its regular expression literals too: flags `g`, `i` and `m` only), but it calls built-ins of later editions
   that no bridge supplies. Two ES2015 ones are reached when the script loads: `Map` (the model's static caches, such as
-  `CatalogPieceOfFurniture.recentFilters`) and `WeakMap` (`System.identityHashCode`, and the side tables that `HomeObject`, `Home` and `CatalogPieceOfFurniture` build in a static initializer: `HomeObject.propertyKeys`, `Home.propertyKeys`, `CatalogPieceOfFurniture.propertyNames`). Every other one is reached at its first call,
+  `CatalogPieceOfFurniture.recentFilters`) and `WeakMap` (`Objects.identityHashCode`, and the side tables that `HomeObject`, `Home` and `CatalogPieceOfFurniture` build in a static initializer: `HomeObject.propertyKeys`, `Home.propertyKeys`, `CatalogPieceOfFurniture.propertyNames`). Every other one is reached at its first call,
   not when the script loads, so a browser without it loads the core and fails there (the one place that lists them; found by the
   final review of plan 4, M4; the final review of the io wave, I1, made `BigInt` and the `\p{Nd}` RegExp of `core.js` lazy again).
   `tests/unit/core/runtime-floor.test.mjs` checks the literals of `core.js`, `core.min.js` and the compiled core, and loads the page's
   scripts without `BigInt` and with a RegExp that refuses `\p{...}`:
   - declared in `sh3djs/src/types/es-floor.d.ts` for the TypeScript (ES2015; listed by both projects, P3-H): `Math.fround` (every float of Java's,
-    ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Map` (the caches and the property maps), `WeakMap` (the three side
-    tables above) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`); the file declares only what the TypeScript reads (AP-T5-17), so `Object.is`, which the bridge
-    `Float.equals` of `core.js` uses for Java's `Float.equals` and `Double.equals` (AP-T5-2), is not declared any more;
-  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
+    ruling PR-5), `Object.assign` (the clones, ruling P4-D), `Object.setPrototypeOf` (`errorClass` of `sh3djs/src/bridges/Errors.ts`), `Object.is` (`Objects.equals`, Java's `Float.equals` and `Double.equals`, AP-T5-2), `Map` (the caches and the property maps), `WeakMap` (the three side
+    tables above and the identity hashes of `Objects`) and `BigInt` with `BigInt.asIntN` (`PlanController`, `BigDecimal`); the file declares only what the TypeScript reads (AP-T5-17);
+  - ES2015's `TypedArray.prototype.slice`, called by `sh3djs/src/bridges/Arrays.ts` (`Arrays.arraycopy` on a `Float32Array` whose ranges overlap) and by `sh3djs/src/core/lib/geom/GeomPath2D.ts` (its copy constructor copies the `Float32Array` and `Float64Array`
     coordinates; the `Float32Array` and `Float64Array` constructors and `.set` are older);
-  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `WeakMap`
-    (`System.identityHashCode`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
+  - used by the bridges of `sh3djs/src/core.js`, which is not type-checked: ES2015's `Object.is` (`Float.equals`), `ArrayBuffer`, `Float32Array` and `Int32Array` (`Float.floatToIntBits`) and
     `String.prototype.normalize` (the `Collator`'s PRIMARY key bytes); ECMA-402's `Intl.Collator` (the `Collator`), `Intl.NumberFormat`
     (`CurrencyFormat`) and `Intl.DateTimeFormat` with an IANA `timeZone` (2nd edition, 2015), its `formatToParts` (4th edition, 2017)
     and its `hourCycle` option (5th edition, 2018; the zone bridge, `TimeZone`);
@@ -95,7 +93,7 @@ covers `extends`, `Object.create(X.prototype)`, static `new X()` and static read
     writes every float with `Float.toString`, so without `BigInt` no home is saved or opened; `Home.getNumericProperty` parses with
     `Long.parseLong`);
   - a regular expression with the `u` flag and a Unicode property escape, `new RegExp("^\\p{Nd}$", "u")` (ES2018, Java's
-    `Character.digit` and `Character.isDigit`: `characterDigit.isDecimal` of `core.js`, which the parses and `new BigDecimal(String)` read
+    `Character.digit` and `Character.isDigit`: `Chars.isDecimal` of `sh3djs/src/bridges/Chars.ts`, which the parses and `new BigDecimal(String)` read
     their digits with), built at its first use so that an older browser still parses and loads the script.
 
   The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.

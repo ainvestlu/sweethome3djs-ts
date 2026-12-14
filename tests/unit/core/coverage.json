@@ -32,6 +32,171 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/bridges/Arrays.ts": {
+    "lines": {
+      "covered": 101,
+      "total": 101
+    },
+    "branches": {
+      "covered": 31,
+      "total": 31
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Booleans.ts": {
+    "lines": {
+      "covered": 43,
+      "total": 43
+    },
+    "branches": {
+      "covered": 5,
+      "total": 5
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Chars.ts": {
+    "lines": {
+      "covered": 74,
+      "total": 74
+    },
+    "branches": {
+      "covered": 25,
+      "total": 25
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Collections.ts": {
+    "lines": {
+      "covered": 73,
+      "total": 73
+    },
+    "branches": {
+      "covered": 16,
+      "total": 16
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Enums.ts": {
+    "lines": {
+      "covered": 50,
+      "total": 50
+    },
+    "branches": {
+      "covered": 8,
+      "total": 8
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/bridges/Errors.ts": {
     "lines": {
       "covered": 189,
@@ -44,6 +209,237 @@
     "functions": {
       "covered": 3,
       "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/KeyStrokes.ts": {
+    "lines": {
+      "covered": 162,
+      "total": 162
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Locales.ts": {
+    "lines": {
+      "covered": 63,
+      "total": 63
+    },
+    "branches": {
+      "covered": 14,
+      "total": 14
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Objects.ts": {
+    "lines": {
+      "covered": 143,
+      "total": 143
+    },
+    "branches": {
+      "covered": 37,
+      "total": 37
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/StringBuilder.ts": {
+    "lines": {
+      "covered": 70,
+      "total": 70
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/StringWriter.ts": {
+    "lines": {
+      "covered": 43,
+      "total": 43
+    },
+    "branches": {
+      "covered": 4,
+      "total": 4
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Strings.ts": {
+    "lines": {
+      "covered": 152,
+      "total": 152
+    },
+    "branches": {
+      "covered": 41,
+      "total": 41
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/bridges/Uuids.ts": {
+    "lines": {
+      "covered": 44,
+      "total": 44
+    },
+    "branches": {
+      "covered": 8,
+      "total": 8
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
     },
     "setAside": {
       "branches": {

@@ -165,7 +165,7 @@ CoreTools.removeAccents = function(string) {
  * @return an array of bundle objects, starting with the most specific localization to the default
  */
 CoreTools.loadResourceBundles = function(baseURL, language, noCache) {
-  var queryString = noCache ? "?requestId=" + UUID.randomUUID() : "";
+  var queryString = noCache ? "?requestId=" + Uuids.randomUUID() : "";
 
   var resourceBundles = [];
   if (language) {

@@ -149,7 +149,7 @@ const flag = (tk, word) => tk.includes(word);
  * or answers null on both sides (the new wall pattern, the new room floor colour).
  */
 export function planPreferences(page) {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   class PlanPreferences extends page.UserPreferences {
     getLocalizedString(_resourceClass, resourceKey, ...args) {
       if (this.missingKeys.has(resourceKey)) {

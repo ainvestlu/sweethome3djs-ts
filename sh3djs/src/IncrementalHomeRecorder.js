@@ -572,7 +572,7 @@ IncrementalHomeRecorder.prototype.storeEdit = function(home, edit, undoAction) {
   if (undoAction) {
     processedEdit._action = "undo";
   }
-  processedEdit._undoableEditId = UUID.randomUUID();
+  processedEdit._undoableEditId = Uuids.randomUUID();
   
   if (!this.queue) {
     this.queue = [];
@@ -684,7 +684,7 @@ IncrementalHomeRecorder.prototype.substituteIdentifiableObjects = function(home,
       } else if (blob.type == "image/jpeg") {
         extension = "jpg";
       }
-      var resourceFileName = UUID.randomUUID() + '.' + extension;
+      var resourceFileName = Uuids.randomUUID() + '.' + extension;
       var serverContent = URLContent.fromURL(
           CoreTools.format(this.configuration.readResourceURL.replace(/(%[^s])/g, "%$1"), encodeURIComponent(resourceFileName)));
       localContent.setSavedContent(serverContent);

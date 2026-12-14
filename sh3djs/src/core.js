@@ -26,282 +26,6 @@
 // Various classes of OpenJDK 8 translated to Javascript
 
 /**
- * System class.
- * @class
- * @ignore
- */
-var System = {}
-
-System.arraycopy = function(srcPts, srcOff, dstPts, dstOff, size) {
-  if (srcPts !== dstPts
-    || dstOff >= srcOff + size) {
-    while (--size >= 0) {
-      dstPts[dstOff++] = srcPts[srcOff++];
-    }
-  } else {
-    // In case copied items overlap
-    var tmp = srcPts.slice(srcOff, srcOff + size);
-    for (var i = 0; i < size; i++) {
-      dstPts[dstOff++] = tmp[i];
-    }
-  }
-}
-
-/**
- * Returns the identity hash code of the given object, 0 for null: an int, the same at every call on the same object, whatever
- * its own hashCode method. Java leaves the value unspecified; here each object gets the next value of a counter at its first call.
- * Adapted from java.lang.System.identityHashCode
- * @param {Object} x an object or null
- * @return {number}
- */
-System.identityHashCode = (function() {
-  var hashes = new WeakMap();
-  var lastHash = 0;
-  return function(x) {
-    if (x == null) {
-      return 0;
-    }
-    var hash = hashes.get(x);
-    if (hash === undefined) {
-      lastHash = (lastHash + 1) | 0;
-      hash = lastHash;
-      hashes.set(x, hash);
-    }
-    return hash;
-  };
-})();
-
-
-/**
- * Objects class.
- * Adapted from java.util.Objects
- * @class
- * @ignore
- */
-var Objects = {}
-
-/**
- * Returns <code>index</code> when it is within [0, <code>length</code>), else throws Java's IndexOutOfBoundsException
- * ("Index <index> out of bounds for length <length>"), the check of java.util.ArrayList.get.
- * Adapted from java.util.Objects.checkIndex
- * @param {number} index
- * @param {number} length
- * @return {number}
- */
-Objects.checkIndex = function(index, length) {
-  if (index < 0 || index >= length) {
-    throw new IndexOutOfBoundsError("Index " + index + " out of bounds for length " + length);
-  }
-  return index;
-}
-
-/**
- * Returns <code>index</code> when it is within [0, <code>length</code>), else throws the ArrayIndexOutOfBoundsException a Java
- * array access throws ("Index <index> out of bounds for length <length>", as OpenJDK words it). Not a method of
- * java.util.Objects: the bounds check of the JVM's array load and store, for the code that reads a Java array.
- * Adapted from java.lang.ArrayIndexOutOfBoundsException
- * @param {number} index
- * @param {number} length
- * @return {number}
- */
-Objects.checkArrayIndex = function(index, length) {
-  if (index < 0 || index >= length) {
-    var exception = new IndexOutOfBoundsError("Index " + index + " out of bounds for length " + length);
-    // its own list (each exception has one): the subclass after Throwable, as the core lists an array's exception
-    exception.__classes.splice(1, 0, "java.lang.ArrayIndexOutOfBoundsException");
-    throw exception;
-  }
-  return index;
-}
-
-/**
- * Returns <code>true</code> when <code>value</code> is not null and its class lists the Java interface named <code>interfaceName</code>
- * (JSweet's <code>__interfaces</code> marker): Java's <code>value instanceof Interface</code>. Not a method of java.util.Objects: the
- * run time test of an interface, for the code that reads what a class implements.
- * Adapted from java.lang.Class.isInstance
- * @param {*} value
- * @param {string} interfaceName
- * @return {boolean}
- */
-Objects.implementsInterface = function(value, interfaceName) {
-  if (value == null) {
-    return false;
-  }
-  var type = value.constructor;
-  return type != null && type.__interfaces != null && type.__interfaces.indexOf(interfaceName) >= 0;
-}
-
-/**
- * Returns <code>true</code> when both values are null, or the first is not and <code>value1.equals(value2)</code>: Java's <code>Object.equals</code>
- * dispatch, as <code>java.beans.PropertyChangeSupport</code> and <code>content.equals(other)</code> call it. An object with an <code>equals</code> method
- * is asked (the content's own, a texture's, a material's), any other object is equal to itself only, a string or a boolean by value, and a number
- * compares as <code>Float.equals</code> and <code>Double.equals</code> do (the bits: NaN equals NaN, 0 and -0 differ; a JavaScript number does not
- * tell a <code>Float</code> from a <code>Double</code> or an <code>Integer</code>, so the one comparison serves all three). Unlike
- * <code>java.util.Objects.equals</code> it does not answer true for the same object first, so an <code>equals</code> that denies itself is heard
- * (<code>Arrays.equals</code> keeps that shortcut).
- * Adapted from Object.equals, as java.beans.PropertyChangeSupport.firePropertyChange(String, Object, Object) calls it
- * @param {*} value1
- * @param {*} value2
- * @return {boolean}
- */
-Objects.equals = function(value1, value2) {
-  if (value1 == null) {
-    return value2 == null;
-  } else if (typeof value1 === "object" || typeof value1 === "function") {
-    return typeof value1.equals === "function" ? value1.equals(value2) : value1 === value2;
-  } else {
-    return Object.is(value1, value2);
-  }
-}
-
-/**
- * Throws what Java throws when a method is invoked on a null: a NullPointerException, a TypeError, with the helpful message of OpenJDK 21
- * (<code>Cannot invoke "String.equals(Object)" because "name" is null</code>).
- * Not a method of java.util.Objects
- * @param {*} value what the invocation is made on
- * @param {string} invocation the method as OpenJDK prints it: <code>Class.method(ParameterTypes)</code>
- * @param {string} name the variable or field holding <code>value</code>
- */
-Objects.requireTarget = function(value, invocation, name) {
-  if (value == null) {
-    throw new TypeError('Cannot invoke "' + invocation + '" because "' + name + '" is null');
-  }
-}
-
-/**
- * Returns the name Java's <code>object.getClass().getName()</code> gives: the Java name a class of the core holds (<code>__class</code>), else the
- * name of its constructor, <code>java.lang.Object</code> for an object without one.
- * Not a method of java.util.Objects
- * @param {Object} object
- * @return {string}
- */
-Objects.getClassName = function(object) {
-  var type = object.constructor;
-  if (type == null) {
-    return "java.lang.Object";
-  }
-  return type.__class != null ? type.__class : type.name;
-}
-
-/**
- * Arrays class.
- * Adapted from java.util.Arrays
- * @class
- * @ignore
- */
-var Arrays = {}
-
-/**
- * Returns <code>true</code> if both arrays are null, or neither is and they hold equal elements in the same order: a number
- * as <code>Float.equals</code> and <code>Double.equals</code> compare it (the bits: NaN equals NaN, 0 and -0 differ), any other
- * element as <code>Objects.equals</code> (null equals only null, else the same object, else its <code>equals</code> method if it
- * has one, a string or a boolean by value).
- * Adapted from java.util.Arrays.equals(float[], float[]), equals(double[], double[]) and equals(Object[], Object[])
- * @param {Array} a1
- * @param {Array} a2
- * @return {boolean}
- */
-Arrays.equals = function(a1, a2) {
-  return Arrays.equalArrays(a1, a2, false);
-}
-
-/**
- * Returns <code>true</code> if both arrays are null, or neither is and they hold equal elements in the same order, as
- * <code>Arrays.equals</code> compares them, except that two elements that are both arrays are compared with
- * <code>deepEquals</code> (the rows of a <code>float[][]</code>).
- * Adapted from java.util.Arrays.deepEquals
- * @param {Array} a1
- * @param {Array} a2
- * @return {boolean}
- */
-Arrays.deepEquals = function(a1, a2) {
-  return Arrays.equalArrays(a1, a2, true);
-}
-
-/**
- * Returns a copy of the two-dimensional array <code>array</code> and of each of its rows, so that the copy shares no array with it: the
- * <code>deepCopy</code> that Java's <code>Room</code>, <code>Polyline</code> and <code>CatalogPieceOfFurniture</code> each write for a
- * <code>float [][]</code>, with <code>clone</code> on every row. The elements are copied as they are, not rounded. A null array throws a TypeError.
- * @param {Array.<Array>} array
- * @return {Array.<Array>}
- */
-Arrays.deepCopy = function(array) {
-  return array.map(function(row) {
-    return row.slice(0);
-  });
-}
-
-/**
- * @private
- */
-Arrays.equalArrays = function(a1, a2, deep) {
-  if (a1 === a2) {
-    return true;
-  } else if (a1 == null || a2 == null || a1.length !== a2.length) {
-    return false;
-  }
-  for (var i = 0; i < a1.length; i++) {
-    var e1 = a1[i];
-    var e2 = a2[i];
-    if (deep && Array.isArray(e1) && Array.isArray(e2)) {
-      if (!Arrays.equalArrays(e1, e2, true)) {
-        return false;
-      }
-    } else if (!(typeof e1 === "object" && e1 === e2) && !Objects.equals(e1, e2)) {
-      // the same object, or two nulls, is equal first, whatever its equals says (java.util.Objects.equals, which Arrays.equals calls)
-      return false;
-    }
-  }
-  return true;
-}
-
-
-/**
- * Collections class.
- * Adapted from java.util.Collections
- * @class
- * @ignore
- */
-var Collections = {}
-
-/**
- * Returns the index of <code>key</code> in <code>list</code>, sorted in the order of <code>comparator</code>, or of its elements'
- * <code>compareTo</code> without a comparator (null or missing), or -(insertion point) - 1 when no element compares equal to it.
- * Each step compares <code>comparator.compare(list[mid], key)</code>, or <code>list[mid].compareTo(key)</code>. A comparator is a
- * Java Comparator (an object with a <code>compare</code> method) or a function, as the core's converted lambdas are.
- * Adapted from java.util.Collections.binarySearch(List, Object) and binarySearch(List, Object, Comparator) (indexedBinarySearch)
- * @param {Object[]} list
- * @param {Object} key
- * @param {{compare: function(Object, Object): number}|function(Object, Object): number} [comparator]
- * @return {number}
- */
-Collections.binarySearch = function(list, key, comparator) {
-  var compare;
-  if (comparator == null) {
-    compare = function(element, key) { return element.compareTo(key); };
-  } else if (typeof comparator === "function") {
-    compare = comparator;
-  } else {
-    compare = function(element, key) { return comparator.compare(element, key); };
-  }
-  var low = 0;
-  var high = list.length - 1;
-  while (low <= high) {
-    var mid = (low + high) >>> 1;
-    var cmp = compare(list[mid], key);
-    if (cmp < 0) {
-      low = mid + 1;
-    } else if (cmp > 0) {
-      high = mid - 1;
-    } else {
-      return mid;
-    }
-  }
-  return -(low + 1);
-}
-
-
-/**
  * Collator class: the collator of the default locale, at the strengths PRIMARY, SECONDARY and TERTIARY, on the browser's
  * <code>Intl.Collator</code> (sensitivities "base", "accent" and "variant"). It gives OpenJDK 21's order for letters, accents
  * and case (tests/unit/core/Collator.test.mjs), not for every text: Java's RuleBasedCollator has its own table, which ignores
@@ -448,248 +172,6 @@ Collator.CollationKey.prototype.toByteArray = function() {
   bytes.push(0, 0, 0, 0);
   return bytes;
 }
-
-/**
- * The methods of java.lang.String a JavaScript string lacks (named JavaString to leave JavaScript's String untouched).
- * Adapted from java.lang.String
- * @class
- * @ignore
- */
-var JavaString = {}
-
-/**
- * Returns the hash code of <code>value</code>: s[0]*31^(n-1) + ... + s[n-1] over its UTF-16 code units, in int arithmetic.
- * A null value throws a TypeError, as Java's NullPointerException.
- * Adapted from java.lang.String.hashCode
- * @param {string} value
- * @return {number}
- */
-JavaString.hashCode = function(value) {
-  var hash = 0;
-  for (var i = 0, n = value.length; i < n; i++) {
-    hash = (((hash << 5) - hash) + value.charCodeAt(i)) | 0; // 31 * hash + c, wrapped to an int
-  }
-  return hash;
-}
-
-/**
- * Returns the part of <code>value</code> from <code>beginIndex</code> to <code>endIndex</code> (excluded), or to its end when
- * <code>endIndex</code> is omitted, checking the range first as Java does: a range outside the string, or ending before it begins,
- * throws Java's StringIndexOutOfBoundsException ("Range [b, e) out of bounds for length n", Preconditions.checkFromToIndex), where
- * JavaScript's substring clamps and swaps the indices. A null value throws a TypeError, as Java's NullPointerException.
- * Adapted from java.lang.String.substring(int, int) and substring(int)
- * @param {string} value
- * @param {number} beginIndex
- * @param {number} [endIndex]
- * @return {string}
- */
-JavaString.substring = function(value, beginIndex, endIndex) {
-  var length = value.length;
-  if (endIndex === undefined) {
-    endIndex = length;
-  }
-  if (beginIndex < 0 || beginIndex > endIndex || endIndex > length) {
-    throw JavaString.indexOutOfBounds("Range [" + beginIndex + ", " + endIndex + ") out of bounds for length " + length);
-  }
-  return value.substring(beginIndex, endIndex);
-}
-
-/**
- * Returns the character of <code>value</code> at <code>index</code>, checking the index first as Java does: out of range it
- * throws Java's StringIndexOutOfBoundsException ("Index i out of bounds for length n"), where JavaScript returns "". A null value
- * throws a TypeError, as Java's NullPointerException.
- * Adapted from java.lang.String.charAt(int)
- * @param {string} value
- * @param {number} index
- * @return {string}
- */
-JavaString.charAt = function(value, index) {
-  if (index < 0 || index >= value.length) {
-    throw JavaString.indexOutOfBounds("Index " + index + " out of bounds for length " + value.length);
-  }
-  return value.charAt(index);
-}
-
-/**
- * Returns the string of the <code>count</code> characters of <code>data</code> (a Java char[], an array of one-character
- * strings) from <code>offset</code>, checking the range first as Java does: a range outside the array throws Java's
- * StringIndexOutOfBoundsException ("Range [o, o + c) out of bounds for length n", Preconditions.checkFromIndexSize). A null
- * array throws a TypeError, as Java's NullPointerException.
- * Adapted from java.lang.String.valueOf(char[], int, int) (new String(char[], int, int))
- * @param {string[]} data
- * @param {number} offset
- * @param {number} count
- * @return {string}
- */
-JavaString.valueOf = function(data, offset, count) {
-  var length = data.length;
-  if ((length | offset | count) < 0 || count > length - offset) {
-    throw JavaString.indexOutOfBounds("Range [" + offset + ", " + offset + " + " + count + ") out of bounds for length " + length);
-  }
-  return data.slice(offset, offset + count).join("");
-}
-
-/**
- * Returns Java's StringIndexOutOfBoundsException with the given message: the IndexOutOfBoundsError bridge with its subclass
- * after Throwable (docs/TESTING.md, "Java exceptions in the core").
- * @param {string} message
- * @return {IndexOutOfBoundsError}
- * @private
- */
-JavaString.indexOutOfBounds = function(message) {
-  var exception = new IndexOutOfBoundsError(message);
-  exception.__classes.splice(1, 0, "java.lang.StringIndexOutOfBoundsException");
-  return exception;
-}
-
-/**
- * Returns <code>value.split(regex, limit)</code> as Java's <code>String.split</code> does for a regex of one character that is not
- * a regex metacharacter (<code>.$|()[{^?*+\</code>), its fast path: the parts between the occurrences of that character, at most
- * <code>limit</code> of them when it is positive (the last holding the rest of the string); with a limit of 0 (the default, as
- * <code>split(regex)</code>) the empty parts at the end are left out, so <code>" ".split(" ")</code> has no part and
- * <code>"a b ".split(" ")</code> two, where JavaScript's <code>split</code> keeps every part and has no such limit. A string without
- * the character is its only part. Another regex throws an Error: no caller passes one. A null value throws a TypeError, as Java's
- * NullPointerException.
- * Adapted from java.lang.String.split(String, int) (OpenJDK 21)
- * @param {string} value
- * @param {string} regex
- * @param {number} [limit]
- * @return {string[]}
- */
-JavaString.split = function(value, regex, limit) {
-  if (regex.length !== 1 || ".$|()[{^?*+\\".indexOf(regex) >= 0) {
-    throw new Error("JavaString.split: only a one-character regex that is not a metacharacter is supported, not " + regex);
-  }
-  limit = limit === undefined ? 0 : limit;
-  var length = value.length;
-  var parts = [];
-  var offset = 0;
-  var next;
-  while ((next = value.indexOf(regex, offset)) !== -1) {
-    if (limit <= 0 || parts.length < limit - 1) {
-      parts.push(value.substring(offset, next));
-      offset = next + 1;
-    } else {
-      // the last part: the rest of the string
-      parts.push(value.substring(offset, length));
-      offset = length;
-      break;
-    }
-  }
-  if (offset === 0) {
-    return [value];
-  }
-  if (limit <= 0 || parts.length < limit) {
-    parts.push(value.substring(offset, length));
-  }
-  if (limit === 0) {
-    while (parts.length > 0 && parts[parts.length - 1].length === 0) {
-      parts.pop();
-    }
-  }
-  return parts;
-}
-
-/**
- * Returns <code>value.trim()</code> as Java's <code>String.trim</code> does: the characters up to U+0020 are removed at both ends and no
- * other (JavaScript's <code>trim</code> removes the no-break space U+00A0, U+2003, U+2028, U+FEFF and the other Unicode spaces, and keeps
- * the control characters). An all-space string gives the empty one. A null value throws a TypeError, as Java's NullPointerException.
- * Adapted from java.lang.String.trim (OpenJDK 21: StringLatin1.trim and StringUTF16.trim remove the chars <= ' ')
- * @param {string} value
- * @return {string}
- */
-JavaString.trim = function(value) {
-  return value.replace(/^[\x00-\x20]+|[\x00-\x20]+$/g, "");
-}
-
-
-/**
- * Enum class: the constants of a TypeScript numeric enum, as those of a Java enum.
- * Adapted from java.lang.Enum
- * @class
- * @ignore
- */
-var Enum = {}
-
-/**
- * Returns the constant of <code>enumType</code>, a TypeScript numeric enum, named <code>name</code>. Only a number found under
- * its own key is a constant: neither an ordinal's reverse entry ("0") nor a member of Object.prototype ("constructor") nor
- * another member of a namespace merged with the enum ("__class") is one. Any other name throws Java's
- * IllegalArgumentException ("No enum constant <className>.<name>"), a null name Java's NullPointerException ("Name is null").
- * Adapted from java.lang.Enum.valueOf(Class, String)
- * @param {Object} enumType
- * @param {string} className the canonical name of the Java enum (java.lang.Class.getCanonicalName), for the message
- * @param {string} name
- * @return {number}
- */
-Enum.valueOf = function(enumType, className, name) {
-  if (name == null) {
-    throw new TypeError("Name is null");
-  }
-  var value = Object.prototype.hasOwnProperty.call(enumType, name) ? enumType[name] : undefined;
-  if (typeof value !== "number") {
-    throw new IllegalArgumentError("No enum constant " + className + "." + name);
-  }
-  return value;
-}
-
-
-/**
- * Creates an empty StringBuilder instance.
- * Adapted from java.lang.StringBuilder
- * @constructor
- * @ignore
- */
-function StringBuilder() {
-  this.str = "";
-}
-
-/**
- * Appends <code>value</code> ("null" for null, as Java's append(String)) and returns this builder.
- * @param {string} value
- * @return {StringBuilder}
- */
-StringBuilder.prototype.append = function(value) {
-  this.str += value;
-  return this;
-}
-
-/**
- * Returns the characters appended to this builder.
- * @return {string}
- */
-StringBuilder.prototype.toString = function() {
-  return this.str;
-}
-
-/**
- * Returns the number of characters (UTF-16 code units) appended to this builder.
- * Adapted from java.lang.StringBuilder.length()
- * @return {number}
- */
-StringBuilder.prototype.length = function() {
-  return this.str.length;
-}
-
-/**
- * Sets the length of this builder: a shorter length cuts its characters, a longer one appends the character '\u0000' up to it, and
- * a negative one throws Java's StringIndexOutOfBoundsException ("String index out of range: " + newLength), the builder unchanged.
- * Adapted from java.lang.StringBuilder.setLength(int) (AbstractStringBuilder.setLength)
- * @param {number} newLength
- */
-StringBuilder.prototype.setLength = function(newLength) {
-  if (newLength < 0) {
-    throw JavaString.indexOutOfBounds("String index out of range: " + newLength);
-  }
-  if (newLength < this.str.length) {
-    this.str = this.str.substring(0, newLength);
-  } else {
-    while (this.str.length < newLength) {
-      this.str += "\u0000";
-    }
-  }
-}
-
 
 /**
  * Float class.
@@ -1063,7 +545,7 @@ Float.parseNumber = function(text, format) {
     throw new TypeError('Cannot invoke "String.trim()" because "in" is null');
   }
   var exact = Float.exact();
-  var trimmed = JavaString.trim(text);
+  var trimmed = Strings.trim(text);
   if (trimmed.length === 0) {
     throw new NumberFormatError("empty String");
   }
@@ -1221,72 +703,9 @@ Float.unbox = function(value, because) {
 }
 
 /**
- * Returns <code>value</code> as Java unboxes a <code>Boolean</code> (<code>booleanValue()</code>): a null one throws the
- * NullPointerException OpenJDK 21 gives, <code>because</code> being what its helpful message names.
- * @param {boolean|null} value
- * @param {string} because
- * @return {boolean}
- */
-Boolean.unbox = function(value, because) {
-  if (value == null) {
-    throw new TypeError('Cannot invoke "java.lang.Boolean.booleanValue()" because ' + because + ' is null');
-  }
-  return value;
-}
-
-
-/**
- * The digit of the char <code>c</code> (a one-character string) in the given radix as Java's <code>Character.digit(char, int)</code>
- * gives it, or -1: an ASCII digit or Latin letter (a and A are 10, ...), a fullwidth Latin letter (U+FF21 to U+FF3A, U+FF41 to
- * U+FF5A), or a decimal digit of another script (the general category Nd, its value counted in its run of ten), when below
- * <code>radix</code>. The parse bridges below read their digits with it, as Java's do.
- * Adapted from java.lang.Character.digit(char, int) (OpenJDK 21)
- * @param {string} c
- * @param {number} radix
- * @return {number}
- * @ignore
- */
-function characterDigit(c, radix) {
-  var code = c.charCodeAt(0);
-  var digit = -1;
-  if (code >= 0x30 && code <= 0x39) {
-    digit = code - 0x30;
-  } else if (code >= 0x41 && code <= 0x5A || code >= 0x61 && code <= 0x7A) {
-    digit = (code | 0x20) - 0x61 + 10;
-  } else if (code >= 0xFF21 && code <= 0xFF3A) {
-    digit = code - 0xFF21 + 10;
-  } else if (code >= 0xFF41 && code <= 0xFF5A) {
-    digit = code - 0xFF41 + 10;
-  } else if (characterDigit.isDecimal(c)) {
-    // Unicode assigns the decimal digits of a script in runs of ten, from 0 to 9
-    var first = code;
-    while (characterDigit.isDecimal(String.fromCharCode(first - 1))) {
-      first--;
-    }
-    digit = (code - first) % 10;
-  }
-  return digit < radix ? digit : -1;
-}
-
-/**
- * Returns <code>true</code> when the char <code>c</code> is a decimal digit of Unicode (the general category Nd), as Java's
- * <code>Character.isDigit(char)</code>. Its RegExp, <code>\p{Nd}</code> with the <code>u</code> flag (ES2018), is built at the
- * first call, so that an older engine still parses and loads the core and fails only there (docs/TYPING.md).
- * @param {string} c
- * @return {boolean}
- * @ignore
- */
-characterDigit.isDecimal = function(c) {
-  if (characterDigit.DECIMAL === undefined) {
-    characterDigit.DECIMAL = new RegExp("^\\p{Nd}$", "u");
-  }
-  return characterDigit.DECIMAL.test(c);
-}
-
-/**
  * Returns the BigInt Java's <code>Integer.parseInt(text, radix)</code> or <code>Long.parseLong(text, radix)</code> reads from
  * <code>text</code>, when it lies within [<code>min</code>, <code>max</code>]: an optional sign, then at least one digit
- * (characterDigit, so a decimal digit of any script). Anything else throws Java's NumberFormatException, <code>For input string:
+ * (Chars.digit, so a decimal digit of any script). Anything else throws Java's NumberFormatException, <code>For input string:
  * "&lt;text&gt;"</code> followed by <code>under radix &lt;radix&gt;</code> when the radix is not 10.
  * @ignore
  */
@@ -1299,7 +718,7 @@ function parseJavaInteger(text, radix, min, max) {
   var value = BigInt(0);
   var bigRadix = BigInt(radix);
   for (var i = start; i < text.length; i++) {
-    var digit = characterDigit(text.charAt(i), radix);
+    var digit = Chars.digit(text.charAt(i), radix);
     if (digit < 0) {
       break;
     }
@@ -2017,7 +1436,7 @@ function JavaHashMapKeys(copiedKeys) {
  * @private
  */
 JavaHashMapKeys.hash = function(key) {
-  var hash = key === null ? 0 : JavaString.hashCode(key);
+  var hash = key === null ? 0 : Strings.hashCode(key);
   return (hash ^ (hash >>> 16)) | 0;
 }
 
@@ -2043,7 +1462,7 @@ JavaHashMapKeys.compare = function(key, other) {
 
 /**
  * Returns the side of <code>other</code> at which a tree puts <code>key</code> (negative: left, else right): by hash, by compareTo, then
- * <code>tieBreakOrder</code>, which for two distinct keys is reached only with a null one (<code>System.identityHashCode(null)</code> is 0) and puts null first.
+ * <code>tieBreakOrder</code>, which for two distinct keys is reached only with a null one (<code>Objects.identityHashCode(null)</code> is 0) and puts null first.
  * @private
  */
 JavaHashMapKeys.direction = function(key, hash, other) {
@@ -3008,32 +2427,6 @@ PropertyChangeSupport.extract = function(listener) {
 }
 
 /**
- * Creates an instance of a string buffer in which characters can be added.
- * Adapted from java.io.StringWriter
- * @constructor
- */
-function StringWriter() {
-  this.buffer = ""
-}
-
-/**
- * Appends the given string to the buffer.
- * @param {string} string
- */
-StringWriter.prototype.write = function(string) {
-  return this.buffer += string;
-}
-
-/**
- * Returns the string stored in buffer.
- * @return {string} string
- */
-StringWriter.prototype.toString = function() {
-  return this.buffer;
-}
-
-
-/**
  * Format is a base class for formatting locale-sensitive
  * information such as dates, messages, and numbers.
  * Adapted from java.text.Format.
@@ -3292,8 +2685,8 @@ DecimalFormat.prototype.parse = function(text, parsePosition) {
  */
 DecimalFormat.prototype.checkLocaleChange = function() {
   // Instantiate format if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.decimalSeparator = this.formatLocale.match(/(bg|cs|de|el|es|fi|fr|hu|in|it|nl|pl|pt|ru|sl|sr|sv|uk|vi)(_\w\w)?/)
         ? ","
         : this.formatLocale.match(/(ar)(_\w\w)?/)
@@ -3484,7 +2877,7 @@ CurrencyFormat.prototype.constructor = CurrencyFormat;
  */
 CurrencyFormat.prototype.format = function(number) {
   try {
-    var priceFormat = new Intl.NumberFormat(Locale.getDefault().replace('_', '-'), {
+    var priceFormat = new Intl.NumberFormat(Locales.getDefault().replace('_', '-'), {
         style: "currency",
         currency: this.currency});
     return priceFormat.format(number);
@@ -3503,7 +2896,7 @@ CurrencyFormat.prototype.format = function(number) {
     this.setMaximumFractionDigits(fractionDigits);
     var price = DecimalFormat.prototype.format.call(this, number);
 
-    var formatLocale = Locale.getDefault();
+    var formatLocale = Locales.getDefault();
     if (formatLocale === null || formatLocale.indexOf("en") == 0) {
       price = this.currency + price;
     } else {
@@ -3525,64 +2918,6 @@ CurrencyFormat.prototype.setCurrency = function(currency) {
  */
 CurrencyFormat.prototype.getCurrency = function() {
   return this.currency;
-}
-
-
-/**
- * Locale class.
- * @class
- * @ignore
- */
-var Locale = {}
-
-/**
- * Returns the default locale.
- * @return {string} an ISO 639 language code, possibly followed by a underscore and an ISO 3166 country code
- */
-Locale.getDefault = function() {
-  if (window && window.defaultLocaleLanguageAndCountry) {
-    return window.defaultLocaleLanguageAndCountry;
-  } else if (navigator && navigator.language && navigator.language.indexOf('-') >= 0) {
-    var locale = navigator.language.split('-');
-    return locale[0] + "_" + locale[1].toUpperCase();
-  } else if (navigator && navigator.language && navigator.language.length == 2) {
-    return navigator.language;
-  } else {
-    return null;
-  }
-}
-
-/**
- * Sets the default locale.
- * @param {string} language an ISO 639 language code, possibly followed by a underscore and an ISO 3166 country code
- */
-Locale.setDefault = function(language) {
-  if (window) {
-    window.defaultLocaleLanguageAndCountry = language;
-  }
-}
-
-
-/**
- * UUID class.
- * @class
- * @ignore
- */
-var UUID = {}
-
-/**
- * Returns a randomly generated Universally Unique IDentifier (v4).
- */
-UUID.randomUUID = function() {
-  if (self.crypto && typeof(self.crypto.randomUUID) === "function") {
-    return crypto.randomUUID();
-  } else {
-    // From https://stackoverflow.com/questions/105034/how-to-create-guid-uuid
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-      });
-  }
 }
 
 
@@ -3685,144 +3020,4 @@ Math.roundToLongAsInt = function (value) {
  */
 Math.signum = function (value) {
   return value > 0 ? 1 : value < 0 ? -1 : value;
-}
-
-
-/**
- * KeyStroke class.
- * @class
- * @ignore
- */
-var KeyStroke = {}
-
-/**
- * Returns a string describing the key event in parameter.
- * @param {KeyboardEvent} ev
- * @param {string} [keyEventType] "keyup", "keydown" or "keypress"
- * @return {string} a string describing the key stroke event
- */
-KeyStroke.getKeyStrokeForEvent = function(ev, keyEventType) {
-  if (KeyStroke.KEY_CODE_TEXTS === undefined) {
-    KeyStroke.KEY_CODE_TEXTS = new Array(223);
-    KeyStroke.KEY_CODE_TEXTS[8]  = "BACK_SPACE";
-    KeyStroke.KEY_CODE_TEXTS[9]  = "TAB";
-    KeyStroke.KEY_CODE_TEXTS[13] = "ENTER";
-    KeyStroke.KEY_CODE_TEXTS[16] = "SHIFT";
-    KeyStroke.KEY_CODE_TEXTS[17] = "CONTROL";
-    KeyStroke.KEY_CODE_TEXTS[18] = "ALT";
-    KeyStroke.KEY_CODE_TEXTS[19] = "PAUSE";
-    KeyStroke.KEY_CODE_TEXTS[20] = "CAPS_LOCK";
-    KeyStroke.KEY_CODE_TEXTS[27] = "ESCAPE";
-    KeyStroke.KEY_CODE_TEXTS[33] = "PAGE_UP";
-    KeyStroke.KEY_CODE_TEXTS[34] = "PAGE_DOWN";
-    KeyStroke.KEY_CODE_TEXTS[35] = "END";
-    KeyStroke.KEY_CODE_TEXTS[36] = "HOME";
-    KeyStroke.KEY_CODE_TEXTS[37] = "LEFT";
-    KeyStroke.KEY_CODE_TEXTS[38] = "UP";
-    KeyStroke.KEY_CODE_TEXTS[39] = "RIGHT";
-    KeyStroke.KEY_CODE_TEXTS[40] = "DOWN";
-    KeyStroke.KEY_CODE_TEXTS[45] = "INSERT";
-    KeyStroke.KEY_CODE_TEXTS[46] = "DELETE";
-    KeyStroke.KEY_CODE_TEXTS[48] = "0";
-    KeyStroke.KEY_CODE_TEXTS[49] = "1";
-    KeyStroke.KEY_CODE_TEXTS[50] = "2";
-    KeyStroke.KEY_CODE_TEXTS[51] = "3";
-    KeyStroke.KEY_CODE_TEXTS[52] = "4";
-    KeyStroke.KEY_CODE_TEXTS[53] = "5";
-    KeyStroke.KEY_CODE_TEXTS[54] = "6";
-    KeyStroke.KEY_CODE_TEXTS[55] = "7";
-    KeyStroke.KEY_CODE_TEXTS[56] = "8";
-    KeyStroke.KEY_CODE_TEXTS[57] = "9";
-    KeyStroke.KEY_CODE_TEXTS[65] = "A";
-    KeyStroke.KEY_CODE_TEXTS[66] = "B";
-    KeyStroke.KEY_CODE_TEXTS[67] = "C";
-    KeyStroke.KEY_CODE_TEXTS[68] = "D";
-    KeyStroke.KEY_CODE_TEXTS[69] = "E";
-    KeyStroke.KEY_CODE_TEXTS[70] = "F";
-    KeyStroke.KEY_CODE_TEXTS[71] = "G";
-    KeyStroke.KEY_CODE_TEXTS[72] = "H";
-    KeyStroke.KEY_CODE_TEXTS[73] = "I";
-    KeyStroke.KEY_CODE_TEXTS[74] = "J";
-    KeyStroke.KEY_CODE_TEXTS[75] = "K";
-    KeyStroke.KEY_CODE_TEXTS[76] = "L";
-    KeyStroke.KEY_CODE_TEXTS[77] = "M";
-    KeyStroke.KEY_CODE_TEXTS[78] = "N";
-    KeyStroke.KEY_CODE_TEXTS[79] = "O";
-    KeyStroke.KEY_CODE_TEXTS[80] = "P";
-    KeyStroke.KEY_CODE_TEXTS[81] = "Q";
-    KeyStroke.KEY_CODE_TEXTS[82] = "R";
-    KeyStroke.KEY_CODE_TEXTS[83] = "S";
-    KeyStroke.KEY_CODE_TEXTS[84] = "T";
-    KeyStroke.KEY_CODE_TEXTS[85] = "U";
-    KeyStroke.KEY_CODE_TEXTS[86] = "V";
-    KeyStroke.KEY_CODE_TEXTS[87] = "W";
-    KeyStroke.KEY_CODE_TEXTS[88] = "X";
-    KeyStroke.KEY_CODE_TEXTS[89] = "Y";
-    KeyStroke.KEY_CODE_TEXTS[90] = "Z";
-    KeyStroke.KEY_CODE_TEXTS[91] = "META";
-    KeyStroke.KEY_CODE_TEXTS[92] = "META";
-    KeyStroke.KEY_CODE_TEXTS[96] = "NUMPAD0";
-    KeyStroke.KEY_CODE_TEXTS[97] = "NUMPAD1";
-    KeyStroke.KEY_CODE_TEXTS[98] = "NUMPAD2";
-    KeyStroke.KEY_CODE_TEXTS[99] = "NUMPAD3";
-    KeyStroke.KEY_CODE_TEXTS[100] = "NUMPAD4";
-    KeyStroke.KEY_CODE_TEXTS[101] = "NUMPAD5";
-    KeyStroke.KEY_CODE_TEXTS[102] = "NUMPAD6";
-    KeyStroke.KEY_CODE_TEXTS[103] = "NUMPAD7";
-    KeyStroke.KEY_CODE_TEXTS[104] = "NUMPAD8";
-    KeyStroke.KEY_CODE_TEXTS[105] = "NUMPAD9";
-    KeyStroke.KEY_CODE_TEXTS[106] = "MULTIPLY";
-    KeyStroke.KEY_CODE_TEXTS[107] = "ADD";
-    KeyStroke.KEY_CODE_TEXTS[109] = "VK_SUBTRACT";
-    KeyStroke.KEY_CODE_TEXTS[110] = "VK_DECIMAL";
-    KeyStroke.KEY_CODE_TEXTS[111] = "VK_DIVIDE";
-    KeyStroke.KEY_CODE_TEXTS[112] = "F1";
-    KeyStroke.KEY_CODE_TEXTS[113] = "F2";
-    KeyStroke.KEY_CODE_TEXTS[114] = "F3";
-    KeyStroke.KEY_CODE_TEXTS[115] = "F4";
-    KeyStroke.KEY_CODE_TEXTS[116] = "F5";
-    KeyStroke.KEY_CODE_TEXTS[117] = "F6";
-    KeyStroke.KEY_CODE_TEXTS[118] = "F7";
-    KeyStroke.KEY_CODE_TEXTS[119] = "F8";
-    KeyStroke.KEY_CODE_TEXTS[120] = "F9";
-    KeyStroke.KEY_CODE_TEXTS[121] = "F10";
-    KeyStroke.KEY_CODE_TEXTS[122] = "F11";
-    KeyStroke.KEY_CODE_TEXTS[123] = "F12";
-    KeyStroke.KEY_CODE_TEXTS[144] = "VK_NUM_LOCK";
-    KeyStroke.KEY_CODE_TEXTS[145] = "VK_SCROLL_LOCK";
-    KeyStroke.KEY_CODE_TEXTS[186] = "VK_SEMICOLON";
-    KeyStroke.KEY_CODE_TEXTS[187] = "VK_EQUALS";
-    KeyStroke.KEY_CODE_TEXTS[188] = "VK_COMMA";
-    KeyStroke.KEY_CODE_TEXTS[190] = "VK_PERIOD";
-    KeyStroke.KEY_CODE_TEXTS[191] = "VK_SLASH";
-    KeyStroke.KEY_CODE_TEXTS[219] = "VK_OPEN_BRACKET";
-    KeyStroke.KEY_CODE_TEXTS[220] = "VK_BACK_SLASH";
-    KeyStroke.KEY_CODE_TEXTS[221] = "VK_CLOSE_BRACKET";
-    KeyStroke.KEY_CODE_TEXTS[222] = "VK_QUOTE";
-  }
-
-  var keyStroke = "";
-  var keyName = KeyStroke.KEY_CODE_TEXTS[ev.keyCode];
-  if (keyName) {
-    if (ev.ctrlKey) {
-      keyStroke += "control ";
-    }
-    if (ev.altKey) {
-      keyStroke += "alt ";
-    }
-    if (ev.metaKey) {
-      keyStroke += "meta ";
-    }
-    if (ev.shiftKey) {
-      keyStroke += "shift ";
-    }
-    var nameWithoutVK = keyName.indexOf('VK_') === 0
-        ? keyName.substring(3)
-        : keyName;
-    if (keyEventType !== undefined) {
-      keyStroke += (keyEventType == "keyup" ? "released " : "pressed ");
-    }
-    keyStroke += nameWithoutVK;
-  }
-  return keyStroke;
 }

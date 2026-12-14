@@ -25,7 +25,7 @@ export const noView = {
 };
 
 export function testPreferences(page) {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   class TestPreferences extends page.UserPreferences {
     getLocalizedString(_resourceClass, resourceKey, ...args) {
       return args.length === 0 ? resourceKey : `${resourceKey}:${args.join(',')}`;

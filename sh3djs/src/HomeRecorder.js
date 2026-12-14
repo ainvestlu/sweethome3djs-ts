@@ -288,7 +288,7 @@ HomeRecorder.prototype.replaceHomeContents = function(home, homeUrl, observer) {
     } else {
       var request = new XMLHttpRequest();
       var querySeparator = url.indexOf('?') != -1 ? '&' : '?';
-      request.open("GET", url + querySeparator + "requestId=" + UUID.randomUUID(), true); 
+      request.open("GET", url + querySeparator + "requestId=" + Uuids.randomUUID(), true); 
       request.addEventListener("load", function(ev) {
           if (request.readyState === XMLHttpRequest.DONE
               && request.status === 200) {
@@ -390,7 +390,7 @@ HomeRecorder.prototype.replaceOrExtractHomeContents = function(home, homeUrl, ob
                     }
                   };
                 var writeBlob = function(homeContent, blob, blobContentEntryName, extension) {
-                    var blobName = UUID.randomUUID();
+                    var blobName = Uuids.randomUUID();
                     if (extension != null) {
                       blobName += extension;
                     }

@@ -92,7 +92,7 @@ UserPreferences.prototype.initSupportedLanguages = function(supportedLanguages) 
   this.supportedLanguages = supportedLanguages;
   // We also initialize the language except if already set and within the supported languages
   if (!this.language || this.supportedLanguages.indexOf(this.language) === -1) {
-    var defaultLocale = Locale.getDefault();
+    var defaultLocale = Locales.getDefault();
     if (defaultLocale === null) {
       defaultLocale = "en";
     }
@@ -133,9 +133,9 @@ UserPreferences.prototype.initSupportedLanguages = function(supportedLanguages) 
 UserPreferences.prototype.updateDefaultLocale = function() {
   if (this.language.indexOf("_") !== -1
       || this.defaultCountry == "") {
-    Locale.setDefault(this.language);
+    Locales.setDefault(this.language);
   } else {
-    Locale.setDefault(this.language + "_" + this.defaultCountry);
+    Locales.setDefault(this.language + "_" + this.defaultCountry);
   }
 }
 
@@ -364,17 +364,17 @@ UserPreferences.prototype.getLocalizedStringKeys = function(resourceFamily) {
 UserPreferences.prototype.getResourceBundles = function(resourceClass) {
   if (resourceClass == "DefaultFurnitureCatalog") {
     if (this.furnitureCatalogResourceBundles.length == 0) {
-      this.furnitureCatalogResourceBundles = CoreTools.loadResourceBundles("resources/DefaultFurnitureCatalog", Locale.getDefault());
+      this.furnitureCatalogResourceBundles = CoreTools.loadResourceBundles("resources/DefaultFurnitureCatalog", Locales.getDefault());
     }
     return this.furnitureCatalogResourceBundles;
   } else if (resourceClass == "DefaultTexturesCatalog") {
     if (this.texturesCatalogResourceBundles.length == 0) {
-      this.texturesCatalogResourceBundles = CoreTools.loadResourceBundles("resources/DefaultTexturesCatalog", Locale.getDefault());
+      this.texturesCatalogResourceBundles = CoreTools.loadResourceBundles("resources/DefaultTexturesCatalog", Locales.getDefault());
     }
     return this.texturesCatalogResourceBundles;
   } else {
     if (this.resourceBundles.length == 0) {
-      this.resourceBundles = CoreTools.loadResourceBundles("resources/localization", Locale.getDefault());
+      this.resourceBundles = CoreTools.loadResourceBundles("resources/localization", Locales.getDefault());
     }
     return this.resourceBundles;
   } 
@@ -1156,7 +1156,7 @@ function DefaultUserPreferences(furnitureCatalogUrls, furnitureResourcesUrlBase,
     this.texturesResourcesUrlBase = undefined;
   } else {
     readCatalogs = true;
-    userLanguage = Locale.getDefault();
+    userLanguage = Locales.getDefault();
     this.furnitureCatalogUrls = furnitureCatalogUrls;
     this.furnitureResourcesUrlBase = furnitureResourcesUrlBase;
     this.texturesCatalogUrls = texturesCatalogUrls;
@@ -1632,7 +1632,7 @@ RecordedUserPreferences.prototype.readPreferences = function(properties, default
     } else {
       var request = new XMLHttpRequest();
       var querySeparator = this.readPreferencesUrl.indexOf('?') != -1 ? '&' : '?';
-      request.open("GET", this.readPreferencesUrl + querySeparator + "requestId=" + UUID.randomUUID(), true); 
+      request.open("GET", this.readPreferencesUrl + querySeparator + "requestId=" + Uuids.randomUUID(), true); 
       request.addEventListener("load", function() {
           if (request.readyState === XMLHttpRequest.DONE
               && request.status === 200) {
@@ -1928,7 +1928,7 @@ RecordedUserPreferences.prototype.writePreferences = function(properties) {
       } else {
         var request = new XMLHttpRequest();
         var querySeparator = this.writePreferencesUrl.indexOf('?') != -1 ? '&' : '?';
-        request.open("POST", this.writePreferencesUrl + querySeparator + "updateId=" + UUID.randomUUID(), true);
+        request.open("POST", this.writePreferencesUrl + querySeparator + "updateId=" + Uuids.randomUUID(), true);
         request.addEventListener('load', function (ev) {
             if (request.readyState === XMLHttpRequest.DONE) {
               if (request.status === 200) {
@@ -2073,7 +2073,7 @@ RecordedUserPreferences.prototype.writeModifiableTexturesCatalog = function(prop
                 textureImage.getBlob({
                     textureImage: textureImage, 
                     blobReady: function(blob) {
-                      textureImageFileName = UUID.randomUUID();
+                      textureImageFileName = Uuids.randomUUID();
                       preferences.uploadingBlobs[this.textureImage.getURL()] = textureImageFileName;
                       var imageExtension = blob.type == "image/png" ? ".png" : ".jpg";
                       var loadListener = function(textureImage, fileName, textureIndex) {

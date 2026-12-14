@@ -952,7 +952,7 @@ test('hashCode() is Object.hashCode, the identity hash (CPF:1226-1229) (defect 1
   const hash = piece.hashCode();
   assert.equal(hash, hash | 0);
   assert.equal(piece.hashCode(), hash);
-  assert.equal(hash, page.System.identityHashCode(piece));
+  assert.equal(hash, page.Objects.identityHashCode(piece));
 });
 
 // Review of plan 4, Task 3 (minor 3): in the tests above several booleans of one call share a value, so two of them swapped by a

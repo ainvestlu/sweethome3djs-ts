@@ -1,0 +1,28 @@
+# // Prints tests/unit/fixtures/uuid/random-uuid.txt (page-code wave, plan 3, Task 3): what java.util.UUID.randomUUID() of OpenJDK 21 gives, whatever the
+# // random values: over 1000 identifiers, "version <UUID.version()>", "variant <UUID.variant()>", "length <toString().length()>" and "lowercase hex
+# // <how many of them toString() writes as 8-4-4-4-12 lowercase hexadecimal digits>". Read by tests/unit/core/UUID.test.mjs, which compares Uuids.randomUUID
+# // (sh3djs/src/bridges/Uuids.ts). It needs only the JDK.
+# // Regenerate as docs/TESTING.md says ("The OpenJDK 21 harness", fixtures with their "#" lines).
+# import java.util.UUID;
+#
+# public class Probe {
+#   public static void main(String[] args) {
+#     int version4 = 0, variant2 = 0, length36 = 0, shaped = 0;
+#     for (int i = 0; i < 1000; i++) {
+#       UUID id = UUID.randomUUID();
+#       String text = id.toString();
+#       if (id.version() == 4) version4++;
+#       if (id.variant() == 2) variant2++;
+#       if (text.length() == 36) length36++;
+#       if (text.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) shaped++;
+#     }
+#     System.out.println("version 4 " + version4);
+#     System.out.println("variant 2 " + variant2);
+#     System.out.println("length 36 " + length36);
+#     System.out.println("lowercase hex 8-4-4-4-12 " + shaped);
+#   }
+# }
+version 4 1000
+variant 2 1000
+length 36 1000
+lowercase hex 8-4-4-4-12 1000

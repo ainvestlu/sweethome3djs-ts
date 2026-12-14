@@ -10,7 +10,7 @@ import { loadCore, pageArray } from '../support/core.mjs';
 import { playScenario } from '../support/hfc-scenarios.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
-page.Locale.setDefault('en');
+page.Locales.setDefault('en');
 const { HomePieceOfFurniture, CatalogPieceOfFurniture, HomeFurnitureGroup, HomeXMLHandler, XmlReader, XMLWriter, StringWriter, URLContent,
   SAXException } = page;
 const { BigDecimal } = page;

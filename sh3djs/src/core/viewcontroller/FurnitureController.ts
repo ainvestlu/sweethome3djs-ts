@@ -578,7 +578,7 @@ class FurnitureController implements Controller {
     public toggleSelectedFurnitureVisibility(): void {
         if (Home.getFurnitureSubList(this.home.getSelectedItems()).length === 1) {
             const controller = new HomeFurnitureController(this.home, this.preferences, this.viewFactory, this.contentManager, this.undoSupport);
-            controller.setVisible(!Boolean.unbox(controller.getVisible(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getVisible()"'));
+            controller.setVisible(!Booleans.unbox(controller.getVisible(), 'the return value of "com.eteks.sweethome3d.viewcontroller.HomeFurnitureController.getVisible()"'));
             controller.modifyFurniture();
         }
     }

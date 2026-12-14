@@ -63,6 +63,7 @@ test('loadFacts reads the top-level declarations: functions, classes and variabl
 
 test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class a later file defines, naming both; it runs in a scratch copy, so the real sh3djs/dist is never at stake', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+  const firstGlobal = /^var (\w+)/m.exec(readFileSync(join(root, 'sh3djs/src/core.js'), 'utf8'))[1];
   const tmp = mkdtempSync(join(tmpdir(), 'load-order-'));
   try {
     // the script's ROOT is two folders above it: a copy of the script and of the check, with the sources and tools linked
@@ -121,19 +122,19 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Later is used while loading but sh3djs\/src\/bridges\/Later\.ts defines it later in the bundle/);
     bridgesConfig(['Errors.ts', 'Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
-    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'var early = System;\n');
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), `var early = ${firstGlobal};\n`);
     bridgesConfig(['Errors.ts', 'Early.ts']);
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: System is used while loading but src\/core\.js defines it later in the bundle/);
+    assert.match(r.stderr, new RegExp(`sh3djs/src/bridges/Early\\.ts:\\d+: ${firstGlobal} is used while loading but src/core\\.js defines it later in the bundle`));
     // core.min.js's licence header keeps the bytes it had before the bridges were TypeScript: its 24 lines, the upstream header of core.js under core.min.js's name
     bridgesConfig(['Errors.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
     const minified = readFileSync(join(tmp, 'sh3djs/dist/lib/core.min.js'), 'utf8');
     assert.equal(createHash('sha256').update(minified.split('\n').slice(0, 24).join('\n') + '\n').digest('hex'), CORE_HEADER_SHA256);
     assert.equal(readFileSync(join(root, 'sh3djs/dist/lib/core.min.js'), 'utf8').split('\n').slice(0, 24).join('\n') + '\n', minified.split('\n').slice(0, 24).join('\n') + '\n');
-    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (which starts with System)
-    assert.match(minified.split('\n')[24], /^var bridged=1,System=\{\};/);
+    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (whose first global is firstGlobal)
+    assert.match(minified.split('\n')[24], new RegExp(`^var bridged=1,${firstGlobal}=`));
   } finally { rmSync(tmp, { recursive: true }); }
 });
 

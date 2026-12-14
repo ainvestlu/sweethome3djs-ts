@@ -60,93 +60,6 @@ declare class JavaKeySet {
 }
 
 /**
- * A bridge to the JavaScript implementation of java.lang.System (src/core.js).
- */
-declare namespace System {
-    /** Returns the identity hash code of <code>x</code> (an object), 0 for null: an int, the same at every call on the same object. */
-    function identityHashCode(x: object | null): number;
-    /** Copies <code>size</code> elements of <code>src</code> from <code>srcOff</code> to <code>dst</code> from <code>dstOff</code>: Java's <code>System.arraycopy</code> on number arrays. */
-    function arraycopy(src: number[] | Float32Array, srcOff: number, dst: number[] | Float32Array, dstOff: number, size: number): void;
-}
-
-/**
- * A bridge to the JavaScript implementation of java.util.Objects (src/core.js).
- */
-declare namespace Objects {
-    /** Returns <code>index</code> when it is within [0, <code>length</code>), else throws Java's IndexOutOfBoundsException. */
-    function checkIndex(index: number, length: number): number;
-    /**
-     * Returns <code>index</code> when it is within [0, <code>length</code>), else throws the ArrayIndexOutOfBoundsException of a
-     * Java array access (not a method of java.util.Objects).
-     */
-    function checkArrayIndex(index: number, length: number): number;
-    /**
-     * Returns <code>true</code> when <code>value</code> is not null and its class lists the Java interface named
-     * <code>interfaceName</code>: Java's <code>value instanceof T</code>, for the interface <code>T</code> (not a method of
-     * java.util.Objects). A type guard: name the type with <code>implementsInterface&lt;T&gt;(value, name)</code>.
-     */
-    function implementsInterface<T>(value: unknown, interfaceName: string): value is T;
-    /**
-     * Returns <code>true</code> when both values are null, or the first is not and <code>value1.equals(value2)</code>: Java's
-     * <code>Object.equals</code> dispatch. A number compares as <code>Float.equals</code> does (the bits).
-     */
-    function equals(value1: unknown, value2: unknown): boolean;
-    /**
-     * Throws what Java throws when a method is invoked on a null, a NullPointerException (a TypeError) with OpenJDK 21's helpful message
-     * <code>Cannot invoke "<i>invocation</i>" because "<i>name</i>" is null</code>, when <code>value</code> is null or undefined
-     * (not a method of java.util.Objects).
-     */
-    function requireTarget(value: unknown, invocation: string, name: string): asserts value is NonNullable<typeof value>;
-    /**
-     * Returns the name of <code>object.getClass().getName()</code>: the Java name of a class of the core, else its constructor's name,
-     * <code>java.lang.Object</code> for an object without a constructor (not a method of java.util.Objects).
-     */
-    function getClassName(object: unknown): string;
-}
-
-/**
- * The java.lang.Boolean bridge of src/core.js added to the browser's Boolean.
- */
-interface BooleanConstructor {
-    /**
-     * Returns <code>value</code> as Java unboxes a <code>Boolean</code>: a null one throws OpenJDK 21's NullPointerException,
-     * <code>because</code> being what its message names (<code>the return value of "C.m()"</code>).
-     */
-    unbox(value: boolean | null, because: string): boolean;
-}
-
-/**
- * A bridge to the JavaScript implementation of java.util.Arrays (src/core.js).
- */
-declare namespace Arrays {
-    /**
-     * Returns <code>true</code> if both arrays are null, or neither is and their elements are equal in order: numbers as
-     * <code>Float.equals</code> (NaN equals NaN, 0 and -0 differ), other elements as <code>Objects.equals</code>.
-     */
-    function equals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
-    /** Returns <code>true</code> if both arrays are null, or neither is and they are equal as Arrays.equals says, nested arrays deeply. */
-    function deepEquals(a1: ReadonlyArray<unknown> | null, a2: ReadonlyArray<unknown> | null): boolean;
-    /** Returns a copy of a two-dimensional array and of each of its rows, the elements as they are (the private <code>deepCopy</code> of Java's classes). */
-    function deepCopy<T>(array: ReadonlyArray<ReadonlyArray<T>>): T[][];
-}
-
-/**
- * A bridge to the JavaScript implementation of java.util.Collections (src/core.js).
- */
-declare namespace Collections {
-    /** Returns the index of <code>key</code> in <code>list</code> sorted by its elements' compareTo, else -(insertion point) - 1. */
-    function binarySearch<T extends { compareTo(other: K): number }, K>(list: Array<T>, key: K): number;
-    /**
-     * Returns the index of <code>key</code> in <code>list</code> sorted in the order of <code>comparator</code> (asked
-     * <code>compare(element, key)</code>), else -(insertion point) - 1: Java's <code>Collections.binarySearch(List, Object,
-     * Comparator)</code>. A null comparator searches by the elements' compareTo, as Java's does.
-     */
-    function binarySearch<T>(list: Array<T>, key: T, comparator: Collections.Comparator<T>): number;
-    /** A java.util.Comparator: an object with a <code>compare</code> method, or a function (a converted lambda). */
-    type Comparator<T> = { compare(o1: T, o2: T): number } | ((o1: T, o2: T) => number);
-}
-
-/**
  * A bridge to the JavaScript implementation of java.text.Collator (src/core.js): the collator of the default locale at the
  * strengths PRIMARY, SECONDARY and TERTIARY, on the browser's Intl.Collator (OpenJDK 21's order for letters, accents and case; not
  * Java's RuleBasedCollator table for every text: docs/FORK.md, "Findings left unfixed").
@@ -187,62 +100,6 @@ declare namespace Collator {
 }
 
 /**
- * A bridge to the JavaScript implementation of the java.lang.String methods a JavaScript string lacks (src/core.js).
- */
-declare namespace JavaString {
-    /** Returns Java's <code>value.trim()</code>: the characters up to U+0020 removed at both ends, and no other. */
-    function trim(value: string): string;
-    /** Returns the hash code of <code>value</code>, java.lang.String.hashCode (an int). */
-    function hashCode(value: string): number;
-    /**
-     * Returns <code>value.substring(beginIndex, endIndex)</code> as Java does (to the end when <code>endIndex</code> is omitted): a
-     * range outside the string throws Java's StringIndexOutOfBoundsException.
-     */
-    function substring(value: string, beginIndex: number, endIndex?: number): string;
-    /** Returns <code>value.charAt(index)</code> as Java does: an index out of range throws Java's StringIndexOutOfBoundsException. */
-    function charAt(value: string, index: number): string;
-    /**
-     * Returns Java's <code>String.valueOf(data, offset, count)</code> of a char[] (an array of one-character strings): a range
-     * outside the array throws Java's StringIndexOutOfBoundsException.
-     */
-    function valueOf(data: string[], offset: number, count: number): string;
-    /**
-     * Returns <code>value.split(regex, limit)</code> as Java's <code>String.split</code> does for a regex of one character that is not
-     * a metacharacter (the only kind supported): at most <code>limit</code> parts when it is positive, the empty parts at the end
-     * left out when it is 0 (the default).
-     */
-    function split(value: string, regex: string, limit?: number): string[];
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.Enum (src/core.js), on the TypeScript numeric enums.
- */
-declare namespace Enum {
-    /**
-     * Returns the constant of <code>enumType</code> (a numeric enum) named <code>name</code>: Java's
-     * <code>Enum.valueOf(Class, String)</code>. Any other name throws Java's IllegalArgumentException ("No enum constant
-     * <code>className</code>.<code>name</code>", <code>className</code> the canonical name of the Java enum), a null name Java's
-     * NullPointerException (a TypeError).
-     */
-    function valueOf(enumType: object, className: string, name: string | null): number;
-}
-
-/**
- * A bridge to the JavaScript implementation of java.lang.StringBuilder (src/core.js).
- */
-declare class StringBuilder {
-    /** Appends <code>value</code> ("null" for null) and returns this builder. */
-    public append(value: string | null): StringBuilder;
-    /** Returns the number of characters (UTF-16 code units) appended to this builder. */
-    public length(): number;
-    /**
-     * Cuts this builder to <code>newLength</code> characters, or pads it with '\u0000'; a negative length throws Java's
-     * StringIndexOutOfBoundsException (the IndexOutOfBoundsError bridge).
-     */
-    public setLength(newLength: number): void;
-}
-
-/**
  * A bridge to the JavaScript implementation of java.lang.Integer.parseInt (src/core.js).
  */
 declare namespace Integer {
@@ -253,17 +110,6 @@ declare namespace Integer {
     function parseInt(text: string, radix?: number): number;
     /** Returns <code>value</code> as Java unboxes an <code>Integer</code>: a null one throws OpenJDK 21's NullPointerException, <code>because</code> being what its message names. */
     function unbox(value: number | null, because: string): number;
-}
-
-/**
- * A bridge to the JavaScript implementation of <code>Character.digit(char, int)</code> (src/core.js): the value of the char
- * <code>c</code> (the first one of the string) as a digit of <code>radix</code>, ASCII, full width and the decimal digits of other
- * scripts included, or -1.
- */
-declare function characterDigit(c: string, radix: number): number;
-declare namespace characterDigit {
-    /** Returns <code>true</code> when the char <code>c</code> is a decimal digit of Unicode, as <code>Character.isDigit(char)</code>. */
-    function isDecimal(c: string): boolean;
 }
 
 /**
@@ -458,20 +304,6 @@ declare class PropertyChangeSupport {
     public getPropertyChangeListeners(): Array<PropertyChangeListener | ((event: PropertyChangeEvent) => void)>;
 
     public firePropertyChange(propertyName: string | null, oldValue: unknown, newValue: unknown): void;
-}
-
-/**
- * A bridge to the JavaScript implementation of StringWriter.
- */
-declare class StringWriter {
-    public write(string: string): void;
-}
-
-/**
- * A bridge to the JavaScript implementation of UUID.
- */
-declare class UUID {
-    public static randomUUID(): string;
 }
 
 declare class CoreTools {

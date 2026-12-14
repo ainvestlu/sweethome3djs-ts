@@ -90,7 +90,7 @@ A probe that needs only the JDK (no class of bb90e71) skips steps 1-2: OpenJDK 2
 `#` lines (`bin/check-build` refuses a tracked `.java` file outside `tests/unit/upstream-junit/`): `tests/unit/fixtures/float/`
 holds `float-to-string.txt` (3000 floats: bits and `Float.toString`) and `float-parse.txt` (784 texts: what `Float.parseFloat` gives,
 bits or exception), read by `tests/unit/core/Float.test.mjs` (the io wave, ruling P5-C), `double-parse.txt` (the audit pass, Task 5 fix wave, ruling AP-T5-5: 809 texts, what `Double.parseDouble` gives), read by `tests/unit/core/Double.test.mjs`, and `equals.txt` (the audit pass, Task 5 fix wave, ruling AP-T5-2: what `Float.equals`, `Double.equals` and `Objects.equals` give
-for 100 float pairs, 121 double pairs and 49 pairs of nulls, strings, booleans and integers, and what an `equals` that denies itself does), read by `Float.test.mjs` and `Objects.test.mjs`. Each program's inputs are fixed (listed, or
+for 100 float pairs, 121 double pairs and 49 pairs of nulls, strings, booleans and integers, and what an `equals` that denies itself does), read by `Float.test.mjs` and `Objects.test.mjs`. The page-code wave's plan 3 added `arraycopy/` (`Arrays.test.mjs`), `locale/` (`Locale.test.mjs`), `uuid/` (`UUID.test.mjs`) and `keystroke/` (`KeyStroke.test.mjs`). Each program's inputs are fixed (listed, or
 from a seeded `java.util.Random`), so a fixture is regenerated, never edited by hand, in the same bytes:
 
     cd tests/unit/fixtures/float && f=float-parse                      # or float-to-string
@@ -233,13 +233,13 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   (`x as string`) to let the runtime throw by chance. A parameter whose null in Java only ends in a NullPointerException may be typed
   non-null; a JS caller passing null then gets the runtime's `TypeError`, which a test still pins.
 - **IndexOutOfBoundsException and its subclasses** (`ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException`) are made by
-  the bridge `new IndexOutOfBoundsException(message)` (`sh3djs/src/core.js`): an `Error`, and an instance of the bridge as the other
-  bridged exceptions are (`instanceof IndexOutOfBoundsException`), whose `__classes` lists the Java class and its superclasses, as JSweet
+  the bridge `new IndexOutOfBoundsError(message)` (`sh3djs/src/bridges/Errors.ts`): an `Error`, and an instance of the bridge as the other
+  bridged exceptions are (`instanceof IndexOutOfBoundsError`), whose `__classes` lists the Java class and its superclasses, as JSweet
   wrote them: `['java.lang.Throwable', 'java.lang.IndexOutOfBoundsException', 'java.lang.Object', 'java.lang.RuntimeException',
   'java.lang.Exception']`. A subclass is the same exception with its class added after `Throwable`: `java.lang.ArrayIndexOutOfBoundsException`
-  for an array, as `Objects.checkArrayIndex` (`sh3djs/src/core.js`, the bounds check of a Java array access) does,
-  `java.lang.StringIndexOutOfBoundsException` for a string, as the bridges `JavaString.substring`, `JavaString.charAt` and
-  `JavaString.valueOf(char[], int, int)` (`sh3djs/src/core.js`, Java's string range checks, used by `ObjectProperty` and
+  for an array, as `Objects.checkArrayIndex` (`sh3djs/src/bridges/Objects.ts`, the bounds check of a Java array access) does,
+  `java.lang.StringIndexOutOfBoundsException` for a string, as the bridges `Strings.substring`, `Strings.charAt` and
+  `Strings.valueOf(char[], int, int)` (`sh3djs/src/bridges/Strings.ts`, Java's string range checks, used by `ObjectProperty` and
   `XMLWriter`) and `StringBuilder.setLength` (used by `HomeXMLExporter`) do; only `__classes` tells a subclass apart. The message is
   OpenJDK's (`Index 1 out of bounds for length 1`). Never a `RangeError`.
 - **IllegalArgumentError**, **IllegalStateError**, **UnsupportedOperationError**, **ParseError**, **NumberFormatError**,

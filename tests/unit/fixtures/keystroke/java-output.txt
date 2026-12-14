@@ -1,0 +1,3069 @@
+# // Prints tests/unit/fixtures/keystroke/java-output.txt (page-code wave, plan 3, Task 3): what javax.swing.KeyStroke.toString() of OpenJDK 21 prints for each
+# // key the page names (the DOM keyCode of a keydown/keyup event and the java.awt.event.KeyEvent constant of its name), with each of the 16 combinations of
+# // modifiers, pressed and released. One line per case: "<DOM keyCode> <VK_ code> <control><alt><meta><shift> <pressed|released> <KeyStroke.toString()>", the
+# // modifiers as 0/1. The DOM codes are those of the browsers (the keyCode of a KeyboardEvent): the letters, digits, F-keys and arrows equal the Java codes;
+# // the punctuation keys (186 to 191, 219 to 221) and the two Meta keys (91 and 92) do not, and the line shows the Java code. Read by tests/unit/core/KeyStroke.test.mjs,
+# // which compares the text of KeyStrokes.getKeyStrokeForEvent (sh3djs/src/bridges/KeyStrokes.ts). It needs only the JDK.
+# // Regenerate as docs/TESTING.md says ("The OpenJDK 21 harness", fixtures with their "#" lines).
+# import java.awt.event.InputEvent;
+# import java.awt.event.KeyEvent;
+# import javax.swing.KeyStroke;
+#
+# public class Probe {
+#   public static void main(String[] args) throws Exception {
+#     String keys = "8=BACK_SPACE 9=TAB 13=ENTER 16=SHIFT 17=CONTROL 18=ALT 19=PAUSE 20=CAPS_LOCK 27=ESCAPE 33=PAGE_UP 34=PAGE_DOWN 35=END 36=HOME 37=LEFT 38=UP 39=RIGHT 40=DOWN 45=INSERT 46=DELETE 48=0 49=1 50=2 51=3 52=4 53=5 54=6 55=7 56=8 57=9 65=A 66=B 67=C 68=D 69=E 70=F 71=G 72=H 73=I 74=J 75=K 76=L 77=M 78=N 79=O 80=P 81=Q 82=R 83=S 84=T 85=U 86=V 87=W 88=X 89=Y 90=Z 91=META 92=META 96=NUMPAD0 97=NUMPAD1 98=NUMPAD2 99=NUMPAD3 100=NUMPAD4 101=NUMPAD5 102=NUMPAD6 103=NUMPAD7 104=NUMPAD8 105=NUMPAD9 106=MULTIPLY 107=ADD 109=SUBTRACT 110=DECIMAL 111=DIVIDE 112=F1 113=F2 114=F3 115=F4 116=F5 117=F6 118=F7 119=F8 120=F9 121=F10 122=F11 123=F12 144=NUM_LOCK 145=SCROLL_LOCK 186=SEMICOLON 187=EQUALS 188=COMMA 190=PERIOD 191=SLASH 219=OPEN_BRACKET 220=BACK_SLASH 221=CLOSE_BRACKET 222=QUOTE";
+#     for (String key : keys.split(" ")) {
+#       int dom = Integer.parseInt(key.substring(0, key.indexOf('=')));
+#       String name = key.substring(key.indexOf('=') + 1);
+#       int vk = KeyEvent.class.getField("VK_" + name).getInt(null);
+#       for (int flags = 0; flags < 16; flags++) {
+#         int mods = ((flags & 8) != 0 ? InputEvent.CTRL_DOWN_MASK : 0) | ((flags & 4) != 0 ? InputEvent.ALT_DOWN_MASK : 0)
+#             | ((flags & 2) != 0 ? InputEvent.META_DOWN_MASK : 0) | ((flags & 1) != 0 ? InputEvent.SHIFT_DOWN_MASK : 0);
+#         String bits = "" + ((flags >> 3) & 1) + ((flags >> 2) & 1) + ((flags >> 1) & 1) + (flags & 1);
+#         for (boolean released : new boolean[] {false, true}) {
+#           System.out.println(dom + " " + vk + " " + bits + " " + (released ? "released" : "pressed") + " " + KeyStroke.getKeyStroke(vk, mods, released));
+#         }
+#       }
+#     }
+#   }
+# }
+8 8 0000 pressed pressed BACK_SPACE
+8 8 0000 released released BACK_SPACE
+8 8 0001 pressed shift pressed BACK_SPACE
+8 8 0001 released shift released BACK_SPACE
+8 8 0010 pressed meta pressed BACK_SPACE
+8 8 0010 released meta released BACK_SPACE
+8 8 0011 pressed shift meta pressed BACK_SPACE
+8 8 0011 released shift meta released BACK_SPACE
+8 8 0100 pressed alt pressed BACK_SPACE
+8 8 0100 released alt released BACK_SPACE
+8 8 0101 pressed shift alt pressed BACK_SPACE
+8 8 0101 released shift alt released BACK_SPACE
+8 8 0110 pressed meta alt pressed BACK_SPACE
+8 8 0110 released meta alt released BACK_SPACE
+8 8 0111 pressed shift meta alt pressed BACK_SPACE
+8 8 0111 released shift meta alt released BACK_SPACE
+8 8 1000 pressed ctrl pressed BACK_SPACE
+8 8 1000 released ctrl released BACK_SPACE
+8 8 1001 pressed shift ctrl pressed BACK_SPACE
+8 8 1001 released shift ctrl released BACK_SPACE
+8 8 1010 pressed ctrl meta pressed BACK_SPACE
+8 8 1010 released ctrl meta released BACK_SPACE
+8 8 1011 pressed shift ctrl meta pressed BACK_SPACE
+8 8 1011 released shift ctrl meta released BACK_SPACE
+8 8 1100 pressed ctrl alt pressed BACK_SPACE
+8 8 1100 released ctrl alt released BACK_SPACE
+8 8 1101 pressed shift ctrl alt pressed BACK_SPACE
+8 8 1101 released shift ctrl alt released BACK_SPACE
+8 8 1110 pressed ctrl meta alt pressed BACK_SPACE
+8 8 1110 released ctrl meta alt released BACK_SPACE
+8 8 1111 pressed shift ctrl meta alt pressed BACK_SPACE
+8 8 1111 released shift ctrl meta alt released BACK_SPACE
+9 9 0000 pressed pressed TAB
+9 9 0000 released released TAB
+9 9 0001 pressed shift pressed TAB
+9 9 0001 released shift released TAB
+9 9 0010 pressed meta pressed TAB
+9 9 0010 released meta released TAB
+9 9 0011 pressed shift meta pressed TAB
+9 9 0011 released shift meta released TAB
+9 9 0100 pressed alt pressed TAB
+9 9 0100 released alt released TAB
+9 9 0101 pressed shift alt pressed TAB
+9 9 0101 released shift alt released TAB
+9 9 0110 pressed meta alt pressed TAB
+9 9 0110 released meta alt released TAB
+9 9 0111 pressed shift meta alt pressed TAB
+9 9 0111 released shift meta alt released TAB
+9 9 1000 pressed ctrl pressed TAB
+9 9 1000 released ctrl released TAB
+9 9 1001 pressed shift ctrl pressed TAB
+9 9 1001 released shift ctrl released TAB
+9 9 1010 pressed ctrl meta pressed TAB
+9 9 1010 released ctrl meta released TAB
+9 9 1011 pressed shift ctrl meta pressed TAB
+9 9 1011 released shift ctrl meta released TAB
+9 9 1100 pressed ctrl alt pressed TAB
+9 9 1100 released ctrl alt released TAB
+9 9 1101 pressed shift ctrl alt pressed TAB
+9 9 1101 released shift ctrl alt released TAB
+9 9 1110 pressed ctrl meta alt pressed TAB
+9 9 1110 released ctrl meta alt released TAB
+9 9 1111 pressed shift ctrl meta alt pressed TAB
+9 9 1111 released shift ctrl meta alt released TAB
+13 10 0000 pressed pressed ENTER
+13 10 0000 released released ENTER
+13 10 0001 pressed shift pressed ENTER
+13 10 0001 released shift released ENTER
+13 10 0010 pressed meta pressed ENTER
+13 10 0010 released meta released ENTER
+13 10 0011 pressed shift meta pressed ENTER
+13 10 0011 released shift meta released ENTER
+13 10 0100 pressed alt pressed ENTER
+13 10 0100 released alt released ENTER
+13 10 0101 pressed shift alt pressed ENTER
+13 10 0101 released shift alt released ENTER
+13 10 0110 pressed meta alt pressed ENTER
+13 10 0110 released meta alt released ENTER
+13 10 0111 pressed shift meta alt pressed ENTER
+13 10 0111 released shift meta alt released ENTER
+13 10 1000 pressed ctrl pressed ENTER
+13 10 1000 released ctrl released ENTER
+13 10 1001 pressed shift ctrl pressed ENTER
+13 10 1001 released shift ctrl released ENTER
+13 10 1010 pressed ctrl meta pressed ENTER
+13 10 1010 released ctrl meta released ENTER
+13 10 1011 pressed shift ctrl meta pressed ENTER
+13 10 1011 released shift ctrl meta released ENTER
+13 10 1100 pressed ctrl alt pressed ENTER
+13 10 1100 released ctrl alt released ENTER
+13 10 1101 pressed shift ctrl alt pressed ENTER
+13 10 1101 released shift ctrl alt released ENTER
+13 10 1110 pressed ctrl meta alt pressed ENTER
+13 10 1110 released ctrl meta alt released ENTER
+13 10 1111 pressed shift ctrl meta alt pressed ENTER
+13 10 1111 released shift ctrl meta alt released ENTER
+16 16 0000 pressed pressed SHIFT
+16 16 0000 released released SHIFT
+16 16 0001 pressed shift pressed SHIFT
+16 16 0001 released shift released SHIFT
+16 16 0010 pressed meta pressed SHIFT
+16 16 0010 released meta released SHIFT
+16 16 0011 pressed shift meta pressed SHIFT
+16 16 0011 released shift meta released SHIFT
+16 16 0100 pressed alt pressed SHIFT
+16 16 0100 released alt released SHIFT
+16 16 0101 pressed shift alt pressed SHIFT
+16 16 0101 released shift alt released SHIFT
+16 16 0110 pressed meta alt pressed SHIFT
+16 16 0110 released meta alt released SHIFT
+16 16 0111 pressed shift meta alt pressed SHIFT
+16 16 0111 released shift meta alt released SHIFT
+16 16 1000 pressed ctrl pressed SHIFT
+16 16 1000 released ctrl released SHIFT
+16 16 1001 pressed shift ctrl pressed SHIFT
+16 16 1001 released shift ctrl released SHIFT
+16 16 1010 pressed ctrl meta pressed SHIFT
+16 16 1010 released ctrl meta released SHIFT
+16 16 1011 pressed shift ctrl meta pressed SHIFT
+16 16 1011 released shift ctrl meta released SHIFT
+16 16 1100 pressed ctrl alt pressed SHIFT
+16 16 1100 released ctrl alt released SHIFT
+16 16 1101 pressed shift ctrl alt pressed SHIFT
+16 16 1101 released shift ctrl alt released SHIFT
+16 16 1110 pressed ctrl meta alt pressed SHIFT
+16 16 1110 released ctrl meta alt released SHIFT
+16 16 1111 pressed shift ctrl meta alt pressed SHIFT
+16 16 1111 released shift ctrl meta alt released SHIFT
+17 17 0000 pressed pressed CONTROL
+17 17 0000 released released CONTROL
+17 17 0001 pressed shift pressed CONTROL
+17 17 0001 released shift released CONTROL
+17 17 0010 pressed meta pressed CONTROL
+17 17 0010 released meta released CONTROL
+17 17 0011 pressed shift meta pressed CONTROL
+17 17 0011 released shift meta released CONTROL
+17 17 0100 pressed alt pressed CONTROL
+17 17 0100 released alt released CONTROL
+17 17 0101 pressed shift alt pressed CONTROL
+17 17 0101 released shift alt released CONTROL
+17 17 0110 pressed meta alt pressed CONTROL
+17 17 0110 released meta alt released CONTROL
+17 17 0111 pressed shift meta alt pressed CONTROL
+17 17 0111 released shift meta alt released CONTROL
+17 17 1000 pressed ctrl pressed CONTROL
+17 17 1000 released ctrl released CONTROL
+17 17 1001 pressed shift ctrl pressed CONTROL
+17 17 1001 released shift ctrl released CONTROL
+17 17 1010 pressed ctrl meta pressed CONTROL
+17 17 1010 released ctrl meta released CONTROL
+17 17 1011 pressed shift ctrl meta pressed CONTROL
+17 17 1011 released shift ctrl meta released CONTROL
+17 17 1100 pressed ctrl alt pressed CONTROL
+17 17 1100 released ctrl alt released CONTROL
+17 17 1101 pressed shift ctrl alt pressed CONTROL
+17 17 1101 released shift ctrl alt released CONTROL
+17 17 1110 pressed ctrl meta alt pressed CONTROL
+17 17 1110 released ctrl meta alt released CONTROL
+17 17 1111 pressed shift ctrl meta alt pressed CONTROL
+17 17 1111 released shift ctrl meta alt released CONTROL
+18 18 0000 pressed pressed ALT
+18 18 0000 released released ALT
+18 18 0001 pressed shift pressed ALT
+18 18 0001 released shift released ALT
+18 18 0010 pressed meta pressed ALT
+18 18 0010 released meta released ALT
+18 18 0011 pressed shift meta pressed ALT
+18 18 0011 released shift meta released ALT
+18 18 0100 pressed alt pressed ALT
+18 18 0100 released alt released ALT
+18 18 0101 pressed shift alt pressed ALT
+18 18 0101 released shift alt released ALT
+18 18 0110 pressed meta alt pressed ALT
+18 18 0110 released meta alt released ALT
+18 18 0111 pressed shift meta alt pressed ALT
+18 18 0111 released shift meta alt released ALT
+18 18 1000 pressed ctrl pressed ALT
+18 18 1000 released ctrl released ALT
+18 18 1001 pressed shift ctrl pressed ALT
+18 18 1001 released shift ctrl released ALT
+18 18 1010 pressed ctrl meta pressed ALT
+18 18 1010 released ctrl meta released ALT
+18 18 1011 pressed shift ctrl meta pressed ALT
+18 18 1011 released shift ctrl meta released ALT
+18 18 1100 pressed ctrl alt pressed ALT
+18 18 1100 released ctrl alt released ALT
+18 18 1101 pressed shift ctrl alt pressed ALT
+18 18 1101 released shift ctrl alt released ALT
+18 18 1110 pressed ctrl meta alt pressed ALT
+18 18 1110 released ctrl meta alt released ALT
+18 18 1111 pressed shift ctrl meta alt pressed ALT
+18 18 1111 released shift ctrl meta alt released ALT
+19 19 0000 pressed pressed PAUSE
+19 19 0000 released released PAUSE
+19 19 0001 pressed shift pressed PAUSE
+19 19 0001 released shift released PAUSE
+19 19 0010 pressed meta pressed PAUSE
+19 19 0010 released meta released PAUSE
+19 19 0011 pressed shift meta pressed PAUSE
+19 19 0011 released shift meta released PAUSE
+19 19 0100 pressed alt pressed PAUSE
+19 19 0100 released alt released PAUSE
+19 19 0101 pressed shift alt pressed PAUSE
+19 19 0101 released shift alt released PAUSE
+19 19 0110 pressed meta alt pressed PAUSE
+19 19 0110 released meta alt released PAUSE
+19 19 0111 pressed shift meta alt pressed PAUSE
+19 19 0111 released shift meta alt released PAUSE
+19 19 1000 pressed ctrl pressed PAUSE
+19 19 1000 released ctrl released PAUSE
+19 19 1001 pressed shift ctrl pressed PAUSE
+19 19 1001 released shift ctrl released PAUSE
+19 19 1010 pressed ctrl meta pressed PAUSE
+19 19 1010 released ctrl meta released PAUSE
+19 19 1011 pressed shift ctrl meta pressed PAUSE
+19 19 1011 released shift ctrl meta released PAUSE
+19 19 1100 pressed ctrl alt pressed PAUSE
+19 19 1100 released ctrl alt released PAUSE
+19 19 1101 pressed shift ctrl alt pressed PAUSE
+19 19 1101 released shift ctrl alt released PAUSE
+19 19 1110 pressed ctrl meta alt pressed PAUSE
+19 19 1110 released ctrl meta alt released PAUSE
+19 19 1111 pressed shift ctrl meta alt pressed PAUSE
+19 19 1111 released shift ctrl meta alt released PAUSE
+20 20 0000 pressed pressed CAPS_LOCK
+20 20 0000 released released CAPS_LOCK
+20 20 0001 pressed shift pressed CAPS_LOCK
+20 20 0001 released shift released CAPS_LOCK
+20 20 0010 pressed meta pressed CAPS_LOCK
+20 20 0010 released meta released CAPS_LOCK
+20 20 0011 pressed shift meta pressed CAPS_LOCK
+20 20 0011 released shift meta released CAPS_LOCK
+20 20 0100 pressed alt pressed CAPS_LOCK
+20 20 0100 released alt released CAPS_LOCK
+20 20 0101 pressed shift alt pressed CAPS_LOCK
+20 20 0101 released shift alt released CAPS_LOCK
+20 20 0110 pressed meta alt pressed CAPS_LOCK
+20 20 0110 released meta alt released CAPS_LOCK
+20 20 0111 pressed shift meta alt pressed CAPS_LOCK
+20 20 0111 released shift meta alt released CAPS_LOCK
+20 20 1000 pressed ctrl pressed CAPS_LOCK
+20 20 1000 released ctrl released CAPS_LOCK
+20 20 1001 pressed shift ctrl pressed CAPS_LOCK
+20 20 1001 released shift ctrl released CAPS_LOCK
+20 20 1010 pressed ctrl meta pressed CAPS_LOCK
+20 20 1010 released ctrl meta released CAPS_LOCK
+20 20 1011 pressed shift ctrl meta pressed CAPS_LOCK
+20 20 1011 released shift ctrl meta released CAPS_LOCK
+20 20 1100 pressed ctrl alt pressed CAPS_LOCK
+20 20 1100 released ctrl alt released CAPS_LOCK
+20 20 1101 pressed shift ctrl alt pressed CAPS_LOCK
+20 20 1101 released shift ctrl alt released CAPS_LOCK
+20 20 1110 pressed ctrl meta alt pressed CAPS_LOCK
+20 20 1110 released ctrl meta alt released CAPS_LOCK
+20 20 1111 pressed shift ctrl meta alt pressed CAPS_LOCK
+20 20 1111 released shift ctrl meta alt released CAPS_LOCK
+27 27 0000 pressed pressed ESCAPE
+27 27 0000 released released ESCAPE
+27 27 0001 pressed shift pressed ESCAPE
+27 27 0001 released shift released ESCAPE
+27 27 0010 pressed meta pressed ESCAPE
+27 27 0010 released meta released ESCAPE
+27 27 0011 pressed shift meta pressed ESCAPE
+27 27 0011 released shift meta released ESCAPE
+27 27 0100 pressed alt pressed ESCAPE
+27 27 0100 released alt released ESCAPE
+27 27 0101 pressed shift alt pressed ESCAPE
+27 27 0101 released shift alt released ESCAPE
+27 27 0110 pressed meta alt pressed ESCAPE
+27 27 0110 released meta alt released ESCAPE
+27 27 0111 pressed shift meta alt pressed ESCAPE
+27 27 0111 released shift meta alt released ESCAPE
+27 27 1000 pressed ctrl pressed ESCAPE
+27 27 1000 released ctrl released ESCAPE
+27 27 1001 pressed shift ctrl pressed ESCAPE
+27 27 1001 released shift ctrl released ESCAPE
+27 27 1010 pressed ctrl meta pressed ESCAPE
+27 27 1010 released ctrl meta released ESCAPE
+27 27 1011 pressed shift ctrl meta pressed ESCAPE
+27 27 1011 released shift ctrl meta released ESCAPE
+27 27 1100 pressed ctrl alt pressed ESCAPE
+27 27 1100 released ctrl alt released ESCAPE
+27 27 1101 pressed shift ctrl alt pressed ESCAPE
+27 27 1101 released shift ctrl alt released ESCAPE
+27 27 1110 pressed ctrl meta alt pressed ESCAPE
+27 27 1110 released ctrl meta alt released ESCAPE
+27 27 1111 pressed shift ctrl meta alt pressed ESCAPE
+27 27 1111 released shift ctrl meta alt released ESCAPE
+33 33 0000 pressed pressed PAGE_UP
+33 33 0000 released released PAGE_UP
+33 33 0001 pressed shift pressed PAGE_UP
+33 33 0001 released shift released PAGE_UP
+33 33 0010 pressed meta pressed PAGE_UP
+33 33 0010 released meta released PAGE_UP
+33 33 0011 pressed shift meta pressed PAGE_UP
+33 33 0011 released shift meta released PAGE_UP
+33 33 0100 pressed alt pressed PAGE_UP
+33 33 0100 released alt released PAGE_UP
+33 33 0101 pressed shift alt pressed PAGE_UP
+33 33 0101 released shift alt released PAGE_UP
+33 33 0110 pressed meta alt pressed PAGE_UP
+33 33 0110 released meta alt released PAGE_UP
+33 33 0111 pressed shift meta alt pressed PAGE_UP
+33 33 0111 released shift meta alt released PAGE_UP
+33 33 1000 pressed ctrl pressed PAGE_UP
+33 33 1000 released ctrl released PAGE_UP
+33 33 1001 pressed shift ctrl pressed PAGE_UP
+33 33 1001 released shift ctrl released PAGE_UP
+33 33 1010 pressed ctrl meta pressed PAGE_UP
+33 33 1010 released ctrl meta released PAGE_UP
+33 33 1011 pressed shift ctrl meta pressed PAGE_UP
+33 33 1011 released shift ctrl meta released PAGE_UP
+33 33 1100 pressed ctrl alt pressed PAGE_UP
+33 33 1100 released ctrl alt released PAGE_UP
+33 33 1101 pressed shift ctrl alt pressed PAGE_UP
+33 33 1101 released shift ctrl alt released PAGE_UP
+33 33 1110 pressed ctrl meta alt pressed PAGE_UP
+33 33 1110 released ctrl meta alt released PAGE_UP
+33 33 1111 pressed shift ctrl meta alt pressed PAGE_UP
+33 33 1111 released shift ctrl meta alt released PAGE_UP
+34 34 0000 pressed pressed PAGE_DOWN
+34 34 0000 released released PAGE_DOWN
+34 34 0001 pressed shift pressed PAGE_DOWN
+34 34 0001 released shift released PAGE_DOWN
+34 34 0010 pressed meta pressed PAGE_DOWN
+34 34 0010 released meta released PAGE_DOWN
+34 34 0011 pressed shift meta pressed PAGE_DOWN
+34 34 0011 released shift meta released PAGE_DOWN
+34 34 0100 pressed alt pressed PAGE_DOWN
+34 34 0100 released alt released PAGE_DOWN
+34 34 0101 pressed shift alt pressed PAGE_DOWN
+34 34 0101 released shift alt released PAGE_DOWN
+34 34 0110 pressed meta alt pressed PAGE_DOWN
+34 34 0110 released meta alt released PAGE_DOWN
+34 34 0111 pressed shift meta alt pressed PAGE_DOWN
+34 34 0111 released shift meta alt released PAGE_DOWN
+34 34 1000 pressed ctrl pressed PAGE_DOWN
+34 34 1000 released ctrl released PAGE_DOWN
+34 34 1001 pressed shift ctrl pressed PAGE_DOWN
+34 34 1001 released shift ctrl released PAGE_DOWN
+34 34 1010 pressed ctrl meta pressed PAGE_DOWN
+34 34 1010 released ctrl meta released PAGE_DOWN
+34 34 1011 pressed shift ctrl meta pressed PAGE_DOWN
+34 34 1011 released shift ctrl meta released PAGE_DOWN
+34 34 1100 pressed ctrl alt pressed PAGE_DOWN
+34 34 1100 released ctrl alt released PAGE_DOWN
+34 34 1101 pressed shift ctrl alt pressed PAGE_DOWN
+34 34 1101 released shift ctrl alt released PAGE_DOWN
+34 34 1110 pressed ctrl meta alt pressed PAGE_DOWN
+34 34 1110 released ctrl meta alt released PAGE_DOWN
+34 34 1111 pressed shift ctrl meta alt pressed PAGE_DOWN
+34 34 1111 released shift ctrl meta alt released PAGE_DOWN
+35 35 0000 pressed pressed END
+35 35 0000 released released END
+35 35 0001 pressed shift pressed END
+35 35 0001 released shift released END
+35 35 0010 pressed meta pressed END
+35 35 0010 released meta released END
+35 35 0011 pressed shift meta pressed END
+35 35 0011 released shift meta released END
+35 35 0100 pressed alt pressed END
+35 35 0100 released alt released END
+35 35 0101 pressed shift alt pressed END
+35 35 0101 released shift alt released END
+35 35 0110 pressed meta alt pressed END
+35 35 0110 released meta alt released END
+35 35 0111 pressed shift meta alt pressed END
+35 35 0111 released shift meta alt released END
+35 35 1000 pressed ctrl pressed END
+35 35 1000 released ctrl released END
+35 35 1001 pressed shift ctrl pressed END
+35 35 1001 released shift ctrl released END
+35 35 1010 pressed ctrl meta pressed END
+35 35 1010 released ctrl meta released END
+35 35 1011 pressed shift ctrl meta pressed END
+35 35 1011 released shift ctrl meta released END
+35 35 1100 pressed ctrl alt pressed END
+35 35 1100 released ctrl alt released END
+35 35 1101 pressed shift ctrl alt pressed END
+35 35 1101 released shift ctrl alt released END
+35 35 1110 pressed ctrl meta alt pressed END
+35 35 1110 released ctrl meta alt released END
+35 35 1111 pressed shift ctrl meta alt pressed END
+35 35 1111 released shift ctrl meta alt released END
+36 36 0000 pressed pressed HOME
+36 36 0000 released released HOME
+36 36 0001 pressed shift pressed HOME
+36 36 0001 released shift released HOME
+36 36 0010 pressed meta pressed HOME
+36 36 0010 released meta released HOME
+36 36 0011 pressed shift meta pressed HOME
+36 36 0011 released shift meta released HOME
+36 36 0100 pressed alt pressed HOME
+36 36 0100 released alt released HOME
+36 36 0101 pressed shift alt pressed HOME
+36 36 0101 released shift alt released HOME
+36 36 0110 pressed meta alt pressed HOME
+36 36 0110 released meta alt released HOME
+36 36 0111 pressed shift meta alt pressed HOME
+36 36 0111 released shift meta alt released HOME
+36 36 1000 pressed ctrl pressed HOME
+36 36 1000 released ctrl released HOME
+36 36 1001 pressed shift ctrl pressed HOME
+36 36 1001 released shift ctrl released HOME
+36 36 1010 pressed ctrl meta pressed HOME
+36 36 1010 released ctrl meta released HOME
+36 36 1011 pressed shift ctrl meta pressed HOME
+36 36 1011 released shift ctrl meta released HOME
+36 36 1100 pressed ctrl alt pressed HOME
+36 36 1100 released ctrl alt released HOME
+36 36 1101 pressed shift ctrl alt pressed HOME
+36 36 1101 released shift ctrl alt released HOME
+36 36 1110 pressed ctrl meta alt pressed HOME
+36 36 1110 released ctrl meta alt released HOME
+36 36 1111 pressed shift ctrl meta alt pressed HOME
+36 36 1111 released shift ctrl meta alt released HOME
+37 37 0000 pressed pressed LEFT
+37 37 0000 released released LEFT
+37 37 0001 pressed shift pressed LEFT
+37 37 0001 released shift released LEFT
+37 37 0010 pressed meta pressed LEFT
+37 37 0010 released meta released LEFT
+37 37 0011 pressed shift meta pressed LEFT
+37 37 0011 released shift meta released LEFT
+37 37 0100 pressed alt pressed LEFT
+37 37 0100 released alt released LEFT
+37 37 0101 pressed shift alt pressed LEFT
+37 37 0101 released shift alt released LEFT
+37 37 0110 pressed meta alt pressed LEFT
+37 37 0110 released meta alt released LEFT
+37 37 0111 pressed shift meta alt pressed LEFT
+37 37 0111 released shift meta alt released LEFT
+37 37 1000 pressed ctrl pressed LEFT
+37 37 1000 released ctrl released LEFT
+37 37 1001 pressed shift ctrl pressed LEFT
+37 37 1001 released shift ctrl released LEFT
+37 37 1010 pressed ctrl meta pressed LEFT
+37 37 1010 released ctrl meta released LEFT
+37 37 1011 pressed shift ctrl meta pressed LEFT
+37 37 1011 released shift ctrl meta released LEFT
+37 37 1100 pressed ctrl alt pressed LEFT
+37 37 1100 released ctrl alt released LEFT
+37 37 1101 pressed shift ctrl alt pressed LEFT
+37 37 1101 released shift ctrl alt released LEFT
+37 37 1110 pressed ctrl meta alt pressed LEFT
+37 37 1110 released ctrl meta alt released LEFT
+37 37 1111 pressed shift ctrl meta alt pressed LEFT
+37 37 1111 released shift ctrl meta alt released LEFT
+38 38 0000 pressed pressed UP
+38 38 0000 released released UP
+38 38 0001 pressed shift pressed UP
+38 38 0001 released shift released UP
+38 38 0010 pressed meta pressed UP
+38 38 0010 released meta released UP
+38 38 0011 pressed shift meta pressed UP
+38 38 0011 released shift meta released UP
+38 38 0100 pressed alt pressed UP
+38 38 0100 released alt released UP
+38 38 0101 pressed shift alt pressed UP
+38 38 0101 released shift alt released UP
+38 38 0110 pressed meta alt pressed UP
+38 38 0110 released meta alt released UP
+38 38 0111 pressed shift meta alt pressed UP
+38 38 0111 released shift meta alt released UP
+38 38 1000 pressed ctrl pressed UP
+38 38 1000 released ctrl released UP
+38 38 1001 pressed shift ctrl pressed UP
+38 38 1001 released shift ctrl released UP
+38 38 1010 pressed ctrl meta pressed UP
+38 38 1010 released ctrl meta released UP
+38 38 1011 pressed shift ctrl meta pressed UP
+38 38 1011 released shift ctrl meta released UP
+38 38 1100 pressed ctrl alt pressed UP
+38 38 1100 released ctrl alt released UP
+38 38 1101 pressed shift ctrl alt pressed UP
+38 38 1101 released shift ctrl alt released UP
+38 38 1110 pressed ctrl meta alt pressed UP
+38 38 1110 released ctrl meta alt released UP
+38 38 1111 pressed shift ctrl meta alt pressed UP
+38 38 1111 released shift ctrl meta alt released UP
+39 39 0000 pressed pressed RIGHT
+39 39 0000 released released RIGHT
+39 39 0001 pressed shift pressed RIGHT
+39 39 0001 released shift released RIGHT
+39 39 0010 pressed meta pressed RIGHT
+39 39 0010 released meta released RIGHT
+39 39 0011 pressed shift meta pressed RIGHT
+39 39 0011 released shift meta released RIGHT
+39 39 0100 pressed alt pressed RIGHT
+39 39 0100 released alt released RIGHT
+39 39 0101 pressed shift alt pressed RIGHT
+39 39 0101 released shift alt released RIGHT
+39 39 0110 pressed meta alt pressed RIGHT
+39 39 0110 released meta alt released RIGHT
+39 39 0111 pressed shift meta alt pressed RIGHT
+39 39 0111 released shift meta alt released RIGHT
+39 39 1000 pressed ctrl pressed RIGHT
+39 39 1000 released ctrl released RIGHT
+39 39 1001 pressed shift ctrl pressed RIGHT
+39 39 1001 released shift ctrl released RIGHT
+39 39 1010 pressed ctrl meta pressed RIGHT
+39 39 1010 released ctrl meta released RIGHT
+39 39 1011 pressed shift ctrl meta pressed RIGHT
+39 39 1011 released shift ctrl meta released RIGHT
+39 39 1100 pressed ctrl alt pressed RIGHT
+39 39 1100 released ctrl alt released RIGHT
+39 39 1101 pressed shift ctrl alt pressed RIGHT
+39 39 1101 released shift ctrl alt released RIGHT
+39 39 1110 pressed ctrl meta alt pressed RIGHT
+39 39 1110 released ctrl meta alt released RIGHT
+39 39 1111 pressed shift ctrl meta alt pressed RIGHT
+39 39 1111 released shift ctrl meta alt released RIGHT
+40 40 0000 pressed pressed DOWN
+40 40 0000 released released DOWN
+40 40 0001 pressed shift pressed DOWN
+40 40 0001 released shift released DOWN
+40 40 0010 pressed meta pressed DOWN
+40 40 0010 released meta released DOWN
+40 40 0011 pressed shift meta pressed DOWN
+40 40 0011 released shift meta released DOWN
+40 40 0100 pressed alt pressed DOWN
+40 40 0100 released alt released DOWN
+40 40 0101 pressed shift alt pressed DOWN
+40 40 0101 released shift alt released DOWN
+40 40 0110 pressed meta alt pressed DOWN
+40 40 0110 released meta alt released DOWN
+40 40 0111 pressed shift meta alt pressed DOWN
+40 40 0111 released shift meta alt released DOWN
+40 40 1000 pressed ctrl pressed DOWN
+40 40 1000 released ctrl released DOWN
+40 40 1001 pressed shift ctrl pressed DOWN
+40 40 1001 released shift ctrl released DOWN
+40 40 1010 pressed ctrl meta pressed DOWN
+40 40 1010 released ctrl meta released DOWN
+40 40 1011 pressed shift ctrl meta pressed DOWN
+40 40 1011 released shift ctrl meta released DOWN
+40 40 1100 pressed ctrl alt pressed DOWN
+40 40 1100 released ctrl alt released DOWN
+40 40 1101 pressed shift ctrl alt pressed DOWN
+40 40 1101 released shift ctrl alt released DOWN
+40 40 1110 pressed ctrl meta alt pressed DOWN
+40 40 1110 released ctrl meta alt released DOWN
+40 40 1111 pressed shift ctrl meta alt pressed DOWN
+40 40 1111 released shift ctrl meta alt released DOWN
+45 155 0000 pressed pressed INSERT
+45 155 0000 released released INSERT
+45 155 0001 pressed shift pressed INSERT
+45 155 0001 released shift released INSERT
+45 155 0010 pressed meta pressed INSERT
+45 155 0010 released meta released INSERT
+45 155 0011 pressed shift meta pressed INSERT
+45 155 0011 released shift meta released INSERT
+45 155 0100 pressed alt pressed INSERT
+45 155 0100 released alt released INSERT
+45 155 0101 pressed shift alt pressed INSERT
+45 155 0101 released shift alt released INSERT
+45 155 0110 pressed meta alt pressed INSERT
+45 155 0110 released meta alt released INSERT
+45 155 0111 pressed shift meta alt pressed INSERT
+45 155 0111 released shift meta alt released INSERT
+45 155 1000 pressed ctrl pressed INSERT
+45 155 1000 released ctrl released INSERT
+45 155 1001 pressed shift ctrl pressed INSERT
+45 155 1001 released shift ctrl released INSERT
+45 155 1010 pressed ctrl meta pressed INSERT
+45 155 1010 released ctrl meta released INSERT
+45 155 1011 pressed shift ctrl meta pressed INSERT
+45 155 1011 released shift ctrl meta released INSERT
+45 155 1100 pressed ctrl alt pressed INSERT
+45 155 1100 released ctrl alt released INSERT
+45 155 1101 pressed shift ctrl alt pressed INSERT
+45 155 1101 released shift ctrl alt released INSERT
+45 155 1110 pressed ctrl meta alt pressed INSERT
+45 155 1110 released ctrl meta alt released INSERT
+45 155 1111 pressed shift ctrl meta alt pressed INSERT
+45 155 1111 released shift ctrl meta alt released INSERT
+46 127 0000 pressed pressed DELETE
+46 127 0000 released released DELETE
+46 127 0001 pressed shift pressed DELETE
+46 127 0001 released shift released DELETE
+46 127 0010 pressed meta pressed DELETE
+46 127 0010 released meta released DELETE
+46 127 0011 pressed shift meta pressed DELETE
+46 127 0011 released shift meta released DELETE
+46 127 0100 pressed alt pressed DELETE
+46 127 0100 released alt released DELETE
+46 127 0101 pressed shift alt pressed DELETE
+46 127 0101 released shift alt released DELETE
+46 127 0110 pressed meta alt pressed DELETE
+46 127 0110 released meta alt released DELETE
+46 127 0111 pressed shift meta alt pressed DELETE
+46 127 0111 released shift meta alt released DELETE
+46 127 1000 pressed ctrl pressed DELETE
+46 127 1000 released ctrl released DELETE
+46 127 1001 pressed shift ctrl pressed DELETE
+46 127 1001 released shift ctrl released DELETE
+46 127 1010 pressed ctrl meta pressed DELETE
+46 127 1010 released ctrl meta released DELETE
+46 127 1011 pressed shift ctrl meta pressed DELETE
+46 127 1011 released shift ctrl meta released DELETE
+46 127 1100 pressed ctrl alt pressed DELETE
+46 127 1100 released ctrl alt released DELETE
+46 127 1101 pressed shift ctrl alt pressed DELETE
+46 127 1101 released shift ctrl alt released DELETE
+46 127 1110 pressed ctrl meta alt pressed DELETE
+46 127 1110 released ctrl meta alt released DELETE
+46 127 1111 pressed shift ctrl meta alt pressed DELETE
+46 127 1111 released shift ctrl meta alt released DELETE
+48 48 0000 pressed pressed 0
+48 48 0000 released released 0
+48 48 0001 pressed shift pressed 0
+48 48 0001 released shift released 0
+48 48 0010 pressed meta pressed 0
+48 48 0010 released meta released 0
+48 48 0011 pressed shift meta pressed 0
+48 48 0011 released shift meta released 0
+48 48 0100 pressed alt pressed 0
+48 48 0100 released alt released 0
+48 48 0101 pressed shift alt pressed 0
+48 48 0101 released shift alt released 0
+48 48 0110 pressed meta alt pressed 0
+48 48 0110 released meta alt released 0
+48 48 0111 pressed shift meta alt pressed 0
+48 48 0111 released shift meta alt released 0
+48 48 1000 pressed ctrl pressed 0
+48 48 1000 released ctrl released 0
+48 48 1001 pressed shift ctrl pressed 0
+48 48 1001 released shift ctrl released 0
+48 48 1010 pressed ctrl meta pressed 0
+48 48 1010 released ctrl meta released 0
+48 48 1011 pressed shift ctrl meta pressed 0
+48 48 1011 released shift ctrl meta released 0
+48 48 1100 pressed ctrl alt pressed 0
+48 48 1100 released ctrl alt released 0
+48 48 1101 pressed shift ctrl alt pressed 0
+48 48 1101 released shift ctrl alt released 0
+48 48 1110 pressed ctrl meta alt pressed 0
+48 48 1110 released ctrl meta alt released 0
+48 48 1111 pressed shift ctrl meta alt pressed 0
+48 48 1111 released shift ctrl meta alt released 0
+49 49 0000 pressed pressed 1
+49 49 0000 released released 1
+49 49 0001 pressed shift pressed 1
+49 49 0001 released shift released 1
+49 49 0010 pressed meta pressed 1
+49 49 0010 released meta released 1
+49 49 0011 pressed shift meta pressed 1
+49 49 0011 released shift meta released 1
+49 49 0100 pressed alt pressed 1
+49 49 0100 released alt released 1
+49 49 0101 pressed shift alt pressed 1
+49 49 0101 released shift alt released 1
+49 49 0110 pressed meta alt pressed 1
+49 49 0110 released meta alt released 1
+49 49 0111 pressed shift meta alt pressed 1
+49 49 0111 released shift meta alt released 1
+49 49 1000 pressed ctrl pressed 1
+49 49 1000 released ctrl released 1
+49 49 1001 pressed shift ctrl pressed 1
+49 49 1001 released shift ctrl released 1
+49 49 1010 pressed ctrl meta pressed 1
+49 49 1010 released ctrl meta released 1
+49 49 1011 pressed shift ctrl meta pressed 1
+49 49 1011 released shift ctrl meta released 1
+49 49 1100 pressed ctrl alt pressed 1
+49 49 1100 released ctrl alt released 1
+49 49 1101 pressed shift ctrl alt pressed 1
+49 49 1101 released shift ctrl alt released 1
+49 49 1110 pressed ctrl meta alt pressed 1
+49 49 1110 released ctrl meta alt released 1
+49 49 1111 pressed shift ctrl meta alt pressed 1
+49 49 1111 released shift ctrl meta alt released 1
+50 50 0000 pressed pressed 2
+50 50 0000 released released 2
+50 50 0001 pressed shift pressed 2
+50 50 0001 released shift released 2
+50 50 0010 pressed meta pressed 2
+50 50 0010 released meta released 2
+50 50 0011 pressed shift meta pressed 2
+50 50 0011 released shift meta released 2
+50 50 0100 pressed alt pressed 2
+50 50 0100 released alt released 2
+50 50 0101 pressed shift alt pressed 2
+50 50 0101 released shift alt released 2
+50 50 0110 pressed meta alt pressed 2
+50 50 0110 released meta alt released 2
+50 50 0111 pressed shift meta alt pressed 2
+50 50 0111 released shift meta alt released 2
+50 50 1000 pressed ctrl pressed 2
+50 50 1000 released ctrl released 2
+50 50 1001 pressed shift ctrl pressed 2
+50 50 1001 released shift ctrl released 2
+50 50 1010 pressed ctrl meta pressed 2
+50 50 1010 released ctrl meta released 2
+50 50 1011 pressed shift ctrl meta pressed 2
+50 50 1011 released shift ctrl meta released 2
+50 50 1100 pressed ctrl alt pressed 2
+50 50 1100 released ctrl alt released 2
+50 50 1101 pressed shift ctrl alt pressed 2
+50 50 1101 released shift ctrl alt released 2
+50 50 1110 pressed ctrl meta alt pressed 2
+50 50 1110 released ctrl meta alt released 2
+50 50 1111 pressed shift ctrl meta alt pressed 2
+50 50 1111 released shift ctrl meta alt released 2
+51 51 0000 pressed pressed 3
+51 51 0000 released released 3
+51 51 0001 pressed shift pressed 3
+51 51 0001 released shift released 3
+51 51 0010 pressed meta pressed 3
+51 51 0010 released meta released 3
+51 51 0011 pressed shift meta pressed 3
+51 51 0011 released shift meta released 3
+51 51 0100 pressed alt pressed 3
+51 51 0100 released alt released 3
+51 51 0101 pressed shift alt pressed 3
+51 51 0101 released shift alt released 3
+51 51 0110 pressed meta alt pressed 3
+51 51 0110 released meta alt released 3
+51 51 0111 pressed shift meta alt pressed 3
+51 51 0111 released shift meta alt released 3
+51 51 1000 pressed ctrl pressed 3
+51 51 1000 released ctrl released 3
+51 51 1001 pressed shift ctrl pressed 3
+51 51 1001 released shift ctrl released 3
+51 51 1010 pressed ctrl meta pressed 3
+51 51 1010 released ctrl meta released 3
+51 51 1011 pressed shift ctrl meta pressed 3
+51 51 1011 released shift ctrl meta released 3
+51 51 1100 pressed ctrl alt pressed 3
+51 51 1100 released ctrl alt released 3
+51 51 1101 pressed shift ctrl alt pressed 3
+51 51 1101 released shift ctrl alt released 3
+51 51 1110 pressed ctrl meta alt pressed 3
+51 51 1110 released ctrl meta alt released 3
+51 51 1111 pressed shift ctrl meta alt pressed 3
+51 51 1111 released shift ctrl meta alt released 3
+52 52 0000 pressed pressed 4
+52 52 0000 released released 4
+52 52 0001 pressed shift pressed 4
+52 52 0001 released shift released 4
+52 52 0010 pressed meta pressed 4
+52 52 0010 released meta released 4
+52 52 0011 pressed shift meta pressed 4
+52 52 0011 released shift meta released 4
+52 52 0100 pressed alt pressed 4
+52 52 0100 released alt released 4
+52 52 0101 pressed shift alt pressed 4
+52 52 0101 released shift alt released 4
+52 52 0110 pressed meta alt pressed 4
+52 52 0110 released meta alt released 4
+52 52 0111 pressed shift meta alt pressed 4
+52 52 0111 released shift meta alt released 4
+52 52 1000 pressed ctrl pressed 4
+52 52 1000 released ctrl released 4
+52 52 1001 pressed shift ctrl pressed 4
+52 52 1001 released shift ctrl released 4
+52 52 1010 pressed ctrl meta pressed 4
+52 52 1010 released ctrl meta released 4
+52 52 1011 pressed shift ctrl meta pressed 4
+52 52 1011 released shift ctrl meta released 4
+52 52 1100 pressed ctrl alt pressed 4
+52 52 1100 released ctrl alt released 4
+52 52 1101 pressed shift ctrl alt pressed 4
+52 52 1101 released shift ctrl alt released 4
+52 52 1110 pressed ctrl meta alt pressed 4
+52 52 1110 released ctrl meta alt released 4
+52 52 1111 pressed shift ctrl meta alt pressed 4
+52 52 1111 released shift ctrl meta alt released 4
+53 53 0000 pressed pressed 5
+53 53 0000 released released 5
+53 53 0001 pressed shift pressed 5
+53 53 0001 released shift released 5
+53 53 0010 pressed meta pressed 5
+53 53 0010 released meta released 5
+53 53 0011 pressed shift meta pressed 5
+53 53 0011 released shift meta released 5
+53 53 0100 pressed alt pressed 5
+53 53 0100 released alt released 5
+53 53 0101 pressed shift alt pressed 5
+53 53 0101 released shift alt released 5
+53 53 0110 pressed meta alt pressed 5
+53 53 0110 released meta alt released 5
+53 53 0111 pressed shift meta alt pressed 5
+53 53 0111 released shift meta alt released 5
+53 53 1000 pressed ctrl pressed 5
+53 53 1000 released ctrl released 5
+53 53 1001 pressed shift ctrl pressed 5
+53 53 1001 released shift ctrl released 5
+53 53 1010 pressed ctrl meta pressed 5
+53 53 1010 released ctrl meta released 5
+53 53 1011 pressed shift ctrl meta pressed 5
+53 53 1011 released shift ctrl meta released 5
+53 53 1100 pressed ctrl alt pressed 5
+53 53 1100 released ctrl alt released 5
+53 53 1101 pressed shift ctrl alt pressed 5
+53 53 1101 released shift ctrl alt released 5
+53 53 1110 pressed ctrl meta alt pressed 5
+53 53 1110 released ctrl meta alt released 5
+53 53 1111 pressed shift ctrl meta alt pressed 5
+53 53 1111 released shift ctrl meta alt released 5
+54 54 0000 pressed pressed 6
+54 54 0000 released released 6
+54 54 0001 pressed shift pressed 6
+54 54 0001 released shift released 6
+54 54 0010 pressed meta pressed 6
+54 54 0010 released meta released 6
+54 54 0011 pressed shift meta pressed 6
+54 54 0011 released shift meta released 6
+54 54 0100 pressed alt pressed 6
+54 54 0100 released alt released 6
+54 54 0101 pressed shift alt pressed 6
+54 54 0101 released shift alt released 6
+54 54 0110 pressed meta alt pressed 6
+54 54 0110 released meta alt released 6
+54 54 0111 pressed shift meta alt pressed 6
+54 54 0111 released shift meta alt released 6
+54 54 1000 pressed ctrl pressed 6
+54 54 1000 released ctrl released 6
+54 54 1001 pressed shift ctrl pressed 6
+54 54 1001 released shift ctrl released 6
+54 54 1010 pressed ctrl meta pressed 6
+54 54 1010 released ctrl meta released 6
+54 54 1011 pressed shift ctrl meta pressed 6
+54 54 1011 released shift ctrl meta released 6
+54 54 1100 pressed ctrl alt pressed 6
+54 54 1100 released ctrl alt released 6
+54 54 1101 pressed shift ctrl alt pressed 6
+54 54 1101 released shift ctrl alt released 6
+54 54 1110 pressed ctrl meta alt pressed 6
+54 54 1110 released ctrl meta alt released 6
+54 54 1111 pressed shift ctrl meta alt pressed 6
+54 54 1111 released shift ctrl meta alt released 6
+55 55 0000 pressed pressed 7
+55 55 0000 released released 7
+55 55 0001 pressed shift pressed 7
+55 55 0001 released shift released 7
+55 55 0010 pressed meta pressed 7
+55 55 0010 released meta released 7
+55 55 0011 pressed shift meta pressed 7
+55 55 0011 released shift meta released 7
+55 55 0100 pressed alt pressed 7
+55 55 0100 released alt released 7
+55 55 0101 pressed shift alt pressed 7
+55 55 0101 released shift alt released 7
+55 55 0110 pressed meta alt pressed 7
+55 55 0110 released meta alt released 7
+55 55 0111 pressed shift meta alt pressed 7
+55 55 0111 released shift meta alt released 7
+55 55 1000 pressed ctrl pressed 7
+55 55 1000 released ctrl released 7
+55 55 1001 pressed shift ctrl pressed 7
+55 55 1001 released shift ctrl released 7
+55 55 1010 pressed ctrl meta pressed 7
+55 55 1010 released ctrl meta released 7
+55 55 1011 pressed shift ctrl meta pressed 7
+55 55 1011 released shift ctrl meta released 7
+55 55 1100 pressed ctrl alt pressed 7
+55 55 1100 released ctrl alt released 7
+55 55 1101 pressed shift ctrl alt pressed 7
+55 55 1101 released shift ctrl alt released 7
+55 55 1110 pressed ctrl meta alt pressed 7
+55 55 1110 released ctrl meta alt released 7
+55 55 1111 pressed shift ctrl meta alt pressed 7
+55 55 1111 released shift ctrl meta alt released 7
+56 56 0000 pressed pressed 8
+56 56 0000 released released 8
+56 56 0001 pressed shift pressed 8
+56 56 0001 released shift released 8
+56 56 0010 pressed meta pressed 8
+56 56 0010 released meta released 8
+56 56 0011 pressed shift meta pressed 8
+56 56 0011 released shift meta released 8
+56 56 0100 pressed alt pressed 8
+56 56 0100 released alt released 8
+56 56 0101 pressed shift alt pressed 8
+56 56 0101 released shift alt released 8
+56 56 0110 pressed meta alt pressed 8
+56 56 0110 released meta alt released 8
+56 56 0111 pressed shift meta alt pressed 8
+56 56 0111 released shift meta alt released 8
+56 56 1000 pressed ctrl pressed 8
+56 56 1000 released ctrl released 8
+56 56 1001 pressed shift ctrl pressed 8
+56 56 1001 released shift ctrl released 8
+56 56 1010 pressed ctrl meta pressed 8
+56 56 1010 released ctrl meta released 8
+56 56 1011 pressed shift ctrl meta pressed 8
+56 56 1011 released shift ctrl meta released 8
+56 56 1100 pressed ctrl alt pressed 8
+56 56 1100 released ctrl alt released 8
+56 56 1101 pressed shift ctrl alt pressed 8
+56 56 1101 released shift ctrl alt released 8
+56 56 1110 pressed ctrl meta alt pressed 8
+56 56 1110 released ctrl meta alt released 8
+56 56 1111 pressed shift ctrl meta alt pressed 8
+56 56 1111 released shift ctrl meta alt released 8
+57 57 0000 pressed pressed 9
+57 57 0000 released released 9
+57 57 0001 pressed shift pressed 9
+57 57 0001 released shift released 9
+57 57 0010 pressed meta pressed 9
+57 57 0010 released meta released 9
+57 57 0011 pressed shift meta pressed 9
+57 57 0011 released shift meta released 9
+57 57 0100 pressed alt pressed 9
+57 57 0100 released alt released 9
+57 57 0101 pressed shift alt pressed 9
+57 57 0101 released shift alt released 9
+57 57 0110 pressed meta alt pressed 9
+57 57 0110 released meta alt released 9
+57 57 0111 pressed shift meta alt pressed 9
+57 57 0111 released shift meta alt released 9
+57 57 1000 pressed ctrl pressed 9
+57 57 1000 released ctrl released 9
+57 57 1001 pressed shift ctrl pressed 9
+57 57 1001 released shift ctrl released 9
+57 57 1010 pressed ctrl meta pressed 9
+57 57 1010 released ctrl meta released 9
+57 57 1011 pressed shift ctrl meta pressed 9
+57 57 1011 released shift ctrl meta released 9
+57 57 1100 pressed ctrl alt pressed 9
+57 57 1100 released ctrl alt released 9
+57 57 1101 pressed shift ctrl alt pressed 9
+57 57 1101 released shift ctrl alt released 9
+57 57 1110 pressed ctrl meta alt pressed 9
+57 57 1110 released ctrl meta alt released 9
+57 57 1111 pressed shift ctrl meta alt pressed 9
+57 57 1111 released shift ctrl meta alt released 9
+65 65 0000 pressed pressed A
+65 65 0000 released released A
+65 65 0001 pressed shift pressed A
+65 65 0001 released shift released A
+65 65 0010 pressed meta pressed A
+65 65 0010 released meta released A
+65 65 0011 pressed shift meta pressed A
+65 65 0011 released shift meta released A
+65 65 0100 pressed alt pressed A
+65 65 0100 released alt released A
+65 65 0101 pressed shift alt pressed A
+65 65 0101 released shift alt released A
+65 65 0110 pressed meta alt pressed A
+65 65 0110 released meta alt released A
+65 65 0111 pressed shift meta alt pressed A
+65 65 0111 released shift meta alt released A
+65 65 1000 pressed ctrl pressed A
+65 65 1000 released ctrl released A
+65 65 1001 pressed shift ctrl pressed A
+65 65 1001 released shift ctrl released A
+65 65 1010 pressed ctrl meta pressed A
+65 65 1010 released ctrl meta released A
+65 65 1011 pressed shift ctrl meta pressed A
+65 65 1011 released shift ctrl meta released A
+65 65 1100 pressed ctrl alt pressed A
+65 65 1100 released ctrl alt released A
+65 65 1101 pressed shift ctrl alt pressed A
+65 65 1101 released shift ctrl alt released A
+65 65 1110 pressed ctrl meta alt pressed A
+65 65 1110 released ctrl meta alt released A
+65 65 1111 pressed shift ctrl meta alt pressed A
+65 65 1111 released shift ctrl meta alt released A
+66 66 0000 pressed pressed B
+66 66 0000 released released B
+66 66 0001 pressed shift pressed B
+66 66 0001 released shift released B
+66 66 0010 pressed meta pressed B
+66 66 0010 released meta released B
+66 66 0011 pressed shift meta pressed B
+66 66 0011 released shift meta released B
+66 66 0100 pressed alt pressed B
+66 66 0100 released alt released B
+66 66 0101 pressed shift alt pressed B
+66 66 0101 released shift alt released B
+66 66 0110 pressed meta alt pressed B
+66 66 0110 released meta alt released B
+66 66 0111 pressed shift meta alt pressed B
+66 66 0111 released shift meta alt released B
+66 66 1000 pressed ctrl pressed B
+66 66 1000 released ctrl released B
+66 66 1001 pressed shift ctrl pressed B
+66 66 1001 released shift ctrl released B
+66 66 1010 pressed ctrl meta pressed B
+66 66 1010 released ctrl meta released B
+66 66 1011 pressed shift ctrl meta pressed B
+66 66 1011 released shift ctrl meta released B
+66 66 1100 pressed ctrl alt pressed B
+66 66 1100 released ctrl alt released B
+66 66 1101 pressed shift ctrl alt pressed B
+66 66 1101 released shift ctrl alt released B
+66 66 1110 pressed ctrl meta alt pressed B
+66 66 1110 released ctrl meta alt released B
+66 66 1111 pressed shift ctrl meta alt pressed B
+66 66 1111 released shift ctrl meta alt released B
+67 67 0000 pressed pressed C
+67 67 0000 released released C
+67 67 0001 pressed shift pressed C
+67 67 0001 released shift released C
+67 67 0010 pressed meta pressed C
+67 67 0010 released meta released C
+67 67 0011 pressed shift meta pressed C
+67 67 0011 released shift meta released C
+67 67 0100 pressed alt pressed C
+67 67 0100 released alt released C
+67 67 0101 pressed shift alt pressed C
+67 67 0101 released shift alt released C
+67 67 0110 pressed meta alt pressed C
+67 67 0110 released meta alt released C
+67 67 0111 pressed shift meta alt pressed C
+67 67 0111 released shift meta alt released C
+67 67 1000 pressed ctrl pressed C
+67 67 1000 released ctrl released C
+67 67 1001 pressed shift ctrl pressed C
+67 67 1001 released shift ctrl released C
+67 67 1010 pressed ctrl meta pressed C
+67 67 1010 released ctrl meta released C
+67 67 1011 pressed shift ctrl meta pressed C
+67 67 1011 released shift ctrl meta released C
+67 67 1100 pressed ctrl alt pressed C
+67 67 1100 released ctrl alt released C
+67 67 1101 pressed shift ctrl alt pressed C
+67 67 1101 released shift ctrl alt released C
+67 67 1110 pressed ctrl meta alt pressed C
+67 67 1110 released ctrl meta alt released C
+67 67 1111 pressed shift ctrl meta alt pressed C
+67 67 1111 released shift ctrl meta alt released C
+68 68 0000 pressed pressed D
+68 68 0000 released released D
+68 68 0001 pressed shift pressed D
+68 68 0001 released shift released D
+68 68 0010 pressed meta pressed D
+68 68 0010 released meta released D
+68 68 0011 pressed shift meta pressed D
+68 68 0011 released shift meta released D
+68 68 0100 pressed alt pressed D
+68 68 0100 released alt released D
+68 68 0101 pressed shift alt pressed D
+68 68 0101 released shift alt released D
+68 68 0110 pressed meta alt pressed D
+68 68 0110 released meta alt released D
+68 68 0111 pressed shift meta alt pressed D
+68 68 0111 released shift meta alt released D
+68 68 1000 pressed ctrl pressed D
+68 68 1000 released ctrl released D
+68 68 1001 pressed shift ctrl pressed D
+68 68 1001 released shift ctrl released D
+68 68 1010 pressed ctrl meta pressed D
+68 68 1010 released ctrl meta released D
+68 68 1011 pressed shift ctrl meta pressed D
+68 68 1011 released shift ctrl meta released D
+68 68 1100 pressed ctrl alt pressed D
+68 68 1100 released ctrl alt released D
+68 68 1101 pressed shift ctrl alt pressed D
+68 68 1101 released shift ctrl alt released D
+68 68 1110 pressed ctrl meta alt pressed D
+68 68 1110 released ctrl meta alt released D
+68 68 1111 pressed shift ctrl meta alt pressed D
+68 68 1111 released shift ctrl meta alt released D
+69 69 0000 pressed pressed E
+69 69 0000 released released E
+69 69 0001 pressed shift pressed E
+69 69 0001 released shift released E
+69 69 0010 pressed meta pressed E
+69 69 0010 released meta released E
+69 69 0011 pressed shift meta pressed E
+69 69 0011 released shift meta released E
+69 69 0100 pressed alt pressed E
+69 69 0100 released alt released E
+69 69 0101 pressed shift alt pressed E
+69 69 0101 released shift alt released E
+69 69 0110 pressed meta alt pressed E
+69 69 0110 released meta alt released E
+69 69 0111 pressed shift meta alt pressed E
+69 69 0111 released shift meta alt released E
+69 69 1000 pressed ctrl pressed E
+69 69 1000 released ctrl released E
+69 69 1001 pressed shift ctrl pressed E
+69 69 1001 released shift ctrl released E
+69 69 1010 pressed ctrl meta pressed E
+69 69 1010 released ctrl meta released E
+69 69 1011 pressed shift ctrl meta pressed E
+69 69 1011 released shift ctrl meta released E
+69 69 1100 pressed ctrl alt pressed E
+69 69 1100 released ctrl alt released E
+69 69 1101 pressed shift ctrl alt pressed E
+69 69 1101 released shift ctrl alt released E
+69 69 1110 pressed ctrl meta alt pressed E
+69 69 1110 released ctrl meta alt released E
+69 69 1111 pressed shift ctrl meta alt pressed E
+69 69 1111 released shift ctrl meta alt released E
+70 70 0000 pressed pressed F
+70 70 0000 released released F
+70 70 0001 pressed shift pressed F
+70 70 0001 released shift released F
+70 70 0010 pressed meta pressed F
+70 70 0010 released meta released F
+70 70 0011 pressed shift meta pressed F
+70 70 0011 released shift meta released F
+70 70 0100 pressed alt pressed F
+70 70 0100 released alt released F
+70 70 0101 pressed shift alt pressed F
+70 70 0101 released shift alt released F
+70 70 0110 pressed meta alt pressed F
+70 70 0110 released meta alt released F
+70 70 0111 pressed shift meta alt pressed F
+70 70 0111 released shift meta alt released F
+70 70 1000 pressed ctrl pressed F
+70 70 1000 released ctrl released F
+70 70 1001 pressed shift ctrl pressed F
+70 70 1001 released shift ctrl released F
+70 70 1010 pressed ctrl meta pressed F
+70 70 1010 released ctrl meta released F
+70 70 1011 pressed shift ctrl meta pressed F
+70 70 1011 released shift ctrl meta released F
+70 70 1100 pressed ctrl alt pressed F
+70 70 1100 released ctrl alt released F
+70 70 1101 pressed shift ctrl alt pressed F
+70 70 1101 released shift ctrl alt released F
+70 70 1110 pressed ctrl meta alt pressed F
+70 70 1110 released ctrl meta alt released F
+70 70 1111 pressed shift ctrl meta alt pressed F
+70 70 1111 released shift ctrl meta alt released F
+71 71 0000 pressed pressed G
+71 71 0000 released released G
+71 71 0001 pressed shift pressed G
+71 71 0001 released shift released G
+71 71 0010 pressed meta pressed G
+71 71 0010 released meta released G
+71 71 0011 pressed shift meta pressed G
+71 71 0011 released shift meta released G
+71 71 0100 pressed alt pressed G
+71 71 0100 released alt released G
+71 71 0101 pressed shift alt pressed G
+71 71 0101 released shift alt released G
+71 71 0110 pressed meta alt pressed G
+71 71 0110 released meta alt released G
+71 71 0111 pressed shift meta alt pressed G
+71 71 0111 released shift meta alt released G
+71 71 1000 pressed ctrl pressed G
+71 71 1000 released ctrl released G
+71 71 1001 pressed shift ctrl pressed G
+71 71 1001 released shift ctrl released G
+71 71 1010 pressed ctrl meta pressed G
+71 71 1010 released ctrl meta released G
+71 71 1011 pressed shift ctrl meta pressed G
+71 71 1011 released shift ctrl meta released G
+71 71 1100 pressed ctrl alt pressed G
+71 71 1100 released ctrl alt released G
+71 71 1101 pressed shift ctrl alt pressed G
+71 71 1101 released shift ctrl alt released G
+71 71 1110 pressed ctrl meta alt pressed G
+71 71 1110 released ctrl meta alt released G
+71 71 1111 pressed shift ctrl meta alt pressed G
+71 71 1111 released shift ctrl meta alt released G
+72 72 0000 pressed pressed H
+72 72 0000 released released H
+72 72 0001 pressed shift pressed H
+72 72 0001 released shift released H
+72 72 0010 pressed meta pressed H
+72 72 0010 released meta released H
+72 72 0011 pressed shift meta pressed H
+72 72 0011 released shift meta released H
+72 72 0100 pressed alt pressed H
+72 72 0100 released alt released H
+72 72 0101 pressed shift alt pressed H
+72 72 0101 released shift alt released H
+72 72 0110 pressed meta alt pressed H
+72 72 0110 released meta alt released H
+72 72 0111 pressed shift meta alt pressed H
+72 72 0111 released shift meta alt released H
+72 72 1000 pressed ctrl pressed H
+72 72 1000 released ctrl released H
+72 72 1001 pressed shift ctrl pressed H
+72 72 1001 released shift ctrl released H
+72 72 1010 pressed ctrl meta pressed H
+72 72 1010 released ctrl meta released H
+72 72 1011 pressed shift ctrl meta pressed H
+72 72 1011 released shift ctrl meta released H
+72 72 1100 pressed ctrl alt pressed H
+72 72 1100 released ctrl alt released H
+72 72 1101 pressed shift ctrl alt pressed H
+72 72 1101 released shift ctrl alt released H
+72 72 1110 pressed ctrl meta alt pressed H
+72 72 1110 released ctrl meta alt released H
+72 72 1111 pressed shift ctrl meta alt pressed H
+72 72 1111 released shift ctrl meta alt released H
+73 73 0000 pressed pressed I
+73 73 0000 released released I
+73 73 0001 pressed shift pressed I
+73 73 0001 released shift released I
+73 73 0010 pressed meta pressed I
+73 73 0010 released meta released I
+73 73 0011 pressed shift meta pressed I
+73 73 0011 released shift meta released I
+73 73 0100 pressed alt pressed I
+73 73 0100 released alt released I
+73 73 0101 pressed shift alt pressed I
+73 73 0101 released shift alt released I
+73 73 0110 pressed meta alt pressed I
+73 73 0110 released meta alt released I
+73 73 0111 pressed shift meta alt pressed I
+73 73 0111 released shift meta alt released I
+73 73 1000 pressed ctrl pressed I
+73 73 1000 released ctrl released I
+73 73 1001 pressed shift ctrl pressed I
+73 73 1001 released shift ctrl released I
+73 73 1010 pressed ctrl meta pressed I
+73 73 1010 released ctrl meta released I
+73 73 1011 pressed shift ctrl meta pressed I
+73 73 1011 released shift ctrl meta released I
+73 73 1100 pressed ctrl alt pressed I
+73 73 1100 released ctrl alt released I
+73 73 1101 pressed shift ctrl alt pressed I
+73 73 1101 released shift ctrl alt released I
+73 73 1110 pressed ctrl meta alt pressed I
+73 73 1110 released ctrl meta alt released I
+73 73 1111 pressed shift ctrl meta alt pressed I
+73 73 1111 released shift ctrl meta alt released I
+74 74 0000 pressed pressed J
+74 74 0000 released released J
+74 74 0001 pressed shift pressed J
+74 74 0001 released shift released J
+74 74 0010 pressed meta pressed J
+74 74 0010 released meta released J
+74 74 0011 pressed shift meta pressed J
+74 74 0011 released shift meta released J
+74 74 0100 pressed alt pressed J
+74 74 0100 released alt released J
+74 74 0101 pressed shift alt pressed J
+74 74 0101 released shift alt released J
+74 74 0110 pressed meta alt pressed J
+74 74 0110 released meta alt released J
+74 74 0111 pressed shift meta alt pressed J
+74 74 0111 released shift meta alt released J
+74 74 1000 pressed ctrl pressed J
+74 74 1000 released ctrl released J
+74 74 1001 pressed shift ctrl pressed J
+74 74 1001 released shift ctrl released J
+74 74 1010 pressed ctrl meta pressed J
+74 74 1010 released ctrl meta released J
+74 74 1011 pressed shift ctrl meta pressed J
+74 74 1011 released shift ctrl meta released J
+74 74 1100 pressed ctrl alt pressed J
+74 74 1100 released ctrl alt released J
+74 74 1101 pressed shift ctrl alt pressed J
+74 74 1101 released shift ctrl alt released J
+74 74 1110 pressed ctrl meta alt pressed J
+74 74 1110 released ctrl meta alt released J
+74 74 1111 pressed shift ctrl meta alt pressed J
+74 74 1111 released shift ctrl meta alt released J
+75 75 0000 pressed pressed K
+75 75 0000 released released K
+75 75 0001 pressed shift pressed K
+75 75 0001 released shift released K
+75 75 0010 pressed meta pressed K
+75 75 0010 released meta released K
+75 75 0011 pressed shift meta pressed K
+75 75 0011 released shift meta released K
+75 75 0100 pressed alt pressed K
+75 75 0100 released alt released K
+75 75 0101 pressed shift alt pressed K
+75 75 0101 released shift alt released K
+75 75 0110 pressed meta alt pressed K
+75 75 0110 released meta alt released K
+75 75 0111 pressed shift meta alt pressed K
+75 75 0111 released shift meta alt released K
+75 75 1000 pressed ctrl pressed K
+75 75 1000 released ctrl released K
+75 75 1001 pressed shift ctrl pressed K
+75 75 1001 released shift ctrl released K
+75 75 1010 pressed ctrl meta pressed K
+75 75 1010 released ctrl meta released K
+75 75 1011 pressed shift ctrl meta pressed K
+75 75 1011 released shift ctrl meta released K
+75 75 1100 pressed ctrl alt pressed K
+75 75 1100 released ctrl alt released K
+75 75 1101 pressed shift ctrl alt pressed K
+75 75 1101 released shift ctrl alt released K
+75 75 1110 pressed ctrl meta alt pressed K
+75 75 1110 released ctrl meta alt released K
+75 75 1111 pressed shift ctrl meta alt pressed K
+75 75 1111 released shift ctrl meta alt released K
+76 76 0000 pressed pressed L
+76 76 0000 released released L
+76 76 0001 pressed shift pressed L
+76 76 0001 released shift released L
+76 76 0010 pressed meta pressed L
+76 76 0010 released meta released L
+76 76 0011 pressed shift meta pressed L
+76 76 0011 released shift meta released L
+76 76 0100 pressed alt pressed L
+76 76 0100 released alt released L
+76 76 0101 pressed shift alt pressed L
+76 76 0101 released shift alt released L
+76 76 0110 pressed meta alt pressed L
+76 76 0110 released meta alt released L
+76 76 0111 pressed shift meta alt pressed L
+76 76 0111 released shift meta alt released L
+76 76 1000 pressed ctrl pressed L
+76 76 1000 released ctrl released L
+76 76 1001 pressed shift ctrl pressed L
+76 76 1001 released shift ctrl released L
+76 76 1010 pressed ctrl meta pressed L
+76 76 1010 released ctrl meta released L
+76 76 1011 pressed shift ctrl meta pressed L
+76 76 1011 released shift ctrl meta released L
+76 76 1100 pressed ctrl alt pressed L
+76 76 1100 released ctrl alt released L
+76 76 1101 pressed shift ctrl alt pressed L
+76 76 1101 released shift ctrl alt released L
+76 76 1110 pressed ctrl meta alt pressed L
+76 76 1110 released ctrl meta alt released L
+76 76 1111 pressed shift ctrl meta alt pressed L
+76 76 1111 released shift ctrl meta alt released L
+77 77 0000 pressed pressed M
+77 77 0000 released released M
+77 77 0001 pressed shift pressed M
+77 77 0001 released shift released M
+77 77 0010 pressed meta pressed M
+77 77 0010 released meta released M
+77 77 0011 pressed shift meta pressed M
+77 77 0011 released shift meta released M
+77 77 0100 pressed alt pressed M
+77 77 0100 released alt released M
+77 77 0101 pressed shift alt pressed M
+77 77 0101 released shift alt released M
+77 77 0110 pressed meta alt pressed M
+77 77 0110 released meta alt released M
+77 77 0111 pressed shift meta alt pressed M
+77 77 0111 released shift meta alt released M
+77 77 1000 pressed ctrl pressed M
+77 77 1000 released ctrl released M
+77 77 1001 pressed shift ctrl pressed M
+77 77 1001 released shift ctrl released M
+77 77 1010 pressed ctrl meta pressed M
+77 77 1010 released ctrl meta released M
+77 77 1011 pressed shift ctrl meta pressed M
+77 77 1011 released shift ctrl meta released M
+77 77 1100 pressed ctrl alt pressed M
+77 77 1100 released ctrl alt released M
+77 77 1101 pressed shift ctrl alt pressed M
+77 77 1101 released shift ctrl alt released M
+77 77 1110 pressed ctrl meta alt pressed M
+77 77 1110 released ctrl meta alt released M
+77 77 1111 pressed shift ctrl meta alt pressed M
+77 77 1111 released shift ctrl meta alt released M
+78 78 0000 pressed pressed N
+78 78 0000 released released N
+78 78 0001 pressed shift pressed N
+78 78 0001 released shift released N
+78 78 0010 pressed meta pressed N
+78 78 0010 released meta released N
+78 78 0011 pressed shift meta pressed N
+78 78 0011 released shift meta released N
+78 78 0100 pressed alt pressed N
+78 78 0100 released alt released N
+78 78 0101 pressed shift alt pressed N
+78 78 0101 released shift alt released N
+78 78 0110 pressed meta alt pressed N
+78 78 0110 released meta alt released N
+78 78 0111 pressed shift meta alt pressed N
+78 78 0111 released shift meta alt released N
+78 78 1000 pressed ctrl pressed N
+78 78 1000 released ctrl released N
+78 78 1001 pressed shift ctrl pressed N
+78 78 1001 released shift ctrl released N
+78 78 1010 pressed ctrl meta pressed N
+78 78 1010 released ctrl meta released N
+78 78 1011 pressed shift ctrl meta pressed N
+78 78 1011 released shift ctrl meta released N
+78 78 1100 pressed ctrl alt pressed N
+78 78 1100 released ctrl alt released N
+78 78 1101 pressed shift ctrl alt pressed N
+78 78 1101 released shift ctrl alt released N
+78 78 1110 pressed ctrl meta alt pressed N
+78 78 1110 released ctrl meta alt released N
+78 78 1111 pressed shift ctrl meta alt pressed N
+78 78 1111 released shift ctrl meta alt released N
+79 79 0000 pressed pressed O
+79 79 0000 released released O
+79 79 0001 pressed shift pressed O
+79 79 0001 released shift released O
+79 79 0010 pressed meta pressed O
+79 79 0010 released meta released O
+79 79 0011 pressed shift meta pressed O
+79 79 0011 released shift meta released O
+79 79 0100 pressed alt pressed O
+79 79 0100 released alt released O
+79 79 0101 pressed shift alt pressed O
+79 79 0101 released shift alt released O
+79 79 0110 pressed meta alt pressed O
+79 79 0110 released meta alt released O
+79 79 0111 pressed shift meta alt pressed O
+79 79 0111 released shift meta alt released O
+79 79 1000 pressed ctrl pressed O
+79 79 1000 released ctrl released O
+79 79 1001 pressed shift ctrl pressed O
+79 79 1001 released shift ctrl released O
+79 79 1010 pressed ctrl meta pressed O
+79 79 1010 released ctrl meta released O
+79 79 1011 pressed shift ctrl meta pressed O
+79 79 1011 released shift ctrl meta released O
+79 79 1100 pressed ctrl alt pressed O
+79 79 1100 released ctrl alt released O
+79 79 1101 pressed shift ctrl alt pressed O
+79 79 1101 released shift ctrl alt released O
+79 79 1110 pressed ctrl meta alt pressed O
+79 79 1110 released ctrl meta alt released O
+79 79 1111 pressed shift ctrl meta alt pressed O
+79 79 1111 released shift ctrl meta alt released O
+80 80 0000 pressed pressed P
+80 80 0000 released released P
+80 80 0001 pressed shift pressed P
+80 80 0001 released shift released P
+80 80 0010 pressed meta pressed P
+80 80 0010 released meta released P
+80 80 0011 pressed shift meta pressed P
+80 80 0011 released shift meta released P
+80 80 0100 pressed alt pressed P
+80 80 0100 released alt released P
+80 80 0101 pressed shift alt pressed P
+80 80 0101 released shift alt released P
+80 80 0110 pressed meta alt pressed P
+80 80 0110 released meta alt released P
+80 80 0111 pressed shift meta alt pressed P
+80 80 0111 released shift meta alt released P
+80 80 1000 pressed ctrl pressed P
+80 80 1000 released ctrl released P
+80 80 1001 pressed shift ctrl pressed P
+80 80 1001 released shift ctrl released P
+80 80 1010 pressed ctrl meta pressed P
+80 80 1010 released ctrl meta released P
+80 80 1011 pressed shift ctrl meta pressed P
+80 80 1011 released shift ctrl meta released P
+80 80 1100 pressed ctrl alt pressed P
+80 80 1100 released ctrl alt released P
+80 80 1101 pressed shift ctrl alt pressed P
+80 80 1101 released shift ctrl alt released P
+80 80 1110 pressed ctrl meta alt pressed P
+80 80 1110 released ctrl meta alt released P
+80 80 1111 pressed shift ctrl meta alt pressed P
+80 80 1111 released shift ctrl meta alt released P
+81 81 0000 pressed pressed Q
+81 81 0000 released released Q
+81 81 0001 pressed shift pressed Q
+81 81 0001 released shift released Q
+81 81 0010 pressed meta pressed Q
+81 81 0010 released meta released Q
+81 81 0011 pressed shift meta pressed Q
+81 81 0011 released shift meta released Q
+81 81 0100 pressed alt pressed Q
+81 81 0100 released alt released Q
+81 81 0101 pressed shift alt pressed Q
+81 81 0101 released shift alt released Q
+81 81 0110 pressed meta alt pressed Q
+81 81 0110 released meta alt released Q
+81 81 0111 pressed shift meta alt pressed Q
+81 81 0111 released shift meta alt released Q
+81 81 1000 pressed ctrl pressed Q
+81 81 1000 released ctrl released Q
+81 81 1001 pressed shift ctrl pressed Q
+81 81 1001 released shift ctrl released Q
+81 81 1010 pressed ctrl meta pressed Q
+81 81 1010 released ctrl meta released Q
+81 81 1011 pressed shift ctrl meta pressed Q
+81 81 1011 released shift ctrl meta released Q
+81 81 1100 pressed ctrl alt pressed Q
+81 81 1100 released ctrl alt released Q
+81 81 1101 pressed shift ctrl alt pressed Q
+81 81 1101 released shift ctrl alt released Q
+81 81 1110 pressed ctrl meta alt pressed Q
+81 81 1110 released ctrl meta alt released Q
+81 81 1111 pressed shift ctrl meta alt pressed Q
+81 81 1111 released shift ctrl meta alt released Q
+82 82 0000 pressed pressed R
+82 82 0000 released released R
+82 82 0001 pressed shift pressed R
+82 82 0001 released shift released R
+82 82 0010 pressed meta pressed R
+82 82 0010 released meta released R
+82 82 0011 pressed shift meta pressed R
+82 82 0011 released shift meta released R
+82 82 0100 pressed alt pressed R
+82 82 0100 released alt released R
+82 82 0101 pressed shift alt pressed R
+82 82 0101 released shift alt released R
+82 82 0110 pressed meta alt pressed R
+82 82 0110 released meta alt released R
+82 82 0111 pressed shift meta alt pressed R
+82 82 0111 released shift meta alt released R
+82 82 1000 pressed ctrl pressed R
+82 82 1000 released ctrl released R
+82 82 1001 pressed shift ctrl pressed R
+82 82 1001 released shift ctrl released R
+82 82 1010 pressed ctrl meta pressed R
+82 82 1010 released ctrl meta released R
+82 82 1011 pressed shift ctrl meta pressed R
+82 82 1011 released shift ctrl meta released R
+82 82 1100 pressed ctrl alt pressed R
+82 82 1100 released ctrl alt released R
+82 82 1101 pressed shift ctrl alt pressed R
+82 82 1101 released shift ctrl alt released R
+82 82 1110 pressed ctrl meta alt pressed R
+82 82 1110 released ctrl meta alt released R
+82 82 1111 pressed shift ctrl meta alt pressed R
+82 82 1111 released shift ctrl meta alt released R
+83 83 0000 pressed pressed S
+83 83 0000 released released S
+83 83 0001 pressed shift pressed S
+83 83 0001 released shift released S
+83 83 0010 pressed meta pressed S
+83 83 0010 released meta released S
+83 83 0011 pressed shift meta pressed S
+83 83 0011 released shift meta released S
+83 83 0100 pressed alt pressed S
+83 83 0100 released alt released S
+83 83 0101 pressed shift alt pressed S
+83 83 0101 released shift alt released S
+83 83 0110 pressed meta alt pressed S
+83 83 0110 released meta alt released S
+83 83 0111 pressed shift meta alt pressed S
+83 83 0111 released shift meta alt released S
+83 83 1000 pressed ctrl pressed S
+83 83 1000 released ctrl released S
+83 83 1001 pressed shift ctrl pressed S
+83 83 1001 released shift ctrl released S
+83 83 1010 pressed ctrl meta pressed S
+83 83 1010 released ctrl meta released S
+83 83 1011 pressed shift ctrl meta pressed S
+83 83 1011 released shift ctrl meta released S
+83 83 1100 pressed ctrl alt pressed S
+83 83 1100 released ctrl alt released S
+83 83 1101 pressed shift ctrl alt pressed S
+83 83 1101 released shift ctrl alt released S
+83 83 1110 pressed ctrl meta alt pressed S
+83 83 1110 released ctrl meta alt released S
+83 83 1111 pressed shift ctrl meta alt pressed S
+83 83 1111 released shift ctrl meta alt released S
+84 84 0000 pressed pressed T
+84 84 0000 released released T
+84 84 0001 pressed shift pressed T
+84 84 0001 released shift released T
+84 84 0010 pressed meta pressed T
+84 84 0010 released meta released T
+84 84 0011 pressed shift meta pressed T
+84 84 0011 released shift meta released T
+84 84 0100 pressed alt pressed T
+84 84 0100 released alt released T
+84 84 0101 pressed shift alt pressed T
+84 84 0101 released shift alt released T
+84 84 0110 pressed meta alt pressed T
+84 84 0110 released meta alt released T
+84 84 0111 pressed shift meta alt pressed T
+84 84 0111 released shift meta alt released T
+84 84 1000 pressed ctrl pressed T
+84 84 1000 released ctrl released T
+84 84 1001 pressed shift ctrl pressed T
+84 84 1001 released shift ctrl released T
+84 84 1010 pressed ctrl meta pressed T
+84 84 1010 released ctrl meta released T
+84 84 1011 pressed shift ctrl meta pressed T
+84 84 1011 released shift ctrl meta released T
+84 84 1100 pressed ctrl alt pressed T
+84 84 1100 released ctrl alt released T
+84 84 1101 pressed shift ctrl alt pressed T
+84 84 1101 released shift ctrl alt released T
+84 84 1110 pressed ctrl meta alt pressed T
+84 84 1110 released ctrl meta alt released T
+84 84 1111 pressed shift ctrl meta alt pressed T
+84 84 1111 released shift ctrl meta alt released T
+85 85 0000 pressed pressed U
+85 85 0000 released released U
+85 85 0001 pressed shift pressed U
+85 85 0001 released shift released U
+85 85 0010 pressed meta pressed U
+85 85 0010 released meta released U
+85 85 0011 pressed shift meta pressed U
+85 85 0011 released shift meta released U
+85 85 0100 pressed alt pressed U
+85 85 0100 released alt released U
+85 85 0101 pressed shift alt pressed U
+85 85 0101 released shift alt released U
+85 85 0110 pressed meta alt pressed U
+85 85 0110 released meta alt released U
+85 85 0111 pressed shift meta alt pressed U
+85 85 0111 released shift meta alt released U
+85 85 1000 pressed ctrl pressed U
+85 85 1000 released ctrl released U
+85 85 1001 pressed shift ctrl pressed U
+85 85 1001 released shift ctrl released U
+85 85 1010 pressed ctrl meta pressed U
+85 85 1010 released ctrl meta released U
+85 85 1011 pressed shift ctrl meta pressed U
+85 85 1011 released shift ctrl meta released U
+85 85 1100 pressed ctrl alt pressed U
+85 85 1100 released ctrl alt released U
+85 85 1101 pressed shift ctrl alt pressed U
+85 85 1101 released shift ctrl alt released U
+85 85 1110 pressed ctrl meta alt pressed U
+85 85 1110 released ctrl meta alt released U
+85 85 1111 pressed shift ctrl meta alt pressed U
+85 85 1111 released shift ctrl meta alt released U
+86 86 0000 pressed pressed V
+86 86 0000 released released V
+86 86 0001 pressed shift pressed V
+86 86 0001 released shift released V
+86 86 0010 pressed meta pressed V
+86 86 0010 released meta released V
+86 86 0011 pressed shift meta pressed V
+86 86 0011 released shift meta released V
+86 86 0100 pressed alt pressed V
+86 86 0100 released alt released V
+86 86 0101 pressed shift alt pressed V
+86 86 0101 released shift alt released V
+86 86 0110 pressed meta alt pressed V
+86 86 0110 released meta alt released V
+86 86 0111 pressed shift meta alt pressed V
+86 86 0111 released shift meta alt released V
+86 86 1000 pressed ctrl pressed V
+86 86 1000 released ctrl released V
+86 86 1001 pressed shift ctrl pressed V
+86 86 1001 released shift ctrl released V
+86 86 1010 pressed ctrl meta pressed V
+86 86 1010 released ctrl meta released V
+86 86 1011 pressed shift ctrl meta pressed V
+86 86 1011 released shift ctrl meta released V
+86 86 1100 pressed ctrl alt pressed V
+86 86 1100 released ctrl alt released V
+86 86 1101 pressed shift ctrl alt pressed V
+86 86 1101 released shift ctrl alt released V
+86 86 1110 pressed ctrl meta alt pressed V
+86 86 1110 released ctrl meta alt released V
+86 86 1111 pressed shift ctrl meta alt pressed V
+86 86 1111 released shift ctrl meta alt released V
+87 87 0000 pressed pressed W
+87 87 0000 released released W
+87 87 0001 pressed shift pressed W
+87 87 0001 released shift released W
+87 87 0010 pressed meta pressed W
+87 87 0010 released meta released W
+87 87 0011 pressed shift meta pressed W
+87 87 0011 released shift meta released W
+87 87 0100 pressed alt pressed W
+87 87 0100 released alt released W
+87 87 0101 pressed shift alt pressed W
+87 87 0101 released shift alt released W
+87 87 0110 pressed meta alt pressed W
+87 87 0110 released meta alt released W
+87 87 0111 pressed shift meta alt pressed W
+87 87 0111 released shift meta alt released W
+87 87 1000 pressed ctrl pressed W
+87 87 1000 released ctrl released W
+87 87 1001 pressed shift ctrl pressed W
+87 87 1001 released shift ctrl released W
+87 87 1010 pressed ctrl meta pressed W
+87 87 1010 released ctrl meta released W
+87 87 1011 pressed shift ctrl meta pressed W
+87 87 1011 released shift ctrl meta released W
+87 87 1100 pressed ctrl alt pressed W
+87 87 1100 released ctrl alt released W
+87 87 1101 pressed shift ctrl alt pressed W
+87 87 1101 released shift ctrl alt released W
+87 87 1110 pressed ctrl meta alt pressed W
+87 87 1110 released ctrl meta alt released W
+87 87 1111 pressed shift ctrl meta alt pressed W
+87 87 1111 released shift ctrl meta alt released W
+88 88 0000 pressed pressed X
+88 88 0000 released released X
+88 88 0001 pressed shift pressed X
+88 88 0001 released shift released X
+88 88 0010 pressed meta pressed X
+88 88 0010 released meta released X
+88 88 0011 pressed shift meta pressed X
+88 88 0011 released shift meta released X
+88 88 0100 pressed alt pressed X
+88 88 0100 released alt released X
+88 88 0101 pressed shift alt pressed X
+88 88 0101 released shift alt released X
+88 88 0110 pressed meta alt pressed X
+88 88 0110 released meta alt released X
+88 88 0111 pressed shift meta alt pressed X
+88 88 0111 released shift meta alt released X
+88 88 1000 pressed ctrl pressed X
+88 88 1000 released ctrl released X
+88 88 1001 pressed shift ctrl pressed X
+88 88 1001 released shift ctrl released X
+88 88 1010 pressed ctrl meta pressed X
+88 88 1010 released ctrl meta released X
+88 88 1011 pressed shift ctrl meta pressed X
+88 88 1011 released shift ctrl meta released X
+88 88 1100 pressed ctrl alt pressed X
+88 88 1100 released ctrl alt released X
+88 88 1101 pressed shift ctrl alt pressed X
+88 88 1101 released shift ctrl alt released X
+88 88 1110 pressed ctrl meta alt pressed X
+88 88 1110 released ctrl meta alt released X
+88 88 1111 pressed shift ctrl meta alt pressed X
+88 88 1111 released shift ctrl meta alt released X
+89 89 0000 pressed pressed Y
+89 89 0000 released released Y
+89 89 0001 pressed shift pressed Y
+89 89 0001 released shift released Y
+89 89 0010 pressed meta pressed Y
+89 89 0010 released meta released Y
+89 89 0011 pressed shift meta pressed Y
+89 89 0011 released shift meta released Y
+89 89 0100 pressed alt pressed Y
+89 89 0100 released alt released Y
+89 89 0101 pressed shift alt pressed Y
+89 89 0101 released shift alt released Y
+89 89 0110 pressed meta alt pressed Y
+89 89 0110 released meta alt released Y
+89 89 0111 pressed shift meta alt pressed Y
+89 89 0111 released shift meta alt released Y
+89 89 1000 pressed ctrl pressed Y
+89 89 1000 released ctrl released Y
+89 89 1001 pressed shift ctrl pressed Y
+89 89 1001 released shift ctrl released Y
+89 89 1010 pressed ctrl meta pressed Y
+89 89 1010 released ctrl meta released Y
+89 89 1011 pressed shift ctrl meta pressed Y
+89 89 1011 released shift ctrl meta released Y
+89 89 1100 pressed ctrl alt pressed Y
+89 89 1100 released ctrl alt released Y
+89 89 1101 pressed shift ctrl alt pressed Y
+89 89 1101 released shift ctrl alt released Y
+89 89 1110 pressed ctrl meta alt pressed Y
+89 89 1110 released ctrl meta alt released Y
+89 89 1111 pressed shift ctrl meta alt pressed Y
+89 89 1111 released shift ctrl meta alt released Y
+90 90 0000 pressed pressed Z
+90 90 0000 released released Z
+90 90 0001 pressed shift pressed Z
+90 90 0001 released shift released Z
+90 90 0010 pressed meta pressed Z
+90 90 0010 released meta released Z
+90 90 0011 pressed shift meta pressed Z
+90 90 0011 released shift meta released Z
+90 90 0100 pressed alt pressed Z
+90 90 0100 released alt released Z
+90 90 0101 pressed shift alt pressed Z
+90 90 0101 released shift alt released Z
+90 90 0110 pressed meta alt pressed Z
+90 90 0110 released meta alt released Z
+90 90 0111 pressed shift meta alt pressed Z
+90 90 0111 released shift meta alt released Z
+90 90 1000 pressed ctrl pressed Z
+90 90 1000 released ctrl released Z
+90 90 1001 pressed shift ctrl pressed Z
+90 90 1001 released shift ctrl released Z
+90 90 1010 pressed ctrl meta pressed Z
+90 90 1010 released ctrl meta released Z
+90 90 1011 pressed shift ctrl meta pressed Z
+90 90 1011 released shift ctrl meta released Z
+90 90 1100 pressed ctrl alt pressed Z
+90 90 1100 released ctrl alt released Z
+90 90 1101 pressed shift ctrl alt pressed Z
+90 90 1101 released shift ctrl alt released Z
+90 90 1110 pressed ctrl meta alt pressed Z
+90 90 1110 released ctrl meta alt released Z
+90 90 1111 pressed shift ctrl meta alt pressed Z
+90 90 1111 released shift ctrl meta alt released Z
+91 157 0000 pressed pressed META
+91 157 0000 released released META
+91 157 0001 pressed shift pressed META
+91 157 0001 released shift released META
+91 157 0010 pressed meta pressed META
+91 157 0010 released meta released META
+91 157 0011 pressed shift meta pressed META
+91 157 0011 released shift meta released META
+91 157 0100 pressed alt pressed META
+91 157 0100 released alt released META
+91 157 0101 pressed shift alt pressed META
+91 157 0101 released shift alt released META
+91 157 0110 pressed meta alt pressed META
+91 157 0110 released meta alt released META
+91 157 0111 pressed shift meta alt pressed META
+91 157 0111 released shift meta alt released META
+91 157 1000 pressed ctrl pressed META
+91 157 1000 released ctrl released META
+91 157 1001 pressed shift ctrl pressed META
+91 157 1001 released shift ctrl released META
+91 157 1010 pressed ctrl meta pressed META
+91 157 1010 released ctrl meta released META
+91 157 1011 pressed shift ctrl meta pressed META
+91 157 1011 released shift ctrl meta released META
+91 157 1100 pressed ctrl alt pressed META
+91 157 1100 released ctrl alt released META
+91 157 1101 pressed shift ctrl alt pressed META
+91 157 1101 released shift ctrl alt released META
+91 157 1110 pressed ctrl meta alt pressed META
+91 157 1110 released ctrl meta alt released META
+91 157 1111 pressed shift ctrl meta alt pressed META
+91 157 1111 released shift ctrl meta alt released META
+92 157 0000 pressed pressed META
+92 157 0000 released released META
+92 157 0001 pressed shift pressed META
+92 157 0001 released shift released META
+92 157 0010 pressed meta pressed META
+92 157 0010 released meta released META
+92 157 0011 pressed shift meta pressed META
+92 157 0011 released shift meta released META
+92 157 0100 pressed alt pressed META
+92 157 0100 released alt released META
+92 157 0101 pressed shift alt pressed META
+92 157 0101 released shift alt released META
+92 157 0110 pressed meta alt pressed META
+92 157 0110 released meta alt released META
+92 157 0111 pressed shift meta alt pressed META
+92 157 0111 released shift meta alt released META
+92 157 1000 pressed ctrl pressed META
+92 157 1000 released ctrl released META
+92 157 1001 pressed shift ctrl pressed META
+92 157 1001 released shift ctrl released META
+92 157 1010 pressed ctrl meta pressed META
+92 157 1010 released ctrl meta released META
+92 157 1011 pressed shift ctrl meta pressed META
+92 157 1011 released shift ctrl meta released META
+92 157 1100 pressed ctrl alt pressed META
+92 157 1100 released ctrl alt released META
+92 157 1101 pressed shift ctrl alt pressed META
+92 157 1101 released shift ctrl alt released META
+92 157 1110 pressed ctrl meta alt pressed META
+92 157 1110 released ctrl meta alt released META
+92 157 1111 pressed shift ctrl meta alt pressed META
+92 157 1111 released shift ctrl meta alt released META
+96 96 0000 pressed pressed NUMPAD0
+96 96 0000 released released NUMPAD0
+96 96 0001 pressed shift pressed NUMPAD0
+96 96 0001 released shift released NUMPAD0
+96 96 0010 pressed meta pressed NUMPAD0
+96 96 0010 released meta released NUMPAD0
+96 96 0011 pressed shift meta pressed NUMPAD0
+96 96 0011 released shift meta released NUMPAD0
+96 96 0100 pressed alt pressed NUMPAD0
+96 96 0100 released alt released NUMPAD0
+96 96 0101 pressed shift alt pressed NUMPAD0
+96 96 0101 released shift alt released NUMPAD0
+96 96 0110 pressed meta alt pressed NUMPAD0
+96 96 0110 released meta alt released NUMPAD0
+96 96 0111 pressed shift meta alt pressed NUMPAD0
+96 96 0111 released shift meta alt released NUMPAD0
+96 96 1000 pressed ctrl pressed NUMPAD0
+96 96 1000 released ctrl released NUMPAD0
+96 96 1001 pressed shift ctrl pressed NUMPAD0
+96 96 1001 released shift ctrl released NUMPAD0
+96 96 1010 pressed ctrl meta pressed NUMPAD0
+96 96 1010 released ctrl meta released NUMPAD0
+96 96 1011 pressed shift ctrl meta pressed NUMPAD0
+96 96 1011 released shift ctrl meta released NUMPAD0
+96 96 1100 pressed ctrl alt pressed NUMPAD0
+96 96 1100 released ctrl alt released NUMPAD0
+96 96 1101 pressed shift ctrl alt pressed NUMPAD0
+96 96 1101 released shift ctrl alt released NUMPAD0
+96 96 1110 pressed ctrl meta alt pressed NUMPAD0
+96 96 1110 released ctrl meta alt released NUMPAD0
+96 96 1111 pressed shift ctrl meta alt pressed NUMPAD0
+96 96 1111 released shift ctrl meta alt released NUMPAD0
+97 97 0000 pressed pressed NUMPAD1
+97 97 0000 released released NUMPAD1
+97 97 0001 pressed shift pressed NUMPAD1
+97 97 0001 released shift released NUMPAD1
+97 97 0010 pressed meta pressed NUMPAD1
+97 97 0010 released meta released NUMPAD1
+97 97 0011 pressed shift meta pressed NUMPAD1
+97 97 0011 released shift meta released NUMPAD1
+97 97 0100 pressed alt pressed NUMPAD1
+97 97 0100 released alt released NUMPAD1
+97 97 0101 pressed shift alt pressed NUMPAD1
+97 97 0101 released shift alt released NUMPAD1
+97 97 0110 pressed meta alt pressed NUMPAD1
+97 97 0110 released meta alt released NUMPAD1
+97 97 0111 pressed shift meta alt pressed NUMPAD1
+97 97 0111 released shift meta alt released NUMPAD1
+97 97 1000 pressed ctrl pressed NUMPAD1
+97 97 1000 released ctrl released NUMPAD1
+97 97 1001 pressed shift ctrl pressed NUMPAD1
+97 97 1001 released shift ctrl released NUMPAD1
+97 97 1010 pressed ctrl meta pressed NUMPAD1
+97 97 1010 released ctrl meta released NUMPAD1
+97 97 1011 pressed shift ctrl meta pressed NUMPAD1
+97 97 1011 released shift ctrl meta released NUMPAD1
+97 97 1100 pressed ctrl alt pressed NUMPAD1
+97 97 1100 released ctrl alt released NUMPAD1
+97 97 1101 pressed shift ctrl alt pressed NUMPAD1
+97 97 1101 released shift ctrl alt released NUMPAD1
+97 97 1110 pressed ctrl meta alt pressed NUMPAD1
+97 97 1110 released ctrl meta alt released NUMPAD1
+97 97 1111 pressed shift ctrl meta alt pressed NUMPAD1
+97 97 1111 released shift ctrl meta alt released NUMPAD1
+98 98 0000 pressed pressed NUMPAD2
+98 98 0000 released released NUMPAD2
+98 98 0001 pressed shift pressed NUMPAD2
+98 98 0001 released shift released NUMPAD2
+98 98 0010 pressed meta pressed NUMPAD2
+98 98 0010 released meta released NUMPAD2
+98 98 0011 pressed shift meta pressed NUMPAD2
+98 98 0011 released shift meta released NUMPAD2
+98 98 0100 pressed alt pressed NUMPAD2
+98 98 0100 released alt released NUMPAD2
+98 98 0101 pressed shift alt pressed NUMPAD2
+98 98 0101 released shift alt released NUMPAD2
+98 98 0110 pressed meta alt pressed NUMPAD2
+98 98 0110 released meta alt released NUMPAD2
+98 98 0111 pressed shift meta alt pressed NUMPAD2
+98 98 0111 released shift meta alt released NUMPAD2
+98 98 1000 pressed ctrl pressed NUMPAD2
+98 98 1000 released ctrl released NUMPAD2
+98 98 1001 pressed shift ctrl pressed NUMPAD2
+98 98 1001 released shift ctrl released NUMPAD2
+98 98 1010 pressed ctrl meta pressed NUMPAD2
+98 98 1010 released ctrl meta released NUMPAD2
+98 98 1011 pressed shift ctrl meta pressed NUMPAD2
+98 98 1011 released shift ctrl meta released NUMPAD2
+98 98 1100 pressed ctrl alt pressed NUMPAD2
+98 98 1100 released ctrl alt released NUMPAD2
+98 98 1101 pressed shift ctrl alt pressed NUMPAD2
+98 98 1101 released shift ctrl alt released NUMPAD2
+98 98 1110 pressed ctrl meta alt pressed NUMPAD2
+98 98 1110 released ctrl meta alt released NUMPAD2
+98 98 1111 pressed shift ctrl meta alt pressed NUMPAD2
+98 98 1111 released shift ctrl meta alt released NUMPAD2
+99 99 0000 pressed pressed NUMPAD3
+99 99 0000 released released NUMPAD3
+99 99 0001 pressed shift pressed NUMPAD3
+99 99 0001 released shift released NUMPAD3
+99 99 0010 pressed meta pressed NUMPAD3
+99 99 0010 released meta released NUMPAD3
+99 99 0011 pressed shift meta pressed NUMPAD3
+99 99 0011 released shift meta released NUMPAD3
+99 99 0100 pressed alt pressed NUMPAD3
+99 99 0100 released alt released NUMPAD3
+99 99 0101 pressed shift alt pressed NUMPAD3
+99 99 0101 released shift alt released NUMPAD3
+99 99 0110 pressed meta alt pressed NUMPAD3
+99 99 0110 released meta alt released NUMPAD3
+99 99 0111 pressed shift meta alt pressed NUMPAD3
+99 99 0111 released shift meta alt released NUMPAD3
+99 99 1000 pressed ctrl pressed NUMPAD3
+99 99 1000 released ctrl released NUMPAD3
+99 99 1001 pressed shift ctrl pressed NUMPAD3
+99 99 1001 released shift ctrl released NUMPAD3
+99 99 1010 pressed ctrl meta pressed NUMPAD3
+99 99 1010 released ctrl meta released NUMPAD3
+99 99 1011 pressed shift ctrl meta pressed NUMPAD3
+99 99 1011 released shift ctrl meta released NUMPAD3
+99 99 1100 pressed ctrl alt pressed NUMPAD3
+99 99 1100 released ctrl alt released NUMPAD3
+99 99 1101 pressed shift ctrl alt pressed NUMPAD3
+99 99 1101 released shift ctrl alt released NUMPAD3
+99 99 1110 pressed ctrl meta alt pressed NUMPAD3
+99 99 1110 released ctrl meta alt released NUMPAD3
+99 99 1111 pressed shift ctrl meta alt pressed NUMPAD3
+99 99 1111 released shift ctrl meta alt released NUMPAD3
+100 100 0000 pressed pressed NUMPAD4
+100 100 0000 released released NUMPAD4
+100 100 0001 pressed shift pressed NUMPAD4
+100 100 0001 released shift released NUMPAD4
+100 100 0010 pressed meta pressed NUMPAD4
+100 100 0010 released meta released NUMPAD4
+100 100 0011 pressed shift meta pressed NUMPAD4
+100 100 0011 released shift meta released NUMPAD4
+100 100 0100 pressed alt pressed NUMPAD4
+100 100 0100 released alt released NUMPAD4
+100 100 0101 pressed shift alt pressed NUMPAD4
+100 100 0101 released shift alt released NUMPAD4
+100 100 0110 pressed meta alt pressed NUMPAD4
+100 100 0110 released meta alt released NUMPAD4
+100 100 0111 pressed shift meta alt pressed NUMPAD4
+100 100 0111 released shift meta alt released NUMPAD4
+100 100 1000 pressed ctrl pressed NUMPAD4
+100 100 1000 released ctrl released NUMPAD4
+100 100 1001 pressed shift ctrl pressed NUMPAD4
+100 100 1001 released shift ctrl released NUMPAD4
+100 100 1010 pressed ctrl meta pressed NUMPAD4
+100 100 1010 released ctrl meta released NUMPAD4
+100 100 1011 pressed shift ctrl meta pressed NUMPAD4
+100 100 1011 released shift ctrl meta released NUMPAD4
+100 100 1100 pressed ctrl alt pressed NUMPAD4
+100 100 1100 released ctrl alt released NUMPAD4
+100 100 1101 pressed shift ctrl alt pressed NUMPAD4
+100 100 1101 released shift ctrl alt released NUMPAD4
+100 100 1110 pressed ctrl meta alt pressed NUMPAD4
+100 100 1110 released ctrl meta alt released NUMPAD4
+100 100 1111 pressed shift ctrl meta alt pressed NUMPAD4
+100 100 1111 released shift ctrl meta alt released NUMPAD4
+101 101 0000 pressed pressed NUMPAD5
+101 101 0000 released released NUMPAD5
+101 101 0001 pressed shift pressed NUMPAD5
+101 101 0001 released shift released NUMPAD5
+101 101 0010 pressed meta pressed NUMPAD5
+101 101 0010 released meta released NUMPAD5
+101 101 0011 pressed shift meta pressed NUMPAD5
+101 101 0011 released shift meta released NUMPAD5
+101 101 0100 pressed alt pressed NUMPAD5
+101 101 0100 released alt released NUMPAD5
+101 101 0101 pressed shift alt pressed NUMPAD5
+101 101 0101 released shift alt released NUMPAD5
+101 101 0110 pressed meta alt pressed NUMPAD5
+101 101 0110 released meta alt released NUMPAD5
+101 101 0111 pressed shift meta alt pressed NUMPAD5
+101 101 0111 released shift meta alt released NUMPAD5
+101 101 1000 pressed ctrl pressed NUMPAD5
+101 101 1000 released ctrl released NUMPAD5
+101 101 1001 pressed shift ctrl pressed NUMPAD5
+101 101 1001 released shift ctrl released NUMPAD5
+101 101 1010 pressed ctrl meta pressed NUMPAD5
+101 101 1010 released ctrl meta released NUMPAD5
+101 101 1011 pressed shift ctrl meta pressed NUMPAD5
+101 101 1011 released shift ctrl meta released NUMPAD5
+101 101 1100 pressed ctrl alt pressed NUMPAD5
+101 101 1100 released ctrl alt released NUMPAD5
+101 101 1101 pressed shift ctrl alt pressed NUMPAD5
+101 101 1101 released shift ctrl alt released NUMPAD5
+101 101 1110 pressed ctrl meta alt pressed NUMPAD5
+101 101 1110 released ctrl meta alt released NUMPAD5
+101 101 1111 pressed shift ctrl meta alt pressed NUMPAD5
+101 101 1111 released shift ctrl meta alt released NUMPAD5
+102 102 0000 pressed pressed NUMPAD6
+102 102 0000 released released NUMPAD6
+102 102 0001 pressed shift pressed NUMPAD6
+102 102 0001 released shift released NUMPAD6
+102 102 0010 pressed meta pressed NUMPAD6
+102 102 0010 released meta released NUMPAD6
+102 102 0011 pressed shift meta pressed NUMPAD6
+102 102 0011 released shift meta released NUMPAD6
+102 102 0100 pressed alt pressed NUMPAD6
+102 102 0100 released alt released NUMPAD6
+102 102 0101 pressed shift alt pressed NUMPAD6
+102 102 0101 released shift alt released NUMPAD6
+102 102 0110 pressed meta alt pressed NUMPAD6
+102 102 0110 released meta alt released NUMPAD6
+102 102 0111 pressed shift meta alt pressed NUMPAD6
+102 102 0111 released shift meta alt released NUMPAD6
+102 102 1000 pressed ctrl pressed NUMPAD6
+102 102 1000 released ctrl released NUMPAD6
+102 102 1001 pressed shift ctrl pressed NUMPAD6
+102 102 1001 released shift ctrl released NUMPAD6
+102 102 1010 pressed ctrl meta pressed NUMPAD6
+102 102 1010 released ctrl meta released NUMPAD6
+102 102 1011 pressed shift ctrl meta pressed NUMPAD6
+102 102 1011 released shift ctrl meta released NUMPAD6
+102 102 1100 pressed ctrl alt pressed NUMPAD6
+102 102 1100 released ctrl alt released NUMPAD6
+102 102 1101 pressed shift ctrl alt pressed NUMPAD6
+102 102 1101 released shift ctrl alt released NUMPAD6
+102 102 1110 pressed ctrl meta alt pressed NUMPAD6
+102 102 1110 released ctrl meta alt released NUMPAD6
+102 102 1111 pressed shift ctrl meta alt pressed NUMPAD6
+102 102 1111 released shift ctrl meta alt released NUMPAD6
+103 103 0000 pressed pressed NUMPAD7
+103 103 0000 released released NUMPAD7
+103 103 0001 pressed shift pressed NUMPAD7
+103 103 0001 released shift released NUMPAD7
+103 103 0010 pressed meta pressed NUMPAD7
+103 103 0010 released meta released NUMPAD7
+103 103 0011 pressed shift meta pressed NUMPAD7
+103 103 0011 released shift meta released NUMPAD7
+103 103 0100 pressed alt pressed NUMPAD7
+103 103 0100 released alt released NUMPAD7
+103 103 0101 pressed shift alt pressed NUMPAD7
+103 103 0101 released shift alt released NUMPAD7
+103 103 0110 pressed meta alt pressed NUMPAD7
+103 103 0110 released meta alt released NUMPAD7
+103 103 0111 pressed shift meta alt pressed NUMPAD7
+103 103 0111 released shift meta alt released NUMPAD7
+103 103 1000 pressed ctrl pressed NUMPAD7
+103 103 1000 released ctrl released NUMPAD7
+103 103 1001 pressed shift ctrl pressed NUMPAD7
+103 103 1001 released shift ctrl released NUMPAD7
+103 103 1010 pressed ctrl meta pressed NUMPAD7
+103 103 1010 released ctrl meta released NUMPAD7
+103 103 1011 pressed shift ctrl meta pressed NUMPAD7
+103 103 1011 released shift ctrl meta released NUMPAD7
+103 103 1100 pressed ctrl alt pressed NUMPAD7
+103 103 1100 released ctrl alt released NUMPAD7
+103 103 1101 pressed shift ctrl alt pressed NUMPAD7
+103 103 1101 released shift ctrl alt released NUMPAD7
+103 103 1110 pressed ctrl meta alt pressed NUMPAD7
+103 103 1110 released ctrl meta alt released NUMPAD7
+103 103 1111 pressed shift ctrl meta alt pressed NUMPAD7
+103 103 1111 released shift ctrl meta alt released NUMPAD7
+104 104 0000 pressed pressed NUMPAD8
+104 104 0000 released released NUMPAD8
+104 104 0001 pressed shift pressed NUMPAD8
+104 104 0001 released shift released NUMPAD8
+104 104 0010 pressed meta pressed NUMPAD8
+104 104 0010 released meta released NUMPAD8
+104 104 0011 pressed shift meta pressed NUMPAD8
+104 104 0011 released shift meta released NUMPAD8
+104 104 0100 pressed alt pressed NUMPAD8
+104 104 0100 released alt released NUMPAD8
+104 104 0101 pressed shift alt pressed NUMPAD8
+104 104 0101 released shift alt released NUMPAD8
+104 104 0110 pressed meta alt pressed NUMPAD8
+104 104 0110 released meta alt released NUMPAD8
+104 104 0111 pressed shift meta alt pressed NUMPAD8
+104 104 0111 released shift meta alt released NUMPAD8
+104 104 1000 pressed ctrl pressed NUMPAD8
+104 104 1000 released ctrl released NUMPAD8
+104 104 1001 pressed shift ctrl pressed NUMPAD8
+104 104 1001 released shift ctrl released NUMPAD8
+104 104 1010 pressed ctrl meta pressed NUMPAD8
+104 104 1010 released ctrl meta released NUMPAD8
+104 104 1011 pressed shift ctrl meta pressed NUMPAD8
+104 104 1011 released shift ctrl meta released NUMPAD8
+104 104 1100 pressed ctrl alt pressed NUMPAD8
+104 104 1100 released ctrl alt released NUMPAD8
+104 104 1101 pressed shift ctrl alt pressed NUMPAD8
+104 104 1101 released shift ctrl alt released NUMPAD8
+104 104 1110 pressed ctrl meta alt pressed NUMPAD8
+104 104 1110 released ctrl meta alt released NUMPAD8
+104 104 1111 pressed shift ctrl meta alt pressed NUMPAD8
+104 104 1111 released shift ctrl meta alt released NUMPAD8
+105 105 0000 pressed pressed NUMPAD9
+105 105 0000 released released NUMPAD9
+105 105 0001 pressed shift pressed NUMPAD9
+105 105 0001 released shift released NUMPAD9
+105 105 0010 pressed meta pressed NUMPAD9
+105 105 0010 released meta released NUMPAD9
+105 105 0011 pressed shift meta pressed NUMPAD9
+105 105 0011 released shift meta released NUMPAD9
+105 105 0100 pressed alt pressed NUMPAD9
+105 105 0100 released alt released NUMPAD9
+105 105 0101 pressed shift alt pressed NUMPAD9
+105 105 0101 released shift alt released NUMPAD9
+105 105 0110 pressed meta alt pressed NUMPAD9
+105 105 0110 released meta alt released NUMPAD9
+105 105 0111 pressed shift meta alt pressed NUMPAD9
+105 105 0111 released shift meta alt released NUMPAD9
+105 105 1000 pressed ctrl pressed NUMPAD9
+105 105 1000 released ctrl released NUMPAD9
+105 105 1001 pressed shift ctrl pressed NUMPAD9
+105 105 1001 released shift ctrl released NUMPAD9
+105 105 1010 pressed ctrl meta pressed NUMPAD9
+105 105 1010 released ctrl meta released NUMPAD9
+105 105 1011 pressed shift ctrl meta pressed NUMPAD9
+105 105 1011 released shift ctrl meta released NUMPAD9
+105 105 1100 pressed ctrl alt pressed NUMPAD9
+105 105 1100 released ctrl alt released NUMPAD9
+105 105 1101 pressed shift ctrl alt pressed NUMPAD9
+105 105 1101 released shift ctrl alt released NUMPAD9
+105 105 1110 pressed ctrl meta alt pressed NUMPAD9
+105 105 1110 released ctrl meta alt released NUMPAD9
+105 105 1111 pressed shift ctrl meta alt pressed NUMPAD9
+105 105 1111 released shift ctrl meta alt released NUMPAD9
+106 106 0000 pressed pressed MULTIPLY
+106 106 0000 released released MULTIPLY
+106 106 0001 pressed shift pressed MULTIPLY
+106 106 0001 released shift released MULTIPLY
+106 106 0010 pressed meta pressed MULTIPLY
+106 106 0010 released meta released MULTIPLY
+106 106 0011 pressed shift meta pressed MULTIPLY
+106 106 0011 released shift meta released MULTIPLY
+106 106 0100 pressed alt pressed MULTIPLY
+106 106 0100 released alt released MULTIPLY
+106 106 0101 pressed shift alt pressed MULTIPLY
+106 106 0101 released shift alt released MULTIPLY
+106 106 0110 pressed meta alt pressed MULTIPLY
+106 106 0110 released meta alt released MULTIPLY
+106 106 0111 pressed shift meta alt pressed MULTIPLY
+106 106 0111 released shift meta alt released MULTIPLY
+106 106 1000 pressed ctrl pressed MULTIPLY
+106 106 1000 released ctrl released MULTIPLY
+106 106 1001 pressed shift ctrl pressed MULTIPLY
+106 106 1001 released shift ctrl released MULTIPLY
+106 106 1010 pressed ctrl meta pressed MULTIPLY
+106 106 1010 released ctrl meta released MULTIPLY
+106 106 1011 pressed shift ctrl meta pressed MULTIPLY
+106 106 1011 released shift ctrl meta released MULTIPLY
+106 106 1100 pressed ctrl alt pressed MULTIPLY
+106 106 1100 released ctrl alt released MULTIPLY
+106 106 1101 pressed shift ctrl alt pressed MULTIPLY
+106 106 1101 released shift ctrl alt released MULTIPLY
+106 106 1110 pressed ctrl meta alt pressed MULTIPLY
+106 106 1110 released ctrl meta alt released MULTIPLY
+106 106 1111 pressed shift ctrl meta alt pressed MULTIPLY
+106 106 1111 released shift ctrl meta alt released MULTIPLY
+107 107 0000 pressed pressed ADD
+107 107 0000 released released ADD
+107 107 0001 pressed shift pressed ADD
+107 107 0001 released shift released ADD
+107 107 0010 pressed meta pressed ADD
+107 107 0010 released meta released ADD
+107 107 0011 pressed shift meta pressed ADD
+107 107 0011 released shift meta released ADD
+107 107 0100 pressed alt pressed ADD
+107 107 0100 released alt released ADD
+107 107 0101 pressed shift alt pressed ADD
+107 107 0101 released shift alt released ADD
+107 107 0110 pressed meta alt pressed ADD
+107 107 0110 released meta alt released ADD
+107 107 0111 pressed shift meta alt pressed ADD
+107 107 0111 released shift meta alt released ADD
+107 107 1000 pressed ctrl pressed ADD
+107 107 1000 released ctrl released ADD
+107 107 1001 pressed shift ctrl pressed ADD
+107 107 1001 released shift ctrl released ADD
+107 107 1010 pressed ctrl meta pressed ADD
+107 107 1010 released ctrl meta released ADD
+107 107 1011 pressed shift ctrl meta pressed ADD
+107 107 1011 released shift ctrl meta released ADD
+107 107 1100 pressed ctrl alt pressed ADD
+107 107 1100 released ctrl alt released ADD
+107 107 1101 pressed shift ctrl alt pressed ADD
+107 107 1101 released shift ctrl alt released ADD
+107 107 1110 pressed ctrl meta alt pressed ADD
+107 107 1110 released ctrl meta alt released ADD
+107 107 1111 pressed shift ctrl meta alt pressed ADD
+107 107 1111 released shift ctrl meta alt released ADD
+109 109 0000 pressed pressed SUBTRACT
+109 109 0000 released released SUBTRACT
+109 109 0001 pressed shift pressed SUBTRACT
+109 109 0001 released shift released SUBTRACT
+109 109 0010 pressed meta pressed SUBTRACT
+109 109 0010 released meta released SUBTRACT
+109 109 0011 pressed shift meta pressed SUBTRACT
+109 109 0011 released shift meta released SUBTRACT
+109 109 0100 pressed alt pressed SUBTRACT
+109 109 0100 released alt released SUBTRACT
+109 109 0101 pressed shift alt pressed SUBTRACT
+109 109 0101 released shift alt released SUBTRACT
+109 109 0110 pressed meta alt pressed SUBTRACT
+109 109 0110 released meta alt released SUBTRACT
+109 109 0111 pressed shift meta alt pressed SUBTRACT
+109 109 0111 released shift meta alt released SUBTRACT
+109 109 1000 pressed ctrl pressed SUBTRACT
+109 109 1000 released ctrl released SUBTRACT
+109 109 1001 pressed shift ctrl pressed SUBTRACT
+109 109 1001 released shift ctrl released SUBTRACT
+109 109 1010 pressed ctrl meta pressed SUBTRACT
+109 109 1010 released ctrl meta released SUBTRACT
+109 109 1011 pressed shift ctrl meta pressed SUBTRACT
+109 109 1011 released shift ctrl meta released SUBTRACT
+109 109 1100 pressed ctrl alt pressed SUBTRACT
+109 109 1100 released ctrl alt released SUBTRACT
+109 109 1101 pressed shift ctrl alt pressed SUBTRACT
+109 109 1101 released shift ctrl alt released SUBTRACT
+109 109 1110 pressed ctrl meta alt pressed SUBTRACT
+109 109 1110 released ctrl meta alt released SUBTRACT
+109 109 1111 pressed shift ctrl meta alt pressed SUBTRACT
+109 109 1111 released shift ctrl meta alt released SUBTRACT
+110 110 0000 pressed pressed DECIMAL
+110 110 0000 released released DECIMAL
+110 110 0001 pressed shift pressed DECIMAL
+110 110 0001 released shift released DECIMAL
+110 110 0010 pressed meta pressed DECIMAL
+110 110 0010 released meta released DECIMAL
+110 110 0011 pressed shift meta pressed DECIMAL
+110 110 0011 released shift meta released DECIMAL
+110 110 0100 pressed alt pressed DECIMAL
+110 110 0100 released alt released DECIMAL
+110 110 0101 pressed shift alt pressed DECIMAL
+110 110 0101 released shift alt released DECIMAL
+110 110 0110 pressed meta alt pressed DECIMAL
+110 110 0110 released meta alt released DECIMAL
+110 110 0111 pressed shift meta alt pressed DECIMAL
+110 110 0111 released shift meta alt released DECIMAL
+110 110 1000 pressed ctrl pressed DECIMAL
+110 110 1000 released ctrl released DECIMAL
+110 110 1001 pressed shift ctrl pressed DECIMAL
+110 110 1001 released shift ctrl released DECIMAL
+110 110 1010 pressed ctrl meta pressed DECIMAL
+110 110 1010 released ctrl meta released DECIMAL
+110 110 1011 pressed shift ctrl meta pressed DECIMAL
+110 110 1011 released shift ctrl meta released DECIMAL
+110 110 1100 pressed ctrl alt pressed DECIMAL
+110 110 1100 released ctrl alt released DECIMAL
+110 110 1101 pressed shift ctrl alt pressed DECIMAL
+110 110 1101 released shift ctrl alt released DECIMAL
+110 110 1110 pressed ctrl meta alt pressed DECIMAL
+110 110 1110 released ctrl meta alt released DECIMAL
+110 110 1111 pressed shift ctrl meta alt pressed DECIMAL
+110 110 1111 released shift ctrl meta alt released DECIMAL
+111 111 0000 pressed pressed DIVIDE
+111 111 0000 released released DIVIDE
+111 111 0001 pressed shift pressed DIVIDE
+111 111 0001 released shift released DIVIDE
+111 111 0010 pressed meta pressed DIVIDE
+111 111 0010 released meta released DIVIDE
+111 111 0011 pressed shift meta pressed DIVIDE
+111 111 0011 released shift meta released DIVIDE
+111 111 0100 pressed alt pressed DIVIDE
+111 111 0100 released alt released DIVIDE
+111 111 0101 pressed shift alt pressed DIVIDE
+111 111 0101 released shift alt released DIVIDE
+111 111 0110 pressed meta alt pressed DIVIDE
+111 111 0110 released meta alt released DIVIDE
+111 111 0111 pressed shift meta alt pressed DIVIDE
+111 111 0111 released shift meta alt released DIVIDE
+111 111 1000 pressed ctrl pressed DIVIDE
+111 111 1000 released ctrl released DIVIDE
+111 111 1001 pressed shift ctrl pressed DIVIDE
+111 111 1001 released shift ctrl released DIVIDE
+111 111 1010 pressed ctrl meta pressed DIVIDE
+111 111 1010 released ctrl meta released DIVIDE
+111 111 1011 pressed shift ctrl meta pressed DIVIDE
+111 111 1011 released shift ctrl meta released DIVIDE
+111 111 1100 pressed ctrl alt pressed DIVIDE
+111 111 1100 released ctrl alt released DIVIDE
+111 111 1101 pressed shift ctrl alt pressed DIVIDE
+111 111 1101 released shift ctrl alt released DIVIDE
+111 111 1110 pressed ctrl meta alt pressed DIVIDE
+111 111 1110 released ctrl meta alt released DIVIDE
+111 111 1111 pressed shift ctrl meta alt pressed DIVIDE
+111 111 1111 released shift ctrl meta alt released DIVIDE
+112 112 0000 pressed pressed F1
+112 112 0000 released released F1
+112 112 0001 pressed shift pressed F1
+112 112 0001 released shift released F1
+112 112 0010 pressed meta pressed F1
+112 112 0010 released meta released F1
+112 112 0011 pressed shift meta pressed F1
+112 112 0011 released shift meta released F1
+112 112 0100 pressed alt pressed F1
+112 112 0100 released alt released F1
+112 112 0101 pressed shift alt pressed F1
+112 112 0101 released shift alt released F1
+112 112 0110 pressed meta alt pressed F1
+112 112 0110 released meta alt released F1
+112 112 0111 pressed shift meta alt pressed F1
+112 112 0111 released shift meta alt released F1
+112 112 1000 pressed ctrl pressed F1
+112 112 1000 released ctrl released F1
+112 112 1001 pressed shift ctrl pressed F1
+112 112 1001 released shift ctrl released F1
+112 112 1010 pressed ctrl meta pressed F1
+112 112 1010 released ctrl meta released F1
+112 112 1011 pressed shift ctrl meta pressed F1
+112 112 1011 released shift ctrl meta released F1
+112 112 1100 pressed ctrl alt pressed F1
+112 112 1100 released ctrl alt released F1
+112 112 1101 pressed shift ctrl alt pressed F1
+112 112 1101 released shift ctrl alt released F1
+112 112 1110 pressed ctrl meta alt pressed F1
+112 112 1110 released ctrl meta alt released F1
+112 112 1111 pressed shift ctrl meta alt pressed F1
+112 112 1111 released shift ctrl meta alt released F1
+113 113 0000 pressed pressed F2
+113 113 0000 released released F2
+113 113 0001 pressed shift pressed F2
+113 113 0001 released shift released F2
+113 113 0010 pressed meta pressed F2
+113 113 0010 released meta released F2
+113 113 0011 pressed shift meta pressed F2
+113 113 0011 released shift meta released F2
+113 113 0100 pressed alt pressed F2
+113 113 0100 released alt released F2
+113 113 0101 pressed shift alt pressed F2
+113 113 0101 released shift alt released F2
+113 113 0110 pressed meta alt pressed F2
+113 113 0110 released meta alt released F2
+113 113 0111 pressed shift meta alt pressed F2
+113 113 0111 released shift meta alt released F2
+113 113 1000 pressed ctrl pressed F2
+113 113 1000 released ctrl released F2
+113 113 1001 pressed shift ctrl pressed F2
+113 113 1001 released shift ctrl released F2
+113 113 1010 pressed ctrl meta pressed F2
+113 113 1010 released ctrl meta released F2
+113 113 1011 pressed shift ctrl meta pressed F2
+113 113 1011 released shift ctrl meta released F2
+113 113 1100 pressed ctrl alt pressed F2
+113 113 1100 released ctrl alt released F2
+113 113 1101 pressed shift ctrl alt pressed F2
+113 113 1101 released shift ctrl alt released F2
+113 113 1110 pressed ctrl meta alt pressed F2
+113 113 1110 released ctrl meta alt released F2
+113 113 1111 pressed shift ctrl meta alt pressed F2
+113 113 1111 released shift ctrl meta alt released F2
+114 114 0000 pressed pressed F3
+114 114 0000 released released F3
+114 114 0001 pressed shift pressed F3
+114 114 0001 released shift released F3
+114 114 0010 pressed meta pressed F3
+114 114 0010 released meta released F3
+114 114 0011 pressed shift meta pressed F3
+114 114 0011 released shift meta released F3
+114 114 0100 pressed alt pressed F3
+114 114 0100 released alt released F3
+114 114 0101 pressed shift alt pressed F3
+114 114 0101 released shift alt released F3
+114 114 0110 pressed meta alt pressed F3
+114 114 0110 released meta alt released F3
+114 114 0111 pressed shift meta alt pressed F3
+114 114 0111 released shift meta alt released F3
+114 114 1000 pressed ctrl pressed F3
+114 114 1000 released ctrl released F3
+114 114 1001 pressed shift ctrl pressed F3
+114 114 1001 released shift ctrl released F3
+114 114 1010 pressed ctrl meta pressed F3
+114 114 1010 released ctrl meta released F3
+114 114 1011 pressed shift ctrl meta pressed F3
+114 114 1011 released shift ctrl meta released F3
+114 114 1100 pressed ctrl alt pressed F3
+114 114 1100 released ctrl alt released F3
+114 114 1101 pressed shift ctrl alt pressed F3
+114 114 1101 released shift ctrl alt released F3
+114 114 1110 pressed ctrl meta alt pressed F3
+114 114 1110 released ctrl meta alt released F3
+114 114 1111 pressed shift ctrl meta alt pressed F3
+114 114 1111 released shift ctrl meta alt released F3
+115 115 0000 pressed pressed F4
+115 115 0000 released released F4
+115 115 0001 pressed shift pressed F4
+115 115 0001 released shift released F4
+115 115 0010 pressed meta pressed F4
+115 115 0010 released meta released F4
+115 115 0011 pressed shift meta pressed F4
+115 115 0011 released shift meta released F4
+115 115 0100 pressed alt pressed F4
+115 115 0100 released alt released F4
+115 115 0101 pressed shift alt pressed F4
+115 115 0101 released shift alt released F4
+115 115 0110 pressed meta alt pressed F4
+115 115 0110 released meta alt released F4
+115 115 0111 pressed shift meta alt pressed F4
+115 115 0111 released shift meta alt released F4
+115 115 1000 pressed ctrl pressed F4
+115 115 1000 released ctrl released F4
+115 115 1001 pressed shift ctrl pressed F4
+115 115 1001 released shift ctrl released F4
+115 115 1010 pressed ctrl meta pressed F4
+115 115 1010 released ctrl meta released F4
+115 115 1011 pressed shift ctrl meta pressed F4
+115 115 1011 released shift ctrl meta released F4
+115 115 1100 pressed ctrl alt pressed F4
+115 115 1100 released ctrl alt released F4
+115 115 1101 pressed shift ctrl alt pressed F4
+115 115 1101 released shift ctrl alt released F4
+115 115 1110 pressed ctrl meta alt pressed F4
+115 115 1110 released ctrl meta alt released F4
+115 115 1111 pressed shift ctrl meta alt pressed F4
+115 115 1111 released shift ctrl meta alt released F4
+116 116 0000 pressed pressed F5
+116 116 0000 released released F5
+116 116 0001 pressed shift pressed F5
+116 116 0001 released shift released F5
+116 116 0010 pressed meta pressed F5
+116 116 0010 released meta released F5
+116 116 0011 pressed shift meta pressed F5
+116 116 0011 released shift meta released F5
+116 116 0100 pressed alt pressed F5
+116 116 0100 released alt released F5
+116 116 0101 pressed shift alt pressed F5
+116 116 0101 released shift alt released F5
+116 116 0110 pressed meta alt pressed F5
+116 116 0110 released meta alt released F5
+116 116 0111 pressed shift meta alt pressed F5
+116 116 0111 released shift meta alt released F5
+116 116 1000 pressed ctrl pressed F5
+116 116 1000 released ctrl released F5
+116 116 1001 pressed shift ctrl pressed F5
+116 116 1001 released shift ctrl released F5
+116 116 1010 pressed ctrl meta pressed F5
+116 116 1010 released ctrl meta released F5
+116 116 1011 pressed shift ctrl meta pressed F5
+116 116 1011 released shift ctrl meta released F5
+116 116 1100 pressed ctrl alt pressed F5
+116 116 1100 released ctrl alt released F5
+116 116 1101 pressed shift ctrl alt pressed F5
+116 116 1101 released shift ctrl alt released F5
+116 116 1110 pressed ctrl meta alt pressed F5
+116 116 1110 released ctrl meta alt released F5
+116 116 1111 pressed shift ctrl meta alt pressed F5
+116 116 1111 released shift ctrl meta alt released F5
+117 117 0000 pressed pressed F6
+117 117 0000 released released F6
+117 117 0001 pressed shift pressed F6
+117 117 0001 released shift released F6
+117 117 0010 pressed meta pressed F6
+117 117 0010 released meta released F6
+117 117 0011 pressed shift meta pressed F6
+117 117 0011 released shift meta released F6
+117 117 0100 pressed alt pressed F6
+117 117 0100 released alt released F6
+117 117 0101 pressed shift alt pressed F6
+117 117 0101 released shift alt released F6
+117 117 0110 pressed meta alt pressed F6
+117 117 0110 released meta alt released F6
+117 117 0111 pressed shift meta alt pressed F6
+117 117 0111 released shift meta alt released F6
+117 117 1000 pressed ctrl pressed F6
+117 117 1000 released ctrl released F6
+117 117 1001 pressed shift ctrl pressed F6
+117 117 1001 released shift ctrl released F6
+117 117 1010 pressed ctrl meta pressed F6
+117 117 1010 released ctrl meta released F6
+117 117 1011 pressed shift ctrl meta pressed F6
+117 117 1011 released shift ctrl meta released F6
+117 117 1100 pressed ctrl alt pressed F6
+117 117 1100 released ctrl alt released F6
+117 117 1101 pressed shift ctrl alt pressed F6
+117 117 1101 released shift ctrl alt released F6
+117 117 1110 pressed ctrl meta alt pressed F6
+117 117 1110 released ctrl meta alt released F6
+117 117 1111 pressed shift ctrl meta alt pressed F6
+117 117 1111 released shift ctrl meta alt released F6
+118 118 0000 pressed pressed F7
+118 118 0000 released released F7
+118 118 0001 pressed shift pressed F7
+118 118 0001 released shift released F7
+118 118 0010 pressed meta pressed F7
+118 118 0010 released meta released F7
+118 118 0011 pressed shift meta pressed F7
+118 118 0011 released shift meta released F7
+118 118 0100 pressed alt pressed F7
+118 118 0100 released alt released F7
+118 118 0101 pressed shift alt pressed F7
+118 118 0101 released shift alt released F7
+118 118 0110 pressed meta alt pressed F7
+118 118 0110 released meta alt released F7
+118 118 0111 pressed shift meta alt pressed F7
+118 118 0111 released shift meta alt released F7
+118 118 1000 pressed ctrl pressed F7
+118 118 1000 released ctrl released F7
+118 118 1001 pressed shift ctrl pressed F7
+118 118 1001 released shift ctrl released F7
+118 118 1010 pressed ctrl meta pressed F7
+118 118 1010 released ctrl meta released F7
+118 118 1011 pressed shift ctrl meta pressed F7
+118 118 1011 released shift ctrl meta released F7
+118 118 1100 pressed ctrl alt pressed F7
+118 118 1100 released ctrl alt released F7
+118 118 1101 pressed shift ctrl alt pressed F7
+118 118 1101 released shift ctrl alt released F7
+118 118 1110 pressed ctrl meta alt pressed F7
+118 118 1110 released ctrl meta alt released F7
+118 118 1111 pressed shift ctrl meta alt pressed F7
+118 118 1111 released shift ctrl meta alt released F7
+119 119 0000 pressed pressed F8
+119 119 0000 released released F8
+119 119 0001 pressed shift pressed F8
+119 119 0001 released shift released F8
+119 119 0010 pressed meta pressed F8
+119 119 0010 released meta released F8
+119 119 0011 pressed shift meta pressed F8
+119 119 0011 released shift meta released F8
+119 119 0100 pressed alt pressed F8
+119 119 0100 released alt released F8
+119 119 0101 pressed shift alt pressed F8
+119 119 0101 released shift alt released F8
+119 119 0110 pressed meta alt pressed F8
+119 119 0110 released meta alt released F8
+119 119 0111 pressed shift meta alt pressed F8
+119 119 0111 released shift meta alt released F8
+119 119 1000 pressed ctrl pressed F8
+119 119 1000 released ctrl released F8
+119 119 1001 pressed shift ctrl pressed F8
+119 119 1001 released shift ctrl released F8
+119 119 1010 pressed ctrl meta pressed F8
+119 119 1010 released ctrl meta released F8
+119 119 1011 pressed shift ctrl meta pressed F8
+119 119 1011 released shift ctrl meta released F8
+119 119 1100 pressed ctrl alt pressed F8
+119 119 1100 released ctrl alt released F8
+119 119 1101 pressed shift ctrl alt pressed F8
+119 119 1101 released shift ctrl alt released F8
+119 119 1110 pressed ctrl meta alt pressed F8
+119 119 1110 released ctrl meta alt released F8
+119 119 1111 pressed shift ctrl meta alt pressed F8
+119 119 1111 released shift ctrl meta alt released F8
+120 120 0000 pressed pressed F9
+120 120 0000 released released F9
+120 120 0001 pressed shift pressed F9
+120 120 0001 released shift released F9
+120 120 0010 pressed meta pressed F9
+120 120 0010 released meta released F9
+120 120 0011 pressed shift meta pressed F9
+120 120 0011 released shift meta released F9
+120 120 0100 pressed alt pressed F9
+120 120 0100 released alt released F9
+120 120 0101 pressed shift alt pressed F9
+120 120 0101 released shift alt released F9
+120 120 0110 pressed meta alt pressed F9
+120 120 0110 released meta alt released F9
+120 120 0111 pressed shift meta alt pressed F9
+120 120 0111 released shift meta alt released F9
+120 120 1000 pressed ctrl pressed F9
+120 120 1000 released ctrl released F9
+120 120 1001 pressed shift ctrl pressed F9
+120 120 1001 released shift ctrl released F9
+120 120 1010 pressed ctrl meta pressed F9
+120 120 1010 released ctrl meta released F9
+120 120 1011 pressed shift ctrl meta pressed F9
+120 120 1011 released shift ctrl meta released F9
+120 120 1100 pressed ctrl alt pressed F9
+120 120 1100 released ctrl alt released F9
+120 120 1101 pressed shift ctrl alt pressed F9
+120 120 1101 released shift ctrl alt released F9
+120 120 1110 pressed ctrl meta alt pressed F9
+120 120 1110 released ctrl meta alt released F9
+120 120 1111 pressed shift ctrl meta alt pressed F9
+120 120 1111 released shift ctrl meta alt released F9
+121 121 0000 pressed pressed F10
+121 121 0000 released released F10
+121 121 0001 pressed shift pressed F10
+121 121 0001 released shift released F10
+121 121 0010 pressed meta pressed F10
+121 121 0010 released meta released F10
+121 121 0011 pressed shift meta pressed F10
+121 121 0011 released shift meta released F10
+121 121 0100 pressed alt pressed F10
+121 121 0100 released alt released F10
+121 121 0101 pressed shift alt pressed F10
+121 121 0101 released shift alt released F10
+121 121 0110 pressed meta alt pressed F10
+121 121 0110 released meta alt released F10
+121 121 0111 pressed shift meta alt pressed F10
+121 121 0111 released shift meta alt released F10
+121 121 1000 pressed ctrl pressed F10
+121 121 1000 released ctrl released F10
+121 121 1001 pressed shift ctrl pressed F10
+121 121 1001 released shift ctrl released F10
+121 121 1010 pressed ctrl meta pressed F10
+121 121 1010 released ctrl meta released F10
+121 121 1011 pressed shift ctrl meta pressed F10
+121 121 1011 released shift ctrl meta released F10
+121 121 1100 pressed ctrl alt pressed F10
+121 121 1100 released ctrl alt released F10
+121 121 1101 pressed shift ctrl alt pressed F10
+121 121 1101 released shift ctrl alt released F10
+121 121 1110 pressed ctrl meta alt pressed F10
+121 121 1110 released ctrl meta alt released F10
+121 121 1111 pressed shift ctrl meta alt pressed F10
+121 121 1111 released shift ctrl meta alt released F10
+122 122 0000 pressed pressed F11
+122 122 0000 released released F11
+122 122 0001 pressed shift pressed F11
+122 122 0001 released shift released F11
+122 122 0010 pressed meta pressed F11
+122 122 0010 released meta released F11
+122 122 0011 pressed shift meta pressed F11
+122 122 0011 released shift meta released F11
+122 122 0100 pressed alt pressed F11
+122 122 0100 released alt released F11
+122 122 0101 pressed shift alt pressed F11
+122 122 0101 released shift alt released F11
+122 122 0110 pressed meta alt pressed F11
+122 122 0110 released meta alt released F11
+122 122 0111 pressed shift meta alt pressed F11
+122 122 0111 released shift meta alt released F11
+122 122 1000 pressed ctrl pressed F11
+122 122 1000 released ctrl released F11
+122 122 1001 pressed shift ctrl pressed F11
+122 122 1001 released shift ctrl released F11
+122 122 1010 pressed ctrl meta pressed F11
+122 122 1010 released ctrl meta released F11
+122 122 1011 pressed shift ctrl meta pressed F11
+122 122 1011 released shift ctrl meta released F11
+122 122 1100 pressed ctrl alt pressed F11
+122 122 1100 released ctrl alt released F11
+122 122 1101 pressed shift ctrl alt pressed F11
+122 122 1101 released shift ctrl alt released F11
+122 122 1110 pressed ctrl meta alt pressed F11
+122 122 1110 released ctrl meta alt released F11
+122 122 1111 pressed shift ctrl meta alt pressed F11
+122 122 1111 released shift ctrl meta alt released F11
+123 123 0000 pressed pressed F12
+123 123 0000 released released F12
+123 123 0001 pressed shift pressed F12
+123 123 0001 released shift released F12
+123 123 0010 pressed meta pressed F12
+123 123 0010 released meta released F12
+123 123 0011 pressed shift meta pressed F12
+123 123 0011 released shift meta released F12
+123 123 0100 pressed alt pressed F12
+123 123 0100 released alt released F12
+123 123 0101 pressed shift alt pressed F12
+123 123 0101 released shift alt released F12
+123 123 0110 pressed meta alt pressed F12
+123 123 0110 released meta alt released F12
+123 123 0111 pressed shift meta alt pressed F12
+123 123 0111 released shift meta alt released F12
+123 123 1000 pressed ctrl pressed F12
+123 123 1000 released ctrl released F12
+123 123 1001 pressed shift ctrl pressed F12
+123 123 1001 released shift ctrl released F12
+123 123 1010 pressed ctrl meta pressed F12
+123 123 1010 released ctrl meta released F12
+123 123 1011 pressed shift ctrl meta pressed F12
+123 123 1011 released shift ctrl meta released F12
+123 123 1100 pressed ctrl alt pressed F12
+123 123 1100 released ctrl alt released F12
+123 123 1101 pressed shift ctrl alt pressed F12
+123 123 1101 released shift ctrl alt released F12
+123 123 1110 pressed ctrl meta alt pressed F12
+123 123 1110 released ctrl meta alt released F12
+123 123 1111 pressed shift ctrl meta alt pressed F12
+123 123 1111 released shift ctrl meta alt released F12
+144 144 0000 pressed pressed NUM_LOCK
+144 144 0000 released released NUM_LOCK
+144 144 0001 pressed shift pressed NUM_LOCK
+144 144 0001 released shift released NUM_LOCK
+144 144 0010 pressed meta pressed NUM_LOCK
+144 144 0010 released meta released NUM_LOCK
+144 144 0011 pressed shift meta pressed NUM_LOCK
+144 144 0011 released shift meta released NUM_LOCK
+144 144 0100 pressed alt pressed NUM_LOCK
+144 144 0100 released alt released NUM_LOCK
+144 144 0101 pressed shift alt pressed NUM_LOCK
+144 144 0101 released shift alt released NUM_LOCK
+144 144 0110 pressed meta alt pressed NUM_LOCK
+144 144 0110 released meta alt released NUM_LOCK
+144 144 0111 pressed shift meta alt pressed NUM_LOCK
+144 144 0111 released shift meta alt released NUM_LOCK
+144 144 1000 pressed ctrl pressed NUM_LOCK
+144 144 1000 released ctrl released NUM_LOCK
+144 144 1001 pressed shift ctrl pressed NUM_LOCK
+144 144 1001 released shift ctrl released NUM_LOCK
+144 144 1010 pressed ctrl meta pressed NUM_LOCK
+144 144 1010 released ctrl meta released NUM_LOCK
+144 144 1011 pressed shift ctrl meta pressed NUM_LOCK
+144 144 1011 released shift ctrl meta released NUM_LOCK
+144 144 1100 pressed ctrl alt pressed NUM_LOCK
+144 144 1100 released ctrl alt released NUM_LOCK
+144 144 1101 pressed shift ctrl alt pressed NUM_LOCK
+144 144 1101 released shift ctrl alt released NUM_LOCK
+144 144 1110 pressed ctrl meta alt pressed NUM_LOCK
+144 144 1110 released ctrl meta alt released NUM_LOCK
+144 144 1111 pressed shift ctrl meta alt pressed NUM_LOCK
+144 144 1111 released shift ctrl meta alt released NUM_LOCK
+145 145 0000 pressed pressed SCROLL_LOCK
+145 145 0000 released released SCROLL_LOCK
+145 145 0001 pressed shift pressed SCROLL_LOCK
+145 145 0001 released shift released SCROLL_LOCK
+145 145 0010 pressed meta pressed SCROLL_LOCK
+145 145 0010 released meta released SCROLL_LOCK
+145 145 0011 pressed shift meta pressed SCROLL_LOCK
+145 145 0011 released shift meta released SCROLL_LOCK
+145 145 0100 pressed alt pressed SCROLL_LOCK
+145 145 0100 released alt released SCROLL_LOCK
+145 145 0101 pressed shift alt pressed SCROLL_LOCK
+145 145 0101 released shift alt released SCROLL_LOCK
+145 145 0110 pressed meta alt pressed SCROLL_LOCK
+145 145 0110 released meta alt released SCROLL_LOCK
+145 145 0111 pressed shift meta alt pressed SCROLL_LOCK
+145 145 0111 released shift meta alt released SCROLL_LOCK
+145 145 1000 pressed ctrl pressed SCROLL_LOCK
+145 145 1000 released ctrl released SCROLL_LOCK
+145 145 1001 pressed shift ctrl pressed SCROLL_LOCK
+145 145 1001 released shift ctrl released SCROLL_LOCK
+145 145 1010 pressed ctrl meta pressed SCROLL_LOCK
+145 145 1010 released ctrl meta released SCROLL_LOCK
+145 145 1011 pressed shift ctrl meta pressed SCROLL_LOCK
+145 145 1011 released shift ctrl meta released SCROLL_LOCK
+145 145 1100 pressed ctrl alt pressed SCROLL_LOCK
+145 145 1100 released ctrl alt released SCROLL_LOCK
+145 145 1101 pressed shift ctrl alt pressed SCROLL_LOCK
+145 145 1101 released shift ctrl alt released SCROLL_LOCK
+145 145 1110 pressed ctrl meta alt pressed SCROLL_LOCK
+145 145 1110 released ctrl meta alt released SCROLL_LOCK
+145 145 1111 pressed shift ctrl meta alt pressed SCROLL_LOCK
+145 145 1111 released shift ctrl meta alt released SCROLL_LOCK
+186 59 0000 pressed pressed SEMICOLON
+186 59 0000 released released SEMICOLON
+186 59 0001 pressed shift pressed SEMICOLON
+186 59 0001 released shift released SEMICOLON
+186 59 0010 pressed meta pressed SEMICOLON
+186 59 0010 released meta released SEMICOLON
+186 59 0011 pressed shift meta pressed SEMICOLON
+186 59 0011 released shift meta released SEMICOLON
+186 59 0100 pressed alt pressed SEMICOLON
+186 59 0100 released alt released SEMICOLON
+186 59 0101 pressed shift alt pressed SEMICOLON
+186 59 0101 released shift alt released SEMICOLON
+186 59 0110 pressed meta alt pressed SEMICOLON
+186 59 0110 released meta alt released SEMICOLON
+186 59 0111 pressed shift meta alt pressed SEMICOLON
+186 59 0111 released shift meta alt released SEMICOLON
+186 59 1000 pressed ctrl pressed SEMICOLON
+186 59 1000 released ctrl released SEMICOLON
+186 59 1001 pressed shift ctrl pressed SEMICOLON
+186 59 1001 released shift ctrl released SEMICOLON
+186 59 1010 pressed ctrl meta pressed SEMICOLON
+186 59 1010 released ctrl meta released SEMICOLON
+186 59 1011 pressed shift ctrl meta pressed SEMICOLON
+186 59 1011 released shift ctrl meta released SEMICOLON
+186 59 1100 pressed ctrl alt pressed SEMICOLON
+186 59 1100 released ctrl alt released SEMICOLON
+186 59 1101 pressed shift ctrl alt pressed SEMICOLON
+186 59 1101 released shift ctrl alt released SEMICOLON
+186 59 1110 pressed ctrl meta alt pressed SEMICOLON
+186 59 1110 released ctrl meta alt released SEMICOLON
+186 59 1111 pressed shift ctrl meta alt pressed SEMICOLON
+186 59 1111 released shift ctrl meta alt released SEMICOLON
+187 61 0000 pressed pressed EQUALS
+187 61 0000 released released EQUALS
+187 61 0001 pressed shift pressed EQUALS
+187 61 0001 released shift released EQUALS
+187 61 0010 pressed meta pressed EQUALS
+187 61 0010 released meta released EQUALS
+187 61 0011 pressed shift meta pressed EQUALS
+187 61 0011 released shift meta released EQUALS
+187 61 0100 pressed alt pressed EQUALS
+187 61 0100 released alt released EQUALS
+187 61 0101 pressed shift alt pressed EQUALS
+187 61 0101 released shift alt released EQUALS
+187 61 0110 pressed meta alt pressed EQUALS
+187 61 0110 released meta alt released EQUALS
+187 61 0111 pressed shift meta alt pressed EQUALS
+187 61 0111 released shift meta alt released EQUALS
+187 61 1000 pressed ctrl pressed EQUALS
+187 61 1000 released ctrl released EQUALS
+187 61 1001 pressed shift ctrl pressed EQUALS
+187 61 1001 released shift ctrl released EQUALS
+187 61 1010 pressed ctrl meta pressed EQUALS
+187 61 1010 released ctrl meta released EQUALS
+187 61 1011 pressed shift ctrl meta pressed EQUALS
+187 61 1011 released shift ctrl meta released EQUALS
+187 61 1100 pressed ctrl alt pressed EQUALS
+187 61 1100 released ctrl alt released EQUALS
+187 61 1101 pressed shift ctrl alt pressed EQUALS
+187 61 1101 released shift ctrl alt released EQUALS
+187 61 1110 pressed ctrl meta alt pressed EQUALS
+187 61 1110 released ctrl meta alt released EQUALS
+187 61 1111 pressed shift ctrl meta alt pressed EQUALS
+187 61 1111 released shift ctrl meta alt released EQUALS
+188 44 0000 pressed pressed COMMA
+188 44 0000 released released COMMA
+188 44 0001 pressed shift pressed COMMA
+188 44 0001 released shift released COMMA
+188 44 0010 pressed meta pressed COMMA
+188 44 0010 released meta released COMMA
+188 44 0011 pressed shift meta pressed COMMA
+188 44 0011 released shift meta released COMMA
+188 44 0100 pressed alt pressed COMMA
+188 44 0100 released alt released COMMA
+188 44 0101 pressed shift alt pressed COMMA
+188 44 0101 released shift alt released COMMA
+188 44 0110 pressed meta alt pressed COMMA
+188 44 0110 released meta alt released COMMA
+188 44 0111 pressed shift meta alt pressed COMMA
+188 44 0111 released shift meta alt released COMMA
+188 44 1000 pressed ctrl pressed COMMA
+188 44 1000 released ctrl released COMMA
+188 44 1001 pressed shift ctrl pressed COMMA
+188 44 1001 released shift ctrl released COMMA
+188 44 1010 pressed ctrl meta pressed COMMA
+188 44 1010 released ctrl meta released COMMA
+188 44 1011 pressed shift ctrl meta pressed COMMA
+188 44 1011 released shift ctrl meta released COMMA
+188 44 1100 pressed ctrl alt pressed COMMA
+188 44 1100 released ctrl alt released COMMA
+188 44 1101 pressed shift ctrl alt pressed COMMA
+188 44 1101 released shift ctrl alt released COMMA
+188 44 1110 pressed ctrl meta alt pressed COMMA
+188 44 1110 released ctrl meta alt released COMMA
+188 44 1111 pressed shift ctrl meta alt pressed COMMA
+188 44 1111 released shift ctrl meta alt released COMMA
+190 46 0000 pressed pressed PERIOD
+190 46 0000 released released PERIOD
+190 46 0001 pressed shift pressed PERIOD
+190 46 0001 released shift released PERIOD
+190 46 0010 pressed meta pressed PERIOD
+190 46 0010 released meta released PERIOD
+190 46 0011 pressed shift meta pressed PERIOD
+190 46 0011 released shift meta released PERIOD
+190 46 0100 pressed alt pressed PERIOD
+190 46 0100 released alt released PERIOD
+190 46 0101 pressed shift alt pressed PERIOD
+190 46 0101 released shift alt released PERIOD
+190 46 0110 pressed meta alt pressed PERIOD
+190 46 0110 released meta alt released PERIOD
+190 46 0111 pressed shift meta alt pressed PERIOD
+190 46 0111 released shift meta alt released PERIOD
+190 46 1000 pressed ctrl pressed PERIOD
+190 46 1000 released ctrl released PERIOD
+190 46 1001 pressed shift ctrl pressed PERIOD
+190 46 1001 released shift ctrl released PERIOD
+190 46 1010 pressed ctrl meta pressed PERIOD
+190 46 1010 released ctrl meta released PERIOD
+190 46 1011 pressed shift ctrl meta pressed PERIOD
+190 46 1011 released shift ctrl meta released PERIOD
+190 46 1100 pressed ctrl alt pressed PERIOD
+190 46 1100 released ctrl alt released PERIOD
+190 46 1101 pressed shift ctrl alt pressed PERIOD
+190 46 1101 released shift ctrl alt released PERIOD
+190 46 1110 pressed ctrl meta alt pressed PERIOD
+190 46 1110 released ctrl meta alt released PERIOD
+190 46 1111 pressed shift ctrl meta alt pressed PERIOD
+190 46 1111 released shift ctrl meta alt released PERIOD
+191 47 0000 pressed pressed SLASH
+191 47 0000 released released SLASH
+191 47 0001 pressed shift pressed SLASH
+191 47 0001 released shift released SLASH
+191 47 0010 pressed meta pressed SLASH
+191 47 0010 released meta released SLASH
+191 47 0011 pressed shift meta pressed SLASH
+191 47 0011 released shift meta released SLASH
+191 47 0100 pressed alt pressed SLASH
+191 47 0100 released alt released SLASH
+191 47 0101 pressed shift alt pressed SLASH
+191 47 0101 released shift alt released SLASH
+191 47 0110 pressed meta alt pressed SLASH
+191 47 0110 released meta alt released SLASH
+191 47 0111 pressed shift meta alt pressed SLASH
+191 47 0111 released shift meta alt released SLASH
+191 47 1000 pressed ctrl pressed SLASH
+191 47 1000 released ctrl released SLASH
+191 47 1001 pressed shift ctrl pressed SLASH
+191 47 1001 released shift ctrl released SLASH
+191 47 1010 pressed ctrl meta pressed SLASH
+191 47 1010 released ctrl meta released SLASH
+191 47 1011 pressed shift ctrl meta pressed SLASH
+191 47 1011 released shift ctrl meta released SLASH
+191 47 1100 pressed ctrl alt pressed SLASH
+191 47 1100 released ctrl alt released SLASH
+191 47 1101 pressed shift ctrl alt pressed SLASH
+191 47 1101 released shift ctrl alt released SLASH
+191 47 1110 pressed ctrl meta alt pressed SLASH
+191 47 1110 released ctrl meta alt released SLASH
+191 47 1111 pressed shift ctrl meta alt pressed SLASH
+191 47 1111 released shift ctrl meta alt released SLASH
+219 91 0000 pressed pressed OPEN_BRACKET
+219 91 0000 released released OPEN_BRACKET
+219 91 0001 pressed shift pressed OPEN_BRACKET
+219 91 0001 released shift released OPEN_BRACKET
+219 91 0010 pressed meta pressed OPEN_BRACKET
+219 91 0010 released meta released OPEN_BRACKET
+219 91 0011 pressed shift meta pressed OPEN_BRACKET
+219 91 0011 released shift meta released OPEN_BRACKET
+219 91 0100 pressed alt pressed OPEN_BRACKET
+219 91 0100 released alt released OPEN_BRACKET
+219 91 0101 pressed shift alt pressed OPEN_BRACKET
+219 91 0101 released shift alt released OPEN_BRACKET
+219 91 0110 pressed meta alt pressed OPEN_BRACKET
+219 91 0110 released meta alt released OPEN_BRACKET
+219 91 0111 pressed shift meta alt pressed OPEN_BRACKET
+219 91 0111 released shift meta alt released OPEN_BRACKET
+219 91 1000 pressed ctrl pressed OPEN_BRACKET
+219 91 1000 released ctrl released OPEN_BRACKET
+219 91 1001 pressed shift ctrl pressed OPEN_BRACKET
+219 91 1001 released shift ctrl released OPEN_BRACKET
+219 91 1010 pressed ctrl meta pressed OPEN_BRACKET
+219 91 1010 released ctrl meta released OPEN_BRACKET
+219 91 1011 pressed shift ctrl meta pressed OPEN_BRACKET
+219 91 1011 released shift ctrl meta released OPEN_BRACKET
+219 91 1100 pressed ctrl alt pressed OPEN_BRACKET
+219 91 1100 released ctrl alt released OPEN_BRACKET
+219 91 1101 pressed shift ctrl alt pressed OPEN_BRACKET
+219 91 1101 released shift ctrl alt released OPEN_BRACKET
+219 91 1110 pressed ctrl meta alt pressed OPEN_BRACKET
+219 91 1110 released ctrl meta alt released OPEN_BRACKET
+219 91 1111 pressed shift ctrl meta alt pressed OPEN_BRACKET
+219 91 1111 released shift ctrl meta alt released OPEN_BRACKET
+220 92 0000 pressed pressed BACK_SLASH
+220 92 0000 released released BACK_SLASH
+220 92 0001 pressed shift pressed BACK_SLASH
+220 92 0001 released shift released BACK_SLASH
+220 92 0010 pressed meta pressed BACK_SLASH
+220 92 0010 released meta released BACK_SLASH
+220 92 0011 pressed shift meta pressed BACK_SLASH
+220 92 0011 released shift meta released BACK_SLASH
+220 92 0100 pressed alt pressed BACK_SLASH
+220 92 0100 released alt released BACK_SLASH
+220 92 0101 pressed shift alt pressed BACK_SLASH
+220 92 0101 released shift alt released BACK_SLASH
+220 92 0110 pressed meta alt pressed BACK_SLASH
+220 92 0110 released meta alt released BACK_SLASH
+220 92 0111 pressed shift meta alt pressed BACK_SLASH
+220 92 0111 released shift meta alt released BACK_SLASH
+220 92 1000 pressed ctrl pressed BACK_SLASH
+220 92 1000 released ctrl released BACK_SLASH
+220 92 1001 pressed shift ctrl pressed BACK_SLASH
+220 92 1001 released shift ctrl released BACK_SLASH
+220 92 1010 pressed ctrl meta pressed BACK_SLASH
+220 92 1010 released ctrl meta released BACK_SLASH
+220 92 1011 pressed shift ctrl meta pressed BACK_SLASH
+220 92 1011 released shift ctrl meta released BACK_SLASH
+220 92 1100 pressed ctrl alt pressed BACK_SLASH
+220 92 1100 released ctrl alt released BACK_SLASH
+220 92 1101 pressed shift ctrl alt pressed BACK_SLASH
+220 92 1101 released shift ctrl alt released BACK_SLASH
+220 92 1110 pressed ctrl meta alt pressed BACK_SLASH
+220 92 1110 released ctrl meta alt released BACK_SLASH
+220 92 1111 pressed shift ctrl meta alt pressed BACK_SLASH
+220 92 1111 released shift ctrl meta alt released BACK_SLASH
+221 93 0000 pressed pressed CLOSE_BRACKET
+221 93 0000 released released CLOSE_BRACKET
+221 93 0001 pressed shift pressed CLOSE_BRACKET
+221 93 0001 released shift released CLOSE_BRACKET
+221 93 0010 pressed meta pressed CLOSE_BRACKET
+221 93 0010 released meta released CLOSE_BRACKET
+221 93 0011 pressed shift meta pressed CLOSE_BRACKET
+221 93 0011 released shift meta released CLOSE_BRACKET
+221 93 0100 pressed alt pressed CLOSE_BRACKET
+221 93 0100 released alt released CLOSE_BRACKET
+221 93 0101 pressed shift alt pressed CLOSE_BRACKET
+221 93 0101 released shift alt released CLOSE_BRACKET
+221 93 0110 pressed meta alt pressed CLOSE_BRACKET
+221 93 0110 released meta alt released CLOSE_BRACKET
+221 93 0111 pressed shift meta alt pressed CLOSE_BRACKET
+221 93 0111 released shift meta alt released CLOSE_BRACKET
+221 93 1000 pressed ctrl pressed CLOSE_BRACKET
+221 93 1000 released ctrl released CLOSE_BRACKET
+221 93 1001 pressed shift ctrl pressed CLOSE_BRACKET
+221 93 1001 released shift ctrl released CLOSE_BRACKET
+221 93 1010 pressed ctrl meta pressed CLOSE_BRACKET
+221 93 1010 released ctrl meta released CLOSE_BRACKET
+221 93 1011 pressed shift ctrl meta pressed CLOSE_BRACKET
+221 93 1011 released shift ctrl meta released CLOSE_BRACKET
+221 93 1100 pressed ctrl alt pressed CLOSE_BRACKET
+221 93 1100 released ctrl alt released CLOSE_BRACKET
+221 93 1101 pressed shift ctrl alt pressed CLOSE_BRACKET
+221 93 1101 released shift ctrl alt released CLOSE_BRACKET
+221 93 1110 pressed ctrl meta alt pressed CLOSE_BRACKET
+221 93 1110 released ctrl meta alt released CLOSE_BRACKET
+221 93 1111 pressed shift ctrl meta alt pressed CLOSE_BRACKET
+221 93 1111 released shift ctrl meta alt released CLOSE_BRACKET
+222 222 0000 pressed pressed QUOTE
+222 222 0000 released released QUOTE
+222 222 0001 pressed shift pressed QUOTE
+222 222 0001 released shift released QUOTE
+222 222 0010 pressed meta pressed QUOTE
+222 222 0010 released meta released QUOTE
+222 222 0011 pressed shift meta pressed QUOTE
+222 222 0011 released shift meta released QUOTE
+222 222 0100 pressed alt pressed QUOTE
+222 222 0100 released alt released QUOTE
+222 222 0101 pressed shift alt pressed QUOTE
+222 222 0101 released shift alt released QUOTE
+222 222 0110 pressed meta alt pressed QUOTE
+222 222 0110 released meta alt released QUOTE
+222 222 0111 pressed shift meta alt pressed QUOTE
+222 222 0111 released shift meta alt released QUOTE
+222 222 1000 pressed ctrl pressed QUOTE
+222 222 1000 released ctrl released QUOTE
+222 222 1001 pressed shift ctrl pressed QUOTE
+222 222 1001 released shift ctrl released QUOTE
+222 222 1010 pressed ctrl meta pressed QUOTE
+222 222 1010 released ctrl meta released QUOTE
+222 222 1011 pressed shift ctrl meta pressed QUOTE
+222 222 1011 released shift ctrl meta released QUOTE
+222 222 1100 pressed ctrl alt pressed QUOTE
+222 222 1100 released ctrl alt released QUOTE
+222 222 1101 pressed shift ctrl alt pressed QUOTE
+222 222 1101 released shift ctrl alt released QUOTE
+222 222 1110 pressed ctrl meta alt pressed QUOTE
+222 222 1110 released ctrl meta alt released QUOTE
+222 222 1111 pressed shift ctrl meta alt pressed QUOTE
+222 222 1111 released shift ctrl meta alt released QUOTE

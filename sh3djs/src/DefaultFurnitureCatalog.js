@@ -40,7 +40,7 @@ function DefaultFurnitureCatalog(preferences, furnitureCatalogUrls, furnitureRes
     if (furnitureCatalogUrls != null) {
       for (var i = 0; i < furnitureCatalogUrls.length; i++) {
         var furnitureCatalogUrl = furnitureCatalogUrls [i];
-        var resourceBundle = CoreTools.loadResourceBundles(furnitureCatalogUrl.substring(0, furnitureCatalogUrl.lastIndexOf(".json")), Locale.getDefault())
+        var resourceBundle = CoreTools.loadResourceBundles(furnitureCatalogUrl.substring(0, furnitureCatalogUrl.lastIndexOf(".json")), Locales.getDefault())
         this.readFurniture(resourceBundle, furnitureCatalogUrl, furnitureResourcesUrlBase, identifiedFurniture);
       }
     }
@@ -207,7 +207,7 @@ DefaultFurnitureCatalog.prototype.getCatalogAdditionalProperties = function(reso
             if (colonIndex > 0) {
               try {
                 // ObjectProperty.Type.valueOf: the name of a constant only (docs/FORK.md, defect 57)
-                type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", key.substring(colonIndex + 1));
+                type = Enums.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", key.substring(colonIndex + 1));
               } catch (ex) {
                 if (!(ex instanceof IllegalArgumentError)) {
                   throw ex;

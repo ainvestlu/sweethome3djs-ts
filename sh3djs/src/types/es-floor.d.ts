@@ -36,6 +36,8 @@ interface ObjectConstructor {
     assign<T extends object, U>(target: T, source: U): T & U;
     /** Sets the prototype of <code>target</code> and returns it: the browser's own ES2015 <code>Object.setPrototypeOf</code>. */
     setPrototypeOf<T extends object>(target: T, prototype: object | null): T;
+    /** Tells whether two values are the same value: <code>NaN</code> equals <code>NaN</code>, 0 and -0 differ: the browser's own ES2015 <code>Object.is</code>. */
+    is(value1: unknown, value2: unknown): boolean;
 }
 
 /**

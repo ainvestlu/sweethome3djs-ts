@@ -1,5 +1,5 @@
-// Unit tests of the java.lang.StringBuilder bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to
-// Javascript"). Expected values: java.lang.StringBuilder (JDK 21 API): a new builder is empty; append(String) adds the string, "If str
+// Unit tests of the java.lang.StringBuilder bridge of the page, sh3djs/src/bridges/StringBuilder.ts.
+// Expected values: java.lang.StringBuilder (JDK 21 API): a new builder is empty; append(String) adds the string, "If str
 // is null, then the four characters "null" are appended", and returns the builder; toString() returns the characters appended
 // (printed by OpenJDK 21: "", "a|null", "xy"); length() and setLength(int) (the last test).
 import test from 'node:test';
