@@ -237,6 +237,25 @@ test('the zip library is a global made by zip.min.js, loaded before sweethome3d.
   expect(found).toEqual({ order: true, zipDefines: ['ZipArchive', 'ZipWriter', 'ZipException'], applicationDefines: [], globals: ['ZipArchive', 'ZipWriter', 'ZipException'] });
 });
 
+test('the recorder classes are globals made by recorderworker.min.js, loaded before sweethome3d.min.js runs, which defines none of them', async () => {
+  const found = await page.evaluate(async () => {
+    const scripts = Array.from(document.scripts, (script) => script.src.slice(script.src.lastIndexOf('/') + 1)).filter((name) => name !== '');
+    const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
+    const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
+    const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools'];
+    const worker = await text('recorderworker.min.js');
+    const application = await text('sweethome3d.min.js');
+    return {
+      order: scripts.indexOf('zip.min.js') < scripts.indexOf('recorderworker.min.js') && scripts.indexOf('recorderworker.min.js') < scripts.indexOf('sweethome3d.min.js'),
+      workerDefines: names.filter((name) => defines(worker, name)),
+      applicationDefines: names.filter((name) => defines(application, name)),
+      globals: names.filter((name) => Reflect.get(window, name) !== undefined),
+    };
+  });
+  const names = ['URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools'];
+  expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names });
+});
+
 // The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
 // the `*Error` names are globals of the page and the Java-style names are gone.
 test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {

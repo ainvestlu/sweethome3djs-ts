@@ -7,7 +7,8 @@
   },
   "references": [
     { "path": "tsconfig.bridges.json" },
-    { "path": "tsconfig.zip.json" }
+    { "path": "tsconfig.zip.json" },
+    { "path": "tsconfig.recorder.json" }
   ],
   "files": [
     "src/types/es-floor.d.ts",

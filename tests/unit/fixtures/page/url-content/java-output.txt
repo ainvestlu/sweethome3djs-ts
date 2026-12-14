@@ -1,0 +1,69 @@
+# // Prints the data of tests/unit/fixtures/page/url-content/java-output.txt, whose "#" lines are this program (page-code wave, plan 3b, Task 2):
+# // what OpenJDK 21 gives for the two JDK calls a URL content of the JS edition stands for (URLContent.java of bb90e71 keeps its URL as a java.net.URL; the JS edition keeps a string).
+# // Texts have every char above U+007E, below U+0020 and the backslash written as a backslash, u and four hex digits (a backslash as two backslashes). Two kinds of line:
+# //   H <text> <hash>                        String.hashCode of the text (URLContent.hashCode is this.url.hashCode(), URLContent.java:218-221, a string in the JS edition)
+# //   J <url> <entry> <entry URL> <name>     for a text accepted by new java.net.URL(text): whether its protocol is "jar" (URLContent.isJAREntry, URLContent.java:95-97) and, when it is,
+# //                                          the URL base and the name of the entry, cut from getFile() at the first "!/" as URLContent.getJAREntryURL and getJAREntryName cut it
+# //                                          (URLContent.java:104-114, 123-129); for a text it refuses, "M" and the exception's message (jar: with no "!/")
+# // Run: sed -n 's/^# \{0,1\}//p' java-output.txt > Probe.java; (sed -n '/^#/p' java-output.txt; java Probe.java) > java-output.new && mv java-output.new java-output.txt
+# import java.net.URL;
+#
+# public class Probe {
+#   static String esc(String s) {
+#     StringBuilder b = new StringBuilder();
+#     for (char c : s.toCharArray()) {
+#       if (c == '\\') b.append("\\\\");
+#       else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+#       else b.append(c);
+#     }
+#     return b.toString();
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     String[] hashes = {"", "a", "http://h/a.png", "https://www.example.test/libjs/zip.min.js", "jar:http://h/a.zip!/b%20c.obj",
+#         "café.png", "http://h/éè.png", "\u0000", "a😀b", "http://h/🏠.obj", "￿耀",
+#         "The quick brown fox jumps over the lazy dog, then it jumps over the lazy dog again and again until the hash wraps around many times over"};
+#     for (String s : hashes) System.out.println("H\t" + esc(s) + "\t" + s.hashCode());
+#     String[] urls = {"jar:http://h/a.zip!/b%20c.obj", "jar:http://h/a.zip!/d/e.zip!/f", "jar:file:/x.sh3d!/Home.xml#1", "jar:http://h/a.zip!/q?x=1",
+#         "jar:http://h/a.zip!/a#b#c", "jar:http://h/a.zip!/", "jar:http://h/a.zip!/0", "http://h/a.zip!/b", "file:/x.sh3d", "http://h/a.png",
+#         "jar:http://h/a.zip", "jar:http://h/a.zip!"};
+#     for (String s : urls) {
+#       try {
+#         URL u = new URL(s);
+#         boolean jar = "jar".equals(u.getProtocol());
+#         if (jar) {
+#           String file = u.getFile();
+#           System.out.println("J\t" + esc(s) + "\ttrue\t" + esc(file.substring(0, file.indexOf("!/"))) + "\t" + esc(file.substring(file.indexOf("!/") + 2)));
+#         } else {
+#           System.out.println("J\t" + esc(s) + "\tfalse\t\t");
+#         }
+#       } catch (Exception ex) {
+#         System.out.println("J\t" + esc(s) + "\tM\t" + esc(String.valueOf(ex.getMessage())) + "\t");
+#       }
+#     }
+#   }
+# }
+H		0
+H	a	97
+H	http://h/a.png	-323315613
+H	https://www.example.test/libjs/zip.min.js	-922162362
+H	jar:http://h/a.zip!/b%20c.obj	1728071363
+H	caf\u00e9.png	-230089508
+H	http://h/\u00e9\u00e8.png	-1664441229
+H	\u0000	0
+H	a\ud83d\ude00b	57849694
+H	http://h/\ud83c\udfe0.obj	1382221510
+H	\uffff\u8000	2064353
+H	The quick brown fox jumps over the lazy dog, then it jumps over the lazy dog again and again until the hash wraps around many times over	-682165918
+J	jar:http://h/a.zip!/b%20c.obj	true	http://h/a.zip	b%20c.obj
+J	jar:http://h/a.zip!/d/e.zip!/f	true	http://h/a.zip	d/e.zip!/f
+J	jar:file:/x.sh3d!/Home.xml#1	true	file:/x.sh3d	Home.xml
+J	jar:http://h/a.zip!/q?x=1	true	http://h/a.zip	q?x=1
+J	jar:http://h/a.zip!/a#b#c	true	http://h/a.zip	a
+J	jar:http://h/a.zip!/	true	http://h/a.zip	
+J	jar:http://h/a.zip!/0	true	http://h/a.zip	0
+J	http://h/a.zip!/b	false		
+J	file:/x.sh3d	false		
+J	http://h/a.png	false		
+J	jar:http://h/a.zip	M	no !/ in spec	
+J	jar:http://h/a.zip!	M	no !/ in spec	

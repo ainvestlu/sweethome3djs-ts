@@ -58,7 +58,8 @@ class FakeRequest {
   send() {
     const bytes = ARCHIVES.get(this.url);
     this.status = bytes === undefined ? 404 : 200;
-    this.response = bytes === undefined ? null : toPage(this.page, bytes);
+    // a 404's body is an ArrayBuffer of the error text in the browser (the stub-fidelity case), not null
+    this.response = toPage(this.page, bytes === undefined ? Buffer.from('Not Found') : bytes);
     this.readyState = 4;
     this.listeners.readystatechange?.();
     this.listeners.load?.();

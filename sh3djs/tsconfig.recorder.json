@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "alwaysStrict": false,
+    "composite": true,
+    "declaration": true,
+    "target": "ES5",
+    "outFile": ".tsc-out/Recorder.js",
+    "types": [],
+    "newLine": "LF"
+  },
+  "references": [
+    { "path": "tsconfig.bridges.json" },
+    { "path": "tsconfig.zip.json" }
+  ],
+  "files": [
+    "src/types/es-floor.d.ts",
+    "src/recorder/URLContent.ts",
+    "src/recorder/local-contents.d.ts",
+    "src/recorder/HomeURLContent.ts",
+    "src/recorder/SimpleURLContent.ts",
+    "src/recorder/OperatingSystem.ts",
+    "src/recorder/ZIPTools.ts"
+  ]
+}

@@ -31,7 +31,7 @@
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
 //   pageObject(page, entries), pageError(page, message), pageErrorClass(page) an Object (a Java Map) and an Error made in the page's realm
 //
-// loadCore() refuses to run a compiled core older than its sources (it compares a digest of tsconfig.logic.json and of every
+// loadCore() refuses to run a compiled core older than its sources (it compares a digest of every project's config and of every
 // file it lists with the one written at compile time).
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -90,7 +90,7 @@ function fail(message) {
 function coreInputs() {
   const files = [...new Set(PROJECTS.flatMap((project) => programFiles(ROOT, project.name)))];
   if (files.length === 0) {
-    fail('sh3djs/tsconfig.logic.json has no "files" list');
+    fail('the projects\' configs list no files');
   }
   return [...TSCONFIGS, ...files.map((file) => path.join(ROOT, file))];
 }

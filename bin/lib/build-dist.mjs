@@ -3,8 +3,8 @@
 // Usage: node bin/lib/build-dist.mjs <compiled dir> <scratch dir>
 //   <compiled dir>    what bin/lib/compile-projects.mjs wrote (a build intermediate outside the repo), one script per project of the table
 //                     PROJECTS of core-files.mjs: Bridges.js (sh3djs/tsconfig.bridges.json: dist/lib/core.min.js is these, minified), Zip.js
-//                     (tsconfig.zip.json: dist/lib/zip.min.js) and SweetHome3D.js (tsconfig.logic.json, which references the bridges project:
-//                     the first part of dist/lib/sweethome3d.min.js)
+//                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: the first part of dist/lib/recorderworker.min.js)
+//                     and SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -21,7 +21,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROJECTS, programFiles } from './core-files.mjs';
+import { PROJECTS, projectFiles } from './core-files.mjs';
 import { chainProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
@@ -39,7 +39,7 @@ const APPLICATION_SOURCES = [
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
   'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
 ];
-// The home recorder's web worker, in order (recorderWorkerConcat)
+// The home recorder's web worker, in order (recorderWorkerConcat): the compiled recorder project, then these files of sh3djs/src
 const RECORDER_WORKER_SOURCES = ['URLContent.js', 'HomeRecorder.js'];
 // The scripts the worker imports, in order (HomeRecorder.js builds its `importScripts`): a context of its own, without core.min.js
 const WORKER_SCRIPTS = ['lib/zip.min.js', 'lib/recorderworker.min.js'];
@@ -56,6 +56,7 @@ if (!compiledDir || !scratch || process.argv.length !== 4) {
 const compiledPath = (name) => path.join(compiledDir, PROJECTS.find((p) => p.name === name).outFile);
 const bridgesPath = compiledPath('bridges');
 const zipPath = compiledPath('zip');
+const recorderPath = compiledPath('recorder');
 const corePath = compiledPath('logic');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
@@ -186,19 +187,21 @@ write('zip.min.js',
   minify(read(zipPath), 'Zip.js (the zip project)'));
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
-  minify(Buffer.concat(RECORDER_WORKER_SOURCES.map(src)), 'recorderworker.js (URLContent.js + HomeRecorder.js)'));
+  minify(Buffer.concat([read(recorderPath), ...RECORDER_WORKER_SOURCES.map(src)]),
+    'recorderworker.js (Recorder.js + URLContent.js + HomeRecorder.js)'));
 // The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
-const sourceFiles = (project) => programFiles(ROOT, project).filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
+// a project's own files (not those of the projects it references: those are parts of their own scripts)
+const sourceFiles = (project) => projectFiles(ROOT).filter((f) => f.project === project).map((f) => f.path);
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const BUNDLE_PARTS = {
-  // each file of the bridges and of the zip project is a part (carry item 78, P3b-G)
+  // each file of the bridges, zip and recorder projects is a part (carry item 78, P3b-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => [sourcePart('Triangulator.js')],
   'lib/graphics2d.min.js': () => [sourcePart('graphics2d.js')],
-  'lib/recorderworker.min.js': () => RECORDER_WORKER_SOURCES.map(sourcePart),
+  'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
   'lib/sweethome3d.min.js': () => [
     { name: 'the compiled logic project', text: read(corePath).toString('utf8') },
     ...APPLICATION_SOURCES.map(sourcePart),

@@ -439,16 +439,6 @@ declare class UserPreferences {
     public setRecentTextures(recentTextures: Array<TextureImage>): void;
 }
 
-declare class URLContent {
-    public getURL(): string;
-
-    public static fromURL(url: string): URLContent;
-}
-
-declare class HomeURLContent {
-    public constructor(content: string);
-}
-
 declare class DefaultUserPreferences extends UserPreferences {
     public constructor(readCatalogs: boolean, localizedPreferences: UserPreferences | null);
 }

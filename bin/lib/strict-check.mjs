@@ -318,9 +318,9 @@ const IDIOMS = [
   // (bin/lib/java-signatures.mjs reads only that form), none for a class that implements nothing.
   [/^\w+\["__interfaces"\]\s*=/g, 'bracket __interfaces assignment', () => ''],                  // `Wall["__interfaces"] = [...]` after the class: the audit does not read it
   [/^\s*(?:(?:public|private|protected) )?static (?!readonly\b)\w+\s*[:=]/g, 'static field without readonly', () => ''],       // `public static readonly __class: string = "..."`; a Java constant is `static readonly` (a method has `(` after its name)
-  [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],
+  [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],                                                                    // a class that implements no interface has no list
   // `(Object as unknown as { setPrototypeOf(...) })`: src/types/es-floor.d.ts declares Object.setPrototypeOf, so the call is plain (item 82, P3b-J)
-  [/as unknown as \{ setPrototypeOf/g, 'cast declaring Object.setPrototypeOf (es-floor.d.ts declares it)', () => ''],                           // a class that implements no interface has no list
+  [/as unknown as \{ setPrototypeOf/g, 'cast declaring Object.setPrototypeOf (es-floor.d.ts declares it)', () => ''],
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. Then each `java.*`, `javax.*` or `sun.*` code reference (P2-T5), in the order of the tree. */
