@@ -12,7 +12,8 @@ for (const fidelityCase of CASES) {
   test(`the stub of: ${fidelityCase.name}`, async () => {
     const page = loadCore({ stubs: fidelityCase.stubs });
     for (const [path, text] of Object.entries(fidelityCase.serve)) {
-      page.xhr.files.set(`${ORIGIN}${path}`, Buffer.from(text));
+      page.xhr?.files.set(`${ORIGIN}${path}`, Buffer.from(text));
+      page.workers?.scripts.set(`${ORIGIN}${path}`, text);
     }
     for (const [path, size] of Object.entries(fidelityCase.images ?? {})) {
       page.imageFiles.set(`${ORIGIN}${path}`, size);
@@ -24,9 +25,10 @@ for (const fidelityCase of CASES) {
     // an asynchronous case waits for the requests and events the test delivers: they are delivered until the case has answered, as the browser's come by themselves
     let settled = false;
     const result = Promise.resolve(answered).then((value) => { settled = true; return value; });
-    // bounded: a case whose promise never settles (a stub that drops an event) fails with its name instead of looping for ever
-    for (let round = 0; !settled; round++) {
-      assert.ok(round < 1000, `the case "${fidelityCase.name}" did not settle in 1000 rounds`);
+    // bounded in time (a stub may wait for Node's own threads, a Blob's text): a case whose promise never settles (a stub that drops an event) fails with its name instead of looping for ever
+    const deadline = Date.now() + 20_000;
+    while (!settled) {
+      assert.ok(Date.now() < deadline, `the case "${fidelityCase.name}" did not settle in 20 seconds`);
       page.xhr?.flush();
       page.indexedDB?.flush();
       await new Promise((resolve) => setImmediate(resolve));

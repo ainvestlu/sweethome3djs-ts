@@ -922,6 +922,339 @@ const CASES = [
       removed: ['kept'],
     },
   },
+  {
+    name: 'crypto.subtle.digest, as ContentDigestManager.computeContentDigest asks for SHA-1 and SHA-256',
+    stubs: ['crypto', 'blob'],
+    serve: {},
+    run: async function () {
+      const hex = function (buffer) {
+        return Array.from(new Uint8Array(buffer)).map(function (byte) {
+          return ('0' + byte.toString(16)).slice(-2);
+        }).join('');
+      };
+      // the digest, or the name of the error the promise was rejected with; `typeof promise.then` and a throw before the promise exists are told apart in `kinds`
+      const kinds = [];
+      const outcome = async function (algorithm, data) {
+        let promise;
+        try {
+          promise = crypto.subtle.digest(algorithm, data);
+        } catch (ex) {
+          kinds.push('throws ' + ex.name);
+          return 'throws';
+        }
+        kinds.push(typeof promise.then);
+        try {
+          return hex(await promise);
+        } catch (ex) {
+          return ex.name;
+        }
+      };
+      const bytes = new Uint8Array([97, 98, 99]);
+      const padded = new Uint8Array([0, 97, 98, 99, 0]);
+      const buffer = await crypto.subtle.digest('SHA-1', bytes);
+      const answer = {
+        shape: [buffer instanceof ArrayBuffer, buffer.byteLength, typeof window.msCrypto, window.crypto === crypto, typeof crypto.subtle.digest],
+        base64: btoa(String.fromCharCode.apply(null, new Uint8Array(buffer))),
+        sha1: await outcome('SHA-1', bytes),
+        sha256Empty: await outcome('SHA-256', new Uint8Array(0)),
+        lowerCase: await outcome('sha-1', bytes),
+        arrayBuffer: await outcome('SHA-1', bytes.buffer),
+        view: await outcome('SHA-1', padded.subarray(1, 4)),
+        unsupported: await outcome('MD5', bytes),
+        text: await outcome('SHA-1', 'abc'),
+      };
+      answer.kinds = kinds;
+      return answer;
+    },
+    expected: {
+      shape: [true, 20, 'undefined', true, 'function'],
+      base64: 'qZk+NkcGgWq6PiVxeFDCbJzQ2J0=',
+      sha1: 'a9993e364706816aba3e25717850c26c9cd0d89d',
+      sha256Empty: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+      lowerCase: 'a9993e364706816aba3e25717850c26c9cd0d89d',
+      arrayBuffer: 'a9993e364706816aba3e25717850c26c9cd0d89d',
+      view: 'a9993e364706816aba3e25717850c26c9cd0d89d',
+      unsupported: 'NotSupportedError',
+      text: 'TypeError',
+      kinds: ['function', 'function', 'function', 'function', 'function', 'function', 'function'],
+    },
+  },
+  {
+    name: 'IndexedDB cursors and getAllKeys, as HomeRecorder and DirectHomeRecorder list the cached contents',
+    stubs: ['indexedDB'],
+    serve: {},
+    run: async function () {
+      const name = 'fidelity-cursor';
+      const errorName = function (action) {
+        try {
+          action();
+          return 'none';
+        } catch (ex) {
+          return ex.name;
+        }
+      };
+      await new Promise(function (resolve) {
+        indexedDB.deleteDatabase(name).addEventListener('success', resolve);
+      });
+      const opening = indexedDB.open(name, 1);
+      opening.addEventListener('upgradeneeded', function () {
+        opening.result.createObjectStore('files', { keyPath: 'name' });
+        opening.result.createObjectStore('empty', { keyPath: 'name' });
+      });
+      const database = await new Promise(function (resolve) {
+        opening.addEventListener('success', function () {
+          resolve(opening.result);
+        });
+      });
+      const finished = function (transaction) {
+        return new Promise(function (resolve) {
+          transaction.addEventListener('complete', resolve);
+        });
+      };
+      // keys written out of order, strings and numbers: numbers come first, then the strings
+      const writing = database.transaction('files', 'readwrite');
+      ['b', 'a', 2, 'c', 1].forEach(function (key) {
+        writing.objectStore('files').put({ name: key, digest: 'digest ' + key });
+      });
+      await finished(writing);
+      const events = [];
+      const reading = database.transaction('files', 'readonly');
+      const keysRequest = reading.objectStore('files').getAllKeys();
+      let keys = null;
+      keysRequest.addEventListener('success', function () {
+        keys = [Array.isArray(keysRequest.result), keysRequest.result.slice()];
+      });
+      const records = [];
+      let continueTwice = null;
+      const query = reading.objectStore('files').openCursor();
+      query.addEventListener('success', function () {
+        const cursor = query.result;
+        if (cursor !== null) {
+          records.push([cursor.key, cursor.primaryKey, cursor.value.digest, Object.keys(cursor.value).sort()]);
+          events.push('record ' + cursor.primaryKey);
+          cursor['continue']();
+          if (continueTwice === null) {
+            continueTwice = errorName(function () {
+              cursor['continue']();
+            });
+          }
+        } else {
+          events.push('end');
+        }
+      });
+      reading.addEventListener('complete', function () {
+        events.push('complete');
+      });
+      await finished(reading);
+      const emptying = database.transaction('empty', 'readonly');
+      const emptyQuery = emptying.objectStore('empty').openCursor();
+      const emptyEvents = [];
+      emptyQuery.addEventListener('success', function () {
+        emptyEvents.push(emptyQuery.result);
+      });
+      const emptyKeys = emptying.objectStore('empty').getAllKeys();
+      emptyKeys.addEventListener('success', function () {
+        emptyEvents.push(emptyKeys.result.length);
+      });
+      await finished(emptying);
+      database.close();
+      return {
+        feature: [typeof IDBObjectStore, typeof IDBObjectStore.prototype.getAllKeys, typeof IDBObjectStore.prototype.openCursor],
+        keys: keys,
+        records: records,
+        events: events,
+        continueTwice: continueTwice,
+        emptyEvents: emptyEvents,
+      };
+    },
+    expected: {
+      feature: ['function', 'function', 'function'],
+      keys: [true, [1, 2, 'a', 'b', 'c']],
+      records: [[1, 1, 'digest 1', ['digest', 'name']], [2, 2, 'digest 2', ['digest', 'name']], ['a', 'a', 'digest a', ['digest', 'name']],
+        ['b', 'b', 'digest b', ['digest', 'name']], ['c', 'c', 'digest c', ['digest', 'name']]],
+      events: ['record 1', 'record 2', 'record a', 'record b', 'record c', 'end', 'complete'],
+      continueTwice: 'InvalidStateError',
+      emptyEvents: [null, 0],
+    },
+  },
+  {
+    name: 'a Worker made from a URL: messages both ways, structured clones, terminate and errors, as HomeRecorder saves a home',
+    stubs: ['worker', 'blob'],
+    serve: { '/lib/zip.min.js': ';' },
+    run: async function (origin) {
+      // the worker's script, sent as text
+      const body = function () {
+        onmessage = function (ev) {
+          const data = ev.data;
+          if (data.kind === 'throw') {
+            throw new Error('boom');
+          }
+          if (data.kind === 'import') {
+            let loaded;
+            let missing;
+            try {
+              importScripts(data.url);
+              loaded = 'loaded';
+            } catch (ex) {
+              loaded = ex.name;
+            }
+            try {
+              importScripts(data.missing);
+              missing = 'loaded';
+            } catch (ex) {
+              missing = ex.name;
+            }
+            postMessage({ kind: 'import', loaded: loaded, missing: missing });
+          } else if (data.kind === 'echo') {
+            postMessage({
+              kind: 'echo',
+              plain: Object.getPrototypeOf(data.value) === Object.prototype,
+              keys: Object.keys(data.value),
+              hello: typeof data.value.hello,
+              constructorName: data.value.constructor.name,
+              list: [Array.isArray(data.list), data.list.length, Array.isArray(data.list[1])],
+              bytes: [data.bytes instanceof Uint8Array, Array.from(data.bytes)],
+              buffer: [data.buffer instanceof ArrayBuffer, data.buffer.byteLength],
+              blob: [data.blob instanceof Blob, data.blob.size],
+            });
+          } else if (data.kind === 'back') {
+            postMessage({ kind: 'back', bytes: new Uint8Array([4, 5]), buffer: new ArrayBuffer(3), blob: new Blob(['xy']), nested: { list: [1] } });
+          } else {
+            postMessage({ kind: data.kind, via: 'handler' });
+          }
+        };
+        self.addEventListener('message', function (ev) {
+          if (ev.data.kind === 'both') {
+            postMessage({ kind: 'both', via: 'listener' });
+          }
+        });
+        postMessage({ kind: 'ready', scope: [typeof self, typeof importScripts, typeof window, typeof document] });
+      };
+      const url = URL.createObjectURL(new Blob(['(' + body.toString() + ')()']));
+      const errorName = function (action) {
+        try {
+          action();
+          return 'none';
+        } catch (ex) {
+          return ex.name;
+        }
+      };
+      const mailbox = function (worker) {
+        const box = { messages: [], errors: [], received: 0, wake: null };
+        const wake = function () {
+          if (box.wake !== null) {
+            const resume = box.wake;
+            box.wake = null;
+            resume();
+          }
+        };
+        box.listener = function (ev) {
+          box.received++;
+          box.messages.push(ev.data);
+          wake();
+        };
+        worker.addEventListener('message', box.listener);
+        worker.addEventListener('error', function (ev) {
+          // the error is the test's to read: it must not reach the console
+          ev.preventDefault();
+          box.errors.push([ev.type, 'message' in ev ? ev.message : 'no message']);
+          wake();
+        });
+        box.take = async function (list) {
+          while (list.length === 0) {
+            await new Promise(function (resolve) {
+              box.wake = resolve;
+            });
+          }
+          return list.shift();
+        };
+        return box;
+      };
+      class Greeter {
+        constructor() {
+          this.name = 'x';
+          this.count = 2;
+        }
+
+        hello() {
+          return 'hello';
+        }
+      }
+      const answer = {};
+      const worker = new Worker(url);
+      const box = mailbox(worker);
+      // posted before the script ran: they wait for it
+      worker.postMessage({ kind: 'echo', value: new Greeter(), list: [1, [2]], bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(4), blob: new Blob(['abc']) });
+      worker.postMessage({ kind: 'both' });
+      answer.ready = (await box.take(box.messages)).scope;
+      answer.echo = await box.take(box.messages);
+      answer.both = [await box.take(box.messages), await box.take(box.messages)];
+      worker.postMessage({ kind: 'back' });
+      const back = await box.take(box.messages);
+      answer.back = {
+        plain: Object.getPrototypeOf(back) === Object.prototype,
+        bytes: [back.bytes instanceof Uint8Array, Array.from(back.bytes)],
+        buffer: [back.buffer instanceof ArrayBuffer, back.buffer.byteLength],
+        blob: [back.blob instanceof Blob, back.blob.size],
+        nested: [Object.getPrototypeOf(back.nested) === Object.prototype, Array.isArray(back.nested.list)],
+      };
+      answer.cloneError = errorName(function () {
+        worker.postMessage({ kind: 'echo', value: { run: function () {} } });
+      });
+      // an error in the worker: the page gets an error event with the exception's message, the worker lives on
+      worker.postMessage({ kind: 'throw' });
+      answer.thrown = await box.take(box.errors);
+      worker.postMessage({ kind: 'import', url: origin + '/lib/zip.min.js', missing: origin + '/lib/no-such-file.js' });
+      answer.imports = await box.take(box.messages);
+      // the property handler, and a listener that was removed
+      worker.removeEventListener('message', box.listener);
+      const viaProperty = new Promise(function (resolve) {
+        worker.onmessage = function (ev) {
+          resolve(ev.data);
+        };
+      });
+      worker.postMessage({ kind: 'other' });
+      answer.property = await viaProperty;
+      answer.removedListener = box.received;
+      // terminate: nothing posted before or after it comes back, and posting to a terminated worker is not an error
+      const stopped = new Worker(url);
+      const stoppedBox = mailbox(stopped);
+      stopped.postMessage({ kind: 'both' });
+      stopped.terminate();
+      stopped.postMessage({ kind: 'both' });
+      const control = new Worker(url);
+      const controlBox = mailbox(control);
+      control.postMessage({ kind: 'both' });
+      await controlBox.take(controlBox.messages);
+      await controlBox.take(controlBox.messages);
+      await controlBox.take(controlBox.messages);
+      answer.terminated = [stoppedBox.messages.length, stoppedBox.errors.length];
+      // a script that cannot be fetched: a plain error event
+      const missing = new Worker(origin + '/lib/no-such-file.js');
+      const missingBox = mailbox(missing);
+      answer.missingScript = await missingBox.take(missingBox.errors);
+      worker.terminate();
+      control.terminate();
+      missing.terminate();
+      return answer;
+    },
+    expected: {
+      ready: ['object', 'function', 'undefined', 'undefined'],
+      echo: {
+        kind: 'echo', plain: true, keys: ['name', 'count'], hello: 'undefined', constructorName: 'Object', list: [true, 2, true],
+        bytes: [true, [1, 2, 3]], buffer: [true, 4], blob: [true, 3],
+      },
+      both: [{ kind: 'both', via: 'handler' }, { kind: 'both', via: 'listener' }],
+      back: { plain: true, bytes: [true, [4, 5]], buffer: [true, 3], blob: [true, 2], nested: [true, true] },
+      cloneError: 'DataCloneError',
+      thrown: ['error', 'Uncaught Error: boom'],
+      imports: { kind: 'import', loaded: 'loaded', missing: 'NetworkError' },
+      property: { kind: 'other', via: 'handler' },
+      removedListener: 6,
+      terminated: [0, 0],
+      missingScript: ['error', 'no message'],
+    },
+  },
 ];
 
 module.exports = { ORIGIN, CASES };
