@@ -1628,11 +1628,11 @@ HomeComponent3D.prototype.installKeyboardActions = function() {
   var component3D = this;
   this.canvas3D.getHTMLElement().addEventListener("keydown", 
       function(ev) {
-        component3D.callAction(ev, KeyStroke.getKeyStrokeForEvent(ev, "keydown"));
+        component3D.callAction(ev, KeyStrokes.getKeyStrokeForEvent(ev, "keydown"));
       }, false);
   this.canvas3D.getHTMLElement().addEventListener("keyup", 
       function(ev) {
-        component3D.callAction(ev, KeyStroke.getKeyStrokeForEvent(ev, "keyup"));
+        component3D.callAction(ev, KeyStrokes.getKeyStrokeForEvent(ev, "keyup"));
       }, false);
 }
 

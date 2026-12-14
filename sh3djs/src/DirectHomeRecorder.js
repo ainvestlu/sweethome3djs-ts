@@ -214,7 +214,7 @@ DirectHomeRecorder.prototype.saveContents = function(localContents, contentsObse
                 } else if (blob.type == "image/jpeg") {
                   extension = "jpg";
                 }
-                var contentFileName = UUID.randomUUID() + '.' + extension;
+                var contentFileName = Uuids.randomUUID() + '.' + extension;
                 var observer = {
                     handledContent: this.localContent,
                     blobSaved: function(content, contentFileName) {
@@ -388,7 +388,7 @@ DirectHomeRecorder.prototype.getAvailableHomes = function(observer) {
     } else {
       var request = new XMLHttpRequest();
       var querySeparator = url.indexOf('?') != -1 ? '&' : '?';
-      request.open("GET", url + querySeparator + "requestId=" + UUID.randomUUID(), true); 
+      request.open("GET", url + querySeparator + "requestId=" + Uuids.randomUUID(), true); 
       request.addEventListener("load", function(ev) {
           if (request.readyState === XMLHttpRequest.DONE
               && request.status === 200) {
@@ -497,7 +497,7 @@ DirectHomeRecorder.prototype.deleteHome = function(homeName, observer) {
     } else {
       // Replace % sequence by %% except %s before formating readHomeURL with home name 
       if (url.indexOf("?") > 0) {
-        url += "&requestId=" + UUID.randomUUID();
+        url += "&requestId=" + Uuids.randomUUID();
       }
       var request = new XMLHttpRequest();
       request.open("GET", url, true); 

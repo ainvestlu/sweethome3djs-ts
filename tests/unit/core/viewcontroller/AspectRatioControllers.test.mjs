@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] });
-page.Locale.setDefault('en');
+page.Locales.setDefault('en');
 const { Home, AspectRatio, VideoController, PhotoController, PhotosController } = page;
 
 class TestPreferences extends page.UserPreferences {

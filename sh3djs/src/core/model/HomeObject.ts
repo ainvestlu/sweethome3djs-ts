@@ -61,7 +61,7 @@ abstract class HomeObject {
      * Returns a new ID prefixed by the given string.
      */
     public static createId(prefix: string): string {
-        return prefix + "-" + UUID.randomUUID();
+        return prefix + "-" + Uuids.randomUUID();
     }
 
     /**

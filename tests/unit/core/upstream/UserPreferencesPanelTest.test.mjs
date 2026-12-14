@@ -45,7 +45,7 @@ const assertThousands = (expected, actual) => {
 
 // UserPreferencesPanelTest.java:224-368 (testLengthUnit)
 test('testLengthUnit', () => {
-  page.Locale.setDefault('fr_FR');
+  page.Locales.setDefault('fr_FR');
   // Test formats without unit
   assert.equal(LengthUnit.CENTIMETER.getFormat().format(102), '102', 'Wrong conversion');
   assert.equal(LengthUnit.METER.getFormat().format(102), '1,02', 'Wrong conversion');

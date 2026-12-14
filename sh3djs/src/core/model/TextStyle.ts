@@ -188,7 +188,7 @@ class TextStyle {
     public hashCode(): number {
         let hashCode = Float.floatToIntBits(this.fontSize);
         if (this.fontName != null) {
-            hashCode = (hashCode + JavaString.hashCode(this.fontName)) | 0;
+            hashCode = (hashCode + Strings.hashCode(this.fontName)) | 0;
         }
         if (this.bold) {
             hashCode = (hashCode + 1) | 0;

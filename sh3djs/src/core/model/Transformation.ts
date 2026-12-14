@@ -114,7 +114,7 @@ class Transformation {
         if (this.name == null) {
             throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
         }
-        const nameHashCode = JavaString.hashCode(this.name);
+        const nameHashCode = Strings.hashCode(this.name);
         // a null matrix or row hashes to 0
         let matrixHashCode = 0;
         if (this.matrix != null) {

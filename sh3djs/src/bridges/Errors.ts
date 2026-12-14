@@ -27,7 +27,7 @@
 /**
  * A Java exception as the core throws it: an Error whose <code>__classes</code> lists the Java class and its superclasses, as JSweet wrote them
  * (docs/TESTING.md, "Java exceptions in the core"): <code>java.lang.Throwable</code>, the class, then its superclasses. Each error has its own list,
- * which a subclass changes by splicing its class in after Throwable (<code>Objects.checkArrayIndex</code>, <code>JavaString</code>).
+ * which a subclass changes by splicing its class in after Throwable (<code>Objects.checkArrayIndex</code>, <code>Strings</code>).
  */
 interface BridgedError extends Error {
     /** The Java class names: <code>java.lang.Throwable</code> first, then the class, then its superclasses. */
@@ -125,7 +125,7 @@ var NoSuchElementError = errorClass<NoSuchElementError>("NoSuchElementError", "j
 
 /**
  * An IndexOutOfBoundsException, as every IndexOutOfBoundsException of the core is. The subclasses the core makes from it
- * (<code>Objects.checkArrayIndex</code>'s ArrayIndexOutOfBoundsException, <code>JavaString</code>'s StringIndexOutOfBoundsException) are instances
+ * (<code>Objects.checkArrayIndex</code>'s ArrayIndexOutOfBoundsException, <code>Strings</code>' StringIndexOutOfBoundsException) are instances
  * of this bridge, which only their <code>__classes</code> tell apart (adapted from java.lang.IndexOutOfBoundsException(String)).
  */
 interface IndexOutOfBoundsError extends BridgedError {

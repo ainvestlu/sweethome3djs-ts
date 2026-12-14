@@ -422,7 +422,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-# page.Locale.setDefault('en');
+# page.Locales.setDefault('en');
 # const fr = Math.fround;
 # let seed = Number(process.argv[3] || 1); const N = Number(process.argv[4] || 100000);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -456,7 +456,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-# page.Locale.setDefault('en');
+# page.Locales.setDefault('en');
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1); const N = Number(process.argv[3] || 100000);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -769,7 +769,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-# page.Locale.setDefault('en');
+# page.Locales.setDefault('en');
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
@@ -807,7 +807,7 @@
 # const { loadCore } = await import(R + '/tests/unit/support/core.mjs');
 # const { playScenario } = await import(R + '/tests/unit/support/plan-scenarios.mjs');
 # const page = loadCore({ application: ['CoreTools.js', 'LengthUnit.js', 'UserPreferences.js'] });
-# page.Locale.setDefault('en');
+# page.Locales.setDefault('en');
 # const fr = Math.fround;
 # let seed = Number(process.argv[2] || 1);
 # const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

@@ -11,6 +11,18 @@
   },
   "files": [
     "src/types/es-floor.d.ts",
-    "src/bridges/Errors.ts"
+    "src/bridges/Errors.ts",
+    "src/bridges/Objects.ts",
+    "src/bridges/Arrays.ts",
+    "src/bridges/Collections.ts",
+    "src/bridges/Enums.ts",
+    "src/bridges/Strings.ts",
+    "src/bridges/Chars.ts",
+    "src/bridges/Booleans.ts",
+    "src/bridges/StringBuilder.ts",
+    "src/bridges/StringWriter.ts",
+    "src/bridges/Locales.ts",
+    "src/bridges/Uuids.ts",
+    "src/bridges/KeyStrokes.ts"
   ]
 }

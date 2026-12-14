@@ -11,7 +11,7 @@
 //   tracePreferences(page, t, values)   the double for the page returned by loadCore({ application: ['LengthUnit.js', 'UserPreferences.js'] })
 //                                       and the tracer t (wizard-trace.mjs); values override the fields of .v
 export function tracePreferences(page, t, values = {}) {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   const show = (v) => (v == null ? 'null' : typeof v === 'string' ? `'${v}'` : typeof v.name === 'function' ? v.name() : t.value(v));
   class TracePreferences extends page.UserPreferences {
     constructor() {

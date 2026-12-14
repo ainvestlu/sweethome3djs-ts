@@ -669,7 +669,7 @@ class DimensionLineController implements Controller {
             }
             dimensionLine.setColor(this.getColor());
             // Java unboxes the Boolean (defect 378)
-            dimensionLine.setVisibleIn3D(Boolean.unbox(this.isVisibleIn3D(),
+            dimensionLine.setVisibleIn3D(Booleans.unbox(this.isVisibleIn3D(),
                 'the return value of "com.eteks.sweethome3d.viewcontroller.DimensionLineController.isVisibleIn3D()"'));
             dimensionLine.setPitch(DimensionLineController.unboxedGetter(this.getPitch(), "getPitch"));
             DimensionLineController.doAddAndSelectDimensionLine(this.home, dimensionLine, false);

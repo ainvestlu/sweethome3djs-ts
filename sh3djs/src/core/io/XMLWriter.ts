@@ -297,10 +297,10 @@ class XMLWriter {
         } else if (typeof text === "string") {
             // str.substring(offset, offset + length), the end an int sum
             const begin = offset as number;
-            this.writeText(JavaString.substring(text, begin, (begin + (length as number)) | 0));
+            this.writeText(Strings.substring(text, begin, (begin + (length as number)) | 0));
         } else {
             // new String(buffer, offset, length)
-            this.writeText(JavaString.valueOf(text, offset as number, length as number));
+            this.writeText(Strings.valueOf(text, offset as number, length as number));
         }
     }
 }

@@ -66,7 +66,7 @@ export function javaCatalogPiece(page, catalog, name) {
 }
 
 export function javaDefaultPreferences(page) {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   class JavaDefaultPreferences extends page.DefaultUserPreferences {
     getLocalizedString(_resourceClass, resourceKey, ...args) {
       return args.length === 0 ? resourceKey : `${resourceKey}:${args.join(',')}`;

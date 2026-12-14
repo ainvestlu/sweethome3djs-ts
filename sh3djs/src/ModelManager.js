@@ -1710,7 +1710,7 @@ ModelManager.prototype.getSurroundingPolygon = function(vertices) {
     }
     polygon[++top] = vertices[minMin];
     var surroundingPolygon = new Array(top + 1);
-    System.arraycopy(polygon, 0, surroundingPolygon, 0, surroundingPolygon.length);
+    Arrays.arraycopy(polygon, 0, surroundingPolygon, 0, surroundingPolygon.length);
     return surroundingPolygon;
   }
   
@@ -1762,7 +1762,7 @@ ModelManager.prototype.getSurroundingPolygon = function(vertices) {
     polygon[++top] = vertices[minMin];
   }
   var surroundingPolygon = new Array(top + 1);
-  System.arraycopy(polygon, 0, surroundingPolygon, 0, surroundingPolygon.length);
+  Arrays.arraycopy(polygon, 0, surroundingPolygon, 0, surroundingPolygon.length);
   return surroundingPolygon;
 }
 

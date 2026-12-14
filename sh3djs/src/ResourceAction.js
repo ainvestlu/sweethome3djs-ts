@@ -151,7 +151,7 @@ ResourceAction.prototype.getOptionalString = function(preferences, resourceClass
  */
 ResourceAction.getLocalizedLabelText = function(preferences, resourceClass, resourceKey, resourceParameters) {
   var localizedString = preferences.getLocalizedString(resourceClass, resourceKey, resourceParameters);
-  var language = Locale.getDefault();
+  var language = Locales.getDefault();
   if (/* OperatingSystem.isMacOSX() 
       && */ (language.indexOf("zh") == 0 // CHINESE
           || language.indexOf("ja") == 0 // JAPANESE

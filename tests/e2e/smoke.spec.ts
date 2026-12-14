@@ -234,6 +234,27 @@ test('the exception bridges are *Error globals made by errorClass; the *Exceptio
   expect(found).toEqual({ errorClass: 'function', present: stems, absent: [], javaException: 'undefined', leaked: [] });
 });
 
+// The text and runtime bridges are plain globals made by the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T3): the Java-style names they
+// had in core.js are gone, and what a bridge keeps private is not a global.
+test('the text and runtime bridges are plain globals; System, JavaString, Enum, characterDigit, Locale, UUID, KeyStroke and Boolean.unbox are gone', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const names = ['Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Booleans', 'StringBuilder', 'StringWriter', 'Locales', 'Uuids', 'KeyStrokes'];
+    return {
+      present: names.filter((name) => typeof read(name) === 'object' || typeof read(name) === 'function'),
+      absent: ['System', 'JavaString', 'Enum', 'characterDigit', 'Locale', 'UUID', 'KeyStroke'].filter((name) => read(name) !== undefined),
+      booleanUnbox: typeof Reflect.get(Boolean, 'unbox'),
+      moved: [typeof Reflect.get(Object(read('Arrays')), 'arraycopy'), typeof Reflect.get(Object(read('Objects')), 'identityHashCode'),
+        typeof Reflect.get(Object(read('Chars')), 'digit'), typeof Reflect.get(Object(read('Chars')), 'isDecimal'), typeof Reflect.get(Object(read('Booleans')), 'unbox')],
+      leaked: ['KEY_CODE_TEXTS', 'identityHashes', 'lastIdentityHash', 'equalArrays', 'decimal'].filter((name) => read(name) !== undefined),
+      privateMembers: ['Arrays:equalArrays', 'Objects:identityHashes', 'KeyStrokes:KEY_CODE_TEXTS', 'Chars:decimal'].filter((entry) => entry.split(':')[1] in Object(read(entry.split(':')[0]))),
+      uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(String(Reflect.apply(Reflect.get(Object(read('Uuids')), 'randomUUID'), undefined, []))),
+    };
+  });
+  expect(found).toEqual({ present: ['Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Booleans', 'StringBuilder', 'StringWriter', 'Locales', 'Uuids', 'KeyStrokes'],
+    absent: [], booleanUnbox: 'undefined', moved: ['function', 'function', 'function', 'function', 'function'], leaked: [], privateMembers: [], uuid: true });
+});
+
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
 // :5836-5838, plus insets.left at :5818-5822, moved by the component's int location on screen, SwingUtilities.convertPointToScreen): the plan controller's
 // panning state subtracts two of them as ints (PlanController.java:10210). The page's view rounds the canvas offset, its insets and its scroll to a whole pixel

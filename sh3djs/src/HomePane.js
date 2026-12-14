@@ -67,7 +67,7 @@ function HomePane(containerId, home, preferences, controller) {
         return;
       }
 
-      var keyStroke = KeyStroke.getKeyStrokeForEvent(ev);
+      var keyStroke = KeyStrokes.getKeyStrokeForEvent(ev);
       if (keyStroke !== undefined) {
         // Search action matching shortcut and call its actionPerformed method
         for (var actionType in homePane.actionMap) {

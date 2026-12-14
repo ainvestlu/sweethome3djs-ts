@@ -120,7 +120,7 @@ LengthUnit.UNITS_LOCALIZATION = {
  * @param {string} unit
  */
 LengthUnit.getLocalizedUnit = function(unit) {
-  var locale = Locale.getDefault();
+  var locale = Locales.getDefault();
   var localizedUnits = LengthUnit.UNITS_LOCALIZATION [locale];
   if (localizedUnits !== undefined) {
 	var localizedUnit = localizedUnits [unit];
@@ -306,8 +306,8 @@ LengthUnit.MILLIMETER.getName = function() {
 
 LengthUnit.MILLIMETER.checkLocaleChange = function() {
   // Instantiate formats if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();  
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();  
     this.unitName = LengthUnit.getLocalizedUnit("millimeterUnit");
     this.lengthFormatWithUnit = new MeterFamilyFormat("0", 10, this.unitName);
     this.lengthFormat = new MeterFamilyFormat("0", 10);
@@ -388,8 +388,8 @@ LengthUnit.CENTIMETER.getName = function() {
   
 LengthUnit.CENTIMETER.checkLocaleChange = function() {
   // Instantiate formats if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();  
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();  
     this.unitName = LengthUnit.getLocalizedUnit("centimeterUnit");
     this.lengthFormatWithUnit = new MeterFamilyFormat("0.#", 1, this.unitName);
     this.lengthFormat = new MeterFamilyFormat("0.#", 1);
@@ -471,8 +471,8 @@ LengthUnit.METER.getName = function() {
 
 LengthUnit.METER.checkLocaleChange = function() {
   // Instantiate formats if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.unitName = LengthUnit.getLocalizedUnit("meterUnit");
     this.lengthFormatWithUnit = new MeterFamilyFormat("0.00#", 0.01, this.unitName);
     this.lengthFormat = new MeterFamilyFormat("0.00#", 0.01);
@@ -552,8 +552,8 @@ LengthUnit.INCH.getName = function() {
 
 LengthUnit.INCH.checkLocaleChange = function() {
   // Instantiate format if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.unitName = LengthUnit.getLocalizedUnit("inchUnit");
     var footInchSeparator = "";
     this.lengthFormat = new InchFractionFormat(true, footInchSeparator);
@@ -634,8 +634,8 @@ LengthUnit.INCH_FRACTION.getName = function() {
 
 LengthUnit.INCH_FRACTION.checkLocaleChange = function() {
   // Instantiate format if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.unitName = LengthUnit.getLocalizedUnit("inchUnit");
     var footInchSeparator = "";
     this.lengthFormat = new InchFractionFormat(false, footInchSeparator);
@@ -713,8 +713,8 @@ LengthUnit.INCH_DECIMALS.getName = function() {
   
 LengthUnit.INCH_DECIMALS.checkLocaleChange = function() {  
   // Instantiate format if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.unitName = LengthUnit.getLocalizedUnit("inchUnit");
     this.lengthFormat = new InchDecimalsFormat("0.###");
     this.lengthFormatWithUnit = new InchDecimalsFormat("0.###", "\""); 
@@ -796,8 +796,8 @@ LengthUnit.FOOT_DECIMALS.getName = function() {
   
 LengthUnit.FOOT_DECIMALS.checkLocaleChange = function() {  
   // Instantiate format if locale changed
-  if (Locale.getDefault() != this.formatLocale) {
-    this.formatLocale = Locale.getDefault();
+  if (Locales.getDefault() != this.formatLocale) {
+    this.formatLocale = Locales.getDefault();
     this.unitName = LengthUnit.getLocalizedUnit("footUnit");
     this.lengthFormat = new FootDecimalsFormat("0.###");
     this.lengthFormatWithUnit = new FootDecimalsFormat("0.###", "\'"); 

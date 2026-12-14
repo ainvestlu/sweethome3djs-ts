@@ -43,7 +43,7 @@ function DefaultTexturesCatalog(preferences, texturesCatalogUrls, texturesResour
         var texturesCatalogUrl = texturesCatalogUrls [i];
         var resourceBundle = CoreTools.loadResourceBundles(
             texturesCatalogUrl.substring(0, texturesCatalogUrl.lastIndexOf(".json")), 
-            Locale.getDefault());
+            Locales.getDefault());
         this.readTextures(resourceBundle, texturesCatalogUrl, texturesResourcesUrlBase, identifiedTextures);
       }
     }

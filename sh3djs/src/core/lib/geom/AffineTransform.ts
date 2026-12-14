@@ -657,7 +657,7 @@ class AffineTransform {
         let dstOff = args[3];
         let numPts = args[4];
         if (dstPts === srcPts && dstOff > srcOff && dstOff < srcOff + numPts * 2) {
-            System.arraycopy(srcPts, srcOff, dstPts, dstOff, numPts * 2);
+            Arrays.arraycopy(srcPts, srcOff, dstPts, dstOff, numPts * 2);
             srcOff = dstOff;
         }
         switch (this.state) {
@@ -711,7 +711,7 @@ class AffineTransform {
             return;
         case AffineTransform.APPLY_IDENTITY:
             if (srcPts !== dstPts || srcOff !== dstOff) {
-                System.arraycopy(srcPts, srcOff, dstPts, dstOff, numPts * 2);
+                Arrays.arraycopy(srcPts, srcOff, dstPts, dstOff, numPts * 2);
             }
             return;
         }

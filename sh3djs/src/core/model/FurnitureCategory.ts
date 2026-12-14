@@ -101,7 +101,7 @@ class FurnitureCategory {
         if (this.name == null) {
             throw new TypeError('Cannot invoke "String.hashCode()" because "this.name" is null');
         }
-        return JavaString.hashCode(this.name);
+        return Strings.hashCode(this.name);
     }
 
     /** Compares the names of this category and the one in parameter. */

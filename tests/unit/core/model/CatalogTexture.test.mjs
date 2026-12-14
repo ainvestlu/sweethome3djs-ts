@@ -127,7 +127,7 @@ test('equals(Object) is Object.equals, the identity, and hashCode() the identity
   const hash = wood.hashCode();
   assert.equal(hash, hash | 0);
   assert.equal(wood.hashCode(), hash);
-  assert.equal(hash, page.System.identityHashCode(wood));
+  assert.equal(hash, page.Objects.identityHashCode(wood));
 });
 
 test('compareTo compares the names at the PRIMARY strength of CT:52-53, then puts the unmodifiable texture first (CT:215-224) (defect 26)', () => {

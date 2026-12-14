@@ -2725,6 +2725,44 @@ Rulings of Task 2 (the bridges project and its tools, `sh3djs/tsconfig.bridges.j
   graphics2d.min.js 10 321 to 10 317, recorderworker.min.js 34 262 to 34 242). `Errors.ts` is at 189 of 189 lines, 9 of 9 branches and 3 of 3 functions,
   on the strict list.
 
+Rulings of Task 3 (the text and runtime bridges: `sh3djs/src/bridges/` `Objects.ts`, `Arrays.ts`, `Collections.ts`, `Enums.ts`, `Strings.ts`, `Chars.ts`, `Booleans.ts`, `StringBuilder.ts`, `StringWriter.ts`, `Locales.ts`, `Uuids.ts`, `KeyStrokes.ts`):
+
+- **P3-T3-1, the sections are found by name, not by the brief's line ranges.** `core.js` had lost 138 lines to Task 2, so the brief's ranges were stale; the sections
+  (`System` to `Collections`, `JavaString` to `StringBuilder`, `Boolean.unbox`, `characterDigit` with `isDecimal`, `StringWriter`, `Locale` with `UUID`, `KeyStroke`)
+  were cut at their doc comments. The `Collator`, which sits between `Collections` and `JavaString`, is the events family's and stays in `core.js` for Task 5.
+  `Boolean.unbox` and `characterDigit` are no longer in the middle of the number bridges: `Float` reads `Strings.trim`, `Chars.digit` and `Chars.isDecimal`, the bridges
+  being loaded first. Cost: none.
+- **P3-T3-2, a namespace per global, its private parts local.** Each helper global is a TypeScript `namespace` (as `StrokeHelpers` is), each class (`StringBuilder`,
+  `StringWriter`) a class. What was private is a local of the namespace and no global (`Arrays.equalArrays`, the identity-hash table, the key table of `KeyStrokes`,
+  the lazy `\p{Nd}` RegExp of `Chars`); the unit suite and the e2e probe assert it. One exception: `Strings.indexOutOfBounds` was marked private but `StringBuilder.setLength`
+  reads it, so it is exported and documented as not a method of `java.lang.String` (the style gate refuses `@private`). Cost: one more member of `Strings`.
+- **P3-T3-3, the signatures are the declarations the core compiled against.** The brief wrote `Objects.identityHashCode(value: object): number`; the bridge answers 0 for
+  null and the core's declaration said `object | null`, so that stays (behaviour does not change). `Objects.getClassName(object: NonNullable<unknown>)` takes what
+  `HomeController` passes (a value narrowed by `!= null`). Cost: none.
+- **P3-T3-4, `StringWriter.write` returns nothing.** The JavaScript returned the buffer (`return this.buffer += string`), the declaration said `void`, Java's
+  `Writer.write(String)` is void, and no caller read the value (the scanner's list and `grep` of the page and the core); the test pins `undefined`. Cost: a caller that read
+  the returned text would get `undefined`; none exists.
+- **P3-T3-5, `Locales` and `Uuids` read the browser without the dead tests.** `window && window.x` and `navigator && navigator.language` became `window.x` and `navigator.language`
+  (an undeclared `window` or `navigator` threw a `ReferenceError` in the old test too), and the order of reading is as before: the language that was set, then the browser's.
+  An empty set language is none, as before. `window.defaultLocaleLanguageAndCountry` is declared by an `interface Window` in `Locales.ts` (the declarations the project emits).
+  `Uuids.randomUUID` keeps its `self.crypto` test (a browser without `crypto`). Cost: none.
+- **P3-T3-6, `KeyStrokes` is compared with Java by modifiers as a set.** The brief said the bridge's text is what `KeyStroke.toString()` prints. It is not: Java prints
+  `ctrl` for `control`, the modifiers in the order shift, ctrl, meta, alt (the bridge: control, alt, meta, shift, the way a resource file writes them), and always `pressed`
+  or `released` (the bridge leaves it out without an event type). The test (`tests/unit/core/KeyStroke.test.mjs`, fixture `tests/unit/fixtures/keystroke/java-output.txt`:
+  3 040 lines, 95 keys of the browsers by 16 modifier combinations by pressed and released) compares the modifiers as a set, the order of the bridge's own words, and the
+  key and the event word as written. The fixture also shows where a browser's code is not `java.awt.event.KeyEvent`'s (13, 45, 46, 91, 92, 186 to 188, 190, 191, 219 to 221),
+  which the test lists. The key table is an object literal read at call time (it was an array built at the first call): same texts, no lazy static. Cost: none.
+- **P3-T3-7, `Object.is` is declared in `es-floor.d.ts`.** `Objects.equals` is the first TypeScript that reads it; `docs/TYPING.md` says so and no longer lists it as read by the
+  untyped bridges alone. Cost: none.
+- **P3-T3-8, one test now names `Collator` where it named `System`.** `tests/unit/load-order.test.mjs` plants a bridges file that reads a global `src/core.js` defines
+  later; `System` is gone from `core.js`, so it reads `Collator`, the first global of what is left (Task 5 moves it). Cost: a second edit then.
+- **P3-T3-9, the numbers** (measured). Scanner at the base: 341 references of the family (core TS 52, d.ts 9, core.js 136, page JS 44, tests 100) plus 19 string mentions
+  (not code); `npm run names:bridges -- --family text` reports 0 now; 98 files changed. New fixtures, each with its program in its `#` lines and read by one suite:
+  `arraycopy/arraycopy.txt` (22 lines, `Arrays.test.mjs`), `locale/tags.txt` (12, `Locale.test.mjs`), `uuid/random-uuid.txt` (4, `Uuid.test.mjs`) and `keystroke/java-output.txt`
+  (`KeyStroke.test.mjs`); new suites `KeyStroke`, `Locale`, `Uuid`, `StringWriter` and `TextBridges` (the names present, the old ones and the private parts absent). The 12 files are on the strict
+  list and in the record at 100 % lines, branches and functions (`Arrays` 101 lines, `Objects` 143, `Strings` 152, `KeyStrokes` 162, ...). `core.js` 3 024 lines (3 828 before);
+  `dist` 507 files, 8 759 202 bytes before and 8 756 499 now (`core.min.js` 51 919 to 49 251, `sweethome3d.min.js` 2 091 760 to 2 091 723, `recorderworker.min.js` 34 242 to 34 244). `npm test` 4 502 tests, the record 201 files (188 before the bridges project, plus `Errors.ts` and the 12 here), `npm run e2e` 20.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

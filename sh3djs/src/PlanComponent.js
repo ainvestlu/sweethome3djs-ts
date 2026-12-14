@@ -1854,7 +1854,7 @@ PlanComponent.prototype.installDefaultKeyboardActions = function() {
  * @private
  */
 PlanComponent.prototype.callAction = function(ev, keyType) {
-  var keyStroke = KeyStroke.getKeyStrokeForEvent(ev, keyType);
+  var keyStroke = KeyStrokes.getKeyStrokeForEvent(ev, keyType);
   if (keyStroke !== undefined) {
     var actionKey = this.inputMap[keyStroke];
     if (actionKey !== undefined) {

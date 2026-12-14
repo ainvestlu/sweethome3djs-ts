@@ -8,7 +8,7 @@ import { loadCore } from '../support/core.mjs';
 
 test('CurrencyFormat falls back to the fraction digits of Currency when Intl refuses the currency', () => {
   const page = loadCore();
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   // an engine whose Intl.NumberFormat refuses every currency
   page.Intl = { NumberFormat: function () { throw new RangeError('Invalid currency code'); } };
   const text = (code) => {

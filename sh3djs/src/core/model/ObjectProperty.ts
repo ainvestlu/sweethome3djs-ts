@@ -107,7 +107,7 @@ class ObjectProperty {
             throw new IllegalArgumentError("Description empty");
         }
         const colonIndex = description.indexOf(":");
-        const propertyName = JavaString.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
+        const propertyName = Strings.trim(description.substring(0, colonIndex > 0 ? colonIndex : description.length));
         let type: ObjectProperty.Type | null = null;
         let displayable = true;
         let modifiable = true;
@@ -115,19 +115,19 @@ class ObjectProperty {
         let displayedName: string | null = null;
         if (colonIndex > 0) {
             // Java's split(" ") drops the trailing empty strings: after trim, there are none (OP:128)
-            const attributes = JavaString.trim(description.substring(colonIndex + 1)).split(" ");
+            const attributes = Strings.trim(description.substring(colonIndex + 1)).split(" ");
             if (attributes.length > 0) {
                 // OP:130, Type.valueOf (docs/FORK.md, defect 43)
-                type = Enum.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
+                type = Enums.valueOf(ObjectProperty.Type, "com.eteks.sweethome3d.model.ObjectProperty.Type", attributes[0]);
                 for (let i = 1; i < attributes.length; i++) {
                     // each value is read one character after its '=' (OP:133, 135, 137, upstream's own offset, kept); past the
                     // end, Java's substring throws StringIndexOutOfBoundsException (docs/FORK.md, defect 45)
                     if (ObjectProperty.startsWith(attributes[i], "displayable=")) {
-                        displayable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "displayable=".length + 1));
+                        displayable = ObjectProperty.isTrue(Strings.substring(attributes[i], "displayable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "modifiable=")) {
-                        modifiable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "modifiable=".length + 1));
+                        modifiable = ObjectProperty.isTrue(Strings.substring(attributes[i], "modifiable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "exportable=")) {
-                        exportable = ObjectProperty.isTrue(JavaString.substring(attributes[i], "exportable=".length + 1));
+                        exportable = ObjectProperty.isTrue(Strings.substring(attributes[i], "exportable=".length + 1));
                     } else if (ObjectProperty.startsWith(attributes[i], "displayedName=")) {
                         displayedName = description.substring(description.indexOf("displayedName=") + "displayedName=".length);
                     }
@@ -211,13 +211,13 @@ class ObjectProperty {
         }
         const displayedName = this.name.split("_").join(" ").toLowerCase();
         // OP:190, Character.toUpperCase(displayedName.charAt(0)) (docs/FORK.md, defects 54, 55: Java's charAt throws for "")
-        return ObjectProperty.toUpperCase(JavaString.charAt(displayedName, 0))
+        return ObjectProperty.toUpperCase(Strings.charAt(displayedName, 0))
             + displayedName.substring(1);
     }
 
     /** Returns the hash code of the name, 0 without a name. */
     public hashCode(): number {
-        return this.name == null ? 0 : JavaString.hashCode(this.name);
+        return this.name == null ? 0 : Strings.hashCode(this.name);
     }
 
     /**

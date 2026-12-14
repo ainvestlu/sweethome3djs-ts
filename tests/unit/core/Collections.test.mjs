@@ -1,4 +1,4 @@
-// Unit tests of the java.util.Collections bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to Javascript").
+// Unit tests of the java.util.Collections bridge of the page, sh3djs/src/bridges/Collections.ts.
 // Expected values: java.util.Collections.binarySearch(List<? extends Comparable<? super T>>, T key): "the index of the search key, if
 // it is contained in the list; otherwise, (-(insertion point) - 1)"; for a random-access list it runs indexedBinarySearch, which
 // compares `list.get(mid).compareTo(key)` with mid = (low + high) >>> 1. The values were printed by OpenJDK 21 for a List<Integer>.

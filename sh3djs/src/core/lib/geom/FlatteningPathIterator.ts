@@ -102,7 +102,7 @@ class FlatteningPathIterator implements PathIterator {
             const have = this.hold.length - this.holdIndex;
             const newsize = this.hold.length + FlatteningPathIterator.GROW_SIZE;
             const newhold: number[] = FlatteningPathIterator.zeros(newsize);
-            System.arraycopy(this.hold, this.holdIndex, newhold, this.holdIndex + FlatteningPathIterator.GROW_SIZE, have);
+            Arrays.arraycopy(this.hold, this.holdIndex, newhold, this.holdIndex + FlatteningPathIterator.GROW_SIZE, have);
             this.hold = newhold;
             this.holdIndex += FlatteningPathIterator.GROW_SIZE;
             this.holdEnd += FlatteningPathIterator.GROW_SIZE;

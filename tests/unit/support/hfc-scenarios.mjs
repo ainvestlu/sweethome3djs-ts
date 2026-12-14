@@ -429,7 +429,7 @@ export function playScenario(page, commands, { exactDecimals = false } = {}) {
 
 /** The preferences double of a scenario: localized strings are their keys and arguments, two setters print a "P" line unless <code>quiet</code>. */
 function scenarioPreferences(page, t, printDecimal) {
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   const text = (s) => (s == null ? 'null' : `'${s}'`);
   class ScenarioPreferences extends page.UserPreferences {
     quiet = true;

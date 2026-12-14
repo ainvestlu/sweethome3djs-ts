@@ -121,19 +121,19 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Later is used while loading but sh3djs\/src\/bridges\/Later\.ts defines it later in the bundle/);
     bridgesConfig(['Errors.ts', 'Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
-    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'var early = System;\n');
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'var early = Collator;\n');
     bridgesConfig(['Errors.ts', 'Early.ts']);
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: System is used while loading but src\/core\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Collator is used while loading but src\/core\.js defines it later in the bundle/);
     // core.min.js's licence header keeps the bytes it had before the bridges were TypeScript: its 24 lines, the upstream header of core.js under core.min.js's name
     bridgesConfig(['Errors.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
     const minified = readFileSync(join(tmp, 'sh3djs/dist/lib/core.min.js'), 'utf8');
     assert.equal(createHash('sha256').update(minified.split('\n').slice(0, 24).join('\n') + '\n').digest('hex'), CORE_HEADER_SHA256);
     assert.equal(readFileSync(join(root, 'sh3djs/dist/lib/core.min.js'), 'utf8').split('\n').slice(0, 24).join('\n') + '\n', minified.split('\n').slice(0, 24).join('\n') + '\n');
-    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (which starts with System)
-    assert.match(minified.split('\n')[24], /^var bridged=1,System=\{\};/);
+    // the compiled bridges (the scratch's bridges.js) come first, then src/core.js (which starts with Collator)
+    assert.match(minified.split('\n')[24], /^var bridged=1,Collator=\{\};/);
   } finally { rmSync(tmp, { recursive: true }); }
 });
 

@@ -100,7 +100,7 @@ function newPage(digests = false) {
       context.document = { documentMode: undefined, getElementsByTagName: () => [] };
     },
   });
-  page.Locale.setDefault('en');
+  page.Locales.setDefault('en');
   Object.defineProperty(page.crypto, 'subtle', { value: webcrypto.subtle });
   return page;
 }

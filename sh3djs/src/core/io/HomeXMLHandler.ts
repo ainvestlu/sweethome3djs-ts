@@ -706,7 +706,7 @@ class HomeXMLHandler extends DefaultHandler {
             if (matrixAttribute == null) {
                 throw new SAXException("Missing attribute matrix");
             } else {
-                const values = JavaString.split(matrixAttribute, " ", 12);
+                const values = Strings.split(matrixAttribute, " ", 12);
                 if (values.length < 12) {
                     throw new SAXException("Missing values for attribute matrix");
                 }
@@ -915,7 +915,7 @@ class HomeXMLHandler extends DefaultHandler {
         const drawingMode = HomeXMLHandler.get(attributes, "drawingMode");
         if (drawingMode != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                environment.setDrawingMode(Enum.valueOf(HomeEnvironment.DrawingMode, "com.eteks.sweethome3d.model.HomeEnvironment.DrawingMode", drawingMode));
+                environment.setDrawingMode(Enums.valueOf(HomeEnvironment.DrawingMode, "com.eteks.sweethome3d.model.HomeEnvironment.DrawingMode", drawingMode));
             });
         }
         const subpartSizeUnderLight = this.parseOptionalFloat(attributes, "subpartSizeUnderLight");
@@ -933,7 +933,7 @@ class HomeXMLHandler extends DefaultHandler {
         const photoAspectRatio = HomeXMLHandler.get(attributes, "photoAspectRatio");
         if (photoAspectRatio != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                environment.setPhotoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", photoAspectRatio));
+                environment.setPhotoAspectRatio(Enums.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", photoAspectRatio));
             });
         }
         const photoQuality = this.parseOptionalInteger(attributes, "photoQuality");
@@ -947,7 +947,7 @@ class HomeXMLHandler extends DefaultHandler {
         const videoAspectRatio = HomeXMLHandler.get(attributes, "videoAspectRatio");
         if (videoAspectRatio != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                environment.setVideoAspectRatio(Enum.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", videoAspectRatio));
+                environment.setVideoAspectRatio(Enums.valueOf(AspectRatio, "com.eteks.sweethome3d.model.AspectRatio", videoAspectRatio));
             });
         }
         const videoQuality = this.parseOptionalInteger(attributes, "videoQuality");
@@ -973,7 +973,7 @@ class HomeXMLHandler extends DefaultHandler {
             if (HomeXMLHandler.get(attributes, "paperOrientation") == null) {
                 throw new SAXException("Missing paperOrientation attribute");
             }
-            paperOrientation = Enum.valueOf(HomePrint.PaperOrientation, "com.eteks.sweethome3d.model.HomePrint.PaperOrientation", HomeXMLHandler.get(attributes, "paperOrientation"));
+            paperOrientation = Enums.valueOf(HomePrint.PaperOrientation, "com.eteks.sweethome3d.model.HomePrint.PaperOrientation", HomeXMLHandler.get(attributes, "paperOrientation"));
         });
         const homePrint = new HomePrint(paperOrientation, this.parseFloat(attributes, "paperWidth"), this.parseFloat(attributes, "paperHeight"),
             this.parseFloat(attributes, "paperTopMargin"), this.parseFloat(attributes, "paperLeftMargin"), this.parseFloat(attributes, "paperBottomMargin"),
@@ -1043,7 +1043,7 @@ class HomeXMLHandler extends DefaultHandler {
         const lens = HomeXMLHandler.get(attributes, "lens");
         if (lens != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                camera.setLens(Enum.valueOf(Camera.Lens, "com.eteks.sweethome3d.model.Camera.Lens", lens));
+                camera.setLens(Enums.valueOf(Camera.Lens, "com.eteks.sweethome3d.model.Camera.Lens", lens));
             });
         }
         const time = HomeXMLHandler.get(attributes, "time");
@@ -1092,13 +1092,13 @@ class HomeXMLHandler extends DefaultHandler {
         const id = get("id");
         const catalogId = get("catalogId");
         const tagsAttribute = get("tags");
-        const tags = tagsAttribute != null ? JavaString.split(tagsAttribute, " ") : null;
+        const tags = tagsAttribute != null ? Strings.split(tagsAttribute, " ") : null;
         const elevation = get("elevation") != null ? this.parseFloat(attributes, "elevation") : 0;
         const dropOnTopElevation = get("dropOnTopElevation") != null ? this.parseFloat(attributes, "dropOnTopElevation") : 1;
         let modelRotation: number[][] | null = null;
         const modelRotationAttribute = get("modelRotation");
         if (modelRotationAttribute != null) {
-            const values = JavaString.split(modelRotationAttribute, " ", 9);
+            const values = Strings.split(modelRotationAttribute, " ", 9);
             if (values.length < 9) {
                 throw new SAXException("Missing values for attribute modelRotation");
             }
@@ -1444,19 +1444,19 @@ class HomeXMLHandler extends DefaultHandler {
         const capStyle = HomeXMLHandler.get(attributes, "capStyle");
         if (capStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                polyline.setCapStyle(Enum.valueOf(Polyline.CapStyle, "com.eteks.sweethome3d.model.Polyline.CapStyle", capStyle));
+                polyline.setCapStyle(Enums.valueOf(Polyline.CapStyle, "com.eteks.sweethome3d.model.Polyline.CapStyle", capStyle));
             });
         }
         const joinStyle = HomeXMLHandler.get(attributes, "joinStyle");
         if (joinStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                polyline.setJoinStyle(Enum.valueOf(Polyline.JoinStyle, "com.eteks.sweethome3d.model.Polyline.JoinStyle", joinStyle));
+                polyline.setJoinStyle(Enums.valueOf(Polyline.JoinStyle, "com.eteks.sweethome3d.model.Polyline.JoinStyle", joinStyle));
             });
         }
         const dashStyle = HomeXMLHandler.get(attributes, "dashStyle");
         if (dashStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                polyline.setDashStyle(Enum.valueOf(Polyline.DashStyle, "com.eteks.sweethome3d.model.Polyline.DashStyle", dashStyle));
+                polyline.setDashStyle(Enums.valueOf(Polyline.DashStyle, "com.eteks.sweethome3d.model.Polyline.DashStyle", dashStyle));
             });
         }
         const dashPattern = HomeXMLHandler.get(attributes, "dashPattern");
@@ -1464,7 +1464,7 @@ class HomeXMLHandler extends DefaultHandler {
             // the NumberFormatException of the block becomes a SAXException, Float.parseFloat's (defect 257) or setDashPattern's (a
             // listener's, defect 249)
             HomeXMLHandler.wrapNumberFormat("Invalid value for dash pattern", () => {
-                const values = JavaString.split(dashPattern, " ");
+                const values = Strings.split(dashPattern, " ");
                 const pattern: number[] = [];
                 for (let i = 0; i < values.length; i++) {
                     pattern.push(Float.parseFloat(values[i]));
@@ -1479,13 +1479,13 @@ class HomeXMLHandler extends DefaultHandler {
         const startArrowStyle = HomeXMLHandler.get(attributes, "startArrowStyle");
         if (startArrowStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                polyline.setStartArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", startArrowStyle));
+                polyline.setStartArrowStyle(Enums.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", startArrowStyle));
             });
         }
         const endArrowStyle = HomeXMLHandler.get(attributes, "endArrowStyle");
         if (endArrowStyle != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                polyline.setEndArrowStyle(Enum.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", endArrowStyle));
+                polyline.setEndArrowStyle(Enums.valueOf(Polyline.ArrowStyle, "com.eteks.sweethome3d.model.Polyline.ArrowStyle", endArrowStyle));
             });
         }
         const elevation = this.parseOptionalFloat(attributes, "elevation");
@@ -1593,7 +1593,7 @@ class HomeXMLHandler extends DefaultHandler {
         const alignmentString = HomeXMLHandler.get(attributes, "alignment");
         if (alignmentString != null) {
             HomeXMLHandler.ignoreIllegalArgument(() => {
-                alignment = Enum.valueOf(TextStyle.Alignment, "com.eteks.sweethome3d.model.TextStyle.Alignment", alignmentString);
+                alignment = Enums.valueOf(TextStyle.Alignment, "com.eteks.sweethome3d.model.TextStyle.Alignment", alignmentString);
             });
         }
         const textStyle = new TextStyle(HomeXMLHandler.get(attributes, "fontName"), this.parseFloat(attributes, "fontSize"),
