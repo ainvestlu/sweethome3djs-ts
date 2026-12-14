@@ -1,28 +1,51 @@
 // bin/lib/core-files.mjs: helpers shared by coverage-record.mjs and strict-check.mjs, which both need them and so must not
-// import each other: the core's file list and the strict list's path and reader.
+// import each other: the table of projects, their files and the strict list's path and reader.
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join } from 'node:path';
 
 export const LIST_PATH = 'sh3djs/strict-files.json';
-const LOGIC_CONFIG = 'sh3djs/tsconfig.logic.json';
-const BRIDGES_CONFIG = 'sh3djs/tsconfig.bridges.json';
-/** The projects whose files the gates read, in build order: each one's config, and the projects it references (their files come first). */
-const PROJECTS = [{ name: 'bridges', config: BRIDGES_CONFIG, references: [] }, { name: 'logic', config: LOGIC_CONFIG, references: ['bridges'] }];
 
-/** The core's .ts files under <root>, repo-relative with '/', sorted; the declaration files of types/ are not core code. */
-export function coreFiles(root) {
+/**
+ * The table of projects (page-code wave, plan 3b, ruling P3b-B): every tool that walks the projects reads it, in build order. Each
+ * project is one tsc config (`config`, whose `files` are the project's files), the projects it `references` (whose declarations it
+ * reads, and whose files come first in its program), the page script it is compiled into (`script`, under sh3djs/dist/lib/) and the
+ * file tsc writes for it (`outFile`, under the compile directory).
+ */
+export const PROJECTS = [
+  { name: 'bridges', config: 'sh3djs/tsconfig.bridges.json', references: [], script: 'core.min.js', outFile: 'Bridges.js' },
+  { name: 'zip', config: 'sh3djs/tsconfig.zip.json', references: [], script: 'zip.min.js', outFile: 'Zip.js' },
+  { name: 'logic', config: 'sh3djs/tsconfig.logic.json', references: ['bridges', 'zip'], script: 'sweethome3d.min.js', outFile: 'SweetHome3D.js' },
+];
+
+const isSource = (f) => f.endsWith('.ts') && !f.endsWith('.d.ts');
+
+const projectNamed = (name) => {
+  const project = PROJECTS.find((p) => p.name === name);
+  if (!project) throw new Error(`unknown project ${name}`);
+  return project;
+};
+
+/**
+ * The core's .ts files under <root> on disk (sh3djs/src/core/, the declaration files of types/ and any other .d.ts excluded), repo-relative with
+ * '/', sorted, whether or not a project lists them: a project's files are its config's, not a folder's, so a core file no config lists is in no project.
+ */
+export function coreFilesOnDisk(root) {
   const out = [];
   const walk = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      const p = join(dir, e.name);
+    for (const e of readdirSync(join(root, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${e.name}`;
       if (e.isDirectory()) {
-        if (e.name !== 'types') walk(p);
-      } else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
-        out.push(relative(root, p).split(sep).join('/'));
+        if (e.name !== 'types') walk(rel);
+      } else if (isSource(e.name)) {
+        out.push(rel);
       }
     }
   };
-  walk(join(root, 'sh3djs/src/core'));
+  try {
+    walk('sh3djs/src/core');
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e;
+  }
   return out.sort();
 }
 
@@ -46,25 +69,6 @@ export function pageFilesOnDisk(root) {
   return out.sort();
 }
 
-/**
- * The logic project's .ts files under <root>, repo-relative with '/', sorted: the core's (coreFiles) and the page files that
- * sh3djs/tsconfig.logic.json lists outside src/core/ (a declaration file is not code). A page file the config does not list is
- * not part of the logic project, so no gate sees it (the view project, when it exists, has its own list).
- */
-export function logicFiles(root) {
-  let config;
-  try {
-    config = JSON.parse(readFileSync(join(root, LOGIC_CONFIG), 'utf8'));
-  } catch (e) {
-    if (e.code === 'ENOENT') return coreFiles(root);
-    throw e;
-  }
-  const page = config.files
-    .filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts') && !f.startsWith('src/core/'))
-    .map((f) => `sh3djs/${f}`);
-  return [...coreFiles(root), ...page].sort();
-}
-
 /** The `files` of a project's config, repo-relative; none when the project has no config (a scratch tree of a test). */
 function configFiles(root, config) {
   try {
@@ -76,24 +80,28 @@ function configFiles(root, config) {
 }
 
 /**
- * Every .ts file of every project (declaration files are not code) under <root>, `{ project: 'bridges'|'logic', path }`, repo-relative with
- * '/', the bridges project's first, each project's sorted: the files the strict list, the coverage record and the typing debt cover.
- * `logicFiles` keeps the logic project's alone.
+ * Every .ts file of every project (declaration files are not code) under <root>, `{ project, path }`, repo-relative with '/', the
+ * projects in build order (PROJECTS), each project's files in its config's order: the files the strict list, the coverage record and
+ * the typing debt cover. A file a config does not list is in no project, whatever folder it is in.
  */
 export function projectFiles(root) {
-  const bridges = configFiles(root, BRIDGES_CONFIG).filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts')).sort();
-  return [...bridges.map((path) => ({ project: 'bridges', path })), ...logicFiles(root).map((path) => ({ project: 'logic', path }))];
+  return PROJECTS.flatMap((p) => configFiles(root, p.config).filter(isSource).map((path) => ({ project: p.name, path })));
 }
 
 /**
- * The files of a program of `project` ('bridges' or 'logic'): the files of the projects it references, in their order, then its own, a file
- * listed by both once (the ES floor declarations): the declaration files and the sources, repo-relative, in the order tsc reads them.
+ * The files of a program of `project`: the files of the projects it references, transitively, in build order, then its own, each
+ * once (the ES floor declarations, which every project lists): the declaration files and the sources, repo-relative, in the order
+ * tsc reads them.
  */
 export function programFiles(root, project) {
-  const wanted = PROJECTS.find((p) => p.name === project);
-  if (!wanted) throw new Error(`unknown project ${project}`);
-  const names = [...wanted.references, wanted.name];
-  return [...new Set(names.flatMap((n) => configFiles(root, PROJECTS.find((p) => p.name === n).config)))];
+  const needed = new Set();
+  const add = (name) => {
+    const p = projectNamed(name);
+    p.references.forEach(add);
+    needed.add(name);
+  };
+  add(project);
+  return [...new Set(PROJECTS.filter((p) => needed.has(p.name)).flatMap((p) => configFiles(root, p.config)))];
 }
 
 /**

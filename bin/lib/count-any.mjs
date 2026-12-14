@@ -4,8 +4,8 @@
 // `company` or `anyway`, `as any`, `<any>`, `any[]` and `any` as a type argument are handled exactly):
 //   - `any` type keywords, and
 //   - the suppression directives `@ts-expect-error`, `@ts-ignore` and `@ts-nocheck` written in comments,
-// over sh3djs/src/core/**/*.ts, excluding sh3djs/src/core/types/ (declaration files), and the page .ts files that
-// sh3djs/tsconfig.logic.json lists, and the bridges project's sh3djs/src/bridges/*.ts (projectFiles of core-files.mjs).
+// over every .ts file of every project of the table PROJECTS (projectFiles of core-files.mjs: the files each sh3djs/tsconfig.<project>.json lists, the
+// declaration files not counted: the bridges, the zip library, the core and the converted page files).
 //
 // Usage:
 //   node bin/lib/count-any.mjs [<root>]            print the measured counts as JSON ({any, tsExpectError, tsIgnore, tsNoCheck})

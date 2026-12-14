@@ -27,9 +27,9 @@ import { join, dirname, relative, sep, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uncoveredItems, KINDS, EMITTED_KINDS, LEFTOVER_KINDS } from './set-aside.mjs';
 import { dispatchShapes } from './java-signatures.mjs';
-import { coreFiles, logicFiles, projectFiles, readList } from './core-files.mjs';
+import { projectFiles, readList } from './core-files.mjs';
 
-export { coreFiles, logicFiles, projectFiles };
+export { projectFiles };
 
 export const RECORD_PATH = 'tests/unit/core/coverage.json';
 export const SUMMARY_PATH = '.coverage/coverage-summary.json';
@@ -291,7 +291,7 @@ if (process.argv[1] && process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const f of Object.keys(found)) if (!files.includes(f)) measured.push(`${f}: measured but not a file of a project`);
   if (measured.length) {
     for (const p of measured) console.error(`coverage record: ${p}`);
-    console.error('coverage record: the run must measure every file of the bridges and logic projects and nothing else');
+    console.error('coverage record: the run must measure every file of every project and nothing else');
     process.exit(1);
   }
   if (mode === '--write') {

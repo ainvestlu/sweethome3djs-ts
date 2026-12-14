@@ -216,6 +216,27 @@ test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D i
   expect(names).toEqual({ canvasPathWorks: true, different: true, oursIsFunction: true, area: 'function', curve: 'function', internalError: 'function', java: 'undefined', javax: 'undefined', sun: 'undefined' });
 });
 
+// The zip library is its own script (page-code wave, plan 3b, P3b-B): zip.min.js, compiled once, is loaded by the page right after core.min.js and again by the recorder's
+// worker; sweethome3d.min.js no longer holds it. A listener cannot see a script that has already run, so the order is read from the document's scripts and the absence from
+// the text of sweethome3d.min.js: whatever it defines of the library would run after, and shadow, the global that zip.min.js made.
+test('the zip library is a global made by zip.min.js, loaded before sweethome3d.min.js runs, which defines none of it', async () => {
+  const found = await page.evaluate(async () => {
+    const scripts = Array.from(document.scripts, (script) => script.src.slice(script.src.lastIndexOf('/') + 1)).filter((name) => name !== '');
+    const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
+    const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
+    const names = ['ZipArchive', 'ZipWriter', 'ZipException'];
+    const zip = await text('zip.min.js');
+    const application = await text('sweethome3d.min.js');
+    return {
+      order: scripts.indexOf('core.min.js') < scripts.indexOf('zip.min.js') && scripts.indexOf('zip.min.js') < scripts.indexOf('sweethome3d.min.js'),
+      zipDefines: names.filter((name) => defines(zip, name)),
+      applicationDefines: names.filter((name) => defines(application, name)),
+      globals: names.filter((name) => typeof Reflect.get(window, name) === 'function'),
+    };
+  });
+  expect(found).toEqual({ order: true, zipDefines: ['ZipArchive', 'ZipWriter', 'ZipException'], applicationDefines: [], globals: ['ZipArchive', 'ZipWriter', 'ZipException'] });
+});
+
 // The exception bridges are plain Error classes, built by `errorClass` in the compiled bridges that core.min.js starts with (page-code wave, plan 3, P3-T2):
 // the `*Error` names are globals of the page and the Java-style names are gone.
 test('the exception bridges are *Error globals made by errorClass; the *Exception names and javaException are gone', async () => {

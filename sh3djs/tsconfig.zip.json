@@ -1,12 +1,16 @@
 {
   "compilerOptions": {
+    "strict": true,
+    "alwaysStrict": false,
+    "composite": true,
+    "declaration": true,
     "target": "ES5",
-    "outFile": ".tsc-out/zip.js",
-    "lib": ["ES2015", "DOM"],
+    "outFile": ".tsc-out/Zip.js",
     "types": [],
     "newLine": "LF"
   },
   "files": [
+    "src/types/es-floor.d.ts",
     "src/core/lib/zip/ZipException.ts",
     "src/core/lib/zip/ZipLimits.ts",
     "src/core/lib/zip/Crc32.ts",

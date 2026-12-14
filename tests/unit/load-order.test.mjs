@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { loadFacts, loadOrderProblems, pageScripts, transpiledParts } from '../../bin/lib/load-order.mjs';
+import { chainProblems, loadFacts, loadOrderProblems, pageScripts, transpiledParts } from '../../bin/lib/load-order.mjs';
 
 // the first 24 lines of dist/lib/core.min.js (its licence header) at the plan's base, 0019224, from core.js's upstream header: the sha256 of those bytes
 const CORE_HEADER_SHA256 = 'ff81a934b402de9135bbd1ae2848753f0576e4c3c3da34e1548725f325adb8ea';
@@ -79,18 +79,24 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
     bridgesConfig(['Errors.ts']);
     writeFileSync(join(tmp, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: [] }));
+    // the zip project: its files, planted by the cases below
+    mkdirSync(join(tmp, 'sh3djs/src/zip'), { recursive: true });
+    const zipConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.zip.json'), JSON.stringify({ files: files.map((f) => `src/zip/${f}`) }));
+    zipConfig([]);
     mkdirSync(join(tmp, 'dev'));
     const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
     writeFileSync(join(tmp, 'dev/index.html'), page);
     copyFileSync(join(root, 'dev/main.js'), join(tmp, 'dev/main.js'));
     const script = join(tmp, 'bin/lib/build-dist.mjs');
-    writeFileSync(join(tmp, 'zip.js'), 'var z = 1;\n');
-    writeFileSync(join(tmp, 'bridges.js'), 'var bridged = 1;\n');
+    // what bin/lib/compile-projects.mjs writes: one script per project
+    mkdirSync(join(tmp, 'compiled'));
+    writeFileSync(join(tmp, 'compiled/Zip.js'), 'var z = 1;\n');
+    writeFileSync(join(tmp, 'compiled/Bridges.js'), 'var bridged = 1;\n');
     const run = (core) => {
-      writeFileSync(join(tmp, 'core.js'), core);
+      writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });
       mkdirSync(join(tmp, 'out'));
-      return spawnSync(process.execPath, [script, join(tmp, 'bridges.js'), join(tmp, 'core.js'), join(tmp, 'zip.js'), join(tmp, 'out')], { encoding: 'utf8' });
+      return spawnSync(process.execPath, [script, join(tmp, 'compiled'), join(tmp, 'out')], { encoding: 'utf8' });
     };
     let r = run('var Early = (function (_super) {\n    return _super;\n}(CoreTools));\n');
     assert.equal(r.status, 1);
@@ -124,6 +130,38 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/bridges\/Early\.ts:\d+: Later is used while loading but sh3djs\/src\/bridges\/Later\.ts defines it later in the bundle/);
     bridgesConfig(['Errors.ts', 'Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
+    // zip.min.js: each file of the zip project is its own part (P3b-G). A zip file reading at load a global that a later file of the project defines fails naming both files
+    writeFileSync(join(tmp, 'sh3djs/src/zip/Early.ts'), 'namespace ZipEarly {\n    export const x: number = ZipLater.y;\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/zip/Later.ts'), 'namespace ZipLater {\n    export const y: number = 1;\n}\n');
+    bridgesConfig(['Errors.ts']);
+    zipConfig(['Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/zip\/Early\.ts:\d+: ZipLater is used while loading but sh3djs\/src\/zip\/Later\.ts defines it later in the bundle/);
+    zipConfig(['Later.ts', 'Early.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    // the page's chain lists lib/zip.min.js and the check knows it: the zip script is part of the page's order, after core.min.js, so a zip file may read a bridge...
+    assert.match(page, /lib\/core\.min\.js[^]*lib\/zip\.min\.js[^]*lib\/sweethome3d\.min\.js/);
+    writeFileSync(join(tmp, 'sh3djs/src/bridges/Locales.ts'), 'namespace Locales {\n    export const y: number = 1;\n}\n');
+    bridgesConfig(['Errors.ts', 'Locales.ts']);
+    writeFileSync(join(tmp, 'sh3djs/src/zip/Reads.ts'), 'namespace ZipReads {\n    export const x: number = Locales.y;\n}\n');
+    zipConfig(['Reads.ts']);
+    rmSync(join(tmp, 'sh3djs/dist'), { recursive: true });
+    // ... on the page, where core.min.js loads first, and is refused in the worker, whose chain has no core.min.js: it names the worker's chain
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the recorder's worker reads a global it does not load:/);
+    assert.match(r.stderr, /sh3djs\/src\/zip\/Reads\.ts:\d+: Locales is used while loading but sh3djs\/src\/bridges\/Locales\.ts defines it and the worker's chain \(lib\/zip\.min\.js, lib\/recorderworker\.min\.js\) does not load it/);
+    assert.doesNotMatch(r.stderr, /the page loads a global before its definition/);
+    assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
+    // a zip.min.js the page does not load is not the check's to judge; one the check does not know stops the build, as any script
+    zipConfig([]);
+    bridgesConfig(['Errors.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    // zip.min.js is the compiled zip project alone, minified, under the licence header the application's bundles have
+    const zipMin = readFileSync(join(tmp, 'sh3djs/dist/lib/zip.min.js'), 'utf8');
+    assert.match(zipMin.split('\n').slice(0, 19).join('\n'), /zip\.min\.js {2}version 7\.5\.2/);
+    assert.equal(zipMin.split('\n').slice(19).join('\n'), 'var z=1;\n');
     // core.min.js's licence header keeps the bytes it had before the bridges were TypeScript: its 24 lines, the upstream header of core.js under core.min.js's name
     bridgesConfig(['Errors.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
@@ -135,16 +173,33 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
   } finally { rmSync(tmp, { recursive: true }); }
 });
 
+test('chainProblems: a global read at load that no earlier part of the chain defines and another script of the page does is missing in the chain (the recorder worker, P3b-G); one the chain defines, or no script does, is fine', () => {
+  const chain = 'the worker\'s chain';
+  const other = [{ name: 'core.js', text: 'function Locales() {}\nvar Floats = {};\n' }];
+  const reads = (text) => chainProblems([{ name: 'a.js', text }], other, chain);
+  assert.deepEqual(reads('var l = Locales;\n'), ['a.js:1: Locales is used while loading but core.js defines it and the worker\'s chain does not load it']);
+  assert.deepEqual(reads('var x = 1;\nSub.prototype = Object.create(Floats.prototype);\n'), ['a.js:2: Floats is used while loading but core.js defines it and the worker\'s chain does not load it']);
+  // read inside a function that does not run at load, defined by the chain itself, or defined by no script (the browser's): none
+  assert.deepEqual(reads('function f() { return Locales; }\n'), []);
+  assert.deepEqual(reads('function Locales() {}\nvar l = Locales;\n'), []);
+  assert.deepEqual(reads('var d = document;\n'), []);
+  // an earlier part of the chain defines it
+  assert.deepEqual(chainProblems([{ name: 'first.js', text: 'function Locales() {}\n' }, { name: 'a.js', text: 'var l = Locales;\n' }], other, chain), []);
+  // a later part of the chain defining it is loadOrderProblems's to report, not this check's
+  assert.deepEqual(chainProblems([{ name: 'a.js', text: 'var l = Locales;\n' }, { name: 'later.js', text: 'function Locales() {}\n' }], other, chain), []);
+  assert.deepEqual(chainProblems([], other, chain), []);
+});
+
 test('pageScripts lists the src of every script of a page in its order, and skips a script without one', () => {
   const html = '<script type="text/javascript" src="lib/a.js"></script>\n<script>var x = 1;</script>\n<SCRIPT id="w" SRC=\'lib/b.js\'></SCRIPT><script src = "c.js" defer></script>';
   assert.deepEqual(pageScripts(html), ['lib/a.js', 'lib/b.js', 'c.js']);
   assert.deepEqual(pageScripts('<p>no scripts</p>'), []);
 });
 
-test('the real page loads the five bundles and main.js, in that order (the chain itself is judged by the build)', () => {
+test('the real page loads the six bundles and main.js, in that order, the zip library right after core.min.js (the chain itself is judged by the build)', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
-    'lib/core.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);
+    'lib/core.min.js', 'lib/zip.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);
 });
 
 test('transpiledParts makes each file of a project a part named by its path, so that a file reading at load what a later file defines is found naming both (carry item 78)', () => {

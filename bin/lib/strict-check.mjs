@@ -2,9 +2,9 @@
 //
 // sh3djs/strict-files.json lists, sorted, the core and page files that a stage 3 commit finished: each must compile with no
 // `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
-// the single concatenated output): the strict pass is a separate --noEmit program over the files of both projects (the bridges project's
-// sh3djs/tsconfig.bridges.json, then sh3djs/tsconfig.logic.json, which references it) with `types: []`, keeping only the diagnostics whose
-// file is listed.
+// the single concatenated output): the strict pass is a separate --noEmit program per project of the table PROJECTS (core-files.mjs: its files and
+// those of the projects it references, from sh3djs/tsconfig.<project>.json) with `types: []`, keeping only the diagnostics whose
+// file is listed and its own.
 //
 // Usage:
 //   node bin/lib/strict-check.mjs --check [<root>]    the list is well formed and the listed files have no strict error and no `any`
@@ -20,7 +20,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { programFiles, projectFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
+import { PROJECTS, coreFilesOnDisk, programFiles, projectFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 import { referencesIn } from './java-names.mjs';
 import { BRIDGE_NAMES, bridgeNameReferences } from './bridge-names.mjs';
@@ -29,8 +29,6 @@ import { TS_NAMES } from './java-signatures.mjs';
 export { readList, LIST_PATH };
 
 const ts = createRequire(import.meta.url)('typescript');
-
-const CONFIG = 'sh3djs/tsconfig.logic.json';
 
 /** The list's own problems: an array of strings, sorted, unique, each an existing .ts file of a project (<core>: the files of projectFiles, repo-relative). */
 export function listProblems(list, core) {
@@ -50,9 +48,9 @@ export function listProblems(list, core) {
 const PROJECT_CONFIG = /^tsconfig(\.[\w-]+)?\.json$/;
 
 /**
- * The page .ts files (`.ts` under `sh3djs/src`, subfolders included outside src/core/) and the projects: a page file on disk that no project lists is in no
- * project, so no gate would read it; one listed twice (in a list, or in two projects) would be compiled twice. A project is every
- * `sh3djs/tsconfig*.json` with a `files` list (the recorder worker's lists core files only).
+ * The .ts files and the projects: a page file (`.ts` under `sh3djs/src`, subfolders included outside src/core/) or a core file on disk that no project lists is in no
+ * project, so no gate would read it and no script would hold it; a `.ts` file, the core's too, listed twice (in a list, or in two projects) would be compiled twice: a file is in
+ * one project, once (the declaration files, which every project lists first, are not code). A project is every `sh3djs/tsconfig*.json` with a `files` list.
  */
 export function projectProblems(root) {
   const dir = join(root, 'sh3djs');
@@ -60,17 +58,20 @@ export function projectProblems(root) {
   for (const name of readdirSync(dir).filter((n) => PROJECT_CONFIG.test(n)).sort()) {
     const config = JSON.parse(readFileSync(join(dir, name), 'utf8'));
     for (const f of config.files ?? []) {
-      if (!f.endsWith('.ts') || f.endsWith('.d.ts') || f.startsWith('src/core/')) continue;
+      if (!f.endsWith('.ts') || f.endsWith('.d.ts')) continue;
       const path = `sh3djs/${f}`;
       count.set(path, [...(count.get(path) ?? []), name]);
     }
   }
   const out = [];
+  for (const f of coreFilesOnDisk(root)) {
+    if (!count.has(f)) out.push(`${f}: a core .ts file that is in no project (list it in a sh3djs/tsconfig.<project>.json: a project's files are its config's, not a folder's)`);
+  }
   for (const f of pageFilesOnDisk(root)) {
     if (!count.has(f)) out.push(`${f}: a page .ts file that is in no project (list it in sh3djs/tsconfig.${f.startsWith('sh3djs/src/bridges/') ? 'bridges' : 'logic'}.json)`);
   }
   for (const [f, names] of count) {
-    if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a page file is in one project, once`);
+    if (names.length > 1) out.push(`${f}: listed ${names.length} times (${names.join(', ')}): a file is in one project, once`);
   }
   return out;
 }
@@ -138,56 +139,50 @@ export function pageBanProblems(root, files) {
   return out;
 }
 
-const WORKER_CONFIG = 'sh3djs/tsconfig.worker.json';
-const ZIP_DIR = 'src/core/lib/zip/';
-
 /**
- * The problems of the recorder worker's zip build: <root>/sh3djs/tsconfig.worker.json compiles the zip library alone into
- * dist/lib/zip.min.js, so its file list must be the core's own zip files (tsconfig.logic.json, `src/core/lib/zip/`), the same ones in
- * the same order; a file added to one list and not to the other would leave the worker without it. None without a worker config.
- */
-export function workerProblems(root) {
-  const worker = join(root, WORKER_CONFIG);
-  if (!existsSync(worker)) return [];
-  const files = (path) => JSON.parse(readFileSync(path, 'utf8')).files.filter((f) => f.startsWith(ZIP_DIR));
-  const core = files(join(root, CONFIG));
-  const listed = files(worker);
-  return JSON.stringify(core) === JSON.stringify(listed) ? [] : [`${WORKER_CONFIG}: its zip files (${listed.join(', ')}) are not the core's (${core.join(', ')}) in ${CONFIG}`];
-}
-
-/**
- * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: the program of the files of
- * both projects under <root> (`programFiles(root, 'logic')`: the bridges project's, then the logic project's), strict, no emit, `types: []`;
- * diagnostics of unlisted files are dropped.
+ * The `tsc --strict` errors of the listed files (repo-relative paths), as `path:line:col TSxxxx message`: for each project of the table
+ * (PROJECTS), the program of its files and those of the projects it references (`programFiles`), strict, no emit, `types: []`, with the
+ * project's own options; only the diagnostics of the files the project lists, and of the listed files, are kept.
  */
 export function strictProblems(root, files) {
-  if (files.length === 0) return [];
-  const program = strictProgram(root);
-  const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
-  for (const sf of program.getSourceFiles()) {
-    if (!listed.has(resolve(sf.fileName))) continue;
+  forProjects(root, files, (program, sf) => {
     for (const d of [...program.getSyntacticDiagnostics(sf), ...program.getSemanticDiagnostics(sf)]) {
       const { line, character } = sf.getLineAndCharacterOfPosition(d.start ?? 0);
-      const rel = relative(root, sf.fileName).split(sep).join('/');
-      out.push(`${rel}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
+      out.push(`${relative(root, sf.fileName).split(sep).join('/')}:${line + 1}:${character + 1} TS${d.code} ${ts.flattenDiagnosticMessageText(d.messageText, ' ')}`);
     }
-  }
+  });
   return out;
 }
 
-/** The program of the files of both projects, with the logic project's options, strict, no emit, `types: []` (one program: the bridges project's declarations are its own files here). */
-function strictProgram(root) {
-  const configPath = join(root, CONFIG);
+/** The program of a project of the table: its files and those of the projects it references, its config's options, strict, no emit, `types: []`. */
+function strictProgram(root, project) {
+  const configPath = join(root, project.config);
   const read = ts.readConfigFile(configPath, ts.sys.readFile);
   if (read.error) throw new Error(ts.flattenDiagnosticMessageText(read.error.messageText, '\n'));
   const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
   const options = { ...parsed.options, strict: true, noEmit: true, types: [], composite: false, declaration: false };
-  return ts.createProgram({ rootNames: programFiles(root, 'logic').map((f) => join(root, f)), options });
+  return ts.createProgram({ rootNames: programFiles(root, project.name).map((f) => join(root, f)), options });
 }
 
 /**
- * The style of the listed files that only the compiler can judge (AP-T5, batch 2), as `path:line: <label>`, over the same program
+ * Calls `visit(program, sourceFile)` for each file of `files` (repo-relative) that a project of the table lists, with the program of that project
+ * (strictProgram); a project with no listed file builds no program, and a file is visited once, by its own project.
+ */
+function forProjects(root, files, visit) {
+  const wanted = new Set(files.map((f) => resolve(root, f)));
+  for (const project of PROJECTS) {
+    const own = new Set(projectFiles(root).filter((p) => p.project === project.name).map((p) => resolve(root, p.path)));
+    if (![...own].some((f) => wanted.has(f))) continue;
+    const program = strictProgram(root, project);
+    for (const sf of program.getSourceFiles()) {
+      if (own.has(resolve(sf.fileName)) && wanted.has(resolve(sf.fileName))) visit(program, sf);
+    }
+  }
+}
+
+/**
+ * The style of the listed files that only the compiler can judge (AP-T5, batch 2), as `path:line: <label>`, over the same programs
  * as strictProblems: a method or function with a body and no return type (`: void` included: the signature says what a call gives);
  * `Array<T>` where `T[]` is the form (a union is `(A | B)[]`); a local declared `const x: T = <expression>` whose initializer already
  * has the type `T` the checker would infer for `const x = <expression>` (a `let` widens a literal, a `const` keeps it); an annotation
@@ -196,13 +191,9 @@ function strictProgram(root) {
  * a TypeScript parameter property.
  */
 export function styleProblems(root, files) {
-  if (files.length === 0) return [];
-  const program = strictProgram(root);
-  const checker = program.getTypeChecker();
-  const listed = new Set(files.map((f) => resolve(root, f)));
   const out = [];
-  for (const sf of program.getSourceFiles()) {
-    if (!listed.has(resolve(sf.fileName))) continue;
+  forProjects(root, files, (program, sf) => {
+    const checker = program.getTypeChecker();
     const rel = relative(root, sf.fileName).split(sep).join('/');
     const add = (node, label) => out.push(`${rel}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}: ${label}`);
     // a value that can be null or undefined, tested by truthiness (`if (x)`, `!x`, `x ? a : b`, an operand of && or || in one): `!= null` says what is meant
@@ -267,7 +258,7 @@ export function styleProblems(root, files) {
       ts.forEachChild(n, visit);
     };
     visit(sf);
-  }
+  });
   return [...new Set(out)];
 }
 
@@ -327,7 +318,9 @@ const IDIOMS = [
   // (bin/lib/java-signatures.mjs reads only that form), none for a class that implements nothing.
   [/^\w+\["__interfaces"\]\s*=/g, 'bracket __interfaces assignment', () => ''],                  // `Wall["__interfaces"] = [...]` after the class: the audit does not read it
   [/^\s*(?:(?:public|private|protected) )?static (?!readonly\b)\w+\s*[:=]/g, 'static field without readonly', () => ''],       // `public static readonly __class: string = "..."`; a Java constant is `static readonly` (a method has `(` after its name)
-  [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],                           // a class that implements no interface has no list
+  [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],
+  // `(Object as unknown as { setPrototypeOf(...) })`: src/types/es-floor.d.ts declares Object.setPrototypeOf, so the call is plain (item 82, P3b-J)
+  [/as unknown as \{ setPrototypeOf/g, 'cast declaring Object.setPrototypeOf (es-floor.d.ts declares it)', () => ''],                           // a class that implements no interface has no list
 ];
 
 /** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. Then each `java.*`, `javax.*` or `sun.*` code reference (P2-T5), in the order of the tree. */
@@ -399,7 +392,7 @@ function main(argv) {
   if (mode === '--check') {
     const page = [...core, ...pageFilesOnDisk(root)].filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/'));
     problems = [...projectProblems(root), ...pageBanProblems(root, [...new Set(page)].sort()), ...pageListProblems(list, core), ...listProblems(list, core)];
-    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list), ...workerProblems(root)];
+    if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
     // a page file that leaves the config but stays on disk is still known: it may not leave the strict list unseen

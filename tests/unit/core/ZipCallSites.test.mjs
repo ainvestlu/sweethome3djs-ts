@@ -441,7 +441,7 @@ test('a home whose contents are plain URLs is saved with each of them as an entr
   assert.deepEqual(texts, ['content 0 ñ', 'content 1 ñ', 'content 2 ñ']);
 });
 
-test('dist/lib/zip.min.js, which the recorder worker imports, holds the zip library alone and writes what it reads (task 5, tsconfig.worker.json)', () => {
+test('dist/lib/zip.min.js, which the recorder worker imports, holds the zip library alone and writes what it reads (task 5, tsconfig.zip.json)', () => {
   // a bare global object, as a worker's: nothing of the editor, only what the library needs (Blob, for toBlob)
   const worker = vm.createContext({ Blob });
   vm.runInContext(fs.readFileSync(fileURLToPath(new URL('../../../sh3djs/dist/lib/zip.min.js', import.meta.url)), 'utf8'), worker);

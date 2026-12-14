@@ -3,11 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nonAsciiLines } from '../../bin/lib/ascii-check.mjs';
+import { ASCII_BUNDLES, nonAsciiLines } from '../../bin/lib/ascii-check.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../bin/lib/ascii-check.mjs', import.meta.url));
 
@@ -32,6 +32,36 @@ test('ascii-check exits 0 for an ASCII file, 1 with the lines on stderr for a no
     const missing = run('missing.js');
     assert.equal(missing.status, 2);
     assert.match(missing.stderr, /^ascii-check: cannot read .*missing\.js: ENOENT/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--bundles checks every bundle of ASCII_BUNDLES in a dist/lib folder and names the bundle of each line: the committed ones pass, one non-ASCII byte in any of them fails, an unreadable one exits 2 (P3b-I)', () => {
+  assert.deepEqual(ASCII_BUNDLES, ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js']);
+  const dist = fileURLToPath(new URL('../../sh3djs/dist/lib', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'ascii-bundles-'));
+  try {
+    for (const name of ASCII_BUNDLES) cpSync(join(dist, name), join(dir, name));
+    const run = () => spawnSync(process.execPath, [SCRIPT, '--bundles', dir], { encoding: 'utf8' });
+    assert.deepEqual([run().status, run().stderr], [0, '']);
+    // bin/check-build runs exactly this, on the fresh build's dist/lib
+    assert.ok(readFileSync(fileURLToPath(new URL('../../bin/check-build', import.meta.url)), 'utf8').includes('node "$COPY/bin/lib/ascii-check.mjs" --bundles "$COPY/sh3djs/dist/lib"'));
+    // sweethome3d.min.js is not in the list: the compiled logic project and toolkit.js hold raw accented letters
+    assert.ok(!ASCII_BUNDLES.includes('sweethome3d.min.js'));
+    // one byte above 0x7F, planted in each bundle in turn, fails the run and names that bundle and line
+    for (const name of ASCII_BUNDLES) {
+      const original = readFileSync(join(dir, name));
+      writeFileSync(join(dir, name), Buffer.concat([original, Buffer.from('var planted = "\u00e9";\n', 'utf8')]));
+      const planted = run();
+      assert.equal(planted.status, 1, name);
+      assert.match(planted.stderr, new RegExp(`^${name.replace(/\./g, '\\.')}:\\d+:var planted = "\u00e9";\n$`), name);
+      writeFileSync(join(dir, name), original);
+    }
+    rmSync(join(dir, 'graphics2d.min.js'));
+    const missing = run();
+    assert.equal(missing.status, 2);
+    assert.match(missing.stderr, /^ascii-check: cannot read .*graphics2d\.min\.js: ENOENT/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

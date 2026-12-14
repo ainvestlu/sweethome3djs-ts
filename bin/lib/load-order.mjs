@@ -101,6 +101,27 @@ export function loadOrderProblems(parts) {
 }
 
 /**
+ * The problems of a chain of scripts that runs apart from the rest of the page (the recorder's web worker: `importScripts` of the zip library
+ * and of recorderworker.min.js, with no core.min.js, P3b-G): a global a part of `parts` (the chain, in load order) reads while loading, that
+ * no part of the chain defines (one defined by a later part is loadOrderProblems's to report) and a part of `absent` (every other part of the page)
+ * defines, is missing in that context,
+ * as `<name>:<line>: <used> is used while loading but <part> defines it and <chain> does not load it`.
+ */
+export function chainProblems(parts, absent, chain) {
+  const facts = parts.map((p) => ({ name: p.name, ...loadFacts(p.name, p.text) }));
+  const others = absent.map((p) => ({ name: p.name, ...loadFacts(p.name, p.text) }));
+  const out = [];
+  for (const f of facts) {
+    for (const u of f.used) {
+      if (facts.some((e) => e.defined.has(u.name))) continue;
+      const elsewhere = others.find((e) => e.defined.has(u.name));
+      if (elsewhere) out.push(`${f.name}:${u.line}: ${u.name} is used while loading but ${elsewhere.name} defines it and ${chain} does not load it`);
+    }
+  }
+  return out;
+}
+
+/**
  * The files of a TypeScript project of global scripts as load-order parts, one per file (carry item 78): each is transpiled alone (ES5, no
  * module, as tsc compiles it), so that a file reading at load a global that a file listed later defines is found naming both. `files` are
  * repo-relative paths under `root`, in the project's order; the parts are named by those paths.

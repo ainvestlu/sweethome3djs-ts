@@ -41,8 +41,7 @@ class RecorderException extends Error {
     public constructor(message?: string | null, cause?: Error | null) {
         // Error turns the message into a string itself (null into "null"); the null is set back below
         super(message === undefined ? undefined : String(message));
-        // Object.setPrototypeOf is ES2015: the ES5 library the core compiles against does not declare it
-        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);
+        Object.setPrototypeOf(this, new.target.prototype);
         if (message !== undefined) {
             // Java's message may be null
             (this as { message: string | null }).message = message;

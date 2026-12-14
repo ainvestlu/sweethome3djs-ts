@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, pageBanProblems, pageListProblems, projectProblems, idiomProblems, styleProblems, listProblems, historyProblems, workerProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, pageBanProblems, pageListProblems, projectProblems, idiomProblems, styleProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -475,24 +475,47 @@ test('idiomProblems refuses trailing whitespace and blank lines at the end of a 
   } finally { rmSync(root, { recursive: true }); }
 });
 
-test('workerProblems: the worker config lists the core\'s zip files, the same ones in the same order; none without a worker config', () => {
-  const zip = ['src/core/lib/zip/A.ts', 'src/core/lib/zip/B.ts'];
-  const { root, put } = tree({});
-  const config = (files) => JSON.stringify({ compilerOptions: {}, files });
+test('a .ts listed by two configs is refused, a core file too (the zip library was the one exception: its worker list is gone); es-floor.d.ts listed by every project is accepted (P3b-B)', () => {
+  const ZIP = 'sh3djs/src/core/lib/zip/Crc32.ts';
+  const FLOOR = 'sh3djs/src/types/es-floor.d.ts';
+  const { root, put } = tree({ [ZIP]: 'var crc: number = 1;\n', [GOOD]: 'var b: number = 1;\n', [FLOOR]: 'interface Floor { n: number; }\n' });
   try {
-    put('sh3djs/tsconfig.logic.json', config(['src/core/lib/undo/U.ts', ...zip, 'src/core/model/M.ts']));
-    assert.deepEqual(workerProblems(root), []);
-    put('sh3djs/tsconfig.worker.json', config(zip));
-    assert.deepEqual(workerProblems(root), []);
-    put('sh3djs/tsconfig.worker.json', config(['src/core/lib/zip/A.ts']));
-    assert.match(workerProblems(root).join('\n'), /tsconfig\.worker\.json: its zip files \(src\/core\/lib\/zip\/A\.ts\) are not the core's/);
-    put('sh3djs/tsconfig.worker.json', config([...zip].reverse()));
-    assert.equal(workerProblems(root).length, 1);
-    put('sh3djs/tsconfig.worker.json', config([...zip, 'src/core/lib/zip/C.ts']));
-    assert.equal(workerProblems(root).length, 1);
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/core/model/Good.ts'] }));
+    put('sh3djs/tsconfig.zip.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/core/lib/zip/Crc32.ts'] }));
+    assert.deepEqual(projectProblems(root), []);
+    // a core file no config lists is in no project (a project's files are its config's, not a folder's); a declaration file of types/ is not code
+    put('sh3djs/src/core/lib/zip/Unlisted.ts', 'var u: number = 1;\n');
+    put('sh3djs/src/core/types/x.ts', 'var t: number = 1;\n');
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/core/lib/zip/Unlisted.ts: a core .ts file that is in no project (list it in a sh3djs/tsconfig.<project>.json: a project\'s files are its config\'s, not a folder\'s)']);
+    rmSync(join(root, 'sh3djs/src/core/lib/zip/Unlisted.ts'));
+    rmSync(join(root, 'sh3djs/src/core/types'), { recursive: true });
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/core/lib/zip/Crc32.ts', 'src/core/model/Good.ts'] }));
+    assert.deepEqual(projectProblems(root), [`${ZIP}: listed 2 times (tsconfig.logic.json, tsconfig.zip.json): a file is in one project, once`]);
   } finally { rmSync(root, { recursive: true }); }
-  // the repository's own two lists agree
-  assert.deepEqual(workerProblems(join(dirname(fileURLToPath(import.meta.url)), '../..')), []);
+});
+
+test('the strict walk reads the zip project\'s files in a program of their own, once: a strict error of a zip file is one problem naming it (P3b-B)', () => {
+  const ZIP = 'sh3djs/src/core/lib/zip/Crc32.ts';
+  const { root, put } = tree({ [ZIP]: 'function f(x) { return x; }\n', [GOOD]: 'var b: number = 1;\n' });
+  try {
+    put('sh3djs/tsconfig.logic.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [] }, files: ['src/core/model/Good.ts'] }));
+    put('sh3djs/tsconfig.zip.json', JSON.stringify({ compilerOptions: { target: 'ES5', types: [] }, files: ['src/core/lib/zip/Crc32.ts'] }));
+    const problems = strictProblems(root, [GOOD, ZIP]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /^sh3djs\/src\/core\/lib\/zip\/Crc32\.ts:1:12 TS7006 /);
+    assert.deepEqual(strictProblems(root, [GOOD]), []);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('idiomProblems refuses a cast that declares Object.setPrototypeOf, which es-floor.d.ts declares (item 82, P3b-J); the plain call is none', () => {
+  const { root, put } = tree({ [GOOD]: 'var a: number = 1;\n' });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    put(GOOD, 'class E extends Error {\n    public constructor() {\n        super();\n        Object.setPrototypeOf(this, new.target.prototype);\n    }\n}\n');
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    put(GOOD, 'class E extends Error {\n    public constructor() {\n        super();\n        (Object as unknown as { setPrototypeOf(target: object, prototype: object): object }).setPrototypeOf(this, new.target.prototype);\n    }\n}\n');
+    assert.deepEqual(idiomProblems(root, [GOOD]), [`${GOOD}:4: cast declaring Object.setPrototypeOf (es-floor.d.ts declares it)`]);
+  } finally { rmSync(root, { recursive: true }); }
 });
 
 // --- the page .ts files (P1-T2) ---
@@ -571,7 +594,7 @@ test('pageListProblems: a page file of the project off the strict list is one pr
   assert.deepEqual(pageListProblems([], [PAGE]), [`${PAGE}: a page .ts file of a project that is not on ${LIST_PATH} (it is strict from its birth)`]);
 });
 
-test('projectProblems: a page .ts file in no project and one listed twice (in a list or in two projects) are problems; declaration files, core files and one listing are none (P1-T2)', () => {
+test('projectProblems: a page .ts file in no project and one listed twice (in a list or in two projects) are problems; declaration files and one listing are none; a core file counts as a page file does (P1-T2, P3b-B)', () => {
   const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var b = 1;\n' });
   try {
     assert.deepEqual(projectProblems(root), []);
@@ -582,10 +605,12 @@ test('projectProblems: a page .ts file in no project and one listed twice (in a 
       'sh3djs/src/view/Deep.ts: a page .ts file that is in no project (list it in sh3djs/tsconfig.logic.json)']);
     rmSync(join(root, 'sh3djs/src/view'), { recursive: true });
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts', 'src/Page.ts', 'src/page.d.ts'] }));
-    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.logic.json): a page file is in one project, once']);
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.logic.json): a file is in one project, once']);
     put('sh3djs/tsconfig.logic.json', JSON.stringify({ files: ['src/core/model/Good.ts', 'src/Page.ts', 'src/Lonely.ts'] }));
     put('sh3djs/tsconfig.view.json', JSON.stringify({ files: ['src/Page.ts', 'src/core/model/Good.ts'] }));
-    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a page file is in one project, once']);
+    // a core file listed by two configs is refused as a page file is (it was the zip library's exception until plan 3b)
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/core/model/Good.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a file is in one project, once',
+      'sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a file is in one project, once']);
   } finally { rmSync(root, { recursive: true }); }
 });
 
@@ -638,6 +663,6 @@ test('the bridges project is a project like the logic one: its file in no projec
     assert.deepEqual(projectProblems(root), []);
     assert.deepEqual(pageListProblems([PAGE], [PAGE, BRIDGE]), [`${BRIDGE}: a page .ts file of a project that is not on ${LIST_PATH} (it is strict from its birth)`]);
     put('sh3djs/tsconfig.bridges.json', JSON.stringify({ files: ['src/types/es-floor.d.ts', 'src/bridges/Errors.ts', 'src/Page.ts'] }));
-    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.bridges.json, tsconfig.logic.json): a page file is in one project, once']);
+    assert.deepEqual(projectProblems(root), ['sh3djs/src/Page.ts: listed 2 times (tsconfig.bridges.json, tsconfig.logic.json): a file is in one project, once']);
   } finally { rmSync(root, { recursive: true }); }
 });
