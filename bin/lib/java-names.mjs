@@ -81,17 +81,31 @@ const cut = (segments) => {
   return (i < 0 ? segments : segments.slice(0, i + 1)).join('.');
 };
 
+const GLOBAL_OBJECTS = new Set(['window', 'globalThis', 'self']);
+/** An identifier that only names a property or a member (`x.java`, `{ java: 1 }`, `java() {}`), never a variable. */
+const isMemberName = (n) => {
+  const p = n.parent;
+  if (ts.isPropertyAccessExpression(p) || ts.isPropertyAssignment(p) || ts.isMethodDeclaration(p) || ts.isPropertyDeclaration(p) || ts.isPropertySignature(p)
+    || ts.isMethodSignature(p) || ts.isEnumMember(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p)) return p.name === n;
+  if (ts.isQualifiedName(p)) return p.right === n;
+  return ts.isBindingElement(p) && p.propertyName === n;
+};
+
 const isRoot = (segments, i) => ROOTS.has(segments[i]) && i + 1 < segments.length && PACKAGES[segments[i]].includes(segments[i + 1]);
 
 /**
  * The references of one source text: `{ line, name, kind }`. `kind` is `use` for a chain with a root (`java`, `javax`, `sun`) followed by a
  * package, wherever it stands in the chain (`java.awt.geom.Area`, `page.java.awt.geom.Area`, `lib.sun.awt.geom.X`), and `namespace` for a
- * `namespace java.awt.geom {` declaration (the outermost one, with a lone nested namespace added to its name).
+ * `namespace java.awt.geom {` declaration (the outermost one, with a lone nested namespace added to its name), and `bare` for the root itself
+ * used as a name in the core and the page (`typeof java`, `java["awt"]`, `const java = ...`, `window.java`, `globalThis.java`): the global no longer exists, so any such use is a
+ * ReferenceError or a stale local (P2-T1-3). A root used as a property name (`lib.java`, `{ java: 1 }`) and a root followed by a package (a `use`) are not `bare`.
  */
 export function referencesIn(path, text) {
   const kind = path.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS;
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
   const found = [];
+  // a `bare` root is judged in the code that ran with the namespaces (the core and the page); a test or a tool may name a local `java` (the Java value it compares with)
+  const inCode = !['tests', 'tools'].includes(areaOf(path));
   const add = (n, name, k) => found.push({ line: sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1, name, kind: k });
   const visit = (n) => {
     const names = [];
@@ -120,6 +134,15 @@ export function referencesIn(path, text) {
       }
       add(n, parts.join('.'), 'namespace');
     }
+    // a root alone: a variable or a global object's member (a chain with a package after it is the `use` above; a namespace name is the `namespace`)
+    const followedByPackage = (id) => {
+      const p = id.parent;
+      if (ts.isPropertyAccessExpression(p) && p.expression === id) return PACKAGES[id.text].includes(p.name.text);
+      return ts.isQualifiedName(p) && p.left === id && PACKAGES[id.text].includes(p.right.text);
+    };
+    if (inCode && ts.isIdentifier(n) && ROOTS.has(n.text) && !isMemberName(n) && !ts.isModuleDeclaration(n.parent) && !followedByPackage(n)) add(n, n.text, 'bare');
+    if (inCode && ts.isPropertyAccessExpression(n) && ROOTS.has(n.name.text) && ts.isIdentifier(n.expression) && GLOBAL_OBJECTS.has(n.expression.text)
+      && !followedByPackage(n.name) && !(ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n && PACKAGES[n.name.text].includes(n.parent.name.text))) add(n, n.name.text, 'bare');
     ts.forEachChild(n, visit);
   };
   visit(sf);

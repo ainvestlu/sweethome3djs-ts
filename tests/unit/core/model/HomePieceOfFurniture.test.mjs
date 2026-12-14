@@ -525,7 +525,7 @@ test('HomePieceOfFurniture\'s price setters compare the values and fire once per
 });
 
 test('HomePieceOfFurniture.getValueAddedTax rounds the tax half up to the price\'s scale (HPF:1260-1278, defect 578)', () => {
-  // HPF:1262-1263: price.multiply(percentage).setScale(price.scale(), HALF_UP), with our own java.math.BigDecimal, as Java's: the scale
+  // HPF:1262-1263: price.multiply(percentage).setScale(price.scale(), HALF_UP), with our own BigDecimal, as Java's: the scale
   // is the price's. OpenJDK 21 prints 1.96 and 11.96 for the price 10.00 (scale 2) and 0.196, and 2 and 12 for the price 10
   // (decimal-vat.txt, V rows: 100 * 0.196 = 20, 100.00 * 0.196 = 19.60)
   const piece = new HomePieceOfFurniture(catalogPiece());

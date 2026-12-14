@@ -247,6 +247,36 @@ test('--check fails on a listed file with a JSweet idiom that compiles under --s
   } finally { rmSync(root, { recursive: true }); }
 });
 
+test('idiomProblems refuses a java.*, javax.* or sun.* reference in the code of a listed file (P2-T5); a comment, a __class string and a member named java are none', () => {
+  const text = [
+    'var a = new java.awt.geom.Area();',                                  // 1: code
+    '// java.awt.geom.Area in a comment',                                 // 2
+    'class K { public static readonly __class: string = "java.awt.geom.Area"; }',  // 3: a Java identity
+    'var b: javax.swing.undo.UndoManager;',                               // 4: a type
+    'var c = { java: 1 }.java;',                                          // 5: a member
+    'var d = typeof java;',                                               // 6: the global
+  ].join('\n') + '\n';
+  const { root } = tree({ [GOOD]: 'var a = 1;\n', [BAD]: text });
+  try {
+    assert.deepEqual(idiomProblems(root, [GOOD]), []);
+    assert.deepEqual(idiomProblems(root, [BAD]), [
+      `${BAD}:1: java.* reference java.awt.geom.Area (the library classes are plain globals: write Area)`,
+      `${BAD}:4: java.* reference javax.swing.undo.UndoManager (the library classes are plain globals: write UndoManager)`,
+      `${BAD}:6: java.* reference java (the library classes are plain globals: write the class name)`,
+    ]);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('--check fails on a listed file that names java.awt.geom.Area in code', () => {
+  const { root, put } = tree({ [BAD]: 'declare var java: any;\nvar a = 1;\nvar b = java.awt.geom.Area;\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([BAD]));
+    const r = spawnSync('node', [join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/strict-check.mjs'), '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /Bad\.ts:3: java\.\* reference java\.awt\.geom\.Area/);
+  } finally { rmSync(root, { recursive: true }); }
+});
+
 test('idiomProblems refuses the class registrations that are not `public static readonly` and written in the class body (AP-T5, batch 2); the good forms are none', () => {
   const good = [
     'class A {',

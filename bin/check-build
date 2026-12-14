@@ -109,6 +109,13 @@ if ! node "$COPY/bin/lib/strict-check.mjs" --history "$ROOT" >&2; then
   exit 1
 fi
 
+# No java.*, javax.* or sun.* name in the code (page-code wave, plan 2): the library classes are plain globals, so a reference to the namespaces
+# (or to a global `java`, `javax`, `sun`) is a ReferenceError waiting in a path no test runs; comments and `__class` strings are not code
+if ! node "$COPY/bin/lib/java-names.mjs" --root "$COPY" --check --family all >&2; then
+  echo "check-build: the code names a java.*, javax.* or sun.* namespace (node bin/lib/java-names.mjs lists them; the classes are plain globals now)" >&2
+  exit 1
+fi
+
 # The Java signature inventory and call-site audit (docs/AUDIT.md), on the copy: regenerated from the copy's TypeScript and
 # JavaScript and from the Java in the repository's history (the copy has no .git), it must equal the copy's
 # tests/unit/core/java-signatures.json

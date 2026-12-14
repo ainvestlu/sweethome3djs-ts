@@ -64,6 +64,38 @@ test('type names and import aliases are found, through an object too (`page.java
   ]);
 });
 
+test('a root used alone in page or core code is a bare reference (typeof java, java["awt"], window.java, a local); a member or a key named java, a chain and a test are not (P2-T1-3)', () => {
+  const page = referencesIn('sh3djs/src/p.js', [
+    'if (typeof java === "undefined") {}',               // 1
+    'const a = java["awt"];',                            // 2
+    'const b = window.java;',                            // 3
+    'const c = globalThis.sun, d = self.javax;',         // 4 (twice)
+    'const e = obj.java, f = { java: 1 }, g = { javax() {} };',  // none: members and keys
+    'const h = java.awt.geom.Area, i = window.java.awt.Shape;',  // 6: chains, not bare
+    'function j(sun) { return sun; }',                   // 7 (twice: the parameter and its use)
+    'const k = java;',                                   // 8
+  ].join('\n'));
+  assert.deepEqual(page.map((r) => [r.line, r.name, r.kind]), [
+    [1, 'java', 'bare'], [2, 'java', 'bare'], [3, 'java', 'bare'], [4, 'sun', 'bare'], [4, 'javax', 'bare'],
+    [6, 'java.awt.geom.Area', 'use'], [6, 'java.awt.Shape', 'use'], [7, 'sun', 'bare'], [7, 'sun', 'bare'], [8, 'java', 'bare'],
+  ]);
+  const core = referencesIn('sh3djs/src/core/c.ts', 'let x: java; const y = java;\n');
+  assert.deepEqual(core.map((r) => r.kind), ['bare', 'bare']);
+  // a test or a tool may keep a local named java (the Java value it compares with): never bare there
+  assert.deepEqual(referencesIn('tests/unit/t.test.mjs', 'const java = 1; typeof java;\n'), []);
+  assert.deepEqual(referencesIn('bin/lib/t.mjs', 'const sun = 1;\n'), []);
+  // a comment and a string are not code
+  assert.deepEqual(referencesIn('sh3djs/src/p.js', '// typeof java\nconst s = "window.java";\n'), []);
+  const dir = scratch({ 'sh3djs/src/p.js': 'if (typeof java !== "undefined") {}\n' });
+  const run = (...args) => spawnSync(process.execPath, [SCRIPT, '--root', dir, ...args], { encoding: 'utf8' });
+  try {
+    assert.equal(run('--check').status, 1);
+    assert.match(run('--check').stdout, /^sh3djs\/src\/p\.js:1: java$/m);
+    writeFileSync(join(dir, 'sh3djs/src/p.js'), 'if (typeof window.Area === "undefined") {}\n');
+    assert.equal(run('--check').status, 0);
+  } finally { rmSync(dir, { recursive: true }); }
+});
+
 test('a .ts and a .js file both parse; the scanned set skips the fixtures, the Java originals and dist', () => {
   const dir = scratch({
     'sh3djs/src/a.js': 'var x = new javax.swing.undo.UndoManager();\n',
@@ -174,18 +206,18 @@ test('after the geometry family\'s rename no flattened name collides; the check 
   try {
     clashes = flattenedNameCollisions(dir);
     assert.deepEqual(clashes.map((c) => c.name), ['InternalError', 'Path2D']);
-  // two classes of two families that end with one name are two declarations
-  for (const name of ['Area', 'AreaCurve']) {
-    const both = scratch({ 'sh3djs/src/core/lib/geom/A.ts': `class ${name} {}\n`, 'sh3djs/src/core/lib/stroke/B.ts': `class ${name} {}\n` });
-    try {
-      symlinkSync(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(both, 'node_modules'));
-      assert.deepEqual(flattenedNameCollisions(both).map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
-    } finally {
-      rmSync(both, { recursive: true });
+    // two classes of two families that end with one name are two declarations
+    for (const name of ['Area', 'AreaCurve']) {
+      const both = scratch({ 'sh3djs/src/core/lib/geom/A.ts': `class ${name} {}\n`, 'sh3djs/src/core/lib/stroke/B.ts': `class ${name} {}\n` });
+      try {
+        symlinkSync(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(both, 'node_modules'));
+        assert.deepEqual(flattenedNameCollisions(both).map((c) => [c.name, c.where]), [[name, ['another flattened name']]]);
+      } finally {
+        rmSync(both, { recursive: true });
+      }
     }
-  }
-  assert.deepEqual(clashes.find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
-  assert.deepEqual(clashes.find((c) => c.name === 'InternalError').where, ['a browser global']);
+    assert.deepEqual(clashes.find((c) => c.name === 'Path2D').where, ['lib.dom.d.ts', 'lib.webworker.d.ts']);
+    assert.deepEqual(clashes.find((c) => c.name === 'InternalError').where, ['a browser global']);
   } finally {
     rmSync(dir, { recursive: true });
   }

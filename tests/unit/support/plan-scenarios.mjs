@@ -43,7 +43,7 @@
 //                                             setSelectedLevel i:l1, addLevel, startDraggedItems list:a,b 10 20 ...
 //   listen plan | unlisten plan               the plan controller's property listeners (added, then removed: removePropertyChangeListener)
 //   listenprop add|remove <PROPERTY>|null     add or remove the plan listener on one property (null: Java's NullPointerException at property.name())
-//   undo | redo                               the undo manager (javax.swing.undo.UndoManager) the posted edits go to; prints "U undo <name>" first
+//   undo | redo                               the undo manager (UndoManager) the posted edits go to; prints "U undo <name>" first
 // What is printed:
 //   A <command>        each command; X <class>: <message> when it throws (the class and message compared as docs/TESTING.md says)
 //   F <create...>      each call of the view factory ("controller", "preferences", "home" for those arguments)

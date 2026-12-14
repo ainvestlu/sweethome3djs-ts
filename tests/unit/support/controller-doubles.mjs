@@ -13,7 +13,7 @@
 //   contentManager()            a ContentManager double (the interface mark, and getPresentationName answering "presented:<name>")
 //   plainView(name)             a View double carrying the interface mark (an argument whose overload is chosen by that mark)
 //   recorder()                  a PropertyChangeListener that records [propertyName, oldValue, newValue]
-//   undoRecorder(page)          a javax.swing.undo.UndoableEditSupport whose posted edits are kept in .edits
+//   undoRecorder(page)          an UndoableEditSupport whose posted edits are kept in .edits
 //   trace(controller, environment, names)
 //                               the property changes of the controller (the listed properties) and of a home environment, in the
 //                               order they fire, in a log of [name, old, new] (the environment's names prefixed "ENV ")

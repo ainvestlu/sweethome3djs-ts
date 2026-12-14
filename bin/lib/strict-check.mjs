@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { logicFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
+import { referencesIn } from './java-names.mjs';
 
 export { readList, LIST_PATH };
 
@@ -324,7 +325,7 @@ const IDIOMS = [
   [/__interfaces: string\[\] = \[\];/g, 'empty __interfaces', () => ''],                           // a class that implements no interface has no list
 ];
 
-/** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. */
+/** The JSweet idioms of the listed files (repo-relative paths), as `path:line: <label> <text>`; none in a finished file. Then each `java.*`, `javax.*` or `sun.*` code reference (P2-T5), in the order of the tree. */
 export function idiomProblems(root, files) {
   const out = [];
   for (const f of files) {
@@ -335,6 +336,12 @@ export function idiomProblems(root, files) {
         for (const m of line.matchAll(re)) out.push(`${f}:${i + 1}: ${label}${show(m[0]) ? ' ' + show(m[0]) : ''}`);
       }
     });
+    // the library classes are plain globals (page-code wave, plan 2): a java.*, javax.* or sun.* name in code is refused. Read from the syntax
+    // tree, so a comment and a `__class` string (a Java identity) are not code.
+    for (const r of referencesIn(f, text)) {
+      const plain = r.name.includes('.') ? `write ${r.name.slice(r.name.lastIndexOf('.') + 1)}` : 'write the class name';
+      out.push(`${f}:${r.line}: java.* reference ${r.name} (the library classes are plain globals: ${plain})`);
+    }
   }
   return out;
 }
