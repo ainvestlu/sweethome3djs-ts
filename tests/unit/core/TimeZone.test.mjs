@@ -1,4 +1,4 @@
-// Unit tests of the java.util.TimeZone bridge of the page, sh3djs/src/core.js ("Various classes of OpenJDK 8 translated to
+// Unit tests of the java.util.TimeZone bridge of the page, sh3djs/src/bridges/TimeZone.ts ("Various classes of OpenJDK 8 translated to
 // Javascript"): TimeZone.getTimeZone(id) with getID() and getOffset(long), and computeTime, the time a lenient GregorianCalendar of
 // the zone computes from the fields Camera.convertTimeToTimeZone sets (Camera.java:291-302 at bb90e71). Every expected value was
 // printed by OpenJDK 21 (21.0.13, run with -Duser.timezone=Pacific/Kiritimati: the JVM's own zone plays no part) running:

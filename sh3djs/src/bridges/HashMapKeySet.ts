@@ -42,7 +42,7 @@ interface HashMapKeyIterator {
  * Adapted from java.util.HashMap.KeySet (OpenJDK 21)
  */
 class HashMapKeySet {
-    private map: HashMapKeySet.Source;
+    private readonly map: HashMapKeySet.Source;
 
     /** Creates the key set of <code>map</code>: a {@link HashMapKeys}, or the object of {@link HashMapKeySet.of}. */
     public constructor(map: HashMapKeySet.Source) {

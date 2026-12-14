@@ -1,4 +1,4 @@
-// Unit tests of the HashMapKeys bridge of the page, sh3djs/src/core.js (viewcontroller wave, plan 3, Task 6 fix round 1: the one emulation of the order of a
+// Unit tests of the HashMapKeys bridge of the page, sh3djs/src/bridges/HashMapKeys.ts (viewcontroller wave, plan 3, Task 6 fix round 1: the one emulation of the order of a
 // java.util.HashMap's keys, used by PropertyChangeSupport and HomeFurnitureController). Expected values: tests/unit/fixtures/hash-map/key-order.txt, printed by
 // OpenJDK 21 (its # lines are the program): 700 seeded sequences of puts, removes and copies and the order of the keys after each.
 import test from 'node:test';

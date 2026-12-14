@@ -60,7 +60,9 @@ class PropertyChangeSupport {
             }
         } else if (propertyName != null && listener != null) {
             const extracted = PropertyChangeSupport.extract(listener);
-            this.addListener(propertyName as string, extracted);
+            if (extracted != null) {
+                this.addListener(propertyName as string, extracted);
+            }
         }
     }
 
@@ -83,7 +85,9 @@ class PropertyChangeSupport {
             }
         } else if (propertyName != null && listener != null) {
             const extracted = PropertyChangeSupport.extract(listener);
-            this.removeListener(propertyName as string, extracted);
+            if (extracted != null) {
+                this.removeListener(propertyName as string, extracted);
+            }
         }
     }
 
@@ -205,11 +209,12 @@ class PropertyChangeSupport {
     }
 
     /** Returns the listener of <code>listener</code>, unwrapped from its proxies, as Java's ChangeListenerMap.extract. */
-    private static extract(listener: PropertyChangeSupport.Listener): PropertyChangeSupport.Listener {
-        while (listener instanceof PropertyChangeListenerProxy) {
-            listener = listener.getListener();
+    private static extract(listener: PropertyChangeSupport.Listener): PropertyChangeSupport.Listener | null {
+        let current: PropertyChangeSupport.Listener | null = listener;
+        while (current instanceof PropertyChangeListenerProxy) {
+            current = current.getListener();
         }
-        return listener;
+        return current;
     }
 }
 

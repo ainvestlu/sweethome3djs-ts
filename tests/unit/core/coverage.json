@@ -727,12 +727,12 @@
   },
   "sh3djs/src/bridges/PropertyChangeSupport.ts": {
     "lines": {
-      "covered": 231,
-      "total": 231
+      "covered": 236,
+      "total": 236
     },
     "branches": {
-      "covered": 60,
-      "total": 60
+      "covered": 62,
+      "total": 62
     },
     "functions": {
       "covered": 11,
