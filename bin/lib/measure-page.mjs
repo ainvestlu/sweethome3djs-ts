@@ -372,12 +372,15 @@ async function e2eSection(scratch, port, withNames) {
   const { logic: compiled, ...others } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
-  const scripts = {
-    ...Object.fromEntries(PROJECTS.filter((project) => project.name !== 'logic').map((project) => [`lib/${project.script}`, [{ name: compiledLabel(project), text: read(others[project.name]) }]])),
-    'lib/triangulator.min.js': [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }],
-    'lib/sweethome3d.min.js': [{ name: COMPILED_LABEL, text: read(compiled) },
-      ...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) }))],
-  };
+  // each compiled project is a part of its script (sweethome3d.min.js: the logic project, then the view project, then the application sources)
+  const scripts = {};
+  for (const project of PROJECTS) {
+    const script = `lib/${project.script}`;
+    const part = project.name === 'logic' ? { name: COMPILED_LABEL, text: read(compiled) } : { name: compiledLabel(project), text: read(others[project.name]) };
+    scripts[script] = [...(scripts[script] ?? []), part];
+  }
+  scripts['lib/triangulator.min.js'] = [{ name: 'Triangulator.js', text: read(path.join(SRC, 'Triangulator.js')) }];
+  scripts['lib/sweethome3d.min.js'].push(...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) })));
   const offsets = {};
   for (const [script, parts] of Object.entries(scripts)) {
     fs.writeFileSync(path.join(runDir, script), parts.map((part) => part.text).join(''));

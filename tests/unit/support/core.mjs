@@ -48,14 +48,19 @@ const TSCONFIGS = PROJECTS.map((project) => path.join(ROOT, project.config));
 const PAGE = path.join(ROOT, 'dev', 'index.html');
 const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 export const TEST_BUILD = path.join(ROOT, '.test-build');
-// Each project's compiled script, by page script (`lib/<table's script>`): the table PROJECTS of bin/lib/core-files.mjs
-const COMPILED = new Map(PROJECTS.map((project) => [`lib/${project.script}`, path.join(TEST_BUILD, project.outFile)]));
+// The compiled scripts of each page script (`lib/<table's script>`), in build order: the table PROJECTS of bin/lib/core-files.mjs (sweethome3d.min.js is
+// two projects, the logic project and the view project after it)
+const COMPILED = new Map();
+for (const project of PROJECTS) {
+  const script = `lib/${project.script}`;
+  COMPILED.set(script, [...(COMPILED.get(script) ?? []), path.join(TEST_BUILD, project.outFile)]);
+}
 /** The path of the compiled script of a project of the table (`bridges`, `zip`, `logic`), in .test-build/. */
 export const compiledOf = (name) => path.join(TEST_BUILD, PROJECTS.find((project) => project.name === name).outFile);
 export const COMPILED_CORE = compiledOf('logic');
 const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
-// The last script of the page the harness runs: the compiled core (with the view sources, not run, after it)
+// The last script of the page the harness runs: the compiled core and view projects (with the hand-written view sources, not run, after them)
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
@@ -142,14 +147,14 @@ function run(context, code, filename) {
   new vm.Script(code, { filename }).runInContext(context);
 }
 
-// Runs one script of the page in the context: its compiled project (when it has one), then its hand-written sources (the core's follow in
+// Runs one script of the page in the context: its compiled projects (when it has any), then its hand-written sources (the core's follow in
 // `application`)
 function runScript(context, script) {
   if (!COMPILED.has(script) && !Object.hasOwn(SOURCES, script)) {
     fail(`dev/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
   }
-  if (COMPILED.has(script)) {
-    run(context, fs.readFileSync(COMPILED.get(script), 'utf8'), COMPILED.get(script));
+  for (const compiled of COMPILED.get(script) ?? []) {
+    run(context, fs.readFileSync(compiled, 'utf8'), compiled);
   }
   if (Object.hasOwn(SOURCES, script) && SOURCES[script].length > 0) {
     const files = SOURCES[script].map((file) => path.join(SH3DJS, file));
@@ -170,7 +175,7 @@ function workerScripts() {
 }
 
 function requireCompiled() {
-  if (![...COMPILED.values(), DIGEST].every((file) => fs.existsSync(file))) {
+  if (![...COMPILED.values()].flat().concat(DIGEST).every((file) => fs.existsSync(file))) {
     fail('the core is not compiled: run `npm test` (or `node tests/unit/support/core.mjs`)');
   }
   if (fs.readFileSync(DIGEST, 'utf8').trim() !== inputsDigest()) {

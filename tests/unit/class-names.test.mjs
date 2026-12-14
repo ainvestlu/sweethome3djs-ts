@@ -50,9 +50,10 @@ test('the classes of the bridges, zip and recorder projects keep their names in 
   assert.ok(count >= 12, `${count} classes checked`);
 });
 
-test('sweethome3d.min.js is built keeping names: each class of the logic project is named by the keep-names helper of esbuild, a call x(constructor, name) (the script needs the page to run, so it is read)', () => {
+test('sweethome3d.min.js is built keeping names: each class of the logic and view projects is named by the keep-names helper of esbuild, a call x(constructor, name) (the script needs the page to run, so it is read)', () => {
   const script = readFileSync(join(DIST, 'sweethome3d.min.js'), 'utf8');
-  const classes = classesOf(PROJECTS.find((p) => p.name === 'logic'));
+  const classes = ['logic', 'view'].flatMap((name) => classesOf(PROJECTS.find((p) => p.name === name)));
+  assert.ok(classes.includes('ResourceAction'));
   assert.ok(classes.length > 100, `${classes.length} classes`);
   for (const cls of classes) {
     assert.match(script, new RegExp(`[A-Za-z_$][\\w$]*\\([\\w$]+,"${cls.replace(/[$]/g, "\\$&")}"\\)`), cls);
