@@ -13,6 +13,7 @@
     "coverage:record": "npm run test:suites && node bin/lib/coverage-record.mjs --write",
     "audit:signatures": "node bin/lib/java-signatures.mjs --write",
     "names:java": "node bin/lib/java-names.mjs",
+    "names:bridges": "node bin/lib/bridge-names.mjs",
     "refactor:status": "node bin/lib/refactor-status.mjs",
     "golden:write": "node bin/lib/golden.mjs"
   },

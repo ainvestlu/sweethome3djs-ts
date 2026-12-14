@@ -159,7 +159,7 @@ export function javaNameReferences(root, files) {
 }
 
 /** The names a source file declares at its top level (functions, classes, enums, interfaces, types, variables, namespaces, `declare` ones too). */
-function topLevelNames(path, text) {
+export function topLevelNames(path, text) {
   const sf = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, false, path.endsWith('.ts') ? ts.ScriptKind.TS : ts.ScriptKind.JS);
   const names = new Set();
   for (const s of sf.statements) {
