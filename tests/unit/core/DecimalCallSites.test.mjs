@@ -1,4 +1,4 @@
-// The call sites of java.math.BigDecimal, our own TypeScript (sh3djs/src/core/lib/decimal/; libraries wave, plan 1, Task 6, phase C),
+// The call sites of BigDecimal, our own TypeScript (sh3djs/src/core/lib/decimal/; libraries wave, plan 1, Task 6, phase C),
 // which replaced big.js in the core: a price and a VAT percentage of a piece, a group's sums, the controller's currency rounding, the
 // XML text of a price and its read. Every expected value is printed by OpenJDK 21 from the program in the "#" lines of
 // tests/unit/fixtures/decimal/decimal-vat.txt, decimal-text.txt and java-parse/decimal-parse.txt. big.js kept no scale and read only

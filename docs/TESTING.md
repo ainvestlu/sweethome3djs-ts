@@ -201,7 +201,7 @@ Libraries wave, plan 1 (2026-12-12 to 2026-12-13) did six: `undo/` (`javax.swing
 members the core and the page code reach, nothing more (no dead code). The plan-1 libraries hold no code of the original: they are written from
 the documented behaviour and checked against the reference. `geom/` and `stroke/` are ports of OpenJDK's files and keep their licence headers.
 
-**`geom/` and `stroke/` (libraries wave plan 2, switched at Task 6, 2026-12-13).** `java.awt.geom` and `BasicStroke` with the Pisces stroker are
+**`geom/` and `stroke/` (libraries wave plan 2, switched at Task 6, 2026-12-13).** The ports of `java.awt.geom` and `BasicStroke` with the Pisces stroker (the plain globals `Area`, `GeomPath2D`, `BasicStroke` since the page-code wave's plan 2) are
 our TypeScript in `sh3djs/src/core/lib/geom/` and `lib/stroke/`, compiled with the core (`tsconfig.logic.json`) and tested through `loadCore()`;
 `geom.js` and `stroke.min.js` are deleted, and with them the staging (`tsconfig.geom.json`, `geom-globals.d.ts`, `support/geom.mjs`, `loadOldGeom`).
 Fixtures: `tests/unit/fixtures/geom/*.txt` (OpenJDK 21's output; their "#" lines hold the program) and `tests/unit/fixtures/stroke/strokes.txt`
@@ -247,7 +247,7 @@ Where the Java throws, the core throws the matching JavaScript error, in one way
   `sh3djs/src/core.js` (`new IllegalArgumentException(...)`), made as the IndexOutOfBoundsException bridge is (all by the one function
   `javaException`): an `Error` and an instance of the bridge, its classes in `__classes`. A test that prints a thrown exception's class
   reads `ex.__classes[1]` (`tests/unit/support/wizard-trace.mjs`), never the constructor's name. `NumberFormatException` comes from `Float.parseFloat`,
-  `Integer.parseInt`, `Long.parseLong` and `new java.math.BigDecimal(String)` (with Java's messages; it is not an instance of the
+  `Integer.parseInt`, `Long.parseLong` and `new BigDecimal(String)` (with Java's messages; it is not an instance of the
   IllegalArgumentException bridge, although it lists it in `__classes`: a test or a helper that must treat it as one, as `HomeXMLHandler`'s `ignoreIllegalArgument` does, checks `__classes`, defect 250), `EmptyStackException` from `XMLWriter` and `HomeXMLHandler`'s stacks, `ClassCastException`
   (`ClassCastException.cannotCast(from, to)`, OpenJDK 21's message) from `HomeXMLHandler`'s cast of a camera.
 - A test checks the error, never only that something was thrown: the page's own `TypeError` (`vm.runInContext('TypeError', page)`:

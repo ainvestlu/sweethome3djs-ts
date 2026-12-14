@@ -345,3 +345,25 @@ test('the undo library is plain globals: no javax, java or sun (page-code wave, 
   assert.equal(typeof Reflect.get(page, 'UndoableEdit'), 'undefined');
   assert.equal(typeof Reflect.get(page, 'UndoableEditListener'), 'undefined');
 });
+
+test('every undoable edit class of the page answers implementsInterface(edit, "javax.swing.undo.UndoableEdit") through AbstractUndoableEdit (the Java identity, P2-T4 review)', () => {
+  const isEdit = (value) => typeof value === 'function' && value.prototype instanceof AbstractUndoableEdit;
+  // the edits are mostly classes nested in a controller or a model class (`CompassController.CompassUndoableEdit`): look one level down too
+  const edits = [];
+  for (const name of Object.keys(page)) {
+    const value = Reflect.get(page, name);
+    if (isEdit(value)) edits.push([name, value]);
+    if (typeof value === 'function') {
+      for (const inner of Object.getOwnPropertyNames(value)) {
+        const nested = Object.getOwnPropertyDescriptor(value, inner)?.value;
+        if (isEdit(nested)) edits.push([`${name}.${inner}`, nested]);
+      }
+    }
+  }
+  assert.equal(edits.length, 91);
+  for (const [name, edit] of edits) {
+    assert.equal(page.Objects.implementsInterface(Object.create(edit.prototype), 'javax.swing.undo.UndoableEdit'), true, name);
+  }
+  assert.equal(page.Objects.implementsInterface(Object.create(AbstractUndoableEdit.prototype), 'javax.swing.undo.UndoableEdit'), true);
+  assert.equal(page.Objects.implementsInterface({}, 'javax.swing.undo.UndoableEdit'), false);
+});

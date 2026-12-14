@@ -93,7 +93,7 @@ From `SweetHome3DJSweetAdapter.java` (lines from the file at bb90e71):
 - A member of an erased type is `erased(type erased)`.
 
 **Cross-check against the TypeScript.** Each non-erased shape is run through the TS with arguments of its Java types (an `int` is
-a number, a `String`, a `*Property` enum, a `URL` are strings, a `BigDecimal` a `java.math.BigDecimal` (our own, `lib/decimal/`), a `List` an array, a JSweet enum a number, a
+a number, a `String`, a `*Property` enum, a `URL` are strings, a `BigDecimal` our own `BigDecimal` (`lib/decimal/`), a `List` an array, a JSweet enum a number, a
 core class an instance, a core interface an object carrying it in `__interfaces`), first through the dispatcher of its own class,
 then (for an inherited shape) through each subclass that declares the name again. A subclass method whose parameters are the
 inherited ones with the superclasses' type parameters bound as the subclass binds them overrides it, as one of the same erased types
@@ -374,7 +374,7 @@ Refactored functions (stage 2) are matched as "Refactored overload families" bel
 method stored in a variable or passed as a callback, the listeners the core calls back); calls whose method name is computed
 at run time other than the actions (none found in the shipped JS). Other limits: private members are not in the inventory (their
 calls are still checked against the TS); the viewer-only rules of the adapter are ignored (another build); types outside the core
-(Java 3D, the browser) are compared by name only; `java.awt.geom` and `java.awt.BasicStroke` are in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
+(Java 3D, the browser) are compared by name only; the geometry and stroke classes (`Area`, `GeomPath2D`, `BasicStroke`, ports of `java.awt.geom` and `java.awt.BasicStroke`) are plain globals in the core (`lib/geom/`, `lib/stroke/`) but outside the Java
 signature inventory (the geom classes are checked against OpenJDK 21's output, the stroke against the old script's, ruling L2-C; docs/TESTING.md, "Libraries").
 
 ## Refactored overload families

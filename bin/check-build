@@ -15,6 +15,8 @@
 # It then checks the strict list (bin/lib/strict-check.mjs --check on the copy: sh3djs/strict-files.json is sorted, names existing core
 # files, and each listed file has no `tsc --strict` error) and, against the repository's history (--history), that no file ever listed
 # has left it (docs/TYPING.md, "The strict list").
+# It then refuses any java.*, javax.* or sun.* name in code (bin/lib/java-names.mjs --check --family all on the copy: the library classes
+# are plain globals, page-code wave plan 2).
 # It regenerates the Java signature inventory and call-site audit from the copy (bin/lib/java-signatures.mjs --check, the Java
 # read from this repository's history) and compares it with the committed tests/unit/core/java-signatures.json (docs/AUDIT.md).
 # It also runs `npm test` on the copy: the unit suites of tests/unit/ and, after them, the exact per-file coverage record
@@ -106,6 +108,13 @@ if ! node "$COPY/bin/lib/strict-check.mjs" --check "$COPY" >&2; then
 fi
 if ! node "$COPY/bin/lib/strict-check.mjs" --history "$ROOT" >&2; then
   echo "check-build: a file left sh3djs/strict-files.json: the list only grows (docs/TYPING.md, \"The strict list\")" >&2
+  exit 1
+fi
+
+# No java.*, javax.* or sun.* name in the code (page-code wave, plan 2): the library classes are plain globals, so a reference to the namespaces
+# (or to a global `java`, `javax`, `sun`) is a ReferenceError waiting in a path no test runs; comments and `__class` strings are not code
+if ! node "$COPY/bin/lib/java-names.mjs" --root "$COPY" --check --family all >&2; then
+  echo "check-build: the code names a java.*, javax.* or sun.* namespace (node bin/lib/java-names.mjs lists them; the classes are plain globals now)" >&2
   exit 1
 fi
 

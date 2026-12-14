@@ -196,7 +196,7 @@ test('editor loads', async () => {
 });
 
 // The geometry library's classes are plain globals (page-code wave, plan 2): `Path2D` stays the canvas class, ours is `GeomPath2D`, and the `java`, `javax` and `sun` namespaces no longer exist (the last family, the decimal and undo libraries, went in plan 2, Task 4).
-test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D is ours', async () => {
+test('the geometry classes are globals: Path2D is the canvas class, GeomPath2D is ours; no java, javax or sun global', async () => {
   const names = await page.evaluate(() => {
     const read = (name: string): unknown => Reflect.get(window, name);
     const canvasPath = read('Path2D');

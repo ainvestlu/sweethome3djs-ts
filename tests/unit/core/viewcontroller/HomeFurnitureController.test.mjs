@@ -428,7 +428,7 @@ for (const { name, commands } of divergences.filter((scenario) => scenario.name 
   });
 }
 
-// HFC:966-967: BigDecimal.equals compares the scale, 12.5 and 12.50 differ. java.math.BigDecimal is our own, as Java's, so this scenario
+// HFC:966-967: BigDecimal.equals compares the scale, 12.5 and 12.50 differ. BigDecimal is our own, as Java's, so this scenario
 // is no divergence any more: the core prints exactly the lines OpenJDK 21 printed (big.js kept no scale; L1-T6, defect 579)
 test('a price of another scale is not the price, as in Java (HFC:966-967, printed by OpenJDK 21)', () => {
   const { commands } = divergences.find((scenario) => scenario.name === SCALE_SCENARIO);
