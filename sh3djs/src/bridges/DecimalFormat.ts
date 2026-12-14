@@ -94,7 +94,7 @@ class DecimalFormat extends NumberFormat {
         }
         this.checkLocaleChange();
 
-        return NumberFormat.toLocaleStringUniversal(number, this.groupingSeparator, this.isGroupingUsed(), this.decimalSeparator, {
+        return NumberFormat.formatDigits(number, this.groupingSeparator, this.isGroupingUsed(), this.decimalSeparator, {
             minimumFractionDigits: this.getMinimumFractionDigits(),
             maximumFractionDigits: this.getMaximumFractionDigits(),
             positivePrefix: this.positivePrefix,
@@ -120,14 +120,14 @@ class DecimalFormat extends NumberFormat {
             this.decimalSeparator = language.match(/(bg|cs|de|el|es|fi|fr|hu|in|it|nl|pl|pt|ru|sl|sr|sv|uk|vi)(_\w\w)?/) != null
                 ? ","
                 : language.match(/(ar)(_\w\w)?/) != null
-                    ? "٫"
+                    ? "\u066b"
                     : ".";
             this.groupingSeparator = language.match(/(bg|cs|fi|fr|hu|pl|ru|sv|uk)(_\w\w)?/) != null
-                ? " "
+                ? "\xa0"
                 : language.match(/(de|el|es|in|it|nl|pt|sl|sr|vi)(_\w\w)?/) != null
                     ? "."
                     : language.match(/(ar)(_\w\w)?/) != null
-                        ? "٬"
+                        ? "\u066c"
                         : ",";
         }
     }

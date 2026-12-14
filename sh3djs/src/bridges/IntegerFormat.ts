@@ -35,7 +35,7 @@ class IntegerFormat extends NumberFormat {
         if (number == null) {
             return "";
         }
-        return NumberFormat.toLocaleStringUniversal(number, "", false, "", {minimumFractionDigits: 0, maximumFractionDigits: 0});
+        return NumberFormat.formatDigits(number, "", false, "", {minimumFractionDigits: 0, maximumFractionDigits: 0});
     }
 
     public parse(text: string, parsePosition: ParsePosition): number | null {

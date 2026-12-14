@@ -23,8 +23,8 @@ const exceptions = ['IllegalArgument', 'IllegalState', 'UnsupportedOperation', '
  * last segment); `name` what it becomes (a moved member's `name` is the new `Namespace.member`, as is a function that becomes a member:
  * `parseJavaInteger` -> `Ints.parseInRange`). `family` is the task that converts it: errors, text (strings, characters, enums, the
  * runtime helpers, locale, ids, key strokes), numbers (the wrappers, the `Math` patches, the float paths), events (the hash map keys,
- * property change support and what it reads) or formats. `toLocaleStringUniversal` and `parseLocalizedNumber` keep their names and
- * became protected statics of `NumberFormat` (rulings P3-T1-3 and P3-T6-1), so they are not in the table.
+ * property change support and what it reads) or formats. `toLocaleStringUniversal` (now `NumberFormat.formatDigits`, which no longer calls `toLocaleString`) and `parseLocalizedNumber` became protected
+ * statics of `NumberFormat` (rulings P3-T1-3, P3-T6-1 and P3-T6-7), so they are not in the table.
  */
 export const BRIDGE_NAMES = [
   { old: 'javaException', name: 'errorClass', family: 'errors' },

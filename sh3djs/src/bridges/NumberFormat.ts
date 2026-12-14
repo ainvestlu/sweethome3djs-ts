@@ -74,7 +74,7 @@ class NumberFormat extends Format {
      * Shared by <code>DecimalFormat</code> and <code>IntegerFormat</code> (ruling P3-T6-1).
      * Adapted from java.text.DecimalFormat.format(double, ...) and java.text.DigitList.set and shouldRoundUp (OpenJDK 21)
      */
-    protected static toLocaleStringUniversal(number: number, groupingSeparator: string, groupingUsed: boolean, decimalSeparator: string,
+    protected static formatDigits(number: number, groupingSeparator: string, groupingUsed: boolean, decimalSeparator: string,
             options: { minimumFractionDigits: number; maximumFractionDigits: number; positivePrefix?: string; negativePrefix?: string }): string {
         if (isNaN(number)) {
             return "NaN";
@@ -109,7 +109,7 @@ class NumberFormat extends Format {
             }
             text = fraction.length > 0 ? integer + decimalSeparator + fraction : integer;
         } else {
-            text = "∞";
+            text = "\u221e";
         }
         if (number < 0 || number === 0 && 1 / number < 0) {
             text = (options.negativePrefix != null && options.negativePrefix.length > 0 ? options.negativePrefix : "-") + text;
@@ -169,7 +169,8 @@ class NumberFormat extends Format {
      * Returns the digits of <code>magnitude</code> (finite, not negative) rounded to <code>maximumFractionDigits</code> fractions, without trailing
      * zeros, and where the decimal point is (<code>0.00123</code> is the digits <code>123</code> and <code>-2</code>, <code>123.4</code> is
      * <code>1234</code> and <code>3</code>). The digits are those of the shortest decimal that reads back as <code>magnitude</code>, as Java's
-     * <code>DigitList</code> takes them; they are rounded only when they go beyond the last fraction wanted.
+     * <code>DigitList</code> takes them from FloatingDecimal (but for an integer double from 2^53 to 2^63, whose digits Java takes from FloatingDecimal's long path:
+     * ruling P3-T6-2); they are rounded only when they go beyond the last fraction wanted.
      */
     private static roundedDigits(magnitude: number, maximumFractionDigits: number): { digits: string; decimalAt: number } {
         const parts = magnitude.toExponential().split("e");
@@ -212,31 +213,14 @@ class NumberFormat extends Format {
         if (keep < digits.length - 1) {
             return true;
         }
-        // the digits end with that 5 (the shortest decimal has no trailing zero): the exact value decides
-        const comparison = NumberFormat.compareToExact(digits, decimalAt, magnitude);
-        return comparison < 0 || comparison === 0 && keep > 0 && parseInt(digits.charAt(keep - 1)) % 2 === 1;
-    }
-
-    /**
-     * Returns -1, 0 or 1 as the decimal of <code>digits</code> (their value times 10 to the power <code>decimalAt</code> minus their count) is below, equal to
-     * or above the exact value of <code>magnitude</code>, a finite positive double, which is its significand times a power of two. Exact, on BigInts, which a
-     * browser older than ES2020 lacks: this runs only for a value on a tie of the digits.
-     */
-    private static compareToExact(digits: string, decimalAt: number, magnitude: number): number {
-        const view = new DataView(new ArrayBuffer(8));
-        view.setFloat64(0, magnitude);
-        const high = view.getUint32(0);
-        const biasedExponent = (high >>> 20) & 0x7ff;
-        let significand = (high & 0xfffff) * 4294967296 + view.getUint32(4);
-        let exponent = -1074;
-        if (biasedExponent > 0) {
-            significand += 4503599627370496;
-            exponent = biasedExponent - 1075;
+        // OpenJDK 21 DigitList.set (fixed point, -decimalAt == maximumDigits) asks shouldRoundUp(0, ...) of the digits of FloatingDecimal.toJavaFormatString(), which
+        // writes the single digit 5 of a value below 1e-3 as "5.0E-4": two digits, so HALF_EVEN scans past the 5 for a non-zero digit and finds none (defect 607).
+        // In plain notation (0.005) the digits stay one and the exact value decides, below
+        if (keep === 0 && digits.length === 1 && magnitude < 0.001) {
+            return false;
         }
-        // both exponents are negative here: the digits are rounded only when they go beyond the last fraction kept, so their power of ten is below zero, and
-        // a double whose exponent is above zero has an integer value of at most 16 shortest digits, which are never beyond a fraction
-        const decimal = BigInt(digits) * (BigInt(1) << BigInt(-exponent));
-        const binary = BigInt(significand) * BigInt("1" + NumberFormat.zeros(digits.length - decimalAt));
-        return decimal < binary ? -1 : decimal > binary ? 1 : 0;
+        // the digits end with that 5 (the shortest decimal has no trailing zero): the exact value decides
+        const comparison = Floats.compareDecimal(digits, decimalAt, magnitude);
+        return comparison < 0 || comparison === 0 && keep > 0 && parseInt(digits.charAt(keep - 1)) % 2 === 1;
     }
 }

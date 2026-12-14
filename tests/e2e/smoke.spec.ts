@@ -310,12 +310,12 @@ test('the formats are plain globals and the helpers of NumberFormat are not', as
     const names = ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'];
     return {
       present: names.filter((name) => typeof read(name) === 'function'),
-      absent: ['toLocaleStringUniversal', 'parseLocalizedNumber'].filter((name) => read(name) !== undefined),
-      members: ['toLocaleStringUniversal', 'parseLocalizedNumber'].map((name) => typeof Reflect.get(Object(read('NumberFormat')), name)),
+      absent: ['toLocaleStringUniversal', 'formatDigits', 'parseLocalizedNumber'].filter((name) => read(name) !== undefined),
+      members: ['toLocaleStringUniversal', 'formatDigits', 'parseLocalizedNumber'].map((name) => typeof Reflect.get(Object(read('NumberFormat')), name)),
       rounded: new (read('DecimalFormat') as new (pattern: string) => { format(n: number): string })('0.##').format(51.235),
     };
   });
-  expect(found).toEqual({ present: ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'], absent: [], members: ['function', 'function'], rounded: '51.23' });
+  expect(found).toEqual({ present: ['Format', 'ParsePosition', 'NumberFormat', 'DecimalFormat', 'IntegerFormat', 'CurrencyFormat'], absent: [], members: ['undefined', 'function', 'function'], rounded: '51.23' });
 });
 
 // Java's PlanComponent answers int screen pixels (PlanComponent.java:5843-5856: the int length in pixels, (int)Math.round(length / getPixelLength()) at
