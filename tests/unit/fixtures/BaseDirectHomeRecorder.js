@@ -1,8 +1,8 @@
-// The JavaScript of sh3djs/src/DirectHomeRecorder.js at 711f481, the base of page-code wave plan 4, Task 7, renamed BaseDirectHomeRecorder: the reference the tests of
-// tests/unit/page/DirectHomeRecorder.test.mjs compare the TypeScript class with (DHR:<line> cites a line of the original DirectHomeRecorder.js at 711f481, three lines before the same line here). Its text is upstream's apart from the name and this comment.
+// The JavaScript of sh3djs/src/DirectHomeRecorder.js at 711f481, the base of page-code wave plan 4, Task 7, renamed BaseDirectHomeRecorder and edited only to follow renames; never edited otherwise: it is the oracle.
+// tests/unit/page/DirectHomeRecorder.test.mjs compares the TypeScript class with it (DHR:<line> cites a line of the original file at 711f481, three lines before the same line here). Upstream's licence header follows.
 
 /*
- * BaseDirectHomeRecorder.js
+ * DirectHomeRecorder.js
  *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *

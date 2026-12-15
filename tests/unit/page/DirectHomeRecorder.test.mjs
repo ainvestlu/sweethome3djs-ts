@@ -4,7 +4,7 @@
 //  - the round trips: a home saved, listed, read and deleted by the base and by the new class, on a server, in localStorage and in IndexedDB, leaves the same requests, bodies and
 //    stored items (saved homes stay compatible);
 //  - the subclassing the page does (SweetHome3DJSApplication.js, AutoRecoveryRecorder: `HomeRecorder.call(this, ...)` and `Object.create(DirectHomeRecorder.prototype)`);
-//  - the defects 724 to 734 (docs/FORK.md): each test fails on the base class. `DHR_BASE=1 node --test tests/unit/page/DirectHomeRecorder.test.mjs` runs the defect tests against
+//  - the defects 724 to 736 (docs/FORK.md): each test fails on the base class. `DHR_BASE=1 node --test tests/unit/page/DirectHomeRecorder.test.mjs` runs the defect tests against
 //    BaseDirectHomeRecorder, which is how that was measured.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -250,9 +250,12 @@ test('AutoRecoveryRecorder, built as the page builds it, keeps working: HomeReco
   await settle(page);
   recorder.getAvailableHomes(observer);
   await settle(page);
+  // the recovery read: the home is read from the database with an edition id, by the page's own XML handler
+  recorder.readHome('recovered', observer);
+  await settle(page);
   recorder.deleteHome('recovered', observer);
   await settle(page);
-  assert.deepEqual(plainOf(calls), [['saved', 'recovered', 1], ['homes', ['recovered']], ['deleted', 'recovered']]);
+  assert.deepEqual(plainOf(calls), [['saved', 'recovered', 1], ['homes', ['recovered']], ['loaded', 'recovered'], ['deleted', 'recovered']]);
 });
 
 test('the recorder that cleans the recovery store, new DirectHomeRecorder({ listHomesURL, deleteHomeURL }), lists and deletes everything in it (SweetHome3DJSApplication.js:917-925)', async () => {
@@ -482,6 +485,20 @@ const WRITE_CASES = {
       const archive = page.BlobURLContent.fromBlob(new page.Blob([zipOf([{ name: 'plan.png', data: Buffer.from('plan') }, { name: 'models/model.obj', data: Buffer.from('model') }])], { type: 'application/zip' }));
       return [jarOf(page, archive, 'plan.png'), jarOf(page, archive, 'models/model.obj'), blobOf(page, 'c')];
     }],
+    // the base keeps the first local content of a URL: a simple content of the same URL does not hide the blob (DHR:69-72), and two local contents of one URL are written once
+    [SERVER_WRITE, (page) => {
+      const blob = blobOf(page, 'shared');
+      return [new page.SimpleURLContent(blob.getURL()), blob, blobOf(page, 'c')];
+    }],
+    [SERVER_WRITE, (page) => {
+      const first = lsContent(page, 'a', 'text a');
+      return [first, new page.LocalStorageURLContent('localstorage://a'), blobOf(page, 'c')];
+    }],
+    // two entries of one blob saved while the copies are read from local storage: the second reuses the copy of the first (DHR:219-223)
+    [{ ...SERVER_WRITE, readResourceURL: 'localstorage://r-%s' }, (page) => {
+      const archive = page.BlobURLContent.fromBlob(new page.Blob([zipOf([{ name: 'plan.png', data: Buffer.from('plan') }, { name: 'model.obj', data: Buffer.from('model') }])], { type: 'application/zip' }));
+      return [jarOf(page, archive, 'plan.png'), jarOf(page, archive, 'model.obj'), blobOf(page, 'c')];
+    }],
     [SERVER_WRITE, (page) => {
       page.xhr.files.set(`${SERVER}old.sh3x`, zipOf([{ name: '5', data: Buffer.from('icon') }, { name: '6/model.obj', data: Buffer.from('model') }]));
       return [new page.HomeURLContent(`jar:${SERVER}old.sh3x!/5`), new page.HomeURLContent(`jar:${SERVER}old.sh3x!/6/model.obj`), blobOf(page, 'c')];
@@ -523,7 +540,7 @@ test('the resources are written where they are left unwritten: counted by the re
   assert.deepEqual([await written(database, 0), await written(database, 1)], [[3, 0, 0], [0, 1, 0]]);
   assert.deepEqual([await written(recovery, 0), await written(recovery, 1), await written(recovery, 2)], [[0, 3, 0], [0, 0, 0], [0, 3, 0]]);
   assert.deepEqual([await written(saved, 0), await written(saved, 1), await written(saved, 2), await written(saved, 3)], [[2, 0, 0], [0, 0, 2], [0, 2, 0], [0, 2, 0]]);
-  assert.deepEqual([await written(entries, 0), await written(entries, 1)], [[3, 0, 0], [1, 0, 0]]);
+  assert.deepEqual([await written(entries, 0), await written(entries, 1), await written(entries, 2), await written(entries, 3), await written(entries, 4)], [[3, 0, 0], [2, 0, 0], [2, 0, 0], [3, 0, 0], [1, 0, 0]]);
 });
 
 test('a save whose home cannot be written, or whose resource cannot be read, tells homeError and can be aborted (DHR:121-128, :245-247, :153-160)', async () => {
@@ -642,4 +659,29 @@ test('a browser without IndexedDB, or whose requests fail, tells homesError and 
   recorderOf(page, configuration).deleteHome('a', observer);
   await settle(page);
   assert.deepEqual(plainOf(calls).map((call) => call.slice(0, 1).concat(call.slice(2))), [['homesError', "Can't connect to database Rec"], ['error', "Can't delete in Recovery"]]);
+});
+
+test('an indexeddb:// list or delete URL with a second slash names the object store before it, as the content URLs do, where the base took "store/content" as the store (DHR:297-306, :431-440, defect 735)', async () => {
+  const page = newPage();
+  seed(page, { databaseName: 'db', objectStore: 'store', keyPathField: 'name' }, [{ name: 'a' }]);
+  const { calls, observer } = recording();
+  const recorder = recorderOf(page, { listHomesURL: 'indexeddb://db/store/content?name=(.*)', deleteHomeURL: 'indexeddb://db/store/content?name=%s' });
+  recorder.getAvailableHomes(observer);
+  await settle(page);
+  recorder.deleteHome('a', observer);
+  await settle(page);
+  assert.deepEqual(plainOf(calls), [['homes', ['a']], ['deleted', 'a']]);
+  assert.equal(page.indexedDB.databases.get('db').stores.get('store').records.size, 0);
+  assert.deepEqual([...page.indexedDB.databases.get('db').stores.keys()], ['store']);
+});
+
+test('an indexeddb:// list or delete URL with no database name is told as an error, where the base opened the database named "" (DHR:298-303, :432-437, defect 736)', async () => {
+  const page = newPage();
+  const { calls, observer } = recording();
+  const recorder = recorderOf(page, { listHomesURL: 'indexeddb:///store?name=(.*)', deleteHomeURL: 'indexeddb:///store?name=%s' });
+  recorder.getAvailableHomes(observer);
+  recorder.deleteHome('a', observer);
+  await settle(page);
+  assert.deepEqual(plainOf(calls), [['homesError', 1, 'indexeddb:///store?name=(.*) not an indexedDB url'], ['error', 1, 'indexeddb:///store?name=a not an indexedDB url']]);
+  assert.equal(page.indexedDB.databases.size, 0);
 });

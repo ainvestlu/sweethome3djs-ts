@@ -124,6 +124,7 @@ class DirectHomeRecorder extends HomeRecorder {
         }
 
         const abortableOperations: AbortableOperation[] = [];
+        const localEntries: LocalContentEntry[] = [];
         const contentsObserver: ContentsObserver = {
             contentsSaved: (savedContentNames: Record<string, string>): void => {
                 // Search contents included in home
@@ -183,8 +184,9 @@ class DirectHomeRecorder extends HomeRecorder {
         if (DirectHomeRecorder.isSet(writeResourceURL) && DirectHomeRecorder.isSet(readResourceURL)) {
             // Keep only local contents which have to be saved
             const contents: URLContent[] = [];
-            this.searchContents(home, [], contents);
-            abortableOperations.push(this.saveContents(DirectHomeRecorder.localEntriesOf(contents), writeResourceURL, readResourceURL, contentsObserver));
+            this.searchContents(home, [], contents, (content: URLContent): boolean => DirectHomeRecorder.addLocalEntry(localEntries, content));
+            const found = localEntries.filter((entry: LocalContentEntry): boolean => contents.indexOf(entry.content) >= 0);
+            abortableOperations.push(this.saveContents(found, writeResourceURL, readResourceURL, contentsObserver));
         } else {
             contentsObserver.contentsSaved(Object.create(null) as Record<string, string>);
         }
@@ -198,18 +200,15 @@ class DirectHomeRecorder extends HomeRecorder {
     }
 
     /**
-     * Returns the local contents among <code>contents</code>: the contents read from local data, and the entries of such contents.
+     * Adds to <code>entries</code> the entry of <code>content</code> if it is a local content or the entry of one, and returns whether it is.
      */
-    private static localEntriesOf(contents: URLContent[]): LocalContentEntry[] {
-        const entries: LocalContentEntry[] = [];
-        for (let i = 0; i < contents.length; i++) {
-            const content = contents[i];
-            const local = content.isJAREntry() ? URLContent.fromURL(content.getJAREntryURL()) : content;
-            if (local instanceof LocalURLContent) {
-                entries.push({content: content, local: local});
-            }
+    private static addLocalEntry(entries: LocalContentEntry[], content: URLContent): boolean {
+        const local = content.isJAREntry() ? URLContent.fromURL(content.getJAREntryURL()) : content;
+        if (local instanceof LocalURLContent) {
+            entries.push({content: content, local: local});
+            return true;
         }
-        return entries;
+        return false;
     }
 
     /**
@@ -228,12 +227,13 @@ class DirectHomeRecorder extends HomeRecorder {
         const writesLocalStorage = writeResourceURL.indexOf(StorageURLs.LOCAL_STORAGE_PREFIX) >= 0;
         const writesIndexedDB = writeResourceURL.indexOf(StorageURLs.INDEXED_DB_PREFIX) >= 0;
         const writesAutoRecovery = writeResourceURL.indexOf(autoRecoveryObjectstore) >= 0;
-        // Whether the copy of a content is in a place the resources are not written to: it has to be written again
+        // Whether a copy in IndexedDB is in a place the resources are not written to
+        const isStaleInIndexedDB = (savedUrl: string): boolean => StorageURLs.isIndexedDB(savedUrl)
+            && (!writesIndexedDB || !writesAutoRecovery && savedUrl.indexOf(autoRecoveryObjectstore) > 0);
+        // Whether the copy of a content, made before this save, is in a place the resources are not written to: it has to be written again
         const isStale = (savedContent: URLContent): boolean => {
             const savedUrl = savedContent.getURL();
-            return StorageURLs.isLocalStorage(savedUrl) && !writesLocalStorage
-                || StorageURLs.isIndexedDB(savedUrl)
-                   && (!writesIndexedDB || !writesAutoRecovery && savedUrl.indexOf(autoRecoveryObjectstore) > 0);
+            return StorageURLs.isLocalStorage(savedUrl) && !writesLocalStorage || isStaleInIndexedDB(savedUrl);
         };
         // The entries not saved yet
         const pending = entries.slice(0);
@@ -252,7 +252,7 @@ class DirectHomeRecorder extends HomeRecorder {
                     abortableOperations.set(contentFileName, entry.local.writeBlob(writeResourceURL, contentFileName, {
                         blobSaved: (content: LocalURLContent): void => {
                             let savedContent = content.getSavedContent();
-                            if (savedContent == null || isStale(savedContent)) {
+                            if (savedContent == null || isStaleInIndexedDB(savedContent.getURL())) {
                                 savedContent = URLContent.fromURL(DirectHomeRecorder.expand(readResourceURL, contentFileName));
                                 content.setSavedContent(savedContent);
                             }
@@ -330,7 +330,7 @@ class DirectHomeRecorder extends HomeRecorder {
     /**
      * Returns what <code>read</code> returns, or <code>null</code> after telling <code>failed</code> what it threw (a URL that cannot be read).
      */
-    private static readUrl<T>(read: () => T, failed: (status: unknown, error: string) => void): T | null {
+    private static attempt<T>(read: () => T, failed: (status: unknown, error: string) => void): T | null {
         try {
             return read();
         } catch (ex) {
@@ -381,7 +381,7 @@ class DirectHomeRecorder extends HomeRecorder {
         };
         if (StorageURLs.isLocalStorage(url)) {
             // Parse URL of the form localstorage://regExpWithCapturingGroup
-            const regExp = DirectHomeRecorder.readUrl((): RegExp => StorageURLs.localStoragePattern(url), failed);
+            const regExp = DirectHomeRecorder.attempt((): RegExp => StorageURLs.localStoragePattern(url), failed);
             if (regExp != null) {
                 observer.availableHomes(DirectHomeRecorder.matchingNames(Object.getOwnPropertyNames(localStorage), regExp));
             }
@@ -392,7 +392,7 @@ class DirectHomeRecorder extends HomeRecorder {
             if (target == null) {
                 failed(1, url + " not an indexedDB url");
             } else {
-                const regExp = DirectHomeRecorder.readUrl((): RegExp => StorageURLs.indexedDBPattern(target), failed);
+                const regExp = DirectHomeRecorder.attempt((): RegExp => StorageURLs.indexedDBPattern(target), failed);
                 if (regExp != null) {
                     IndexedDBStore.keys(StorageURLs.indexedDBLocation(target), {
                         keysReady: (keys: string[]): void => observer.availableHomes(DirectHomeRecorder.matchingNames(keys, regExp)),
@@ -407,7 +407,7 @@ class DirectHomeRecorder extends HomeRecorder {
             request.open("GET", url + querySeparator + "requestId=" + Uuids.randomUUID(), true);
             request.addEventListener("load", (): void => {
                 if (request.status === 200) {
-                    const homes = DirectHomeRecorder.readUrl((): string[] => DirectHomeRecorder.homeNamesOf(JSON.parse(request.responseText)), failed);
+                    const homes = DirectHomeRecorder.attempt((): string[] => DirectHomeRecorder.homeNamesOf(JSON.parse(request.responseText)), failed);
                     if (homes != null) {
                         observer.availableHomes(homes);
                     }
@@ -442,7 +442,7 @@ class DirectHomeRecorder extends HomeRecorder {
         };
         if (StorageURLs.isLocalStorage(url)) {
             // Parse URL of the form localstorage://key
-            const storageKey = DirectHomeRecorder.readUrl((): string => StorageURLs.localStorageKey(url), failed);
+            const storageKey = DirectHomeRecorder.attempt((): string => StorageURLs.localStorageKey(url), failed);
             if (storageKey != null) {
                 localStorage.removeItem(storageKey);
                 observer.homeDeleted(homeName);
@@ -454,7 +454,7 @@ class DirectHomeRecorder extends HomeRecorder {
             if (target == null) {
                 failed(1, url + " not an indexedDB url");
             } else {
-                const key = DirectHomeRecorder.readUrl((): string => StorageURLs.indexedDBKey(target), failed);
+                const key = DirectHomeRecorder.attempt((): string => StorageURLs.indexedDBKey(target), failed);
                 if (key != null) {
                     IndexedDBStore.remove(StorageURLs.indexedDBLocation(target), key, {
                         done: (): void => observer.homeDeleted(homeName),

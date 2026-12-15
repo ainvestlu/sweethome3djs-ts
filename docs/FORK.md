@@ -964,7 +964,7 @@ the 15 counted are, in order:
 | 724 | page-code wave plan 4, Task 7 (P4-T7): saving a home whose resources are in IndexedDB (a home recovered by auto recovery, saved to a server) wrote the same resource for all of them: `saveContents` read the content it writes from the loop's variable once the contents had arrived, so every upload was the one of the first content; page effect: real for a recovered home saved by a recorder that has server URLs | `git log --grep "P4-T7, defects 724-734"` |
 | 725 | P4-T7: a save whose resources could not be written told `homeError` for each of them (the application's save error dialog opens once per failed resource); the first error ends the save; page effect: real | `git log --grep "P4-T7, defects 724-734"` |
 | 726 | P4-T7 (latent: no configuration of the page gives an empty URL): an empty `readHomeURL`, `listHomesURL`, `deleteHomeURL`, `writeResourceURL` or `readResourceURL` was a URL (`readHome` read `?editionId=...`, a list asked the page itself); it is a URL that is not given, as `HomeRecorder`'s cache URLs | `git log --grep "P4-T7, defects 724-734"` |
-| 727 | P4-T7: a server whose list is not a JSON array of texts (an HTML page answered 200, `{}`, `[1]`) threw in the request's listener and `homesError` was never told, so the open dialog stayed empty; it is told by `homesError`; page effect: real | `git log --grep "P4-T7, defects 724-734"` |
+| 727 | P4-T7: a server whose list was not JSON (an HTML page answered 200) threw in the request's listener and `homesError` was never told, so the open dialog stayed empty, and one that is JSON but not an array of texts (`{}`, `[1]`) was given to `availableHomes` as it was; both are told by `homesError`; page effect: real | `git log --grep "P4-T7, defects 724-734"` |
 | 728 | P4-T7: a list or a deletion whose request failed (network error, time out) told `homesError`/`homeError` the DOM `Event` as the error text, which the application logs as `<message> : [object Event]` (`SweetHome3DJSApplication.js:351`, `:362`); it is the text `Can't get <url>`; page effect: real | `git log --grep "P4-T7, defects 724-734"` |
 | 729 | P4-T7 (latent: the page's URLs are valid): a `localstorage://` or `indexeddb://` list URL whose regular expression is invalid, or a delete URL whose key is not well encoded, threw `SyntaxError`/`URIError` to the caller; it is told by `homesError`/`homeError` | `git log --grep "P4-T7, defects 724-734"` |
 | 730 | P4-T7 (latent: no page URL lacks a part): an `indexeddb://` list or delete URL with no object store or no query opened and created a database and an object store named by the pieces of a failed parse (`indexeddb://db` opened `indexeddb://`); it is told as `<url> not an indexedDB url` (status 1) and opens nothing, as defect 684 for the contents | `git log --grep "P4-T7, defects 724-734"` |
@@ -972,6 +972,8 @@ the 15 counted are, in order:
 | 732 | P4-T7 (latent: the URLs of local contents are `blob:`, `localstorage:` or `indexeddb:`): a local content whose URL is `__proto__` was taken as already saved (`Object.prototype` found in a plain record by URL) and never written; the names of the saved contents have no prototype, as defect 711 | `git log --grep "P4-T7, defects 724-734"` |
 | 733 | P4-T7 (latent: the page always gives `writeHomeURL`): a recorder with no `writeHomeURL` wrote the resources and then threw a `TypeError` in a callback, so the save never ended; `homeError` is told at once (status 1, `No writeHomeURL in the configuration`) and nothing is written | `git log --grep "P4-T7, defects 724-734"` |
 | 734 | P4-T7: `writeHome` told `homeSaved` the home alone where `HomeRecorder.writeHome` tells it `(home, data)`, the data of the zip; it tells both; page effect: none (the page's observers of this recorder read the home alone) | `git log --grep "P4-T7, defects 724-734"` |
+| 735 | P4-T7, fix round 1 (latent: the page's list and delete URLs have no second slash): an `indexeddb://db/store/content?name=...` list or delete URL took `store/content` as the object store (and created it, listing nothing and deleting nothing); the store is the part before the second slash, as for the contents' URLs (`StorageURLs.indexedDBTarget`) | `git log --grep "P4-T7, defects 735-736"` |
+| 736 | P4-T7, fix round 1 (latent): an `indexeddb:///store?...` list or delete URL with no database name opened the database named ""; it is told as `<url> not an indexedDB url` (status 1) and opens nothing | `git log --grep "P4-T7, defects 735-736"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8635,7 +8637,7 @@ entries does not depend on when a zip is read) through the worker, with the cloc
 order, each with its compression and bytes. The base opens the archives saved at head (a scratch check of the same eight files: each reads, the pieces counted as saved).
 `tests/unit/page/HomeRecorder.test.mjs` plays both on the harness's stubs, the worker on the `worker` stub.
 
-### DirectHomeRecorder in TypeScript (2026-12-15, page-code wave plan 4, Task 7; defects 724 to 734)
+### DirectHomeRecorder in TypeScript (2026-12-15, page-code wave plan 4, Task 7; defects 724 to 736)
 
 `sh3djs/src/DirectHomeRecorder.js` (523 lines) is `sh3djs/src/DirectHomeRecorder.ts`, in the logic project after `HomeRecorder` (which it extends: the ES5 subclassing of
 `SweetHome3DJSApplication.js`, `HomeRecorder.call(this, ...)` with `Object.create(DirectHomeRecorder.prototype)`, is pinned by a test). Its protocol is the base's and
@@ -8645,7 +8647,7 @@ them, `docs/REFACTOR.md` item 94), `localstorage://` and `indexeddb://` URLs thr
 (the file at 711f481 under another name) and `tests/unit/page/DirectHomeRecorder.test.mjs` runs both on the harness's stubs: a home saved, listed, read and deleted on a server,
 in localStorage and in IndexedDB leaves the same requests, bodies (digests, the clock frozen) and stored items; the cases of which resources a save writes and the names it
 gives the others (local storage and IndexedDB contents, the recovery store, contents saved already, the entries of a local content, a content of a home file) are the same too.
-Defects 724 to 734 each have a test that fails on the base class (`DHR_BASE=1 node --test tests/unit/page/DirectHomeRecorder.test.mjs`).
+Defects 724 to 736 each have a test that fails on the base class (`DHR_BASE=1 node --test tests/unit/page/DirectHomeRecorder.test.mjs`).
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 
