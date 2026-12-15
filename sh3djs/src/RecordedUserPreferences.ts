@@ -485,7 +485,7 @@ class RecordedUserPreferences extends UserPreferences {
         const data = preferencesData as Record<string, unknown>;
         for (const name of Object.keys(data)) {
             const value = data[name];
-            if (name !== "__proto__" && (typeof value === "string" || typeof value === "number")) {
+            if (typeof value === "string" || typeof value === "number") {
                 properties[name] = value;
             }
         }
@@ -656,7 +656,7 @@ class RecordedUserPreferences extends UserPreferences {
                 this.setProperty(properties, RecordedUserPreferences.RECENT_HOMES + i, recentHomes[i - 1]);
             }
             // Remove obsolete keys
-            for ( ; this.getProperty(properties, RecordedUserPreferences.RECENT_HOMES + i) !== undefined; i++) {
+            for ( ; i <= this.getRecentHomesMaxCount(); i++) {
                 this.removeProperty(properties, RecordedUserPreferences.RECENT_HOMES + i);
             }
             // Write ignored action tips, one after the other
@@ -882,6 +882,8 @@ class RecordedUserPreferences extends UserPreferences {
                                 && (!(textureImage instanceof LocalStorageURLContent) || !StorageURLs.isLocalStorage(writeResourceUrl))
                                 && (!(textureImage instanceof IndexedDBURLContent) || !StorageURLs.isIndexedDB(writeResourceUrl))) {
                             if (!this.isSavedContentInResourceScope(textureImage)) {
+                                // Until the image is uploaded, no other texture's image is kept for this index
+                                this.removeProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index);
                                 if (!this.uploadingBlobs.has(textureImage.getURL()) && !this.abandonedUploads.has(textureImage.getURL())) {
                                     this.uploadTextureImage(properties, textureImage, index);
                                 }

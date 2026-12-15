@@ -199,8 +199,8 @@
   },
   "sh3djs/src/RecordedUserPreferences.ts": {
     "lines": {
-      "covered": 1005,
-      "total": 1005
+      "covered": 1007,
+      "total": 1007
     },
     "branches": {
       "covered": 228,
@@ -7954,8 +7954,8 @@
   },
   "sh3djs/src/recorder/IndexedDBStore.ts": {
     "lines": {
-      "covered": 211,
-      "total": 211
+      "covered": 208,
+      "total": 208
     },
     "branches": {
       "covered": 48,
@@ -8057,8 +8057,8 @@
       "total": 226
     },
     "branches": {
-      "covered": 47,
-      "total": 47
+      "covered": 48,
+      "total": 48
     },
     "functions": {
       "covered": 17,

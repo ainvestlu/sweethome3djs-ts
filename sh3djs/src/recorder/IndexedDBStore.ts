@@ -71,10 +71,7 @@ namespace IndexedDBStore {
     function run(location: IndexedDBLocation, mode: IDBTransactionMode, observer: IndexedDBErrorObserver,
                        work: (store: IDBObjectStore, transaction: IDBTransaction) => void): void {
         const upgradeNeeded = (request: IDBOpenDBRequest): void => {
-            // The object store is missing: a new database has none, and a database is upgraded only to add this one
-            if (!request.result.objectStoreNames.contains(location.objectStore)) {
-                request.result.createObjectStore(location.objectStore, {keyPath: location.keyPathField});
-            }
+            request.result.createObjectStore(location.objectStore, {keyPath: location.keyPathField});
         };
         const opened = (request: IDBOpenDBRequest): void => {
             const database = request.result;

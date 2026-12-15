@@ -932,7 +932,7 @@ the 15 counted are, in order:
 | 692 | P4-T5: a shorter list of recent homes left the old keys `recentHomes#n`, so the homes came back at the next read | `git log --grep "P4-T5, defects 687-703"` |
 | 693 | P4-T5: an image whose blob could not be read called `contentsObserver`, which is not defined (a `ReferenceError` in the request's listener) | `git log --grep "P4-T5, defects 687-703"` |
 | 694 | P4-T5: a texture saved elsewhere while its upload failed called the load listener with two arguments (the image went to the key `textureImage#undefined`) | `git log --grep "P4-T5, defects 687-703"` |
-| 695 | P4-T5: an upload that kept failing was tried every 10 s for ever, and the preferences waited for it for ever | `git log --grep "P4-T5, defects 687-703"` |
+| 695 | P4-T5: an upload that kept failing was tried every 10 s for ever, and the preferences waited for it for ever; once given up, the document paired the new texture with the image URL of an older texture at the same index (fixed in the fix round) | `git log --grep "P4-T5, defects 687-703"` and `git log --grep "P4-T5, defect 695"` |
 | 696 | P4-T5: reading the preferences from IndexedDB made an object URL (in `IndexedDBURLContent`) that nothing revoked | `git log --grep "P4-T5, defects 687-703"` |
 | 697 | P4-T5: a change of the rulers, the wall pattern, the auto-save delay, the recent homes or an ignored tip alone was never written (they were not in the list of written properties) | `git log --grep "P4-T5, defects 687-703"` |
 | 698 | P4-T5: an image whose blob was read later (IndexedDB) was written at the index the loop had reached by then, and the shared `textureImage` variable was the last texture's | `git log --grep "P4-T5, defects 687-703"` |
@@ -8586,7 +8586,7 @@ The document it stores is the base's: one JSON object of strings under the keys 
 `ignoredActionTip#n`, `textureName#n` ... in localStorage (`localstorage://key`, the key as written after the prefix), in an IndexedDB record
 (`indexeddb://db/store/field?keyField=key` to read, `indexeddb://db/store?keyPathField=..&contentField=..&..` to write) or on a server (GET with
 `requestId`, POST with `updateId`). `tests/unit/page/RecordedUserPreferences.test.mjs` runs the base class
-(`tests/unit/fixtures/BaseRecordedUserPreferences.js`, the file at ed99785 renamed) next to the new one: a document the base wrote is read back with every
+(`tests/unit/fixtures/BaseRecordedUserPreferences.js`, the file at ed99785 with its upstream licence header, renamed and edited only to follow renames) next to the new one: a document the base wrote is read back with every
 value by the new class, and the other way, on each storage, and both write the same keys. Floats are now written as Java's `Float.toString`: the base reads
 them as before (`parseFloat`).
 

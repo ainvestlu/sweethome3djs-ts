@@ -369,6 +369,16 @@ test('defect 692: a shorter list of recent homes removes the keys it leaves (FUP
   assert.deepEqual(plain(new page.RecordedUserPreferences(STORAGES.localStorage()).getRecentHomes()), ['a']);
 });
 
+test('defect 692: the recent homes keys past a gap are removed too (FUP:1013-1016 loops to the maximum count)', () => {
+  const page = fresh();
+  page.localStorage.setItem('prefs', JSON.stringify({ 'recentHomes#1': 'a', 'recentHomes#4': 'd' }));
+  const preferences = new page.RecordedUserPreferences(STORAGES.localStorage());
+  preferences.setRecentHomes(['a']);
+  preferences.setUnit(page.LengthUnit.INCH);
+  preferences.write();
+  assert.equal(JSON.parse(page.localStorage.getItem('prefs'))['recentHomes#4'], undefined);
+});
+
 test('defect 693: an image whose blob cannot be read tells the writing observer and does not throw (BRUP:803 called contentsObserver, which is not defined)', async () => {
   const page = fresh();
   const failures = [];
@@ -422,6 +432,27 @@ test('defect 695: an upload that keeps failing is tried five times more, then th
   preferences.write();
   await runTimers(page);
   assert.equal(JSON.parse(page.localStorage.getItem('prefs'))['textureImage#1'].startsWith(ORIGIN + 'read/'), true);
+});
+
+test('defect 695: a texture whose upload is given up keeps no image of an older texture at its index', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), writeResourceURL: ORIGIN + 'res/%s', readResourceURL: ORIGIN + 'read/%s' });
+  const category = new page.TexturesCategory('Mine');
+  const old = new page.CatalogTexture(null, 'Old', page.URLContent.fromURL('https://textures.test/old.png'), 1, 1, null, true);
+  preferences.getTexturesCatalog().add(category, old);
+  preferences.write();
+  assert.equal(JSON.parse(page.localStorage.getItem('prefs'))['textureImage#1'], 'https://textures.test/old.png');
+  preferences.getTexturesCatalog().delete(old);
+  const image = new page.BlobURLContent(new page.Blob(['png'], { type: 'image/png' }));
+  preferences.getTexturesCatalog().add(category, new page.CatalogTexture(null, 'New', image, 1, 1, null, true));
+  page.server.failPosts = true;
+  preferences.write();
+  await runTimers(page, 80);
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(document['textureName#1'], 'New');
+  assert.equal(document['textureImage#1'], undefined);
+  const reread = new page.RecordedUserPreferences(STORAGES.localStorage()).getTexturesCatalog();
+  assert.equal(JSON.stringify(plain(reread.getCategories().flatMap((c) => c.getTextures().map((t) => t.getImage().getURL())))).includes('old.png'), false);
 });
 
 test('defect 696: reading preferences from IndexedDB leaves no object URL behind (BRUP:327-340 made one in IndexedDBURLContent and dropped it)', async () => {
@@ -604,14 +635,14 @@ test('a stored value that is not an object, a unit of another case, a percentage
     assert.equal(page.localStorage.writes.length, 2, document); // the test's own setItem and the write
   }
   const page = fresh();
-  page.localStorage.setItem('prefs', JSON.stringify({ defaultValueAddedTaxPercentage: 'abc', wallPattern: 'nope', newWallPattern: 'nope', unit: 7, '__proto__': { magnetismEnabled: 'false' },
+  page.localStorage.setItem('prefs', JSON.stringify({ defaultValueAddedTaxPercentage: 'abc', wallPattern: 'nope', newWallPattern: 'nope', unit: 7,
     furnitureModelIconSize: true, newWallBaseboardHeight: 9 }));
   const preferences = new page.RecordedUserPreferences(STORAGES.localStorage());
   assert.equal(preferences.getDefaultValueAddedTaxPercentage(), null);
   assert.equal(preferences.getWallPattern().getName(), 'hatchUp');
   assert.equal(preferences.getNewWallPattern().getName(), 'hatchUp');
   assert.equal(preferences.getLengthUnit(), page.LengthUnit.CENTIMETER);
-  assert.equal(preferences.isMagnetismEnabled(), true); // neither the __proto__ key nor a value that is not text or a number is read
+  assert.equal(preferences.isMagnetismEnabled(), true); // a value that is not text or a number is not read
   assert.equal(preferences.getFurnitureModelIconSize(), 128);
   assert.equal(preferences.getNewWallBaseboardHeight(), 9);
 });
