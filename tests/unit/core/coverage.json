@@ -793,16 +793,16 @@
   },
   "sh3djs/src/bridges/Floats.ts": {
     "lines": {
-      "covered": 541,
-      "total": 541
+      "covered": 574,
+      "total": 574
     },
     "branches": {
-      "covered": 207,
-      "total": 207
+      "covered": 228,
+      "total": 228
     },
     "functions": {
-      "covered": 29,
-      "total": 29
+      "covered": 30,
+      "total": 30
     },
     "setAside": {
       "branches": {
@@ -8360,6 +8360,72 @@
     "functions": {
       "covered": 97,
       "total": 97
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/ModelLoader.ts": {
+    "lines": {
+      "covered": 312,
+      "total": 312
+    },
+    "branches": {
+      "covered": 57,
+      "total": 57
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/OBJLoader.ts": {
+    "lines": {
+      "covered": 1651,
+      "total": 1651
+    },
+    "branches": {
+      "covered": 204,
+      "total": 205
+    },
+    "functions": {
+      "covered": 36,
+      "total": 36
     },
     "setAside": {
       "branches": {

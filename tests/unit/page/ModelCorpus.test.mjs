@@ -2,19 +2,21 @@
 // do with the hand-written files of tests/unit/fixtures/page/models/ and with the 93 models of the default catalogue (sh3djs/resources/models/*.zip), played on the harness (tests/unit/support/model-corpus.mjs:
 // ModelManager.load on the stub's asynchronous request and timers, the scene printed in the format of scene-dump.mjs).
 //
-// The two fixture files `corpus-base.txt` and `catalogue-base.txt` are a SNAPSHOT of the base, not an oracle: one line per model, `<name> TAB <outcome> TAB <digest>`, the outcome the scene's
+// The two fixture files `corpus-base.txt` and `catalogue-base.txt` are a SNAPSHOT of the loaders as they stand (the base's, changed only by the numbered defects below), not an oracle: one line per model, `<name> TAB <outcome> TAB <digest>`, the outcome the scene's
 // shape and triangle counts (or the error, or a hang) and the digest the first 16 hex digits of the sha256 of the scene's dump. They exist so that each loader task of plan 5 can show that the
 // converted loaders give the same scene as the base for every model, "but for numbered defects" (P5-E): where a task fixes a defect it updates the line of the model it changes, in the same commit
 // and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
 // Java3D) is built on Task 1's harness by the tasks that convert them.
 //
+// Task 3 (OBJLoader.ts and ModelLoader.ts, defects 744-752) changed obj-negative-indices (it loads: a relative index counts back, defect 746) and the digest of 49 catalogue lines, the models whose
+// materials have an illumination model below 2 (defect 749: no specular colour, a shininess of 1); no outcome of the catalogue changed. The Java oracle of the OBJ loader is OBJLoader.test.mjs.
 // Task 2 (scene3d.ts, defect 737: the flat normals GeometryInfo3D generates are computed in float, as Java3D's NormalGenerator does) changed the digest of 82 of the catalogue's 93 lines
 // (the 11 models whose normals the files give are as before) and no outcome: every model still loads the same shapes and triangles.
 // What the base does with the hand-written files (the reason of each is the file's own content):
 //  - obj-groups (two groups and an object, smoothing, two materials, a texture), 3ds-box, dae-triangle, dae-nested-transforms, obj-missing-material and obj-missing-texture load;
 //  - 3ds-truncated, dae-external-reference, obj-bad-numbers and obj-empty are refused with "Unsupported 3D format" (every loader gave an empty scene);
-//  - obj-negative-indices (a polygon of five vertices with relative indices and normals but no texture coordinates) makes the Triangulator throw a TypeError inside a timer callback: the
-//    observer is never told and the loader's queue stays busy (a hang): a base defect for the task of OBJLoader.
+//  - obj-negative-indices (a polygon of five vertices with relative indices and normals but no texture coordinates) made the base's Triangulator throw a TypeError inside a timer callback (the
+//    observer was never told and the loader's queue stayed busy: a hang); with defect 746 it loads, 2 shapes and 4 triangles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,10 +46,10 @@ test('the corpus: 11 models, each a few KB, and the base\'s outcome for each as 
   const outcome = new Map(lines.map((line) => line.split('\t')).map(([name, summary]) => [name, summary]));
   assert.match(outcome.get('obj-groups'), /^loaded: 3 shapes, 6 triangles$/);
   assert.match(outcome.get('3ds-truncated'), /^error: Unsupported 3D format$/);
-  assert.match(outcome.get('obj-negative-indices'), /^hung: the observer was never told thrown: TypeError/);
+  assert.match(outcome.get('obj-negative-indices'), /^loaded: 2 shapes, 4 triangles$/);
 });
 
-test('the catalogue: every one of the 93 models loads at the base, to the scene the snapshot records', () => {
+test('the catalogue: every one of the 93 models loads, to the scene the snapshot records', () => {
   const lines = catalogueLines();
   assert.equal(lines.length, 93);
   assert.deepEqual(lines, read('catalogue-base.txt'));
