@@ -35,7 +35,7 @@ const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 // (the converted view files), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
   'HTMLCanvas3D.js',
-  'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
+  'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
   'PlanComponent.js', 'HomePane.js',
   'FurnitureCatalogListPanel.js',

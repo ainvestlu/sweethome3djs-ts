@@ -5,7 +5,7 @@
 //  - the geometry oracle: `GeometryInfo3D` against Java3D 1.6.2's `GeometryInfo` (tests/unit/fixtures/page/scene3d/geometry-java-output.txt, the program in its `#` lines;
 //    the plain triangle, quad, strip and polygon cases and the flat normals are exact; what Java's smoothing and its quad normals do and the page's does not is pinned as it is, carry item 99);
 //  - the defects of the conversion, each failing on the JavaScript it replaced;
-//  - the members the page's other files read (HTMLCanvas3D.js, ModelManager.js, the loaders, HomePieceOfFurniture3D.js, HomeComponent3D.js): the names are pinned, and the behaviour of every class.
+//  - the members the page's other files read (HTMLCanvas3D.js, ModelManager.ts, the loaders, HomePieceOfFurniture3D.js, HomeComponent3D.js): the names are pinned, and the behaviour of every class.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

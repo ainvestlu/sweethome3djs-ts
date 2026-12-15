@@ -1688,8 +1688,8 @@
       "total": 759
     },
     "branches": {
-      "covered": 228,
-      "total": 228
+      "covered": 229,
+      "total": 229
     },
     "functions": {
       "covered": 26,
@@ -1820,8 +1820,8 @@
       "total": 1000
     },
     "branches": {
-      "covered": 491,
-      "total": 491
+      "covered": 494,
+      "total": 494
     },
     "functions": {
       "covered": 25,
@@ -2513,8 +2513,8 @@
       "total": 342
     },
     "branches": {
-      "covered": 97,
-      "total": 97
+      "covered": 101,
+      "total": 101
     },
     "functions": {
       "covered": 26,
@@ -2546,8 +2546,8 @@
       "total": 509
     },
     "branches": {
-      "covered": 145,
-      "total": 145
+      "covered": 148,
+      "total": 148
     },
     "functions": {
       "covered": 27,
@@ -3041,8 +3041,8 @@
       "total": 641
     },
     "branches": {
-      "covered": 238,
-      "total": 240
+      "covered": 240,
+      "total": 242
     },
     "functions": {
       "covered": 39,
@@ -3668,8 +3668,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 167,
-      "total": 167
+      "covered": 168,
+      "total": 168
     },
     "functions": {
       "covered": 23,
@@ -8387,8 +8387,8 @@
       "total": 1121
     },
     "branches": {
-      "covered": 448,
-      "total": 449
+      "covered": 444,
+      "total": 445
     },
     "functions": {
       "covered": 39,
@@ -8416,16 +8416,16 @@
   },
   "sh3djs/src/view/DoubleMatrix.ts": {
     "lines": {
-      "covered": 192,
-      "total": 192
+      "covered": 206,
+      "total": 206
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 20,
+      "total": 20
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
@@ -8453,8 +8453,8 @@
       "total": 1253
     },
     "branches": {
-      "covered": 314,
-      "total": 315
+      "covered": 315,
+      "total": 316
     },
     "functions": {
       "covered": 51,
@@ -8492,6 +8492,39 @@
     "functions": {
       "covered": 12,
       "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/ModelManager.ts": {
+    "lines": {
+      "covered": 1789,
+      "total": 1789
+    },
+    "branches": {
+      "covered": 447,
+      "total": 447
+    },
+    "functions": {
+      "covered": 74,
+      "total": 74
     },
     "setAside": {
       "branches": {
@@ -8618,8 +8651,8 @@
       "total": 1606
     },
     "branches": {
-      "covered": 339,
-      "total": 343
+      "covered": 340,
+      "total": 344
     },
     "functions": {
       "covered": 135,

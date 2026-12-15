@@ -27,6 +27,7 @@
     "src/view/ModelLoader.ts",
     "src/view/OBJLoader.ts",
     "src/view/Max3DSLoader.ts",
-    "src/view/DAELoader.ts"
+    "src/view/DAELoader.ts",
+    "src/view/ModelManager.ts"
   ]
 }

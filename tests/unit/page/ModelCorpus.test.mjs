@@ -8,6 +8,7 @@
 // and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
 // Java3D) is built on Task 1's harness by the tasks that convert them.
 //
+// Task 5 (ModelManager.ts, defects 777-790) changed no line of the two snapshots: every model loads the same scene (the manager changes only what it answers about a scene, not the scene). Its Java oracle is ModelManager.test.mjs.
 // Task 4 (Max3DSLoader.ts and DAELoader.ts, defects 753-776) changed the digest of dae-triangle (defect 761: the first primitive of a document gets the normals Java3D generates; the base's had none)
 // and of dae-nested-transforms (defect 769: the transforms are multiplied in doubles), and no outcome; 3ds-box is as before. The Java oracle of the two loaders is Max3DSLoader.test.mjs and DAELoader.test.mjs.
 // Task 3 (OBJLoader.ts and ModelLoader.ts, defects 744-752) changed obj-negative-indices (it loads: a relative index counts back, defect 746) and the digest of 49 catalogue lines, the models whose

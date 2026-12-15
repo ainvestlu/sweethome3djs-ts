@@ -20,7 +20,6 @@
 
 // Requires scene3d.js
 //          Object3DBranch.js
-//          ModelManager.js
 //          HomeObject.js
 //          HomePieceOfFurniture.js
 

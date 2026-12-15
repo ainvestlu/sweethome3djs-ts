@@ -194,11 +194,13 @@ test('getInstance always answers the same manager (CDM:70-80), and a manager mad
   assert.equal(new page.ContentDigestManager().getPermanentContentDigest(content), null);
 });
 
-test('defect 658: the file does not touch ModelManager: it loads and works with no 3D layer in the page, and the page has no ModelManager singleton made by it', () => {
+test('defect 658: the file does not touch ModelManager: it loads and works, and leaves the singleton of ModelManager alone', () => {
   // JS:36 wrote `ModelManager.instance = null`, a ReferenceError in a page without ModelManager, and in one with it the reset of its singleton; ContentDigestManager.instance stayed undefined
   const page = loadCore({ stubs: ['crypto'] });
-  assert.equal(typeof page.ModelManager, 'undefined');
+  // ModelManager is a class of the view project since P5-T5: the manager's own instance is not reset by the digest manager
+  const modelManager = page.ModelManager.getInstance();
   assert.equal(page.ContentDigestManager.getInstance(), page.ContentDigestManager.getInstance());
+  assert.equal(page.ModelManager.getInstance(), modelManager);
   assert.ok(page.ContentDigestManager.getInstance() instanceof page.ContentDigestManager);
 });
 

@@ -19,7 +19,6 @@
  */
 
 // Requires scene3d.js
-//          ModelManager.js
 //          HTMLCanvas3D.js
 
 /**
