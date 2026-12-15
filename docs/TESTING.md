@@ -94,7 +94,7 @@ scene graph starts headless only with the no-op pipeline: `java -Dj3d.rend=noop 
 `tests/e2e/scene-pixels.spec.ts` with the PNGs of `tests/e2e/fixtures/scene-pixels/` (rewritten, at the base only, with `RENDER_UPDATE_SCENE_PIXELS=1`); the models' loading is compared by `tests/unit/page/ModelCorpus.test.mjs` with the
 snapshots of `tests/unit/fixtures/page/models/` (a snapshot of the base, not an oracle). The decisions are in `docs/REFACTOR.md`, "The page-code wave, plan 5" (P5-T1-2 to P5-T1-6).
 
-`ModelManager` (Task 5) has its own Java program in the `#` lines of `tests/unit/fixtures/page/models/modelmanager-java-output.txt`: it loads 29 models (24 of the catalogue, 5 of the corpus; `tests/unit/support/modelmanager-cases.mjs` lists them and writes the archives) through Java's `ModelManager` and prints 28 values each, compared by `tests/unit/page/ModelManager.test.mjs`. The header of the fixture gives the steps; the program is run in the same scratch folder as the scene oracle's (its `tool/`, `stubs/` and `src/`), with `-Dj3d.rend=noop`.
+`ModelManager` (Task 5) has its own Java program in the `#` lines of `tests/unit/fixtures/page/models/modelmanager-java-output.txt`: it loads 100 models (the 93 of the catalogue and the 7 corpus folders Java loads; `tests/unit/support/modelmanager-cases.mjs` lists them and writes the archives) through Java's `ModelManager` and prints 28 values each, compared by `tests/unit/page/ModelManager.test.mjs`. The header of the fixture gives the steps; the program is run in the same scratch folder as the scene oracle's (its `tool/`, `stubs/` and `src/`), with `-Dj3d.rend=noop`.
 
 ### The OpenJDK 21 harness (not committed)
 

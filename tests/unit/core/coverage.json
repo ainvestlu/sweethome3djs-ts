@@ -1787,8 +1787,8 @@
       "total": 271
     },
     "branches": {
-      "covered": 72,
-      "total": 72
+      "covered": 71,
+      "total": 71
     },
     "functions": {
       "covered": 20,
@@ -3668,8 +3668,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 167,
-      "total": 167
+      "covered": 168,
+      "total": 168
     },
     "functions": {
       "covered": 23,
@@ -8387,8 +8387,8 @@
       "total": 1121
     },
     "branches": {
-      "covered": 448,
-      "total": 449
+      "covered": 444,
+      "total": 445
     },
     "functions": {
       "covered": 39,
@@ -8515,12 +8515,12 @@
   },
   "sh3djs/src/view/ModelManager.ts": {
     "lines": {
-      "covered": 1793,
-      "total": 1793
+      "covered": 1788,
+      "total": 1788
     },
     "branches": {
-      "covered": 445,
-      "total": 445
+      "covered": 447,
+      "total": 447
     },
     "functions": {
       "covered": 74,

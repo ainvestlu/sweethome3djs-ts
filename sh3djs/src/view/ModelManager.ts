@@ -236,19 +236,15 @@ class ModelManager {
 
     /**
      * Returns true if the rotation matrix matches only rotations of
-     * a multiple of 90° degrees around x, y or z axis, once its scale is factored out as Java 3D's <code>Transform3D.get(Matrix3f)</code> does.
+     * a multiple of 90° degrees around x, y or z axis.
      */
     private isOrthogonalRotation(transformation: DoubleMatrix.Matrix): boolean {
         for (let i = 0; i < 3; i++) {
-            const length = Math.sqrt(transformation[i * 4] * transformation[i * 4]
-                + transformation[i * 4 + 1] * transformation[i * 4 + 1]
-                + transformation[i * 4 + 2] * transformation[i * 4 + 2]);
             for (let j = 0; j < 3; j++) {
-                const element = length === 0 ? 0 : Math.fround(transformation[i * 4 + j] / length);
                 // Return false if the matrix contains a value different from 0 1 or -1
-                if (Math.abs(element) > 1E-6
-                        && Math.abs(element - 1) > 1E-6
-                        && Math.abs(element + 1) > 1E-6) {
+                if (Math.abs(transformation[i * 4 + j]) > 1E-6
+                        && Math.abs(transformation[i * 4 + j] - 1) > 1E-6
+                        && Math.abs(transformation[i * 4 + j] + 1) > 1E-6) {
                     return false;
                 }
             }
@@ -1100,7 +1096,10 @@ class ModelManager {
             ignoreEdgeColorMaterial = ignoreEdgeColorMaterialOrCreator as boolean;
             creator = creatorParameter;
         } else if (ignoreEdgeColorMaterialOrCreator !== undefined) {
-            creator = ignoreEdgeColorMaterialOrCreator as string | null;
+            // The base's two argument form (Java's drops the creator, MM.java:1532-1534): the argument is the creator, and
+            // any creator also ignores the edge colour materials (P5-T5-9)
+            creator = typeof ignoreEdgeColorMaterialOrCreator === "string" ? ignoreEdgeColorMaterialOrCreator : null;
+            ignoreEdgeColorMaterial = Boolean(ignoreEdgeColorMaterialOrCreator);
         }
 
         const appearances: Appearance3D[] = [];
@@ -1185,6 +1184,7 @@ class ModelManager {
 
     private isEdgeColorMaterial(appearance: Appearance3D): boolean {
         const name = appearance.getName();
+        // A material with no name is not an edge colour one: the base and Java throw there (P5-T5-10)
         return name !== undefined && name.indexOf(ModelManager.EDGE_COLOR_MATERIAL_PREFIX) === 0;
     }
 
@@ -1465,13 +1465,11 @@ class ModelManager {
             if (staircase.isModelMirrored()) {
                 staircaseArea = this.getMirroredArea(staircaseArea);
             }
-            // The piece's size and location are floats
-            const halfWidth = Math.fround(staircase.getWidth() / 2);
-            const halfDepth = Math.fround(staircase.getDepth() / 2);
             const staircaseTransform = AffineTransform.getTranslateInstance(
-                Math.fround(staircase.getX() - halfWidth),
-                Math.fround(staircase.getY() - halfDepth));
-            staircaseTransform.concatenate(AffineTransform.getRotateInstance(staircase.getAngle(), halfWidth, halfDepth));
+                staircase.getX() - staircase.getWidth() / 2,
+                staircase.getY() - staircase.getDepth() / 2);
+            staircaseTransform.concatenate(AffineTransform.getRotateInstance(staircase.getAngle(),
+                staircase.getWidth() / 2, staircase.getDepth() / 2));
             staircaseTransform.concatenate(AffineTransform.getScaleInstance(staircase.getWidth(), staircase.getDepth()));
             staircaseArea.transform(staircaseTransform);
             return staircaseArea;
@@ -1495,7 +1493,8 @@ class ModelManager {
             if (appearance == null || appearance.isVisible()) {
                 const geometries = node.getGeometries();
                 for (let i = 0; i < geometries.length; i++) {
-                    // Java's geometries list each corner of a triangle: the vertices array of the page also holds the vertices shared or never used
+                    // Java's geometries list each corner of a triangle: the vertices array of the page also holds the vertices shared or never used.
+                    // The pairs of a strip's lines count its inner vertices twice, where Java's strip counts them once (P5-T5-6)
                     count += geometries[i].vertexIndices.length;
                 }
             }
@@ -1579,10 +1578,7 @@ class ModelManager {
         const yVertex2 = vertices[2 * vertexIndex2 + 1];
         const xVertex3 = vertices[2 * vertexIndex3];
         const yVertex3 = vertices[2 * vertexIndex3 + 1];
-        // The orientation is computed in floats
-        const orientation = Math.fround(
-            Math.fround(Math.fround(xVertex2 - xVertex1) * Math.fround(yVertex3 - yVertex2))
-            - Math.fround(Math.fround(yVertex2 - yVertex1) * Math.fround(xVertex3 - xVertex2)));
+        const orientation = (xVertex2 - xVertex1) * (yVertex3 - yVertex2) - (yVertex2 - yVertex1) * (xVertex3 - xVertex2);
         if (orientation > 0) {
             if (triangleIndex > 0 && triangleIndex % 1000 === 0) {
                 // Add now current path to area otherwise area gets too slow
@@ -1723,9 +1719,8 @@ class ModelManager {
      * Returns a float that is positive when vertex2 is left of the line from vertex0 to vertex1, computed in floats.
      */
     private isLeft(vertex0: Float32Array, vertex1: Float32Array, vertex2: Float32Array): number {
-        return Math.fround(
-            Math.fround(Math.fround(vertex1[0] - vertex0[0]) * Math.fround(vertex2[1] - vertex0[1]))
-            - Math.fround(Math.fround(vertex2[0] - vertex0[0]) * Math.fround(vertex1[1] - vertex0[1])));
+        return (vertex1[0] - vertex0[0]) * (vertex2[1] - vertex0[1])
+            - (vertex2[0] - vertex0[0]) * (vertex1[1] - vertex0[1]);
     }
 
     /**

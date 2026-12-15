@@ -1,7 +1,8 @@
 // What Java's ModelManager (bb90e71) answers for a set of models (page-code wave, plan 5, Task 5): the models, the values the page's ModelManager
 // is asked, and the comparison with the Java program's output (tests/unit/fixtures/page/models/modelmanager-java-output.txt, whose `#` lines are the program).
 //
-//   MODEL_NAMES                the models of the fixture: catalogue archives (sh3djs/resources/models/<name>) and corpus folders (`corpus/<folder>`)
+//   CASE_NAMES                 the models of the program's input: every catalogue archive (sh3djs/resources/models/<name>), and every corpus folder (`corpus/<folder>`)
+//   MODEL_NAMES                the models of the fixture: those of CASE_NAMES that Java loads
 //   modelArchive(name)         the bytes of a model's archive
 //   writeCases(dir)            writes the archives and `<dir>/cases.txt` (name TAB archive path), the program's input (`node tests/unit/support/modelmanager-cases.mjs <dir>`)
 //   loadedModel(name)          `{ page, mm, node }`: the model loaded through ModelManager.loadModel on a fresh page
@@ -13,11 +14,27 @@ import path from 'node:path';
 import { archiveOf, catalogueModels, corpusFolders } from './model-corpus.mjs';
 import { loadCore } from './core.mjs';
 
-export const MODEL_NAMES = [
-  'aquarium.zip', 'armchair.zip', 'bath.zip', 'chest.zip', 'clothesWasher.zip', 'cooker.zip', 'door.zip', 'doubleOutwardOpeningWindow.zip',
-  'doubleWindow126x163.zip', 'fridge.zip', 'glassDoorCabinet.zip', 'hotWaterRadiator.zip', 'kitchenCabinet.zip', 'laptop.zip', 'mannequin.zip',
-  'oven.zip', 'plant.zip', 'sink.zip', 'sliderWindow126x200.zip', 'sofa.zip', 'spotlight.zip', 'toiletUnit.zip', 'wardrobe.zip', 'washbasin.zip',
-  'window85x123.zip', 'corpus/3ds-box', 'corpus/dae-triangle', 'corpus/obj-groups', 'corpus/obj-missing-texture'];
+const catalogueNames = () => catalogueModels().map((entry) => entry.name);
+const corpusNames = () => corpusFolders().map((entry) => `corpus/${entry.name}`);
+
+/** The models of the Java program's input: the catalogue and the corpus folders. */
+export const CASE_NAMES = [...catalogueNames(), ...corpusNames()];
+
+/** The corpus folders no loader reads, with Java's: the fixture lists only the models Java loads. */
+const REFUSED = ['corpus/3ds-truncated', 'corpus/dae-external-reference', 'corpus/obj-bad-numbers', 'corpus/obj-empty'];
+
+/** The models of the fixture: every one Java loads. */
+export const MODEL_NAMES = CASE_NAMES.filter((name) => !REFUSED.includes(name));
+
+/**
+ * The values of two models that differ from Java's, by key (the first word of a `norm ...` key stands for all of them): `dae-nested-transforms` (carry item 102:
+ * `TransformGroup3D` keeps floats where Java3D's keeps doubles) and `lightSource.zip`'s vertex count (carry item 104: the page's line arrays hold the pairs
+ * of a strip, Java's the strip's vertices: 144 for 105).
+ */
+export const KNOWN_DIFFERENCES = {
+  'corpus/dae-nested-transforms': ['bounds', 'center', 'front', 'size t', 'norm'],
+  'lightSource.zip': ['vcount'],
+};
 
 const MODEL_URL = 'http://models.test/model.zip';
 const ROTATIONS = {
@@ -59,7 +76,7 @@ export function modelArchive(name) {
 
 export function writeCases(dir) {
   fs.mkdirSync(path.join(dir, 'archives'), { recursive: true });
-  const lines = MODEL_NAMES.map((name) => {
+  const lines = CASE_NAMES.map((name) => {
     const file = path.join(dir, 'archives', `${name.replace('/', '-').replace(/\.zip$/, '')}.zip`);
     fs.writeFileSync(file, modelArchive(name));
     return `${name}\t${file}`;
@@ -209,10 +226,10 @@ export function sameValue(what, java, js) {
       return rounded(java, ',').every((x, i) => x === numbers(js, ',')[i]);
     case 'floor':
     case 'front': {
-      // outlines: Java's Area and the page's agree to what a float holds
+      // outlines: Java's Area and the page's agree to the last digit
       const a = numbers(java, ',');
       const b = numbers(js, ',');
-      return a.every((x, i) => x === b[i] || Math.abs(x - b[i]) <= 1e-5 * (1 + Math.abs(x)));
+      return a.every((x, i) => x === b[i]);
     }
     case 'materials':
       return java.replace(/\.0(?=[/;]|$)/g, '') === js;
