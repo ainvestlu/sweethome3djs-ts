@@ -76,6 +76,20 @@ namespace DoubleMatrix {
     }
 
     /**
+     * Returns the rotation of the given angle around the Y axis.
+     */
+    export function rotationY(angle: number): Matrix {
+        const matrix = identity();
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
+        matrix[0] = cos;
+        matrix[2] = -sin;
+        matrix[8] = sin;
+        matrix[10] = cos;
+        return matrix;
+    }
+
+    /**
      * Returns the rotation of the given angle around the Z axis.
      */
     export function rotationZ(angle: number): Matrix {

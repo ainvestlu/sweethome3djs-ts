@@ -257,6 +257,7 @@
   "sh3djs/src/view/DoubleMatrix.ts",
   "sh3djs/src/view/Max3DSLoader.ts",
   "sh3djs/src/view/ModelLoader.ts",
+  "sh3djs/src/view/ModelManager.ts",
   "sh3djs/src/view/OBJLoader.ts",
   "sh3djs/src/view/ResourceAction.ts",
   "sh3djs/src/view/TextureManager.ts",
