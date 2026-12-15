@@ -1878,7 +1878,7 @@ HomePane.prototype.setTransferEnabled = function(enabled) {
       if (OperatingSystem.isInternetExplorerOrLegacyEdge()
           && window.PointerEvent) {
         // Multi touch support for IE and Edge
-        for (i = 0; i < pieceContainers.length; i++) {
+        for (var i = 0; i < pieceContainers.length; i++) {
           pieceContainers[i].addEventListener("pointerdown", this.furnitureCatalogDragAndDropListener.pointerPressed);
         }
         furnitureCatalogView.getHTMLElement().addEventListener("mousedown", this.furnitureCatalogDragAndDropListener.mousePressed);
@@ -1886,7 +1886,7 @@ HomePane.prototype.setTransferEnabled = function(enabled) {
         window.addEventListener("pointermove", this.furnitureCatalogDragAndDropListener.windowPointerMoved);
         window.addEventListener("pointerup", this.furnitureCatalogDragAndDropListener.windowPointerReleased);
       } else {
-        for (i = 0; i < pieceContainers.length; i++) {
+        for (var i = 0; i < pieceContainers.length; i++) {
           pieceContainers[i].addEventListener("touchstart", this.furnitureCatalogDragAndDropListener.mousePressed);
         }
         window.addEventListener("touchmove", this.furnitureCatalogDragAndDropListener.mouseDragged);
@@ -1907,11 +1907,11 @@ HomePane.prototype.setTransferEnabled = function(enabled) {
                 var pieceContainers = furnitureCatalogView.getHTMLElement().querySelectorAll(".furniture");
                 if (OperatingSystem.isInternetExplorerOrLegacyEdge()
                     && window.PointerEvent) {
-                  for (i = 0; i < pieceContainers.length; i++) {
+                  for (var i = 0; i < pieceContainers.length; i++) {
                     pieceContainers[i].addEventListener("pointerdown", homePane.furnitureCatalogDragAndDropListener.pointerPressed);
                   }
                 } else {
-                  for (i = 0; i < pieceContainers.length; i++) {
+                  for (var i = 0; i < pieceContainers.length; i++) {
                     pieceContainers[i].addEventListener("touchstart", homePane.furnitureCatalogDragAndDropListener.mousePressed);
                   }
                 }
@@ -1928,7 +1928,7 @@ HomePane.prototype.setTransferEnabled = function(enabled) {
       var pieceContainers = furnitureCatalogView.getHTMLElement().querySelectorAll(".furniture");
       if (OperatingSystem.isInternetExplorerOrLegacyEdge()
           && window.PointerEvent) {
-        for (i = 0; i < pieceContainers.length; i++) {
+        for (var i = 0; i < pieceContainers.length; i++) {
           pieceContainers[i].removeEventListener("pointerdown", this.furnitureCatalogDragAndDropListener.pointerPressed);            
         }
         furnitureCatalogView.getHTMLElement().removeEventListener("mousedown", this.furnitureCatalogDragAndDropListener.mousePressed);
@@ -1936,7 +1936,7 @@ HomePane.prototype.setTransferEnabled = function(enabled) {
         window.removeEventListener("pointermove", this.furnitureCatalogDragAndDropListener.windowPointerMoved);
         window.removeEventListener("pointerup", this.furnitureCatalogDragAndDropListener.windowPointerReleased);
       } else {
-        for (i = 0; i < pieceContainers.length; i++) {
+        for (var i = 0; i < pieceContainers.length; i++) {
           pieceContainers[i].removeEventListener("touchstart", this.furnitureCatalogDragAndDropListener.mousePressed);
         }
         window.removeEventListener("touchmove", this.furnitureCatalogDragAndDropListener.mouseDragged);

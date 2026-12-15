@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2049,
+    "callsMatched": 2053,
     "callsDefect": 0,
     "callsUnverified": 57,
     "callsByName": 148,
@@ -1615,9 +1615,9 @@
     "line": 26,
     "adapter": "kept",
     "members": [
-      {"id":"writeHome(com.eteks.sweethome3d.model.Home,java.lang.String)","kind":"method","access":"public","line":46,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"missing","calls":0},
-      {"id":"readHome(java.lang.String)","kind":"method","access":"public","line":52,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"missing","calls":0},
-      {"id":"exists(java.lang.String)","kind":"method","access":"public","line":59,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"missing","calls":0}
+      {"id":"writeHome(com.eteks.sweethome3d.model.Home,java.lang.String)","kind":"method","access":"public","line":46,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"none","calls":0},
+      {"id":"readHome(java.lang.String)","kind":"method","access":"public","line":52,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"none","calls":0},
+      {"id":"exists(java.lang.String)","kind":"method","access":"public","line":59,"adapter":"erased(list \"com.eteks.sweethome3d.model.HomeRecorder.*(..)\")","scope":"later","ts":"none","calls":0}
     ]
   },
   {

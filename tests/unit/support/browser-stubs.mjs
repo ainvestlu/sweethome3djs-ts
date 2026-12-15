@@ -60,10 +60,10 @@
 //                   transaction's requests fire in order and then its `complete`; `abort()` before they fire answers each with an AbortError `error`, then the transaction fires `abort` and never `complete`. Nothing runs by itself: the test calls `indexedDB.flush()`, which delivers the pending events until there are none (`flush(n)`: the first n only).
 //                   `indexedDB.failNext(kind)` ('open', 'put', 'get' or 'delete'; getAllKeys and openCursor are 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
 //                   holds what is stored (name -> { version, stores: name -> { keyPath, records } }); the page's `indexedDB` can be set to null, as in a browser without it
-//                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.js, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
+//                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.ts, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
 //                   per record with { key, primaryKey, value, continue() } and once with a null result (a second continue() before the next `success` throws InvalidStateError), and a transaction completes
 //                   only when none of its requests is outstanding; the global `IDBObjectStore` is the class of the stores (its prototype has the methods)
-//   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
+//   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]; plan 4 (HomeRecorder.listCache): `length` and `key(index)` (null past the end); a Proxy, as a browser's Storage is: the stored keys are its own properties
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
 //                   the clock
@@ -74,7 +74,7 @@
 //                   same homes with the same ids. Without it the core falls back to Math.random
 //                   plan 4 (ContentDigestManager.js): `crypto.subtle.digest(algorithm, data)`, a promise of an ArrayBuffer (SHA-1 and SHA-256, the two names the editor asks for, in any case; a promise that
 //                   rejects with NotSupportedError for an unknown algorithm and TypeError for data that is no buffer, as the browser's does); `window.msCrypto` stays absent
-//   'worker'        plan 4 (HomeRecorder.js:662, the save worker of Task 6): `Worker(url)` and the control object `workers`. The script (its text from `workers.scripts`, a Map of URL to text, or from a
+//   'worker'        plan 4 (HomeZipWorker, the save worker of Task 6): `Worker(url)` and the control object `workers`. The script (its text from `workers.scripts`, a Map of URL to text, or from a
 //                   blob: URL of Node's Blobs) runs asynchronously, in a vm context of its own, whose global has `self`, `onmessage`, `postMessage`, `addEventListener`, `importScripts` (reads `workers.scripts`,
 //                   NetworkError for another URL) and `Blob`; `workers.setup(scope)` runs on that global before the script (a test installs stubs there), `workers.created` lists the workers. A message posted before the
 //                   script ran waits for it. postMessage in both directions is a structured clone received in the receiver's realm (DataCloneError at once for a function; a class instance arrives plain), delivered
@@ -313,17 +313,42 @@ function asyncRequestClass(context) {
   return AsyncXMLHttpRequest;
 }
 
+// The Web Storage API: a Proxy, as a browser's Storage is, whose own properties are the stored keys (Object.keys lists them, a key is read as a property)
+// and whose methods are not own. A function assigned to it replaces a method (a test's override), any other value stores an item.
 function storage() {
   const values = new Map();
-  return {
+  const api = {
     writes: [],
     getItem: (key) => (values.has(key) ? values.get(key) : null),
+    // the keys in the order they were first stored, as Chromium numbers them; a key past the end is null
+    key: (index) => [...values.keys()][index] ?? null,
     setItem(key, value) {
       values.set(key, String(value));
       this.writes.push([key, String(value)]);
     },
     removeItem: (key) => values.delete(key),
   };
+  return new Proxy(api, {
+    get: (target, key) => {
+      if (key === 'length') {
+        return values.size;
+      }
+      return typeof key === 'string' && values.has(key) && !(key in target) ? values.get(key) : target[key];
+    },
+    set: (target, key, value, receiver) => {
+      if (typeof value === 'function') {
+        target[key] = value;
+      } else {
+        target.setItem.call(receiver, key, value);
+      }
+      return true;
+    },
+    has: (target, key) => values.has(key) || key in target,
+    ownKeys: () => [...values.keys()],
+    getOwnPropertyDescriptor: (target, key) => (typeof key === 'string' && values.has(key)
+      ? { value: values.get(key), writable: true, enumerable: true, configurable: true }
+      : undefined),
+  });
 }
 
 // Version-4 UUIDs (variant 10xx) numbered from 1: 00000000-0000-4000-8000-000000000001, ...
@@ -795,7 +820,7 @@ function workerStub(context) {
       copy.set(new Uint8Array(value));
       copy = copy.buffer;
     } else if (ArrayBuffer.isView(value)) {
-      copy = new realm[value.constructor.name](intoRealm(value.buffer, realm, seen), value.byteOffset, value.length);
+      copy = new realm[value.constructor.name](intoRealm(value.buffer, realm, seen), value.byteOffset, value instanceof DataView ? value.byteLength : value.length);
     } else if (Array.isArray(value)) {
       copy = new realm.Array();
       seen.set(value, copy);

@@ -76,8 +76,8 @@ function toPage(page, bytes) {
   return copy.buffer;
 }
 
-/** A page of the editor; with `digests`, ContentDigestManager is there (a home is then read and saved through the digests of its contents, asynchronously), without it is hidden */
-function newPage(digests = false) {
+/** A page of the editor (a home with contents is read and saved through the digests of its contents, asynchronously) */
+function newPage() {
   const page = loadCore({
     application: ['scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js'],
     stubs: ['crypto'],
@@ -102,11 +102,6 @@ function newPage(digests = false) {
   });
   page.Locales.setDefault('en');
   Object.defineProperty(page.crypto, 'subtle', { value: webcrypto.subtle });
-  if (!digests) {
-    // ContentDigestManager is part of the compiled core since plan 4 (Task 2), so every page has it; HomeRecorder.readHome reads a home without it when
-    // `typeof ContentDigestManager === "undefined"` (the sync tests below): the page's global is set to undefined
-    page.ContentDigestManager = undefined;
-  }
   return page;
 }
 
@@ -151,13 +146,15 @@ const OBJ = Buffer.from('v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Review Focus 1: a home saved by the Java at bb90e71's real HomeFileRecorder
 
-test('a home saved by the real HomeFileRecorder opens through HomeRecorder, with its entries and their bytes', () => {
+test('a home saved by the real HomeFileRecorder opens through HomeRecorder, with its entries and their bytes', async () => {
   // home-file-recorder/program.txt: the program that wrote home.sh3d (OpenJDK 21, DefaultHomeOutputStream: data descriptors, deflated
   // entries, level 9) and the entries it printed
   const bytes = fixture('home-file-recorder/home.sh3d');
   const url = serve(bytes);
-  const { home, error } = readHome(url);
-  assert.equal(error, null);
+  // its contents are digested before the home is given, so the home comes asynchronously
+  const home = await new Promise((resolve, reject) => {
+    new page.HomeRecorder().readHome(url, { homeLoaded: resolve, homeError: reject });
+  });
   assert.equal(home.getName(), 'Casa ñandú\'s "home" & <1>');
   assert.equal(home.getWalls().length, 1);
   assert.equal(home.getLabels()[0].getText(), 'l\'étoile d\'or & ñ');
@@ -390,7 +387,7 @@ test('a home with accents saved by the editor is read back by node:zlib and by t
 });
 
 test('a home opened from the Java HomeFileRecorder file, saved with its contents and opened again keeps every entry (task 5, writeZipEntry)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   const readAgain = (url) => new Promise((resolve, reject) => {
     new savePage.HomeRecorder().readHome(url, { homeLoaded: resolve, homeError: reject });
   });
@@ -424,7 +421,7 @@ test('a home opened from the Java HomeFileRecorder file, saved with its contents
 });
 
 test('a home whose contents are plain URLs is saved with each of them as an entry, and opened again (task 5, writeZipEntry of a URL)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   const home = new savePage.Home(250);
   const piece = new savePage.HomePieceOfFurniture('piece-1', catalogPiece(savePage, { id: 'x#stool', name: 'Stool', width: 35, depth: 35, height: 65 }));
   home.addPieceOfFurniture(piece);
@@ -526,7 +523,7 @@ test('a damaged texture gives no texture and does not stop the loader, a good on
 });
 
 test('a content the zip writer refuses is reported by the save, which does not stay unfinished (defect 577)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   const home = new savePage.Home(250);
   const piece = new savePage.HomePieceOfFurniture('piece-1', catalogPiece(savePage, { id: 'x#stool', name: 'Stool', width: 35, depth: 35, height: 65 }));
   home.addPieceOfFurniture(piece);
@@ -551,7 +548,7 @@ test('a content the zip writer refuses is reported by the save, which does not s
 test('a content whose entry name holds regular expression metacharacters is digested at once, never run as a pattern (defect 588)', async () => {
   // ContentDigestManager.getZipContentDigest built new RegExp("^" + entryDirectory + ".*") from the name a Home.xml gives: (a+)+b/ against an
   // entry of 40 'a' and a '!' backtracks for hours (a catastrophic pattern; V8 has no safeguard)
-  const digestPage = newPage(true);
+  const digestPage = newPage();
   const url = 'https://zip.test/redos.zip';
   ARCHIVES.set(url, zipOf([{ name: 'Home.xml', data: Buffer.from('<home/>') }, { name: '(a+)+b/x.obj', data: Buffer.from('v 0 0 0\n') },
     { name: `${'a'.repeat(40)}!`, data: Buffer.from('x') }]));
@@ -567,7 +564,7 @@ test('a content whose entry name holds regular expression metacharacters is dige
 });
 
 test('a home the zip writer refuses is reported by homeError while the home stays open, when the refused entry is Home.xml (defect 589; a content: defect 577)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   const home = new savePage.Home(250);
   // the writer's own limits are those of the reader (10 000 entries, 256 MiB): a Home.xml over them is refused by add
   const add = savePage.ZipWriter.prototype.add;
@@ -586,7 +583,7 @@ test('a home the zip writer refuses is reported by homeError while the home stay
 });
 
 test('a worker that throws while it saves is reported by homeError, and its listeners are removed (defect 590)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   // a Worker stub: it never answers; it throws, as a worker whose script threw does (an `error` event with the exception's message)
   const workers = [];
   savePage.Worker = class {
@@ -606,7 +603,6 @@ test('a worker that throws while it saves is reported by homeError, and its list
     postMessage() {}
     terminate() {}
   };
-  savePage.URL = { createObjectURL: () => 'blob:worker' };
   savePage.document.getElementById = () => null;
   const told = await new Promise((resolve) => {
     new savePage.HomeRecorder({ writeDataType: 'uint8array', writeHomeWithWorker: true }).writeHome(new savePage.Home(250), 'worker.sh3x',
@@ -620,7 +616,7 @@ test('a worker that throws while it saves is reported by homeError, and its list
 });
 
 test('a worker whose script failed to load (an error event with no message) is reported by plain text, not by the event (defect 590)', async () => {
-  const savePage = newPage(true);
+  const savePage = newPage();
   const workers = [];
   savePage.Worker = class {
     constructor() {
@@ -639,7 +635,6 @@ test('a worker whose script failed to load (an error event with no message) is r
     postMessage() {}
     terminate() {}
   };
-  savePage.URL = { createObjectURL: () => 'blob:worker' };
   savePage.document.getElementById = () => null;
   const told = await new Promise((resolve) => {
     new savePage.HomeRecorder({ writeDataType: 'uint8array', writeHomeWithWorker: true }).writeHome(new savePage.Home(250), 'worker.sh3x',

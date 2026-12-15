@@ -243,7 +243,7 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
     const scripts = Array.from(document.scripts, (script) => script.src.slice(script.src.lastIndexOf('/') + 1)).filter((name) => name !== '');
     const text = async (name: string): Promise<string> => (await fetch(`lib/${name}`)).text();
     const defines = (source: string, name: string): boolean => new RegExp(`(?:function|class|var|let|const)\\s+${name}\\b|[,;{(]${name}=`).test(source);
-    const names = ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
+    const names = ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeZipWriter', 'HomeZipWorker'];
     const worker = await text('recorderworker.min.js');
     const application = await text('sweethome3d.min.js');
     return {
@@ -251,10 +251,12 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
       workerDefines: names.filter((name) => defines(worker, name)),
       applicationDefines: names.filter((name) => defines(application, name)),
       globals: names.filter((name) => Reflect.get(window, name) !== undefined),
+      // the page class is the application's, the save worker's script has none
+      recorder: { worker: defines(worker, 'HomeRecorder'), application: defines(application, 'HomeRecorder'), global: typeof Reflect.get(window, 'HomeRecorder') },
     };
   });
-  const names = ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools'];
-  expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names });
+  const names = ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeZipWriter', 'HomeZipWorker'];
+  expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names, recorder: { worker: false, application: true, global: 'function' } });
 });
 
 test('the graphics2d classes are globals made by graphics2d.min.js, which keeps their names; sweethome3d.min.js defines none of them; a Graphics2D on a real canvas follows its transform (P3b-T5)', async () => {
@@ -804,8 +806,9 @@ test('export', async () => {
   exportedHome = exported;
 });
 
-// Defect 628: the page sends the worker the class name of each embedded content (`constructor.name`) and the worker dispatches on it, so a minified
-// constructor name made a HomeURLContent a plain URLContent and wrote the whole home file under the content's name as a directory. This writes,
+// Defect 628: the page sent the worker the class name of each embedded content (`constructor.name`) and the worker dispatched on it, so a minified
+// constructor name made a HomeURLContent a plain URLContent and wrote the whole home file under the content's name as a directory (the page now sends plain
+// data records, `HomeZipWriter.recordOf`, whose kind says the class). This writes,
 // through the worker, a home holding a piece of furniture whose model is a HomeURLContent (the model directory of the file exported above) and whose icon
 // is a BlobURLContent (an imported image), and reads the zip back.
 test('a home holding a HomeURLContent and a BlobURLContent is saved through the worker with its contents as files, which Home.xml names', async () => {
@@ -830,7 +833,7 @@ test('a home holding a HomeURLContent and a BlobURLContent is saved through the 
       });
     });
     URL.revokeObjectURL(zipUrl);
-    // the names the page sends the worker for these contents, which dispatches on them (HomeRecorder.js), the BlobURLContent case included
+    // the classes of these contents, which the worker is told apart by their kind (HomeZipWriter.recordOf), the BlobURLContent case included
     const sent = [model, icon].map((content) => (Object.getPrototypeOf(content) as { constructor: { name: string } }).constructor.name);
     return { written: Array.from(new Uint8Array(await blob.arrayBuffer())), sent };
   }, { bytes: [...exportedHome], folder: modelFiles[0], image: [...fixture] });

@@ -15,6 +15,7 @@
   ],
   "files": [
     "src/types/es-floor.d.ts",
+    "src/recorder/HomeZipWorker.ts",
     "src/recorder/URLContent.ts",
     "src/recorder/StorageURLs.ts",
     "src/recorder/IndexedDBStore.ts",
@@ -28,6 +29,7 @@
     "src/recorder/ZIPTools.ts",
     "src/recorder/CoreTools.ts",
     "src/recorder/ColorTools.ts",
-    "src/recorder/ImageTools.ts"
+    "src/recorder/ImageTools.ts",
+    "src/recorder/HomeZipWriter.ts"
   ]
 }

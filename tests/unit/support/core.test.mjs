@@ -43,27 +43,15 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
     const project = PROJECTS.find((p) => `lib/${p.script}` === script);
     if (project) {
       // a compiled project alone (tsconfig.<project>.json), which loadCore() runs from its compiled script
-      // (or, for the recorder, followed by the hand-written files of RECORDER_WORKER_SOURCES, in order)
-      if (files.length === 0) {
-        assert.ok(build.includes(`minify(read(${project.name}Path)`), `build-dist.mjs does not minify the compiled ${project.name} project alone into ${name}`);
-      } else {
-        assert.ok(build.includes(`minify(Buffer.concat([read(${project.name}Path), ...RECORDER_WORKER_SOURCES.map(src)])`), `build-dist.mjs does not minify the compiled ${project.name} project and its files into ${name}`);
-        const list = files.map((f) => `'${f.slice(4)}'`).join(', ');
-        assert.ok(build.includes(`RECORDER_WORKER_SOURCES = [${list}]`), `build-dist.mjs concatenates other files into ${name}`);
-      }
+      assert.deepEqual(files, [], `${script} has hand-written files after its project`);
+      assert.ok(build.includes(`minify(read(${project.name}Path)`), `build-dist.mjs does not minify the compiled ${project.name} project alone into ${name}`);
       assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
       continue;
     }
-    if (files.length === 1) {
-      const [dir, base] = files[0].startsWith('src/') ? ['src', files[0].slice(4)] : ['vendor', files[0].slice('lib/vendor/'.length)];
-      assert.ok(build.includes(`minify(${dir}('${base}')`), `build-dist.mjs does not minify ${files[0]} into ${name}`);
-      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
-    } else {
-      // recorderworker.min.js: RECORDER_WORKER_SOURCES, in order
-      const list = files.map((f) => `'${f.slice(4)}'`).join(', ');
-      assert.ok(build.includes(`RECORDER_WORKER_SOURCES = [${list}]`), `build-dist.mjs concatenates other files into ${name}`);
-      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
-    }
+    assert.equal(files.length, 1, `${script} is made from ${files.length} files`);
+    const [dir, base] = files[0].startsWith('src/') ? ['src', files[0].slice(4)] : ['vendor', files[0].slice('lib/vendor/'.length)];
+    assert.ok(build.includes(`minify(${dir}('${base}')`), `build-dist.mjs does not minify ${files[0]} into ${name}`);
+    assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
   }
 });
 
@@ -118,8 +106,8 @@ test('loadCore installs only the browser stubs a test names, and refuses an unkn
 test('loadWorker is a bare context that has run the worker\'s scripts alone: the zip library and the recorder, and nothing of the core or the bridges', () => {
   const worker = loadWorker();
   const typeOf = (name) => vm.runInContext(`typeof ${name}`, worker);
-  assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeRecorder'].map(typeOf),
-    ['function', 'function', 'function', 'function', 'function', 'object', 'object', 'object', 'object', 'object', 'function']);
+  assert.deepEqual(['ZipArchive', 'ZipWriter', 'URLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeZipWriter', 'HomeZipWorker', 'HomeRecorder'].map(typeOf),
+    ['function', 'function', 'function', 'function', 'function', 'object', 'object', 'object', 'object', 'object', 'function', 'object', 'undefined']);
   // the bridges and the core are not loaded in a worker: IllegalStateError and Floats come from core.min.js, Home from sweethome3d.min.js
   assert.deepEqual(['IllegalStateError', 'Floats', 'Home', 'Wall', 'Uuids', 'setTimeout', 'XMLHttpRequest'].map(typeOf), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
   // each call is a context of its own

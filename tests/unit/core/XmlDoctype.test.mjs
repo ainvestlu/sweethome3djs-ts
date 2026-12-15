@@ -24,7 +24,7 @@ function parseHome(text) {
   recorder.getHomeXMLHandler = () => new page.DefaultHandler();
   const calls = { loaded: 0, errors: [] };
   const observer = { homeLoaded: () => { calls.loaded++; }, homeError: (ex) => { calls.errors.push(ex); } };
-  recorder.parseHomeXMLEntry({ name: 'Home.xml', text: () => text }, null, 'zip://home', observer);
+  recorder.parseHomeXMLEntry({ name: 'Home.xml', text: () => text }, 'zip://home', observer);
   return calls;
 }
 

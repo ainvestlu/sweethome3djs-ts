@@ -1,4 +1,6 @@
 'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
 // The fidelity cases of the unit-test stubs (tests/unit/support/browser-stubs.mjs; page-code wave, plan 3b, ruling P3b-F): each case is a sequence of
 // calls of the editor's own code on the browser APIs a stub stands for, and the answers Chromium gives to it (`expected`). Two suites import this module and
 // run the same `run` function: tests/unit/support/stub-fidelity.test.mjs in the harness's page, where the stubs answer, and tests/e2e/stub-fidelity.spec.ts
@@ -542,6 +544,39 @@ const CASES = [
       noKey: ['error', 'object', "Failed to execute 'put' on 'IDBObjectStore': Evaluating the object store's key path yielded a value that is not a valid key."],
       notIndexedDB: ['url error', 1, 'http://h/a not an indexedDB url'],
       notLocalStorage: ['url error', 1, 'http://h/a not a local storage url'],
+    },
+  },
+  {
+    name: 'the keys of localStorage, as HomeRecorder lists its cache of contents with length and key(index); the stored keys are its own properties',
+    stubs: ['localStorage'],
+    serve: {},
+    run: function () {
+      localStorage.setItem('fidelity-keys-b', '1');
+      localStorage.setItem('fidelity-keys-a', '2');
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        keys.push(localStorage.key(i));
+      }
+      const answer = {
+        listed: keys.filter(function (key) {
+          return key.indexOf('fidelity-keys-') === 0;
+        }).sort(),
+        pastTheEnd: localStorage.key(localStorage.length),
+        counted: keys.length === localStorage.length,
+        ownKeys: Object.keys(localStorage).filter(function (key) {
+          return key.indexOf('fidelity-keys-') === 0;
+        }).sort(),
+        ownProperty: Object.prototype.hasOwnProperty.call(localStorage, 'fidelity-keys-a'),
+        notOwnMethod: Object.prototype.hasOwnProperty.call(localStorage, 'getItem'),
+        asProperty: localStorage['fidelity-keys-b'],
+      };
+      localStorage.removeItem('fidelity-keys-a');
+      localStorage.removeItem('fidelity-keys-b');
+      return answer;
+    },
+    expected: {
+      counted: true, listed: ['fidelity-keys-a', 'fidelity-keys-b'], pastTheEnd: null,
+      ownKeys: ['fidelity-keys-a', 'fidelity-keys-b'], ownProperty: true, notOwnMethod: false, asProperty: '1',
     },
   },
   {
@@ -1194,57 +1229,10 @@ const CASES = [
   {
     name: 'a Worker made from a URL: messages both ways, structured clones, terminate and errors, as HomeRecorder saves a home',
     stubs: ['worker', 'blob'],
-    serve: { '/lib/zip.min.js': ';' },
+    serve: { '/lib/zip.min.js': ';', '/fidelity-worker.js': fs.readFileSync(path.join(__dirname, '..', '..', '..', 'dev', 'fidelity-worker.js'), 'utf8') },
     run: async function (origin) {
-      // the worker's script, sent as text
-      const body = function () {
-        onmessage = function (ev) {
-          const data = ev.data;
-          if (data.kind === 'throw') {
-            throw new Error('boom');
-          }
-          if (data.kind === 'import') {
-            let loaded;
-            let missing;
-            try {
-              importScripts(data.url);
-              loaded = 'loaded';
-            } catch (ex) {
-              loaded = ex.name;
-            }
-            try {
-              importScripts(data.missing);
-              missing = 'loaded';
-            } catch (ex) {
-              missing = ex.name;
-            }
-            postMessage({ kind: 'import', loaded: loaded, missing: missing });
-          } else if (data.kind === 'echo') {
-            postMessage({
-              kind: 'echo',
-              plain: Object.getPrototypeOf(data.value) === Object.prototype,
-              keys: Object.keys(data.value),
-              hello: typeof data.value.hello,
-              constructorName: data.value.constructor.name,
-              list: [Array.isArray(data.list), data.list.length, Array.isArray(data.list[1])],
-              bytes: [data.bytes instanceof Uint8Array, Array.from(data.bytes)],
-              buffer: [data.buffer instanceof ArrayBuffer, data.buffer.byteLength],
-              blob: [data.blob instanceof Blob, data.blob.size],
-            });
-          } else if (data.kind === 'back') {
-            postMessage({ kind: 'back', bytes: new Uint8Array([4, 5]), buffer: new ArrayBuffer(3), blob: new Blob(['xy']), nested: { list: [1] } });
-          } else {
-            postMessage({ kind: data.kind, via: 'handler' });
-          }
-        };
-        self.addEventListener('message', function (ev) {
-          if (ev.data.kind === 'both') {
-            postMessage({ kind: 'both', via: 'listener' });
-          }
-        });
-        postMessage({ kind: 'ready', scope: [typeof self, typeof importScripts, typeof window, typeof document] });
-      };
-      const url = URL.createObjectURL(new Blob(['(' + body.toString() + ')()']));
+      // the worker's script is dev/fidelity-worker.js (the page's policy allows the workers of its own origin only, as the recorder's)
+      const url = origin + '/fidelity-worker.js';
       const errorName = function (action) {
         try {
           action();
@@ -1298,7 +1286,7 @@ const CASES = [
       const worker = new Worker(url);
       const box = mailbox(worker);
       // posted before the script ran: they wait for it
-      worker.postMessage({ kind: 'echo', value: new Greeter(), list: [1, [2]], bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(4), blob: new Blob(['abc']) });
+      worker.postMessage({ kind: 'echo', value: new Greeter(), list: [1, [2]], bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(4), blob: new Blob(['abc']), view: new DataView(new ArrayBuffer(6), 1, 3) });
       worker.postMessage({ kind: 'both' });
       answer.ready = (await box.take(box.messages)).scope;
       answer.echo = await box.take(box.messages);
@@ -1356,7 +1344,7 @@ const CASES = [
       ready: ['object', 'function', 'undefined', 'undefined'],
       echo: {
         kind: 'echo', plain: true, keys: ['name', 'count'], hello: 'undefined', constructorName: 'Object', list: [true, 2, true],
-        bytes: [true, [1, 2, 3]], buffer: [true, 4], blob: [true, 3],
+        bytes: [true, [1, 2, 3]], buffer: [true, 4], blob: [true, 3], view: [true, 3, 1],
       },
       both: [{ kind: 'both', via: 'handler' }, { kind: 'both', via: 'listener' }],
       back: { plain: true, bytes: [true, [4, 5]], buffer: [true, 3], blob: [true, 2], nested: [true, true] },
