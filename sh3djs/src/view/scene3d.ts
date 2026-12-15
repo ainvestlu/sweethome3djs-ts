@@ -668,7 +668,7 @@ class Appearance3D {
     private shininess?: number;
     private transparency?: number;
     private illumination?: number;
-    private textureImage?: Appearance3D.TextureImage;
+    private textureImage?: Appearance3D.TextureImage | null;
     private textureCoordinatesGeneration?: Appearance3D.TextureCoordinatesGeneration;
     private textureTransform?: ArrayLike<number>;
     private visible?: boolean;
@@ -818,7 +818,7 @@ class Appearance3D {
     /**
      * Sets the texture image of this appearance.
      */
-    public setTextureImage(textureImage: Appearance3D.TextureImage | undefined): void {
+    public setTextureImage(textureImage: Appearance3D.TextureImage | null | undefined): void {
         if (this.textureImage !== textureImage) {
             const oldTextureImage = this.textureImage;
             this.textureImage = textureImage;
@@ -829,7 +829,7 @@ class Appearance3D {
     /**
      * Returns the texture image of this appearance.
      */
-    public getTextureImage(): Appearance3D.TextureImage | undefined {
+    public getTextureImage(): Appearance3D.TextureImage | null | undefined {
         return this.textureImage;
     }
 

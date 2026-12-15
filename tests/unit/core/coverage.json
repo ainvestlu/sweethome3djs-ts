@@ -8381,6 +8381,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/view/ModelLoader.ts": {
+    "lines": {
+      "covered": 292,
+      "total": 292
+    },
+    "branches": {
+      "covered": 56,
+      "total": 56
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/OBJLoader.ts": {
+    "lines": {
+      "covered": 1648,
+      "total": 1648
+    },
+    "branches": {
+      "covered": 200,
+      "total": 201
+    },
+    "functions": {
+      "covered": 36,
+      "total": 36
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/ResourceAction.ts": {
     "lines": {
       "covered": 197,

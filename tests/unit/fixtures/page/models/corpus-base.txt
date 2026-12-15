@@ -8,4 +8,4 @@ obj-empty	error: Unsupported 3D format	-
 obj-groups	loaded: 3 shapes, 6 triangles	c4c3e73e6356d50b
 obj-missing-material	loaded: 1 shapes, 1 triangles	eb5060a4533e6c4e
 obj-missing-texture	loaded: 1 shapes, 1 triangles	3cf7f682611117a2
-obj-negative-indices	hung: the observer was never told thrown: TypeError: Cannot read properties of undefined (reading '0')	-
+obj-negative-indices	loaded: 2 shapes, 4 triangles	c5fd368dce3f2a95

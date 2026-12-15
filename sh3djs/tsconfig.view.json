@@ -22,6 +22,8 @@
     "src/core/types/sweethome3djs.d.ts",
     "src/view/ResourceAction.ts",
     "src/view/TextureManager.ts",
-    "src/view/scene3d.ts"
+    "src/view/scene3d.ts",
+    "src/view/ModelLoader.ts",
+    "src/view/OBJLoader.ts"
   ]
 }
