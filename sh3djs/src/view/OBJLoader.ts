@@ -1223,22 +1223,9 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the index where the line starting at <code>startOfLine</code> ends.
-     */
-    private static findEndOfLine(objContent: string, startOfLine: number): number {
-        let endOfLine = startOfLine;
-        while (endOfLine < objContent.length
-                && objContent.charAt(endOfLine) !== "\n"
-                && objContent.charAt(endOfLine) !== "\r") {
-            endOfLine++;
-        }
-        return endOfLine;
-    }
-
-    /**
      * Returns the index where the line that follows the one ending at <code>endOfLine</code> starts.
      */
-    private static findStartOfNextLine(objContent: string, endOfLine: number): number {
+    private static nextLineStart(objContent: string, endOfLine: number): number {
         let startOfLine = endOfLine + 1;
         if (startOfLine < objContent.length
                 && objContent.charAt(endOfLine) === "\r"
@@ -1249,21 +1236,37 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
+     * Returns the index where the line whose characters are searched from <code>from</code> ends.
+     */
+    private static findEndOfLine(objContent: string, from: number): number {
+        let endOfLine = from;
+        while (endOfLine < objContent.length
+                && objContent.charAt(endOfLine) !== "\n"
+                && objContent.charAt(endOfLine) !== "\r") {
+            endOfLine++;
+        }
+        return endOfLine;
+    }
+
+    /**
      * Parses the line starting at <code>startOfLine</code> and returns the index where the next line starts.
      */
     private parseObjectLine(objContent: string, startOfLine: number, objects: OBJLoader.ParsedObjects): number {
-        let endOfLine = OBJLoader.findEndOfLine(objContent, startOfLine);
-        let line = objContent.substring(startOfLine, endOfLine).trim();
+        let endOfLine = OBJLoader.findEndOfLine(objContent, startOfLine + 1);
+        let line = objContent.substring(startOfLine, endOfLine);
         if (line.indexOf("v") === 0 || line.indexOf("f ") === 0 || line.indexOf("l ") === 0) {
             // Append to line next lines if it ends by a back slash
             while (line.charAt(line.length - 1) === "\\") {
-                // Remove back slash and read next line
-                startOfLine = OBJLoader.findStartOfNextLine(objContent, endOfLine);
-                endOfLine = OBJLoader.findEndOfLine(objContent, startOfLine);
-                line = line.substring(0, line.length - 1) + " " + objContent.substring(startOfLine, endOfLine).trim();
+                // Remove back slash
+                line = line.substring(0, line.length - 1) + " ";
+                // Read next line
+                startOfLine = OBJLoader.nextLineStart(objContent, endOfLine);
+                endOfLine = OBJLoader.findEndOfLine(objContent, startOfLine + 1);
+                line += objContent.substring(startOfLine, endOfLine);
             }
         }
 
+        line = line.trim();
         const strings = line.split(/\s+/);
         const start = strings[0];
         if (start === "v") {
@@ -1307,7 +1310,7 @@ class OBJLoader extends ModelLoader {
             objects.currentMaterial = line.substring(7, line.length).trim();
         }
 
-        return OBJLoader.findStartOfNextLine(objContent, endOfLine);
+        return OBJLoader.nextLineStart(objContent, endOfLine);
     }
 
     /**

@@ -408,6 +408,12 @@ namespace Floats {
             throw new TypeError("Cannot invoke \"String.trim()\" because \"in\" is null");
         }
         const arithmetic = exact();
+        if (format === formats.float && plainDecimal.test(text)) {
+            const nearest = fastFloat(text);
+            if (nearest === nearest) {
+                return nearest;
+            }
+        }
         const trimmed = Strings.trim(text);
         if (trimmed.length === 0) {
             throw new NumberFormatError("empty String");
@@ -480,6 +486,33 @@ namespace Floats {
         }
         const digitsValue = BigInt(digits);
         return signed(arithmetic.roundToBinary(digitsValue * arithmetic.powerOfTen(Math.max(power, 0)), arithmetic.powerOfTen(Math.max(-power, 0)), format));
+    }
+
+    /** The decimals the fast path reads: what an OBJ or a number printed by a program looks like, with no space, plus sign or suffix. */
+    const plainDecimal = /^-?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$/;
+
+    /**
+     * Returns the float nearest the decimal <code>text</code> (a <code>plainDecimal</code>: an optional minus, digits with an optional point and exponent, no space or suffix) when the browser's
+     * own double of it decides it, else NaN (the caller then rounds exactly). The double is the decimal rounded once, and rounding that double to a float
+     * is the decimal rounded to a float unless the two roundings differ: the decimal and its double then lie on two sides of a midpoint of two floats, or
+     * the double is the midpoint itself. So the answer is taken only when the double is farther than two of its units from both midpoints of its float
+     * (a margin over the one unit a rounding moves it), and the float is a normal one below the largest: subnormals, the overflow edge and every near-tie
+     * go the exact way.
+     */
+    function fastFloat(text: string): number {
+        const negative = text.charAt(0) === "-";
+        const value = Number(negative ? text.substring(1) : text);
+        const nearest = Math.fround(value);
+        if (!(nearest >= 1.1754943508222875E-38 && nearest < 3.4028234663852886E38)) {
+            return NaN;
+        }
+        const bits = floatToIntBits(nearest);
+        intView[0] = bits + 1;
+        const upper = (nearest + floatView[0]) / 2;
+        intView[0] = bits - 1;
+        const lower = (nearest + floatView[0]) / 2;
+        const margin = value * 4.440892098500626E-16;
+        return Math.abs(value - upper) > margin && Math.abs(value - lower) > margin ? (negative ? -nearest : nearest) : NaN;
     }
 
     /**

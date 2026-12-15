@@ -51,6 +51,12 @@ export const OBJ_CASES = {
     'model/tex.png': PNG,
     'model/my tex.png': PNG,
   },
+  // an index of a face or a line that is zero or past what the file has: Java3D's arrays throw ArrayIndexOutOfBoundsException (obj-java-output.txt), the page refuses the file as well
+  'obj-index-vertex': { 'm.obj': `${SQUARE}f 1 2 9\n` },
+  'obj-index-zero': { 'm.obj': `${SQUARE}f 0 1 2\n` },
+  'obj-index-texture': { 'm.obj': `${SQUARE}vt 0 0\nf 1/5 2/1 3/1\n` },
+  'obj-index-normal': { 'm.obj': `${SQUARE}vn 0 0 1\nf 1//3 2//3 3//3\n` },
+  'obj-index-line': { 'm.obj': `${SQUARE}l 1 7\n` },
   // Windows and old Mac line ends, "d -halo" and a comment
   'obj-lines': {
     'm.obj': `# a comment\r\nmtllib m.mtl\r\nv 0 0 0\rv 10 0 0\r\nv 10 10 0\nv 0 10 0\nusemtl a\r\nf 1 2 3 4\r\n`,
@@ -96,19 +102,19 @@ export function loadObj(page, bytes, synchronous = false) {
 const shapesOf = (lines) => canonicalCase(lines.map((line) => line.replace(/texture=\d+x\d+/, 'texture=image'))).shapes;
 
 /**
- * What Java and the page must agree on, whatever the normals (the page's GeometryInfo3D differs from Java3D's NormalGenerator there: carry item 99): the sorted list of the
- * triangles' and segments' positions, each with its shape's ambient, diffuse and specular colours, shininess, transparency (`-` is 0) and whether it has a texture. A
- * colour the page leaves unset counts as Java3D's default material's; a triangle of two equal points does not count (Java3D's triangulator drops what the page's keeps).
+ * What Java and the page must agree on, whatever the normals (the page's GeometryInfo3D differs from Java3D's NormalGenerator there: carry item 99): for each shape, in the
+ * order of the scene, the sorted list of its triangles' and segments' positions, each with the shape's ambient, diffuse and specular colours, shininess, transparency (`-` is 0)
+ * and whether it has a texture. A colour the page leaves unset counts as Java3D's default material's; a triangle of two equal points does not count (Java3D's triangulator
+ * drops what the page's keeps). `sameShapes` of scene-dump.mjs compares the same shapes with their normals; this is it without them.
  */
-export function positionKeys(lines) {
-  const keys = [];
-  for (const shape of shapesOf(lines)) {
+export function shapeKeys(lines) {
+  return shapesOf(lines).map((shape) => {
     const a = parseAppearance(shape.appearance);
     const number = (text) => (text === undefined || text === '-' ? 0 : Number(text));
-    // a colour the page leaves unset is Java3D's default material's (ambient 0.2, diffuse and specular 1, shininess 64)
     const attribute = (text, fallback) => (text === '-' ? fallback : text);
     const appearance = [attribute(a.ambient, '0.2 0.2 0.2'), attribute(a.diffuse, '1.0 1.0 1.0'), attribute(a.specular, '1.0 1.0 1.0'), attribute(a.shininess, '64.0'),
       number(a.transparency), a.texture === 'none' ? 'none' : 'texture'].join('|');
+    const keys = [];
     for (const text of [...shape.triangles, ...shape.segments]) {
       const positions = text.split(' ;; ').map((corner) => corner.split(' | ')[0]);
       if (positions.length === 3 && new Set(positions).size < 3) {
@@ -116,14 +122,15 @@ export function positionKeys(lines) {
       }
       keys.push(`${appearance}#${positions.join(';')}`);
     }
-  }
-  return keys.sort();
+    return keys.sort();
+  });
 }
 
-/** `<digest> <count>` of positionKeys: a model of the catalogue in one line. */
+/** `<digest> <shapes> <triangles>` of shapeKeys: a model of the catalogue in one line. */
 export const positionDigest = (lines) => {
-  const keys = positionKeys(lines);
-  return `${createHash('sha256').update(keys.join('\n')).digest('hex').slice(0, 16)} ${keys.length}`;
+  const shapes = shapeKeys(lines);
+  const count = shapes.reduce((sum, keys) => sum + keys.length, 0);
+  return `${createHash('sha256').update(shapes.map((keys) => keys.join('\n')).join('\n--\n')).digest('hex').slice(0, 16)} ${shapes.length} ${count}`;
 };
 
 /** The shapes' appearance lines of a dump, as canonicalCase gives them (what the tests compare one by one). */

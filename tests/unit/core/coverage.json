@@ -793,16 +793,16 @@
   },
   "sh3djs/src/bridges/Floats.ts": {
     "lines": {
-      "covered": 541,
-      "total": 541
+      "covered": 574,
+      "total": 574
     },
     "branches": {
-      "covered": 207,
-      "total": 207
+      "covered": 228,
+      "total": 228
     },
     "functions": {
-      "covered": 29,
-      "total": 29
+      "covered": 30,
+      "total": 30
     },
     "setAside": {
       "branches": {
@@ -8383,16 +8383,16 @@
   },
   "sh3djs/src/view/ModelLoader.ts": {
     "lines": {
-      "covered": 292,
-      "total": 292
+      "covered": 312,
+      "total": 312
     },
     "branches": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
@@ -8416,12 +8416,12 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1648,
-      "total": 1648
+      "covered": 1651,
+      "total": 1651
     },
     "branches": {
-      "covered": 200,
-      "total": 201
+      "covered": 204,
+      "total": 205
     },
     "functions": {
       "covered": 36,

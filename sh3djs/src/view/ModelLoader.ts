@@ -57,9 +57,16 @@ abstract class ModelLoader {
     public load(url: string, loadingModelObserver: ModelLoader.LoadingObserver): void;
     public load(url: string, synchronous: boolean, loadingModelObserver: ModelLoader.LoadingObserver): void;
     public load(url: string, synchronousOrObserver: boolean | ModelLoader.LoadingObserver, observer?: ModelLoader.LoadingObserver): void {
-        // 2 parameters (url, loadingModelObserver) or 3 (url, synchronous, loadingModelObserver)
-        const synchronous = typeof synchronousOrObserver === "boolean" ? synchronousOrObserver : false;
-        const loadingModelObserver = typeof synchronousOrObserver === "boolean" ? observer as ModelLoader.LoadingObserver : synchronousOrObserver;
+        let loadingModelObserver: ModelLoader.LoadingObserver;
+        let synchronous: boolean;
+        if (observer === undefined) {
+            // 2 parameters (url, loadingModelObserver)
+            loadingModelObserver = synchronousOrObserver as ModelLoader.LoadingObserver;
+            synchronous = false;
+        } else {
+            loadingModelObserver = observer;
+            synchronous = synchronousOrObserver as boolean;
+        }
         let modelEntryName: string | null = null;
         if (url.indexOf("jar:") === 0) {
             const entrySeparatorIndex = url.indexOf("!/");
@@ -157,18 +164,17 @@ abstract class ModelLoader {
                 this.parseDependencies(modelContent, modelEntryName, parsedEntry.zip, modelContext);
             } catch (ex) {
                 // Tell only the observer of this entry, then go on with the next waiting one
-                if (parsedEntry.loadingModelObserver.modelError !== undefined) {
-                    parsedEntry.loadingModelObserver.modelError(ex);
-                }
-                this.parseNextWaitingEntry();
+                this.failEntry(parsedEntry, ex);
                 return;
             }
             this.parserBusy = true;
             // Post future work (avoid worker because the amount of data to transfer back and forth slows the program)
             setTimeout(() => {
+                let sceneTold = false;
                 try {
                     this.parseEntryScene(modelContent, modelEntryName, parsedEntry.zip, modelContext,
                         (scene: Node3D): void => {
+                            sceneTold = true;
                             try {
                                 this.loadTextureImages(scene, new Map<string, TextureManager.TextureImage>(), parsedEntry.zip, parsedEntry.zipUrl);
                                 parsedEntry.loadingModelObserver.modelLoaded(scene);
@@ -179,14 +185,28 @@ abstract class ModelLoader {
                         },
                         parsedEntry.loadingModelObserver.progression);
                 } catch (ex) {
-                    // A parser that fails before it tells its scene must not keep the queue waiting for it
-                    this.parserBusy = false;
-                    if (parsedEntry.loadingModelObserver.modelError !== undefined) {
-                        parsedEntry.loadingModelObserver.modelError(ex);
+                    if (sceneTold) {
+                        // The observer's own failure: the browser reports it, the queue has gone on
+                        throw ex;
                     }
-                    this.parseNextWaitingEntry();
+                    // A parser that fails before it tells its scene must not keep the queue waiting for it
+                    this.failEntry(parsedEntry, ex);
                 }
             }, 0);
+        }
+    }
+
+    /**
+     * Tells the observer of an entry that it can't be loaded, then goes on with the waiting entries, even if the observer fails.
+     */
+    private failEntry(parsedEntry: ModelLoader.ParsedEntry, error: unknown): void {
+        this.parserBusy = false;
+        try {
+            if (parsedEntry.loadingModelObserver.modelError !== undefined) {
+                parsedEntry.loadingModelObserver.modelError(error);
+            }
+        } finally {
+            this.parseNextWaitingEntry();
         }
     }
 

@@ -484,6 +484,21 @@ case obj-folder
           0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
           0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
 end obj-folder
+case obj-index-vertex
+  !java.lang.ArrayIndexOutOfBoundsException: Index 8 out of bounds for length 4
+end obj-index-vertex
+case obj-index-zero
+  !java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4
+end obj-index-zero
+case obj-index-texture
+  !java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 1
+end obj-index-texture
+case obj-index-normal
+  !java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 1
+end obj-index-normal
+case obj-index-line
+  !java.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 4
+end obj-index-line
 case obj-lines
   BranchGroup
     Shape
