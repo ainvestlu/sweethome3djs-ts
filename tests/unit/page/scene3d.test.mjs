@@ -3,7 +3,7 @@
 //
 // Three groups of tests:
 //  - the geometry oracle: `GeometryInfo3D` against Java3D 1.6.2's `GeometryInfo` (tests/unit/fixtures/page/scene3d/geometry-java-output.txt, the program in its `#` lines;
-//    the plain triangle, quad, strip and polygon cases and the flat normals are exact; what Java's smoothing and its quad normals do and the page's does not is pinned as it is, carry item 91);
+//    the plain triangle, quad, strip and polygon cases and the flat normals are exact; what Java's smoothing and its quad normals do and the page's does not is pinned as it is, carry item 99);
 //  - the defects of the conversion, each failing on the JavaScript it replaced;
 //  - the members the page's other files read (HTMLCanvas3D.js, ModelManager.js, the loaders, HomePieceOfFurniture3D.js, HomeComponent3D.js): the names are pinned, and the behaviour of every class.
 import test from 'node:test';
@@ -114,13 +114,13 @@ test('the fixture holds the program in its # lines and the 17 cases Java printed
   assert.ok(!/\/home\/|\/tmp\//.test(text));
 });
 
-test('the flat normals, and the triangles, quads, strips and polygons as Java builds them: exact (P5-T2, defect 737: the normals were computed in double, 18 of grid-0\'s 18 differed by a float)', () => {
+test('the flat normals, and the triangles, quads, strips and polygons as Java builds them: exact (P5-T2, defect 737: the normals were computed in double, 16 of grid-0\'s 18 triangles differed by a float)', () => {
   for (const id of ['grid-0', 'box-0', 'box-44', 'diagonal-0', 'diagonal-44', 'strip-0', 'quads-texture', 'quads-unindexed', 'strips-texture', 'triangles-plain', 'polygon-0', 'polygon-44']) {
     assert.equal(differing(id), 0, id);
   }
 });
 
-test('what the page does not do as Java3D\'s NormalGenerator does is pinned as it is (carry item 91): smoothing in a grid, the normal of a quad, a smoothed strip or fan, a face with no area', () => {
+test('what the page does not do as Java3D\'s NormalGenerator does is pinned as it is (carry item 99): smoothing in a grid, the normal of a quad, a smoothed strip or fan, a face with no area', () => {
   // smoothing: Java adds the unit normals of the faces within the crease angle that share an edge, the page those that share a vertex
   assert.equal(differing('grid-pi8'), 18);
   // a quad: Java's normal is the one of its diagonals, the page's the one of each of its two triangles
@@ -240,7 +240,7 @@ test('GeometryInfo3D: strips, fans, quads and polygons are cut into triangles wi
   assert.equal(build(page.GeometryInfo3D.POLYGON_ARRAY, undefined, false).vertexIndices.length, 9);
 });
 
-test('GeometryInfo3D: an error is thrown, named, when a type needing coordinates or strip counts has none (P5-T2, defect 741: a TypeError from the triangulator or a loop)', () => {
+test('GeometryInfo3D: an error is thrown, named, when a type needing coordinates or strip counts has none (P5-T2, defect 741, scene3d.js:1626-1695 at cf958a3e: no check before the triangulator call and the strip loops; a TypeError from the triangulator or a loop)', () => {
   for (const [type, message] of [[page.GeometryInfo3D.POLYGON_ARRAY, /coordinates/], [page.GeometryInfo3D.QUAD_ARRAY, /coordinates/],
     [page.GeometryInfo3D.TRIANGLE_STRIP_ARRAY, /coordinates/], [page.GeometryInfo3D.TRIANGLE_FAN_ARRAY, /coordinates/]]) {
     assert.throws(() => new page.GeometryInfo3D(type).getIndexedGeometryArray(), (e) => e instanceof page.IllegalStateError && message.test(e.message), `type ${type}`);
@@ -254,7 +254,7 @@ test('GeometryInfo3D: an error is thrown, named, when a type needing coordinates
 
 // --- the defects ---------------------------------------------------------------------------------------------------------------------------------------------
 
-test('Group3D.removeChild of a node that is not a child changes nothing (P5-T2, defect 738: the last child was removed, its parent deleted and a listener told index -1)', () => {
+test('Group3D.removeChild of a node that is not a child changes nothing (P5-T2, defect 738, scene3d.js:444-452 at cf958a3e: `indexOf` gave -1 and `splice(-1, 1)` took the last child; the last child was removed, its parent deleted and a listener told index -1)', () => {
   const group = new page.Group3D();
   const first = new page.Group3D();
   const last = new page.Group3D();
@@ -273,7 +273,7 @@ test('Group3D.removeChild of a node that is not a child changes nothing (P5-T2, 
   assert.equal(last.getParent(), null);
 });
 
-test('Appearance3D.clone has the attributes of the appearance and none of its listeners (P5-T2, defect 739: the clone shared the listener list, so a change of the clone told the original\'s listeners)', () => {
+test('Appearance3D.clone has the attributes of the appearance and none of its listeners (P5-T2, defect 739, scene3d.js:965-973 at cf958a3e: the loop over the own properties copied `propertyChangeSupport`; the clone shared the listener list, so a change of the clone told the original\'s listeners)', () => {
   const appearance = new page.Appearance3D('wood');
   appearance.setDiffuseColor(vec3.fromValues(1, 0, 0));
   appearance.defaultCullFace = 2;
@@ -289,7 +289,7 @@ test('Appearance3D.clone has the attributes of the appearance and none of its li
   same(told, ['TRANSPARENCY']);
 });
 
-test('BranchGroup3D.detach of a branch group that is the geometry of a background takes it from no group, and leaves its parent (P5-T2, defect 740: a TypeError, the background has no removeChild)', () => {
+test('BranchGroup3D.detach of a branch group that is the geometry of a background takes it from no group, and leaves its parent (P5-T2, defect 740, scene3d.js:531-535 at cf958a3e: `this.parent.removeChild(this)`; a TypeError, the background has no removeChild)', () => {
   const branch = new page.BranchGroup3D();
   const root = new page.Group3D();
   root.addChild(branch);
@@ -303,12 +303,12 @@ test('BranchGroup3D.detach of a branch group that is the geometry of a backgroun
   assert.equal(background.getGeometry(), geometry);
 });
 
-test('GeometryInfo3D of nothing has no vertices, not an undefined array (P5-T2, defect 742)', () => {
+test('GeometryInfo3D of nothing has no vertices, not an undefined array (P5-T2, defect 742, scene3d.js:1722 at cf958a3e: `new IndexedTriangleArray3D(this.vertices, ...)`)', () => {
   const none = new page.GeometryInfo3D(page.GeometryInfo3D.TRIANGLE_ARRAY).getIndexedGeometryArray();
   same([none.vertexIndices, none.vertices, none.normals === undefined], [[], [], true]);
 });
 
-test('hasTextureCoordinates is true or false, never undefined (P5-T2, defect 743: it was undefined for a geometry without texture coordinate indices)', () => {
+test('hasTextureCoordinates is true or false, never undefined (P5-T2, defect 743, scene3d.js:990 at cf958a3e: `this.textureCoordinateIndices && ...`: it was undefined for a geometry without texture coordinate indices)', () => {
   assert.strictEqual(new page.IndexedLineArray3D([], [], undefined, []).hasTextureCoordinates(), false);
   assert.strictEqual(new page.IndexedTriangleArray3D([], []).hasTextureCoordinates(), false);
   assert.strictEqual(new page.IndexedTriangleArray3D([vec3.create()], [0], [vec2.fromValues(0, 0)], [0]).hasTextureCoordinates(), true);

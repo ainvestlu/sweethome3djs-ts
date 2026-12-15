@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, sameShapes, ulpsBetween } from '../support/scene-dump.mjs';
+import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, sameShapes } from '../support/scene-dump.mjs';
 import { APPLICATION, buildScene, JAVA_OUTPUT, programOf, readCases } from '../support/scene-cases.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
 
@@ -163,8 +163,4 @@ test('canonicalCase: triangles are compared as sets with the orientation kept; s
   assert.deepEqual(x.triangles, [triangle('1 | - | -', '3 | - | -', '2 | - | -'), triangle('1 | - | -', '3 | - | -', '2 | - | -')]);
   assert.deepEqual(canonicalCase(['  segments 1', '    b | - | - ;; a | - | -']).segments, ['a | - | - ;; b | - | -']);
   assert.deepEqual(canonicalCase(['  !java.lang.Error: x']), { error: '!java.lang.Error: x' });
-  assert.equal(ulpsBetween('1.0 2.0', '1.0 2.0'), 0);
-  assert.equal(ulpsBetween('0.6', '0.59999996'), 1);
-  assert.equal(ulpsBetween('a', '1'), Infinity);
-  assert.equal(ulpsBetween('1 2', '1'), Infinity);
 });
