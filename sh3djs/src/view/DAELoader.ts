@@ -115,6 +115,8 @@ namespace DAELoader {
         private readonly surface2DIds: Map<string | null, string> = new Map<string | null, string>();
         private readonly sampler2DIds: Map<string | null, string> = new Map<string | null, string>();
         private readonly geometries: Map<string | null, IndexedGeometryArray3D[]> = new Map<string | null, IndexedGeometryArray3D[]>();
+        // Whether the <instance_geometry> that is read pushed a group, which its end tag then pops
+        private instanceGeometryPushed = false;
         private readonly sources: Map<string | null, number[]> = new Map<string | null, number[]>();
         private readonly positions: Map<string | null, number[]> = new Map<string | null, number[]>();
         private readonly normals: Map<string | null, number[]> = new Map<string | null, number[]>();
@@ -197,16 +199,6 @@ namespace DAELoader {
                 throw new SAXException("Missing value " + index);
             }
             return values[index];
-        }
-
-        /**
-         * Removes the group at the top of the stack of the parent groups.
-         */
-        private popGroup(): void {
-            if (this.parentGroups.length === 0) {
-                throw new SAXException("No parent group");
-            }
-            this.parentGroups.pop();
         }
 
         /**
@@ -439,11 +431,17 @@ namespace DAELoader {
                     this.geometryTextureCoordinatesOffset = offset;
                 }
             } else if ("NORMAL" === semantic) {
-                this.geometryNormals = this.sources.get(sourceAnchor) ?? null;
-                this.geometryNormalOffset = offset;
+                const source = this.sources.get(sourceAnchor);
+                if (source !== undefined) {
+                    this.geometryNormals = source;
+                    this.geometryNormalOffset = offset;
+                }
             } else if ("TEXCOORD" === semantic) {
-                this.geometryTextureCoordinates = this.sources.get(sourceAnchor) ?? null;
-                this.geometryTextureCoordinatesOffset = offset;
+                const source = this.sources.get(sourceAnchor);
+                if (source !== undefined) {
+                    this.geometryTextureCoordinates = source;
+                    this.geometryTextureCoordinatesOffset = offset;
+                }
             }
         }
 
@@ -452,7 +450,9 @@ namespace DAELoader {
          */
         private startInstanceGeometry(name: string, attributes: Attributes): void {
             const instanceUrl = DAEHandler.required(attributes, "url");
-            if (instanceUrl.indexOf("#") === 0) {
+            // An instance of another document is skipped: it pushes no group, so its end tag pops none (P5-T5b-3)
+            this.instanceGeometryPushed = instanceUrl.indexOf("#") === 0;
+            if (this.instanceGeometryPushed) {
                 const inInstanceController = "instance_controller" === name;
                 const instanceAnchor = instanceUrl.substring(1);
                 const nodeName = attributes.getValue("name");
@@ -579,8 +579,8 @@ namespace DAELoader {
                 this.controllerId = null;
             } else if ("visual_scene" === name
                        || "node" === name
-                       || "node" === parent && "instance_geometry" === name) {
-                this.popGroup();
+                       || "node" === parent && "instance_geometry" === name && this.instanceGeometryPushed) {
+                this.parentGroups.pop();
             } else if ("matrix" === name) {
                 const values = this.floatValues(16);
                 this.mulTransformGroup(DoubleMatrix.fromRows(values));
@@ -873,9 +873,10 @@ namespace DAELoader {
         }
 
         /**
-         * Returns the triangles or polygons geometry matching the read values.
+         * Returns the triangles or polygons geometry matching the read values,
+         * or null for a primitive with no index (P5-T5b-2: it is left out and the rest of the file loads).
          */
-        private getFacesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D {
+        private getFacesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D | null {
             let primitiveType: number;
             if ("triangles" === name) {
                 primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
@@ -887,12 +888,12 @@ namespace DAELoader {
                 primitiveType = GeometryInfo3D.POLYGON_ARRAY;
             }
 
-            const geometryInfo = new GeometryInfo3D(primitiveType);
-            geometryInfo.setCoordinates(DAEHandler.vectors(geometryVertices, 3));
             const coordinateIndices = this.getIndices(this.geometryVertexOffset);
             if (coordinateIndices.length === 0) {
-                throw new IncorrectFormat3DException("A primitive without any vertex.");
+                return null;
             }
+            const geometryInfo = new GeometryInfo3D(primitiveType);
+            geometryInfo.setCoordinates(DAEHandler.vectors(geometryVertices, 3));
             geometryInfo.setCoordinateIndices(coordinateIndices);
             if (this.geometryNormals != null) {
                 geometryInfo.setNormals(DAEHandler.vectors(this.geometryNormals, 3));

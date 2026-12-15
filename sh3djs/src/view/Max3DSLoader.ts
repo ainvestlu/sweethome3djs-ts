@@ -697,7 +697,7 @@ namespace Max3DSLoader {
     export class SceneBuilder {
         public readonly sceneRoot: Group3D = new Group3D();
         private readonly parsed: ParsedScene;
-        private readonly appearances: Map<Material3DS, Appearance3D> = new Map<Material3DS, Appearance3D>();
+        private readonly appearances: Map<string, Appearance3D> = new Map<string, Appearance3D>();
         private readonly mainGroup: Group3D;
         private static readonly defaultAppearances: { appearance: Appearance3D | null } = {appearance: null};
 
@@ -717,7 +717,7 @@ namespace Max3DSLoader {
             }
             // Create appearances from 3DS materials
             parsed.materials.forEach((material: Material3DS): void => {
-                this.appearances.set(material, SceneBuilder.createAppearance(material));
+                this.appearances.set(material.name, SceneBuilder.createAppearance(material));
             });
         }
 
@@ -857,7 +857,7 @@ namespace Max3DSLoader {
                 const geometryArray = geometryInfo.getIndexedGeometryArray();
 
                 let appearance = SceneBuilder.getDefaultAppearance();
-                const materialAppearance = firstMaterial == null ? undefined : this.appearances.get(firstMaterial);
+                const materialAppearance = firstMaterial == null ? undefined : this.appearances.get(firstMaterial.name);
                 if (materialAppearance !== undefined) {
                     appearance = materialAppearance;
                 }

@@ -1,4 +1,4 @@
-// The OBJ loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 3, rulings P5-T3-n of docs/REFACTOR.md; defects 744-752 of docs/FORK.md).
+// The OBJ loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 3, rulings P5-T3-n of docs/REFACTOR.md; defects 744-752 and 796 of docs/FORK.md).
 //
 // The oracle is the Java OBJLoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/obj-java-output.txt holds the program and its scenes for the corpus' OBJ models and for
 // tests/unit/support/obj-cases.mjs; obj-java-catalogue.txt the digest of the same scene for each of the 93 models of the default catalogue). The page's scene must have the same triangles
@@ -32,7 +32,7 @@ test('the corpus and the extra cases: the page builds the scene Java builds (pos
       // a 3DS or a DAE model: the OBJ loader reads its first entry as OBJ text and finds no triangle (ModelManager then tries the other loaders)
       assert.equal(shapeCount(outcome), 0, name);
     } else if (java.some((line) => line.trim().startsWith('!'))) {
-      // Java's loader throws (IncorrectFormatException for a number, ArrayIndexOutOfBoundsException for an index): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
+      // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers is refused by the page for its bad faces, P5-T5b-1): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
       assert.equal(shapeCount(outcome), 0, name);
     } else {
       const page = outcome.scene.split('\n');
@@ -74,25 +74,54 @@ test('the illumination: a material with illum 0 or 1 has no specular colour and 
   assert.ok(sameAppearance(a, 'appearance specular=0.0 0.0 0.0 shininess=1.0'));
 });
 
-test('a number that does not parse refuses the file as Java does, in a vertex, a normal or a texture coordinate (defect 744)', () => {
-  // Java: Float.parseFloat throws, OBJLoader.java turns it into IncorrectFormatException; base OBJLoader.js:1441 (parseNumber) parsed with parseFloat (a NaN or the digits before the letters)
-  // and dropped a normal it could not read (the try/catch around `vn`, which also logged the whole file)
-  for (const line of ['v 10 abc 0', 'v 10 5', 'vn 0 0 x', 'vt 0 x', 'v 1e 0 0', 'v 1 2 3x']) {
-    const outcome = load({ 'm.obj': `${TRIANGLE}${line}\nvn 0 0 1\nf 1//1 2//1 3//1\n` });
-    assert.equal(shapeCount(outcome), 0, line);
+test('a number that does not parse, or is missing, reads as 0 and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
+  // Java: Float.parseFloat throws, OBJLoader.java turns it into IncorrectFormatException (obj-bad-numbers of obj-java-output.txt: "Found abc instead of a number at line 3"); base OBJLoader.js:1441 (parseNumber) parsed with parseFloat
+  // (a NaN or the digits before the letters). The owner's rule: a model with a few broken bits loads the rest, and an unreadable number is 0, as Java's loader does for a COLLADA array (defect 770)
+  const positionOf = (line) => load({ 'm.obj': `${TRIANGLE}${line}\nvn 0 0 1\nf 1//1 2//1 3//1\n` });
+  for (const line of ['v 10 abc 0', 'v 10 5', 'v 1e 0 0', 'v 1 2 3x', 'v nan 0 0', 'v -nan(ind) 0 0', 'v 1.#QNAN0 0 0', 'v', 'vn 0 0 x', 'vt 0 x']) {
+    const outcome = positionOf(line);
+    assert.deepEqual(outcome.thrown, [], line);
+    assert.equal(outcome.calls.join(), 'modelLoaded', line);
+    assert.ok(shapeCount(outcome) > 0, line);
+    assert.doesNotMatch(outcome.scene, /NaN/, line);
   }
-  // a number as Java reads it is accepted: exponent, sign, a trailing f or d, hexadecimal float
+  // the unreadable number is 0 where it stands: the fourth vertex (10 abc 0) is (10, 0, 0), the triangle 1 2 4 is read with it
+  const abc = load({ 'm.obj': `${TRIANGLE}v 10 abc 0\nf 1 2 4\n` });
+  const zero = load({ 'm.obj': `${TRIANGLE}v 10 0 0\nf 1 2 4\n` });
+  assert.equal(shapeCount(abc), 1);
+  assert.deepEqual(shapeKeys(abc.scene.split('\n')), shapeKeys(zero.scene.split('\n')));
+  // a missing coordinate is 0 too
+  const missing = load({ 'm.obj': `${TRIANGLE}v 10 5\nf 1 2 4\n` });
+  const five = load({ 'm.obj': `${TRIANGLE}v 10 5 0\nf 1 2 4\n` });
+  assert.deepEqual(shapeKeys(missing.scene.split('\n')), shapeKeys(five.scene.split('\n')));
+  // a number as Java reads it keeps its exact parse: exponent, sign, a trailing f or d, hexadecimal float
   const good = load({ 'm.obj': 'v 0 0 0\nv 1E1 0 0\nv 0 +1.0e1f 0\nf 1 2 3\n' });
   assert.equal(shapeCount(good), 1);
   assert.match(good.scene, /10\.0 0\.0 0\.0/);
+  // the corpus' obj-bad-numbers keeps being refused, for its faces ("f 1 2 x", "f 1 2 9": an index that is not a number, an index past the vertices, defect 745), not for its number
+  const corpus = corpusFolders().find(({ name }) => name === 'obj-bad-numbers');
+  const text = corpus.files['model.obj'].toString();
+  assert.equal(shapeCount(loadObj(modelPage(), archiveOf(corpus.files))), 0);
+  const withoutBadFaces = text.split('\n').filter((line) => line !== 'f 1 2 x' && line !== 'f 1 2 9').join('\n');
+  assert.equal(shapeCount(load({ 'model.obj': withoutBadFaces })), 1);
 });
 
-test('a number of a material that does not parse: the model keeps its geometry and takes the default materials', () => {
-  for (const mtl of ['newmtl a\nKd 0.5 abc 0.1\n', 'newmtl a\nNs x\n', 'newmtl a\nd q\n', 'newmtl a\nillum 1.5\n', 'newmtl a\nKd 1 1\n']) {
+test('a number of a material that does not parse, or is missing, reads as 0 and the library and the model load (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
+  const diffuseOf = (mtl) => {
     const outcome = load({ 'm.obj': `mtllib m.mtl\n${TRIANGLE}usemtl a\nf 1 2 3\n`, 'm.mtl': mtl });
     assert.equal(shapeCount(outcome), 1, mtl);
     assert.doesNotMatch(outcome.scene, /NaN/, mtl);
-  }
+    return outcome.scene;
+  };
+  assert.match(diffuseOf('newmtl a\nKd 0.5 abc 0.1\n'), /diffuse=0\.5 0\.0 0\.1 /);
+  assert.match(diffuseOf('newmtl a\nKd 1 1\n'), /diffuse=1\.0 1\.0 0\.0 /);
+  assert.match(diffuseOf('newmtl a\nKs 1 1 1\nNs x\n'), /shininess=1\.0/);
+  assert.match(diffuseOf('newmtl a\nd q\n'), /transparency=1\.0/);
+  // the library is kept when one of its numbers is bad: the material after it is read
+  assert.match(diffuseOf('newmtl b\nKd 0.2 0.2 0.2\nNs x\nnewmtl a\nKd 0.5 0.5 0.5\nKd 0.4 q 0.4\n'), /diffuse=0\.4 0\.0 0\.4 /);
+  // an illumination model that is not an integer is not a number of this rule: it still gives the default materials to the model
+  assert.doesNotMatch(diffuseOf('newmtl a\nKd 0.5 0.5 0.1\nillum 1.5\n'), /diffuse=0\.5 0\.5 0\.1 /);
+  assert.doesNotMatch(diffuseOf('newmtl a\nKd 0.5 0.5 0.1\nillum\n'), /diffuse=0\.5 0\.5 0\.1 /);
 });
 
 test('an index that is zero or past what the file has refuses the file: the loader answers with the empty scene instead of hanging (defect 745)', () => {

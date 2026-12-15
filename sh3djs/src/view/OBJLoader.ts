@@ -1464,14 +1464,17 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it.
+     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it,
+     * or 0 when it is missing or Java refuses it (P5-T5b-1: a model with a few broken numbers loads the rest).
      */
     private static parseNumber(strings: string[], index: number): number {
-        const string = OBJLoader.valueAt(strings, index);
+        if (index >= strings.length) {
+            return 0;
+        }
         try {
-            return Floats.parseFloat(string);
+            return Floats.parseFloat(strings[index]);
         } catch (ex) {
-            throw new IncorrectFormat3DException("Incorrect number " + string);
+            return 0;
         }
     }
 

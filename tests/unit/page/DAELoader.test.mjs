@@ -1,4 +1,4 @@
-// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-775 of docs/FORK.md).
+// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-775 and 797-798 of docs/FORK.md).
 //
 // The oracle is the Java DAELoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' DAE models and for
 // tests/unit/support/dae-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { DAE_CASES, archiveOfCase, daeCases } from '../support/dae-cases.mjs';
+import { DAE_CASES, archiveOfCase, daeCases, collada, geometry, library, scene, source } from '../support/dae-cases.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 const JAVA = parseDump(fs.readFileSync(path.join(CORPUS_DIR, '3ds-dae-java-output.txt'), 'utf8'));
@@ -20,12 +20,23 @@ const CASES = [...corpusFolders().filter(({ name }) => name.startsWith('dae-')).
 const WITH_NORMALS = ['dae-triangles', 'dae-normals-in-vertices', 'dae-normals-order'];
 // the cases the page does not read as Java does, each ruled
 const RULED = ['dae-doctype', 'dae-polygons-hole', 'dae-undeclared-latin1'];
+// the cases where Java refuses the file or builds another scene and the page, by the owner's decision, does not (P5-T5b), each pinned by its own test below
+const OWNER_RULED = ['dae-empty-triangles', 'dae-instance-geometry-external', 'dae-external-reference', 'dae-inputs-missing-after-vertices'];
 
 /** The outcome of the page's loader on a case of dae-cases.mjs. */
 const loadCase = (name) => loadWith(modelPage(), 'DAELoader', CASES.find((one) => one.name === `dae-${name}`).bytes);
 const lines = (outcome) => outcome.scene.split('\n');
 const javaLines = (name) => JAVA.get(`dae-${name}`);
 const APPEARANCE = { materialAgainstColour: true };
+
+// the files of the owner-ruled tests (no Java oracle: the page's values are pinned)
+const POINTS = [0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 5, 15, 2];
+/** A geometry `id` with one primitive element of the tag, with the given index text (`<p>` and `<vcount>` as the tag needs them). */
+const primitiveGeometry = (id, tag, indices) => geometry(id, `${source(`${id}-pos`, POINTS)}<vertices id="${id}-vert"><input semantic="POSITION" source="#${id}-pos"/></vertices>`
+  + `<${tag} count="1"><input semantic="VERTEX" source="#${id}-vert" offset="0"/>${indices}</${tag}>`);
+const triangle = (id) => primitiveGeometry(id, 'triangles', '<p>0 1 2</p>');
+const inline = (geometries, nodes) => loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': collada(`${library('geometries', geometries)}${scene(nodes)}`) }));
+const place = (id) => `<instance_geometry url="#${id}"/>`;
 
 test('the corpus and the cases: the page builds the scene Java builds (nodes, shapes, appearances, triangles, segments, positions and texture coordinates), or the empty scene where Java refuses the file', () => {
   assert.equal(CASES.length, [...JAVA.keys()].filter((name) => name.startsWith('dae-')).length);
@@ -35,11 +46,11 @@ test('the corpus and the cases: the page builds the scene Java builds (nodes, sh
     const outcome = loadWith(modelPage(), 'DAELoader', bytes);
     assert.deepEqual(outcome.thrown, [], name);
     assert.equal(outcome.calls.join(), 'modelLoaded', name);
-    if (java.some((line) => line.trim().startsWith('!')) && !RULED.includes(name)) {
+    if (java.some((line) => line.trim().startsWith('!')) && !RULED.includes(name) && !OWNER_RULED.includes(name)) {
       // Java's loader throws (SAXException, IncorrectFormat3DException, an exception of its own for a number or a missing attribute): the page's gives the empty scene, which ModelManager turns
       // into "Unsupported 3D format"
       assert.equal(shapeCount(lines(outcome)), 0, name);
-    } else if (!RULED.includes(name)) {
+    } else if (!RULED.includes(name) && !OWNER_RULED.includes(name)) {
       assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
       assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals: WITH_NORMALS.includes(name), ordered: true }), [], name);
       compared++;
@@ -139,12 +150,21 @@ test('a number that is not one reads as 0, as Java does, where the page read the
   assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('float-garbage'), { appearance: APPEARANCE, normals: false }), []);
 });
 
-test('a primitive with no index refuses the file, as Java does (defect 771)', () => {
-  // base DAELoader.js:790-870 built the geometry of an empty <triangles>: a shape with no triangle; Java3D's TriangleArray refuses a vertex count of 0
+test('a primitive with no index is left out and the rest of the file loads, where Java refuses the file (owner-ruled, P5-T5b-2, defects 771 and 797)', () => {
+  // base DAELoader.js:790-870 built the geometry of an empty <triangles>: a shape with no triangle; Java3D's TriangleArray refuses a vertex count of 0 and the file with it (the `!` line of the case)
   const outcome = loadCase('empty-triangles');
   assert.equal(outcome.calls.join(), 'modelLoaded');
-  assert.equal(shapeCount(lines(outcome)), 0);
   assert.ok(javaLines('empty-triangles').some((line) => line.trim().startsWith('!')));
+  // the cube of the second geometry is there, and the empty primitive made no shape
+  assert.equal(shapeCount(lines(outcome)), 1);
+  // a polylist and polygons with no index are left out too, whatever comes after them
+  const nodes = `<node id="a" name="a">${place('h')}</node><node id="b" name="b">${place('i')}</node>`;
+  for (const [tag, indices] of [['polylist', '<vcount></vcount><p></p>'], ['polygons', ''], ['triangles', '<p></p>']]) {
+    const mixed = inline(primitiveGeometry('h', tag, indices) + triangle('i'), nodes);
+    assert.deepEqual(mixed.thrown, [], tag);
+    assert.equal(mixed.calls.join(), 'modelLoaded', tag);
+    assert.equal(shapeCount(lines(mixed)), 1, tag);
+  }
 });
 
 test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {
@@ -197,12 +217,23 @@ test('a document that declares another encoding is read in that encoding: ISO-88
   assert.deepEqual(names(loadCase('declared-latin1').model), ['café à l\'eau', 'pièce']);
 });
 
-test('an <instance_geometry> of another document leaves the stack of the groups short and the file is refused, as Java refuses it (defect 773)', () => {
+test('an <instance_geometry> of another document is skipped, with no group pushed and none popped, and the rest of the file loads, where Java refuses it (owner-ruled, P5-T5b-3, defects 773 and 798)', () => {
   // base DAELoader.js:321-335 pushed a group only for a url starting with "#" and :485 popped one at every "</instance_geometry>": the pop of the emptied stack gave undefined with no error and the file loaded with
-  // the shapes of its other nodes; Java's pop throws an EmptyStackException
+  // the shapes of its other nodes; Java's pop throws an EmptyStackException (the `!` line of the case). Neither is kept: the pushes and the pops are balanced
   const outcome = loadCase('instance-geometry-external');
-  assert.equal(shapeCount(lines(outcome)), 0);
   assert.ok(javaLines('instance-geometry-external').some((line) => line.includes('EmptyStackException')));
+  assert.equal(outcome.calls.join(), 'modelLoaded');
+  assert.equal(shapeCount(lines(outcome)), 1);
+  // every nesting: the external instance in a node under a node, with a node above it, a sibling after it and a local instance after it, gives the groups and the shapes of the same file without it
+  const around = (external, other) => `<node id="a" name="a">${place('g')}<node id="b" name="b">${external}<node id="c" name="c">${place('h')}</node>${external}</node>${other}${external}</node>`
+    + `<node id="d" name="d">${external}${place('g')}</node>`;
+  const external = '<instance_geometry url="other.dae#x"/>';
+  const nested = inline(triangle('g') + triangle('h'), around(external, '<translate>1 2 3</translate>'));
+  const without = inline(triangle('g') + triangle('h'), around('', '<translate>1 2 3</translate>'));
+  assert.equal(nested.calls.join(), 'modelLoaded');
+  assert.equal(shapeCount(lines(nested)), 3);
+  assert.deepEqual(skeleton(lines(nested)), skeleton(lines(without)));
+  assert.deepEqual(unmatchedShapes(lines(nested), lines(without), { appearance: APPEARANCE, ordered: true }), []);
 });
 
 test('the numbers outside the float arrays read their leading digits as the base reads them, so a bad lone value does not refuse the file (restored, P5-T4-11)', () => {
@@ -221,12 +252,18 @@ test('the numbers outside the float arrays read their leading digits as the base
   assert.ok(shapes(effects) > 1);
 });
 
-test('an input that names a missing source after a <vertices> that gives normals and texture coordinates leaves the primitive without them, as Java does (defect 774)', () => {
+test('an input that names a missing source after a <vertices> that gives normals and texture coordinates keeps the ones of the <vertices>, as the base does (restored, owner\'s decision, defect 774 withdrawn)', () => {
   // base DAELoader.js:264-279 changed the normals and the texture coordinates of the primitive only for an input whose source exists (`source !== undefined`), so the ones of the <vertices> stayed;
-  // Java (DAELoader.java:378-383) takes what the input names, none here: generated normals, no texture coordinates
+  // Java (DAELoader.java:378-383) takes what the input names, none here: generated normals, no texture coordinates. The owner: use what the file provides
   const outcome = loadCase('inputs-missing-after-vertices');
-  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('inputs-missing-after-vertices'), { appearance: APPEARANCE }), []);
-  assert.match(lines(outcome).join('\n'), /textureCoordinates -/);
+  const page = lines(outcome).join('\n');
+  assert.doesNotMatch(page, /textureCoordinates -/);
+  assert.notEqual(unmatchedShapes(lines(outcome), javaLines('inputs-missing-after-vertices'), { appearance: APPEARANCE }).length, 0);
+  // the texture coordinates of the <vertices> are the ones the shape has (0 0, 1 0, ... of UV), and the normals are those of the file
+  assert.match(page, /\| 0\.0 0\.0/);
+  assert.match(page, /0\.0 0\.0 1\.0 \|/);
+  const javaPage = javaLines('inputs-missing-after-vertices').join('\n');
+  assert.match(javaPage, /textureCoordinates -/);
 });
 
 test('a position source whose length is not a multiple of 3 gives its whole vectors, as Java does (defect 775)', () => {

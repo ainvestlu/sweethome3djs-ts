@@ -15,6 +15,8 @@ import { loadWith } from '../support/obj-cases.mjs';
 import { MAX3DS_CASES, archiveOfCase, max3dsCases } from '../support/max3ds-cases.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
+// the cases where Java builds another scene than the page, by the owner's decision (P5-T5b-4: a material defined twice gives its faces the last definition), pinned by the test of defect 776
+const OWNER_RULED = ['3ds-materials-names', '3ds-materials-redefined'];
 const JAVA = parseDump(fs.readFileSync(path.join(CORPUS_DIR, '3ds-dae-java-output.txt'), 'utf8'));
 const CASES = [...corpusFolders().filter(({ name }) => name.startsWith('3ds-')).map(({ name, files }) => ({ name, bytes: archiveOf(files) })), ...max3dsCases()];
 
@@ -34,6 +36,8 @@ test('the corpus and the cases: the page builds the scene Java builds (nodes, sh
     if (java.some((line) => line.trim().startsWith('!'))) {
       // Java's loader throws (IncorrectFormat3DException, an exception of its own for a number): the page's gives the empty scene, which ModelManager turns into "Unsupported 3D format"
       assert.equal(shapeCount(lines(outcome)), 0, name);
+    } else if (OWNER_RULED.includes(name)) {
+      assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
     } else {
       assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
       assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: { materialAgainstColour: true } }), [], name);
@@ -76,12 +80,19 @@ test('the faces of one material make one shape, whatever their order in the file
   assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('materials-interleaved')), []);
 });
 
-test('the faces of a mesh between two definitions of a material get the default appearance, as Java gives them (defect 776)', () => {
+test('the faces of a mesh between two definitions of a material get the last definition, as the base gives them (restored, owner\'s decision, defect 776 withdrawn)', () => {
   // base Max3DSLoader.js:524 kept the last definition of a name in `materials` and :379-380 gave the faces `appearances [firstMaterial.name]`: the second definition's blue; Java gives the default material
+  // (the case's Java scene). The owner: use what the file provides
   const outcome = loadCase('materials-redefined');
   assert.deepEqual(outcome.thrown, []);
-  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('materials-redefined')), []);
-  assert.doesNotMatch(lines(outcome).join('\n'), /diffuse=0\.0 0\.0 1\.0/);
+  assert.equal(shapeCount(lines(outcome)), shapeCount(javaLines('materials-redefined')));
+  assert.notDeepEqual(unmatchedShapes(lines(outcome), javaLines('materials-redefined')), []);
+  assert.match(lines(outcome).join('\n'), /diffuse=0\.0 0\.0 1\.0/);
+  assert.doesNotMatch(javaLines('materials-redefined').join('\n'), /diffuse=0\.0 0\.0 1\.0/);
+  // the same for the faces of the first mesh of materials-names, which refer to the first of its two "constructor" materials (red): they are blue, the last one's, and the others are as Java's
+  const names = lines(loadCase('materials-names')).join('\n');
+  assert.match(names, /diffuse=0\.0 0\.0 1\.0/);
+  assert.doesNotMatch(names, /diffuse=1\.0 0\.0 0\.0/);
 });
 
 test('the normals of a mesh are computed in float as Java computes them (defect 757)', () => {

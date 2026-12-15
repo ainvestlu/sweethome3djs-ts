@@ -467,8 +467,8 @@
       "total": 74
     },
     "branches": {
-      "covered": 25,
-      "total": 25
+      "covered": 26,
+      "total": 26
     },
     "functions": {
       "covered": 2,
@@ -8383,16 +8383,16 @@
   },
   "sh3djs/src/view/DAELoader.ts": {
     "lines": {
-      "covered": 1121,
-      "total": 1121
+      "covered": 1122,
+      "total": 1122
     },
     "branches": {
       "covered": 444,
       "total": 445
     },
     "functions": {
-      "covered": 39,
-      "total": 39
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -8548,12 +8548,12 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1651,
-      "total": 1651
+      "covered": 1654,
+      "total": 1654
     },
     "branches": {
-      "covered": 204,
-      "total": 205
+      "covered": 206,
+      "total": 207
     },
     "functions": {
       "covered": 36,

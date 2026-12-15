@@ -106,7 +106,7 @@ export const MAX3DS_CASES = {
       material('constructor', colour(ID.DIFFUSE, ID.COLOR_24, [0, 0, 255])),
       mesh('second', { ...FOUR, groups: [['constructor', [0, 1, 2, 3]]] }))),
   },
-  // two materials of one name with a mesh between them: the faces of the mesh get the default appearance (Java's; the base gave them the last definition's)
+  // two materials of one name with a mesh between them: the faces of the mesh get the last definition's appearance (the base's, kept by the owner's decision; Java gives them the default appearance)
   'materials-redefined': {
     'model.3ds': file(editor(material('A', colour(ID.DIFFUSE, ID.COLOR_24, [255, 0, 0])), mesh('quad', { ...FOUR, groups: [['A', [0, 1]]] }), material('A', colour(ID.DIFFUSE, ID.COLOR_24, [0, 0, 255])))),
   },
