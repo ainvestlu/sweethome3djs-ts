@@ -33,9 +33,14 @@ class DAELoader extends ModelLoader {
     }
 
     /**
-     * Returns the text of a content read as a binary string (one character for each byte), decoded as UTF-8, the encoding of COLLADA documents.
+     * Returns the text of a content read as a binary string (one character for each byte): decoded as UTF-8 unless its XML declaration
+     * names another encoding: the binary string is then the text of an ISO-8859-1 or US-ASCII document.
      */
-    private static utf8Text(binary: string): string {
+    private static documentText(binary: string): string {
+        const declaration = /^\s*<\?xml[^>]*?\sencoding\s*=\s*["']([^"']+)["']/.exec(binary);
+        if (declaration != null && declaration[1].toUpperCase() !== "UTF-8") {
+            return binary;
+        }
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < bytes.length; i++) {
             bytes[i] = binary.charCodeAt(i);
@@ -58,7 +63,7 @@ class DAELoader extends ModelLoader {
         const handler = new DAELoader.DAEHandler(sceneRoot, daeEntryName);
         onprogression(ModelLoader.PARSING_MODEL, daeEntryName, 0);
         try {
-            XmlReader.parse(DAELoader.utf8Text(daeContent), handler);
+            XmlReader.parse(DAELoader.documentText(daeContent), handler);
         } catch (ex) {
             sceneRoot.removeAllChildren();
         }
@@ -117,6 +122,8 @@ namespace DAELoader {
         private polygonsHoles: number[][][] = [];
         private readonly nodes: Map<string | null, TransformGroup3D> = new Map<string | null, TransformGroup3D>();
         private readonly controllersSkinMeshes: Map<string | null, string> = new Map<string | null, string>();
+        // The shared groups that computeBounds is going through: a node that instantiates itself is refused, where the recursion would end at an overflow of the stack
+        private readonly measuredSharedGroups: SharedGroup3D[] = [];
         private readonly instantiatedNodes: Map<string, SharedGroup3D> = new Map<string, SharedGroup3D>();
         private readonly visualScenes: Map<string | null, TransformGroup3D> = new Map<string | null, TransformGroup3D>();
         private visualScene: TransformGroup3D | undefined;
@@ -174,7 +181,7 @@ namespace DAELoader {
          * Returns the integer in the attribute <code>name</code> of the element.
          */
         private static integer(attributes: Attributes, name: string): number {
-            return Ints.parseInt(DAEHandler.required(attributes, name));
+            return parseInt(DAEHandler.required(attributes, name));
         }
 
         /**
@@ -232,7 +239,7 @@ namespace DAELoader {
             } else if ("asset" === parent && "unit" === name) {
                 const value = attributes.getValue("meter");
                 if (value != null) {
-                    this.meterScale = Floats.parseFloat(value);
+                    this.meterScale = parseFloat(value);
                 }
             } else if ("image" === name) {
                 this.imageId = attributes.getValue("id");
@@ -343,7 +350,8 @@ namespace DAELoader {
                     this.opaque = "A_ONE";
                 }
             } else if ("texture" === name && "diffuse" === parent) {
-                const textureId = this.surface2DIds.get(this.sampler2DIds.get(attributes.getValue("texture") as string) as string);
+                const surfaceId = this.sampler2DIds.get(attributes.getValue("texture"));
+                const textureId = surfaceId === undefined ? undefined : this.surface2DIds.get(surfaceId);
                 const appearance = this.effectAppearance();
                 this.postProcessingBinders.push((): void => {
                     // Resolve texture at the end of the document
@@ -377,7 +385,7 @@ namespace DAELoader {
                     const stride = attributes.getValue("stride");
                     const floatArray = this.floatArrays.get(floatArrayAnchor);
                     if (floatArray !== undefined) {
-                        this.sourceAccessorStrides.set(floatArray, stride != null ? Ints.parseInt(stride) : 1);
+                        this.sourceAccessorStrides.set(floatArray, stride != null ? parseInt(stride) : 1);
                     }
                 }
             } else if (this.verticesId != null && "input" === name) {
@@ -485,10 +493,7 @@ namespace DAELoader {
                     if (!this.updateShapeAppearance(group, appearance, materialInstanceSymbol, false)) {
                         this.updateShapeAppearance(group, appearance, materialInstanceSymbol, true);
                     }
-                    const materialName = this.materialNames.get(materialInstanceAnchor);
-                    if (materialName !== undefined && materialName != null) {
-                        appearance.setName(materialName);
-                    }
+                    appearance.setName(this.materialNames.get(materialInstanceAnchor) ?? null);
                 });
             }
         }
@@ -546,7 +551,7 @@ namespace DAELoader {
                     this.floatArrayId = null;
                 }
             } else if ("float" === name) {
-                this.floatValue = Floats.parseFloat(this.getCharacters());
+                this.floatValue = parseFloat(this.getCharacters());
             }
 
             if (this.inRootAsset) {
@@ -812,7 +817,7 @@ namespace DAELoader {
                 const integers: number[] = [];
                 for (let i = 0; i < intValues.length; i++) {
                     if (intValues[i].length > 0) {
-                        integers.push(Ints.parseInt(intValues[i]));
+                        integers.push(parseInt(intValues[i]));
                     }
                 }
 
@@ -1086,7 +1091,13 @@ namespace DAELoader {
                     this.computeBounds(children[i], bounds, parentTransformations);
                 }
             } else if (node instanceof Link3D) {
-                this.computeBounds(node.getSharedGroup() as SharedGroup3D, bounds, parentTransformations);
+                const sharedGroup = node.getSharedGroup() as SharedGroup3D;
+                if (this.measuredSharedGroups.indexOf(sharedGroup) !== -1) {
+                    throw new SAXException("Node instances that contain themselves");
+                }
+                this.measuredSharedGroups.push(sharedGroup);
+                this.computeBounds(sharedGroup, bounds, parentTransformations);
+                this.measuredSharedGroups.pop();
             } else if (node instanceof Shape3D) {
                 const shapeBounds = node.getBounds();
                 if (!shapeBounds.isEmpty()) {

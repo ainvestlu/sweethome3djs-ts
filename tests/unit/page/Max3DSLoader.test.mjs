@@ -1,4 +1,4 @@
-// The 3DS loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 753-760 of docs/FORK.md).
+// The 3DS loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 753-760 and 776 of docs/FORK.md).
 //
 // The oracle is the Java Max3DSLoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' 3DS models and for
 // tests/unit/support/max3ds-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
@@ -52,7 +52,7 @@ test('the master scale of the editor data scales the model, in a file that start
 });
 
 test('faces of a material the file does not define take the default material, as Java gives them (defect 754)', () => {
-  // base Max3DSLoader.js:595 stored `undefined` for the unknown name and :373 read `firstMaterial.name` of it: a TypeError in a timer, the observer never told (the queue hung)
+  // base Max3DSLoader.js:595 stored `undefined` for the unknown name and :379 read `firstMaterial.name` of it: a TypeError in a timer, the observer never told (the queue hung)
   const outcome = loadCase('materials-unknown');
   assert.deepEqual(outcome.thrown, []);
   assert.equal(outcome.calls.join(), 'modelLoaded');
@@ -70,10 +70,18 @@ test('a material named as a property of Object is a material like another (defec
 });
 
 test('the faces of one material make one shape, whatever their order in the file (defect 756)', () => {
-  // base Max3DSLoader.js:372 started a shape at each change of material, so faces that alternate between two materials gave four shapes; Java groups them by material (two shapes)
+  // base Max3DSLoader.js:375 started a shape at each change of material, so faces that alternate between two materials gave four shapes; Java groups them by material (two shapes)
   const outcome = loadCase('materials-interleaved');
   assert.equal(shapeCount(lines(outcome)), 2);
   assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('materials-interleaved')), []);
+});
+
+test('the faces of a mesh between two definitions of a material get the default appearance, as Java gives them (defect 776)', () => {
+  // base Max3DSLoader.js:524 kept the last definition of a name in `materials` and :379-380 gave the faces `appearances [firstMaterial.name]`: the second definition's blue; Java gives the default material
+  const outcome = loadCase('materials-redefined');
+  assert.deepEqual(outcome.thrown, []);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('materials-redefined')), []);
+  assert.doesNotMatch(lines(outcome).join('\n'), /diffuse=0\.0 0\.0 1\.0/);
 });
 
 test('the normals of a mesh are computed in float as Java computes them (defect 757)', () => {

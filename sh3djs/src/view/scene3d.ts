@@ -715,8 +715,8 @@ class Appearance3D {
     /**
      * Sets the name of this object.
      */
-    public setName(name: string): void {
-        this.name = name;
+    public setName(name: string | null): void {
+        this.name = name == null ? undefined : name;
     }
 
     /**

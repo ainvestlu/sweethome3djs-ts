@@ -1,7 +1,7 @@
 // The 3DS models that the Max3DSLoader tests load besides the corpus of tests/unit/fixtures/page/models/ (page-code wave, plan 5, Task 4): each is a file written by hand from the
 // chunk layout (tests/unit/support/make-3ds.mjs), read by the Java Max3DSLoader of bb90e71 (Java3D 1.6.2) and by the page's loader, so that tests/unit/page/Max3DSLoader.test.mjs can compare
 // the scenes. The Java side reads them as archives: `node tests/unit/support/max3ds-cases.mjs <dir>` writes `<dir>/<name>.zip` for the corpus' 3DS models and for these, and a case list
-// (name TAB archive path TAB 3ds) to `<dir>/cases.txt`, the input of the Java program of tests/unit/fixtures/page/models/3ds-dae-java-output.txt.
+// (name TAB archive path TAB 3ds) to `<dir>/cases-3ds.txt`, the input of the Java program of tests/unit/fixtures/page/models/3ds-dae-java-output.txt.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,6 +105,10 @@ export const MAX3DS_CASES = {
       mesh('first', { ...FOUR, groups: [['constructor', [0, 1]], ['__proto__', [2]], ['toString', [3]]] }),
       material('constructor', colour(ID.DIFFUSE, ID.COLOR_24, [0, 0, 255])),
       mesh('second', { ...FOUR, groups: [['constructor', [0, 1, 2, 3]]] }))),
+  },
+  // two materials of one name with a mesh between them: the faces of the mesh get the default appearance (Java's; the base gave them the last definition's)
+  'materials-redefined': {
+    'model.3ds': file(editor(material('A', colour(ID.DIFFUSE, ID.COLOR_24, [255, 0, 0])), mesh('quad', { ...FOUR, groups: [['A', [0, 1]]] }), material('A', colour(ID.DIFFUSE, ID.COLOR_24, [0, 0, 255])))),
   },
   // smoothing groups: none, equal ones, overlapping ones, 0
   'smoothing': { 'model.3ds': file(editor(PAINT, mesh('quad', { ...FOUR, groups: [['paint', [0, 1, 2, 3]]], smoothing: [1, 1, 3, 4] }))) },

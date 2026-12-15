@@ -4,7 +4,7 @@
 # // its header). A load that throws prints `!<exception class>: <message>`. Java3D's GeometryInfo gives an interleaved by-reference array (triangles, strips, fans) that SceneDump cannot read: `flatten` below
 # // copies it into a plain TriangleArray first (the strips and fans expanded to triangles, the same vertices).
 # // Inputs: `node tests/unit/support/max3ds-cases.mjs <dir>` and `node tests/unit/support/dae-cases.mjs <dir>` write the archives of the corpus and of the cases of those files and `<dir>/cases-3ds.txt` and
-# // `<dir>/cases-dae.txt` (name TAB archive path TAB extension); the two lists, one after the other, are the input.
+# // `<dir>/cases-dae.txt` (name TAB archive path TAB extension); the two lists, one after the other, are the input (`cat <dir>/cases-3ds.txt <dir>/cases-dae.txt > <dir>/cases.txt`).
 # // Steps, after those of scene3d/java-output.txt (the scratch folder holds its out/, probe/ and src/; ModelDump needs the sources of Max3DSLoader and DAELoader compiled there):
 # //   java -cp scratch/tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d scratch/out -cp $CP -sourcepath scratch/src/sh3d/src:scratch/stubs scratch/src/sh3d/src/com/eteks/sweethome3d/j3d/Max3DSLoader.java scratch/src/sh3d/src/com/eteks/sweethome3d/j3d/DAELoader.java
 # //   sed -n 's/^# \{0,1\}//p' tests/unit/fixtures/page/models/3ds-dae-java-output.txt | sed -n '/^import com.eteks/,/^}$/p' > scratch/ModelDump.java
@@ -438,6 +438,34 @@ case 3ds-materials-names
             0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
             0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
 end 3ds-materials-names
+case 3ds-materials-redefined
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+end 3ds-materials-redefined
 case 3ds-smoothing
   BranchGroup
     TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
@@ -2252,6 +2280,87 @@ end dae-instance-material-in-node
 case dae-instance-geometry-external
   !java.util.EmptyStackException: null
 end dae-instance-geometry-external
+case dae-inputs-missing-after-vertices
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-inputs-missing-after-vertices
+case dae-positions-partial
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-positions-partial
+case dae-material-no-name
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-material-no-name
+case dae-declared-latin1
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-declared-latin1
 case dae-truncated-xml
   !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
 end dae-truncated-xml

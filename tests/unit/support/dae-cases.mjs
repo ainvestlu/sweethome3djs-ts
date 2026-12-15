@@ -237,6 +237,27 @@ export const DAE_CASES = SPLIT({
     'model.dae': model(cube('g'), '<node id="a" name="a"><instance_node url="#b"/><instance_geometry url="other.dae#g">' + bind(['m', 'glass-material']) + '</instance_geometry></node>',
       { extra: library('effects', GLASS) + library('materials', material('glass-material', 'glass')) + library('nodes', '<node id="b"><instance_geometry url="#g"/></node>') }),
   },
+  // an input of the primitive names a source that does not exist after a <vertices> that gives normals and texture coordinates (Java gives the primitive none of them)
+  'inputs-missing-after-vertices': {
+    'model.dae': model(mesh('g', {
+      sources: source('g-nor', NORMALS) + source('g-uv', UV, 2),
+      vertexInputs: '<input semantic="NORMAL" source="#g-nor"/><input semantic="TEXCOORD" source="#g-uv"/>',
+      primitive: prim('triangles', `${vertex('g')}${input('NORMAL', 'nothing', 1)}${input('TEXCOORD', 'nothing', 2)}`, p(0, 0, 0, 1, 1, 1, 2, 2, 2)),
+    }), nodesOf('g')),
+  },
+  // a position source of 10 floats, whose last one does not make a vector (Java reads the three whole vectors)
+  'positions-partial': {
+    'model.dae': model(geometry('g', `${source('g-pos', [0, 0, 0, 10, 0, 0, 10, 10, 0, 7], 3).replace('count="3" stride', 'count="4" stride')}<vertices id="g-vert"><input semantic="POSITION" source="#g-pos"/></vertices>`
+      + prim('triangles', vertex('g'), p(0, 1, 2))), nodesOf('g')),
+  },
+  // two materials, one without a name, that give the same effect to two shapes (Java sets the name of the appearance they share to null)
+  'material-no-name': {
+    'model.dae': effectsModel(GLASS, material('named', 'glass') + '<material id="nameless"><instance_effect url="#glass"/></material>', ['a', 'b'], bind(['a', 'named'], ['b', 'nameless'])),
+  },
+  // a document that declares ISO-8859-1 and is stored so: the names read as they are written
+  'declared-latin1': {
+    'model.dae': Buffer.from(model(cube('g'), '<node id="n" name="café à l\'eau"><instance_geometry url="#g" name="pièce"/></node>').replace('encoding="utf-8"', 'encoding="ISO-8859-1"'), 'latin1'),
+  },
   'truncated-xml': { 'model.dae': model(cube('g'), nodesOf('g')).slice(0, -30) },
   'doctype': { 'model.dae': model(cube('g'), nodesOf('g')).replace('<COLLADA', '<!DOCTYPE COLLADA []>\n<COLLADA') },
   // a name with characters that are not ASCII

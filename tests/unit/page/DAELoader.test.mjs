@@ -1,4 +1,4 @@
-// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-772 of docs/FORK.md).
+// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-775 of docs/FORK.md).
 //
 // The oracle is the Java DAELoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' DAE models and for
 // tests/unit/support/dae-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { DAE_CASES, daeCases } from '../support/dae-cases.mjs';
+import { DAE_CASES, archiveOfCase, daeCases } from '../support/dae-cases.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 const JAVA = parseDump(fs.readFileSync(path.join(CORPUS_DIR, '3ds-dae-java-output.txt'), 'utf8'));
@@ -41,7 +41,7 @@ test('the corpus and the cases: the page builds the scene Java builds (nodes, sh
       assert.equal(shapeCount(lines(outcome)), 0, name);
     } else if (!RULED.includes(name)) {
       assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
-      assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals: WITH_NORMALS.includes(name) }), [], name);
+      assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals: WITH_NORMALS.includes(name), ordered: true }), [], name);
       compared++;
     }
   }
@@ -61,8 +61,8 @@ test('a DOCTYPE gives the empty scene where Java reads the model (P5-T4-4), and 
 });
 
 test('the first primitive of a document reads the normals and the texture coordinates of its <vertices> and gets the normals Java3D generates when it has none (defect 761)', () => {
-  // base DAELoader.js:104-106 started geometryVertices, geometryNormals and geometryTextureCoordinates as [] instead of null: the test of :255 and :261 (`=== null`) never read the <vertices>
-  // inputs of the first primitive, :866 (`!this.geometryNormals`) never asked for generated normals, and :757 (`!== null`) never ignored a first primitive without vertices (a TypeError in the bounds)
+  // base DAELoader.js:104-106 started geometryVertices, geometryNormals and geometryTextureCoordinates as [] instead of null: the test of :255 and :259 (`=== null`) never read the <vertices>
+  // inputs of the first primitive, :869 (`!this.geometryNormals`) never asked for generated normals, and :756 (`!== null`) never ignored a first primitive without vertices (a TypeError in the bounds)
   const inVertices = loadCase('normals-in-vertices');
   assert.deepEqual(unmatchedShapes(lines(inVertices), javaLines('normals-in-vertices'), { appearance: APPEARANCE }), []);
   assert.match(lines(inVertices).join('\n'), /textureCoordinates 2: 0\.0 0\.0 1\.0 0\.0 1\.0 1\.0 0\.0 1\.0 0\.5 2\.0/);
@@ -157,13 +157,73 @@ test('the synchronous parse of a content gives the scene, or the empty scene whe
   assert.equal(parse('<COLLADA version="1.4.1"').children.length, 0);
 });
 
-test('the names of the nodes and of the shapes are read as UTF-8, as Java reads the document (defect 772)', () => {
-  // base DAELoader.js parsed the binary string of the entry as it was: each byte of "é" was a character (the name read "cafÃ©"); Java's parser decodes the document as UTF-8
-  const names = [];
+/** The names of the nodes, the shapes and the appearances of a scene. */
+function names(scene) {
+  const found = [];
   const walk = (node) => {
-    names.push(node.getName());
+    found.push(node.getName());
+    if (node.getAppearance !== undefined && node.getAppearance() != null) {
+      found.push(`appearance ${node.getAppearance().getName() ?? null}`);
+    }
     (node.getChildren === undefined ? [] : node.getChildren()).forEach(walk);
   };
-  walk(loadCase('unicode-names').model);
-  assert.deepEqual(names.filter((name) => name !== null), ['café à l’eau', 'pièce']);
+  walk(scene);
+  return found.filter((name) => name !== null);
+}
+
+test('the names are read as UTF-8 when the document declares UTF-8 or nothing, as Java reads it (defect 772)', () => {
+  // base DAELoader.js handed the binary string of the entry to the parser as it was: each byte of "é" was a character (the name read "cafÃ©"); Java's parser decodes a UTF-8 document
+  assert.deepEqual(names(loadCase('unicode-names').model), ['café à l’eau', 'pièce']);
+  const undeclared = DAE_CASES['unicode-names']['model.dae'].replace('<?xml version="1.0" encoding="utf-8"?>\n', '');
+  assert.deepEqual(names(loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': undeclared })).model), ['café à l’eau', 'pièce']);
+});
+
+test('a document that declares another encoding is read in that encoding: ISO-8859-1 reads café, as the base and Java read it', () => {
+  // base DAELoader.js read the binary string as it was, which is ISO-8859-1 text; defect 772 decodes UTF-8 only when the document says so or says nothing
+  assert.deepEqual(names(loadCase('declared-latin1').model), ['café à l\'eau', 'pièce']);
+});
+
+test('an <instance_geometry> of another document leaves the stack of the groups short and the file is refused, as Java refuses it (defect 773)', () => {
+  // base DAELoader.js:321-335 pushed a group only for a url starting with "#" and :485 popped one at every "</instance_geometry>": the pop of the emptied stack gave undefined with no error and the file loaded with
+  // the shapes of its other nodes; Java's pop throws an EmptyStackException
+  const outcome = loadCase('instance-geometry-external');
+  assert.equal(shapeCount(lines(outcome)), 0);
+  assert.ok(javaLines('instance-geometry-external').some((line) => line.includes('EmptyStackException')));
+});
+
+test('the numbers outside the float arrays read their leading digits as the base reads them, so a bad lone value does not refuse the file (restored, P5-T4-11)', () => {
+  // base DAELoader.js:157 (unit meter), :218 (stride), :245 (offset), :462 (<float>) and :727 (<p>, <h>, <vcount>) used parseFloat and parseInt, which read "1.#QNAN0" as 1 (3ds Max writes it) and "0.01x" as 0.01;
+  // Java's Float.parseFloat refuses them, but a file that loads beats one that is refused for a malformed lone value
+  const triangles = DAE_CASES.triangles['model.dae'];
+  const effects = DAE_CASES.effects['model.dae'];
+  const shapes = (text) => shapeCount(lines(loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': text }))));
+  assert.equal(shapes(triangles.replace('<asset>', '<asset><unit meter="0.01x"/>')), 1);
+  assert.equal(shapes(triangles.replace(/<p>0 0 0 1/, '<p>0 0 0 1x')), 1);
+  assert.equal(shapes(triangles.replace('stride="2"', 'stride="2x"')), 1);
+  assert.equal(shapes(triangles.replace('offset="1"', 'offset="1x"')), 1);
+  const bad = effects.replace(/<float>[^<]*<\/float>/, '<float>1.#QNAN0</float>');
+  assert.notEqual(bad, effects);
+  assert.equal(shapes(bad), shapes(effects));
+  assert.ok(shapes(effects) > 1);
+});
+
+test('an input that names a missing source after a <vertices> that gives normals and texture coordinates leaves the primitive without them, as Java does (defect 774)', () => {
+  // base DAELoader.js:264-279 changed the normals and the texture coordinates of the primitive only for an input whose source exists (`source !== undefined`), so the ones of the <vertices> stayed;
+  // Java (DAELoader.java:378-383) takes what the input names, none here: generated normals, no texture coordinates
+  const outcome = loadCase('inputs-missing-after-vertices');
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('inputs-missing-after-vertices'), { appearance: APPEARANCE }), []);
+  assert.match(lines(outcome).join('\n'), /textureCoordinates -/);
+});
+
+test('a position source whose length is not a multiple of 3 gives its whole vectors, as Java does (defect 775)', () => {
+  // base DAELoader.js:227 made `new Array(source.length / 3)` (10 / 3 is not an array length: a RangeError that refuses the file); Java builds the vectors that are whole
+  const outcome = loadCase('positions-partial');
+  assert.equal(shapeCount(lines(outcome)), 1);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('positions-partial'), { appearance: APPEARANCE }), []);
+});
+
+test('a material without a name sets the name of its appearance to null, as the base and Java do (restored, P5-T4-10)', () => {
+  // base DAELoader.js:408 called appearance.setName(handler.materialNames [...]) whatever the name was: the appearance two materials share ends with the name of the last
+  const appearanceNames = names(loadCase('material-no-name').model).filter((name) => typeof name === 'string' && name.startsWith('appearance '));
+  assert.deepEqual(appearanceNames, ['appearance null', 'appearance null']);
 });
