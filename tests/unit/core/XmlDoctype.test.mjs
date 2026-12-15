@@ -10,7 +10,7 @@ import test from 'node:test';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore({
-  application: ['scene3d.js', 'ModelLoader.js', 'DAELoader.js'],
+  application: ['ModelLoader.js', 'DAELoader.js'],
   stubs: ['XMLHttpRequest'],
 });
 

@@ -8354,8 +8354,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 510,
-      "total": 511
+      "covered": 514,
+      "total": 515
     },
     "functions": {
       "covered": 97,
@@ -8439,6 +8439,39 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/scene3d.ts": {
+    "lines": {
+      "covered": 1615,
+      "total": 1615
+    },
+    "branches": {
+      "covered": 336,
+      "total": 340
+    },
+    "functions": {
+      "covered": 136,
+      "total": 136
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 4,
       "namespaceMerge": 0
     },
     "leftovers": {

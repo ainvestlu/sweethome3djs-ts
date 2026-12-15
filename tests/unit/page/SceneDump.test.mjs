@@ -10,8 +10,8 @@
 //  - records what differs at the base (the findings below), which a later task of plan 5 either fixes under a defect number or keeps.
 // Findings at the base (75b6238), none fixed by Task 1:
 //  - the sign of a zero: Java3D's NormalGenerator gives `-0.0` for the x of a normal pointing along +x (`1.0 -0.0 0.0`), the page's `0.0`; not what a drawing reads (compared as 0.0);
-//  - the float: for a wall that is not along an axis Java's normals are `-0.59999996 0.0 -0.79999995` (float arithmetic, NormalGenerator), the page's `-0.6 0.0 -0.8` (GeometryInfo3D.computeNormals
-//    works in double and rounds once): one float apart (the normals of the 8 triangles of the two long sides);
+//  - the float: for a wall that is not along an axis Java's normals are `-0.59999996 0.0 -0.79999995` (float arithmetic, NormalGenerator), the page's were `-0.6 0.0 -0.8` (GeometryInfo3D.computeNormals
+//    worked in double and rounded once), one float apart in the 8 triangles of the two long sides: fixed by Task 2, defect 737 (scene3d.ts computes a face normal in float);
 //  - the page's Box3D is one shape of 12 triangles where Java3D's Box is six strips: the same faces, corners, normals and texture coordinates, split along the other diagonal in 8 of the 12 triangles;
 //  - the page's wall appearances leave attributes unset where Java holds its defaults: the emissive colour (`-`, Java's `0.0 0.0 0.0`) of the 8 wall shapes, the transparency of 2 of them (`-`,
 //    Java's `0.0`), and the selection shape is a diffuse colour where Java's is coloring attributes (`material=-`, transparency 0.6): every one of the 9 lines differs as text, and no attribute
@@ -119,23 +119,12 @@ test('walls: along an axis the page builds Java\'s triangles and segments exactl
   assert.deepEqual(sameShapes(a, b).filter((shape) => !shape.appearance).map((shape) => shape.index), [8]);
 });
 
-test('walls: along a diagonal 8 of the 20 triangles differ from Java\'s by one float in their normals (-0.6 against -0.59999996) and by nothing else', () => {
+test('walls: along a diagonal the page builds Java\'s triangles exactly, normals included (P5-T2, defect 737: the page computed them in double, 8 of the 20 differed by a float)', () => {
   const a = canonicalCase(java.get('wall2'));
   const b = canonicalCase(js.get('wall2'));
   const perShape = sameShapes(a, b, { materialAgainstColour: true });
-  assert.ok(perShape.every((shape) => shape.appearance && shape.segments));
-  assert.equal(perShape.filter((shape) => !shape.triangles).length, 2); // the two long sides
-  const inB = new Set(b.triangles);
-  const inA = new Set(a.triangles);
-  const onlyJava = a.triangles.filter((t) => !inB.has(t));
-  const onlyPage = b.triangles.filter((t) => !inA.has(t));
-  assert.deepEqual([onlyJava.length, onlyPage.length], [8, 8]);
-  const positionsOf = (t) => t.split(' ;; ').map((corner) => corner.split(' | ')[0]).join(' ;; ');
-  for (const t of onlyJava) {
-    const pairs = onlyPage.filter((u) => positionsOf(u) === positionsOf(t));
-    assert.equal(pairs.length, 1, `no page triangle on the vertices of ${t}`);
-    assert.ok(ulpsBetween(t, pairs[0]) <= 1, `${t} and ${pairs[0]} are more than one float apart`);
-  }
+  assert.ok(perShape.every((shape) => shape.appearance && shape.segments && shape.triangles));
+  assert.deepEqual(b.triangles, a.triangles);
   assert.deepEqual(b.segments, a.segments);
 });
 

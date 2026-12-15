@@ -8,6 +8,8 @@
 // and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
 // Java3D) is built on Task 1's harness by the tasks that convert them.
 //
+// Task 2 (scene3d.ts, defect 737: the flat normals GeometryInfo3D generates are computed in float, as Java3D's NormalGenerator does) changed the digest of 82 of the catalogue's 93 lines
+// (the 11 models whose normals the files give are as before) and no outcome: every model still loads the same shapes and triangles.
 // What the base does with the hand-written files (the reason of each is the file's own content):
 //  - obj-groups (two groups and an object, smoothing, two materials, a texture), 3ds-box, dae-triangle, dae-nested-transforms, obj-missing-material and obj-missing-texture load;
 //  - 3ds-truncated, dae-external-reference, obj-bad-numbers and obj-empty are refused with "Unsupported 3D format" (every loader gave an empty scene);

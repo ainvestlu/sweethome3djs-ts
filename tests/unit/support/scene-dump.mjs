@@ -1,6 +1,6 @@
 // The dump of a 3D scene (page-code wave, plan 5, ruling P5-C): one text format, printed by the Java program of the oracle (the `#` lines of
 // tests/unit/fixtures/page/scene3d/java-output.txt: Java3D 1.6.2's scene graph, built by the bb90e71 classes) and by this module for the `scene3d`
-// graph of the page (scene3d.js, later its TypeScript), so that a task compares what the page builds with what Java builds.
+// graph of the page (scene3d.js at the base, then sh3djs/src/view/scene3d.ts), so that a task compares what the page builds with what Java builds.
 //
 // A case is `case <id>`, the scene's lines, `end <id>`; an error is a line `!<class>: <message>`. The scene's lines are one node per line, two spaces
 // of indentation for each level of depth (the root is at depth 1):
@@ -29,7 +29,7 @@
 // segments (each with its smaller corner first) of all the shapes of a case as sorted lists, apart from the raw arrays.
 import { loadCore } from './core.mjs';
 
-const SCENE_APPLICATION = ['scene3d.js'];
+const SCENE_APPLICATION = [];
 
 /**
  * Loads the page with the scene graph and, when `application` names more of the page's sources, those (in page order), with the browser stubs the

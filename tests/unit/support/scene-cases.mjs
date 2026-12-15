@@ -38,7 +38,7 @@ export function buildScene(page, { kind, args }) {
 }
 
 /** The page sources each kind needs, in page order. */
-export const APPLICATION = ['scene3d.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js', 'ModelManager.js', 'Object3DBranch.js',
+export const APPLICATION = ['ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js', 'ModelManager.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js'];
 
 /** The dump of every case of the file, in the Java program's form. */
