@@ -2361,6 +2361,9 @@ case dae-declared-latin1
                 0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
                 0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
 end dae-declared-latin1
+case dae-undeclared-latin1
+  !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
+end dae-undeclared-latin1
 case dae-truncated-xml
   !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
 end dae-truncated-xml

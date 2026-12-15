@@ -8383,8 +8383,8 @@
   },
   "sh3djs/src/view/DAELoader.ts": {
     "lines": {
-      "covered": 1120,
-      "total": 1120
+      "covered": 1117,
+      "total": 1117
     },
     "branches": {
       "covered": 447,

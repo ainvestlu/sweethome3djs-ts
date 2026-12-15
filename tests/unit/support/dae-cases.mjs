@@ -258,6 +258,10 @@ export const DAE_CASES = SPLIT({
   'declared-latin1': {
     'model.dae': Buffer.from(model(cube('g'), '<node id="n" name="café à l\'eau"><instance_geometry url="#g" name="pièce"/></node>').replace('encoding="utf-8"', 'encoding="ISO-8859-1"'), 'latin1'),
   },
+  // a document with no XML declaration whose bytes are ISO-8859-1 (not UTF-8)
+  'undeclared-latin1': {
+    'model.dae': Buffer.from(model(cube('g'), '<node id="n" name="café"><instance_geometry url="#g" name="pièce"/></node>').replace('<?xml version="1.0" encoding="utf-8"?>\n', ''), 'latin1'),
+  },
   'truncated-xml': { 'model.dae': model(cube('g'), nodesOf('g')).slice(0, -30) },
   'doctype': { 'model.dae': model(cube('g'), nodesOf('g')).replace('<COLLADA', '<!DOCTYPE COLLADA []>\n<COLLADA') },
   // a name with characters that are not ASCII

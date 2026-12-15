@@ -178,6 +178,19 @@ test('the names are read as UTF-8 when the document declares UTF-8 or nothing, a
   assert.deepEqual(names(loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': undeclared })).model), ['café à l’eau', 'pièce']);
 });
 
+test('bytes that are not UTF-8 in a document read as UTF-8 refuse it, as Java refuses it (defect 772)', () => {
+  // base DAELoader.js read the binary string whatever its bytes, so a Latin-1 file with no XML declaration loaded; Java's parser reads it as UTF-8 and fails (`Can't parse XML stream`, the case of the fixture)
+  assert.ok(javaLines('undeclared-latin1').some((line) => line.trim().startsWith('!')));
+  assert.equal(shapeCount(lines(loadCase('undeclared-latin1'))), 0);
+});
+
+test('the SketchUp version is read by its leading digits as the base reads it: "6 Pro" is 6 and reverses the transparency (restored, P5-T4-11)', () => {
+  // base DAELoader.js:538 used parseInt, so the text before the first dot of "Google SketchUp 6 Pro" read 6
+  const sixPro = DAE_CASES['sketchup-6']['model.dae'].replace('6.4.112', '6 Pro');
+  assert.notEqual(sixPro, DAE_CASES['sketchup-6']['model.dae']);
+  assert.match(lines(loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': sixPro }))).join('\n'), /transparency=0\.35000002 /);
+});
+
 test('a document that declares another encoding is read in that encoding: ISO-8859-1 reads café, as the base and Java read it', () => {
   // base DAELoader.js read the binary string as it was, which is ISO-8859-1 text; defect 772 decodes UTF-8 only when the document says so or says nothing
   assert.deepEqual(names(loadCase('declared-latin1').model), ['café à l\'eau', 'pièce']);

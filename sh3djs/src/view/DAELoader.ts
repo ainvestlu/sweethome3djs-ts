@@ -34,7 +34,8 @@ class DAELoader extends ModelLoader {
 
     /**
      * Returns the text of a content read as a binary string (one character for each byte): decoded as UTF-8 unless its XML declaration
-     * names another encoding: the binary string is then the text of an ISO-8859-1 or US-ASCII document.
+     * names another encoding (in any case): the binary string is then the text of an ISO-8859-1 or US-ASCII document.
+     * Bytes that are not UTF-8 in a document that is read as UTF-8 refuse it, as Java's parser does.
      */
     private static documentText(binary: string): string {
         const declaration = /^\s*<\?xml[^>]*?\sencoding\s*=\s*["']([^"']+)["']/.exec(binary);
@@ -45,7 +46,7 @@ class DAELoader extends ModelLoader {
         for (let i = 0; i < bytes.length; i++) {
             bytes[i] = binary.charCodeAt(i);
         }
-        return Utf8.decode(bytes);
+        return Utf8.decode(bytes, true);
     }
 
     /**
@@ -635,18 +636,14 @@ namespace DAELoader {
                         const dotIndex = sketchUpVersion.indexOf(".");
                         const majorVersionString = dotIndex === -1
                             ? sketchUpVersion : sketchUpVersion.substring(0, dotIndex);
-                        try {
-                            const majorVersion = Ints.parseInt(majorVersionString);
-                            if (majorVersion < 7
-                                    || (majorVersion === 7
-                                        && (dotIndex >= sketchUpVersion.length - 1 // No subversion
-                                            || sketchUpVersion.charAt(dotIndex + 1) < "1"))) {
-                                // From http://www.collada.org/public_forum/viewtopic.php?f=12&t=1667
-                                // let's reverse transparency
-                                this.reverseTransparency = true;
-                            }
-                        } catch (ex) {
-                            // Too bad we won't know
+                        const majorVersion = parseInt(majorVersionString);
+                        if (majorVersion < 7
+                                || (majorVersion === 7
+                                    && (dotIndex >= sketchUpVersion.length - 1 // No subversion
+                                        || sketchUpVersion.charAt(dotIndex + 1) < "1"))) {
+                            // From http://www.collada.org/public_forum/viewtopic.php?f=12&t=1667
+                            // let's reverse transparency
+                            this.reverseTransparency = true;
                         }
                     }
                 }
