@@ -33,6 +33,7 @@
         bytes: [data.bytes instanceof Uint8Array, Array.from(data.bytes)],
         buffer: [data.buffer instanceof ArrayBuffer, data.buffer.byteLength],
         blob: [data.blob instanceof Blob, data.blob.size],
+        view: [data.view instanceof DataView, data.view.byteLength, data.view.byteOffset],
       });
     } else if (data.kind === 'back') {
       postMessage({ kind: 'back', bytes: new Uint8Array([4, 5]), buffer: new ArrayBuffer(3), blob: new Blob(['xy']), nested: { list: [1] } });

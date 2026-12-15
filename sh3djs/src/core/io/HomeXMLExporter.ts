@@ -34,7 +34,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
     private readonly wallIds: Map<Wall, string> = new Map<Wall, string>();
 
     /**
-     * Sets the names that will be saved as XML attribute values for each content (package-private in Java: HomeRecorder.js sets
+     * Sets the names that will be saved as XML attribute values for each content (package-private in Java: HomeRecorder.ts sets
      * them, keyed by the URL of each content).
      */
     setSavedContentNames(savedContentNames: HomeXMLExporter.SavedContentNames | null): void {
@@ -381,7 +381,7 @@ class HomeXMLExporter extends ObjectXMLExporter<Home> {
 }
 
 namespace HomeXMLExporter {
-    /** The names saved for the contents of a home, keyed by the URL of each content (HomeRecorder.js builds it). */
+    /** The names saved for the contents of a home, keyed by the URL of each content (HomeRecorder.ts builds it). */
     export type SavedContentNames = { [url: string]: string };
 
     /**

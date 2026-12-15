@@ -3767,8 +3767,8 @@
       "total": 290
     },
     "branches": {
-      "covered": 89,
-      "total": 89
+      "covered": 90,
+      "total": 90
     },
     "functions": {
       "covered": 13,
@@ -5215,12 +5215,12 @@
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
     "lines": {
-      "covered": 868,
-      "total": 868
+      "covered": 874,
+      "total": 874
     },
     "branches": {
-      "covered": 236,
-      "total": 237
+      "covered": 241,
+      "total": 242
     },
     "functions": {
       "covered": 62,
@@ -7958,8 +7958,8 @@
       "total": 367
     },
     "branches": {
-      "covered": 92,
-      "total": 92
+      "covered": 94,
+      "total": 94
     },
     "functions": {
       "covered": 25,

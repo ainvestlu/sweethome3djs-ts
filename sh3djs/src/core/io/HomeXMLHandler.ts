@@ -432,7 +432,7 @@ class HomeXMLHandler extends DefaultHandler {
     private home: Home | null = null;
 
     /**
-     * The URL of the home file whose <code>Home.xml</code> entry is read, set by HomeRecorder.js: parseContent reads the contents
+     * The URL of the home file whose <code>Home.xml</code> entry is read, set by HomeRecorder.ts: parseContent reads the contents
      * it names inside it (the JS edition's replacement of Java's content context); unset until then.
      */
     homeUrl: string | undefined;

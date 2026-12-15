@@ -547,7 +547,7 @@ const CASES = [
     },
   },
   {
-    name: 'the keys of localStorage, as HomeRecorder lists its cache of contents with length and key(index)',
+    name: 'the keys of localStorage, as HomeRecorder lists its cache of contents with length and key(index); the stored keys are its own properties',
     stubs: ['localStorage'],
     serve: {},
     run: function () {
@@ -563,12 +563,21 @@ const CASES = [
         }).sort(),
         pastTheEnd: localStorage.key(localStorage.length),
         counted: keys.length === localStorage.length,
+        ownKeys: Object.keys(localStorage).filter(function (key) {
+          return key.indexOf('fidelity-keys-') === 0;
+        }).sort(),
+        ownProperty: Object.prototype.hasOwnProperty.call(localStorage, 'fidelity-keys-a'),
+        notOwnMethod: Object.prototype.hasOwnProperty.call(localStorage, 'getItem'),
+        asProperty: localStorage['fidelity-keys-b'],
       };
       localStorage.removeItem('fidelity-keys-a');
       localStorage.removeItem('fidelity-keys-b');
       return answer;
     },
-    expected: { counted: true, listed: ['fidelity-keys-a', 'fidelity-keys-b'], pastTheEnd: null },
+    expected: {
+      counted: true, listed: ['fidelity-keys-a', 'fidelity-keys-b'], pastTheEnd: null,
+      ownKeys: ['fidelity-keys-a', 'fidelity-keys-b'], ownProperty: true, notOwnMethod: false, asProperty: '1',
+    },
   },
   {
     name: 'an asynchronous GET that cannot be made, as ContentDigestManager.getURLContentDigest sends it',
@@ -1277,7 +1286,7 @@ const CASES = [
       const worker = new Worker(url);
       const box = mailbox(worker);
       // posted before the script ran: they wait for it
-      worker.postMessage({ kind: 'echo', value: new Greeter(), list: [1, [2]], bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(4), blob: new Blob(['abc']) });
+      worker.postMessage({ kind: 'echo', value: new Greeter(), list: [1, [2]], bytes: new Uint8Array([1, 2, 3]), buffer: new ArrayBuffer(4), blob: new Blob(['abc']), view: new DataView(new ArrayBuffer(6), 1, 3) });
       worker.postMessage({ kind: 'both' });
       answer.ready = (await box.take(box.messages)).scope;
       answer.echo = await box.take(box.messages);
@@ -1335,7 +1344,7 @@ const CASES = [
       ready: ['object', 'function', 'undefined', 'undefined'],
       echo: {
         kind: 'echo', plain: true, keys: ['name', 'count'], hello: 'undefined', constructorName: 'Object', list: [true, 2, true],
-        bytes: [true, [1, 2, 3]], buffer: [true, 4], blob: [true, 3],
+        bytes: [true, [1, 2, 3]], buffer: [true, 4], blob: [true, 3], view: [true, 3, 1],
       },
       both: [{ kind: 'both', via: 'handler' }, { kind: 'both', via: 'listener' }],
       back: { plain: true, bytes: [true, [4, 5]], buffer: [true, 3], blob: [true, 2], nested: [true, true] },

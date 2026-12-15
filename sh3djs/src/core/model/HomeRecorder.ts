@@ -190,7 +190,11 @@ class HomeRecorder {
                 this.replaceOrExtractHomeContents(home, homeUrl, observer);
             };
             if (StorageURLs.isLocalStorage(listCacheResourcesURL)) {
-                this.listLocalStorageCache(listCacheResourcesURL, opened);
+                this.listLocalStorageCache(listCacheResourcesURL, opened, (error: Error): void => {
+                    if (observer.homeError !== undefined) {
+                        observer.homeError(error);
+                    }
+                });
             } else if (StorageURLs.isIndexedDB(listCacheResourcesURL)) {
                 this.listIndexedDBCache(listCacheResourcesURL, opened);
             } else {
@@ -213,8 +217,9 @@ class HomeRecorder {
     /**
      * Tells the content digest manager the digest of the contents stored in local storage under keys that match the URL
      * <code>localstorage:regExpWithCapturingGroup</code>, then calls <code>listed</code> with <code>true</code> if all the digests are known.
+     * A key that is gone when it is read (removed by another tab) stops the listing: <code>failed</code> is told, once, and <code>listed</code> never.
      */
-    private listLocalStorageCache(url: string, listed: (complete: boolean) => void): void {
+    private listLocalStorageCache(url: string, listed: (complete: boolean) => void, failed: (error: Error) => void): void {
         const regExp = StorageURLs.localStoragePattern(url);
         // The keys that match, with the name of the resource: the group the expression captures, else the whole key
         const resourceKeys: {key: string; name: string}[] = [];
@@ -232,10 +237,11 @@ class HomeRecorder {
         const contentDigestManager = ContentDigestManager.getInstance();
         let remaining = resourceKeys.length;
         let complete = true;
+        let stopped = false;
         const digested = (ok: boolean): void => {
             complete = complete && ok;
             remaining--;
-            if (remaining === 0) {
+            if (remaining === 0 && !stopped) {
                 listed(complete);
             }
         };
@@ -243,8 +249,9 @@ class HomeRecorder {
         for (let i = resourceKeys.length - 1; i >= 0; i--) {
             const data = localStorage.getItem(resourceKeys[i].key);
             if (data == null) {
-                digested(false);
-                continue;
+                stopped = true;
+                failed(new Error("The item " + resourceKeys[i].key + " of the local storage is gone"));
+                return;
             }
             const contentType = data.substring("data:".length, data.indexOf(";"));
             const chars = atob(data.substring(data.indexOf(",") + 1));
@@ -309,7 +316,7 @@ class HomeRecorder {
             if (request.readyState === XMLHttpRequest.DONE
                     && request.status === 200) {
                 try {
-                    this.setListedDigests(JSON.parse(request.responseText));
+                    this.setListedDigests(url, JSON.parse(request.responseText));
                 } catch (ex) {
                     console.warn("Can't read the list of cache contents of " + url + ": " + HomeZipWriter.messageOf(ex));
                 }
@@ -328,22 +335,21 @@ class HomeRecorder {
     }
 
     /**
-     * Tells the content digest manager the digests of a list of contents a server answered, an array of objects with a name and a digest.
+     * Tells the content digest manager the digests of a list of contents a server answered, an array of objects with a name and a digest:
+     * an element that is none is told in the log and the others are still recorded.
      */
-    private setListedDigests(availableResources: unknown): void {
+    private setListedDigests(url: string, availableResources: unknown): void {
         if (!Array.isArray(availableResources)) {
             throw new Error("not an array");
         }
         const contentDigestManager = ContentDigestManager.getInstance();
         for (let i = 0; i < availableResources.length; i++) {
             const resource: unknown = availableResources[i];
-            if (typeof resource !== "object" || resource == null) {
-                throw new Error("not an object: " + String(resource));
-            }
-            const name = (resource as Record<string, unknown>).name;
-            const digest = (resource as Record<string, unknown>).digest;
+            const name = typeof resource === "object" && resource != null ? (resource as Record<string, unknown>).name : undefined;
+            const digest = typeof resource === "object" && resource != null ? (resource as Record<string, unknown>).digest : undefined;
             if (typeof name !== "string" || typeof digest !== "string") {
-                throw new Error("no name and digest in " + JSON.stringify(resource));
+                console.warn("Can't read the list of cache contents of " + url + ": no name and digest in " + JSON.stringify(resource));
+                continue;
             }
             contentDigestManager.setContentDigest(this.cacheContentOf(name), digest);
         }

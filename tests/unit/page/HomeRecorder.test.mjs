@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { catalogPiece } from '../core/golden/homes.mjs';
+import { serveObjectUrls } from '../support/home-recorder-archives.mjs';
 
 const STUBS = ['asyncXMLHttpRequest', 'crypto', 'blob', 'document', 'localStorage', 'indexedDB'];
 
@@ -20,24 +21,6 @@ function newPage(stubs = STUBS) {
   const page = loadCore({ stubs });
   page.Locales.setDefault('en');
   return page;
-}
-
-/** Makes the request stub serve the blob: URLs a recorder makes itself (the listing of a cache digests the blobs it builds), as a browser does. */
-function serveObjectUrls(page) {
-  const objectUrls = page.URL;
-    page.URL = {
-      createObjectURL: (blob) => {
-        const url = objectUrls.createObjectURL(blob);
-        if (blob.type === 'text/failing') {
-          // a blob whose request fails, as a browser's can
-          page.xhr.failures.add(url);
-        } else {
-          blob.arrayBuffer().then((bytes) => page.xhr.files.set(url, Buffer.from(bytes)));
-        }
-        return url;
-      },
-      revokeObjectURL: (url) => objectUrls.revokeObjectURL(url),
-    };
 }
 
 /** Lets the pending promises settle and answers the requests, `rounds` times. */
@@ -147,12 +130,10 @@ const LOCAL_CACHE = { listCacheResourcesURL: 'localstorage://(cache-.*)', readCa
 test('a cached content whose digest cannot be made does not keep the home from opening (JS:171-212, defect 707)', async () => {
   const page = newPage();
   page.localStorage.setItem('cache-1', 'data:application/octet-stream;base64,AAEC');
-  const digest = page.crypto.subtle.digest;
   Object.defineProperty(page.crypto, 'subtle', { value: { digest: () => Promise.reject(new Error('refused')) } });
   const { home, error } = await readHome(page, serveHome(page), LOCAL_CACHE);
   assert.equal(error, null);
   assert.notEqual(home, null, 'the home opened');
-  assert.equal(typeof digest, 'function');
 });
 
 test('a cache in IndexedDB of a browser without it does not keep the home from opening, whether the observer listens to errors or not (JS:301-305, defect 708)', async () => {
@@ -276,7 +257,7 @@ test('a home is read from another entry than Home.xml when the URL says so, and 
   assert.equal(missing.error.message, `No Nope.xml entry in ${url}`);
 });
 
-test('a Home.xml with no home in it is told by homeError, not by an exception', async () => {
+test('a Home.xml with no home in it is told by homeError with a message that says so, where the base told a TypeError about null (JS:122-133, defect 720, latent: only a subclass handler reads no home)', async () => {
   const page = newPage();
   const url = `https://recorder.test/${counter++}.sh3x`;
   page.xhr.files.set(url, zipOf([{ name: 'Home.xml', data: HOME_XML }]));
@@ -359,26 +340,37 @@ test('the contents a cache of IndexedDB holds are the permanent ones, and a cach
   assert.deepEqual(told, [false]);
 });
 
-test('a key of local storage another tab removed meanwhile, and a pattern with no group, are read as before (JS:171-212)', async () => {
+test('a pattern with no group names the cached content by the whole key (JS:171-212)', async () => {
   const page = newPage();
   page.localStorage.setItem('cache-1', 'data:application/octet-stream;base64,' + Buffer.from('cached icon').toString('base64'));
-  page.localStorage.setItem('other', 'data:application/octet-stream;base64,AAEC');
   const logged = warnings(page);
-  const keys = page.localStorage.key.bind(page.localStorage);
-  const getItem = page.localStorage.getItem.bind(page.localStorage);
-  page.localStorage.getItem = (key) => (key === 'other' ? null : getItem(key));
   const homes = await readCopies(page, { listCacheResourcesURL: 'localstorage://cache-.*', readCacheResourceURL: 'localstorage://%s' }, 'cached icon', 1);
   assert.equal(homes[0].getFurniture()[0].getIcon().getURL(), 'localstorage://cache-1');
-  assert.equal(typeof keys(0), 'string');
   const none = newPage();
   assert.notEqual((await openHome(none, serveBytes(none), LOCAL_CACHE)).home, null, 'a cache with nothing in it');
-  const missing = newPage();
-  missing.localStorage.setItem('cache-9', 'data:application/octet-stream;base64,AAEC');
-  const getMissing = missing.localStorage.getItem.bind(missing.localStorage);
-  missing.localStorage.getItem = () => null;
-  assert.notEqual((await openHome(missing, serveBytes(missing), LOCAL_CACHE)).home, null, 'a key removed between the list and the read');
-  assert.equal(typeof getMissing, 'function');
   assert.deepEqual(logged, []);
+});
+
+test('a key of local storage that another tab removed between the listing and the read ends the reading with an error that says so, once, and the home does not open (JS:195-199, defect 717)', async () => {
+  const page = newPage();
+  page.localStorage.setItem('cache-1', 'data:application/octet-stream;base64,AAEC');
+  page.localStorage.setItem('cache-2', 'data:application/octet-stream;base64,AAEC');
+  const getItem = page.localStorage.getItem;
+  page.localStorage.getItem = (key) => (key === 'cache-2' ? null : getItem(key));
+  const errors = [];
+  const opened = [];
+  new page.HomeRecorder(LOCAL_CACHE).readHome(serveHome(page), { homeLoaded: (home) => opened.push(home), homeError: (error) => errors.push(error) });
+  await settle(page, 30);
+  // the base threw a TypeError (null.substring) that the parsing's try caught and told: the same ending, with a message that names the key
+  assert.deepEqual(opened, []);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].name, 'Error');
+  assert.equal(errors[0].message, 'The item cache-2 of the local storage is gone');
+  // an observer with no homeError is not called
+  const quiet = [];
+  new page.HomeRecorder(LOCAL_CACHE).readHome(serveHome(page), { homeLoaded: (home) => quiet.push(home) });
+  await settle(page, 30);
+  assert.deepEqual(quiet, []);
 });
 
 test('the contents of a home file are stored in the cache and replace the ones of the file: an image as it is, a directory and a model as zips (JS:321-540)', async () => {
@@ -695,7 +687,6 @@ test('a home file read and saved again keeps the entries of its directories and 
 
 test('a content that fails to be written ends the save once, whatever the other contents do (JS:905-935, defect 714)', async () => {
   const page = newPage();
-  const zipOut = new page.ZipWriter();
   const writer = new page.HomeZipWriter(1);
   const contents = ['https://files.test/a', 'https://files.test/b', 'https://files.test/c'].map((url) => page.URLContent.fromURL(url));
   const told = [];
@@ -707,7 +698,6 @@ test('a content that fails to be written ends the save once, whatever the other 
   writer.generateHomeZip('<home/>', contents, names, 'uint8array', { homeSaved: () => told.push('saved'), homeError: (status, error) => told.push(error) });
   await settle(page);
   assert.deepEqual(told, ['Error while requesting https://files.test/a']);
-  assert.equal(typeof zipOut.toBytes, 'function');
 });
 
 test('a content that cannot be requested is told by contentError, with the status of an answer that is no success (JS:983-995, defect 706)', async () => {
@@ -856,7 +846,7 @@ test('a content of the home file is replaced by the permanent content that holds
   assert.equal(recorder.permanentReplacement(new page.HomeURLContent('https://f.test/plain'), new page.URLContent('localstorage://u')).getURL(), 'localstorage://u');
 });
 
-test('a key of local storage that is gone when it is read, and a list of a server asked with a query, are read as before (JS:171-212, JS:214-240)', async () => {
+test('a key the storage lists as null is skipped, and a list of a server asked with a query keeps the query (JS:171-212, JS:214-240)', async () => {
   const page = newPage();
   page.localStorage.setItem('cache-1', 'data:application/octet-stream;base64,AAEC');
   const key = page.localStorage.key.bind(page.localStorage);
@@ -966,4 +956,115 @@ test('the entries of a zip whose URL no content can give are told by contentErro
   writer.writeZipEntry(new page.ZipWriter(), 'x', page.URLContent.fromURL('localstorage://missing-entry'), { contentSaved: () => told.push('saved'), contentError: (status, error) => told.push(error) });
   await settle(page);
   assert.equal(told.length, 2);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Fix round 1 (review I-2): each behaviour that differs from the base is a numbered defect
+
+test('the entries of a server\'s list that are good are recorded whatever the bad ones around them are (JS:289-298, defect 716)', async () => {
+  const page = newPage();
+  page.Uuids.randomUUID = () => 'id';
+  const digest = await digestOf(page, 'cached icon');
+  page.xhr.files.set('https://cache.test/list?requestId=id', Buffer.from(JSON.stringify([null, { name: 'icon one.png', digest }, 7, { name: 'no digest' }])));
+  const logged = warnings(page);
+  const homes = await readCopies(page, SERVER_CACHE, 'cached icon', 1);
+  assert.equal(homes[0].getFurniture()[0].getIcon().getURL(), 'https://cache.test/files/icon%20one.png');
+  assert.equal(logged.length, 3);
+});
+
+test('a content whose URL the page rewrites is saved by the worker as it is without it: the base\'s worker looked its name up by the URL it was sent and skipped it (JS:703-709, JS:845-851, defect 718)', async () => {
+  const names = [];
+  for (const withWorker of [false, true]) {
+    const page = workerPage();
+    // the page's scripts are served over http: the https content is rewritten to the same server over http (URLContent.getURL)
+    const content = page.URLContent.fromURL('https://127.0.0.1:8295/model.obj');
+    assert.equal(content.getURL(), 'http://127.0.0.1:8295/model.obj');
+    page.xhr.files.set(content.getURL(), Buffer.from('rewritten'));
+    const contents = [content, blobContent(page, 'b'), blobContent(page, 'c')];
+    contents.slice(1).forEach((other) => page.xhr.files.set(other.getURL(), Buffer.from('ok')));
+    const told = await saveContents(page, contents, { includeAllContent: true, writeHomeWithWorker: withWorker });
+    assert.equal(told[0], 'saved', String(told[2]));
+    assert.equal(page.workers.created.length, withWorker ? 1 : 0);
+    const archive = archiveOf(page, told[1]);
+    names.push(Array.from(archive.entries(/.*/), (entry) => entry.name === 'Home.xml' ? entry.name : `${entry.name}=${entry.text()}`));
+  }
+  assert.equal(names[0].length, 4);
+  assert.ok(names[0].some((line) => line.endsWith('=rewritten')));
+  assert.deepEqual(names[1], names[0]);
+});
+
+test('a worker that fired an error is stopped and replaced by the next save, where the base kept it (JS:675-683, defect 719)', async () => {
+  const page = workerPage();
+  const good = fs.readFileSync(RECORDER_SCRIPT, 'utf8');
+  page.workers.scripts.set(RECORDER_SCRIPT, 'throw new Error("boom");');
+  const recorder = new page.HomeRecorder({ writeHomeWithWorker: true, writeDataType: 'uint8array' });
+  const told = [];
+  const observer = { homeSaved: () => told.push('saved'), homeError: (status, error) => told.push([status, error]) };
+  recorder.writeHome(new page.Home(250), 'first.sh3x', observer);
+  await settle(page, 20);
+  assert.equal(told.length, 1);
+  assert.equal(told[0][0], 'worker');
+  page.workers.scripts.set(RECORDER_SCRIPT, good);
+  recorder.writeHome(new page.Home(250), 'second.sh3x', observer);
+  await settle(page, 20);
+  assert.equal(told[1], 'saved');
+  assert.equal(page.workers.created.length, 2, 'the second save started a worker of its own');
+});
+
+test('a home file with a content that is no entry of a zip is read and left as it is while the cache stores the contents, where the base threw or never answered (JS:464-500, defect 721, latent: a home file names only entries)', async () => {
+  const page = newPage();
+  const url = 'https://recorder.test/no-entry.sh3x';
+  page.xhr.files.set('https://files.test/plain.png', PNG);
+  const home = new page.Home(250);
+  const piece = new page.HomePieceOfFurniture('piece-1', catalogPiece(page, { id: 'x#stool', name: 'Stool', width: 35, depth: 35, height: 65 }));
+  piece.setIcon(new page.HomeURLContent('https://files.test/plain.png'));
+  home.addPieceOfFurniture(piece);
+  const logged = warnings(page);
+  let opened = null;
+  new page.HomeRecorder(STORAGE_CACHE).replaceOrExtractHomeContents(home, url, { homeLoaded: (loaded) => { opened = loaded; }, homeError: (error) => assert.fail(String(error)) });
+  await settle(page, 30);
+  assert.equal(opened, home);
+  assert.equal(home.getFurniture()[0].getIcon().getURL(), 'https://files.test/plain.png');
+  assert.deepEqual(logged, []);
+});
+
+test('the list of a server whose request fails does not keep a home from opening when the observer has no homeError, where the base waited for ever (JS:301-310, defect 722, latent: the page always passes homeError)', async () => {
+  const page = newPage();
+  page.Uuids.randomUUID = () => 'id';
+  page.xhr.failures.add('https://cache.test/list?requestId=id');
+  const logged = warnings(page);
+  const opened = [];
+  new page.HomeRecorder(SERVER_CACHE).readHome(serveHome(page), { homeLoaded: (home) => opened.push(home) });
+  await settle(page, 30);
+  assert.equal(opened.length, 1);
+  assert.deepEqual(logged, ['Error while requesting https://cache.test/list']);
+});
+
+test('the blob url an extracted content was written from is revoked when the write is over, where the base kept it for the life of the page (JS:437-445, defect 723)', async () => {
+  const page = newPage();
+  serveObjectUrls(page);
+  const bytes = await savedHomeBytes(page, 'a model, not an image');
+  const made = new Set();
+  const revoked = new Set();
+  const urls = page.URL;
+  page.URL = { createObjectURL: (blob) => { const made1 = urls.createObjectURL(blob); made.add(made1); return made1; }, revokeObjectURL: (blobUrl) => { revoked.add(blobUrl); urls.revokeObjectURL(blobUrl); } };
+  const { home } = await openHome(page, bytes, STORAGE_CACHE);
+  assert.notEqual(home, null);
+  assert.ok(made.size > 0);
+  assert.deepEqual([...made].filter((blobUrl) => !revoked.has(blobUrl)), []);
+});
+
+test('a save with several contents that cannot be fetched tells homeError once (JS:805-815, defect 714)', async () => {
+  const page = newPage();
+  const counted = [];
+  const failing = ['p', 'q'].map((name) => {
+    page.xhr.failures.add(`https://files.test/${name}.png`);
+    return page.URLContent.fromURL(`https://files.test/${name}.png`);
+  });
+  const contents = [...failing, blobContent(page, 'd')];
+  page.xhr.files.set(contents[2].getURL(), Buffer.from('d'));
+  contents.forEach((content, index) => page.ContentDigestManager.getInstance().setContentDigest(content, `many-${index}`));
+  new page.HomeRecorder({ writeDataType: 'uint8array', includeAllContent: true }).writeHome(homeWith(page, contents), 'many.sh3x', { homeSaved: () => counted.push('saved'), homeError: () => counted.push('error') });
+  await settle(page);
+  assert.deepEqual(counted, ['error']);
 });
