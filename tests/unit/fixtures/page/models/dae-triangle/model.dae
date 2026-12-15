@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><unit meter="0.01" name="centimeter"/><up_axis>Y_UP</up_axis></asset>
+  <library_effects>
+    <effect id="paint-fx">
+      <profile_COMMON><technique sid="common"><phong>
+        <diffuse><color>0.8 0.4 0.1 1</color></diffuse>
+        <specular><color>0.5 0.5 0.5 1</color></specular>
+        <shininess><float>20</float></shininess>
+      </phong></technique></profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials><material id="paint" name="paint"><instance_effect url="#paint-fx"/></material></library_materials>
+  <library_geometries>
+    <geometry id="tri-mesh" name="tri">
+      <mesh>
+        <source id="tri-pos"><float_array id="tri-pos-array" count="9">0 0 0 10 0 0 0 10 0</float_array>
+          <technique_common><accessor source="#tri-pos-array" count="3" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common>
+        </source>
+        <vertices id="tri-vertices"><input semantic="POSITION" source="#tri-pos"/></vertices>
+        <triangles material="paint" count="1"><input semantic="VERTEX" source="#tri-vertices" offset="0"/><p>0 1 2</p></triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="scene"><node id="tri-node" name="tri"><instance_geometry url="#tri-mesh"><bind_material><technique_common><instance_material symbol="paint" target="#paint"/></technique_common></bind_material></instance_geometry></node></visual_scene>
+  </library_visual_scenes>
+  <scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>

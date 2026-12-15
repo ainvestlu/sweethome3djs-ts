@@ -1,0 +1,575 @@
+# // Prints the scene graph that Java builds for the cases of tests/unit/fixtures/page/scene3d/scene-cases.txt (page-code wave, plan 5, Task 1): the program that
+# // made the lines of tests/unit/fixtures/page/scene3d/java-output.txt. The format is described in tests/unit/support/scene-dump.mjs.
+# // Java3D 1.6.2 (expected values only, never committed, run by OpenJDK 21.0.13.1): j3dcore.jar sha256 ab5f27b966ddc491e490c6822334a0cac88378d0f573e0b4d2654a8fa27a13cf,
+# // j3dutils.jar sha256 118bab7cda883995b8691c6864a56785a7ff7ab7e91316bc280cbbe1046f30c7, vecmath.jar sha256 c5926f335850fcade1915a777c7437b5ad2a34a6300941f591f1fcda79290802,
+# // in the git-ignored folder .superpowers/oracles/java3d-1.6.2/ of the repository. The scene is built by the Java of bb90e71 (`git archive bb90e71 sh3d/src`): Wall3D,
+# // Object3DBranch and what they need. Java3D's scene graph cannot start headless with its default pipeline (VirtualUniverse refuses a headless
+# // toolkit), so it runs with -Dj3d.rend=noop (its no-op pipeline: nothing is drawn, the scene graph is built and readable).
+# // Two sets of classes the bb90e71 sources import are not in the archive and are compiled as stubs that no case reaches: org.apache.batik.parser (for ShapeTools' SVG path)
+# // and com.apple.eio.FileManager (for OperatingSystem). Their sources are committed in tests/unit/fixtures/page/scene3d/stubs.txt (the gate refuses tracked .java files): one `//// <path>` line, then the file, for each (a stub is one throwing method).
+# // Steps (from the repository root, in a scratch folder outside the repository; `Compile` is a launcher whose main is System.exit(javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, args))):
+# //   java scratch/tool/Compile.java -d scratch/tool scratch/tool/Compile.java      # once, after writing scratch/tool/Compile.java
+# //   awk '/^\/\/\/\/ /{f="scratch/stubs/" $2; system("mkdir -p $(dirname " f ")"); next} {print > f}' tests/unit/fixtures/page/scene3d/stubs.txt
+# //   git archive bb90e71 sh3d/src | tar -x -C scratch/src
+# //   sed -n 's/^# \{0,1\}//p' tests/unit/fixtures/page/scene3d/java-output.txt > scratch/SceneDump.java
+# //   J=.superpowers/oracles/java3d-1.6.2; CP=$J/j3dcore.jar:$J/j3dutils.jar:$J/vecmath.jar
+# //   java -cp scratch/tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d scratch/out -cp $CP -sourcepath scratch/src/sh3d/src:scratch/stubs scratch/src/sh3d/src/com/eteks/sweethome3d/j3d/Wall3D.java
+# //   java -cp scratch/tool Compile -nowarn -proc:none -d scratch/probe -cp scratch/out:$CP scratch/SceneDump.java
+# //   java -Dj3d.rend=noop -Djava.awt.headless=true -cp scratch/probe:scratch/out:scratch/src/sh3d/src:$CP SceneDump tests/unit/fixtures/page/scene3d/scene-cases.txt scratch/java-full.txt
+# //   node tests/unit/support/scene-cases.mjs fixture scratch/SceneDump.java scratch/java-full.txt tests/unit/fixtures/page/scene3d/java-output.txt
+# // (scratch/src/sh3d/src is also on the run class path: OperatingSystem reads its OperatingSystem.properties from there.)
+# import com.eteks.sweethome3d.j3d.Wall3D;
+# import com.eteks.sweethome3d.model.Home;
+# import com.eteks.sweethome3d.model.Wall;
+# import com.sun.j3d.utils.geometry.Box;
+# import com.sun.j3d.utils.geometry.Primitive;
+# import java.io.PrintStream;
+# import java.nio.charset.StandardCharsets;
+# import java.nio.file.*;
+# import java.util.*;
+# import javax.media.j3d.*;
+# import javax.vecmath.*;
+#
+# public class SceneDump {
+#   static StringBuilder out = new StringBuilder();
+#
+#   static String f(float v) { return Float.toString(v); }
+#   static String f3(float a, float b, float c) { return f(a) + " " + f(b) + " " + f(c); }
+#
+#   static String cull(Appearance a) {
+#     PolygonAttributes p = a.getPolygonAttributes();
+#     if (p == null) return "-";
+#     switch (p.getCullFace()) {
+#       case PolygonAttributes.CULL_NONE: return "NONE";
+#       case PolygonAttributes.CULL_BACK: return "BACK";
+#       default: return "FRONT";
+#     }
+#   }
+#
+#   static void appearance(String indent, Appearance a) {
+#     if (a == null) { out.append(indent).append("appearance none\n"); return; }
+#     StringBuilder b = new StringBuilder(indent).append("appearance");
+#     Material m = a.getMaterial();
+#     if (m == null) {
+#       b.append(" material=-");
+#     } else {
+#       Color3f c = new Color3f();
+#       m.getAmbientColor(c); b.append(" ambient=").append(f3(c.x, c.y, c.z));
+#       m.getDiffuseColor(c); b.append(" diffuse=").append(f3(c.x, c.y, c.z));
+#       m.getEmissiveColor(c); b.append(" emissive=").append(f3(c.x, c.y, c.z));
+#       m.getSpecularColor(c); b.append(" specular=").append(f3(c.x, c.y, c.z));
+#       b.append(" shininess=").append(f(m.getShininess()));
+#     }
+#     TransparencyAttributes t = a.getTransparencyAttributes();
+#     b.append(" transparency=").append(t == null ? "-" : f(t.getTransparency()));
+#     b.append(" cull=").append(cull(a));
+#     PolygonAttributes p = a.getPolygonAttributes();
+#     b.append(" backFaceNormalFlip=").append(p == null ? "-" : String.valueOf(p.getBackFaceNormalFlip()));
+#     Texture tex = a.getTexture();
+#     if (tex == null) {
+#       b.append(" texture=none");
+#     } else {
+#       b.append(" texture=").append(tex.getWidth()).append('x').append(tex.getHeight());
+#     }
+#     TextureAttributes ta = a.getTextureAttributes();
+#     if (ta != null) {
+#       Transform3D tr = new Transform3D();
+#       ta.getTextureTransform(tr);
+#       Matrix4f m4 = new Matrix4f();
+#       tr.get(m4);
+#       b.append(" textureTransform=").append(matrix(m4));
+#     }
+#     out.append(b).append('\n');
+#   }
+#
+#   static String matrix(Matrix4f m) {
+#     return f(m.m00) + " " + f(m.m01) + " " + f(m.m02) + " " + f(m.m03) + " " + f(m.m10) + " " + f(m.m11) + " " + f(m.m12) + " " + f(m.m13) + " "
+#         + f(m.m20) + " " + f(m.m21) + " " + f(m.m22) + " " + f(m.m23) + " " + f(m.m30) + " " + f(m.m31) + " " + f(m.m32) + " " + f(m.m33);
+#   }
+#
+#   static String ints(int[] a) {
+#     StringBuilder b = new StringBuilder();
+#     for (int i = 0; i < a.length; i++) b.append(i > 0 ? " " : "").append(a[i]);
+#     return b.toString();
+#   }
+#
+#   static String floats(float[] a) {
+#     StringBuilder b = new StringBuilder();
+#     for (int i = 0; i < a.length; i++) b.append(i > 0 ? " " : "").append(f(a[i]));
+#     return b.toString();
+#   }
+#
+#   static String vertex(float[] c, int ci, float[] n, int ni, float[] t, int tsize, int ti) {
+#     StringBuilder b = new StringBuilder(f3(c[ci * 3], c[ci * 3 + 1], c[ci * 3 + 2]));
+#     b.append(" | ").append(n == null ? "-" : f3(n[ni * 3], n[ni * 3 + 1], n[ni * 3 + 2]));
+#     b.append(" | ");
+#     if (t == null) b.append('-'); else { b.append(f(t[ti * tsize])); for (int k = 1; k < tsize; k++) b.append(' ').append(f(t[ti * tsize + k])); }
+#     return b.toString();
+#   }
+#
+#   static void geometry(String indent, Geometry g) {
+#     if (!(g instanceof GeometryArray)) { out.append(indent).append("geometry ").append(g.getClass().getSimpleName()).append(" unsupported\n"); return; }
+#     GeometryArray ga = (GeometryArray)g;
+#     int format = ga.getVertexFormat();
+#     boolean indexed = ga instanceof IndexedGeometryArray;
+#     int count = ga.getVertexCount();
+#     float[] coords = new float[count * 3];
+#     ga.getCoordinates(0, coords);
+#     float[] normals = null;
+#     if ((format & GeometryArray.NORMALS) != 0) { normals = new float[count * 3]; ga.getNormals(0, normals); }
+#     float[] tex = null;
+#     int tsize = 0;
+#     if ((format & GeometryArray.TEXTURE_COORDINATE_2) != 0) tsize = 2;
+#     if ((format & GeometryArray.TEXTURE_COORDINATE_3) != 0) tsize = 3;
+#     if (tsize > 0) { tex = new float[count * tsize]; ga.getTextureCoordinates(0, 0, tex); }
+#     int[] ci = null, ni = null, ti = null;
+#     int n = count;
+#     if (indexed) {
+#       IndexedGeometryArray ig = (IndexedGeometryArray)ga;
+#       n = ig.getIndexCount();
+#       ci = new int[n]; ig.getCoordinateIndices(0, ci);
+#       if ((format & GeometryArray.USE_COORD_INDEX_ONLY) != 0) { ni = ci; ti = ci; }
+#       else {
+#         if (normals != null) { ni = new int[n]; ig.getNormalIndices(0, ni); }
+#         if (tex != null) { ti = new int[n]; ig.getTextureCoordinateIndices(0, 0, ti); }
+#       }
+#     }
+#     // The corner positions (indices into the index list, or the vertex list of a non-indexed array) of each triangle or segment
+#     List<int[]> corners = new ArrayList<int[]>();
+#     String kind;
+#     int[] strips = null;
+#     if (ga instanceof GeometryStripArray) {
+#       strips = new int[((GeometryStripArray)ga).getNumStrips()];
+#       ((GeometryStripArray)ga).getStripVertexCounts(strips);
+#     } else if (ga instanceof IndexedGeometryStripArray) {
+#       strips = new int[((IndexedGeometryStripArray)ga).getNumStrips()];
+#       ((IndexedGeometryStripArray)ga).getStripIndexCounts(strips);
+#     }
+#     // the split of a quad into two triangles is this program's convention (and dumpScene's): Java3D defines none, and a planar quad split along the other diagonal prints other triangles
+#     if (ga instanceof QuadArray || ga instanceof IndexedQuadArray) {
+#       kind = "triangles";
+#       for (int i = 0; i + 4 <= n; i += 4) { corners.add(new int[] {i, i + 1, i + 2}); corners.add(new int[] {i, i + 2, i + 3}); }
+#     } else if (ga instanceof TriangleArray || ga instanceof IndexedTriangleArray) {
+#       kind = "triangles";
+#       for (int i = 0; i + 3 <= n; i += 3) corners.add(new int[] {i, i + 1, i + 2});
+#     } else if (ga instanceof TriangleStripArray || ga instanceof IndexedTriangleStripArray) {
+#       kind = "triangles";
+#       for (int s = 0, k = 0; k < strips.length; s += strips[k], k++) {
+#         for (int j = 0; j + 2 < strips[k]; j++) corners.add(j % 2 == 0 ? new int[] {s + j, s + j + 1, s + j + 2} : new int[] {s + j + 1, s + j, s + j + 2});
+#       }
+#     } else if (ga instanceof TriangleFanArray || ga instanceof IndexedTriangleFanArray) {
+#       kind = "triangles";
+#       for (int s = 0, k = 0; k < strips.length; s += strips[k], k++) {
+#         for (int j = 0; j + 2 < strips[k]; j++) corners.add(new int[] {s, s + j + 1, s + j + 2});
+#       }
+#     } else if (ga instanceof LineArray || ga instanceof IndexedLineArray) {
+#       kind = "lines";
+#       for (int i = 0; i + 2 <= n; i += 2) corners.add(new int[] {i, i + 1});
+#     } else if (ga instanceof LineStripArray || ga instanceof IndexedLineStripArray) {
+#       kind = "lines";
+#       for (int s = 0, k = 0; k < strips.length; s += strips[k], k++) {
+#         for (int j = 0; j + 1 < strips[k]; j++) corners.add(new int[] {s + j, s + j + 1});
+#       }
+#     } else {
+#       out.append(indent).append("geometry unsupported source=").append(ga.getClass().getSimpleName()).append('\n');
+#       return;
+#     }
+#     out.append(indent).append("geometry ").append(kind).append(" source=").append(ga.getClass().getSimpleName()).append(" vertices=").append(count).append(" indices=").append(indexed ? String.valueOf(n) : "-").append('\n');
+#     out.append(indent).append("  coordinates ").append(floats(coords)).append('\n');
+#     out.append(indent).append("  normals ").append(normals == null ? "-" : floats(normals)).append('\n');
+#     out.append(indent).append("  textureCoordinates ").append(tex == null ? "-" : tsize + ": " + floats(tex)).append('\n');
+#     out.append(indent).append("  coordinateIndices ").append(ci == null ? "-" : ints(ci)).append('\n');
+#     out.append(indent).append("  normalIndices ").append(ni == null || ni == ci ? "-" : ints(ni)).append('\n');
+#     out.append(indent).append("  textureCoordinateIndices ").append(ti == null || ti == ci ? "-" : ints(ti)).append('\n');
+#     out.append(indent).append("  ").append(kind.equals("lines") ? "segments " : "triangles ").append(corners.size()).append('\n');
+#     for (int[] corner : corners) {
+#       StringBuilder b = new StringBuilder(indent).append("    ");
+#       for (int k = 0; k < corner.length; k++) {
+#         int c = indexed ? ci[corner[k]] : corner[k];
+#         int nn = ni != null ? ni[corner[k]] : c;
+#         int tt = ti != null ? ti[corner[k]] : c;
+#         b.append(k > 0 ? " ;; " : "").append(vertex(coords, c, normals, nn, tex, tsize, tt));
+#       }
+#       out.append(b).append('\n');
+#     }
+#   }
+#
+#   static void node(String indent, Node node) {
+#     if (node instanceof Shape3D) {
+#       Shape3D s = (Shape3D)node;
+#       out.append(indent).append("Shape\n");
+#       appearance(indent + "  ", s.getAppearance());
+#       for (int i = 0; i < s.numGeometries(); i++) geometry(indent + "  ", s.getGeometry(i));
+#     } else if (node instanceof TransformGroup) {
+#       Transform3D t = new Transform3D();
+#       ((TransformGroup)node).getTransform(t);
+#       Matrix4f m = new Matrix4f();
+#       t.get(m);
+#       out.append(indent).append("TransformGroup ").append(matrix(m)).append('\n');
+#       children(indent, (Group)node);
+#     } else if (node instanceof BranchGroup) {
+#       out.append(indent).append("BranchGroup\n");
+#       children(indent, (Group)node);
+#     } else if (node instanceof SharedGroup) {
+#       out.append(indent).append("SharedGroup\n");
+#       children(indent, (Group)node);
+#     } else if (node instanceof Link) {
+#       out.append(indent).append("Link\n");
+#       node(indent + "  ", ((Link)node).getSharedGroup());
+#     } else if (node instanceof Group) {
+#       out.append(indent).append("Group\n");
+#       children(indent, (Group)node);
+#     } else {
+#       out.append(indent).append(node.getClass().getSimpleName()).append(" unsupported\n");
+#     }
+#   }
+#
+#   static void children(String indent, Group g) {
+#     for (int i = 0; i < g.numChildren(); i++) node(indent + "  ", g.getChild(i));
+#   }
+#
+#   static Node build(String[] f) {
+#     switch (f[1]) {
+#       case "box": {
+#         // Java3D's Box (six quad shapes), the default appearance
+#         Box box = new Box(Float.parseFloat(f[2]), Float.parseFloat(f[3]), Float.parseFloat(f[4]), Primitive.GENERATE_NORMALS | Primitive.GENERATE_TEXTURE_COORDS, new Appearance());
+#         BranchGroup root = new BranchGroup();
+#         for (int i = 0; i < 6; i++) root.addChild(new Shape3D(box.getShape(i).getGeometry(), box.getShape(i).getAppearance()));
+#         return root;
+#       }
+#       case "wall": {
+#         Home home = new Home();
+#         Wall wall = new Wall(Float.parseFloat(f[2]), Float.parseFloat(f[3]), Float.parseFloat(f[4]), Float.parseFloat(f[5]), Float.parseFloat(f[6]), Float.parseFloat(f[7]));
+#         home.addWall(wall);
+#         return new Wall3D(wall, home, true, true);
+#       }
+#       default: throw new IllegalArgumentException(f[1]);
+#     }
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     System.setProperty("java.awt.headless", "true");
+#     List<String> lines = Files.readAllLines(Paths.get(args[0]), StandardCharsets.UTF_8);
+#     for (String line : lines) {
+#       if (line.isEmpty() || line.startsWith("#")) continue;
+#       String[] f = line.split("\t");
+#       out.append("case ").append(f[0]).append('\n');
+#       try {
+#         node("  ", build(f));
+#       } catch (Throwable t) {
+#         out.append("  !").append(t.getClass().getName()).append(": ").append(t.getMessage()).append("\n");
+#       }
+#       out.append("end ").append(f[0]).append('\n');
+#     }
+#     Files.write(Paths.get(args[1]), out.toString().getBytes(StandardCharsets.UTF_8));
+#   }
+# }
+case box1
+  BranchGroup
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates 1.0 -2.0 3.0 1.0 2.0 3.0 -1.0 -2.0 3.0 -1.0 2.0 3.0
+        normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+        textureCoordinates 2: 1.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          1.0 -2.0 3.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 1.0 2.0 3.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; -1.0 -2.0 3.0 | 0.0 0.0 1.0 | 0.0 0.0
+          -1.0 -2.0 3.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 1.0 2.0 3.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; -1.0 2.0 3.0 | 0.0 0.0 1.0 | 0.0 1.0
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates -1.0 -2.0 -3.0 -1.0 2.0 -3.0 1.0 -2.0 -3.0 1.0 2.0 -3.0
+        normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0
+        textureCoordinates 2: 1.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          -1.0 -2.0 -3.0 | 0.0 0.0 -1.0 | 1.0 0.0 ;; -1.0 2.0 -3.0 | 0.0 0.0 -1.0 | 1.0 1.0 ;; 1.0 -2.0 -3.0 | 0.0 0.0 -1.0 | 0.0 0.0
+          1.0 -2.0 -3.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; -1.0 2.0 -3.0 | 0.0 0.0 -1.0 | 1.0 1.0 ;; 1.0 2.0 -3.0 | 0.0 0.0 -1.0 | 0.0 1.0
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates 1.0 -2.0 -3.0 1.0 2.0 -3.0 1.0 -2.0 3.0 1.0 2.0 3.0
+        normals 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0
+        textureCoordinates 2: 1.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          1.0 -2.0 -3.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 1.0 2.0 -3.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 1.0 -2.0 3.0 | 1.0 0.0 0.0 | 0.0 0.0
+          1.0 -2.0 3.0 | 1.0 0.0 0.0 | 0.0 0.0 ;; 1.0 2.0 -3.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 1.0 2.0 3.0 | 1.0 0.0 0.0 | 0.0 1.0
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates -1.0 -2.0 3.0 -1.0 2.0 3.0 -1.0 -2.0 -3.0 -1.0 2.0 -3.0
+        normals -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+        textureCoordinates 2: 1.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          -1.0 -2.0 3.0 | -1.0 0.0 0.0 | 1.0 0.0 ;; -1.0 2.0 3.0 | -1.0 0.0 0.0 | 1.0 1.0 ;; -1.0 -2.0 -3.0 | -1.0 0.0 0.0 | 0.0 0.0
+          -1.0 -2.0 -3.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; -1.0 2.0 3.0 | -1.0 0.0 0.0 | 1.0 1.0 ;; -1.0 2.0 -3.0 | -1.0 0.0 0.0 | 0.0 1.0
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates 1.0 2.0 3.0 1.0 2.0 -3.0 -1.0 2.0 3.0 -1.0 2.0 -3.0
+        normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+        textureCoordinates 2: 1.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          1.0 2.0 3.0 | 0.0 1.0 0.0 | 1.0 0.0 ;; 1.0 2.0 -3.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; -1.0 2.0 3.0 | 0.0 1.0 0.0 | 0.0 0.0
+          -1.0 2.0 3.0 | 0.0 1.0 0.0 | 0.0 0.0 ;; 1.0 2.0 -3.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; -1.0 2.0 -3.0 | 0.0 1.0 0.0 | 0.0 1.0
+    Shape
+      appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+      geometry triangles source=TriangleStripArray vertices=4 indices=-
+        coordinates -1.0 -2.0 3.0 -1.0 -2.0 -3.0 1.0 -2.0 3.0 1.0 -2.0 -3.0
+        normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+        textureCoordinates 2: 0.0 1.0 0.0 0.0 1.0 1.0 1.0 0.0
+        coordinateIndices -
+        normalIndices -
+        textureCoordinateIndices -
+        triangles 2
+          -1.0 -2.0 3.0 | 0.0 -1.0 0.0 | 0.0 1.0 ;; -1.0 -2.0 -3.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 1.0 -2.0 3.0 | 0.0 -1.0 0.0 | 1.0 1.0
+          1.0 -2.0 3.0 | 0.0 -1.0 0.0 | 1.0 1.0 ;; -1.0 -2.0 -3.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 1.0 -2.0 -3.0 | 0.0 -1.0 0.0 | 1.0 0.0
+end box1
+case wall1
+  BranchGroup
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 0.0 -3.75 0.0 0.0 0.0 500.0 0.0 0.0 500.0 0.0 -3.75
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates -
+          coordinateIndices 3 2 1 3 1 0
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            500.0 0.0 -3.75 | 0.0 -1.0 0.0 | - ;; 500.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | -
+            500.0 0.0 -3.75 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 -3.75 | 0.0 -1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 0.0 0.0 0.0 0.0 3.75 500.0 0.0 3.75 500.0 0.0 0.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates -
+          coordinateIndices 3 2 1 3 1 0
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            500.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 500.0 0.0 3.75 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 3.75 | 0.0 -1.0 0.0 | -
+            500.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 3.75 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedQuadArray vertices=12 indices=12
+          coordinates 0.0 0.0 -3.75 0.0 0.0 0.0 0.0 250.0 0.0 0.0 250.0 -3.75 500.0 0.0 0.0 500.0 0.0 -3.75 500.0 250.0 -3.75 500.0 250.0 0.0 500.0 0.0 -3.75 0.0 0.0 -3.75 0.0 250.0 -3.75 500.0 250.0 -3.75
+          normals -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 -0.0 0.0 1.0 -0.0 0.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 3 4 5 6 7 5 0 3 6
+          normalIndices 0 0 0 1 2 2 2 3 4 4 4 5
+          textureCoordinateIndices -
+          triangles 6
+            0.0 0.0 -3.75 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 250.0 0.0 | -1.0 0.0 0.0 | -
+            0.0 0.0 -3.75 | -1.0 0.0 0.0 | - ;; 0.0 250.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 250.0 -3.75 | -1.0 0.0 0.0 | -
+            500.0 0.0 0.0 | 1.0 -0.0 0.0 | - ;; 500.0 0.0 -3.75 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 -3.75 | 1.0 -0.0 0.0 | -
+            500.0 0.0 0.0 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 -3.75 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 0.0 | 1.0 -0.0 0.0 | -
+            500.0 0.0 -3.75 | 0.0 0.0 -1.0 | - ;; 0.0 0.0 -3.75 | 0.0 0.0 -1.0 | - ;; 0.0 250.0 -3.75 | 0.0 0.0 -1.0 | -
+            500.0 0.0 -3.75 | 0.0 0.0 -1.0 | - ;; 0.0 250.0 -3.75 | 0.0 0.0 -1.0 | - ;; 500.0 250.0 -3.75 | 0.0 0.0 -1.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedQuadArray vertices=12 indices=12
+          coordinates 0.0 0.0 0.0 0.0 0.0 3.75 0.0 250.0 3.75 0.0 250.0 0.0 0.0 0.0 3.75 500.0 0.0 3.75 500.0 250.0 3.75 0.0 250.0 3.75 500.0 0.0 3.75 500.0 0.0 0.0 500.0 250.0 0.0 500.0 250.0 3.75
+          normals -1.0 0.0 0.0 -1.0 0.0 0.0 0.0 -0.0 1.0 0.0 -0.0 1.0 1.0 -0.0 0.0 1.0 -0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 3 1 5 6 2 5 9 10 6
+          normalIndices 0 0 0 1 2 2 2 3 4 4 4 5
+          textureCoordinateIndices -
+          triangles 6
+            0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 3.75 | -1.0 0.0 0.0 | - ;; 0.0 250.0 3.75 | -1.0 0.0 0.0 | -
+            0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 250.0 3.75 | -1.0 0.0 0.0 | - ;; 0.0 250.0 0.0 | -1.0 0.0 0.0 | -
+            0.0 0.0 3.75 | 0.0 -0.0 1.0 | - ;; 500.0 0.0 3.75 | 0.0 -0.0 1.0 | - ;; 500.0 250.0 3.75 | 0.0 -0.0 1.0 | -
+            0.0 0.0 3.75 | 0.0 -0.0 1.0 | - ;; 500.0 250.0 3.75 | 0.0 -0.0 1.0 | - ;; 0.0 250.0 3.75 | 0.0 -0.0 1.0 | -
+            500.0 0.0 3.75 | 1.0 -0.0 0.0 | - ;; 500.0 0.0 0.0 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 0.0 | 1.0 -0.0 0.0 | -
+            500.0 0.0 3.75 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 0.0 | 1.0 -0.0 0.0 | - ;; 500.0 250.0 3.75 | 1.0 -0.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 250.0 -3.75 0.0 250.0 0.0 500.0 250.0 0.0 500.0 250.0 -3.75
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 0 2 3
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            0.0 250.0 -3.75 | 0.0 1.0 0.0 | - ;; 0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 500.0 250.0 0.0 | 0.0 1.0 0.0 | -
+            0.0 250.0 -3.75 | 0.0 1.0 0.0 | - ;; 500.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 500.0 250.0 -3.75 | 0.0 1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 250.0 0.0 0.0 250.0 3.75 500.0 250.0 3.75 500.0 250.0 0.0
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 0 2 3
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 250.0 3.75 | 0.0 1.0 0.0 | - ;; 500.0 250.0 3.75 | 0.0 1.0 0.0 | -
+            0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 500.0 250.0 3.75 | 0.0 1.0 0.0 | - ;; 500.0 250.0 0.0 | 0.0 1.0 0.0 | -
+    Shape
+      appearance material=- transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+      geometry lines source=IndexedLineStripArray vertices=8 indices=18
+        coordinates 0.0 0.0 -3.75 500.0 0.0 -3.75 500.0 0.0 3.75 0.0 0.0 3.75 0.0 250.0 -3.75 500.0 250.0 -3.75 500.0 250.0 3.75 0.0 250.0 3.75
+        normals -
+        textureCoordinates -
+        coordinateIndices 0 1 2 3 0 4 5 6 7 4 0 4 1 5 3 7 2 6
+        normalIndices -
+        textureCoordinateIndices -
+        segments 12
+          0.0 0.0 -3.75 | - | - ;; 500.0 0.0 -3.75 | - | -
+          500.0 0.0 -3.75 | - | - ;; 500.0 0.0 3.75 | - | -
+          500.0 0.0 3.75 | - | - ;; 0.0 0.0 3.75 | - | -
+          0.0 0.0 3.75 | - | - ;; 0.0 0.0 -3.75 | - | -
+          0.0 250.0 -3.75 | - | - ;; 500.0 250.0 -3.75 | - | -
+          500.0 250.0 -3.75 | - | - ;; 500.0 250.0 3.75 | - | -
+          500.0 250.0 3.75 | - | - ;; 0.0 250.0 3.75 | - | -
+          0.0 250.0 3.75 | - | - ;; 0.0 250.0 -3.75 | - | -
+          0.0 0.0 -3.75 | - | - ;; 0.0 250.0 -3.75 | - | -
+          500.0 0.0 -3.75 | - | - ;; 500.0 250.0 -3.75 | - | -
+          0.0 0.0 3.75 | - | - ;; 0.0 250.0 3.75 | - | -
+          500.0 0.0 3.75 | - | - ;; 500.0 250.0 3.75 | - | -
+end wall1
+case wall2
+  BranchGroup
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 4.0 0.0 -3.0 0.0 0.0 0.0 300.0 0.0 400.0 304.0 0.0 397.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates -
+          coordinateIndices 3 2 1 3 1 0
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            304.0 0.0 397.0 | 0.0 -1.0 0.0 | - ;; 300.0 0.0 400.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | -
+            304.0 0.0 397.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 -3.0 | 0.0 -1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 0.0 0.0 -4.0 0.0 3.0 296.0 0.0 403.0 300.0 0.0 400.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates -
+          coordinateIndices 3 2 1 3 1 0
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            300.0 0.0 400.0 | 0.0 -1.0 0.0 | - ;; 296.0 0.0 403.0 | 0.0 -1.0 0.0 | - ;; -4.0 0.0 3.0 | 0.0 -1.0 0.0 | -
+            300.0 0.0 400.0 | 0.0 -1.0 0.0 | - ;; -4.0 0.0 3.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 -1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedQuadArray vertices=12 indices=12
+          coordinates 4.0 0.0 -3.0 0.0 0.0 0.0 0.0 250.0 0.0 4.0 250.0 -3.0 300.0 0.0 400.0 304.0 0.0 397.0 304.0 250.0 397.0 300.0 250.0 400.0 304.0 0.0 397.0 4.0 0.0 -3.0 4.0 250.0 -3.0 304.0 250.0 397.0
+          normals -0.59999996 0.0 -0.79999995 -0.59999996 0.0 -0.79999995 0.59999996 0.0 0.79999995 0.59999996 0.0 0.79999995 0.8 0.0 -0.6 0.8 0.0 -0.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 3 4 5 6 7 5 0 3 6
+          normalIndices 0 0 0 1 2 2 2 3 4 4 4 5
+          textureCoordinateIndices -
+          triangles 6
+            4.0 0.0 -3.0 | -0.59999996 0.0 -0.79999995 | - ;; 0.0 0.0 0.0 | -0.59999996 0.0 -0.79999995 | - ;; 0.0 250.0 0.0 | -0.59999996 0.0 -0.79999995 | -
+            4.0 0.0 -3.0 | -0.59999996 0.0 -0.79999995 | - ;; 0.0 250.0 0.0 | -0.59999996 0.0 -0.79999995 | - ;; 4.0 250.0 -3.0 | -0.59999996 0.0 -0.79999995 | -
+            300.0 0.0 400.0 | 0.59999996 0.0 0.79999995 | - ;; 304.0 0.0 397.0 | 0.59999996 0.0 0.79999995 | - ;; 304.0 250.0 397.0 | 0.59999996 0.0 0.79999995 | -
+            300.0 0.0 400.0 | 0.59999996 0.0 0.79999995 | - ;; 304.0 250.0 397.0 | 0.59999996 0.0 0.79999995 | - ;; 300.0 250.0 400.0 | 0.59999996 0.0 0.79999995 | -
+            304.0 0.0 397.0 | 0.8 0.0 -0.6 | - ;; 4.0 0.0 -3.0 | 0.8 0.0 -0.6 | - ;; 4.0 250.0 -3.0 | 0.8 0.0 -0.6 | -
+            304.0 0.0 397.0 | 0.8 0.0 -0.6 | - ;; 4.0 250.0 -3.0 | 0.8 0.0 -0.6 | - ;; 304.0 250.0 397.0 | 0.8 0.0 -0.6 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedQuadArray vertices=12 indices=12
+          coordinates 0.0 0.0 0.0 -4.0 0.0 3.0 -4.0 250.0 3.0 0.0 250.0 0.0 -4.0 0.0 3.0 296.0 0.0 403.0 296.0 250.0 403.0 -4.0 250.0 3.0 296.0 0.0 403.0 300.0 0.0 400.0 300.0 250.0 400.0 296.0 250.0 403.0
+          normals -0.59999996 0.0 -0.79999995 -0.59999996 0.0 -0.79999995 -0.8 0.0 0.6 -0.8 0.0 0.6 0.59999996 0.0 0.79999995 0.59999996 0.0 0.79999995 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 3 1 5 6 2 5 9 10 6
+          normalIndices 0 0 0 1 2 2 2 3 4 4 4 5
+          textureCoordinateIndices -
+          triangles 6
+            0.0 0.0 0.0 | -0.59999996 0.0 -0.79999995 | - ;; -4.0 0.0 3.0 | -0.59999996 0.0 -0.79999995 | - ;; -4.0 250.0 3.0 | -0.59999996 0.0 -0.79999995 | -
+            0.0 0.0 0.0 | -0.59999996 0.0 -0.79999995 | - ;; -4.0 250.0 3.0 | -0.59999996 0.0 -0.79999995 | - ;; 0.0 250.0 0.0 | -0.59999996 0.0 -0.79999995 | -
+            -4.0 0.0 3.0 | -0.8 0.0 0.6 | - ;; 296.0 0.0 403.0 | -0.8 0.0 0.6 | - ;; 296.0 250.0 403.0 | -0.8 0.0 0.6 | -
+            -4.0 0.0 3.0 | -0.8 0.0 0.6 | - ;; 296.0 250.0 403.0 | -0.8 0.0 0.6 | - ;; -4.0 250.0 3.0 | -0.8 0.0 0.6 | -
+            296.0 0.0 403.0 | 0.59999996 0.0 0.79999995 | - ;; 300.0 0.0 400.0 | 0.59999996 0.0 0.79999995 | - ;; 300.0 250.0 400.0 | 0.59999996 0.0 0.79999995 | -
+            296.0 0.0 403.0 | 0.59999996 0.0 0.79999995 | - ;; 300.0 250.0 400.0 | 0.59999996 0.0 0.79999995 | - ;; 296.0 250.0 403.0 | 0.59999996 0.0 0.79999995 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 4.0 250.0 -3.0 0.0 250.0 0.0 300.0 250.0 400.0 304.0 250.0 397.0
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 0 2 3
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            4.0 250.0 -3.0 | 0.0 1.0 0.0 | - ;; 0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 300.0 250.0 400.0 | 0.0 1.0 0.0 | -
+            4.0 250.0 -3.0 | 0.0 1.0 0.0 | - ;; 300.0 250.0 400.0 | 0.0 1.0 0.0 | - ;; 304.0 250.0 397.0 | 0.0 1.0 0.0 | -
+    Group
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=0.0 cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=IndexedTriangleArray vertices=4 indices=6
+          coordinates 0.0 250.0 0.0 -4.0 250.0 3.0 296.0 250.0 403.0 300.0 250.0 400.0
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates -
+          coordinateIndices 0 1 2 0 2 3
+          normalIndices 0 1 2 0 2 3
+          textureCoordinateIndices -
+          triangles 2
+            0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; -4.0 250.0 3.0 | 0.0 1.0 0.0 | - ;; 296.0 250.0 403.0 | 0.0 1.0 0.0 | -
+            0.0 250.0 0.0 | 0.0 1.0 0.0 | - ;; 296.0 250.0 403.0 | 0.0 1.0 0.0 | - ;; 300.0 250.0 400.0 | 0.0 1.0 0.0 | -
+    Shape
+      appearance material=- transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+      geometry lines source=IndexedLineStripArray vertices=8 indices=18
+        coordinates 4.0 0.0 -3.0 304.0 0.0 397.0 296.0 0.0 403.0 -4.0 0.0 3.0 4.0 250.0 -3.0 304.0 250.0 397.0 296.0 250.0 403.0 -4.0 250.0 3.0
+        normals -
+        textureCoordinates -
+        coordinateIndices 0 1 2 3 0 4 5 6 7 4 0 4 1 5 3 7 2 6
+        normalIndices -
+        textureCoordinateIndices -
+        segments 12
+          4.0 0.0 -3.0 | - | - ;; 304.0 0.0 397.0 | - | -
+          304.0 0.0 397.0 | - | - ;; 296.0 0.0 403.0 | - | -
+          296.0 0.0 403.0 | - | - ;; -4.0 0.0 3.0 | - | -
+          -4.0 0.0 3.0 | - | - ;; 4.0 0.0 -3.0 | - | -
+          4.0 250.0 -3.0 | - | - ;; 304.0 250.0 397.0 | - | -
+          304.0 250.0 397.0 | - | - ;; 296.0 250.0 403.0 | - | -
+          296.0 250.0 403.0 | - | - ;; -4.0 250.0 3.0 | - | -
+          -4.0 250.0 3.0 | - | - ;; 4.0 250.0 -3.0 | - | -
+          4.0 0.0 -3.0 | - | - ;; 4.0 250.0 -3.0 | - | -
+          304.0 0.0 397.0 | - | - ;; 304.0 250.0 397.0 | - | -
+          -4.0 0.0 3.0 | - | - ;; -4.0 250.0 3.0 | - | -
+          296.0 0.0 403.0 | - | - ;; 296.0 250.0 403.0 | - | -
+end wall2

@@ -1,0 +1,7 @@
+# The material library is not in the archive and the material it names is never defined
+mtllib absent.mtl
+v 0 0 0
+v 10 0 0
+v 0 10 0
+usemtl nothing
+f 1 2 3

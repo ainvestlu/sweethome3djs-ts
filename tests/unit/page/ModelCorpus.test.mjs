@@ -1,0 +1,53 @@
+// The loader corpus of plan 5 (page-code wave, plan 5, Task 1, ruling P5-E): what the model loaders of the base (75b6238: ModelManager.js, ModelLoader.js, OBJLoader.js, DAELoader.js, Max3DSLoader.js)
+// do with the hand-written files of tests/unit/fixtures/page/models/ and with the 93 models of the default catalogue (sh3djs/resources/models/*.zip), played on the harness (tests/unit/support/model-corpus.mjs:
+// ModelManager.load on the stub's asynchronous request and timers, the scene printed in the format of scene-dump.mjs).
+//
+// The two fixture files `corpus-base.txt` and `catalogue-base.txt` are a SNAPSHOT of the base, not an oracle: one line per model, `<name> TAB <outcome> TAB <digest>`, the outcome the scene's
+// shape and triangle counts (or the error, or a hang) and the digest the first 16 hex digits of the sha256 of the scene's dump. They exist so that each loader task of plan 5 can show that the
+// converted loaders give the same scene as the base for every model, "but for numbered defects" (P5-E): where a task fixes a defect it updates the line of the model it changes, in the same commit
+// and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
+// Java3D) is built on Task 1's harness by the tasks that convert them.
+//
+// What the base does with the hand-written files (the reason of each is the file's own content):
+//  - obj-groups (two groups and an object, smoothing, two materials, a texture), 3ds-box, dae-triangle, dae-nested-transforms, obj-missing-material and obj-missing-texture load;
+//  - 3ds-truncated, dae-external-reference, obj-bad-numbers and obj-empty are refused with "Unsupported 3D format" (every loader gave an empty scene);
+//  - obj-negative-indices (a polygon of five vertices with relative indices and normals but no texture coordinates) makes the Triangulator throw a TypeError inside a timer callback: the
+//    observer is never told and the loader's queue stays busy (a hang): a base defect for the task of OBJLoader.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CORPUS_DIR, catalogueLines, corpusLines, corpusFolders } from '../support/model-corpus.mjs';
+import { box3ds, truncated3ds } from '../support/make-3ds.mjs';
+
+const read = (name) => fs.readFileSync(path.join(CORPUS_DIR, name), 'utf8').trimEnd().split('\n');
+
+test('the 3DS files of the corpus are the bytes tests/unit/support/make-3ds.mjs writes', () => {
+  assert.ok(fs.readFileSync(path.join(CORPUS_DIR, '3ds-box', 'model.3ds')).equals(box3ds()));
+  assert.ok(fs.readFileSync(path.join(CORPUS_DIR, '3ds-truncated', 'model.3ds')).equals(truncated3ds()));
+  // the truncated file is a prefix of the box file, cut inside a chunk whose header promises more
+  assert.ok(box3ds().subarray(0, truncated3ds().length).equals(truncated3ds()));
+  assert.ok(box3ds().length > truncated3ds().length);
+});
+
+test('the corpus: 11 models, each a few KB, and the base\'s outcome for each as the snapshot records it', () => {
+  const folders = corpusFolders();
+  assert.equal(folders.length, 11);
+  for (const { name, files } of folders) {
+    const size = Object.values(files).reduce((sum, bytes) => sum + bytes.length, 0);
+    assert.ok(size < 4096, `${name} holds ${size} bytes`);
+  }
+  const lines = corpusLines();
+  assert.deepEqual(lines, read('corpus-base.txt'));
+  const outcome = new Map(lines.map((line) => line.split('\t')).map(([name, summary]) => [name, summary]));
+  assert.match(outcome.get('obj-groups'), /^loaded: 3 shapes, 6 triangles$/);
+  assert.match(outcome.get('3ds-truncated'), /^error: Unsupported 3D format$/);
+  assert.match(outcome.get('obj-negative-indices'), /^hung: the observer was never told thrown: TypeError/);
+});
+
+test('the catalogue: every one of the 93 models loads at the base, to the scene the snapshot records', () => {
+  const lines = catalogueLines();
+  assert.equal(lines.length, 93);
+  assert.deepEqual(lines, read('catalogue-base.txt'));
+  assert.equal(lines.filter((line) => line.split('\t')[1].startsWith('loaded: ')).length, 93);
+});
