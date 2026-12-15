@@ -166,12 +166,12 @@
   },
   "sh3djs/src/DirectHomeRecorder.ts": {
     "lines": {
-      "covered": 486,
-      "total": 486
+      "covered": 489,
+      "total": 489
     },
     "branches": {
-      "covered": 136,
-      "total": 136
+      "covered": 138,
+      "total": 138
     },
     "functions": {
       "covered": 33,

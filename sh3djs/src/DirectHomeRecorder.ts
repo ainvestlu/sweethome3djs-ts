@@ -200,12 +200,15 @@ class DirectHomeRecorder extends HomeRecorder {
     }
 
     /**
-     * Adds to <code>entries</code> the entry of <code>content</code> if it is a local content or the entry of one, and returns whether it is.
+     * Adds to <code>entries</code> the entry of <code>content</code>, once, if it is a local content or the entry of one, and returns whether it is.
      */
     private static addLocalEntry(entries: LocalContentEntry[], content: URLContent): boolean {
         const local = content.isJAREntry() ? URLContent.fromURL(content.getJAREntryURL()) : content;
         if (local instanceof LocalURLContent) {
-            entries.push({content: content, local: local});
+            // A content reached twice (the same icon on two pieces of furniture) is saved once, as the base kept each content once
+            if (!entries.some((entry: LocalContentEntry): boolean => entry.content === content)) {
+                entries.push({content: content, local: local});
+            }
             return true;
         }
         return false;

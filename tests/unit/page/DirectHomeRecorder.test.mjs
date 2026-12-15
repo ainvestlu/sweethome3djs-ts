@@ -485,6 +485,11 @@ const WRITE_CASES = {
       const archive = page.BlobURLContent.fromBlob(new page.Blob([zipOf([{ name: 'plan.png', data: Buffer.from('plan') }, { name: 'models/model.obj', data: Buffer.from('model') }])], { type: 'application/zip' }));
       return [jarOf(page, archive, 'plan.png'), jarOf(page, archive, 'models/model.obj'), blobOf(page, 'c')];
     }],
+    // one content object reached by two properties is written once (DHR:65-72: the base collects each content once)
+    [SERVER_WRITE, (page) => {
+      const shared = blobOf(page, 'shared');
+      return [shared, shared, blobOf(page, 'c')];
+    }],
     // the base keeps the first local content of a URL: a simple content of the same URL does not hide the blob (DHR:69-72), and two local contents of one URL are written once
     [SERVER_WRITE, (page) => {
       const blob = blobOf(page, 'shared');
@@ -540,7 +545,7 @@ test('the resources are written where they are left unwritten: counted by the re
   assert.deepEqual([await written(database, 0), await written(database, 1)], [[3, 0, 0], [0, 1, 0]]);
   assert.deepEqual([await written(recovery, 0), await written(recovery, 1), await written(recovery, 2)], [[0, 3, 0], [0, 0, 0], [0, 3, 0]]);
   assert.deepEqual([await written(saved, 0), await written(saved, 1), await written(saved, 2), await written(saved, 3)], [[2, 0, 0], [0, 0, 2], [0, 2, 0], [0, 2, 0]]);
-  assert.deepEqual([await written(entries, 0), await written(entries, 1), await written(entries, 2), await written(entries, 3), await written(entries, 4)], [[3, 0, 0], [2, 0, 0], [2, 0, 0], [3, 0, 0], [1, 0, 0]]);
+  assert.deepEqual([await written(entries, 0), await written(entries, 1), await written(entries, 2), await written(entries, 3), await written(entries, 4), await written(entries, 5)], [[3, 0, 0], [2, 0, 0], [2, 0, 0], [2, 0, 0], [3, 0, 0], [1, 0, 0]]);
 });
 
 test('a save whose home cannot be written, or whose resource cannot be read, tells homeError and can be aborted (DHR:121-128, :245-247, :153-160)', async () => {
