@@ -8,6 +8,8 @@
 // and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
 // Java3D) is built on Task 1's harness by the tasks that convert them.
 //
+// Task 4 (Max3DSLoader.ts and DAELoader.ts, defects 753-776) changed the digest of dae-triangle (defect 761: the first primitive of a document gets the normals Java3D generates; the base's had none)
+// and of dae-nested-transforms (defect 769: the transforms are multiplied in doubles), and no outcome; 3ds-box is as before. The Java oracle of the two loaders is Max3DSLoader.test.mjs and DAELoader.test.mjs.
 // Task 3 (OBJLoader.ts and ModelLoader.ts, defects 744-752) changed obj-negative-indices (it loads: a relative index counts back, defect 746) and the digest of 49 catalogue lines, the models whose
 // materials have an illumination model below 2 (defect 749: no specular colour, a shininess of 1); no outcome of the catalogue changed. The Java oracle of the OBJ loader is OBJLoader.test.mjs.
 // Task 2 (scene3d.ts, defect 737: the flat normals GeometryInfo3D generates are computed in float, as Java3D's NormalGenerator does) changed the digest of 82 of the catalogue's 93 lines

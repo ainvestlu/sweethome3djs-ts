@@ -1,22 +1,22 @@
 // The 3DS files of tests/unit/fixtures/page/models/3ds-box and 3ds-truncated (page-code wave, plan 5, Task 1, ruling P5-E): written by hand from the
 // 3DS chunk layout (a chunk is a little-endian uint16 id, a uint32 length that counts its own 6 header bytes, then its data or its sub-chunks), so
 // that no tool's output is in the corpus. `node tests/unit/support/make-3ds.mjs` rewrites the two files; the test of the corpus checks the
-// committed bytes are what this prints.
+// committed bytes are what this prints. The helpers (`chunk`, `u16`, `u32`, `f32`, `text`) are exported for tests/unit/support/max3ds-cases.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const chunk = (id, ...parts) => {
+export const chunk = (id, ...parts) => {
   const data = Buffer.concat(parts);
   const header = Buffer.alloc(6);
   header.writeUInt16LE(id, 0);
   header.writeUInt32LE(6 + data.length, 2);
   return Buffer.concat([header, data]);
 };
-const u16 = (v) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };
-const u32 = (v) => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; };
-const f32 = (...values) => { const b = Buffer.alloc(4 * values.length); values.forEach((v, i) => b.writeFloatLE(v, 4 * i)); return b; };
-const text = (s) => Buffer.from(`${s}\0`, 'latin1');
+export const u16 = (v) => { const b = Buffer.alloc(2); b.writeUInt16LE(v); return b; };
+export const u32 = (v) => { const b = Buffer.alloc(4); b.writeUInt32LE(v); return b; };
+export const f32 = (...values) => { const b = Buffer.alloc(4 * values.length); values.forEach((v, i) => b.writeFloatLE(v, 4 * i)); return b; };
+export const text = (s) => Buffer.from(`${s}\0`, 'latin1');
 
 // A box of 10 x 10 x 10 with 12 faces, texture coordinates for its 8 corners and one material, "paint"
 const CORNERS = [[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0], [0, 0, 10], [10, 0, 10], [10, 10, 10], [0, 10, 10]];

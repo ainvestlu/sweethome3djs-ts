@@ -71,10 +71,11 @@ export const archiveOfCase = (files) => archiveOf(Object.fromEntries(Object.entr
 export const objCases = () => Object.entries(OBJ_CASES).map(([name, files]) => ({ name, bytes: archiveOfCase(files) }));
 
 /**
- * Loads the archive `bytes` with the page's OBJLoader itself (not through ModelManager, which tries the other loaders after an empty scene), asynchronously as the
- * editor does, on a page of model-corpus.mjs. Returns `{ scene }` (the dump), `{ error }` (what modelError got) or `{ hung: true }`; `thrown` holds what escaped a timer.
+ * Loads the archive `bytes` with the page's loader `loaderName` itself (`OBJLoader`, `Max3DSLoader` or `DAELoader`; not through ModelManager, which tries the other loaders after an
+ * empty scene), asynchronously as the editor does, on a page of model-corpus.mjs. Returns `{ scene }` (the dump), `{ error }` (what modelError got) or `{ hung: true }`; `thrown` holds
+ * what escaped a timer.
  */
-export function loadObj(page, bytes, synchronous = false) {
+export function loadWith(page, loaderName, bytes, synchronous = false) {
   page.xhr.files.set(MODEL_URL, bytes);
   const outcome = { thrown: [], calls: [] };
   const run = (action) => {
@@ -84,7 +85,7 @@ export function loadObj(page, bytes, synchronous = false) {
       outcome.thrown.push(`${e.constructor.name}: ${e.message}`);
     }
   };
-  run(() => new page.OBJLoader().load(MODEL_URL, synchronous, {
+  run(() => new page[loaderName]().load(MODEL_URL, synchronous, {
     modelLoaded: (model) => { outcome.calls.push('modelLoaded'); outcome.model = model; outcome.scene = dumpScene(page, model); },
     modelError: (error) => { outcome.calls.push('modelError'); outcome.error = typeof error === 'string' ? error : `${error.constructor.name}: ${error.message}`; },
     progression() {},
@@ -97,6 +98,9 @@ export function loadObj(page, bytes, synchronous = false) {
   }
   return outcome;
 }
+
+/** The same for the OBJ loader. */
+export const loadObj = (page, bytes, synchronous = false) => loadWith(page, 'OBJLoader', bytes, synchronous);
 
 /** The shapes of a dump (the page's or Java's) with the texture's size and the specular colour's text dropped, as `canonicalCase` reads them. */
 const shapesOf = (lines) => canonicalCase(lines.map((line) => line.replace(/texture=\d+x\d+/, 'texture=image'))).shapes;

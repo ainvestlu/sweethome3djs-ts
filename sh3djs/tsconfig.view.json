@@ -23,7 +23,10 @@
     "src/view/ResourceAction.ts",
     "src/view/TextureManager.ts",
     "src/view/scene3d.ts",
+    "src/view/DoubleMatrix.ts",
     "src/view/ModelLoader.ts",
-    "src/view/OBJLoader.ts"
+    "src/view/OBJLoader.ts",
+    "src/view/Max3DSLoader.ts",
+    "src/view/DAELoader.ts"
   ]
 }
