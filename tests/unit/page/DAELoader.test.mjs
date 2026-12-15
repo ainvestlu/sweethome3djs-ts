@@ -19,7 +19,7 @@ const CASES = [...corpusFolders().filter(({ name }) => name.startsWith('dae-')).
 // the files that give their normals: the page's scene must have Java's normals, not only its triangles
 const WITH_NORMALS = ['dae-triangles', 'dae-normals-in-vertices', 'dae-normals-order'];
 // the cases the page does not read as Java does, each ruled
-const RULED = ['dae-doctype', 'dae-polygons-hole'];
+const RULED = ['dae-doctype', 'dae-polygons-hole', 'dae-undeclared-latin1'];
 
 /** The outcome of the page's loader on a case of dae-cases.mjs. */
 const loadCase = (name) => loadWith(modelPage(), 'DAELoader', CASES.find((one) => one.name === `dae-${name}`).bytes);
@@ -35,7 +35,7 @@ test('the corpus and the cases: the page builds the scene Java builds (nodes, sh
     const outcome = loadWith(modelPage(), 'DAELoader', bytes);
     assert.deepEqual(outcome.thrown, [], name);
     assert.equal(outcome.calls.join(), 'modelLoaded', name);
-    if (java.some((line) => line.trim().startsWith('!'))) {
+    if (java.some((line) => line.trim().startsWith('!')) && !RULED.includes(name)) {
       // Java's loader throws (SAXException, IncorrectFormat3DException, an exception of its own for a number or a missing attribute): the page's gives the empty scene, which ModelManager turns
       // into "Unsupported 3D format"
       assert.equal(shapeCount(lines(outcome)), 0, name);
@@ -178,10 +178,11 @@ test('the names are read as UTF-8 when the document declares UTF-8 or nothing, a
   assert.deepEqual(names(loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': undeclared })).model), ['café à l’eau', 'pièce']);
 });
 
-test('bytes that are not UTF-8 in a document read as UTF-8 refuse it, as Java refuses it (defect 772)', () => {
-  // base DAELoader.js read the binary string whatever its bytes, so a Latin-1 file with no XML declaration loaded; Java's parser reads it as UTF-8 and fails (`Can't parse XML stream`, the case of the fixture)
+test('bytes that are not UTF-8 in a document read as UTF-8 are read as the binary string, as the base reads them, where Java refuses the file (restored, P5-T4-12)', () => {
+  // base DAELoader.js read the binary string whatever its bytes: a Latin-1 file with no XML declaration loaded with `café`; Java's parser reads it as UTF-8 and fails (`Can't parse XML stream`, the case of the fixture)
   assert.ok(javaLines('undeclared-latin1').some((line) => line.trim().startsWith('!')));
-  assert.equal(shapeCount(lines(loadCase('undeclared-latin1'))), 0);
+  assert.equal(shapeCount(lines(loadCase('undeclared-latin1'))), 1);
+  assert.deepEqual(names(loadCase('undeclared-latin1').model), ['café', 'pièce']);
 });
 
 test('the SketchUp version is read by its leading digits as the base reads it: "6 Pro" is 6 and reverses the transparency (restored, P5-T4-11)', () => {

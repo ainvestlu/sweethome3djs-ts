@@ -35,7 +35,7 @@ class DAELoader extends ModelLoader {
     /**
      * Returns the text of a content read as a binary string (one character for each byte): decoded as UTF-8 unless its XML declaration
      * names another encoding (in any case): the binary string is then the text of an ISO-8859-1 or US-ASCII document.
-     * Bytes that are not UTF-8 in a document that is read as UTF-8 refuse it, as Java's parser does.
+     * Bytes that are not UTF-8 in a document that is read as UTF-8 are read as the binary string too, as the base reads them (Java refuses them).
      */
     private static documentText(binary: string): string {
         const declaration = /^\s*<\?xml[^>]*?\sencoding\s*=\s*["']([^"']+)["']/.exec(binary);
@@ -46,7 +46,11 @@ class DAELoader extends ModelLoader {
         for (let i = 0; i < bytes.length; i++) {
             bytes[i] = binary.charCodeAt(i);
         }
-        return Utf8.decode(bytes, true);
+        try {
+            return Utf8.decode(bytes, true);
+        } catch (ex) {
+            return binary;
+        }
     }
 
     /**
