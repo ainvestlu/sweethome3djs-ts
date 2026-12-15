@@ -139,6 +139,15 @@ test('a face with a vertex index past the vertices is dropped, a mesh left with 
   assert.equal(shapeCount(lines(outcome)), 2);
   const clean = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('part', { vertices: triangle, faces: [[0, 1, 2]] }), mesh('good', { vertices: triangle, faces: [[0, 1, 2]] }))) }));
   assert.deepEqual(unmatchedShapes(lines(outcome), lines(clean)), []);
+  // a face whose index is past the texture coordinates, which the shape reads with the vertex indices, is dropped too (defect 801)
+  const square = [[0, 0, 0], [10, 0, 0], [0, 10, 0], [10, 10, 0]];
+  const uvs = [[0, 0], [1, 0], [0, 1]];
+  const short = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2], [1, 2, 3]], uvs }))) }));
+  const whole = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2]], uvs }))) }));
+  assert.equal(short.calls.join(), 'modelLoaded');
+  assert.equal(shapeCount(lines(short)), 1);
+  assert.doesNotMatch(short.scene, /\?/);
+  assert.deepEqual(unmatchedShapes(lines(short), lines(whole)), []);
 });
 
 test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {

@@ -779,8 +779,10 @@ namespace Max3DSLoader {
             if (vertices == null || mesh.faces == null) {
                 return;
             }
-            // A face with a vertex index past the vertices is left out, and so is a mesh left with no face (P5-T5b-7)
-            const faces = mesh.faces.filter((face: Face3DS): boolean => face.vertexIndices.every((index: number): boolean => index < vertices.length));
+            // A face with a vertex index past the vertices, or past the texture coordinates the shape reads with the same indices, is left out, and so is a mesh left with no face (P5-T5b-7, P5-T5b-10)
+            const textureCoordinates = mesh.textureCoordinates;
+            const indexCount = textureCoordinates == null ? vertices.length : Math.min(vertices.length, textureCoordinates.length);
+            const faces = mesh.faces.filter((face: Face3DS): boolean => face.vertexIndices.every((index: number): boolean => index < indexCount));
             if (faces.length === 0) {
                 return;
             }
@@ -824,7 +826,6 @@ namespace Max3DSLoader {
                 }
             }
 
-            const textureCoordinates = mesh.textureCoordinates;
             let i = 0;
             while (i < faces.length) {
                 const firstMaterial = faces[i].material;

@@ -1,4 +1,4 @@
-// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-775 and 797-798 of docs/FORK.md).
+// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-775 and 797-801 of docs/FORK.md).
 //
 // The oracle is the Java DAELoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' DAE models and for
 // tests/unit/support/dae-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
@@ -159,7 +159,7 @@ test('a primitive with no index is left out and the rest of the file loads, wher
   assert.equal(shapeCount(lines(outcome)), 1);
   // a polylist and polygons with no index are left out too, whatever comes after them
   const nodes = `<node id="a" name="a">${place('h')}</node><node id="b" name="b">${place('i')}</node>`;
-  for (const [tag, indices] of [['polylist', '<vcount></vcount><p></p>'], ['polygons', ''], ['triangles', '<p></p>']]) {
+  for (const [tag, indices] of [['polylist', '<vcount></vcount><p></p>'], ['polygons', ''], ['triangles', '<p></p>'], ['trifans', '<p></p>'], ['tristrips', '<p></p>']]) {
     const mixed = inline(primitiveGeometry('h', tag, indices) + triangle('i'), nodes);
     assert.deepEqual(mixed.thrown, [], tag);
     assert.equal(mixed.calls.join(), 'modelLoaded', tag);
@@ -215,6 +215,61 @@ test('the SketchUp version is read by its leading digits as the base reads it: "
 test('a document that declares another encoding is read in that encoding: ISO-8859-1 reads café, as the base and Java read it', () => {
   // base DAELoader.js read the binary string as it was, which is ISO-8859-1 text; defect 772 decodes UTF-8 only when the document says so or says nothing
   assert.deepEqual(names(loadCase('declared-latin1').model), ['café à l\'eau', 'pièce']);
+});
+
+/** A geometry `id` of the tag with the given indices, whose inputs are the vertices, then (offset 1) two normals and (offset 2) three texture coordinates when `extra` is true. */
+const inputGeometry = (id, tag, indices, { normals = false, texture = false, head = '' } = {}) => geometry(id, `${source(`${id}-pos`, POINTS)}${normals ? source(`${id}-nor`, [0, 0, 1, 0, 1, 0]) : ''}${texture ? source(`${id}-uv`, [0, 0, 1, 0, 1, 1], 2) : ''}`
+  + `<vertices id="${id}-vert"><input semantic="POSITION" source="#${id}-pos"/></vertices><${tag} count="1">${head}<input semantic="VERTEX" source="#${id}-vert" offset="0"/>`
+  + `${normals ? `<input semantic="NORMAL" source="#${id}-nor" offset="1"/>` : ''}${texture ? `<input semantic="TEXCOORD" source="#${id}-uv" offset="${normals ? 2 : 1}"/>` : ''}${indices}</${tag}>`);
+const oneGeometry = (geometries) => inline(geometries + triangle('z'), `<node id="a" name="a">${place('g')}</node><node id="b" name="b">${place('z')}</node>`);
+const countOf = (outcome, kind) => [...outcome.scene.matchAll(new RegExp(`${kind} (\\d+)\\n`, 'g'))].map((match) => Number(match[1]));
+
+test('a face or a segment with a vertex, normal or texture coordinate index past its source is dropped and the rest of the file loads, where the renderer would break on it (P5-T5b-10, defect 801)', () => {
+  // base DAELoader.js and the page before this defect passed the indices through: a vertex index past the vertices threw a TypeError that the catch of the parse turned into the empty scene for the whole file, and a normal or a
+  // texture coordinate one gave a geometry whose index reached nothing (the dump shows `?`), which HTMLCanvas3D.prepareBuffer cannot draw; Java3D refuses the file
+  const cases = {
+    'a vertex': ['<p>0 1 2 0 1 9</p>', {}],
+    'a normal': ['<p>0 0 1 0 2 1  0 0 1 0 2 7</p>', { normals: true }],
+    'a texture coordinate': ['<p>0 0 1 0 2 1  0 0 1 0 2 9</p>', { texture: true }],
+    'a negative one': ['<p>0 0 1 0 2 1  0 0 1 0 2 -1</p>', { normals: true }],
+  };
+  for (const [kind, [indices, options]] of Object.entries(cases)) {
+    // two triangles, the second with the bad index, then a good triangle in the geometry of another node
+    const outcome = oneGeometry(inputGeometry('g', 'triangles', indices, options));
+    assert.deepEqual(outcome.thrown, [], kind);
+    assert.equal(outcome.calls.join(), 'modelLoaded', kind);
+    assert.equal(shapeCount(lines(outcome)), 2, kind);
+    assert.deepEqual(countOf(outcome, 'triangles'), [1, 1], kind);
+    assert.doesNotMatch(outcome.scene, /\?/, kind);
+  }
+  // a primitive left with nothing is skipped (797) and the other geometries load
+  const none = oneGeometry(inputGeometry('g', 'triangles', '<p>0 1 9</p>'));
+  assert.equal(shapeCount(lines(none)), 1);
+  assert.equal(shapeCount(lines(oneGeometry(inputGeometry('g', 'lines', '<p>0 9</p>')))), 1);
+  // every kind of primitive drops its own units: a polylist's face, a strip, a fan, a polygon, a line and the segment of a line strip
+  const kinds = {
+    polylist: [inputGeometry('g', 'polylist', '<vcount>3 3</vcount><p>0 1 2 0 1 8</p>'), 1],
+    tristrips: [inputGeometry('g', 'tristrips', '<p>0 1 2</p><p>0 1 8</p>'), 1],
+    trifans: [inputGeometry('g', 'trifans', '<p>0 1 2</p><p>0 1 8</p>'), 1],
+    polygons: [inputGeometry('g', 'polygons', '<p>0 1 2</p><p>0 1 8</p>'), 1],
+  };
+  for (const [kind, [geometries, expected]] of Object.entries(kinds)) {
+    const outcome = oneGeometry(geometries);
+    assert.equal(outcome.calls.join(), 'modelLoaded', kind);
+    assert.deepEqual(countOf(outcome, 'triangles'), [expected, 1], kind);
+  }
+  const lineKinds = {
+    lines: [inputGeometry('g', 'lines', '<p>0 1 1 2 2 9</p>'), 2],
+    linestrips: [inputGeometry('g', 'linestrips', '<p>0 1 2 9</p>'), 2],
+  };
+  for (const [kind, [geometries, expected]] of Object.entries(lineKinds)) {
+    const outcome = oneGeometry(geometries);
+    assert.equal(outcome.calls.join(), 'modelLoaded', kind);
+    assert.deepEqual(countOf(outcome, 'segments'), [expected], kind);
+    assert.doesNotMatch(outcome.scene, /\?/, kind);
+  }
+  // a file whose indices are all good is untouched: the cases compared with Java above
+  assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'triangles', '<p>0 1 2</p>')), 'triangles'), [1, 1]);
 });
 
 test('an <instance_geometry> of another document is skipped, with no group pushed and none popped, and the rest of the file loads, where Java refuses it (owner-ruled, P5-T5b-3, defects 773 and 798)', () => {

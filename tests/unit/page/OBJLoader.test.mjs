@@ -14,8 +14,8 @@ import { appearancesOf, loadObj, objCases, archiveOfCase, positionDigest, shapeK
 
 const FIXTURES = path.join(CORPUS_DIR);
 const JAVA = parseDump(fs.readFileSync(path.join(FIXTURES, 'obj-java-output.txt'), 'utf8'));
-// the cases Java refuses and the page loads, by the owner's decision (P5-T5b-1, -7), each pinned by its own test below
-const OWNER_RULED = ['obj-bad-numbers', 'obj-index-vertex', 'obj-index-zero', 'obj-index-texture', 'obj-index-normal', 'obj-index-line'];
+// the case Java refuses and the page loads, by the owner's decision (P5-T5b-1, -7), pinned by its own test below; the five obj-index-* cases hold one bad face each, so the page's scene is empty as Java's refusal
+const OWNER_RULED = ['obj-bad-numbers'];
 const TRIANGLE = 'v 0 0 0\nv 10 0 0\nv 0 10 0\n';
 
 /** The shapes of the scene the page's OBJLoader builds for the files (name to text), or the outcome's error. */
@@ -36,7 +36,7 @@ test('the corpus and the extra cases: the page builds the scene Java builds (pos
     } else if (OWNER_RULED.includes(name)) {
       assert.equal(java.some((line) => line.trim().startsWith('!')), true, name);
     } else if (java.some((line) => line.trim().startsWith('!'))) {
-      // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers is refused by the page for its bad faces, P5-T5b-1): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
+      // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers loads, its bad faces dropped, P5-T5b-7): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
       assert.equal(shapeCount(outcome), 0, name);
     } else {
       const page = outcome.scene.split('\n');
@@ -135,6 +135,9 @@ test('a line or a face with an index that is unreadable, zero or past what the f
     assert.equal(shapeCount(outcome), 1, face);
     assert.match(outcome.scene, /triangles 1\n/, face);
   }
+  // 0 is no index, even when a vertex is written after the face (Java counts it back to that vertex)
+  assert.equal(shapeCount(load({ 'm.obj': `${TRIANGLE}f 0 1 2\nv 5 5 5\n` })), 0);
+  assert.equal(shapeCount(load({ 'm.obj': `${TRIANGLE}f 1 2 3\nf 0 1 2\nv 5 5 5\n` })), 1);
   // a model left with nothing to build is the empty scene (no shape)
   for (const face of ['f 1 2 9', 'f 1 2 x', 'l 1 7']) {
     const outcome = load({ 'm.obj': `${TRIANGLE}vt 0 0\nvn 0 0 1\n${face}\n` });

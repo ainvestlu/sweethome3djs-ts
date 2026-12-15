@@ -1436,7 +1436,12 @@ class OBJLoader extends ModelLoader {
      * A negative number counts from the last one parsed: <code>count</code> is the number of those parsed.
      */
     private static parseIndex(string: string, count: number): number {
-        const index = OBJLoader.parseInteger(string) - 1;
+        const number = OBJLoader.parseInteger(string);
+        if (number === 0) {
+            // 0 is no index of an OBJ file (Java counts it back from the elements read, which makes it the first one written after the face)
+            return Number.NaN;
+        }
+        const index = number - 1;
         return index < 0 ? index + count + 1 : index;
     }
 
@@ -1498,10 +1503,8 @@ class OBJLoader extends ModelLoader {
                     const illumination = currentAppearance.getIllumination();
                     currentAppearance.setShininess(illumination === undefined || illumination >= 2 ? Math.max(1, Math.min(shininess, 128)) : 1);
                 } else if (start === "d") {
-                    if (strings[1] === "-halo") {
-                        // Ignore halo transparency
-                        OBJLoader.parseNumber(strings, 2);
-                    } else {
+                    // Ignore halo transparency
+                    if (strings[1] !== "-halo") {
                         // Store transparency opposite value
                         currentAppearance.setTransparency(1 - Math.max(0, OBJLoader.parseNumber(strings, 1)));
                     }

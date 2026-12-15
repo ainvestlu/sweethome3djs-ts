@@ -873,6 +873,44 @@ namespace DAELoader {
         }
 
         /**
+         * Returns the sizes of the whole units of <code>unitSize</code> entries in a list of <code>length</code> entries.
+         */
+        private static units(length: number, unitSize: number): number[] {
+            const sizes: number[] = [];
+            for (let i = 0; i + unitSize <= length; i += unitSize) {
+                sizes.push(unitSize);
+            }
+            return sizes;
+        }
+
+        /**
+         * Returns the units (faces, strips or segments, <code>sizes</code> entries each, one after the other in every list of <code>indices</code>) whose
+         * indices all lie in the range of their list (<code>counts</code>: 0 for a list with no indices to check), with their entries.
+         */
+        private static keepValidUnits(sizes: number[], counts: number[], indices: number[][]): { sizes: number[]; indices: number[][] } {
+            const kept = { sizes: [] as number[], indices: indices.map((): number[] => []) };
+            let start = 0;
+            for (const size of sizes) {
+                const valid = indices.every((list: number[], listIndex: number): boolean => {
+                    for (let k = start; k < start + size && list.length > 0; k++) {
+                        if (!(list[k] >= 0 && list[k] < counts[listIndex])) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+                if (valid) {
+                    kept.sizes.push(size);
+                    indices.forEach((list: number[], listIndex: number): void => {
+                        kept.indices[listIndex].push(...list.slice(start, start + size));
+                    });
+                }
+                start += size;
+            }
+            return kept;
+        }
+
+        /**
          * Returns the triangles or polygons geometry matching the read values,
          * or null for a primitive with no index (P5-T5b-2: it is left out and the rest of the file loads).
          */
@@ -892,17 +930,11 @@ namespace DAELoader {
             if (coordinateIndices.length === 0) {
                 return null;
             }
-            const geometryInfo = new GeometryInfo3D(primitiveType);
-            geometryInfo.setCoordinates(DAEHandler.vectors(geometryVertices, 3));
-            geometryInfo.setCoordinateIndices(coordinateIndices);
-            if (this.geometryNormals != null) {
-                geometryInfo.setNormals(DAEHandler.vectors(this.geometryNormals, 3));
-                geometryInfo.setNormalIndices(this.getIndices(this.geometryNormalOffset));
-            }
-            if (this.geometryTextureCoordinates != null) {
-                geometryInfo.setTextureCoordinates(this.getTextureCoordinates(this.geometryTextureCoordinates));
-                geometryInfo.setTextureCoordinateIndices(this.getIndices(this.geometryTextureCoordinatesOffset));
-            }
+            const coordinates = DAEHandler.vectors(geometryVertices, 3);
+            const normals = this.geometryNormals != null ? DAEHandler.vectors(this.geometryNormals, 3) : null;
+            const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : null;
+            const normalIndices = normals != null ? this.getIndices(this.geometryNormalOffset) : [];
+            const textureCoordinateIndices = textureCoordinates != null ? this.getIndices(this.geometryTextureCoordinatesOffset) : [];
 
             let stripCounts: number[] | null = null;
             if ("tristrips" === name
@@ -935,6 +967,31 @@ namespace DAELoader {
                 if (count !== coordinateIndices.length) {
                     throw new IncorrectFormat3DException("stripCounts sum inconsistent with number of vertices.");
                 }
+            }
+
+            // A face with an index past its vertices, normals or texture coordinates is left out, with the others of its primitive kept (P5-T5b-10)
+            let indices = [coordinateIndices, normalIndices, textureCoordinateIndices];
+            if (stripCounts != null || "triangles" === name) {
+                const kept = DAEHandler.keepValidUnits(stripCounts != null ? stripCounts : DAEHandler.units(coordinateIndices.length, 3),
+                    [coordinates.length, normals != null ? normals.length : 0, textureCoordinates != null ? textureCoordinates.length : 0], indices);
+                if (kept.sizes.length === 0) {
+                    return null;
+                }
+                stripCounts = stripCounts != null ? kept.sizes : null;
+                indices = kept.indices;
+            }
+            const geometryInfo = new GeometryInfo3D(primitiveType);
+            geometryInfo.setCoordinates(coordinates);
+            geometryInfo.setCoordinateIndices(indices[0]);
+            if (normals != null) {
+                geometryInfo.setNormals(normals);
+                geometryInfo.setNormalIndices(indices[1]);
+            }
+            if (textureCoordinates != null) {
+                geometryInfo.setTextureCoordinates(textureCoordinates);
+                geometryInfo.setTextureCoordinateIndices(indices[2]);
+            }
+            if (stripCounts != null) {
                 geometryInfo.setStripCounts(stripCounts);
             }
 
@@ -983,8 +1040,15 @@ namespace DAELoader {
                     coordinatesIndices = noStripCoordinatesIndices;
                     textureCoordinatesIndices = noStripTextureCoordinatesIndices;
                 }
-                return new IndexedLineArray3D(DAEHandler.vectors(geometryVertices, 3), coordinatesIndices,
-                    this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : undefined, textureCoordinatesIndices);
+                const coordinates = DAEHandler.vectors(geometryVertices, 3);
+                const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : undefined;
+                // A segment with an index past its vertices or texture coordinates is left out (P5-T5b-10)
+                const kept = DAEHandler.keepValidUnits(DAEHandler.units(coordinatesIndices.length, 2),
+                    [coordinates.length, textureCoordinatesIndices.length > 0 && textureCoordinates !== undefined ? textureCoordinates.length : 0], [coordinatesIndices, textureCoordinatesIndices]);
+                if (kept.sizes.length === 0) {
+                    return null;
+                }
+                return new IndexedLineArray3D(coordinates, kept.indices[0], textureCoordinates, kept.indices[1]);
             } else {
                 // Ignore lines with an empty index set
                 return null;
