@@ -32,7 +32,26 @@ export const MODEL_NAMES = CASE_NAMES.filter((name) => !REFUSED.includes(name));
  * of a strip, Java's the strip's vertices: 144 for 105).
  */
 export const KNOWN_DIFFERENCES = {
-  'corpus/dae-nested-transforms': ['bounds', 'center', 'front', 'size t', 'norm'],
+  'corpus/dae-nested-transforms': [
+    'bounds',
+    'center',
+    'front',
+    'size t',
+    'norm none true',
+    'norm none false',
+    'norm id true',
+    'norm id false',
+    'norm x30 true',
+    'norm x30 false',
+    'norm x90 true',
+    'norm x90 false',
+    'norm z45 true',
+    'norm z45 false',
+    'norm xz true',
+    'norm xz false',
+    'norm piece 2',
+    'norm piece 3',
+  ],
   'lightSource.zip': ['vcount'],
 };
 

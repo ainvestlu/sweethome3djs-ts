@@ -8515,8 +8515,8 @@
   },
   "sh3djs/src/view/ModelManager.ts": {
     "lines": {
-      "covered": 1788,
-      "total": 1788
+      "covered": 1789,
+      "total": 1789
     },
     "branches": {
       "covered": 447,

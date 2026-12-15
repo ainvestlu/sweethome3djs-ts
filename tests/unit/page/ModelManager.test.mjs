@@ -18,7 +18,7 @@
 //   788 an observer that threw kept the others from being told (JS:520-530);
 //   789 the area computation leaked a global `geometryPath` (JS:1584);
 //   790 the replacement of the shared shapes threw a TypeError for a geometry with no texture coordinates or no normals, which Java copies only when they are defined (JS:1292, :1315, MM.java:1809, :1816).
-//   791 `getNormalizedTransform` with no fourth argument did not center the model, where `getNormalizedTransformGroup` did and Java's three argument form does (JS:295, :331, MM.java:577);
+//   791 (latent) `getNormalizedTransform` with no fourth argument did not center the model, where `getNormalizedTransformGroup` did and Java's three argument form does (JS:295, :331, MM.java:577);
 //   792 the convex hull of a big model took every vertex of the vertex array, the vertices of other shapes and the unused ones too, where Java takes the vertices of the visible shapes' corners (JS:1655-1664, MM.java:2420-2440);
 //   793 a group whose name holds `_transformation` twice was no deformable group, where Java tests the end of the name (JS:1044, :1067, MM.java:1415-1418);
 //   794 the observers of a loading were kept after it, so a load that began after an unload or a clear during another told its observer twice (JS:507-517);
@@ -35,7 +35,7 @@ import {
 const FIXTURE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'page', 'models', 'modelmanager-java-output.txt');
 const java = parseFixture(fs.readFileSync(FIXTURE, 'utf8'));
 
-// Java 3D's scene numbers a second node of one name `x[1]`, the page keeps the name (carry item 103, the owner's choice): the trees are compared without the counters
+// Java 3D's scene numbers a second node of one name `x[1]`, the page keeps the name (P5-T5-12, class C, left to the owner): the trees are compared without the counters
 const withoutCounters = (tree) => tree.replace(/\[\d+\]/g, '');
 
 test('the fixture holds the 93 models of the catalogue and the corpus folders Java loads, 28 values each, and nothing for the 4 folders Java refuses', () => {
@@ -46,6 +46,10 @@ test('the fixture holds the 93 models of the catalogue and the corpus folders Ja
   }
 });
 
+// The page's values of the keys that differ from Java's for corpus/dae-nested-transforms (carry item 102)
+const nestedPage = new Map(fs.readFileSync(new URL('../fixtures/page/models/modelmanager-dae-nested-page.txt', import.meta.url), 'utf8')
+  .split('\n').filter((line) => line !== '' && !line.startsWith('#')).map((line) => line.split('\t')));
+
 for (const name of MODEL_NAMES) {
   test(`${name}: the page answers what Java's ModelManager answers (MM.java: bounds 339, normalization 401-470, rotation 481, areas 1925-2060, materials 1553)`, () => {
     const { page, mm, node } = loadedModel(name);
@@ -53,19 +57,23 @@ for (const name of MODEL_NAMES) {
     const known = KNOWN_DIFFERENCES[name] === undefined ? [] : KNOWN_DIFFERENCES[name];
     for (const [what, expected] of java.get(name)) {
       const actual = values.get(what);
-      if (known.includes(what) || known.includes(what.split(' ')[0])) {
-        // carry items 102 and 104: the values are close (the page's vertex count is not), and the keys listed are not all different
-        if (!what.startsWith('norm')) {
-          assert.equal(sameValue(what, expected, actual), false, `${name} ${what} is Java's now: drop it from KNOWN_DIFFERENCES`);
-        }
+      if (known.includes(what)) {
+        // carry items 102 and 104: listed keys differ from Java's, never by more than the rounding of a float at each group
+        assert.equal(sameValue(what, expected, actual), false, `${name} ${what} is Java's now: drop it from KNOWN_DIFFERENCES`);
         if (what === 'vcount') {
           assert.deepEqual([expected, actual], ['105', '144']);
-          continue;
+        } else {
+          assert.equal(actual, nestedPage.get(what), `${name} ${what}: the page's value is pinned in modelmanager-dae-nested-page.txt`);
+          const kind = what.split(' ')[0];
+          const floats = expected.replace('|', ',').split(',').map((text) => Math.fround(Number(text)));
+          // Java prints a matrix row by row, the page column by column
+          const javaValues = kind === 'norm' ? [0, 1, 2, 3].flatMap((column) => [0, 1, 2, 3].map((row) => floats[row * 4 + column])) : floats;
+          const pageValues = actual.replace('|', ',').split(',').map(Number);
+          const largest = Math.max(...javaValues.map(Math.abs));
+          // two float ulps of the largest element (a value that is 0 in Java: 1e-5)
+          const tolerance = Math.max(2.1 * 2 ** (Math.floor(Math.log2(Math.max(largest, 1e-30))) - 23), 1e-5);
+          assert.ok(javaValues.every((x, i) => Math.abs(x - pageValues[i]) <= tolerance), `${name} ${what}: Java ${expected}, the page ${actual}`);
         }
-        const near = (a, b) => Math.abs(a - b) <= 1e-5 * (1 + Math.abs(a));
-        const j = expected.split(/[,|]/).map(Number);
-        const p = actual.split(/[,|]/).map(Number);
-        assert.ok(what.startsWith('norm') || j.every((x, i) => near(x, p[i])), `${name} ${what}: Java ${expected}, the page ${actual}`);
       } else if (what === 'tree') {
         assert.equal(withoutCounters(actual), withoutCounters(expected), `${name} ${what}`);
       } else {
@@ -203,7 +211,7 @@ test('defect 789: the area computation leaves no global behind (JS:1584 assigned
   assert.equal('geometryPath' in page, false);
 });
 
-test('defect 791: a model is centered when getNormalizedTransform is not told, as getNormalizedTransformGroup does (MM.java:577, JS:295 and :331)', () => {
+test('defect 791 (latent): a model is centered when getNormalizedTransform is not told, as getNormalizedTransformGroup does and Java\'s three argument form (MM.java:577, JS:295 and :331)', () => {
   const { page, mm, node } = loadedModel('chest.zip');
   const rotation = [[1, 0, 0], [0, Math.fround(Math.cos(0.3)), -Math.fround(Math.sin(0.3))], [0, Math.fround(Math.sin(0.3)), Math.fround(Math.cos(0.3))]];
   const told = Array.from(mm.getNormalizedTransform(node, rotation, 1.7, true));
@@ -212,6 +220,9 @@ test('defect 791: a model is centered when getNormalizedTransform is not told, a
   mm.getNormalizedTransformGroup(node, rotation, 1.7).getTransform(matrix);
   assert.deepEqual(Array.from(matrix), told);
   assert.notDeepEqual(Array.from(mm.getNormalizedTransform(node, rotation, 1.7, false)), told);
+  // a null is not false (base JS:295): the group centers
+  mm.getNormalizedTransformGroup(node, rotation, 1.7, null).getTransform(matrix);
+  assert.deepEqual(Array.from(matrix), told);
 });
 
 test('defect 792: the convex hull of a big model holds the corners of its visible shapes, not the vertices that no shape draws (MM.java:2420-2440, JS:1655-1664)', () => {

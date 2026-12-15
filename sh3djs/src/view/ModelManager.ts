@@ -346,8 +346,9 @@ class ModelManager {
      * @param modelCenteredAtOrigin if <code>true</code> or missing, center will be moved
      *                 to match the origin after the model rotation is applied
      */
-    public getNormalizedTransformGroup(node: Node3D, modelRotation: number[][] | null, width: number, modelCenteredAtOrigin?: boolean): TransformGroup3D {
-        return new TransformGroup3D(this.getNormalizedTransform(node, modelRotation, width, modelCenteredAtOrigin));
+    public getNormalizedTransformGroup(node: Node3D, modelRotation: number[][] | null, width: number, modelCenteredAtOrigin?: boolean | null): TransformGroup3D {
+        // As the base, only an explicit false leaves the model where it is: a null (a page caller with no value) centers
+        return new TransformGroup3D(this.getNormalizedTransform(node, modelRotation, width, modelCenteredAtOrigin !== false));
     }
 
     /**
