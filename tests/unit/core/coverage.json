@@ -8647,12 +8647,12 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1708,
-      "total": 1708
+      "covered": 1711,
+      "total": 1711
     },
     "branches": {
-      "covered": 359,
-      "total": 363
+      "covered": 365,
+      "total": 370
     },
     "functions": {
       "covered": 139,
@@ -8670,7 +8670,7 @@
     },
     "emitted": {
       "superReturn": 4,
-      "namespaceMerge": 0
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,

@@ -171,3 +171,23 @@ test('a crease angle of zero or less keeps the runs of equal faces (the other br
   assert.strictEqual(normals.length, 1);
   assert.deepStrictEqual(Array.from(normalIndices), [0, 0, 0, 0, 0, 0]);
 });
+
+test('a fan of faces on one vertex (a pole or an apex shared by many faces): the same normals below, at and above the 256 corners whose pairs are kept in a table, and far above', () => {
+  const next = random(99);
+  for (const rim of [255, 256, 257, 1500]) {
+    for (const wobble of [0, 0.05, 0.6]) {
+      const vertices = [vec3.fromValues(0, 0, 0)];
+      const indices = [];
+      for (let i = 0; i <= rim; i++) {
+        const angle = 2 * Math.PI * i / rim;
+        vertices.push(vec3.fromValues(10 * Math.cos(angle), 10 * Math.sin(angle), wobble * 10 * (next() - 0.5)));
+      }
+      for (let i = 1; i <= rim; i++) {
+        indices.push(0, i, i + 1);
+      }
+      for (const creaseAngle of rim === 1500 ? [undefined, 1.5, 3] : [undefined, 0.3, 1.5, 3]) {
+        same(creaseAngle, vertices, indices, `fan ${rim} wobble ${wobble} crease ${creaseAngle}`);
+      }
+    }
+  }
+});
