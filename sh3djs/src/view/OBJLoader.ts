@@ -1014,10 +1014,8 @@ class OBJLoader extends ModelLoader {
      */
     private createGroupShapes(objects: OBJLoader.ParsedObjects, group: OBJLoader.OBJGroup, appearances: Map<string, Appearance3D>,
                               sceneRoot: Group3D): void {
-        const geometries = group.geometries;
-        for (let k = 0; k < geometries.length; k++) {
-            geometries[k].checkIndices(objects);
-        }
+        // A line or a face with an index that doesn't match what the file holds is left out (P5-T5b-7)
+        const geometries = group.geometries.filter((geometry: OBJLoader.OBJGeometry): boolean => geometry.hasValidIndices(objects));
         let i = 0;
         while (i < geometries.length) {
             const firstGeometry = geometries[i];
@@ -1411,16 +1409,6 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the text in <code>strings</code> at the given index.
-     */
-    private static valueAt(strings: string[], index: number): string {
-        if (index >= strings.length) {
-            throw new IncorrectFormat3DException("Missing value in " + strings.join(" "));
-        }
-        return strings[index];
-    }
-
-    /**
      * Returns a vector created from the numbers in 2nd to 4th strings.
      */
     private static parseVector3f(strings: string[]): Float32Array {
@@ -1444,7 +1432,7 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the index of a vertex, a texture coordinate or a normal written in an OBJ file, from 0.
+     * Returns the index of a vertex, a texture coordinate or a normal written in an OBJ file, from 0, or NaN when it is unreadable.
      * A negative number counts from the last one parsed: <code>count</code> is the number of those parsed.
      */
     private static parseIndex(string: string, count: number): number {
@@ -1453,13 +1441,14 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the integer contained in the given parameter, as Java's <code>Integer.parseInt</code> reads it.
+     * Returns the integer contained in the given parameter, as Java's <code>Integer.parseInt</code> reads it,
+     * or NaN when Java refuses it.
      */
     private static parseInteger(string: string): number {
         try {
             return Ints.parseInt(string);
         } catch (ex) {
-            throw new IncorrectFormat3DException("Incorrect integer " + string);
+            return Number.NaN;
         }
     }
 
@@ -1517,11 +1506,14 @@ class OBJLoader extends ModelLoader {
                         currentAppearance.setTransparency(1 - Math.max(0, OBJLoader.parseNumber(strings, 1)));
                     }
                 } else if (start === "illum") {
-                    const illumination = OBJLoader.parseInteger(OBJLoader.valueAt(strings, 1));
-                    currentAppearance.setIllumination(illumination);
-                    if (illumination <= 1) {
-                        currentAppearance.setSpecularColor(vec3.create());
-                        currentAppearance.setShininess(1);
+                    // An illumination model that is not an integer, or is missing, is ignored (P5-T5b-8)
+                    const illumination = strings.length > 1 ? OBJLoader.parseInteger(strings[1]) : Number.NaN;
+                    if (!isNaN(illumination)) {
+                        currentAppearance.setIllumination(illumination);
+                        if (illumination <= 1) {
+                            currentAppearance.setSpecularColor(vec3.create());
+                            currentAppearance.setShininess(1);
+                        }
                     }
                 } else if (start === "map_Kd") {
                     let imageEntryName = folder + strings[strings.length - 1];
@@ -1574,19 +1566,18 @@ namespace OBJLoader {
         }
 
         /**
-         * Throws an exception if an index of this geometry doesn't match a parsed vertex or texture coordinate.
+         * Returns <code>true</code> if every index of this geometry matches a parsed vertex or texture coordinate.
          */
-        public checkIndices(objects: ParsedObjects): void {
-            OBJGeometry.checkIndices(this.vertexIndices, objects.vertices.length);
-            OBJGeometry.checkIndices(this.textureCoordinateIndices, objects.textureCoordinates.length);
+        public hasValidIndices(objects: ParsedObjects): boolean {
+            return OBJGeometry.areValid(this.vertexIndices, objects.vertices.length)
+                && OBJGeometry.areValid(this.textureCoordinateIndices, objects.textureCoordinates.length);
         }
 
-        protected static checkIndices(indices: number[], count: number): void {
-            for (let i = 0; i < indices.length; i++) {
-                if (indices[i] < 0 || indices[i] >= count) {
-                    throw new IncorrectFormat3DException("Incorrect index " + (indices[i] + 1));
-                }
-            }
+        /**
+         * Returns <code>true</code> if each of <code>indices</code> is a whole number from 0 to <code>count</code> excluded (an unreadable index is NaN).
+         */
+        protected static areValid(indices: number[], count: number): boolean {
+            return indices.every((index: number): boolean => index >= 0 && index < count);
         }
     }
 
@@ -1609,9 +1600,8 @@ namespace OBJLoader {
             this.smooth = smooth;
         }
 
-        public checkIndices(objects: ParsedObjects): void {
-            super.checkIndices(objects);
-            OBJGeometry.checkIndices(this.normalIndices, objects.normals.length);
+        public hasValidIndices(objects: ParsedObjects): boolean {
+            return super.hasValidIndices(objects) && OBJGeometry.areValid(this.normalIndices, objects.normals.length);
         }
     }
 

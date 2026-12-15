@@ -8,7 +8,7 @@
 // and with the defect's test (`node tests/unit/support/model-corpus.mjs corpus|catalogue > <file>` rewrites a file). The Java oracle for the loaders' scenes (OBJLoader, Max3DSLoader and DAELoader of bb90e71 through
 // Java3D) is built on Task 1's harness by the tasks that convert them.
 //
-// Task 5b (the owner's decisions, defects 796-798) changed no line of the two snapshots: obj-bad-numbers is still refused (for its bad faces) and dae-external-reference still ends with no shape, so "Unsupported 3D format".
+// Task 5b (the owner's decisions, defects 796-800) changed one line of the snapshots: obj-bad-numbers loads (its number reads 0 and its two bad faces are dropped: 1 shape, 1 triangle); dae-external-reference still ends with no shape, so "Unsupported 3D format".
 // Task 5 (ModelManager.ts, defects 777-790) changed no line of the two snapshots: every model loads the same scene (the manager changes only what it answers about a scene, not the scene). Its Java oracle is ModelManager.test.mjs.
 // Task 4 (Max3DSLoader.ts and DAELoader.ts, defects 753-776) changed the digest of dae-triangle (defect 761: the first primitive of a document gets the normals Java3D generates; the base's had none)
 // and of dae-nested-transforms (defect 769: the transforms are multiplied in doubles), and no outcome; 3ds-box is as before. The Java oracle of the two loaders is Max3DSLoader.test.mjs and DAELoader.test.mjs.
@@ -18,7 +18,7 @@
 // (the 11 models whose normals the files give are as before) and no outcome: every model still loads the same shapes and triangles.
 // What the base does with the hand-written files (the reason of each is the file's own content):
 //  - obj-groups (two groups and an object, smoothing, two materials, a texture), 3ds-box, dae-triangle, dae-nested-transforms, obj-missing-material and obj-missing-texture load;
-//  - 3ds-truncated, dae-external-reference, obj-bad-numbers and obj-empty are refused with "Unsupported 3D format" (every loader gave an empty scene);
+//  - 3ds-truncated, dae-external-reference and obj-empty are refused (obj-bad-numbers was, until Task 5b: it loads 1 shape and 1 triangle) with "Unsupported 3D format" (every loader gave an empty scene);
 //  - obj-negative-indices (a polygon of five vertices with relative indices and normals but no texture coordinates) made the base's Triangulator throw a TypeError inside a timer callback (the
 //    observer was never told and the loader's queue stayed busy: a hang); with defect 746 it loads, 2 shapes and 4 triangles.
 import test from 'node:test';

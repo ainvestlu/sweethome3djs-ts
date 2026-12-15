@@ -1,4 +1,4 @@
-// The 3DS loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 753-760 and 776 of docs/FORK.md).
+// The 3DS loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 753-760, 776 and 799 of docs/FORK.md).
 //
 // The oracle is the Java Max3DSLoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' 3DS models and for
 // tests/unit/support/max3ds-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { MAX3DS_CASES, archiveOfCase, max3dsCases } from '../support/max3ds-cases.mjs';
+import { MAX3DS_CASES, archiveOfCase, editor, file, max3dsCases, mesh } from '../support/max3ds-cases.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 // the cases where Java builds another scene than the page, by the owner's decision (P5-T5b-4: a material defined twice gives its faces the last definition), pinned by the test of defect 776
@@ -119,15 +119,26 @@ test('the transforms of the nodes are multiplied in doubles as Java3D does, then
   assert.ok(lines(outcome).some((line) => line.trim().startsWith('TransformGroup 1.7551651 0.9588511 0.0 -6.3868833 -0.9588511 1.7551651 0.0 1.6522068 ')));
 });
 
-test('a mesh Java refuses gives the empty scene and the observer is told (defect 760)', () => {
+test('a face with a vertex index past the vertices is dropped, a mesh left with no face or no vertex builds nothing, and the rest of the file loads, where Java refuses the file (owner-ruled, P5-T5b-7, defects 760 and 799)', () => {
   // base Max3DSLoader.js created the shapes in a timer: a mesh without vertices (TypeError on null) or with a face index past them (TypeError on undefined) escaped it, and the loader's queue
-  // stayed busy (a hang); Java throws IncorrectFormat3DException
+  // stayed busy (a hang, defect 760, fixed); Java throws IncorrectFormat3DException and the whole file is refused (the `!` lines of the cases)
   for (const name of ['mesh-no-vertices', 'mesh-vertex-out-of-range']) {
     const outcome = loadCase(name);
     assert.deepEqual(outcome.thrown, [], name);
     assert.equal(outcome.calls.join(), 'modelLoaded', name);
     assert.equal(shapeCount(lines(outcome)), 0, name);
+    assert.ok(javaLines(name).some((line) => line.trim().startsWith('!')), name);
   }
+  const triangle = [[0, 0, 0], [10, 0, 0], [0, 10, 0]];
+  const outcome = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({
+    'model.3ds': file(editor(mesh('part', { vertices: triangle, faces: [[0, 1, 2], [0, 1, 9]] }), mesh('novertices', { faces: [[0, 1, 2]] }), mesh('allbad', { vertices: triangle, faces: [[0, 1, 7]] }),
+      mesh('good', { vertices: triangle, faces: [[0, 1, 2]] }))),
+  }));
+  assert.equal(outcome.calls.join(), 'modelLoaded');
+  // "part" keeps its good face, "good" is built, the others give no shape
+  assert.equal(shapeCount(lines(outcome)), 2);
+  const clean = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('part', { vertices: triangle, faces: [[0, 1, 2]] }), mesh('good', { vertices: triangle, faces: [[0, 1, 2]] }))) }));
+  assert.deepEqual(unmatchedShapes(lines(outcome), lines(clean)), []);
 });
 
 test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {
@@ -138,8 +149,25 @@ test('the synchronous parse of a content gives the scene, or the empty scene whe
   const content = (name) => MAX3DS_CASES[name]['model.3ds'].toString('binary');
   assert.equal(parse(content('keyframer')).children.length, 1);
   assert.deepEqual(progress.slice(0, 4), ['PARSING_MODEL 0', 'PARSING_MODEL 1', 'BUILDING_MODEL 0', 'BUILDING_MODEL 1'].map((text) => text.replace('PARSING_MODEL', String(page.ModelLoader.PARSING_MODEL)).replace('BUILDING_MODEL', String(page.ModelLoader.BUILDING_MODEL))));
-  assert.equal(parse(content('mesh-no-vertices')).children.length, 0);
   assert.equal(parse('MM').children.length, 0);
+});
+
+test('an observer of the progression that throws while the shapes are built gives the empty scene, never a hang (P5-T5b)', () => {
+  const page = modelPage();
+  const loader = new page.Max3DSLoader();
+  let thrown = false;
+  const scenes = [];
+  loader.parseEntryScene(MAX3DS_CASES.keyframer['model.3ds'].toString('binary'), 'm.3ds', null, { appearances: new Map() }, (scene) => scenes.push(scene), (step) => {
+    if (step === page.ModelLoader.BUILDING_MODEL && !thrown) {
+      thrown = true;
+      throw new Error('the observer refuses');
+    }
+  });
+  while (page.timers.length > 0) {
+    page.timers.shift()[0]();
+  }
+  assert.equal(scenes.length, 1);
+  assert.equal(scenes[0].children.length, 0);
 });
 
 test('a model with many meshes is built in steps of about ten milliseconds (the clock of the page jumps 20 ms at each reading)', () => {

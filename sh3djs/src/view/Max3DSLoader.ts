@@ -775,11 +775,15 @@ namespace Max3DSLoader {
          * Creates the 3D shapes matching the parsed mesh data, and adds them to the scene.
          */
         public createShapes(mesh: Mesh3DS): void {
-            const faces = mesh.faces;
-            if (faces == null || faces.length === 0) {
+            const vertices = mesh.vertices;
+            if (vertices == null || mesh.faces == null) {
                 return;
             }
-            const vertices = SceneBuilder.vertexArray(mesh, faces);
+            // A face with a vertex index past the vertices is left out, and so is a mesh left with no face (P5-T5b-7)
+            const faces = mesh.faces.filter((face: Face3DS): boolean => face.vertexIndices.every((index: number): boolean => index < vertices.length));
+            if (faces.length === 0) {
+                return;
+            }
             const normals = SceneBuilder.computeNormals(vertices, faces);
 
             // Sort faces to ensure they are cited material group by material group,
@@ -870,24 +874,6 @@ namespace Max3DSLoader {
                 shape.setName(mesh.name + (i === 0 ? "" : "_" + i));
                 i = max;
             }
-        }
-
-        /**
-         * Returns the vertices of a mesh, which every face index must designate.
-         */
-        private static vertexArray(mesh: Mesh3DS, faces: Face3DS[]): Float32Array[] {
-            const vertices = mesh.vertices;
-            if (vertices == null) {
-                throw new IncorrectFormat3DException("Mesh without vertices");
-            }
-            for (let i = 0; i < faces.length; i++) {
-                for (let j = 0; j < 3; j++) {
-                    if (faces[i].vertexIndices[j] >= vertices.length) {
-                        throw new IncorrectFormat3DException("Vertex index out of range");
-                    }
-                }
-            }
-            return vertices;
         }
 
         /**

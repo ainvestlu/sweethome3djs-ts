@@ -1,4 +1,4 @@
-// The OBJ loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 3, rulings P5-T3-n of docs/REFACTOR.md; defects 744-752 and 796 of docs/FORK.md).
+// The OBJ loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 3, rulings P5-T3-n of docs/REFACTOR.md; defects 744-752 and 796-800 of docs/FORK.md).
 //
 // The oracle is the Java OBJLoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/obj-java-output.txt holds the program and its scenes for the corpus' OBJ models and for
 // tests/unit/support/obj-cases.mjs; obj-java-catalogue.txt the digest of the same scene for each of the 93 models of the default catalogue). The page's scene must have the same triangles
@@ -14,6 +14,8 @@ import { appearancesOf, loadObj, objCases, archiveOfCase, positionDigest, shapeK
 
 const FIXTURES = path.join(CORPUS_DIR);
 const JAVA = parseDump(fs.readFileSync(path.join(FIXTURES, 'obj-java-output.txt'), 'utf8'));
+// the cases Java refuses and the page loads, by the owner's decision (P5-T5b-1, -7), each pinned by its own test below
+const OWNER_RULED = ['obj-bad-numbers', 'obj-index-vertex', 'obj-index-zero', 'obj-index-texture', 'obj-index-normal', 'obj-index-line'];
 const TRIANGLE = 'v 0 0 0\nv 10 0 0\nv 0 10 0\n';
 
 /** The shapes of the scene the page's OBJLoader builds for the files (name to text), or the outcome's error. */
@@ -31,6 +33,8 @@ test('the corpus and the extra cases: the page builds the scene Java builds (pos
     if (java.some((line) => line.includes('no OBJ entry'))) {
       // a 3DS or a DAE model: the OBJ loader reads its first entry as OBJ text and finds no triangle (ModelManager then tries the other loaders)
       assert.equal(shapeCount(outcome), 0, name);
+    } else if (OWNER_RULED.includes(name)) {
+      assert.equal(java.some((line) => line.trim().startsWith('!')), true, name);
     } else if (java.some((line) => line.trim().startsWith('!'))) {
       // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers is refused by the page for its bad faces, P5-T5b-1): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
       assert.equal(shapeCount(outcome), 0, name);
@@ -98,12 +102,12 @@ test('a number that does not parse, or is missing, reads as 0 and the rest of th
   const good = load({ 'm.obj': 'v 0 0 0\nv 1E1 0 0\nv 0 +1.0e1f 0\nf 1 2 3\n' });
   assert.equal(shapeCount(good), 1);
   assert.match(good.scene, /10\.0 0\.0 0\.0/);
-  // the corpus' obj-bad-numbers keeps being refused, for its faces ("f 1 2 x", "f 1 2 9": an index that is not a number, an index past the vertices, defect 745), not for its number
+  // the corpus' obj-bad-numbers loads now (it was refused, as Java refuses it): the `abc` is 0, its faces "f 1 2 x" and "f 1 2 9" are dropped (defect 799) and "f 1 3 4" is the triangle it builds
   const corpus = corpusFolders().find(({ name }) => name === 'obj-bad-numbers');
-  const text = corpus.files['model.obj'].toString();
-  assert.equal(shapeCount(loadObj(modelPage(), archiveOf(corpus.files))), 0);
-  const withoutBadFaces = text.split('\n').filter((line) => line !== 'f 1 2 x' && line !== 'f 1 2 9').join('\n');
-  assert.equal(shapeCount(load({ 'model.obj': withoutBadFaces })), 1);
+  const badNumbers = loadObj(modelPage(), archiveOf(corpus.files));
+  assert.equal(shapeCount(badNumbers), 1);
+  assert.match(badNumbers.scene, /triangles 1\n\s+0\.0 0\.0 0\.0 \|[^\n]*;; 0\.0 10\.0 0\.0 \|[^\n]*;; 10\.0 10\.0 0\.0 \|/);
+  assert.ok(JAVA.get('obj-bad-numbers').some((line) => line.includes('Found abc instead of a number')));
 });
 
 test('a number of a material that does not parse, or is missing, reads as 0 and the library and the model load (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
@@ -119,20 +123,44 @@ test('a number of a material that does not parse, or is missing, reads as 0 and 
   assert.match(diffuseOf('newmtl a\nd q\n'), /transparency=1\.0/);
   // the library is kept when one of its numbers is bad: the material after it is read
   assert.match(diffuseOf('newmtl b\nKd 0.2 0.2 0.2\nNs x\nnewmtl a\nKd 0.5 0.5 0.5\nKd 0.4 q 0.4\n'), /diffuse=0\.4 0\.0 0\.4 /);
-  // an illumination model that is not an integer is not a number of this rule: it still gives the default materials to the model
-  assert.doesNotMatch(diffuseOf('newmtl a\nKd 0.5 0.5 0.1\nillum 1.5\n'), /diffuse=0\.5 0\.5 0\.1 /);
-  assert.doesNotMatch(diffuseOf('newmtl a\nKd 0.5 0.5 0.1\nillum\n'), /diffuse=0\.5 0\.5 0\.1 /);
 });
 
-test('an index that is zero or past what the file has refuses the file: the loader answers with the empty scene instead of hanging (defect 745)', () => {
-  // Java3D's arrays throw ArrayIndexOutOfBoundsException for each (the obj-index-* cases of obj-java-output.txt); base OBJLoader.js:1320-1368 pushed `parseInteger(...) - 1` unchecked, `vertices [index]` was undefined and the triangulator threw a TypeError inside the
-  // timer, so the observer was never told and the loader's queue stayed busy
-  for (const face of ['f 1 2 9', 'f 0 1 2', 'f 1/5 2/1 3/1', 'f 1//3 2//3 3//3', 'l 1 7']) {
-    const outcome = load({ 'm.obj': `${TRIANGLE}vt 0 0\nvn 0 0 1\n${face}\n` });
+test('a line or a face with an index that is unreadable, zero or past what the file has is dropped and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-7, defects 745 and 799)', () => {
+  // Java3D's arrays throw ArrayIndexOutOfBoundsException for each (the obj-index-* cases of obj-java-output.txt); base OBJLoader.js:1320-1368 pushed `parseInteger(...) - 1` unchecked, `vertices [index]` was undefined and the
+  // triangulator threw a TypeError inside the timer, so the observer was never told and the loader's queue stayed busy (the hang of defect 745, fixed). Defect 799: the bad face is dropped, the good ones are built
+  for (const face of ['f 1 2 9', 'f 0 1 2', 'f 1/5 2/1 3/1', 'f 1//3 2//3 3//3', 'f 1 2 x', 'f 1 2 3.5', 'f 1/x 2/1 3/1', 'f 1//y 2//1 3//1', 'l 1 7', 'l 1 x']) {
+    const outcome = load({ 'm.obj': `${TRIANGLE}vt 0 0\nvn 0 0 1\n${face}\nf 1 2 3\n` });
     assert.deepEqual(outcome.thrown, [], face);
+    assert.equal(outcome.calls.join(), 'modelLoaded', face);
+    assert.equal(shapeCount(outcome), 1, face);
+    assert.match(outcome.scene, /triangles 1\n/, face);
+  }
+  // a model left with nothing to build is the empty scene (no shape)
+  for (const face of ['f 1 2 9', 'f 1 2 x', 'l 1 7']) {
+    const outcome = load({ 'm.obj': `${TRIANGLE}vt 0 0\nvn 0 0 1\n${face}\n` });
     assert.equal(outcome.calls.join(), 'modelLoaded', face);
     assert.equal(shapeCount(outcome), 0, face);
   }
+  // the dropped face does not move the others: a bad face between two good ones gives the shapes of the file without it
+  const mixed = load({ 'm.obj': `${TRIANGLE}v 10 10 0\nf 1 2 3\nf 1 2 9\nf 2 4 3\n` });
+  const clean = load({ 'm.obj': `${TRIANGLE}v 10 10 0\nf 1 2 3\nf 2 4 3\n` });
+  assert.deepEqual(shapeKeys(mixed.scene.split('\n')), shapeKeys(clean.scene.split('\n')));
+});
+
+test('an illumination model that is not an integer, or is missing its number, is ignored and the material keeps its other lines (owner-ruled, P5-T5b-8, defect 800)', () => {
+  // OBJLoader.java:1748-1759 parses it with Integer.parseInt and refuses the model; base OBJLoader.js gave the whole model the default materials
+  const sceneOf = (mtl) => {
+    const outcome = load({ 'm.obj': `mtllib m.mtl\n${TRIANGLE}usemtl a\nf 1 2 3\n`, 'm.mtl': mtl });
+    assert.equal(shapeCount(outcome), 1, mtl);
+    return outcome.scene;
+  };
+  const kept = /diffuse=0\.5 0\.5 0\.1 emissive=.* specular=0\.6 0\.6 0\.6 shininess=50\.0/;
+  for (const line of ['illum 1.5', 'illum', 'illum x', 'illum 99999999999']) {
+    assert.match(sceneOf(`newmtl a\nKd 0.5 0.5 0.1\nKs 0.6 0.6 0.6\nNs 50\n${line}\n`), kept, line);
+  }
+  // the lines after it are read too, and an integer one still counts
+  assert.match(sceneOf('newmtl a\nillum q\nKd 0.5 0.5 0.1\nKs 0.6 0.6 0.6\nNs 50\n'), kept);
+  assert.match(sceneOf('newmtl a\nKd 0.5 0.5 0.1\nKs 0.6 0.6 0.6\nNs 50\nillum 1\n'), /specular=0\.0 0\.0 0\.0 shininess=1\.0/);
 });
 
 test('a relative index counts back from the last vertex, texture coordinate or normal read so far (defect 746)', () => {
@@ -297,6 +325,40 @@ test('the synchronous parse of a content gives the scene, or the empty scene whe
   const parse = (content) => loader.parseEntryScene(content, 'm.obj', null, { appearances: new Map() }, null, () => {});
   assert.equal(parse(`${TRIANGLE}f 1 2 3\n`).children.length, 1);
   assert.equal(parse(`${TRIANGLE}f 1 2 9\n`).children.length, 0);
+});
+
+test('whatever else fails while a model is read or built gives the empty scene, never a hang: an observer of the progression that throws, a material entry that cannot be read (P5-T5b)', () => {
+  // the loader's own failures are gone (a bad number, index or illum no longer throws), what is left is what its callers and the zip can throw: the catches that keep the queue from stalling
+  const page = modelPage();
+  const loader = new page.OBJLoader();
+  const throwing = (step) => {
+    let thrown = false;
+    return (current) => {
+      if (current === step && !thrown) {
+        thrown = true;
+        throw new Error('the observer refuses');
+      }
+    };
+  };
+  const context = () => ({ appearances: new Map() });
+  const content = `${TRIANGLE}f 1 2 3\n`;
+  const runTimers = () => {
+    while (page.timers.length > 0) {
+      page.timers.shift()[0]();
+    }
+  };
+  assert.equal(loader.parseEntryScene(content, 'm.obj', null, context(), null, throwing(page.ModelLoader.PARSING_MODEL)).children.length, 0);
+  for (const step of [page.ModelLoader.PARSING_MODEL, page.ModelLoader.BUILDING_MODEL]) {
+    const scenes = [];
+    loader.parseEntryScene(content, 'm.obj', null, context(), (scene) => scenes.push(scene), throwing(step));
+    runTimers();
+    assert.equal(scenes.length, 1, `step ${step}`);
+    assert.equal(scenes[0].children.length, 0, `step ${step}`);
+  }
+  const unreadable = { entry: () => ({ binary: () => { throw new Error('a corrupt entry'); } }) };
+  const withLibrary = context();
+  loader.parseDependencies('mtllib m.mtl\n', 'm.obj', unreadable, withLibrary);
+  assert.equal(withLibrary.appearances.size, 0);
 });
 
 test('a line ending with a back slash goes on with the next one', () => {
