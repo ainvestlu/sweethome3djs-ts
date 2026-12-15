@@ -75,7 +75,7 @@ class HomeRecorder {
     /**
      * Returns <code>true</code> if a URL of the configuration is given: an empty one is absent.
      */
-    private static isSet(url: string | undefined): url is string {
+    protected static isSet(url: string | undefined): url is string {
         return url !== undefined && url !== "";
     }
 
@@ -681,7 +681,7 @@ class HomeRecorder {
      * @param observer The callbacks used to follow the export operation of the home.
      * @return a function that will abort writing operation if needed
      */
-    private writeHomeToZip(home: Home, homeName: string, homeContents: URLContent[], savedContentNames: Record<string, string>,
+    protected writeHomeToZip(home: Home, homeName: string, homeContents: URLContent[], savedContentNames: Record<string, string>,
                            dataType: string, observer: HomeWriteObserver): AbortableOperation {
         const homeClone = home.clone();
         homeClone.setName(homeName);
@@ -813,7 +813,7 @@ class HomeRecorder {
      * @param replaceContent a function returning the content that takes the place of its parameter, or <code>null</code> to keep it
      * @return the content that takes the place of <code>object</code>, or <code>null</code>
      */
-    private searchContents(object: unknown, homeObjects: unknown[], contents: URLContent[],
+    protected searchContents(object: unknown, homeObjects: unknown[], contents: URLContent[],
                            acceptContent?: (content: URLContent) => boolean, replaceContent?: (content: URLContent) => URLContent | null): URLContent | null {
         if (Array.isArray(object)) {
             for (let i = 0; i < object.length; i++) {

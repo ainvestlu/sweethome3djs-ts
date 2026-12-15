@@ -164,6 +164,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/DirectHomeRecorder.ts": {
+    "lines": {
+      "covered": 486,
+      "total": 486
+    },
+    "branches": {
+      "covered": 130,
+      "total": 130
+    },
+    "functions": {
+      "covered": 32,
+      "total": 32
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/LengthUnit.ts": {
     "lines": {
       "covered": 897,
@@ -5219,8 +5252,8 @@
       "total": 874
     },
     "branches": {
-      "covered": 241,
-      "total": 242
+      "covered": 242,
+      "total": 243
     },
     "functions": {
       "covered": 62,
@@ -7958,8 +7991,8 @@
       "total": 367
     },
     "branches": {
-      "covered": 94,
-      "total": 94
+      "covered": 95,
+      "total": 95
     },
     "functions": {
       "covered": 25,

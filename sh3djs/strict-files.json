@@ -4,6 +4,7 @@
   "sh3djs/src/DefaultPatternTexture.ts",
   "sh3djs/src/DefaultTexturesCatalog.ts",
   "sh3djs/src/DefaultUserPreferences.ts",
+  "sh3djs/src/DirectHomeRecorder.ts",
   "sh3djs/src/LengthUnit.ts",
   "sh3djs/src/RecordedUserPreferences.ts",
   "sh3djs/src/ResourceBundleTools.ts",
