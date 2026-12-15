@@ -958,16 +958,16 @@
   },
   "sh3djs/src/bridges/Ints.ts": {
     "lines": {
-      "covered": 82,
-      "total": 82
+      "covered": 114,
+      "total": 114
     },
     "branches": {
-      "covered": 28,
-      "total": 28
+      "covered": 51,
+      "total": 51
     },
     "functions": {
-      "covered": 3,
-      "total": 3
+      "covered": 4,
+      "total": 4
     },
     "setAside": {
       "branches": {
@@ -8647,16 +8647,16 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1606,
-      "total": 1606
+      "covered": 1708,
+      "total": 1708
     },
     "branches": {
-      "covered": 339,
-      "total": 343
+      "covered": 359,
+      "total": 363
     },
     "functions": {
-      "covered": 135,
-      "total": 135
+      "covered": 139,
+      "total": 139
     },
     "setAside": {
       "branches": {

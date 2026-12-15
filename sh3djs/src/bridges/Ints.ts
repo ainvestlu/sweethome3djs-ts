@@ -60,12 +60,44 @@ namespace Ints {
     }
 
     /**
+     * Returns the int of a text of an optional sign and one to nine ASCII digits, read with plain number arithmetic (nine digits are below 2^31, so no
+     * range check is left), and NaN for any other text (a null one, a longer one, another digit, nothing after the sign), which <code>parseInRange</code>
+     * reads or refuses exactly. A zero is +0 whatever its sign, as the BigInt path gives.
+     */
+    function parsePlain(text: string): number {
+        if (typeof text !== "string") {
+            return NaN;
+        }
+        const first = text.charCodeAt(0);
+        const start = first === 45 || first === 43 ? 1 : 0;
+        const end = text.length;
+        if (end === start || end - start > 9) {
+            return NaN;
+        }
+        let value = 0;
+        for (let i = start; i < end; i++) {
+            const digit = text.charCodeAt(i) - 48;
+            if (digit < 0 || digit > 9) {
+                return NaN;
+            }
+            value = value * 10 + digit;
+        }
+        return first === 45 ? 0 - value : value;
+    }
+
+    /**
      * Returns the int Java's <code>Integer.parseInt(text, radix)</code> reads (radix 10 when omitted): an optional sign, then digits of
      * the radix (ASCII or of any script, as <code>Character.digit</code>), within [-2^31, 2^31 - 1]; anything else, spaces included,
      * throws its NumberFormatException with Java's message, where JavaScript's <code>parseInt</code> reads what it can.
      * Adapted from java.lang.Integer.parseInt(String, int) (OpenJDK 21)
      */
     export function parseInt(text: string, radix?: number): number {
+        if (radix === undefined || radix === 10) {
+            const plain = parsePlain(text);
+            if (plain === plain) {
+                return plain;
+            }
+        }
         return Number(parseInRange(text, radix === undefined ? 10 : radix, BigInt(-2147483648), BigInt(2147483647)));
     }
 
