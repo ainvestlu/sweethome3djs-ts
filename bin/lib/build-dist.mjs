@@ -3,7 +3,7 @@
 // Usage: node bin/lib/build-dist.mjs <compiled dir> <scratch dir>
 //   <compiled dir>    what bin/lib/compile-projects.mjs wrote (a build intermediate outside the repo), one script per project of the table
 //                     PROJECTS of core-files.mjs: Bridges.js (sh3djs/tsconfig.bridges.json: dist/lib/core.min.js is these, minified), Zip.js
-//                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: the first part of dist/lib/recorderworker.min.js)
+//                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: dist/lib/recorderworker.min.js, the save worker's script)
 //                     SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js), Graphics2D.js
 //                     (tsconfig.graphics2d.json: dist/lib/graphics2d.min.js) and View.js (tsconfig.view.json: the second part of dist/lib/sweethome3d.min.js)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
@@ -42,9 +42,8 @@ const APPLICATION_SOURCES = [
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
   'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
 ];
-// The home recorder's web worker, in order (recorderWorkerConcat): the compiled recorder project, then these files of sh3djs/src
-const RECORDER_WORKER_SOURCES = ['HomeRecorder.js'];
-// The scripts the worker imports, in order (HomeRecorder.js builds its `importScripts`): a context of its own, without core.min.js
+// The scripts the home recorder's web worker runs, in order: recorderworker.min.js is its script (`new Worker(url)`, HomeZipWorker.ts), which imports the zip library
+// before anything else: a context of its own, without core.min.js
 const WORKER_SCRIPTS = ['lib/zip.min.js', 'lib/recorderworker.min.js'];
 
 function fail(message) {
@@ -143,8 +142,8 @@ function licenceHeader(sourceName, count, minifiedName) {
 // read any tsconfig.json above the input's folder). --sourcefile only names the input in esbuild's warnings
 //
 // keepNames is for the compiled projects' scripts: minifying renames the constructor inside each compiled class (an IIFE), so its
-// `constructor.name` would read `n`, and the page reads it (HomeRecorder.js sends the worker each content's `constructor.name`, which the worker
-// dispatches on). --keep-names makes each class's constructor.name its declared name (P3b-X7, defect 628)
+// `constructor.name` would read `n`, and the page reads it (a class name is read by the host's code and by the tests that name the classes).
+// --keep-names makes each class's constructor.name its declared name (P3b-X7, defect 628)
 function minify(bytes, what, keepNames = false) {
   const run = spawnSync(ESBUILD, ['--minify', ...(keepNames ? ['--keep-names'] : []), '--log-level=warning', `--sourcefile=${what}`], {
     input: bytes,
@@ -204,8 +203,7 @@ write('zip.min.js',
   minify(read(zipPath), 'Zip.js (the zip project)', true));
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
-  minify(Buffer.concat([read(recorderPath), ...RECORDER_WORKER_SOURCES.map(src)]),
-    'recorderworker.js (Recorder.js + HomeRecorder.js)', true));
+  minify(read(recorderPath), 'Recorder.js (the recorder project)', true));
 // The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
@@ -224,7 +222,7 @@ const PART_BUILDERS = {
   'lib/zip.min.js': () => transpiledParts(ROOT, sourceFiles('zip')),
   'lib/triangulator.min.js': () => transpiledParts(ROOT, sourceFiles('triangulator')),
   'lib/graphics2d.min.js': () => transpiledParts(ROOT, sourceFiles('graphics2d')),
-  'lib/recorderworker.min.js': () => [...transpiledParts(ROOT, sourceFiles('recorder')), ...RECORDER_WORKER_SOURCES.map(sourcePart)],
+  'lib/recorderworker.min.js': () => transpiledParts(ROOT, sourceFiles('recorder')),
   'lib/sweethome3d.min.js': () => [
     ...transpiledParts(ROOT, sourceFiles('logic')),
     ...transpiledParts(ROOT, sourceFiles('view')),
@@ -245,7 +243,7 @@ for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toSt
 }
 const loadOrder = loadOrderProblems(pageParts);
 if (loadOrder.length > 0) fail(`the page loads a global before its definition:\n${loadOrder.join('\n')}`);
-// The worker's chain is a page of its own: it loads the zip library and recorderworker.min.js and nothing else (HomeRecorder.js builds its importScripts)
+// The worker's chain is a page of its own: it loads the zip library and recorderworker.min.js and nothing else (HomeZipWorker.ts imports the zip library)
 const workerParts = WORKER_SCRIPTS.flatMap((script) => BUNDLE_PARTS[script]());
 const workerLoad = [...loadOrderProblems(workerParts), ...chainProblems(workerParts, Object.keys(BUNDLE_PARTS).filter((s) => !WORKER_SCRIPTS.includes(s)).flatMap((s) => BUNDLE_PARTS[s]()),
   `the worker's chain (${WORKER_SCRIPTS.join(', ')})`)];
@@ -256,11 +254,8 @@ write('sweethome3d.min.js',
     'sweethome3d.js (SweetHome3D.js + View.js + the application sources)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
-// compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2). HomeRecorder is
-// declared twice on purpose: recorderworker.min.js defines the class (HomeRecorder.js is part of it, and is all the worker loads), and on the page
-// sweethome3d.min.js declares the namespace `var HomeRecorder` and an IIFE adds `Type` to the function the worker script defined: the two only work in
-// that order, which the page's script order gives.
-const SHARED_NAMES = [...SHARED_HELPERS, 'HomeRecorder'];
+// compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2).
+const SHARED_NAMES = SHARED_HELPERS;
 const shipped = (script) => ({ name: script, text: fs.readFileSync(path.join(stageLib, script), 'utf8') });
 const pageShipped = pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))
   .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'dev', script), 'utf8') }));

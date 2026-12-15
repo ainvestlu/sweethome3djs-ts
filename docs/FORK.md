@@ -941,6 +941,19 @@ the 15 counted are, in order:
 | 701 | P4-T5: a stored boolean other than the exact text `true` was false, where `Preferences.getBoolean` reads `true` and `false` in any case and the default for any other text | `git log --grep "P4-T5, defects 687-703"` |
 | 702 | P4-T5: a stored float or int that is not a number gave `NaN`, where `Preferences.getFloat` and `getInt` give the default | `git log --grep "P4-T5, defects 687-703"` |
 | 703 | P4-T5: a stored unit that is not one of the seven was any property of `LengthUnit` (`name`, `constructor`), where Java's `valueOf` fails and the default unit is used | `git log --grep "P4-T5, defects 687-703"` |
+| 704 | page-code wave plan 4, Task 6 (P4-T6): `readHome` told its observer the percentage alone, `progression(percentage)`, where the observer is called as `progression(part, info, percentage)` everywhere else (the reading and the parsing of a file) | `git log --grep "P4-T6, defects 704-716"` |
+| 705 | P4-T6: a content whose request failed (a network error) left the save unfinished for ever: the request of `writeZipEntry` had no `error` listener | `git log --grep "P4-T6, defects 704-716"` |
+| 706 | P4-T6: a content answered with a 404 or a 500 was zipped as the page that came back (the request's status was never read); it is an error now, with the condition of `ZIPTools.getZIP` | `git log --grep "P4-T6, defects 704-716"` |
+| 707 | P4-T6: a content of local storage whose digest could not be made kept the home from opening (the listing of the cache never ended) | `git log --grep "P4-T6, defects 704-716"` |
+| 708 | P4-T6: a cache in IndexedDB in a browser without it kept the home from opening, and a store that failed to open was never told in the log | `git log --grep "P4-T6, defects 704-716"` |
+| 709 | P4-T6: the cache was marked listed when its listing began, so a second home opened before the first listing was digested read no cache; it is marked when the listing is complete (a server's list never is) | `git log --grep "P4-T6, defects 704-716"` |
+| 710 | P4-T6: an unknown `writeDataType` threw inside a request's listener (the save was never told); it is told by `homeError` | `git log --grep "P4-T6, defects 704-716"` |
+| 711 | P4-T6 (item 13): the names of the entries of a save were a plain record by the URL of each content: a content whose URL is `__proto__` was not saved and `toString` read as a function; the record has no prototype | `git log --grep "P4-T6, defects 704-716"` |
+| 712 | P4-T6: while the contents of a home file are stored in the cache, a digest that could not be made was not told (`writeBlob` had no `digestError`), so the home never opened | `git log --grep "P4-T6, defects 704-716"` |
+| 713 | P4-T6: a request that cannot be made (`open` throws) threw in the listener of a content, and an entry that is not in its zip was told as a `TypeError` about `bytes` of null; it is "No <entry> entry in <zip>" | `git log --grep "P4-T6, defects 704-716"` |
+| 714 | P4-T6: a zip with no entry to write (an empty directory of a home file) left the save unfinished, and each failing content told `homeError` again (an observer that was told once saw it as many times as contents failed); the first error ends the save | `git log --grep "P4-T6, defects 704-716"` |
+| 715 | P4-T6: a save with the worker of a home that holds a content of local storage ended with the error "Data from localstorage not supported in workers"; it is saved without the worker, which cannot read it | `git log --grep "P4-T6, defects 704-716"` |
+| 716 | P4-T6: a server's list of the cache that is not a JSON array of names and digests threw in the request's listener, so the home never opened; it is told in the log and the home opens | `git log --grep "P4-T6, defects 704-716"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8589,6 +8602,17 @@ The document it stores is the base's: one JSON object of strings under the keys 
 (`tests/unit/fixtures/BaseRecordedUserPreferences.js`, the file at ed99785 with its upstream licence header, renamed and edited only to follow renames) next to the new one: a document the base wrote is read back with every
 value by the new class, and the other way, on each storage, and both write the same keys. Floats are now written as Java's `Float.toString`: the base reads
 them as before (`parseFloat`).
+
+### HomeRecorder in TypeScript and the save worker as its own file (2026-12-15, page-code wave plan 4, Task 6; defects 704 to 716)
+
+`sh3djs/src/HomeRecorder.js` (1121 lines) is split. The zip writing of a save is `sh3djs/src/recorder/HomeZipWriter.ts` (the recorder project, which
+reads only the URL contents and the zip library) and its worker entry `sh3djs/src/recorder/HomeZipWorker.ts`, the script the page starts with
+`new Worker(url)` (the URL of the `recorder-worker` script element: `recorderworker.min.js`, which imports `zip.min.js`); the worker is no longer built from a text and a
+`blob:` URL, so `worker-src` of the dev page's policy is `'self'`. The page half is `class HomeRecorder` in `sh3djs/src/core/model/HomeRecorder.ts` (the file that held the Type
+enum, now the class with the enum merged into it). The page sends the worker plain data (`{kind, url}` or `{kind: "blob", url, blob}` per content), not class instances.
+The base opened by the new code and the other way is checked entry by entry: a scratch script saved 27 homes (blobs at the levels 0, 1, 5 and 9 in each data type, jar and plain
+URLs, a simple URL, the Java home file read and saved again, twice) with a frozen clock at the base and at the new code, and the archives are byte for byte the same.
+`tests/unit/page/HomeRecorder.test.mjs` plays both on the harness's stubs, the worker on the `worker` stub.
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 

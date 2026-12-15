@@ -31,7 +31,7 @@ test('the guard reports an inline style and an inline script', async ({ page }) 
 test('the dev page is served under the exact policy', async ({ request }) => {
   const response = await request.get('/');
   expect(response.headers()['content-security-policy']).toBe(
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; "
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self' blob:; "
     + "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; report-uri /__csp-report");
 });
 
@@ -41,18 +41,7 @@ test('a path that is no file answers 404 from the router, never the editor page 
   }
 });
 
-/** Reads a blob: URL with a request, as the editor does for an imported texture and for a home opened from a file. */
-const READ_BLOB_URL = `
-  const url = URL.createObjectURL(new Blob(['abc']));
-  const request = new XMLHttpRequest();
-  request.open('GET', url, true);
-  request.responseType = 'arraybuffer';
-  request.addEventListener('load', () => postMessage(request.response.byteLength));
-  request.addEventListener('error', () => postMessage('refused'));
-  request.send();
-`;
-
-test('a request to a blob: URL is allowed, in the page and in a worker', async ({ page }) => {
+test('a request to a blob: URL is allowed, in the page and in the save worker', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await page.goto('/');
   const fromPage = await page.evaluate(() => new Promise<unknown>((resolve) => {
@@ -64,23 +53,67 @@ test('a request to a blob: URL is allowed, in the page and in a worker', async (
     request.send();
   }));
   expect(fromPage).toBe(3);
-  const fromWorker = await page.evaluate((code) => new Promise<unknown>((resolve) => {
-    const worker = new Worker(URL.createObjectURL(new Blob([code])));
-    worker.onmessage = (event: MessageEvent<unknown>): void => resolve(event.data);
-  }), READ_BLOB_URL);
-  expect(fromWorker).toBe(3);
+  // the worker makes the blob: URL of a content it is sent and reads it, under the policy of its own response
+  const fromWorker = await page.evaluate(() => new Promise<unknown>((resolve) => {
+    const script = document.getElementById('recorder-worker');
+    if (!(script instanceof HTMLScriptElement)) {
+      throw new Error('no recorder-worker element');
+    }
+    const worker = new Worker(script.src);
+    worker.onmessage = (event: MessageEvent<unknown>): void => {
+      const reply = event.data;
+      resolve(typeof reply === 'object' && reply !== null && Reflect.get(reply, 'data') instanceof Uint8Array ? 'zip' : JSON.stringify(reply));
+    };
+    worker.postMessage({
+      homeXmlEntry: '<home/>',
+      homeContents: [{ kind: 'blob', url: 'blob:content', blob: new Blob(['abc']) }],
+      savedContentNames: { 'blob:content': '0' },
+      dataType: 'uint8array',
+      compressionLevel: 1,
+    });
+  }));
+  expect(fromWorker).toBe('zip');
   await guards.expectClean();
 });
 
-test('the guard reports a violation inside a worker that works as soon as it starts', async ({ page }) => {
+test('a worker started from a blob: URL is refused: the policy allows the worker of the page only', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await page.goto('/');
-  // As the recorder does: the worker is created and messaged in the same task, so nothing of the test can be in it first
+  const started = await page.evaluate(() => new Promise<unknown>((resolve) => {
+    const worker = new Worker(URL.createObjectURL(new Blob(['postMessage("ran")'])));
+    worker.onmessage = (): void => resolve('ran');
+    worker.onerror = (): void => resolve('refused');
+  }));
+  expect(started).toBe('refused');
+  await expect.poll(async () => {
+    try {
+      await guards.expectClean();
+      return 'clean';
+    } catch (error) {
+      return String(error);
+    }
+  }).toMatch(/worker-src blocked blob at/);
+});
+
+test('the guard reports a violation inside the save worker that works as soon as it starts', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await page.goto('/');
+  // As the recorder does: the worker is created and messaged in the same task, so nothing of the test can be in it first. The content is on a host
+  // the worker's policy refuses: the worker reports the failed request to the page and the browser reports the violation
   await page.evaluate(() => {
-    const code = "onmessage = () => { fetch('http://example.invalid/').catch(() => postMessage('refused')); };";
-    const worker = new Worker(URL.createObjectURL(new Blob([code])));
+    const script = document.getElementById('recorder-worker');
+    if (!(script instanceof HTMLScriptElement)) {
+      throw new Error('no recorder-worker element');
+    }
+    const worker = new Worker(script.src);
     worker.onmessage = (): void => Reflect.set(window, 'testWorkerAnswered', true);
-    worker.postMessage('go');
+    worker.postMessage({
+      homeXmlEntry: '<home/>',
+      homeContents: [{ kind: 'url', url: 'http://example.invalid/content' }],
+      savedContentNames: { 'http://example.invalid/content': '0' },
+      dataType: 'uint8array',
+      compressionLevel: 1,
+    });
   });
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'testWorkerAnswered'))).toBe(true);
   // The report may come after the request's error event: poll until the guard has it

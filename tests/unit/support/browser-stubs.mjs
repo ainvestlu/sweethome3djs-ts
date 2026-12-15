@@ -63,7 +63,7 @@
 //                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.js, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
 //                   per record with { key, primaryKey, value, continue() } and once with a null result (a second continue() before the next `success` throws InvalidStateError), and a transaction completes
 //                   only when none of its requests is outstanding; the global `IDBObjectStore` is the class of the stores (its prototype has the methods)
-//   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]
+//   'localStorage'  the same test: the Web Storage API as a map, with `writes` recording each setItem as [key, value]; plan 4 (HomeRecorder.listCache): `length` and `key(index)` (null past the end)
 //   'setTimeout'    the same test: RecordedUserPreferences.write schedules callbacks to run later (setTimeout and
 //                   clearTimeout); the stub only records [callback, delay] in `timers` and never runs them, so no test depends on
 //                   the clock
@@ -318,6 +318,11 @@ function storage() {
   return {
     writes: [],
     getItem: (key) => (values.has(key) ? values.get(key) : null),
+    // the keys in the order they were first stored, as Chromium numbers them; a key past the end is null
+    get length() {
+      return values.size;
+    },
+    key: (index) => [...values.keys()][index] ?? null,
     setItem(key, value) {
       values.set(key, String(value));
       this.writes.push([key, String(value)]);

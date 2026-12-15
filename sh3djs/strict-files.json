@@ -239,6 +239,8 @@
   "sh3djs/src/recorder/ColorTools.ts",
   "sh3djs/src/recorder/CoreTools.ts",
   "sh3djs/src/recorder/HomeURLContent.ts",
+  "sh3djs/src/recorder/HomeZipWorker.ts",
+  "sh3djs/src/recorder/HomeZipWriter.ts",
   "sh3djs/src/recorder/ImageTools.ts",
   "sh3djs/src/recorder/IndexedDBStore.ts",
   "sh3djs/src/recorder/IndexedDBURLContent.ts",

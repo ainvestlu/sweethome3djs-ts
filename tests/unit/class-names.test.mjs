@@ -1,6 +1,6 @@
 // Unit test of the BUILT bundles (sh3djs/dist/lib, not the harness's .test-build, which is not minified): every class a compiled project declares
 // keeps its name in the minified script (defect 628). Minifying renames the constructor inside a compiled class, and the page reads
-// `constructor.name`: HomeRecorder.js sends the worker the name of each embedded content's class and the worker dispatches on it.
+// `constructor.name`: the host's code and the tests name classes by it (the save worker no longer does: it is sent plain data records).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

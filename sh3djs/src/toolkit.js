@@ -1858,7 +1858,7 @@ JSTreeTable.prototype.updateRowData = function(value, columnName) {
           : 0;
       if (columnIndex >= 0) {
         var rows = this.bodyElement.children;
-        for (i = 0; i < rows.length; i++) {
+        for (var i = 0; i < rows.length; i++) {
           var row = rows[i];
           if (row._model.value === value) {
             if (columnName !== undefined) {

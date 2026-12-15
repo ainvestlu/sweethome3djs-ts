@@ -101,7 +101,6 @@
     "src/core/model/HomeMaterial.ts",
     "src/core/model/HomeObject.ts",
     "src/core/model/HomePrint.ts",
-    "src/core/model/HomeRecorder.ts",
     "src/core/model/HomeTexture.ts",
     "src/core/model/IllegalHomonymException.ts",
     "src/core/model/Library.ts",
@@ -198,6 +197,7 @@
     "src/DefaultPatternTexture.ts",
     "src/UserPreferences.ts",
     "src/DefaultUserPreferences.ts",
-    "src/RecordedUserPreferences.ts"
+    "src/RecordedUserPreferences.ts",
+    "src/core/model/HomeRecorder.ts"
   ]
 }

@@ -1,8 +1,7 @@
-// Unit tests of the core's HomeRecorder (sh3djs/src/core/model/HomeRecorder.ts): the interface and its Type enum. Expected values:
+// Unit tests of the core's HomeRecorder (sh3djs/src/core/model/HomeRecorder.ts): the Type enum and the subclassing. Expected values:
 // HomeRecorder.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeRecorder.java`), cited HR:<line>.
 //
-// In the page, HomeRecorder is the constructor of the hand-written sh3djs/src/HomeRecorder.js (in lib/recorderworker.min.js, run
-// before the core): the core's namespace adds Type to that function, and DirectHomeRecorder.js / IncrementalHomeRecorder.js
+// HomeRecorder is a TypeScript class (page-code wave, plan 4, Task 6) with the Type enum merged into it; DirectHomeRecorder.js / IncrementalHomeRecorder.js
 // subclass it with `HomeRecorder.call(this, configuration)` and `Object.create(HomeRecorder.prototype)`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +33,7 @@ test('a JS subclass made with HomeRecorder.call(this, configuration) gets the re
     Subclass.prototype.constructor = Subclass;
     return Subclass;
   })()`, page);
-  // sh3djs/src/HomeRecorder.js:40: this.configuration = configuration !== undefined ? configuration : {}
+  // the constructor: this.configuration = configuration !== undefined ? configuration : {}
   const configuration = { compressionLevel: 5 };
   const recorder = new Subclass(configuration);
   assert.ok(recorder instanceof HomeRecorder);

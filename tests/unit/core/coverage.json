@@ -5,8 +5,8 @@
       "total": 279
     },
     "branches": {
-      "covered": 79,
-      "total": 79
+      "covered": 80,
+      "total": 80
     },
     "functions": {
       "covered": 21,
@@ -3767,8 +3767,8 @@
       "total": 290
     },
     "branches": {
-      "covered": 90,
-      "total": 90
+      "covered": 89,
+      "total": 89
     },
     "functions": {
       "covered": 13,
@@ -5215,16 +5215,16 @@
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
     "lines": {
-      "covered": 37,
-      "total": 37
+      "covered": 868,
+      "total": 868
     },
     "branches": {
-      "covered": 2,
-      "total": 3
+      "covered": 236,
+      "total": 237
     },
     "functions": {
-      "covered": 0,
-      "total": 0
+      "covered": 62,
+      "total": 62
     },
     "setAside": {
       "branches": {
@@ -7919,6 +7919,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/recorder/HomeZipWorker.ts": {
+    "lines": {
+      "covered": 74,
+      "total": 74
+    },
+    "branches": {
+      "covered": 11,
+      "total": 11
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/HomeZipWriter.ts": {
+    "lines": {
+      "covered": 367,
+      "total": 367
+    },
+    "branches": {
+      "covered": 92,
+      "total": 92
+    },
+    "functions": {
+      "covered": 25,
+      "total": 25
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/recorder/ImageTools.ts": {
     "lines": {
       "covered": 79,
@@ -7991,8 +8057,8 @@
       "total": 165
     },
     "branches": {
-      "covered": 35,
-      "total": 36
+      "covered": 36,
+      "total": 37
     },
     "functions": {
       "covered": 11,
@@ -8024,8 +8090,8 @@
       "total": 106
     },
     "branches": {
-      "covered": 23,
-      "total": 24
+      "covered": 24,
+      "total": 25
     },
     "functions": {
       "covered": 5,
@@ -8156,8 +8222,8 @@
       "total": 220
     },
     "branches": {
-      "covered": 43,
-      "total": 43
+      "covered": 44,
+      "total": 44
     },
     "functions": {
       "covered": 12,
