@@ -1225,7 +1225,6 @@ class GeometryInfo3D {
     private textureCoordinates?: ArrayLike<number>[];
     private textureCoordinateIndices?: number[];
     private stripCounts?: number[];
-    private contourCounts?: number[];
     private creaseAngle?: number;
     private generatedNormals: boolean = false;
 
@@ -1283,14 +1282,6 @@ class GeometryInfo3D {
      */
     public setStripCounts(stripCounts: number[]): void {
         this.stripCounts = stripCounts;
-    }
-
-    /**
-     * Sets the contour counts of a polygon geometry, which <code>DAELoader</code> calls: they are kept and not read, as the holes of a polygon are not implemented
-     * (the strip counts hold the holes' vertices, as in the base).
-     */
-    public setContourCounts(contourCounts: number[]): void {
-        this.contourCounts = contourCounts;
     }
 
     /**

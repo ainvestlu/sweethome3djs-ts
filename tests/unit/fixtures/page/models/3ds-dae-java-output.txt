@@ -1,0 +1,2295 @@
+# // Prints the scenes that Java's Max3DSLoader and DAELoader (bb90e71, com.eteks.sweethome3d.j3d on Java3D 1.6.2) build for archives holding a 3DS or a DAE model (page-code wave, plan 5, Task 4): the program
+# // that made the cases below. Each archive is unpacked in a scratch folder and its first entry of the case's extension (column 3 of the case list) loaded as the page's ModelLoader picks it, the scene printed in
+# // the format of tests/unit/support/scene-dump.mjs by SceneDump, the Java program of tests/unit/fixtures/page/scene3d/java-output.txt (same package, same class path, same steps; the jars and OpenJDK are named in
+# // its header). A load that throws prints `!<exception class>: <message>`. Java3D's GeometryInfo gives an interleaved by-reference array (triangles, strips, fans) that SceneDump cannot read: `flatten` below
+# // copies it into a plain TriangleArray first (the strips and fans expanded to triangles, the same vertices).
+# // Inputs: `node tests/unit/support/max3ds-cases.mjs <dir>` and `node tests/unit/support/dae-cases.mjs <dir>` write the archives of the corpus and of the cases of those files and `<dir>/cases-3ds.txt` and
+# // `<dir>/cases-dae.txt` (name TAB archive path TAB extension); the two lists, one after the other, are the input.
+# // Steps, after those of scene3d/java-output.txt (the scratch folder holds its out/, probe/ and src/; ModelDump needs the sources of Max3DSLoader and DAELoader compiled there):
+# //   java -cp scratch/tool Compile -nowarn -proc:none -encoding ISO-8859-1 -d scratch/out -cp $CP -sourcepath scratch/src/sh3d/src:scratch/stubs scratch/src/sh3d/src/com/eteks/sweethome3d/j3d/Max3DSLoader.java scratch/src/sh3d/src/com/eteks/sweethome3d/j3d/DAELoader.java
+# //   sed -n 's/^# \{0,1\}//p' tests/unit/fixtures/page/models/3ds-dae-java-output.txt | sed -n '/^import com.eteks/,/^}$/p' > scratch/ModelDump.java
+# //   java -cp scratch/tool Compile -nowarn -proc:none -d scratch/probe -cp scratch/out:scratch/probe:$CP scratch/ModelDump.java
+# //   java -Dj3d.rend=noop -Djava.awt.headless=true -cp scratch/probe:scratch/out:scratch/src/sh3d/src:$CP ModelDump <dir>/cases.txt scratch/java.txt
+# // The lines after the program are scratch/java.txt as it was written.
+# import com.eteks.sweethome3d.j3d.DAELoader;
+# import com.eteks.sweethome3d.j3d.Max3DSLoader;
+# import com.sun.j3d.loaders.Scene;
+# import java.io.File;
+# import java.nio.charset.StandardCharsets;
+# import java.nio.file.*;
+# import java.util.*;
+# import java.util.zip.*;
+# import javax.media.j3d.*;
+#
+# public class ModelDump {
+#   // Java3D's GeometryInfo.getGeometryArray(true, true, false) gives an interleaved by-reference array that SceneDump cannot read: the same data as a plain TriangleArray
+#   static GeometryArray flatten(GeometryArray ga) {
+#     if ((ga.getVertexFormat() & GeometryArray.BY_REFERENCE) == 0) return ga;
+#     boolean strip = ga instanceof TriangleStripArray, fan = ga instanceof TriangleFanArray;
+#     if (!(ga instanceof TriangleArray || strip || fan) || (ga.getVertexFormat() & GeometryArray.INTERLEAVED) == 0) throw new IllegalStateException("unsupported by-reference array " + ga.getClass().getSimpleName());
+#     int format = ga.getVertexFormat();
+#     int texSize = (format & GeometryArray.TEXTURE_COORDINATE_2) != 0 ? 2 : (format & GeometryArray.TEXTURE_COORDINATE_3) != 0 ? 3 : 0;
+#     boolean normals = (format & GeometryArray.NORMALS) != 0;
+#     int colors = (format & GeometryArray.COLOR_3) != 0 ? 3 : (format & GeometryArray.COLOR_4) != 0 ? 4 : 0;
+#     int stride = texSize + colors + (normals ? 3 : 0) + 3;
+#     float[] data = ga.getInterleavedVertices();
+#     int srcCount = ga.getVertexCount();
+#     List<Integer> order = new ArrayList<Integer>();
+#     if (strip || fan) {
+#       GeometryStripArray sa = (GeometryStripArray)ga;
+#       int[] counts = new int[sa.getNumStrips()];
+#       sa.getStripVertexCounts(counts);
+#       int start = 0;
+#       for (int c : counts) {
+#         for (int i = 0; i + 2 < c; i++) {
+#           if (strip) { if (i % 2 == 0) { order.add(start + i); order.add(start + i + 1); } else { order.add(start + i + 1); order.add(start + i); } order.add(start + i + 2); }
+#           else { order.add(start); order.add(start + i + 1); order.add(start + i + 2); }
+#         }
+#         start += c;
+#       }
+#     } else {
+#       for (int v = 0; v < srcCount; v++) order.add(v);
+#     }
+#     int count = order.size();
+#     int plain = (format & ~(GeometryArray.BY_REFERENCE | GeometryArray.INTERLEAVED));
+#     TriangleArray copy = new TriangleArray(count, plain);
+#     float[] coords = new float[count * 3];
+#     float[] norms = new float[count * 3];
+#     float[] tex = new float[count * Math.max(texSize, 1)];
+#     for (int v = 0; v < count; v++) {
+#       int o = order.get(v) * stride;
+#       for (int k = 0; k < texSize; k++) tex[v * texSize + k] = data[o + k];
+#       o += texSize + colors;
+#       if (normals) { for (int k = 0; k < 3; k++) norms[v * 3 + k] = data[o + k]; o += 3; }
+#       for (int k = 0; k < 3; k++) coords[v * 3 + k] = data[o + k];
+#     }
+#     copy.setCoordinates(0, coords);
+#     if (normals) copy.setNormals(0, norms);
+#     if (texSize > 0) copy.setTextureCoordinates(0, 0, tex);
+#     return copy;
+#   }
+#
+#   static void flatten(Node node) {
+#     if (node instanceof Group) {
+#       Group g = (Group)node;
+#       for (int i = 0; i < g.numChildren(); i++) flatten(g.getChild(i));
+#     } else if (node instanceof Link) {
+#       flatten(((Link)node).getSharedGroup());
+#     } else if (node instanceof Shape3D) {
+#       Shape3D s = (Shape3D)node;
+#       for (int i = 0; i < s.numGeometries(); i++) {
+#         Geometry g = s.getGeometry(i);
+#         if (g instanceof GeometryArray) s.setGeometry(flatten((GeometryArray)g), i);
+#       }
+#     }
+#   }
+#
+#   static void delete(File f) {
+#     File[] children = f.listFiles();
+#     if (children != null) for (File c : children) delete(c);
+#     f.delete();
+#   }
+#
+#   public static void main(String[] args) throws Exception {
+#     System.setProperty("java.awt.headless", "true");
+#     StringBuilder all = new StringBuilder();
+#     for (String line : Files.readAllLines(Paths.get(args[0]), StandardCharsets.UTF_8)) {
+#       if (line.isEmpty() || line.startsWith("#")) continue;
+#       String[] f = line.split("\t");
+#       SceneDump.out = new StringBuilder();
+#       SceneDump.out.append("case ").append(f[0]).append('\n');
+#       File work = Files.createTempDirectory("modeldump").toFile();
+#       try {
+#         String extension = "." + f[2];
+#         String modelEntry = null;
+#         try (ZipFile zip = new ZipFile(f[1])) {
+#           for (Enumeration<? extends ZipEntry> e = zip.entries(); e.hasMoreElements(); ) {
+#             ZipEntry entry = e.nextElement();
+#             if (entry.isDirectory()) continue;
+#             File target = new File(work, entry.getName());
+#             target.getParentFile().mkdirs();
+#             Files.copy(zip.getInputStream(entry), target.toPath());
+#             if (modelEntry == null && entry.getName().toLowerCase().endsWith(extension)) modelEntry = entry.getName();
+#           }
+#         }
+#         if (modelEntry == null) {
+#           SceneDump.out.append("  !none: no " + f[2] + " entry\n");
+#         } else {
+#           String path = new File(work, modelEntry).getPath();
+#           Scene scene = f[2].equals("3ds") ? new Max3DSLoader().load(path) : new DAELoader().load(path);
+#           if (scene.getSceneGroup() == null) {
+#             SceneDump.out.append("  !none: no scene group\n");
+#           } else {
+#             flatten(scene.getSceneGroup());
+#             SceneDump.node("  ", scene.getSceneGroup());
+#           }
+#         }
+#       } catch (Throwable t) {
+#         SceneDump.out.append("  !").append(t.getClass().getName()).append(": ").append(t.getMessage()).append("\n");
+#       } finally {
+#         delete(work);
+#       }
+#       SceneDump.out.append("end ").append(f[0]).append('\n');
+#       all.append(SceneDump.out);
+#     }
+#     Files.write(Paths.get(args[1]), all.toString().getBytes(StandardCharsets.UTF_8));
+#   }
+# }
+case 3ds-box
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=36 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates 2: 0.0 0.0 1.0 1.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0 0.0 0.0 1.0 0.0 1.0 1.0 0.0 0.0 1.0 1.0 0.0 1.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 1.0 1.0 1.0 1.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 1.0 0.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 12
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0 ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | 0.0 1.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | 0.0 1.0
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | 0.0 0.0
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | 1.0 0.0
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | 1.0 1.0
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | 0.0 1.0
+end 3ds-box
+case 3ds-truncated
+  !com.sun.j3d.loaders.IncorrectFormatException: Can't read short
+end 3ds-truncated
+case 3ds-master-scale
+  BranchGroup
+    TransformGroup 2.5 0.0 0.0 0.0 0.0 1.5308085E-16 2.5 0.0 0.0 -2.5 1.5308085E-16 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=24 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 8
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+end 3ds-master-scale
+case 3ds-master-scale-top
+  BranchGroup
+    TransformGroup 0.25 0.0 0.0 0.0 0.0 1.5308086E-17 0.25 0.0 0.0 -0.25 1.5308086E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=24 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 8
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+end 3ds-master-scale-top
+case 3ds-materials
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates 2: 0.0 1.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | 0.0 1.0
+      Shape
+        appearance ambient=0.039215688 0.078431375 0.11764706 diffuse=0.5 0.25 0.125 emissive=0.0 0.0 0.0 specular=0.45 0.4 0.35 shininess=38.4 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+          textureCoordinates 2: 0.0 0.0 1.0 1.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0 0.0 0.0 1.0 0.0 1.0 1.0 0.0 0.0 1.0 1.0 0.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0 ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | 0.0 1.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.003921569 0.007843138 0.011764706 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=19.2 transparency=0.3 cull=NONE backFaceNormalFlip=false texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0
+          normals 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | 0.0 0.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates 2: 1.0 1.0 0.0 1.0 1.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | 1.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.39215687 0.5882353 0.78431374 shininess=64.0 transparency=1.0 cull=- backFaceNormalFlip=- texture=1x1
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0
+          normals 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0
+          textureCoordinates 2: 1.0 0.0 1.0 1.0 1.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0
+          normals 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0
+          textureCoordinates 2: 1.0 0.0 1.0 1.0 1.0 0.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | 1.0 0.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0
+          normals 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0
+          textureCoordinates 2: 1.0 1.0 0.0 1.0 0.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0
+end 3ds-materials
+case 3ds-materials-unknown
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=9 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 3
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+end 3ds-materials-unknown
+case 3ds-materials-texmap-no-name
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-materials-texmap-no-name
+case 3ds-materials-interleaved
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.0 1.0 0.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-materials-interleaved
+case 3ds-materials-names
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=6 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 2
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-materials-names
+case 3ds-smoothing
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.70710677 0.0 0.70710677 -0.2270461 -0.2270461 0.94704807 0.26339868 -0.224902 0.9381046 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 0.26339868 -0.224902 0.9381046 0.70710677 0.0 0.70710677 0.26339868 -0.224902 0.9381046 1.0 0.0 0.0 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.70710677 0.0 0.70710677 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | 0.26339868 -0.224902 0.9381046 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | 0.26339868 -0.224902 0.9381046 | -
+            0.0 0.0 0.0 | 0.70710677 0.0 0.70710677 | - ;; 0.0 10.0 0.0 | 0.26339868 -0.224902 0.9381046 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-smoothing
+case 3ds-smoothing-none
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-smoothing-none
+case 3ds-smoothing-mixed
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=36 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 -0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 -0.0 0.0 -1.0 0.0 0.0 1.0 0.70710677 0.0 0.70710677 0.57735026 0.57735026 0.57735026 0.0 0.0 1.0 0.57735026 0.57735026 0.57735026 0.0 0.70710677 0.70710677 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.57735026 0.57735026 0.57735026 1.0 0.0 0.0 0.57735026 0.57735026 0.57735026 0.70710677 0.0 0.70710677 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.70710677 0.70710677 0.0 1.0 0.0 0.0 0.70710677 0.70710677 0.57735026 0.57735026 0.57735026 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 12
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 -0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | -0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.70710677 0.0 0.70710677 | - ;; 10.0 10.0 10.0 | 0.57735026 0.57735026 0.57735026 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.57735026 0.57735026 0.57735026 | - ;; 0.0 10.0 10.0 | 0.0 0.70710677 0.70710677 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 0.57735026 0.57735026 0.57735026 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 0.57735026 0.57735026 0.57735026 | - ;; 10.0 0.0 10.0 | 0.70710677 0.0 0.70710677 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 0.70710677 0.70710677 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 0.70710677 0.70710677 | - ;; 10.0 10.0 10.0 | 0.57735026 0.57735026 0.57735026 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+end 3ds-smoothing-mixed
+case 3ds-smoothing-degenerate
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=9 indices=-
+          coordinates 0.0 0.0 0.0 1.0 0.0 0.0 2.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          normals 0.0 0.0 0.0 0.0 -0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 3
+            0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 0.0 | - ;; 2.0 0.0 0.0 | 0.0 0.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 1.0 0.0 0.0 | 0.0 0.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 0.0 | -
+end 3ds-smoothing-degenerate
+case 3ds-matrix
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 0.0 1.0 -0.0 2.0 -1.0 0.0 -0.0 5.0 0.0 -0.0 1.0 -3.0 0.0 0.0 0.0 1.0
+        Shape
+          appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+          geometry triangles source=TriangleArray vertices=12 indices=-
+            coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+            normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+            textureCoordinates -
+            coordinateIndices -
+            normalIndices -
+            textureCoordinateIndices -
+            triangles 4
+              0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+              10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+              0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+              0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-matrix
+case 3ds-matrix-identity
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-matrix-identity
+case 3ds-matrix-singular
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-matrix-singular
+case 3ds-mesh-colour
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-mesh-colour
+case 3ds-mesh-no-faces
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-mesh-no-faces
+case 3ds-mesh-no-vertices
+  !java.lang.NullPointerException: Cannot read the array length because "<local10>" is null
+end 3ds-mesh-no-vertices
+case 3ds-mesh-vertex-out-of-range
+  !java.lang.ArrayIndexOutOfBoundsException: Index 9 out of bounds for length 6
+end 3ds-mesh-vertex-out-of-range
+case 3ds-mesh-material-index-out-of-range
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=9 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 3
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=3 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 1
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+end 3ds-mesh-material-index-out-of-range
+case 3ds-keyframer
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 10.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          TransformGroup 1.7551651 0.9588511 0.0 -6.3868833 -0.9588511 1.7551651 0.0 1.6522068 0.0 0.0 2.0 -8.0 0.0 0.0 0.0 1.0
+            Link
+              SharedGroup
+                Shape
+                  appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                  geometry triangles source=TriangleArray vertices=6 indices=-
+                    coordinates 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                    normals 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 2
+                      0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                      0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+                Shape
+                  appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                  geometry triangles source=TriangleArray vertices=6 indices=-
+                    coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0
+                    normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 2
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                      10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+          TransformGroup 1.0 0.0 0.0 1.0 0.0 1.0 0.0 2.0 0.0 0.0 1.0 3.0 0.0 0.0 0.0 1.0
+            TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+              Link
+                SharedGroup
+                  Shape
+                    appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                    geometry triangles source=TriangleArray vertices=6 indices=-
+                      coordinates 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                      normals 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                      textureCoordinates -
+                      coordinateIndices -
+                      normalIndices -
+                      textureCoordinateIndices -
+                      triangles 2
+                        0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                        0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+                  Shape
+                    appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                    geometry triangles source=TriangleArray vertices=6 indices=-
+                      coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0
+                      normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807
+                      textureCoordinates -
+                      coordinateIndices -
+                      normalIndices -
+                      textureCoordinateIndices -
+                      triangles 2
+                        0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                        10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            Shape
+              appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+              geometry triangles source=TriangleArray vertices=36 indices=-
+                coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+                normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+                textureCoordinates -
+                coordinateIndices -
+                normalIndices -
+                textureCoordinateIndices -
+                triangles 12
+                  0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+                  0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+                  0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+                  0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+                  0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+                  0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+                  10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+                  10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                  10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+                  10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+                  0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+                  0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+        TransformGroup 1.0 0.0 0.0 0.0 0.0 2.0 0.0 0.0 0.0 0.0 3.0 0.0 0.0 0.0 0.0 1.0
+          Shape
+            appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=12 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+              normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 4
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-keyframer
+case 3ds-keyframer-flags
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+            TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+              TransformGroup 1.0 0.0 0.0 1.0 0.0 1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+                TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 1.0 1.0 0.0 0.0 0.0 1.0
+                  Link
+                    SharedGroup
+                      Shape
+                        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                        geometry triangles source=TriangleArray vertices=12 indices=-
+                          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                          textureCoordinates -
+                          coordinateIndices -
+                          normalIndices -
+                          textureCoordinateIndices -
+                          triangles 4
+                            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+                Link
+                  SharedGroup
+                    Shape
+                      appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                      geometry triangles source=TriangleArray vertices=12 indices=-
+                        coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                        normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                        textureCoordinates -
+                        coordinateIndices -
+                        normalIndices -
+                        textureCoordinateIndices -
+                        triangles 4
+                          0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                          10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                          0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                          0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+              Link
+                SharedGroup
+                  Shape
+                    appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                    geometry triangles source=TriangleArray vertices=12 indices=-
+                      coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                      normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                      textureCoordinates -
+                      coordinateIndices -
+                      normalIndices -
+                      textureCoordinateIndices -
+                      triangles 4
+                        0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                        10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                        0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                        0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+            Link
+              SharedGroup
+                Shape
+                  appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                  geometry triangles source=TriangleArray vertices=12 indices=-
+                    coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                    normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 4
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                      10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                      0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                      0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+          Link
+            SharedGroup
+              Shape
+                appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+                geometry triangles source=TriangleArray vertices=12 indices=-
+                  coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                  normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                  textureCoordinates -
+                  coordinateIndices -
+                  normalIndices -
+                  textureCoordinateIndices -
+                  triangles 4
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                    10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                    0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                    0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-keyframer-flags
+case 3ds-keyframer-duplicate-ids
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 10.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          Shape
+            appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=12 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+              normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 4
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+        TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 20.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 30.0 0.0 0.0 0.0 1.0
+            Shape
+              appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+              geometry triangles source=TriangleArray vertices=12 indices=-
+                coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+                normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+                textureCoordinates -
+                coordinateIndices -
+                normalIndices -
+                textureCoordinateIndices -
+                triangles 4
+                  0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                  10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                  0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                  0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+          Shape
+            appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=12 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+              normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 4
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+                0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+                0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-keyframer-duplicate-ids
+case 3ds-keyframer-no-hierarchy
+  !java.lang.NullPointerException: Cannot invoke "javax.media.j3d.TransformGroup.setTransform(javax.media.j3d.Transform3D)" because "<local3>" is null
+end 3ds-keyframer-no-hierarchy
+case 3ds-no-mesh
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+end 3ds-no-mesh
+case 3ds-version-long
+  !com.sun.j3d.loaders.IncorrectFormatException: Chunk M3D_VERSION invalid length. Expected to read 12 bytes, but actually read 10 bytes
+end 3ds-version-long
+case 3ds-keyframer-unknown-parent
+  !com.sun.j3d.loaders.IncorrectFormatException: Inconsistent nodes hierarchy
+end 3ds-keyframer-unknown-parent
+case 3ds-keyframer-no-mesh
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 3.0 0.0 1.0 0.0 3.0 0.0 0.0 1.0 3.0 0.0 0.0 0.0 1.0
+        Shape
+          appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+          geometry triangles source=TriangleArray vertices=12 indices=-
+            coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+            normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+            textureCoordinates -
+            coordinateIndices -
+            normalIndices -
+            textureCoordinateIndices -
+            triangles 4
+              0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+              10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+              0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+              0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-keyframer-no-mesh
+case 3ds-unknown-chunks
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=27 indices=-
+          coordinates 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 9
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=0.78431374 0.47058824 0.15686275 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=9 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 3
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=12 indices=-
+          coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 5.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 10.0 10.0 5.0 -10.0 5.0 3.0
+          normals 0.0 0.0 1.0 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.2270461 -0.2270461 0.94704807 -0.40824828 -0.40824828 0.81649655 -0.2270461 -0.2270461 0.94704807 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 1.0 0.0 0.0 0.5270759 -0.7206444 -0.45040277 0.25615776 -0.81970483 -0.5123155 0.25615776 -0.81970483 -0.5123155
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 4
+            0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            10.0 0.0 0.0 | -0.2270461 -0.2270461 0.94704807 | - ;; 10.0 10.0 5.0 | -0.40824828 -0.40824828 0.81649655 | - ;; 0.0 10.0 0.0 | -0.2270461 -0.2270461 0.94704807 | -
+            0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 0.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | 0.5270759 -0.7206444 -0.45040277 | - ;; 10.0 10.0 5.0 | 0.25615776 -0.81970483 -0.5123155 | - ;; -10.0 5.0 3.0 | 0.25615776 -0.81970483 -0.5123155 | -
+end 3ds-unknown-chunks
+case 3ds-magic-library
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=36 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 12
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+end 3ds-magic-library
+case 3ds-magic-project
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=36 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates -
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 12
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | -
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | - ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | -
+end 3ds-magic-project
+case 3ds-magic-bad
+  !com.sun.j3d.loaders.IncorrectFormatException: Bad magic number
+end 3ds-magic-bad
+case 3ds-chunk-too-short
+  !com.sun.j3d.loaders.IncorrectFormatException: Invalid chunk 30583 length 4
+end 3ds-chunk-too-short
+case 3ds-chunk-past-parent
+  !com.sun.j3d.loaders.IncorrectFormatException: Chunk NULL_CHUNK too short
+end 3ds-chunk-past-parent
+case 3ds-chunk-past-end
+  !com.sun.j3d.loaders.IncorrectFormatException: Chunk NULL_CHUNK too short
+end 3ds-chunk-past-end
+case 3ds-chunk-length-huge
+  !com.sun.j3d.loaders.IncorrectFormatException: Chunk NULL_CHUNK too short
+end 3ds-chunk-length-huge
+case 3ds-chunk-too-long-for-content
+  !com.sun.j3d.loaders.IncorrectFormatException: Can't read short
+end 3ds-chunk-too-long-for-content
+case 3ds-colour-missing
+  !com.sun.j3d.loaders.IncorrectFormatException: Expected color value
+end 3ds-colour-missing
+case 3ds-percentage-missing
+  !com.sun.j3d.loaders.IncorrectFormatException: Expected percentage value
+end 3ds-percentage-missing
+case 3ds-name-unterminated
+  !com.sun.j3d.loaders.IncorrectFormatException: Unexpected end of file
+end 3ds-name-unterminated
+case 3ds-empty-file
+  !java.lang.NullPointerException: Cannot invoke "com.eteks.sweethome3d.j3d.Max3DSLoader$Chunk3DS.getID()" because the return value of "com.eteks.sweethome3d.j3d.Max3DSLoader$ChunksInputStream.readChunkHeader()" is null
+end 3ds-empty-file
+case 3ds-header-only
+  !com.sun.j3d.loaders.ParsingErrorException: null
+end 3ds-header-only
+case 3ds-texture-in-folder
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 0.0 0.0 6.123234E-17 1.0 0.0 0.0 -1.0 6.123234E-17 0.0 0.0 0.0 0.0 1.0
+      Shape
+        appearance ambient=0.4 0.4 0.4 diffuse=0.7102 0.702 0.6531 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=128.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+        geometry triangles source=TriangleArray vertices=18 indices=-
+          coordinates 10.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0
+          normals 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0
+          textureCoordinates 2: 1.0 0.0 1.0 1.0 1.0 1.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 1.0 0.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 1.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 6
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0
+            10.0 0.0 0.0 | 1.0 0.0 0.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 10.0 0.0 10.0 | 1.0 0.0 0.0 | 1.0 0.0
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0
+            10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 1.0 0.0 | 0.0 1.0 ;; 10.0 10.0 10.0 | 0.0 1.0 0.0 | 1.0 1.0
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0
+            0.0 10.0 0.0 | -1.0 0.0 0.0 | 0.0 1.0 ;; 0.0 0.0 10.0 | -1.0 0.0 0.0 | 0.0 0.0 ;; 0.0 10.0 10.0 | -1.0 0.0 0.0 | 0.0 1.0
+      Shape
+        appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+        geometry triangles source=TriangleArray vertices=18 indices=-
+          coordinates 0.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 10.0 0.0 10.0 10.0 10.0 10.0 0.0 0.0 10.0 10.0 10.0 10.0 0.0 10.0 10.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0
+          normals 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0
+          textureCoordinates 2: 0.0 0.0 1.0 1.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 1.0 0.0 0.0 1.0 0.0 1.0 1.0 0.0 0.0 1.0 1.0 0.0 1.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0
+          coordinateIndices -
+          normalIndices -
+          textureCoordinateIndices -
+          triangles 6
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0 ;; 10.0 0.0 0.0 | 0.0 0.0 -1.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 0.0 -1.0 | 0.0 0.0 ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | 0.0 1.0 ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0
+            0.0 0.0 10.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 10.0 10.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 10.0 10.0 | 0.0 0.0 1.0 | 0.0 1.0
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0
+            0.0 0.0 0.0 | 0.0 -1.0 0.0 | 0.0 0.0 ;; 10.0 0.0 10.0 | 0.0 -1.0 0.0 | 1.0 0.0 ;; 0.0 0.0 10.0 | 0.0 -1.0 0.0 | 0.0 0.0
+end 3ds-texture-in-folder
+case dae-external-reference
+  !java.util.EmptyStackException: null
+end dae-external-reference
+case dae-nested-transforms
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -1100.0 0.0 6.1232338E-15 100.0 -400.0 0.0 -100.0 6.1232338E-15 99.99999 0.0 0.0 0.0 1.0
+      TransformGroup 2.0 0.0 0.0 0.0 0.0 2.0 0.0 0.0 0.0 0.0 2.0 0.0 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 5.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          TransformGroup 1.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+            Link
+              SharedGroup
+                TransformGroup -4.371139E-8 -1.0 0.0 0.0 1.0 -4.371139E-8 0.0 0.0 0.0 0.0 1.0 2.0 0.0 0.0 0.0 1.0
+                  Group
+                    Shape
+                      appearance none
+                      geometry triangles source=TriangleArray vertices=6 indices=-
+                        coordinates 0.0 0.0 0.0 1.0 0.0 0.0 1.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 1.0 0.0
+                        normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+                        textureCoordinates -
+                        coordinateIndices -
+                        normalIndices -
+                        textureCoordinateIndices -
+                        triangles 2
+                          0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | -
+                          0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+end dae-nested-transforms
+case dae-triangle
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 -5.0 0.0 1.0 0.0 -5.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.8 0.4 0.1 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=20.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-triangle
+case dae-triangles
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=6 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 1.0 0.0 0.0
+              textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 1.0 0.0 0.0 1.0 1.0 0.0 1.0
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 2
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 1.0 0.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0
+                0.0 0.0 0.0 | 0.0 1.0 0.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 0.0 1.0 0.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 1.0 0.0 0.0 | 0.0 1.0
+end dae-triangles
+case dae-no-normals
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                10.0 0.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 10.0 10.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 0.9284767 | -
+end dae-no-normals
+case dae-normals-in-vertices
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=6 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 1.0 0.0 0.0 0.0 0.0 -1.0
+              textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 1.0 0.0 0.0 1.0 1.0 0.0 1.0
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 2
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 1.0 0.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | 1.0 1.0 ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 1.0 0.0 1.0 0.0 0.0 0.0 0.0 -1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+end dae-normals-in-vertices
+case dae-normals-order
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 1.0 0.0 1.0 0.0 0.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 1.0 0.0 | - ;; 10.0 10.0 0.0 | 1.0 0.0 0.0 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-normals-order
+case dae-strips-fans
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                10.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+                10.0 0.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 10.0 10.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-strips-fans
+case dae-polygons
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767 0.37139067 0.0 0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                10.0 0.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 10.0 10.0 0.0 | 0.37139067 0.0 0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 0.9284767 | -
+end dae-polygons
+case dae-polygons-hole
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=18 indices=-
+              coordinates 10.0 0.0 0.0 5.0 15.0 2.0 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 10.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0 10.0 0.0 0.0 5.0 15.0 2.0 10.0 10.0 0.0
+              normals 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.0 0.0 -1.0 0.1924501 0.1924501 -0.9622505 0.1924501 0.1924501 -0.9622505 0.1924501 0.1924501 -0.9622505 -0.37139067 0.0 -0.9284767 -0.37139067 0.0 -0.9284767 -0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 6
+                10.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | - ;; 5.0 15.0 2.0 | 0.0 -0.13216372 0.99122787 | - ;; 0.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | -
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                10.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 -1.0 | -
+                10.0 0.0 0.0 | 0.1924501 0.1924501 -0.9622505 | - ;; 0.0 10.0 0.0 | 0.1924501 0.1924501 -0.9622505 | - ;; 5.0 15.0 2.0 | 0.1924501 0.1924501 -0.9622505 | -
+                10.0 0.0 0.0 | -0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | -0.37139067 0.0 -0.9284767 | - ;; 10.0 10.0 0.0 | -0.37139067 0.0 -0.9284767 | -
+end dae-polygons-hole
+case dae-polygons-mixed
+  !java.lang.IllegalArgumentException: stripCounts sum inconsistent with number of vertices.
+end dae-polygons-mixed
+case dae-lines
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry lines source=IndexedLineArray vertices=5 indices=6
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals -
+              textureCoordinates -
+              coordinateIndices 0 1 1 2 2 3
+              normalIndices -
+              textureCoordinateIndices -
+              segments 3
+                0.0 0.0 0.0 | - | - ;; 10.0 0.0 0.0 | - | -
+                10.0 0.0 0.0 | - | - ;; 10.0 10.0 0.0 | - | -
+                10.0 10.0 0.0 | - | - ;; 0.0 10.0 0.0 | - | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+end dae-lines
+case dae-linestrips
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry lines source=IndexedLineStripArray vertices=5 indices=5
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals -
+              textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 0.5 2.0
+              coordinateIndices 0 1 2 3 4
+              normalIndices -
+              textureCoordinateIndices 0 1 2 3 4
+              segments 3
+                0.0 0.0 0.0 | - | 0.0 0.0 ;; 10.0 0.0 0.0 | - | 1.0 0.0
+                10.0 0.0 0.0 | - | 1.0 0.0 ;; 10.0 10.0 0.0 | - | 1.0 1.0
+                0.0 10.0 0.0 | - | 0.0 1.0 ;; 5.0 15.0 2.0 | - | 0.5 2.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry lines source=IndexedLineStripArray vertices=5 indices=5
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals -
+              textureCoordinates -
+              coordinateIndices 0 1 2 2 3
+              normalIndices -
+              textureCoordinateIndices -
+              segments 3
+                0.0 0.0 0.0 | - | - ;; 10.0 0.0 0.0 | - | -
+                10.0 0.0 0.0 | - | - ;; 10.0 10.0 0.0 | - | -
+                10.0 10.0 0.0 | - | - ;; 0.0 10.0 0.0 | - | -
+end dae-linestrips
+case dae-texcoord-stride-3
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 1.0
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0
+end dae-texcoord-stride-3
+case dae-no-vertices
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 10.0 0.0 0.0 | 10.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 10.0 10.0 0.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 10.0 10.0 0.0 | 10.0 10.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 10.0 0.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 0.0 | - ;; 0.0 10.0 0.0 | 0.0 10.0 0.0 | - ;; 5.0 15.0 2.0 | 5.0 15.0 2.0 | -
+end dae-no-vertices
+case dae-empty-triangles
+  !java.lang.IllegalArgumentException: TriangleArray: illegal vertexCount
+end dae-empty-triangles
+case dae-effects
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.8 0.4 0.2 emissive=0.1 0.2 0.3 specular=0.5 0.6 0.7 shininess=20.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.1 0.9 0.3 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.3 0.6 0.9 diffuse=0.3 0.6 0.9 emissive=0.0 0.0 0.0 specular=0.3 0.6 0.9 shininess=1.0 transparency=0.75 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.0 0.37139067 -0.9284767 | -
+          Shape
+            appearance material=- transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 10.0 0.0 5.0 15.0 2.0 0.0 0.0 0.0
+              normals 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | -
+          Shape
+            appearance ambient=0.2 0.3 0.4 diffuse=0.2 0.3 0.4 emissive=0.0 0.0 0.0 specular=0.2 0.3 0.4 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 5.0 15.0 2.0 0.0 0.0 0.0 10.0 0.0 0.0
+              normals 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                5.0 15.0 2.0 | 0.0 -0.13216372 0.99122787 | - ;; 0.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | - ;; 10.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | -
+          Shape
+            appearance ambient=0.5 0.25 0.1 diffuse=0.5 0.25 0.1 emissive=0.0 0.0 0.0 specular=0.5 0.25 0.1 shininess=1.0 transparency=0.1461712 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.5 0.25 0.1 diffuse=0.5 0.25 0.1 emissive=0.0 0.0 0.0 specular=0.5 0.25 0.1 shininess=1.0 transparency=0.2923424 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.0 0.37139067 -0.9284767 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=NONE backFaceNormalFlip=false texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 10.0 0.0 5.0 15.0 2.0 0.0 0.0 0.0
+              normals 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 5.0 15.0 2.0 0.0 0.0 0.0 10.0 0.0 0.0
+              normals 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787 0.0 -0.13216372 0.99122787
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                5.0 15.0 2.0 | 0.0 -0.13216372 0.99122787 | - ;; 0.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | - ;; 10.0 0.0 0.0 | 0.0 -0.13216372 0.99122787 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-effects
+case dae-effect-emission-only
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.1 0.2 0.3 specular=1.0 1.0 1.0 shininess=64.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=30.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.0 0.37139067 -0.9284767 | -
+end dae-effect-emission-only
+case dae-float-garbage
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 0.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0
+              normals 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 10.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | 1.0 0.0 0.0 | -
+end dae-float-garbage
+case dae-sketchup-6
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.35000002 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-6
+case dae-sketchup-7-0
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.35000002 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-7-0
+case dae-sketchup-7
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-7
+case dae-sketchup-7-1
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-7-1
+case dae-sketchup-8
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-8
+case dae-sketchup-unknown
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-unknown
+case dae-sketchup-bad
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-sketchup-bad
+case dae-other-tool
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-other-tool
+case dae-texture
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 10.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767 0.0 0.37139067 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.0 0.37139067 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.0 0.37139067 -0.9284767 | -
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 10.0 0.0 5.0 15.0 2.0 0.0 0.0 0.0
+              normals 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-texture
+case dae-texture-top
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.0 0.0 0.0 diffuse=0.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=1x1
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-texture-top
+case dae-axis-z
+  BranchGroup
+    TransformGroup 1.0 0.0 0.0 -5.0 0.0 6.123234E-17 1.0 -1.0 0.0 -1.0 6.123234E-17 7.5 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-axis-z
+case dae-axis-x
+  BranchGroup
+    TransformGroup 1.5308084E-14 -250.0 0.0 1875.0 250.0 1.5308084E-14 0.0 -1250.0 0.0 0.0 250.0 -250.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-axis-x
+case dae-axis-none
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-axis-none
+case dae-subject
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-subject
+case dae-nodes
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -1428.8582 0.0 100.0 0.0 -1150.0 0.0 0.0 100.0 548.5282 0.0 0.0 0.0 1.0
+      TransformGroup 1.4142135 0.0 0.70710677 13.020815 0.0 1.0 0.0 8.0 -1.4142135 0.0 0.70710677 0.8786794 0.0 0.0 0.0 1.0
+        TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+          Group
+            Shape
+              appearance none
+              geometry triangles source=TriangleArray vertices=9 indices=-
+                coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+                normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+                textureCoordinates -
+                coordinateIndices -
+                normalIndices -
+                textureCoordinateIndices -
+                triangles 3
+                  0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                  0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                  0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+          Group
+            Shape
+              appearance none
+              geometry triangles source=TriangleArray vertices=3 indices=-
+                coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+                normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+                textureCoordinates -
+                coordinateIndices -
+                normalIndices -
+                textureCoordinateIndices -
+                triangles 1
+                  10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 10.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-nodes
+case dae-instance-node
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -1000.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 5.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Link
+          SharedGroup
+            TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+              Group
+                Shape
+                  appearance none
+                  geometry triangles source=TriangleArray vertices=9 indices=-
+                    coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+                    normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 3
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+        Link
+          SharedGroup
+            TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+              Group
+                Shape
+                  appearance none
+                  geometry triangles source=TriangleArray vertices=9 indices=-
+                    coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+                    normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 3
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-instance-node
+case dae-controller
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-controller
+case dae-no-scene-instance
+  !none: no scene group
+end dae-no-scene-instance
+case dae-other-scene
+  !none: no scene group
+end dae-other-scene
+case dae-empty-scene
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+end dae-empty-scene
+case dae-no-root
+  !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
+end dae-no-root
+case dae-version-1-5
+  !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
+end dae-version-1-5
+case dae-data-element
+  !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
+end dae-data-element
+case dae-missing-geometry
+  !java.lang.NullPointerException: Cannot invoke "java.util.List.iterator()" because "<local2>" is null
+end dae-missing-geometry
+case dae-missing-controller-source
+  !java.lang.NullPointerException: Cannot invoke "java.util.List.iterator()" because "<local2>" is null
+end dae-missing-controller-source
+case dae-missing-node
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Link
+          SharedGroup
+              !java.lang.NullPointerException: Cannot invoke "Object.getClass()" because "<parameter2>" is null
+end dae-missing-node
+case dae-missing-material
+  !java.lang.NullPointerException: Cannot invoke "javax.media.j3d.Appearance.setName(String)" because "<local1>" is null
+end dae-missing-material
+case dae-missing-effect
+  !java.lang.NullPointerException: Cannot invoke "javax.media.j3d.Appearance.setName(String)" because "<local1>" is null
+end dae-missing-effect
+case dae-node-cycle
+  !javax.media.j3d.MultipleParentException: Group.addChild: child already has a parent
+end dae-node-cycle
+case dae-node-self
+  !javax.media.j3d.MultipleParentException: Group.addChild: child already has a parent
+end dae-node-self
+case dae-matrix-short
+  !java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4
+end dae-matrix-short
+case dae-rotate-short
+  !java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+end dae-rotate-short
+case dae-scale-short
+  !java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+end dae-scale-short
+case dae-translate-short
+  !java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+end dae-translate-short
+case dae-bad-float
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-bad-float
+case dae-bad-integer
+  !java.lang.NumberFormatException: For input string: "one"
+end dae-bad-integer
+case dae-bad-offset
+  !java.lang.NumberFormatException: For input string: "first"
+end dae-bad-offset
+case dae-missing-url
+  !java.lang.NullPointerException: Cannot invoke "String.startsWith(String)" because "<local6>" is null
+end dae-missing-url
+case dae-instance-node-outside-node
+  !java.util.EmptyStackException: null
+end dae-instance-node-outside-node
+case dae-texture-no-sampler
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=1.0 1.0 1.0 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=1.0 transparency=- cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-texture-no-sampler
+case dae-accessor-no-stride
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates 2: 0.0 0.0 1.0 0.0 1.0 1.0
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0
+end dae-accessor-no-stride
+case dae-vertex-unknown
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+end dae-vertex-unknown
+case dae-inputs-unknown
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-inputs-unknown
+case dae-instance-material-other-symbol
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -500.0 0.0 0.0 100.0 0.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance ambient=0.2 0.2 0.2 diffuse=0.5 0.5 0.5 emissive=0.0 0.0 0.0 specular=1.0 1.0 1.0 shininess=64.0 transparency=0.65 cull=- backFaceNormalFlip=- texture=none
+            geometry triangles source=TriangleArray vertices=3 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 1
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+end dae-instance-material-other-symbol
+case dae-instance-material-in-node
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Link
+          SharedGroup
+            TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+              Group
+                Shape
+                  appearance none
+                  geometry triangles source=TriangleArray vertices=9 indices=-
+                    coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+                    normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+                    textureCoordinates -
+                    coordinateIndices -
+                    normalIndices -
+                    textureCoordinateIndices -
+                    triangles 3
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                      0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-instance-material-in-node
+case dae-instance-geometry-external
+  !java.util.EmptyStackException: null
+end dae-instance-geometry-external
+case dae-truncated-xml
+  !com.sun.j3d.loaders.ParsingErrorException: Can't parse XML stream
+end dae-truncated-xml
+case dae-doctype
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-doctype
+case dae-unicode-names
+  BranchGroup
+    TransformGroup 100.0 0.0 0.0 -500.0 0.0 100.0 0.0 -750.0 0.0 0.0 100.0 -100.0 0.0 0.0 0.0 1.0
+      TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+        Group
+          Shape
+            appearance none
+            geometry triangles source=TriangleArray vertices=9 indices=-
+              coordinates 0.0 0.0 0.0 10.0 0.0 0.0 10.0 10.0 0.0 0.0 0.0 0.0 10.0 10.0 0.0 0.0 10.0 0.0 0.0 0.0 0.0 0.0 10.0 0.0 5.0 15.0 2.0
+              normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767 0.37139067 0.0 -0.9284767
+              textureCoordinates -
+              coordinateIndices -
+              normalIndices -
+              textureCoordinateIndices -
+              triangles 3
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 10.0 10.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 10.0 0.0 | 0.0 0.0 1.0 | -
+                0.0 0.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 0.0 10.0 0.0 | 0.37139067 0.0 -0.9284767 | - ;; 5.0 15.0 2.0 | 0.37139067 0.0 -0.9284767 | -
+end dae-unicode-names

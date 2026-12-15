@@ -10,7 +10,6 @@ import test from 'node:test';
 import { loadCore } from '../support/core.mjs';
 
 const page = loadCore({
-  application: ['DAELoader.js'],
   stubs: ['XMLHttpRequest'],
 });
 

@@ -1,0 +1,169 @@
+// The DAE (COLLADA) loader, as strict TypeScript in the view project (page-code wave, plan 5, Task 4, rulings P5-T4-n of docs/REFACTOR.md; defects 761-772 of docs/FORK.md).
+//
+// The oracle is the Java DAELoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' DAE models and for
+// tests/unit/support/dae-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
+// triangles and segments, with the same positions and texture coordinates: the normals are left out, because the page's GeometryInfo3D and Java3D's NormalGenerator differ there (carry item 99),
+// except for the models whose file gives them. A file Java refuses gives the empty scene (P5-T4-3), a DOCTYPE does too (P5-T4-4), and a polygon's hole is a polygon of its own (P5-T4-5).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
+import { parseDump } from '../support/scene-dump.mjs';
+import { loadWith } from '../support/obj-cases.mjs';
+import { DAE_CASES, daeCases } from '../support/dae-cases.mjs';
+import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
+
+const JAVA = parseDump(fs.readFileSync(path.join(CORPUS_DIR, '3ds-dae-java-output.txt'), 'utf8'));
+const CASES = [...corpusFolders().filter(({ name }) => name.startsWith('dae-')).map(({ name, files }) => ({ name, bytes: archiveOf(files) })), ...daeCases()];
+// the files that give their normals: the page's scene must have Java's normals, not only its triangles
+const WITH_NORMALS = ['dae-triangles', 'dae-normals-in-vertices', 'dae-normals-order'];
+// the cases the page does not read as Java does, each ruled
+const RULED = ['dae-doctype', 'dae-polygons-hole'];
+
+/** The outcome of the page's loader on a case of dae-cases.mjs. */
+const loadCase = (name) => loadWith(modelPage(), 'DAELoader', CASES.find((one) => one.name === `dae-${name}`).bytes);
+const lines = (outcome) => outcome.scene.split('\n');
+const javaLines = (name) => JAVA.get(`dae-${name}`);
+const APPEARANCE = { materialAgainstColour: true };
+
+test('the corpus and the cases: the page builds the scene Java builds (nodes, shapes, appearances, triangles, segments, positions and texture coordinates), or the empty scene where Java refuses the file', () => {
+  assert.equal(CASES.length, [...JAVA.keys()].filter((name) => name.startsWith('dae-')).length);
+  let compared = 0;
+  for (const { name, bytes } of CASES) {
+    const java = JAVA.get(name);
+    const outcome = loadWith(modelPage(), 'DAELoader', bytes);
+    assert.deepEqual(outcome.thrown, [], name);
+    assert.equal(outcome.calls.join(), 'modelLoaded', name);
+    if (java.some((line) => line.trim().startsWith('!'))) {
+      // Java's loader throws (SAXException, IncorrectFormat3DException, an exception of its own for a number or a missing attribute): the page's gives the empty scene, which ModelManager turns
+      // into "Unsupported 3D format"
+      assert.equal(shapeCount(lines(outcome)), 0, name);
+    } else if (!RULED.includes(name)) {
+      assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
+      assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals: WITH_NORMALS.includes(name) }), [], name);
+      compared++;
+    }
+  }
+  assert.ok(compared >= 30, `${compared} scenes compared`);
+});
+
+test('a DOCTYPE gives the empty scene where Java reads the model (P5-T4-4), and a polygon with a hole gives the polygon and the hole as two polygons (P5-T4-5)', () => {
+  // XmlReader refuses any DOCTYPE (defect 565, ruling L1-D): the page's effect is that a COLLADA file with a DOCTYPE is "Unsupported 3D format"
+  const doctype = loadCase('doctype');
+  assert.equal(shapeCount(lines(doctype)), 0);
+  assert.equal(shapeCount(javaLines('doctype')), 1);
+  // Java3D's triangulator cuts the hole out of the polygon (contourCounts); the page's GeometryInfo3D has no contour counts (P5-T2-7), so the hole is triangulated as a polygon of its own
+  const hole = loadCase('polygons-hole');
+  assert.equal(shapeCount(lines(hole)), 1);
+  assert.deepEqual(skeleton(lines(hole)), skeleton(javaLines('polygons-hole')));
+  assert.notEqual(unmatchedShapes(lines(hole), javaLines('polygons-hole'), { appearance: APPEARANCE, normals: false }).length, 0);
+});
+
+test('the first primitive of a document reads the normals and the texture coordinates of its <vertices> and gets the normals Java3D generates when it has none (defect 761)', () => {
+  // base DAELoader.js:104-106 started geometryVertices, geometryNormals and geometryTextureCoordinates as [] instead of null: the test of :255 and :261 (`=== null`) never read the <vertices>
+  // inputs of the first primitive, :866 (`!this.geometryNormals`) never asked for generated normals, and :757 (`!== null`) never ignored a first primitive without vertices (a TypeError in the bounds)
+  const inVertices = loadCase('normals-in-vertices');
+  assert.deepEqual(unmatchedShapes(lines(inVertices), javaLines('normals-in-vertices'), { appearance: APPEARANCE }), []);
+  assert.match(lines(inVertices).join('\n'), /textureCoordinates 2: 0\.0 0\.0 1\.0 0\.0 1\.0 1\.0 0\.0 1\.0 0\.5 2\.0/);
+  assert.doesNotMatch(lines(loadCase('no-normals')).join('\n'), /normals -/);
+  const noVertices = loadCase('no-vertices');
+  assert.equal(shapeCount(lines(noVertices)), 1);
+  assert.deepEqual(unmatchedShapes(lines(noVertices), javaLines('no-vertices'), { appearance: APPEARANCE, normals: false }), []);
+});
+
+test('the first effect of a document without <transparent> has the default colours, not NaN (defect 762)', () => {
+  // base DAELoader.js:108 started transparentColor as []: the test of :636 (`!= null`) read three undefined values for the first effect
+  const outcome = loadCase('texture');
+  assert.doesNotMatch(lines(outcome).join('\n'), /NaN/);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('texture'), { appearance: APPEARANCE, normals: false }), []);
+});
+
+test('an effect that sets only the emission or only the shininess keeps the default material for the rest, as Java does (defect 763)', () => {
+  // base DAELoader.js:636-650 set the default colour (black) whenever the effect had no ambient, diffuse or specular colour; Java's material() calls count: an emission or a shininess is a material
+  const outcome = loadCase('effect-emission-only');
+  assert.match(lines(outcome).join('\n'), /ambient=- diffuse=- emissive=0\.1 0\.2 0\.3 specular=- shininess=- /);
+  assert.match(lines(outcome).join('\n'), /ambient=- diffuse=- emissive=- specular=- shininess=30\.0 /);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('effect-emission-only'), { appearance: APPEARANCE, normals: false }), []);
+});
+
+test('a transparency is computed in float as Java computes it (defect 764)', () => {
+  // base DAELoader.js:612-633 computed it in doubles: 1 - 0.7 * 0.5 is 0.35, Java's floats give 0.35000002
+  assert.match(lines(loadCase('sketchup-6')).join('\n'), /transparency=0\.35000002 /);
+  assert.match(lines(loadCase('sketchup-7-1')).join('\n'), /transparency=0\.65 /);
+});
+
+test('line strips load (defect 765)', () => {
+  // base DAELoader.js:894-896 read `textureCoordinateIndices` (undefined) instead of `textureCoordinatesIndices`: a ReferenceError that ended the whole file
+  const outcome = loadCase('linestrips');
+  assert.equal(shapeCount(lines(outcome)), 3);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('linestrips'), { appearance: APPEARANCE }), []);
+});
+
+test('texture coordinates of three values (u v w) read the u and v of each (defect 766)', () => {
+  // base DAELoader.js:274-276 read the TEXCOORD source of a primitive two by two whatever its accessor's stride: 15 values gave `new Array(7.5)`, a RangeError that ended the whole file
+  const outcome = loadCase('texcoord-stride-3');
+  assert.equal(shapeCount(lines(outcome)), 1);
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('texcoord-stride-3'), { appearance: APPEARANCE, normals: false }), []);
+  assert.match(lines(outcome).join('\n'), /textureCoordinates 2: 0\.0 0\.0 1\.0 0\.0 1\.0 1\.0 0\.0 1\.0 2\.0 2\.0/);
+});
+
+test('the <subject> of the asset is read and ignored (defect 767)', () => {
+  // base DAELoader.js:527-528 called `this.scene.setName(...)` on an object the handler never had: a TypeError that ended the whole file; Java's DAELoader reads the subject and keeps it for nothing the page shows
+  const outcome = loadCase('subject');
+  assert.equal(shapeCount(lines(outcome)), 1);
+  assert.deepEqual(skeleton(lines(outcome)), skeleton(javaLines('subject')));
+});
+
+test('a transformation with fewer numbers than it needs refuses the file, as Java does (defect 768)', () => {
+  // base DAELoader.js:488-505 read the missing numbers as undefined: a transform of NaN, the file loaded (one shape) and nothing was drawn
+  for (const name of ['matrix-short', 'rotate-short', 'scale-short', 'translate-short']) {
+    const outcome = loadCase(name);
+    assert.equal(outcome.calls.join(), 'modelLoaded', name);
+    assert.equal(shapeCount(lines(outcome)), 0, name);
+    assert.ok(javaLines(name).some((line) => line.trim().startsWith('!')), name);
+  }
+});
+
+test('the transforms of the nodes are multiplied in doubles as Java3D does, then stored in floats (defect 769)', () => {
+  // base DAELoader.js:968-1010 multiplied mat4 (float): the rotation of 90 degrees gave 6.123234E-15 where Java3D's double gives 6.1232338E-15 once rounded, and a translation of 548.5281 where Java's is 548.5282
+  for (const name of ['nested-transforms', 'nodes', 'axis-x', 'axis-z']) {
+    assert.deepEqual(skeleton(lines(loadCase(name))), skeleton(javaLines(name)), name);
+  }
+});
+
+test('a number that is not one reads as 0, as Java does, where the page read the digits before the letters (defect 770)', () => {
+  // base DAELoader.js:446 used parseFloat: "1x" was 1 and "2e" was 2; Java's Float.parseFloat throws on both and the loader makes them 0 (bad DAE files)
+  const outcome = loadCase('float-garbage');
+  assert.deepEqual(skeleton(lines(outcome)), skeleton(javaLines('float-garbage')));
+  assert.deepEqual(unmatchedShapes(lines(outcome), javaLines('float-garbage'), { appearance: APPEARANCE, normals: false }), []);
+});
+
+test('a primitive with no index refuses the file, as Java does (defect 771)', () => {
+  // base DAELoader.js:790-870 built the geometry of an empty <triangles>: a shape with no triangle; Java3D's TriangleArray refuses a vertex count of 0
+  const outcome = loadCase('empty-triangles');
+  assert.equal(outcome.calls.join(), 'modelLoaded');
+  assert.equal(shapeCount(lines(outcome)), 0);
+  assert.ok(javaLines('empty-triangles').some((line) => line.trim().startsWith('!')));
+});
+
+test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {
+  const page = modelPage();
+  const loader = new page.DAELoader();
+  const progress = [];
+  const parse = (content) => loader.parseEntryScene(content, 'a/m.dae', null, { appearances: new Map() }, null, (step, name, value) => progress.push(`${step} ${value}`));
+  assert.equal(parse(DAE_CASES.triangles['model.dae'].toString()).children.length, 1);
+  assert.deepEqual(progress, [`${page.ModelLoader.PARSING_MODEL} 0`, `${page.ModelLoader.PARSING_MODEL} 1`]);
+  assert.equal(parse('<COLLADA version="1.4.1"').children.length, 0);
+});
+
+test('the names of the nodes and of the shapes are read as UTF-8, as Java reads the document (defect 772)', () => {
+  // base DAELoader.js parsed the binary string of the entry as it was: each byte of "é" was a character (the name read "cafÃ©"); Java's parser decodes the document as UTF-8
+  const names = [];
+  const walk = (node) => {
+    names.push(node.getName());
+    (node.getChildren === undefined ? [] : node.getChildren()).forEach(walk);
+  };
+  walk(loadCase('unicode-names').model);
+  assert.deepEqual(names.filter((name) => name !== null), ['café à l’eau', 'pièce']);
+});

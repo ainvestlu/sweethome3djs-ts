@@ -1,8 +1,8 @@
 3ds-box	loaded: 1 shapes, 12 triangles	0aaf5d219630c57e
 3ds-truncated	error: Unsupported 3D format	-
 dae-external-reference	error: Unsupported 3D format	-
-dae-nested-transforms	loaded: 1 shapes, 2 triangles	0f8ed190792d0cd6
-dae-triangle	loaded: 1 shapes, 1 triangles	d9ebcfab3282400c
+dae-nested-transforms	loaded: 1 shapes, 2 triangles	9517891c304a54a7
+dae-triangle	loaded: 1 shapes, 1 triangles	e9ac617bd79af78b
 obj-bad-numbers	error: Unsupported 3D format	-
 obj-empty	error: Unsupported 3D format	-
 obj-groups	loaded: 3 shapes, 6 triangles	c4c3e73e6356d50b

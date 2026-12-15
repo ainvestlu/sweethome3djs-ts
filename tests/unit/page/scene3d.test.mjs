@@ -151,8 +151,6 @@ test('GeometryInfo3D: with no indices given the triangles keep the vertices in o
   const p = plain.getIndexedGeometryArray();
   same(p.vertexIndices, [2, 1, 0]);
   same(p.normalIndices, [0, 1, 2]);
-  // the contour counts of the DAE loader are accepted
-  plain.setContourCounts([1]);
 });
 
 test('GeometryInfo3D: generated normals with a crease angle merge the equal vertices first; a zero crease angle makes one normal per run of equal faces', () => {
