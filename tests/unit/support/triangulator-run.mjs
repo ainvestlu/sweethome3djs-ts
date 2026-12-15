@@ -1,4 +1,4 @@
-// Runs one corpus case (tests/unit/support/triangulator-corpus.mjs) through the page's Triangulator, as GeometryInfo3D calls it (scene3d.js: the
+// Runs one corpus case (tests/unit/support/triangulator-corpus.mjs) through the page's Triangulator, as GeometryInfo3D calls it (scene3d.ts: the
 // vertices are gl-matrix vec3, the texture and normal indices are empty arrays when the geometry has none), and prints the result the way the Java
 // program prints Java3D's: the triangles' coordinate indices, then `\tT:` the texture ones and `\tN:` the normal ones when the case has them.
 // Each case runs under a time limit (vm's `timeout`, which interrupts a loop that does not end): a case over it is `!TIMEOUT`.

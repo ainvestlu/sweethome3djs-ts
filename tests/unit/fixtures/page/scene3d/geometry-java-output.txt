@@ -1,0 +1,594 @@
+# // The program that made the cases below (page-code wave, plan 5, Task 2): Java3D 1.6.2's GeometryInfo (with NormalGenerator for the flat and the smoothed normals)
+# // on small geometries, printed as the triangles Java holds. Run by OpenJDK 21 as a source file with -Dj3d.rend=noop, the jars of the fixture java-output.txt
+# // (named there by sha256, in the git-ignored folder .superpowers/oracles/java3d-1.6.2/) on the class path: java -cp <the three jars> -Dj3d.rend=noop GeometryDump.java
+# // Only the cases the test uses are kept here (the program prints more: random grids, fans, hinges); each `in` line is the input of the case, the lines after them the output.
+# import com.sun.j3d.utils.geometry.GeometryInfo;
+# import com.sun.j3d.utils.geometry.NormalGenerator;
+# import java.util.*;
+# import javax.media.j3d.*;
+# import javax.vecmath.*;
+# 
+# public class GeometryDump {
+#   static StringBuilder out = new StringBuilder();
+#   static String f(float v) { return Float.toString(v); }
+#   static String fs(float... v) { StringBuilder b = new StringBuilder(); for (int i = 0; i < v.length; i++) { if (i > 0) b.append(' '); b.append(f(v[i])); } return b.toString(); }
+#   static String is(int... v) { StringBuilder b = new StringBuilder(); for (int i = 0; i < v.length; i++) { if (i > 0) b.append(' '); b.append(v[i]); } return b.length() == 0 ? "-" : b.toString(); }
+# 
+#   static Point3f[] points(float[] c) { Point3f[] p = new Point3f[c.length / 3]; for (int i = 0; i < p.length; i++) p[i] = new Point3f(c[3*i], c[3*i+1], c[3*i+2]); return p; }
+# 
+#   /** One geometry case: type, coordinates, indices (null = none), tex coordinates and indices, strip counts, crease angle (NaN: no generated normals; the supplied normals are then used when given). */
+#   static void geometry(String id, String type, float[] coords, int[] indices, float[] tex, int[] texIndices, float[] normals, int[] normalIndices, int[] strips, double crease) {
+#     out.append("case ").append(id).append('\n');
+#     out.append("in type ").append(type).append('\n');
+#     out.append("in crease ").append(Double.isNaN(crease) ? "-" : Double.toString(crease)).append('\n');
+#     out.append("in coordinates ").append(fs(coords)).append('\n');
+#     out.append("in indices ").append(indices == null ? "-" : is(indices)).append('\n');
+#     out.append("in textureCoordinates ").append(tex == null ? "-" : fs(tex)).append('\n');
+#     out.append("in textureIndices ").append(texIndices == null ? "-" : is(texIndices)).append('\n');
+#     out.append("in normals ").append(normals == null ? "-" : fs(normals)).append('\n');
+#     out.append("in normalIndices ").append(normalIndices == null ? "-" : is(normalIndices)).append('\n');
+#     out.append("in stripCounts ").append(strips == null ? "-" : is(strips)).append('\n');
+#     int t = type.equals("triangles") ? GeometryInfo.TRIANGLE_ARRAY : type.equals("quads") ? GeometryInfo.QUAD_ARRAY : type.equals("strips") ? GeometryInfo.TRIANGLE_STRIP_ARRAY : type.equals("fans") ? GeometryInfo.TRIANGLE_FAN_ARRAY : GeometryInfo.POLYGON_ARRAY;
+#     GeometryInfo gi = new GeometryInfo(t);
+#     gi.setCoordinates(points(coords));
+#     if (indices != null) gi.setCoordinateIndices(indices);
+#     if (tex != null) {
+#       gi.setTextureCoordinateParams(1, 2);
+#       TexCoord2f[] tc = new TexCoord2f[tex.length / 2];
+#       for (int i = 0; i < tc.length; i++) tc[i] = new TexCoord2f(tex[2*i], tex[2*i+1]);
+#       gi.setTextureCoordinates(0, tc);
+#       if (texIndices != null) gi.setTextureCoordinateIndices(0, texIndices);
+#     }
+#     if (normals != null) {
+#       Vector3f[] n = new Vector3f[normals.length / 3];
+#       for (int i = 0; i < n.length; i++) n[i] = new Vector3f(normals[3*i], normals[3*i+1], normals[3*i+2]);
+#       gi.setNormals(n);
+#       if (normalIndices != null) gi.setNormalIndices(normalIndices);
+#     }
+#     if (strips != null) gi.setStripCounts(strips);
+#     try {
+#       if (!Double.isNaN(crease)) {
+#         new NormalGenerator(crease).generateNormals(gi);
+#       } else {
+#         gi.convertToIndexedTriangles();
+#       }
+#       IndexedGeometryArray a = gi.getIndexedGeometryArray();
+#       int ic = a.getIndexCount();
+#       int[] ci = new int[ic];
+#       a.getCoordinateIndices(0, ci);
+#       Point3f[] cs = new Point3f[a.getVertexCount()];
+#       for (int i = 0; i < cs.length; i++) cs[i] = new Point3f();
+#       a.getCoordinates(0, cs);
+#       boolean hasN = (a.getVertexFormat() & GeometryArray.NORMALS) != 0;
+#       boolean hasT = (a.getVertexFormat() & GeometryArray.TEXTURE_COORDINATE_2) != 0;
+#       int[] ni = new int[ic];
+#       Vector3f[] ns = null;
+#       if (hasN) { a.getNormalIndices(0, ni); ns = new Vector3f[a.getVertexCount()]; for (int i = 0; i < ns.length; i++) ns[i] = new Vector3f(); a.getNormals(0, ns); }
+#       int[] ti = new int[ic];
+#       TexCoord2f[] ts = null;
+#       if (hasT) { a.getTextureCoordinateIndices(0, 0, ti); ts = new TexCoord2f[a.getVertexCount()]; for (int i = 0; i < ts.length; i++) ts[i] = new TexCoord2f(); a.getTextureCoordinates(0, 0, ts); }
+#       // the corners of the triangles, in the form of the dump: a quad i..i+3 is (i, i+1, i+2) and (i, i+2, i+3) by the dump's convention, a strip or a fan in Java3D's order
+#       List<int[]> tris = new ArrayList<>();
+#       if (a instanceof IndexedQuadArray) {
+#         for (int k = 0; k + 3 < ic; k += 4) { tris.add(new int[]{k, k + 1, k + 2}); tris.add(new int[]{k, k + 2, k + 3}); }
+#       } else if (a instanceof IndexedTriangleStripArray || a instanceof IndexedTriangleFanArray) {
+#         int nStrips = a instanceof IndexedTriangleStripArray ? ((IndexedTriangleStripArray) a).getNumStrips() : ((IndexedTriangleFanArray) a).getNumStrips();
+#         int[] counts = new int[nStrips];
+#         if (a instanceof IndexedTriangleStripArray) ((IndexedTriangleStripArray) a).getStripIndexCounts(counts); else ((IndexedTriangleFanArray) a).getStripIndexCounts(counts);
+#         int base = 0;
+#         for (int s = 0; s < nStrips; s++) {
+#           for (int k = 0; k + 2 < counts[s]; k++) {
+#             if (a instanceof IndexedTriangleStripArray) tris.add(k % 2 == 0 ? new int[]{base + k, base + k + 1, base + k + 2} : new int[]{base + k, base + k + 2, base + k + 1});
+#             else tris.add(new int[]{base, base + k + 1, base + k + 2});
+#           }
+#           base += counts[s];
+#         }
+#       } else {
+#         for (int k = 0; k + 2 < ic; k += 3) tris.add(new int[]{k, k + 1, k + 2});
+#       }
+#       out.append("triangles ").append(tris.size()).append('\n');
+#       for (int[] tri : tris) {
+#         StringBuilder b = new StringBuilder();
+#         for (int j = 0; j < 3; j++) {
+#           int q = tri[j];
+#           Point3f p = cs[ci[q]];
+#           if (j > 0) b.append(" ;; ");
+#           b.append(fs(p.x, p.y, p.z)).append(" | ");
+#           if (hasN) { Vector3f n = ns[ni[q]]; b.append(fs(n.x, n.y, n.z)); } else b.append('-');
+#           b.append(" | ");
+#           if (hasT) { TexCoord2f c = ts[ti[q]]; b.append(fs(c.x, c.y)); } else b.append('-');
+#         }
+#         out.append(b).append('\n');
+#       }
+#     } catch (Throwable e) {
+#       out.append("!").append(e.getClass().getName()).append(": ").append(e.getMessage()).append('\n');
+#     }
+#     out.append("end ").append(id).append('\n');
+#   }
+# 
+#   static String d(double v) { return Double.toString(v); }
+# 
+#   /** A bounds case: the box (lower, upper), the transform matrix (16 floats, row by row) and the point combined afterwards. */
+#   static void bounds(String id, float[] lower, float[] upper, float[] m, float[] point) {
+#     out.append("case ").append(id).append('\n');
+#     out.append("in lower ").append(fs(lower)).append('\n');
+#     out.append("in upper ").append(fs(upper)).append('\n');
+#     out.append("in matrix ").append(fs(m)).append('\n');
+#     out.append("in point ").append(fs(point)).append('\n');
+#     BoundingBox b = new BoundingBox(new Point3d(lower[0], lower[1], lower[2]), new Point3d(upper[0], upper[1], upper[2]));
+#     Transform3D t = new Transform3D(new Matrix4f(m));
+#     b.transform(t);
+#     Point3d l = new Point3d(), u = new Point3d();
+#     b.getLower(l); b.getUpper(u);
+#     out.append("transformed ").append(d(l.x)).append(' ').append(d(l.y)).append(' ').append(d(l.z)).append(' ').append(d(u.x)).append(' ').append(d(u.y)).append(' ').append(d(u.z)).append('\n');
+#     b.combine(new Point3d(point[0], point[1], point[2]));
+#     b.getLower(l); b.getUpper(u);
+#     out.append("combined ").append(d(l.x)).append(' ').append(d(l.y)).append(' ').append(d(l.z)).append(' ').append(d(u.x)).append(' ').append(d(u.y)).append(' ').append(d(u.z)).append('\n');
+#     out.append("end ").append(id).append('\n');
+#   }
+# 
+#   static float[] gridCoords(Random r, int n, float cell, float bump) {
+#     float[] c = new float[n * n * 3];
+#     for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) { int k = 3 * (j * n + i); c[k] = i * cell; c[k+1] = j * cell; c[k+2] = (r.nextFloat() - 0.5f) * bump; }
+#     return c;
+#   }
+#   static int[] gridTriangles(int n) {
+#     int[] idx = new int[(n - 1) * (n - 1) * 6]; int k = 0;
+#     for (int j = 0; j < n - 1; j++) for (int i = 0; i < n - 1; i++) {
+#       int a = j * n + i, b = a + 1, c = a + n, e = c + 1;
+#       idx[k++] = a; idx[k++] = b; idx[k++] = e; idx[k++] = a; idx[k++] = e; idx[k++] = c;
+#     }
+#     return idx;
+#   }
+#   static int[] gridQuads(int n) {
+#     int[] idx = new int[(n - 1) * (n - 1) * 4]; int k = 0;
+#     for (int j = 0; j < n - 1; j++) for (int i = 0; i < n - 1; i++) {
+#       int a = j * n + i; idx[k++] = a; idx[k++] = a + 1; idx[k++] = a + n + 1; idx[k++] = a + n;
+#     }
+#     return idx;
+#   }
+# 
+# 
+#   /** n disjoint fans of k triangles around a centre, random heights, for the order in which Java3D adds the face normals of a vertex. */
+#   static void fans(String id, long seed, int n, int k, double crease) { fans(id, seed, n, k, crease, 0); }
+#   static void fans(String id, long seed, int n, int k, double crease, int rot) {
+#     Random r = new Random(seed);
+#     float[] c = new float[n * (k + 1) * 3];
+#     int[] idx = new int[n * k * 3];
+#     int ci = 0, ii = 0;
+#     for (int q = 0; q < n; q++) {
+#       int base = q * (k + 1);
+#       c[3 * base] = q * 100f; c[3 * base + 1] = 0; c[3 * base + 2] = (r.nextFloat() - 0.5f) * 4;
+#       for (int j = 0; j < k; j++) {
+#         double ang = 2 * Math.PI * j / k;
+#         c[3 * (base + 1 + j)] = (float) (q * 100f + 10 * Math.cos(ang) * (0.8 + 0.4 * r.nextFloat()));
+#         c[3 * (base + 1 + j) + 1] = (float) (10 * Math.sin(ang) * (0.8 + 0.4 * r.nextFloat()));
+#         c[3 * (base + 1 + j) + 2] = (r.nextFloat() - 0.5f) * 6;
+#       }
+#       for (int j = 0; j < k; j++) {
+#         int[] t = {base, base + 1 + j, base + 1 + (j + 1) % k};
+#         for (int m = 0; m < 3; m++) idx[ii++] = t[(m + 3 - rot) % 3];
+#       }
+#     }
+#     geometry(id, "triangles", c, idx, null, null, null, null, null, crease);
+#   }
+# 
+# 
+#   /** two triangles sharing an edge, the angle between their normals going from a to b degrees: for the threshold of the crease angle. */
+#   static void hinges(String id, double crease, double from, double to, double step) {
+#     int n = (int) Math.round((to - from) / step) + 1;
+#     float[] c = new float[n * 4 * 3];
+#     int[] idx = new int[n * 6];
+#     for (int q = 0; q < n; q++) {
+#       double th = Math.toRadians(from + q * step);
+#       float[] p = {q * 10f, 0, 0, q * 10f + 1, 0, 0, q * 10f, 1, 0, q * 10f, (float) Math.cos(th), (float) Math.sin(th)};
+#       System.arraycopy(p, 0, c, q * 12, 12);
+#       int b = q * 4;
+#       idx[q * 6] = b; idx[q * 6 + 1] = b + 1; idx[q * 6 + 2] = b + 2;
+#       idx[q * 6 + 3] = b + 1; idx[q * 6 + 4] = b; idx[q * 6 + 5] = b + 3;
+#     }
+#     geometry(id, "triangles", c, idx, null, null, null, null, null, crease);
+#   }
+# 
+#   public static void main(String[] args) throws Exception {
+#     Random r = new Random(20261215L);
+#     double[] creases = {0, Math.PI / 8, Math.toRadians(44), Math.PI / 2, Math.PI};
+#     String[] names = {"0", "pi8", "44", "pi2", "pi"};
+#     float[] g1 = gridCoords(r, 4, 7.3f, 5f);
+#     float[] g2 = gridCoords(r, 4, 10.1f, 9f);
+#     for (int c = 0; c < creases.length; c++) {
+#       float[] g = g1;
+#       geometry("grid-" + names[c], "triangles", g, gridTriangles(4), null, null, null, null, null, creases[c]);
+#     }
+#     for (int c = 0; c < creases.length; c++) {
+#       float[] g = g2;
+#       geometry("quadgrid-" + names[c], "quads", g, gridQuads(4), null, null, null, null, null, creases[c]);
+#     }
+#     // an axis aligned box of 8 corners, shared indices, 12 triangles
+#     float[] box = {0, 0, 0, 4, 0, 0, 4, 3, 0, 0, 3, 0, 0, 0, 2, 4, 0, 2, 4, 3, 2, 0, 3, 2};
+#     int[] boxTriangles = {0, 3, 2, 0, 2, 1, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7};
+#     for (int c = 0; c < creases.length; c++) geometry("box-" + names[c], "triangles", box, boxTriangles, null, null, null, null, null, creases[c]);
+#     // a wall along a diagonal (the oracle's wall2), unindexed coordinates, flat and default crease angle
+#     float[] diagonal = {0, 0, 0, 300, 400, 0, 300, 400, 250, 0, 0, 250, 6, -8, 0, 306, 392, 0, 306, 392, 250, 6, -8, 250};
+#     geometry("diagonal-0", "quads", diagonal, null, null, null, null, null, null, 0);
+#     geometry("diagonal-44", "quads", diagonal, null, null, null, null, null, null, Math.toRadians(44));
+#     // strips and fans with shared coordinates
+#     float[] strip = gridCoords(r, 3, 4.7f, 3f);
+#     geometry("strip-44", "strips", strip, new int[]{0, 3, 1, 4, 2, 5, 6, 3, 7, 4, 8, 5}, null, null, null, null, new int[]{6, 6}, Math.toRadians(44));
+#     geometry("strip-0", "strips", strip, new int[]{0, 3, 1, 4, 2, 5, 6, 3, 7, 4, 8, 5}, null, null, null, null, new int[]{6, 6}, 0);
+#     geometry("fan-44", "fans", strip, new int[]{4, 0, 1, 2, 5, 8, 7, 6, 3, 0}, null, null, null, null, new int[]{5, 5}, Math.toRadians(44));
+#     // supplied normals and texture coordinates, converted to triangles only
+#     float[] quad = {0, 0, 0, 2, 0, 0, 2, 1, 0, 0, 1, 0, 2, 2, 1, 0, 2, 1};
+#     float[] quadTex = {0, 0, 1, 0, 1, 1, 0, 1, 1, 1.5f, 0, 1.5f};
+#     float[] quadNormals = {0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, -0.5f, 0.8660254f, 0, -0.5f, 0.8660254f};
+#     geometry("quads-texture", "quads", quad, new int[]{0, 1, 2, 3, 3, 2, 4, 5}, quadTex, new int[]{0, 1, 2, 3, 3, 2, 4, 5}, quadNormals, new int[]{0, 1, 2, 3, 3, 2, 4, 5}, null, Double.NaN);
+#     geometry("quads-unindexed", "quads", java.util.Arrays.copyOf(quad, 12), null, java.util.Arrays.copyOf(quadTex, 8), null, null, null, null, Double.NaN);
+#     geometry("strips-texture", "strips", quad, new int[]{0, 3, 1, 2, 4, 5}, quadTex, new int[]{0, 3, 1, 2, 4, 5}, quadNormals, new int[]{0, 3, 1, 2, 4, 5}, new int[]{6}, Double.NaN);
+#     geometry("fans-texture", "fans", quad, new int[]{0, 1, 2, 4, 5, 3}, quadTex, new int[]{0, 1, 2, 4, 5, 3}, null, null, new int[]{6}, Double.NaN);
+#     geometry("triangles-plain", "triangles", quad, new int[]{0, 1, 2, 0, 2, 3}, quadTex, new int[]{0, 1, 2, 0, 2, 3}, quadNormals, new int[]{0, 1, 2, 0, 2, 3}, null, Double.NaN);
+#     // polygons: a concave one, with generated normals
+#     float[] poly = {0, 0, 0, 6, 0, 0, 6, 6, 0, 3, 2, 0, 0, 6, 0};
+#     geometry("polygon-44", "polygons", poly, new int[]{0, 1, 2, 3, 4}, null, null, null, null, new int[]{5}, Math.toRadians(44));
+#     geometry("polygon-0", "polygons", poly, new int[]{0, 1, 2, 3, 4}, null, null, null, null, new int[]{5}, 0);
+#     float[] tilted = {0, 0, 0, 5, 0, 1, 5, 4, 2, 0, 4, 1, 2.5f, 7, 3};
+#     geometry("polygon-tilted", "polygons", tilted, null, null, null, null, null, new int[]{5}, Math.toRadians(44));
+#     fans("fans3-0", 11L, 300, 3, 0);
+#     fans("fans3-pi", 11L, 300, 3, Math.PI);
+#     fans("fans4-0", 12L, 300, 4, 0);
+#     fans("fans4-pi", 12L, 300, 4, Math.PI);
+#     fans("fans5-0", 13L, 300, 5, 0);
+#     fans("fans5-pi", 13L, 300, 5, Math.PI);
+#     for (int rot = 1; rot <= 2; rot++) for (int k = 3; k <= 5; k++) {
+#       fans("rfans" + k + "r" + rot + "-0", 20L + k, 300, k, 0, rot);
+#       fans("rfans" + k + "r" + rot + "-pi", 20L + k, 300, k, Math.PI, rot);
+#     }
+#     hinges("hinge-44", Math.toRadians(44), 1, 179, 0.25);
+#     hinges("hinge-pi8", Math.PI / 8, 1, 179, 0.25);
+#     hinges("hinge-90", Math.PI / 2, 1, 179, 0.25);
+#     hinges("hinge-0", 0, 10, 20, 5);
+#     float[] degenerate = {0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0, 0, 3, 0, 0, 4, 0, 0, 0, 0, 1};
+#     int[] degenerateTriangles = {0, 1, 2, 3, 4, 5, 0, 1, 6, 0, 0, 1};
+#     geometry("degenerate-0", "triangles", degenerate, degenerateTriangles, null, null, null, null, null, 0);
+#     geometry("degenerate-44", "triangles", degenerate, degenerateTriangles, null, null, null, null, null, Math.toRadians(44));
+#     // bounds
+#     float s = (float) Math.sin(Math.toRadians(30)), co = (float) Math.cos(Math.toRadians(30));
+#     bounds("bounds-rotate", new float[]{-1, -2, -3}, new float[]{4, 5, 6}, new float[]{co, 0, s, 1.5f, 0, 1, 0, -2, -s, 0, co, 0.25f, 0, 0, 0, 1}, new float[]{9, 9, -9});
+#     bounds("bounds-scale", new float[]{0.1f, 0.2f, 0.3f}, new float[]{12.7f, 3.3f, 8.1f}, new float[]{2.5f, 0, 0, 10, 0, 0.5f, 0, 3, 0, 0, 1.3f, 0.7f, 0, 0, 0, 1}, new float[]{0, 0, 0});
+#     bounds("bounds-tilt", new float[]{-50, 0, -30}, new float[]{50, 80, 30}, new float[]{0.8f, -0.6f, 0, 0, 0.6f, 0.8f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1}, new float[]{-70, 90, 40});
+#     System.out.print(out);
+#   }
+# }
+case grid-0
+in type triangles
+in crease 0.0
+in coordinates 0.0 0.0 0.39187342 7.3 0.0 1.2698939 14.6 0.0 0.16329676 21.900002 0.0 -2.2787478 0.0 7.3 -0.51879764 7.3 7.3 -2.1926055 14.6 7.3 -1.6073638 21.900002 7.3 1.9872591 0.0 14.6 2.463381 7.3 14.6 2.4148912 14.6 14.6 0.42987108 21.900002 14.6 -0.67866415 0.0 21.900002 0.6290385 7.3 21.900002 -0.32538205 14.6 21.900002 -0.41787714 21.900002 21.900002 0.08861482
+in indices 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 4 5 9 4 9 8 5 6 10 5 10 9 6 7 11 6 11 10 8 9 13 8 13 12 9 10 14 9 14 13 10 11 15 10 15 14
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 18
+0.0 0.0 0.39187342 | -0.108036086 0.42604348 0.89822894 | - ;; 7.3 0.0 1.2698939 | -0.108036086 0.42604348 0.89822894 | - ;; 7.3 7.3 -2.1926055 | -0.108036086 0.42604348 0.89822894 | -
+0.0 0.0 0.39187342 | 0.22185516 0.12070504 0.9675798 | - ;; 7.3 7.3 -2.1926055 | 0.22185516 0.12070504 0.9675798 | - ;; 0.0 7.3 -0.51879764 | 0.22185516 0.12070504 0.9675798 | -
+7.3 0.0 1.2698939 | 0.145744 0.23320426 0.961444 | - ;; 14.6 0.0 0.16329676 | 0.145744 0.23320426 0.961444 | - ;; 14.6 7.3 -1.6073638 | 0.145744 0.23320426 0.961444 | -
+7.3 0.0 1.2698939 | -0.072245784 0.4274319 0.90115625 | - ;; 14.6 7.3 -1.6073638 | -0.072245784 0.4274319 0.90115625 | - ;; 7.3 7.3 -2.1926055 | -0.072245784 0.4274319 0.90115625 | -
+14.6 0.0 0.16329676 | 0.2774828 -0.4847347 0.82947904 | - ;; 21.900002 0.0 -2.2787478 | 0.2774828 -0.4847347 0.82947904 | - ;; 21.900002 7.3 1.9872591 | 0.2774828 -0.4847347 0.82947904 | -
+14.6 0.0 0.16329676 | -0.43165907 0.21262921 0.8766181 | - ;; 21.900002 7.3 1.9872591 | -0.43165907 0.21262921 0.8766181 | - ;; 14.6 7.3 -1.6073638 | -0.43165907 0.21262921 0.8766181 | -
+0.0 7.3 -0.51879764 | 0.19035217 -0.52398306 0.83018535 | - ;; 7.3 7.3 -2.1926055 | 0.19035217 -0.52398306 0.83018535 | - ;; 7.3 14.6 2.4148912 | 0.19035217 -0.52398306 0.83018535 | -
+0.0 7.3 -0.51879764 | 0.0061490084 -0.37817103 0.9257153 | - ;; 7.3 14.6 2.4148912 | 0.0061490084 -0.37817103 0.9257153 | - ;; 0.0 14.6 2.463381 | 0.0061490084 -0.37817103 0.9257153 | -
+7.3 7.3 -2.1926055 | -0.07699028 -0.26800427 0.96033657 | - ;; 14.6 7.3 -1.6073638 | -0.07699028 -0.26800427 0.96033657 | - ;; 14.6 14.6 0.42987108 | -0.07699028 -0.26800427 0.96033657 | -
+7.3 7.3 -2.1926055 | 0.22410038 -0.52016693 0.8241391 | - ;; 14.6 14.6 0.42987108 | 0.22410038 -0.52016693 0.8241391 | - ;; 7.3 14.6 2.4148912 | 0.22410038 -0.52016693 0.8241391 | -
+14.6 7.3 -1.6073638 | -0.41980407 0.31134433 0.8525428 | - ;; 21.900002 7.3 1.9872591 | -0.41980407 0.31134433 0.8525428 | - ;; 21.900002 14.6 -0.67866415 | -0.41980407 0.31134433 0.8525428 | -
+14.6 7.3 -1.6073638 | 0.14472531 -0.2659721 0.9530547 | - ;; 21.900002 14.6 -0.67866415 | 0.14472531 -0.2659721 0.9530547 | - ;; 14.6 14.6 0.42987108 | 0.14472531 -0.2659721 0.9530547 | -
+0.0 14.6 2.463381 | 0.0062186127 0.35142842 0.93619406 | - ;; 7.3 14.6 2.4148912 | 0.0062186127 0.35142842 0.93619406 | - ;; 7.3 21.900002 -0.32538205 | 0.0062186127 0.35142842 0.93619406 | -
+0.0 14.6 2.463381 | 0.12579338 0.24176776 0.9621457 | - ;; 7.3 21.900002 -0.32538205 | 0.12579338 0.24176776 0.9621457 | - ;; 0.0 21.900002 0.6290385 | 0.12579338 0.24176776 0.9621457 | -
+7.3 14.6 2.4148912 | 0.26076064 0.111363776 0.95895886 | - ;; 14.6 14.6 0.42987108 | 0.26076064 0.111363776 0.95895886 | - ;; 14.6 21.900002 -0.41787714 | 0.26076064 0.111363776 0.95895886 | -
+7.3 14.6 2.4148912 | 0.0118614985 0.35141048 0.9361463 | - ;; 14.6 21.900002 -0.41787714 | 0.0118614985 0.35141048 0.9361463 | - ;; 7.3 21.900002 -0.32538205 | 0.0118614985 0.35141048 0.9361463 | -
+14.6 14.6 0.42987108 | 0.14932889 -0.10335883 0.9833706 | - ;; 21.900002 14.6 -0.67866415 | 0.14932889 -0.10335883 0.9833706 | - ;; 21.900002 21.900002 0.08861482 | 0.14932889 -0.10335883 0.9833706 | -
+14.6 14.6 0.42987108 | -0.06875618 0.11508165 0.99097365 | - ;; 21.900002 21.900002 0.08861482 | -0.06875618 0.11508165 0.99097365 | - ;; 14.6 21.900002 -0.41787714 | -0.06875618 0.11508165 0.99097365 | -
+end grid-0
+case grid-pi8
+in type triangles
+in crease 0.39269908169872414
+in coordinates 0.0 0.0 0.39187342 7.3 0.0 1.2698939 14.6 0.0 0.16329676 21.900002 0.0 -2.2787478 0.0 7.3 -0.51879764 7.3 7.3 -2.1926055 14.6 7.3 -1.6073638 21.900002 7.3 1.9872591 0.0 14.6 2.463381 7.3 14.6 2.4148912 14.6 14.6 0.42987108 21.900002 14.6 -0.67866415 0.0 21.900002 0.6290385 7.3 21.900002 -0.32538205 14.6 21.900002 -0.41787714 21.900002 21.900002 0.08861482
+in indices 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 4 5 9 4 9 8 5 6 10 5 10 9 6 7 11 6 11 10 8 9 13 8 13 12 9 10 14 9 14 13 10 11 15 10 15 14
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 18
+0.0 0.0 0.39187342 | -0.108036086 0.42604348 0.89822894 | - ;; 7.3 0.0 1.2698939 | -0.011639911 0.36623135 0.930451 | - ;; 7.3 7.3 -2.1926055 | -0.09015549 0.42680657 0.8998378 | -
+0.0 0.0 0.39187342 | 0.22185516 0.12070504 0.9675798 | - ;; 7.3 7.3 -2.1926055 | 0.22185516 0.12070504 0.9675798 | - ;; 0.0 7.3 -0.51879764 | 0.22185516 0.12070504 0.9675798 | -
+7.3 0.0 1.2698939 | -0.011639911 0.36623135 0.930451 | - ;; 14.6 0.0 0.16329676 | 0.14574398 0.23320425 0.96144396 | - ;; 14.6 7.3 -1.6073638 | 0.03716431 0.33405018 0.9418224 | -
+7.3 0.0 1.2698939 | -0.011639911 0.36623135 0.930451 | - ;; 14.6 7.3 -1.6073638 | 0.03716431 0.33405018 0.9418224 | - ;; 7.3 7.3 -2.1926055 | -0.09015549 0.42680657 0.8998378 | -
+14.6 0.0 0.16329676 | 0.2774828 -0.4847347 0.82947904 | - ;; 21.900002 0.0 -2.2787478 | 0.2774828 -0.4847347 0.82947904 | - ;; 21.900002 7.3 1.9872591 | 0.2774828 -0.4847347 0.82947904 | -
+14.6 0.0 0.16329676 | -0.43165907 0.21262921 0.8766181 | - ;; 21.900002 7.3 1.9872591 | -0.4262896 0.26233014 0.86571366 | - ;; 14.6 7.3 -1.6073638 | -0.4262896 0.26233014 0.86571366 | -
+0.0 7.3 -0.51879764 | 0.09905016 -0.45474795 0.8850951 | - ;; 7.3 7.3 -2.1926055 | 0.2072571 -0.52215266 0.82728535 | - ;; 7.3 14.6 2.4148912 | 0.1413317 -0.4779323 0.8669522 | -
+0.0 7.3 -0.51879764 | 0.09905016 -0.45474795 0.8850951 | - ;; 7.3 14.6 2.4148912 | 0.1413317 -0.4779323 0.8669522 | - ;; 0.0 14.6 2.463381 | 0.0061490084 -0.37817103 0.9257153 | -
+7.3 7.3 -2.1926055 | -0.07699027 -0.26800424 0.9603365 | - ;; 14.6 7.3 -1.6073638 | 0.034077805 -0.26864594 0.96263593 | - ;; 14.6 14.6 0.42987108 | 0.083804 -0.08417714 0.99292046 | -
+7.3 7.3 -2.1926055 | 0.2072571 -0.52215266 0.82728535 | - ;; 14.6 14.6 0.42987108 | 0.22410038 -0.52016693 0.8241391 | - ;; 7.3 14.6 2.4148912 | 0.1413317 -0.4779323 0.8669522 | -
+14.6 7.3 -1.6073638 | -0.4262896 0.26233014 0.86571366 | - ;; 21.900002 7.3 1.9872591 | -0.4262896 0.26233014 0.86571366 | - ;; 21.900002 14.6 -0.67866415 | -0.41980407 0.31134433 0.8525428 | -
+14.6 7.3 -1.6073638 | 0.034077805 -0.26864594 0.96263593 | - ;; 21.900002 14.6 -0.67866415 | 0.14753297 -0.18530084 0.9715439 | - ;; 14.6 14.6 0.42987108 | 0.083804 -0.08417714 0.99292046 | -
+0.0 14.6 2.463381 | 0.06622988 0.29760408 0.9523893 | - ;; 7.3 14.6 2.4148912 | 0.09422805 0.27514175 0.9567749 | - ;; 7.3 21.900002 -0.32538205 | 0.048098885 0.31579497 0.9476076 | -
+0.0 14.6 2.463381 | 0.06622988 0.29760408 0.9523893 | - ;; 7.3 21.900002 -0.32538205 | 0.048098885 0.31579497 0.9476076 | - ;; 0.0 21.900002 0.6290385 | 0.12579338 0.24176776 0.9621457 | -
+7.3 14.6 2.4148912 | 0.09422805 0.27514175 0.9567749 | - ;; 14.6 14.6 0.42987108 | 0.083804 -0.08417714 0.99292046 | - ;; 14.6 21.900002 -0.41787714 | 0.06909746 0.195856 0.97819525 | -
+7.3 14.6 2.4148912 | 0.09422805 0.27514175 0.9567749 | - ;; 14.6 21.900002 -0.41787714 | 0.06909746 0.195856 0.97819525 | - ;; 7.3 21.900002 -0.32538205 | 0.048098885 0.31579497 0.9476076 | -
+14.6 14.6 0.42987108 | 0.083804 -0.08417714 0.99292046 | - ;; 21.900002 14.6 -0.67866415 | 0.14753297 -0.18530084 0.9715439 | - ;; 21.900002 21.900002 0.08861482 | 0.0407752 0.0059325364 0.9991507 | -
+14.6 14.6 0.42987108 | 0.083804 -0.08417714 0.99292046 | - ;; 21.900002 21.900002 0.08861482 | 0.0407752 0.0059325364 0.9991507 | - ;; 14.6 21.900002 -0.41787714 | 0.06909746 0.195856 0.97819525 | -
+end grid-pi8
+case quadgrid-0
+in type quads
+in crease 0.0
+in coordinates 0.0 0.0 1.2372649 10.1 0.0 -4.072809 20.2 0.0 1.9632401 30.300001 0.0 4.235809 0.0 10.1 0.15144986 10.1 10.1 0.3970415 20.2 10.1 0.96522564 30.300001 10.1 3.4874 0.0 20.2 -1.3461359 10.1 20.2 3.1297035 20.2 20.2 -0.71216565 30.300001 20.2 2.592967 0.0 30.300001 0.56292003 10.1 30.300001 0.5422477 20.2 30.300001 -2.3290527 30.300001 30.300001 2.445197
+in indices 0 1 5 4 1 2 6 5 2 3 7 6 4 5 9 8 5 6 10 9 6 7 11 10 8 9 13 12 9 10 14 13 10 11 15 14
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 18
+0.0 0.0 1.2372649 | 0.24004154 -0.16039331 0.9574206 | - ;; 10.1 0.0 -4.072809 | 0.24004154 -0.16039331 0.9574206 | - ;; 10.1 10.1 0.3970415 | 0.24004154 -0.16039331 0.9574206 | -
+0.0 0.0 1.2372649 | 0.24004154 -0.16039331 0.9574206 | - ;; 10.1 10.1 0.3970415 | 0.24004154 -0.16039331 0.9574206 | - ;; 0.0 10.1 0.15144986 | 0.24004154 -0.16039331 0.9574206 | -
+10.1 0.0 -4.072809 | -0.30668983 -0.1612264 0.9380551 | - ;; 20.2 0.0 1.9632401 | -0.30668983 -0.1612264 0.9380551 | - ;; 20.2 10.1 0.96522564 | -0.30668983 -0.1612264 0.9380551 | -
+10.1 0.0 -4.072809 | -0.30668983 -0.1612264 0.9380551 | - ;; 20.2 10.1 0.96522564 | -0.30668983 -0.1612264 0.9380551 | - ;; 10.1 10.1 0.3970415 | -0.30668983 -0.1612264 0.9380551 | -
+20.2 0.0 1.9632401 | -0.23013392 0.0838233 0.96954215 | - ;; 30.300001 0.0 4.235809 | -0.23013392 0.0838233 0.96954215 | - ;; 30.300001 10.1 3.4874 | -0.23013392 0.0838233 0.96954215 | -
+20.2 0.0 1.9632401 | -0.23013392 0.0838233 0.96954215 | - ;; 30.300001 10.1 3.4874 | -0.23013392 0.0838233 0.96954215 | - ;; 20.2 10.1 0.96522564 | -0.23013392 0.0838233 0.96954215 | -
+0.0 10.1 0.15144986 | -0.22719745 -0.05943244 0.97203344 | - ;; 10.1 10.1 0.3970415 | -0.22719745 -0.05943244 0.97203344 | - ;; 10.1 20.2 3.1297035 | -0.22719745 -0.05943244 0.97203344 | -
+0.0 10.1 0.15144986 | -0.22719745 -0.05943244 0.97203344 | - ;; 10.1 20.2 3.1297035 | -0.22719745 -0.05943244 0.97203344 | - ;; 0.0 20.2 -1.3461359 | -0.22719745 -0.05943244 0.97203344 | -
+10.1 10.1 0.3970415 | 0.15976408 -0.05149987 0.98581094 | - ;; 20.2 10.1 0.96522564 | 0.15976408 -0.05149987 0.98581094 | - ;; 20.2 20.2 -0.71216565 | 0.15976408 -0.05149987 0.98581094 | -
+10.1 10.1 0.3970415 | 0.15976408 -0.05149987 0.98581094 | - ;; 20.2 20.2 -0.71216565 | 0.15976408 -0.05149987 0.98581094 | - ;; 10.1 20.2 3.1297035 | 0.15976408 -0.05149987 0.98581094 | -
+20.2 10.1 0.96522564 | -0.27512658 0.121424414 0.9537093 | - ;; 30.300001 10.1 3.4874 | -0.27512658 0.121424414 0.9537093 | - ;; 30.300001 20.2 2.592967 | -0.27512658 0.121424414 0.9537093 | -
+20.2 10.1 0.96522564 | -0.27512658 0.121424414 0.9537093 | - ;; 30.300001 20.2 2.592967 | -0.27512658 0.121424414 0.9537093 | - ;; 20.2 20.2 -0.71216565 | -0.27512658 0.121424414 0.9537093 | -
+0.0 20.2 -1.3461359 | -0.21526094 0.032778334 0.9760063 | - ;; 10.1 20.2 3.1297035 | -0.21526094 0.032778334 0.9760063 | - ;; 10.1 30.300001 0.5422477 | -0.21526094 0.032778334 0.9760063 | -
+0.0 20.2 -1.3461359 | -0.21526094 0.032778334 0.9760063 | - ;; 10.1 30.300001 0.5422477 | -0.21526094 0.032778334 0.9760063 | - ;; 0.0 30.300001 0.56292003 | -0.21526094 0.032778334 0.9760063 | -
+10.1 20.2 3.1297035 | 0.30939773 0.1937705 0.93098116 | - ;; 20.2 20.2 -0.71216565 | 0.30939773 0.1937705 0.93098116 | - ;; 20.2 30.300001 -2.3290527 | 0.30939773 0.1937705 0.93098116 | -
+10.1 20.2 3.1297035 | 0.30939773 0.1937705 0.93098116 | - ;; 20.2 30.300001 -2.3290527 | 0.30939773 0.1937705 0.93098116 | - ;; 10.1 30.300001 0.5422477 | 0.30939773 0.1937705 0.93098116 | -
+20.2 20.2 -0.71216565 | -0.37015057 0.080846384 0.92544717 | - ;; 30.300001 20.2 2.592967 | -0.37015057 0.080846384 0.92544717 | - ;; 30.300001 30.300001 2.445197 | -0.37015057 0.080846384 0.92544717 | -
+20.2 20.2 -0.71216565 | -0.37015057 0.080846384 0.92544717 | - ;; 30.300001 30.300001 2.445197 | -0.37015057 0.080846384 0.92544717 | - ;; 20.2 30.300001 -2.3290527 | -0.37015057 0.080846384 0.92544717 | -
+end quadgrid-0
+case box-0
+in type triangles
+in crease 0.0
+in coordinates 0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0 0.0 3.0 0.0 0.0 0.0 2.0 4.0 0.0 2.0 4.0 3.0 2.0 0.0 3.0 2.0
+in indices 0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 12
+0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 3.0 0.0 | 0.0 0.0 -1.0 | - ;; 4.0 3.0 0.0 | 0.0 0.0 -1.0 | -
+0.0 0.0 0.0 | 0.0 -0.0 -1.0 | - ;; 4.0 3.0 0.0 | 0.0 -0.0 -1.0 | - ;; 4.0 0.0 0.0 | 0.0 -0.0 -1.0 | -
+0.0 0.0 2.0 | 0.0 -0.0 1.0 | - ;; 4.0 0.0 2.0 | 0.0 -0.0 1.0 | - ;; 4.0 3.0 2.0 | 0.0 -0.0 1.0 | -
+0.0 0.0 2.0 | 0.0 0.0 1.0 | - ;; 4.0 3.0 2.0 | 0.0 0.0 1.0 | - ;; 0.0 3.0 2.0 | 0.0 0.0 1.0 | -
+0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 2.0 | 0.0 -1.0 0.0 | -
+0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 4.0 0.0 2.0 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 2.0 | -0.0 -1.0 0.0 | -
+4.0 0.0 0.0 | 1.0 0.0 -0.0 | - ;; 4.0 3.0 0.0 | 1.0 0.0 -0.0 | - ;; 4.0 3.0 2.0 | 1.0 0.0 -0.0 | -
+4.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 4.0 3.0 2.0 | 1.0 0.0 0.0 | - ;; 4.0 0.0 2.0 | 1.0 0.0 0.0 | -
+4.0 3.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 3.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 3.0 2.0 | 0.0 1.0 0.0 | -
+4.0 3.0 0.0 | -0.0 1.0 0.0 | - ;; 0.0 3.0 2.0 | -0.0 1.0 0.0 | - ;; 4.0 3.0 2.0 | -0.0 1.0 0.0 | -
+0.0 3.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 2.0 | -1.0 0.0 0.0 | -
+0.0 3.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 2.0 | -1.0 0.0 0.0 | - ;; 0.0 3.0 2.0 | -1.0 0.0 0.0 | -
+end box-0
+case box-44
+in type triangles
+in crease 0.767944870877505
+in coordinates 0.0 0.0 0.0 4.0 0.0 0.0 4.0 3.0 0.0 0.0 3.0 0.0 0.0 0.0 2.0 4.0 0.0 2.0 4.0 3.0 2.0 0.0 3.0 2.0
+in indices 0 3 2 0 2 1 4 5 6 4 6 7 0 1 5 0 5 4 1 2 6 1 6 5 2 3 7 2 7 6 3 0 4 3 4 7
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 12
+0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 0.0 3.0 0.0 | 0.0 0.0 -1.0 | - ;; 4.0 3.0 0.0 | 0.0 0.0 -1.0 | -
+0.0 0.0 0.0 | 0.0 0.0 -1.0 | - ;; 4.0 3.0 0.0 | 0.0 0.0 -1.0 | - ;; 4.0 0.0 0.0 | 0.0 0.0 -1.0 | -
+0.0 0.0 2.0 | 0.0 0.0 1.0 | - ;; 4.0 0.0 2.0 | 0.0 0.0 1.0 | - ;; 4.0 3.0 2.0 | 0.0 0.0 1.0 | -
+0.0 0.0 2.0 | 0.0 0.0 1.0 | - ;; 4.0 3.0 2.0 | 0.0 0.0 1.0 | - ;; 0.0 3.0 2.0 | 0.0 0.0 1.0 | -
+0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 2.0 | 0.0 -1.0 0.0 | -
+0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 4.0 0.0 2.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 2.0 | 0.0 -1.0 0.0 | -
+4.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 4.0 3.0 0.0 | 1.0 0.0 0.0 | - ;; 4.0 3.0 2.0 | 1.0 0.0 0.0 | -
+4.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 4.0 3.0 2.0 | 1.0 0.0 0.0 | - ;; 4.0 0.0 2.0 | 1.0 0.0 0.0 | -
+4.0 3.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 3.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 3.0 2.0 | 0.0 1.0 0.0 | -
+4.0 3.0 0.0 | 0.0 1.0 0.0 | - ;; 0.0 3.0 2.0 | 0.0 1.0 0.0 | - ;; 4.0 3.0 2.0 | 0.0 1.0 0.0 | -
+0.0 3.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 2.0 | -1.0 0.0 0.0 | -
+0.0 3.0 0.0 | -1.0 0.0 0.0 | - ;; 0.0 0.0 2.0 | -1.0 0.0 0.0 | - ;; 0.0 3.0 2.0 | -1.0 0.0 0.0 | -
+end box-44
+case diagonal-0
+in type quads
+in crease 0.0
+in coordinates 0.0 0.0 0.0 300.0 400.0 0.0 300.0 400.0 250.0 0.0 0.0 250.0 6.0 -8.0 0.0 306.0 392.0 0.0 306.0 392.0 250.0 6.0 -8.0 250.0
+in indices -
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 4
+0.0 0.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 250.0 | 0.8 -0.6 0.0 | -
+0.0 0.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 250.0 | 0.8 -0.6 0.0 | - ;; 0.0 0.0 250.0 | 0.8 -0.6 0.0 | -
+6.0 -8.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 250.0 | 0.8 -0.6 0.0 | -
+6.0 -8.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 250.0 | 0.8 -0.6 0.0 | - ;; 6.0 -8.0 250.0 | 0.8 -0.6 0.0 | -
+end diagonal-0
+case diagonal-44
+in type quads
+in crease 0.767944870877505
+in coordinates 0.0 0.0 0.0 300.0 400.0 0.0 300.0 400.0 250.0 0.0 0.0 250.0 6.0 -8.0 0.0 306.0 392.0 0.0 306.0 392.0 250.0 6.0 -8.0 250.0
+in indices -
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 4
+0.0 0.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 250.0 | 0.8 -0.6 0.0 | -
+0.0 0.0 0.0 | 0.8 -0.6 0.0 | - ;; 300.0 400.0 250.0 | 0.8 -0.6 0.0 | - ;; 0.0 0.0 250.0 | 0.8 -0.6 0.0 | -
+6.0 -8.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 250.0 | 0.8 -0.6 0.0 | -
+6.0 -8.0 0.0 | 0.8 -0.6 0.0 | - ;; 306.0 392.0 250.0 | 0.8 -0.6 0.0 | - ;; 6.0 -8.0 250.0 | 0.8 -0.6 0.0 | -
+end diagonal-44
+case strip-44
+in type strips
+in crease 0.767944870877505
+in coordinates 0.0 0.0 -1.257108 4.7 0.0 0.050060213 9.4 0.0 1.1025615 0.0 4.7 -0.6352626 4.7 4.7 -0.950439 9.4 4.7 -0.2131682 0.0 9.4 -1.464459 4.7 9.4 -1.1254889 9.4 9.4 0.49620223
+in indices 0 3 1 4 2 5 6 3 7 4 8 5
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts 6 6
+triangles 8
+0.0 0.0 -1.257108 | 0.26580003 0.12644625 -0.95569956 | - ;; 0.0 4.7 -0.6352626 | 0.10307465 -0.041833743 -0.9937935 | - ;; 4.7 0.0 0.050060213 | 0.14137511 -0.09714868 -0.98517776 | -
+0.0 4.7 -0.6352626 | 0.10307465 -0.041833743 -0.9937935 | - ;; 4.7 4.7 -0.950439 | 0.1000544 -0.22763757 -0.9685919 | - ;; 4.7 0.0 0.050060213 | 0.14137511 -0.09714868 -0.98517776 | -
+4.7 0.0 0.050060213 | 0.14137511 -0.09714868 -0.98517776 | - ;; 4.7 4.7 -0.950439 | 0.1000544 -0.22763757 -0.9685919 | - ;; 9.4 0.0 1.1025615 | 0.18184635 -0.23521048 -0.9547816 | -
+4.7 4.7 -0.950439 | 0.1000544 -0.22763757 -0.9685919 | - ;; 9.4 4.7 -0.2131682 | 0.14936416 -0.2665545 -0.9521759 | - ;; 9.4 0.0 1.1025615 | 0.18184635 -0.23521048 -0.9547816 | -
+0.0 9.4 -1.464459 | -0.070845954 0.17330499 0.98231673 | - ;; 0.0 4.7 -0.6352626 | -0.0020012453 0.105719976 0.99439394 | - ;; 4.7 9.4 -1.1254889 | -0.11173826 0.08318136 0.9902502 | -
+0.0 4.7 -0.6352626 | -0.0020012453 0.105719976 0.99439394 | - ;; 4.7 4.7 -0.950439 | -0.13984494 -0.02548599 0.9898454 | - ;; 4.7 9.4 -1.1254889 | -0.11173826 0.08318136 0.9902502 | -
+4.7 9.4 -1.1254889 | -0.11173826 0.08318136 0.9902502 | - ;; 4.7 4.7 -0.950439 | -0.13984494 -0.02548599 0.9898454 | - ;; 9.4 9.4 0.49620223 | -0.2415702 -0.056601394 0.96873116 | -
+4.7 4.7 -0.950439 | -0.13984494 -0.02548599 0.9898454 | - ;; 9.4 4.7 -0.2131682 | -0.15327652 -0.1474761 0.9771167 | - ;; 9.4 9.4 0.49620223 | -0.2415702 -0.056601394 0.96873116 | -
+end strip-44
+case strip-0
+in type strips
+in crease 0.0
+in coordinates 0.0 0.0 -1.257108 4.7 0.0 0.050060213 9.4 0.0 1.1025615 0.0 4.7 -0.6352626 4.7 4.7 -0.950439 9.4 4.7 -0.2131682 0.0 9.4 -1.464459 4.7 9.4 -1.1254889 9.4 9.4 0.49620223
+in indices 0 3 1 4 2 5 6 3 7 4 8 5
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts 6 6
+triangles 8
+0.0 0.0 -1.257108 | 0.26580003 0.12644625 -0.95569956 | - ;; 0.0 4.7 -0.6352626 | 0.26580003 0.12644625 -0.95569956 | - ;; 4.7 0.0 0.050060213 | 0.26580003 0.12644625 -0.95569956 | -
+0.0 4.7 -0.6352626 | -0.06544857 -0.20776063 -0.9759877 | - ;; 4.7 4.7 -0.950439 | -0.06544857 -0.20776063 -0.9759877 | - ;; 4.7 0.0 0.050060213 | -0.06544857 -0.20776063 -0.9759877 | -
+4.7 0.0 0.050060213 | 0.21395677 -0.20338564 -0.9554354 | - ;; 4.7 4.7 -0.950439 | 0.21395677 -0.20338564 -0.9554354 | - ;; 9.4 0.0 1.1025615 | 0.21395677 -0.20338564 -0.9554354 | -
+4.7 4.7 -0.950439 | 0.14936416 -0.2665545 -0.9521759 | - ;; 9.4 4.7 -0.2131682 | 0.14936416 -0.2665545 -0.9521759 | - ;; 9.4 0.0 1.1025615 | 0.14936416 -0.2665545 -0.9521759 | -
+0.0 9.4 -1.464459 | -0.070845954 0.17330499 0.98231673 | - ;; 0.0 4.7 -0.6352626 | -0.070845954 0.17330499 0.98231673 | - ;; 4.7 9.4 -1.1254889 | -0.070845954 0.17330499 0.98231673 | -
+0.0 4.7 -0.6352626 | 0.06686238 0.037135568 0.9970709 | - ;; 4.7 4.7 -0.950439 | 0.06686238 0.037135568 0.9970709 | - ;; 4.7 9.4 -1.1254889 | 0.06686238 0.037135568 0.9970709 | -
+4.7 9.4 -1.1254889 | -0.3259687 0.03518598 0.9447255 | - ;; 4.7 4.7 -0.950439 | -0.3259687 0.03518598 0.9447255 | - ;; 9.4 9.4 0.49620223 | -0.3259687 0.03518598 0.9447255 | -
+4.7 4.7 -0.950439 | -0.15327652 -0.1474761 0.9771167 | - ;; 9.4 4.7 -0.2131682 | -0.15327652 -0.1474761 0.9771167 | - ;; 9.4 9.4 0.49620223 | -0.15327652 -0.1474761 0.9771167 | -
+end strip-0
+case fan-44
+in type fans
+in crease 0.767944870877505
+in coordinates 0.0 0.0 -1.257108 4.7 0.0 0.050060213 9.4 0.0 1.1025615 0.0 4.7 -0.6352626 4.7 4.7 -0.950439 9.4 4.7 -0.2131682 0.0 9.4 -1.464459 4.7 9.4 -1.1254889 9.4 9.4 0.49620223
+in indices 4 0 1 2 5 8 7 6 3 0
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts 5 5
+triangles 6
+4.7 4.7 -0.950439 | -0.20892626 0.22396225 0.95194054 | - ;; 0.0 0.0 -1.257108 | -0.26248735 0.20090635 0.94378865 | - ;; 4.7 0.0 0.050060213 | -0.2382965 0.20220913 0.9499086 | -
+4.7 4.7 -0.950439 | -0.20892626 0.22396225 0.95194054 | - ;; 4.7 0.0 0.050060213 | -0.2382965 0.20220913 0.9499086 | - ;; 9.4 0.0 1.1025615 | -0.18184635 0.23521048 0.9547816 | -
+4.7 4.7 -0.950439 | -0.20892626 0.22396225 0.95194054 | - ;; 9.4 0.0 1.1025615 | -0.18184635 0.23521048 0.9547816 | - ;; 9.4 4.7 -0.2131682 | -0.14936414 0.2665545 0.9521759 | -
+9.4 9.4 0.49620223 | 0.0 1.0 0.0 | - ;; 4.7 9.4 -1.1254889 | 0.0 1.0 0.0 | - ;; 0.0 9.4 -1.464459 | 0.0 1.0 0.0 | -
+9.4 9.4 0.49620223 | -0.12927932 0.019889656 0.9914087 | - ;; 0.0 9.4 -1.464459 | -0.20120782 0.1701883 0.96465087 | - ;; 0.0 4.7 -0.6352626 | -0.12927932 0.019889656 0.9914087 | -
+9.4 9.4 0.49620223 | -0.12927932 0.019889656 0.9914087 | - ;; 0.0 4.7 -0.6352626 | -0.12927932 0.019889656 0.9914087 | - ;; 0.0 0.0 -1.257108 | -0.053669 -0.13097543 0.9899318 | -
+end fan-44
+case quads-texture
+in type quads
+in crease -
+in coordinates 0.0 0.0 0.0 2.0 0.0 0.0 2.0 1.0 0.0 0.0 1.0 0.0 2.0 2.0 1.0 0.0 2.0 1.0
+in indices 0 1 2 3 3 2 4 5
+in textureCoordinates 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 1.0 1.5 0.0 1.5
+in textureIndices 0 1 2 3 3 2 4 5
+in normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -0.5 0.8660254 0.0 -0.5 0.8660254
+in normalIndices 0 1 2 3 3 2 4 5
+in stripCounts -
+triangles 4
+0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 2.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0
+0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
+0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 2.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 1.0 1.5
+0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0 ;; 2.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 1.0 1.5 ;; 0.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 0.0 1.5
+end quads-texture
+case quads-unindexed
+in type quads
+in crease -
+in coordinates 0.0 0.0 0.0 2.0 0.0 0.0 2.0 1.0 0.0 0.0 1.0 0.0
+in indices -
+in textureCoordinates 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 2
+0.0 0.0 0.0 | - | 0.0 0.0 ;; 2.0 0.0 0.0 | - | 1.0 0.0 ;; 2.0 1.0 0.0 | - | 1.0 1.0
+0.0 0.0 0.0 | - | 0.0 0.0 ;; 2.0 1.0 0.0 | - | 1.0 1.0 ;; 0.0 1.0 0.0 | - | 0.0 1.0
+end quads-unindexed
+case strips-texture
+in type strips
+in crease -
+in coordinates 0.0 0.0 0.0 2.0 0.0 0.0 2.0 1.0 0.0 0.0 1.0 0.0 2.0 2.0 1.0 0.0 2.0 1.0
+in indices 0 3 1 2 4 5
+in textureCoordinates 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 1.0 1.5 0.0 1.5
+in textureIndices 0 3 1 2 4 5
+in normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -0.5 0.8660254 0.0 -0.5 0.8660254
+in normalIndices 0 3 1 2 4 5
+in stripCounts 6
+triangles 4
+0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0 ;; 2.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0
+0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 2.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0
+2.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 2.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 1.0 1.5
+2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 0.0 1.5 ;; 2.0 2.0 1.0 | 0.0 -0.5 0.8660254 | 1.0 1.5
+end strips-texture
+case triangles-plain
+in type triangles
+in crease -
+in coordinates 0.0 0.0 0.0 2.0 0.0 0.0 2.0 1.0 0.0 0.0 1.0 0.0 2.0 2.0 1.0 0.0 2.0 1.0
+in indices 0 1 2 0 2 3
+in textureCoordinates 0.0 0.0 1.0 0.0 1.0 1.0 0.0 1.0 1.0 1.5 0.0 1.5
+in textureIndices 0 1 2 0 2 3
+in normals 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 0.0 1.0 0.0 -0.5 0.8660254 0.0 -0.5 0.8660254
+in normalIndices 0 1 2 0 2 3
+in stripCounts -
+triangles 2
+0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 2.0 0.0 0.0 | 0.0 0.0 1.0 | 1.0 0.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0
+0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 2.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
+end triangles-plain
+case polygon-44
+in type polygons
+in crease 0.767944870877505
+in coordinates 0.0 0.0 0.0 6.0 0.0 0.0 6.0 6.0 0.0 3.0 2.0 0.0 0.0 6.0 0.0
+in indices 0 1 2 3 4
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts 5
+triangles 3
+3.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 6.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 1.0 | -
+3.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 6.0 0.0 0.0 | 0.0 0.0 1.0 | -
+3.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 6.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 6.0 6.0 0.0 | 0.0 0.0 1.0 | -
+end polygon-44
+case polygon-0
+in type polygons
+in crease 0.0
+in coordinates 0.0 0.0 0.0 6.0 0.0 0.0 6.0 6.0 0.0 3.0 2.0 0.0 0.0 6.0 0.0
+in indices 0 1 2 3 4
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts 5
+triangles 3
+3.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 6.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 1.0 | -
+3.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 6.0 0.0 0.0 | 0.0 0.0 1.0 | -
+3.0 2.0 0.0 | 0.0 -0.0 1.0 | - ;; 6.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 6.0 6.0 0.0 | 0.0 -0.0 1.0 | -
+end polygon-0
+case degenerate-0
+in type triangles
+in crease 0.0
+in coordinates 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0 0.0 2.0 0.0 0.0 3.0 0.0 0.0 4.0 0.0 0.0 0.0 0.0 1.0
+in indices 0 1 2 3 4 5 0 1 6 0 0 1
+in textureCoordinates -
+in textureIndices -
+in normals -
+in normalIndices -
+in stripCounts -
+triangles 4
+0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+2.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 3.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 4.0 0.0 0.0 | 1.0 0.0 0.0 | -
+0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 1.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 0.0 0.0 1.0 | 0.0 -1.0 0.0 | -
+0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 0.0 0.0 0.0 | 1.0 0.0 0.0 | - ;; 1.0 0.0 0.0 | 1.0 0.0 0.0 | -
+end degenerate-0

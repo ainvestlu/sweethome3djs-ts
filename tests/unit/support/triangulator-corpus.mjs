@@ -1,5 +1,5 @@
 // The corpus of tests/unit/page/Triangulator.test.mjs (page-code wave, plan 3c, Task 3): polygons given to Triangulator the way
-// GeometryInfo3D gives them (scene3d.js: `new Triangulator().triangulate(vertices, vertexIndices, textureCoordinateIndices, normalIndices,
+// GeometryInfo3D gives them (scene3d.ts: `new Triangulator().triangulate(vertices, vertexIndices, textureCoordinateIndices, normalIndices,
 // stripCounts, ...)` for a POLYGON_ARRAY), and the text format shared with the Java side (tests/unit/fixtures/page/triangulator/java-output.txt
 // holds the program that reads it).
 //
