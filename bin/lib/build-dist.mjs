@@ -37,7 +37,7 @@ const APPLICATION_SOURCES = [
   'scene3d.js', 'HTMLCanvas3D.js', 'ModelLoader.js', 'OBJLoader.js', 'DAELoader.js', 'Max3DSLoader.js',
   'ModelManager.js', 'ModelPreviewComponent.js', 'HomeComponent3D.js', 'Object3DBranch.js',
   'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js',
-  'UserPreferences.js', 'PlanComponent.js', 'HomePane.js',
+  'PlanComponent.js', 'HomePane.js',
   'FurnitureCatalogListPanel.js',
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
   'JSViewFactory.js', 'DirectHomeRecorder.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',

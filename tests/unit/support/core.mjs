@@ -5,7 +5,7 @@
 // sweethome3d.min.js is the compiled core followed by the hand-written view sources
 // (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
 // there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it). A test whose core class
-// needs one of the hand-written sources that follow (UserPreferences.js, the abstract preferences every controller takes) asks
+// needs one of the hand-written sources that follow (PlanComponent.js, say) asks
 // for it by name (loadCore's application option), and the harness runs those files after the core, in their page order.
 //
 // The projects (the bridges, the zip library, the core) are compiled by tsc from their sh3djs/tsconfig.<project>.json, exactly as bin/build
@@ -25,7 +25,7 @@
 //                                        'localStorage', 'setTimeout', 'crypto', 'worker', 'clock'), for the test that names them
 //   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
-//                                        UserPreferences.js); not measured by c8, which reports the core only
+//                                        PlanComponent.js); not measured by c8, which reports the core only
 //   loadCore({ prepare })                the same, after prepare(context) has run on the new global object, before any script of the
 //                                        page (the test of the runtime floor removes a built-in there, as an older browser lacks it)
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)

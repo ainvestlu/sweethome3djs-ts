@@ -197,6 +197,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/RecordedUserPreferences.ts": {
+    "lines": {
+      "covered": 1007,
+      "total": 1007
+    },
+    "branches": {
+      "covered": 228,
+      "total": 228
+    },
+    "functions": {
+      "covered": 57,
+      "total": 57
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ResourceBundleTools.ts": {
     "lines": {
       "covered": 114,
@@ -269,8 +302,8 @@
       "total": 1056
     },
     "branches": {
-      "covered": 181,
-      "total": 181
+      "covered": 182,
+      "total": 182
     },
     "functions": {
       "covered": 93,
@@ -1556,8 +1589,8 @@
       "total": 358
     },
     "branches": {
-      "covered": 173,
-      "total": 173
+      "covered": 172,
+      "total": 172
     },
     "functions": {
       "covered": 23,
@@ -7919,14 +7952,47 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/recorder/IndexedDBURLContent.ts": {
+  "sh3djs/src/recorder/IndexedDBStore.ts": {
     "lines": {
-      "covered": 195,
-      "total": 195
+      "covered": 208,
+      "total": 208
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 48,
+      "total": 48
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/IndexedDBURLContent.ts": {
+    "lines": {
+      "covered": 165,
+      "total": 165
+    },
+    "branches": {
+      "covered": 35,
+      "total": 36
     },
     "functions": {
       "covered": 11,
@@ -7954,12 +8020,12 @@
   },
   "sh3djs/src/recorder/LocalStorageURLContent.ts": {
     "lines": {
-      "covered": 107,
-      "total": 107
+      "covered": 106,
+      "total": 106
     },
     "branches": {
-      "covered": 25,
-      "total": 26
+      "covered": 23,
+      "total": 24
     },
     "functions": {
       "covered": 5,
@@ -7987,16 +8053,16 @@
   },
   "sh3djs/src/recorder/LocalURLContent.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 226,
+      "total": 226
     },
     "branches": {
-      "covered": 64,
-      "total": 64
+      "covered": 48,
+      "total": 48
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -8063,6 +8129,39 @@
     "functions": {
       "covered": 1,
       "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/recorder/StorageURLs.ts": {
+    "lines": {
+      "covered": 220,
+      "total": 220
+    },
+    "branches": {
+      "covered": 43,
+      "total": 43
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {

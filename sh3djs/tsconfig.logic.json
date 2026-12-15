@@ -197,6 +197,7 @@
     "src/DefaultFurnitureCatalog.ts",
     "src/DefaultPatternTexture.ts",
     "src/UserPreferences.ts",
-    "src/DefaultUserPreferences.ts"
+    "src/DefaultUserPreferences.ts",
+    "src/RecordedUserPreferences.ts"
   ]
 }

@@ -53,12 +53,12 @@
 //                   character and a font ascent and descent of 0.9 and 0.2 of the size, rounded up: the browser's depend on its fonts, only their relations are the same). The 2D context's `canvas` is its canvas
 //   'blob'          tests/unit/page/LocalURLContent.test.mjs and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: `Blob`, `URL.createObjectURL`, `atob` and `btoa` (TextureManager.test.mjs), which are Node's own
 //                   (a Blob is cloneable and has size, type and arrayBuffer() as the browser's; Node's object URLs read `blob:nodedata:<uuid>` where Chromium's read
-//                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsDataURL(blob)` sets `result` to
+//                   `blob:<origin>/<uuid>`, so a test compares the `blob:` prefix and that each call gives a new URL), and `FileReader` (a stub: `readAsText(blob)` sets `result` to the blob's UTF-8 text and calls `onload`, asynchronously; `readAsDataURL(blob)` sets `result` to
 //                   `data:<the blob's type, application/octet-stream when it has none>;base64,<bytes>` and calls `onload` after the blob is read, asynchronously, as the browser does)
 //   'indexedDB'     the same test and fidelity case: `indexedDB.open(name[, version])`, `deleteDatabase(name)`, databases with versions, object stores with a key path, transactions, `put` and `get` of
 //                   structured clones. An open request fires `upgradeneeded` (a new database or a higher version) then `success`, or `error` (a lower version: VersionError); a
 //                   transaction's requests fire in order and then its `complete`; `abort()` before they fire answers each with an AbortError `error`, then the transaction fires `abort` and never `complete`. Nothing runs by itself: the test calls `indexedDB.flush()`, which delivers the pending events until there are none (`flush(n)`: the first n only).
-//                   `indexedDB.failNext(kind)` ('open', 'put' or 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
+//                   `indexedDB.failNext(kind)` ('open', 'put', 'get' or 'delete'; getAllKeys and openCursor are 'get') makes the next such request fire `error` (the browser has no call of the editor's that fails otherwise); `indexedDB.databases`
 //                   holds what is stored (name -> { version, stores: name -> { keyPath, records } }); the page's `indexedDB` can be set to null, as in a browser without it
 //                   `openCursor()` and `getAllKeys()` of an object store (plan 4: HomeRecorder.js, DirectHomeRecorder.js): the keys in the browser's order (numbers, then strings), a cursor request fires `success` once
 //                   per record with { key, primaryKey, value, continue() } and once with a null result (a second continue() before the next `success` throws InvalidStateError), and a transaction completes
@@ -757,6 +757,13 @@ function blobStubs(context) {
         this.onload();
       });
     }
+
+    readAsText(blob) {
+      blob.arrayBuffer().then((bytes) => {
+        this.result = Buffer.from(bytes).toString('utf8');
+        this.onload();
+      });
+    }
   };
 }
 
@@ -1081,6 +1088,22 @@ function indexedDBStub(context) {
       }
       return transaction.request('get', (request) => {
         request.result = data.records.has(key) ? structuredClone(data.records.get(key)) : undefined;
+        request.fire('success');
+      });
+    }
+
+    // Deletes the record with the key (a key with no record is no error: the request succeeds)
+    delete(key) {
+      const { transaction, data } = this;
+      if (transaction.mode === 'readonly') {
+        throw pageError('ReadOnlyError', "Failed to execute 'delete' on 'IDBObjectStore': The transaction is read-only.");
+      }
+      if (!isKey(key)) {
+        throw pageError('DataError', "Failed to execute 'delete' on 'IDBObjectStore': The parameter is not a valid key.");
+      }
+      return transaction.request('delete', (request) => {
+        data.records.delete(key);
+        request.result = undefined;
         request.fire('success');
       });
     }

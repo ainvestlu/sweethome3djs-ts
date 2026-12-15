@@ -30,7 +30,7 @@ class LocalStorageURLContent extends LocalURLContent {
         "com.eteks.sweethome3d.model.Content"
     ];
 
-    public static readonly LOCAL_STORAGE_PREFIX: string = "localstorage://";
+    public static readonly LOCAL_STORAGE_PREFIX: string = StorageURLs.LOCAL_STORAGE_PREFIX;
 
     private blob: Blob | null = null;
     private blobUrl: string | null = null;
@@ -77,9 +77,8 @@ class LocalStorageURLContent extends LocalURLContent {
     public getBlob(observer?: BlobObserver): Blob | null {
         if (this.blob == null) {
             const url = this.getURL();
-            if (url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) === 0) {
-                const path = url.substring(url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) + LocalStorageURLContent.LOCAL_STORAGE_PREFIX.length);
-                const key = decodeURIComponent(path.indexOf("?") > 0 ? path.substring(0, path.indexOf("?")) : path);
+            if (StorageURLs.isLocalStorage(url)) {
+                const key = StorageURLs.localStorageKey(url);
                 const data = localStorage.getItem(key);
                 if (data != null) {
                     const contentType = data.substring("data:".length, data.indexOf(";"));
