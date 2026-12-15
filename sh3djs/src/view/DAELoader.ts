@@ -115,6 +115,8 @@ namespace DAELoader {
         private readonly surface2DIds: Map<string | null, string> = new Map<string | null, string>();
         private readonly sampler2DIds: Map<string | null, string> = new Map<string | null, string>();
         private readonly geometries: Map<string | null, IndexedGeometryArray3D[]> = new Map<string | null, IndexedGeometryArray3D[]>();
+        // Whether the <instance_geometry> that is read pushed a group, which its end tag then pops
+        private instanceGeometryPushed = false;
         private readonly sources: Map<string | null, number[]> = new Map<string | null, number[]>();
         private readonly positions: Map<string | null, number[]> = new Map<string | null, number[]>();
         private readonly normals: Map<string | null, number[]> = new Map<string | null, number[]>();
@@ -197,16 +199,6 @@ namespace DAELoader {
                 throw new SAXException("Missing value " + index);
             }
             return values[index];
-        }
-
-        /**
-         * Removes the group at the top of the stack of the parent groups.
-         */
-        private popGroup(): void {
-            if (this.parentGroups.length === 0) {
-                throw new SAXException("No parent group");
-            }
-            this.parentGroups.pop();
         }
 
         /**
@@ -439,11 +431,17 @@ namespace DAELoader {
                     this.geometryTextureCoordinatesOffset = offset;
                 }
             } else if ("NORMAL" === semantic) {
-                this.geometryNormals = this.sources.get(sourceAnchor) ?? null;
-                this.geometryNormalOffset = offset;
+                const source = this.sources.get(sourceAnchor);
+                if (source !== undefined) {
+                    this.geometryNormals = source;
+                    this.geometryNormalOffset = offset;
+                }
             } else if ("TEXCOORD" === semantic) {
-                this.geometryTextureCoordinates = this.sources.get(sourceAnchor) ?? null;
-                this.geometryTextureCoordinatesOffset = offset;
+                const source = this.sources.get(sourceAnchor);
+                if (source !== undefined) {
+                    this.geometryTextureCoordinates = source;
+                    this.geometryTextureCoordinatesOffset = offset;
+                }
             }
         }
 
@@ -452,7 +450,9 @@ namespace DAELoader {
          */
         private startInstanceGeometry(name: string, attributes: Attributes): void {
             const instanceUrl = DAEHandler.required(attributes, "url");
-            if (instanceUrl.indexOf("#") === 0) {
+            // An instance of another document is skipped: it pushes no group, so its end tag pops none (P5-T5b-3)
+            this.instanceGeometryPushed = instanceUrl.indexOf("#") === 0;
+            if (this.instanceGeometryPushed) {
                 const inInstanceController = "instance_controller" === name;
                 const instanceAnchor = instanceUrl.substring(1);
                 const nodeName = attributes.getValue("name");
@@ -579,8 +579,8 @@ namespace DAELoader {
                 this.controllerId = null;
             } else if ("visual_scene" === name
                        || "node" === name
-                       || "node" === parent && "instance_geometry" === name) {
-                this.popGroup();
+                       || "node" === parent && "instance_geometry" === name && this.instanceGeometryPushed) {
+                this.parentGroups.pop();
             } else if ("matrix" === name) {
                 const values = this.floatValues(16);
                 this.mulTransformGroup(DoubleMatrix.fromRows(values));
@@ -873,9 +873,100 @@ namespace DAELoader {
         }
 
         /**
-         * Returns the triangles or polygons geometry matching the read values.
+         * Returns which entries of the lists of <code>indices</code> (read together: the n-th entry of each is one corner) lie outside the range of their
+         * list (<code>counts</code>), or <code>null</code> when every one is in range. The lists are scanned once and nothing is allocated for good indices.
+         * A list with no entry is not checked; an entry a list lacks is bad.
          */
-        private getFacesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D {
+        private static badEntries(counts: number[], indices: number[][]): boolean[] | null {
+            let bad: boolean[] | null = null;
+            const length = indices[0].length;
+            for (let l = 0; l < indices.length; l++) {
+                const list = indices[l];
+                if (list.length > 0) {
+                    for (let k = 0; k < length; k++) {
+                        if (!(list[k] >= 0 && list[k] < counts[l])) {
+                            if (bad == null) {
+                                bad = [];
+                            }
+                            bad[k] = true;
+                        }
+                    }
+                }
+            }
+            return bad;
+        }
+
+        /**
+         * Appends to each list of <code>out</code> the entries from <code>start</code> to <code>end</code> excluded of the same list of <code>indices</code>.
+         */
+        private static appendRange(out: number[][], indices: number[][], start: number, end: number): void {
+            for (let l = 0; l < indices.length; l++) {
+                for (let k = start; k < end && indices[l].length > 0; k++) {
+                    out[l].push(indices[l][k]);
+                }
+            }
+        }
+
+        /**
+         * Returns <code>indices</code> without the units (faces or segments, one after the other: <code>sizes</code> entries each, or <code>unitSize</code>
+         * when <code>sizes</code> is null) that hold a bad entry, with the sizes of the units kept, or <code>null</code> when nothing is bad (P5-T5b-10).
+         */
+        private static keepValidUnits(sizes: number[] | null, unitSize: number, counts: number[], indices: number[][]): { sizes: number[]; indices: number[][] } | null {
+            const bad = DAEHandler.badEntries(counts, indices);
+            if (bad == null) {
+                return null;
+            }
+            const kept = { sizes: [] as number[], indices: indices.map((): number[] => []) };
+            const length = indices[0].length;
+            let start = 0;
+            for (let u = 0; sizes != null ? u < sizes.length : start + unitSize <= length; u++) {
+                const size = sizes != null ? sizes[u] : unitSize;
+                let valid = true;
+                for (let k = start; k < start + size && valid; k++) {
+                    valid = bad[k] !== true;
+                }
+                if (valid) {
+                    kept.sizes.push(size);
+                    DAEHandler.appendRange(kept.indices, indices, start, start + size);
+                }
+                start += size;
+            }
+            return kept;
+        }
+
+        /**
+         * Returns the triangles of the strips (or fans, when <code>fan</code> is true) of <code>stripCounts</code> entries that use no bad entry, written out as
+         * a list of triangles in the order the page draws them (the odd triangles of a strip have their last two corners swapped), so that a kept triangle keeps its winding
+         * wherever it stands in its strip; <code>null</code> when nothing is bad (P5-T5b-10).
+         */
+        private static keepValidTriangles(fan: boolean, stripCounts: number[], counts: number[], indices: number[][]): number[][] | null {
+            const bad = DAEHandler.badEntries(counts, indices);
+            if (bad == null) {
+                return null;
+            }
+            const kept = indices.map((): number[] => []);
+            let start = 0;
+            for (const stripCount of stripCounts) {
+                for (let k = 0; k < stripCount - 2; k++) {
+                    const first = fan ? start : start + k;
+                    const second = fan ? start + k + 1 : start + k + (k % 2 === 0 ? 1 : 2);
+                    const third = fan ? start + k + 2 : start + k + (k % 2 === 0 ? 2 : 1);
+                    if (bad[first] !== true && bad[second] !== true && bad[third] !== true) {
+                        DAEHandler.appendRange(kept, indices, first, first + 1);
+                        DAEHandler.appendRange(kept, indices, second, second + 1);
+                        DAEHandler.appendRange(kept, indices, third, third + 1);
+                    }
+                }
+                start += stripCount;
+            }
+            return kept;
+        }
+
+        /**
+         * Returns the triangles or polygons geometry matching the read values,
+         * or null for a primitive with no index (P5-T5b-2: it is left out and the rest of the file loads).
+         */
+        private getFacesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D | null {
             let primitiveType: number;
             if ("triangles" === name) {
                 primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
@@ -887,21 +978,15 @@ namespace DAELoader {
                 primitiveType = GeometryInfo3D.POLYGON_ARRAY;
             }
 
-            const geometryInfo = new GeometryInfo3D(primitiveType);
-            geometryInfo.setCoordinates(DAEHandler.vectors(geometryVertices, 3));
             const coordinateIndices = this.getIndices(this.geometryVertexOffset);
             if (coordinateIndices.length === 0) {
-                throw new IncorrectFormat3DException("A primitive without any vertex.");
+                return null;
             }
-            geometryInfo.setCoordinateIndices(coordinateIndices);
-            if (this.geometryNormals != null) {
-                geometryInfo.setNormals(DAEHandler.vectors(this.geometryNormals, 3));
-                geometryInfo.setNormalIndices(this.getIndices(this.geometryNormalOffset));
-            }
-            if (this.geometryTextureCoordinates != null) {
-                geometryInfo.setTextureCoordinates(this.getTextureCoordinates(this.geometryTextureCoordinates));
-                geometryInfo.setTextureCoordinateIndices(this.getIndices(this.geometryTextureCoordinatesOffset));
-            }
+            const coordinates = DAEHandler.vectors(geometryVertices, 3);
+            const normals = this.geometryNormals != null ? DAEHandler.vectors(this.geometryNormals, 3) : null;
+            const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : null;
+            const normalIndices = normals != null ? this.getIndices(this.geometryNormalOffset) : [];
+            const textureCoordinateIndices = textureCoordinates != null ? this.getIndices(this.geometryTextureCoordinatesOffset) : [];
 
             let stripCounts: number[] | null = null;
             if ("tristrips" === name
@@ -934,6 +1019,41 @@ namespace DAELoader {
                 if (count !== coordinateIndices.length) {
                     throw new IncorrectFormat3DException("stripCounts sum inconsistent with number of vertices.");
                 }
+            }
+
+            // A face with an index past its vertices, normals or texture coordinates is left out, with the others of its primitive kept (P5-T5b-10)
+            let indices = [coordinateIndices, normalIndices, textureCoordinateIndices];
+            const counts = [coordinates.length, normals != null ? normals.length : 0, textureCoordinates != null ? textureCoordinates.length : 0];
+            if ("tristrips" === name || "trifans" === name) {
+                const triangles = DAEHandler.keepValidTriangles("trifans" === name, stripCounts as number[], counts, indices);
+                if (triangles != null) {
+                    // what is left of the strips is a list of triangles
+                    primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
+                    stripCounts = null;
+                    indices = triangles;
+                }
+            } else if (stripCounts != null || "triangles" === name) {
+                const kept = DAEHandler.keepValidUnits(stripCounts, 3, counts, indices);
+                if (kept != null) {
+                    stripCounts = stripCounts != null ? kept.sizes : null;
+                    indices = kept.indices;
+                }
+            }
+            if (indices[0].length === 0) {
+                return null;
+            }
+            const geometryInfo = new GeometryInfo3D(primitiveType);
+            geometryInfo.setCoordinates(coordinates);
+            geometryInfo.setCoordinateIndices(indices[0]);
+            if (normals != null) {
+                geometryInfo.setNormals(normals);
+                geometryInfo.setNormalIndices(indices[1]);
+            }
+            if (textureCoordinates != null) {
+                geometryInfo.setTextureCoordinates(textureCoordinates);
+                geometryInfo.setTextureCoordinateIndices(indices[2]);
+            }
+            if (stripCounts != null) {
                 geometryInfo.setStripCounts(stripCounts);
             }
 
@@ -982,8 +1102,19 @@ namespace DAELoader {
                     coordinatesIndices = noStripCoordinatesIndices;
                     textureCoordinatesIndices = noStripTextureCoordinatesIndices;
                 }
-                return new IndexedLineArray3D(DAEHandler.vectors(geometryVertices, 3), coordinatesIndices,
-                    this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : undefined, textureCoordinatesIndices);
+                const coordinates = DAEHandler.vectors(geometryVertices, 3);
+                const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : undefined;
+                // A segment with an index past its vertices or texture coordinates is left out (P5-T5b-10)
+                const kept = DAEHandler.keepValidUnits(null, 2, [coordinates.length, textureCoordinates !== undefined ? textureCoordinates.length : 0],
+                    [coordinatesIndices, textureCoordinatesIndices]);
+                if (kept != null) {
+                    coordinatesIndices = kept.indices[0];
+                    textureCoordinatesIndices = kept.indices[1];
+                    if (coordinatesIndices.length === 0) {
+                        return null;
+                    }
+                }
+                return new IndexedLineArray3D(coordinates, coordinatesIndices, textureCoordinates, textureCoordinatesIndices);
             } else {
                 // Ignore lines with an empty index set
                 return null;

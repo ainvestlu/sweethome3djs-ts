@@ -1014,10 +1014,8 @@ class OBJLoader extends ModelLoader {
      */
     private createGroupShapes(objects: OBJLoader.ParsedObjects, group: OBJLoader.OBJGroup, appearances: Map<string, Appearance3D>,
                               sceneRoot: Group3D): void {
-        const geometries = group.geometries;
-        for (let k = 0; k < geometries.length; k++) {
-            geometries[k].checkIndices(objects);
-        }
+        // A line or a face with an index that doesn't match what the file holds is left out (P5-T5b-7)
+        const geometries = group.geometries.filter((geometry: OBJLoader.OBJGeometry): boolean => geometry.hasValidIndices(objects));
         let i = 0;
         while (i < geometries.length) {
             const firstGeometry = geometries[i];
@@ -1411,24 +1409,11 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the text in <code>strings</code> at the given index.
-     */
-    private static valueAt(strings: string[], index: number): string {
-        if (index >= strings.length) {
-            throw new IncorrectFormat3DException("Missing value in " + strings.join(" "));
-        }
-        return strings[index];
-    }
-
-    /**
      * Returns a vector created from the numbers in 2nd to 4th strings.
      */
     private static parseVector3f(strings: string[]): Float32Array {
         //     v x y z
         // or vn x y z
-        // or Ka r g b
-        // or Kd r g b
-        // or Ks r g b
         return vec3.fromValues(OBJLoader.parseNumber(strings, 1),
             OBJLoader.parseNumber(strings, 2),
             OBJLoader.parseNumber(strings, 3));
@@ -1444,35 +1429,64 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the index of a vertex, a texture coordinate or a normal written in an OBJ file, from 0.
+     * Returns the index of a vertex, a texture coordinate or a normal written in an OBJ file, from 0, or NaN when it is unreadable.
      * A negative number counts from the last one parsed: <code>count</code> is the number of those parsed.
      */
     private static parseIndex(string: string, count: number): number {
-        const index = OBJLoader.parseInteger(string) - 1;
+        const number = OBJLoader.parseInteger(string);
+        if (number === 0) {
+            // 0 is no index of an OBJ file (Java counts it back from the elements read, which makes it the first one written after the face)
+            return Number.NaN;
+        }
+        const index = number - 1;
         return index < 0 ? index + count + 1 : index;
     }
 
     /**
-     * Returns the integer contained in the given parameter, as Java's <code>Integer.parseInt</code> reads it.
+     * Returns the integer contained in the given parameter, as Java's <code>Integer.parseInt</code> reads it,
+     * or NaN when Java refuses it.
      */
     private static parseInteger(string: string): number {
         try {
             return Ints.parseInt(string);
         } catch (ex) {
-            throw new IncorrectFormat3DException("Incorrect integer " + string);
+            return Number.NaN;
         }
     }
 
     /**
-     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it.
+     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it,
+     * or <code>null</code> when it is missing, Java refuses it, or it reads NaN or infinite (P5-T5b-1: not a usable number).
+     */
+    private static readNumber(strings: string[], index: number): number | null {
+        if (index >= strings.length) {
+            return null;
+        }
+        try {
+            const number = Floats.parseFloat(strings[index]);
+            return isFinite(number) ? number : null;
+        } catch (ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns the number at the given index in <code>strings</code>, or 0 when it is missing or Java refuses it
+     * (P5-T5b-1: a vertex, a normal or a texture coordinate keeps its place, which the indices of the faces count on).
      */
     private static parseNumber(strings: string[], index: number): number {
-        const string = OBJLoader.valueAt(strings, index);
-        try {
-            return Floats.parseFloat(string);
-        } catch (ex) {
-            throw new IncorrectFormat3DException("Incorrect number " + string);
-        }
+        const number = OBJLoader.readNumber(strings, index);
+        return number == null ? 0 : number;
+    }
+
+    /**
+     * Returns a vector created from the numbers in 2nd to 4th strings of a material line, or <code>null</code> if one is unreadable.
+     */
+    private static readVector3f(strings: string[]): Float32Array | null {
+        const x = OBJLoader.readNumber(strings, 1);
+        const y = OBJLoader.readNumber(strings, 2);
+        const z = OBJLoader.readNumber(strings, 3);
+        return x == null || y == null || z == null ? null : vec3.fromValues(x, y, z);
     }
 
     /**
@@ -1492,33 +1506,46 @@ class OBJLoader extends ModelLoader {
                 currentAppearance = new Appearance3D(name);
                 appearances.set(name, currentAppearance);
             } else if (currentAppearance != null) {
+                // A line whose number is unreadable or missing is ignored: the material keeps that property's default (P5-T5b-1)
                 if (start === "Ka") {
-                    currentAppearance.setAmbientColor(OBJLoader.parseVector3f(strings));
+                    const ambientColor = OBJLoader.readVector3f(strings);
+                    if (ambientColor != null) {
+                        currentAppearance.setAmbientColor(ambientColor);
+                    }
                 } else if (start === "Kd") {
-                    currentAppearance.setDiffuseColor(OBJLoader.parseVector3f(strings));
+                    const diffuseColor = OBJLoader.readVector3f(strings);
+                    if (diffuseColor != null) {
+                        currentAppearance.setDiffuseColor(diffuseColor);
+                    }
                 } else if (start === "Ks") {
-                    const specularColor = OBJLoader.parseVector3f(strings);
-                    const illumination = currentAppearance.getIllumination();
-                    // Specular color is ignored with a model that doesn't light with it
-                    currentAppearance.setSpecularColor(illumination === undefined || illumination >= 2 ? specularColor : vec3.create());
+                    const specularColor = OBJLoader.readVector3f(strings);
+                    if (specularColor != null) {
+                        const illumination = currentAppearance.getIllumination();
+                        // Specular color is ignored with a model that doesn't light with it
+                        currentAppearance.setSpecularColor(illumination === undefined || illumination >= 2 ? specularColor : vec3.create());
+                    }
                 } else if (start === "Ns") {
-                    const shininess = OBJLoader.parseNumber(strings, 1);
-                    const illumination = currentAppearance.getIllumination();
-                    currentAppearance.setShininess(illumination === undefined || illumination >= 2 ? Math.max(1, Math.min(shininess, 128)) : 1);
+                    const shininess = OBJLoader.readNumber(strings, 1);
+                    if (shininess != null) {
+                        const illumination = currentAppearance.getIllumination();
+                        currentAppearance.setShininess(illumination === undefined || illumination >= 2 ? Math.max(1, Math.min(shininess, 128)) : 1);
+                    }
                 } else if (start === "d") {
-                    if (strings[1] === "-halo") {
-                        // Ignore halo transparency
-                        OBJLoader.parseNumber(strings, 2);
-                    } else {
+                    // Ignore halo transparency
+                    const transparency = strings[1] === "-halo" ? null : OBJLoader.readNumber(strings, 1);
+                    if (transparency != null) {
                         // Store transparency opposite value
-                        currentAppearance.setTransparency(1 - Math.max(0, OBJLoader.parseNumber(strings, 1)));
+                        currentAppearance.setTransparency(1 - Math.max(0, transparency));
                     }
                 } else if (start === "illum") {
-                    const illumination = OBJLoader.parseInteger(OBJLoader.valueAt(strings, 1));
-                    currentAppearance.setIllumination(illumination);
-                    if (illumination <= 1) {
-                        currentAppearance.setSpecularColor(vec3.create());
-                        currentAppearance.setShininess(1);
+                    // An illumination model that is not an integer, or is missing, is ignored (P5-T5b-8)
+                    const illumination = strings.length > 1 ? OBJLoader.parseInteger(strings[1]) : Number.NaN;
+                    if (!isNaN(illumination)) {
+                        currentAppearance.setIllumination(illumination);
+                        if (illumination <= 1) {
+                            currentAppearance.setSpecularColor(vec3.create());
+                            currentAppearance.setShininess(1);
+                        }
                     }
                 } else if (start === "map_Kd") {
                     let imageEntryName = folder + strings[strings.length - 1];
@@ -1571,19 +1598,18 @@ namespace OBJLoader {
         }
 
         /**
-         * Throws an exception if an index of this geometry doesn't match a parsed vertex or texture coordinate.
+         * Returns <code>true</code> if every index of this geometry matches a parsed vertex or texture coordinate.
          */
-        public checkIndices(objects: ParsedObjects): void {
-            OBJGeometry.checkIndices(this.vertexIndices, objects.vertices.length);
-            OBJGeometry.checkIndices(this.textureCoordinateIndices, objects.textureCoordinates.length);
+        public hasValidIndices(objects: ParsedObjects): boolean {
+            return OBJGeometry.areValid(this.vertexIndices, objects.vertices.length)
+                && OBJGeometry.areValid(this.textureCoordinateIndices, objects.textureCoordinates.length);
         }
 
-        protected static checkIndices(indices: number[], count: number): void {
-            for (let i = 0; i < indices.length; i++) {
-                if (indices[i] < 0 || indices[i] >= count) {
-                    throw new IncorrectFormat3DException("Incorrect index " + (indices[i] + 1));
-                }
-            }
+        /**
+         * Returns <code>true</code> if each of <code>indices</code> is a whole number from 0 to <code>count</code> excluded (an unreadable index is NaN).
+         */
+        protected static areValid(indices: number[], count: number): boolean {
+            return indices.every((index: number): boolean => index >= 0 && index < count);
         }
     }
 
@@ -1606,9 +1632,8 @@ namespace OBJLoader {
             this.smooth = smooth;
         }
 
-        public checkIndices(objects: ParsedObjects): void {
-            super.checkIndices(objects);
-            OBJGeometry.checkIndices(this.normalIndices, objects.normals.length);
+        public hasValidIndices(objects: ParsedObjects): boolean {
+            return super.hasValidIndices(objects) && OBJGeometry.areValid(this.normalIndices, objects.normals.length);
         }
     }
 

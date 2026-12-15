@@ -697,7 +697,7 @@ namespace Max3DSLoader {
     export class SceneBuilder {
         public readonly sceneRoot: Group3D = new Group3D();
         private readonly parsed: ParsedScene;
-        private readonly appearances: Map<Material3DS, Appearance3D> = new Map<Material3DS, Appearance3D>();
+        private readonly appearances: Map<string, Appearance3D> = new Map<string, Appearance3D>();
         private readonly mainGroup: Group3D;
         private static readonly defaultAppearances: { appearance: Appearance3D | null } = {appearance: null};
 
@@ -717,7 +717,7 @@ namespace Max3DSLoader {
             }
             // Create appearances from 3DS materials
             parsed.materials.forEach((material: Material3DS): void => {
-                this.appearances.set(material, SceneBuilder.createAppearance(material));
+                this.appearances.set(material.name, SceneBuilder.createAppearance(material));
             });
         }
 
@@ -775,11 +775,17 @@ namespace Max3DSLoader {
          * Creates the 3D shapes matching the parsed mesh data, and adds them to the scene.
          */
         public createShapes(mesh: Mesh3DS): void {
-            const faces = mesh.faces;
-            if (faces == null || faces.length === 0) {
+            const vertices = mesh.vertices;
+            if (vertices == null || mesh.faces == null) {
                 return;
             }
-            const vertices = SceneBuilder.vertexArray(mesh, faces);
+            // A face with a vertex index past the vertices, or past the texture coordinates the shape reads with the same indices, is left out, and so is a mesh left with no face (P5-T5b-7, P5-T5b-10)
+            const textureCoordinates = mesh.textureCoordinates;
+            const indexCount = textureCoordinates == null ? vertices.length : Math.min(vertices.length, textureCoordinates.length);
+            const faces = mesh.faces.filter((face: Face3DS): boolean => face.vertexIndices.every((index: number): boolean => index < indexCount));
+            if (faces.length === 0) {
+                return;
+            }
             const normals = SceneBuilder.computeNormals(vertices, faces);
 
             // Sort faces to ensure they are cited material group by material group,
@@ -820,7 +826,6 @@ namespace Max3DSLoader {
                 }
             }
 
-            const textureCoordinates = mesh.textureCoordinates;
             let i = 0;
             while (i < faces.length) {
                 const firstMaterial = faces[i].material;
@@ -857,7 +862,7 @@ namespace Max3DSLoader {
                 const geometryArray = geometryInfo.getIndexedGeometryArray();
 
                 let appearance = SceneBuilder.getDefaultAppearance();
-                const materialAppearance = firstMaterial == null ? undefined : this.appearances.get(firstMaterial);
+                const materialAppearance = firstMaterial == null ? undefined : this.appearances.get(firstMaterial.name);
                 if (materialAppearance !== undefined) {
                     appearance = materialAppearance;
                 }
@@ -870,24 +875,6 @@ namespace Max3DSLoader {
                 shape.setName(mesh.name + (i === 0 ? "" : "_" + i));
                 i = max;
             }
-        }
-
-        /**
-         * Returns the vertices of a mesh, which every face index must designate.
-         */
-        private static vertexArray(mesh: Mesh3DS, faces: Face3DS[]): Float32Array[] {
-            const vertices = mesh.vertices;
-            if (vertices == null) {
-                throw new IncorrectFormat3DException("Mesh without vertices");
-            }
-            for (let i = 0; i < faces.length; i++) {
-                for (let j = 0; j < 3; j++) {
-                    if (faces[i].vertexIndices[j] >= vertices.length) {
-                        throw new IncorrectFormat3DException("Vertex index out of range");
-                    }
-                }
-            }
-            return vertices;
         }
 
         /**
