@@ -21,8 +21,9 @@
 //       segments <count>    then one line per segment: two corners, in the same form
 //   <Class> unsupported                 a node the format does not know
 //
-// Every float is `Float.toString`'s text (`-0.0` and `1.0E-5` included). Quads, strips and fans are expanded into triangles in Java3D's own order
-// (a quad i, i+1, i+2, i+3 is the triangles (i, i+1, i+2) and (i, i+2, i+3)); the raw arrays are printed too, because what a geometry holds is
+// Every float is `Float.toString`'s text (`-0.0` and `1.0E-5` included). Strips and fans are expanded into triangles in Java3D's own order, quads by the convention below
+// (a quad i, i+1, i+2, i+3 is the triangles (i, i+1, i+2) and (i, i+2, i+3): the split is this format's convention, on both sides, Java3D defines none, so a planar quad
+// and a pair of triangles along the other diagonal draw one surface and print different triangles, as the Box and Box3D do); the raw arrays are printed too, because what a geometry holds is
 // what the drawing reads. The data of a geometry may be stored in another order by another implementation (Java3D's `NormalGenerator`, the page's
 // `GeometryInfo3D`): `canonicalCase` therefore compares the triangles (each turned to start at its smallest corner, orientation kept) and the
 // segments (each with its smaller corner first) of all the shapes of a case as sorted lists, apart from the raw arrays.
@@ -173,8 +174,12 @@ export function parseDump(text) {
 export const dumpCase = (id, sceneText) => `case ${id}\n${sceneText}\nend ${id}\n`;
 
 /**
- * What a case's scene holds that does not depend on how a geometry is stored (see the header): the list of its shapes' appearances and the sorted
- * triangles and segments of all its shapes. A line starting with `!` (an error) is returned as `error`.
+ * What a case's scene holds that does not depend on how a geometry is stored (see the header). Two forms:
+ *  - `shapes`: one entry per Shape node, in node order, `{ appearance, triangles, segments }` (each sorted): the form to compare whenever the two
+ *    skeletons (the node lines) are equal, so that geometry in the wrong shape, or an appearance on the wrong triangles, is seen (`sameShapes`);
+ *  - `appearances`, `triangles`, `segments`: the merged form, the appearances in node order and the sorted triangles and segments of all the shapes.
+ *    It is for the one case ruled to need it, the Box (P5-T1-3: Java3D's `Box` is six strips, the page's `Box3D` one shape), and for a count.
+ * A line starting with `!` (an error) is returned as `error`.
  */
 export function canonicalCase(lines) {
   const error = lines.find((line) => line.trim().startsWith('!'));
@@ -184,28 +189,62 @@ export function canonicalCase(lines) {
   const appearances = [];
   const triangles = [];
   const segments = [];
+  const shapes = [];
   let target = null;
+  let shape = null;
   for (const raw of lines) {
     const line = raw.trim();
-    if (line.startsWith('appearance')) {
+    if (shape === null && /^(appearance|triangles |segments )/.test(line)) {
+      // the lines of a fragment that has no Shape line belong to one implicit shape
+      shape = { appearance: null, triangles: [], segments: [] };
+      shapes.push(shape);
+    }
+    if (line === 'Shape') {
+      shape = { appearance: null, triangles: [], segments: [] };
+      shapes.push(shape);
+    } else if (line.startsWith('appearance')) {
       appearances.push(line);
+      shape.appearance = line;
     } else if (line.startsWith('triangles ')) {
-      target = triangles;
+      target = [triangles, shape.triangles];
     } else if (line.startsWith('segments ')) {
-      target = segments;
+      target = [segments, shape.segments];
     } else if (line.includes(' ;; ')) {
       // the sign of a zero is not what the drawing reads: Java3D's NormalGenerator gives `-0.0` where the page's gives `0.0` (recorded in SceneDump.test.mjs)
       const corners = line.replace(/(^| )-0\.0(?= |$)/g, '$10.0').split(' ;; ');
       if (corners.length === 3) {
         // keep the orientation: rotate to start at the smallest corner
         const start = corners.indexOf([...corners].sort()[0]);
-        target.push([corners[start], corners[(start + 1) % 3], corners[(start + 2) % 3]].join(' ;; '));
+        const text = [corners[start], corners[(start + 1) % 3], corners[(start + 2) % 3]].join(' ;; ');
+        target.forEach((list) => list.push(text));
       } else {
-        target.push([...corners].sort().join(' ;; '));
+        const text = [...corners].sort().join(' ;; ');
+        target.forEach((list) => list.push(text));
       }
     }
   }
-  return { appearances, triangles: triangles.sort(), segments: segments.sort() };
+  shapes.forEach((one) => {
+    one.triangles.sort();
+    one.segments.sort();
+  });
+  return { appearances, triangles: triangles.sort(), segments: segments.sort(), shapes };
+}
+
+/**
+ * The per-shape comparison of two canonical cases (`canonicalCase`), for scenes whose skeletons are equal: for each shape, in node order,
+ * whether its appearance agrees (`sameAppearance`, with `options`) and whether its triangles and its segments are equal. Returns null when the
+ * two have not the same number of shapes (compare the merged form then, if the case is ruled for it).
+ */
+export function sameShapes(a, b, options = {}) {
+  if (a.shapes.length !== b.shapes.length) {
+    return null;
+  }
+  return a.shapes.map((x, index) => ({
+    index,
+    appearance: sameAppearance(x.appearance, b.shapes[index].appearance, options),
+    triangles: x.triangles.length === b.shapes[index].triangles.length && x.triangles.every((t, i) => t === b.shapes[index].triangles[i]),
+    segments: x.segments.length === b.shapes[index].segments.length && x.segments.every((t, i) => t === b.shapes[index].segments[i]),
+  }));
 }
 
 /** The attributes of an `appearance` line: `{ ambient: '0.2 0.2 0.2', ..., texture: 'none' }`. */
@@ -219,9 +258,11 @@ export function parseAppearance(line) {
 
 /**
  * Whether two appearance lines agree on every attribute both give: an attribute printed `-` on one side (the page does not set a Java default's
- * attribute, as the emissive colour or a transparency of 0) is not compared. `material=-` stands for the four colours and the shininess.
+ * attribute, as the emissive colour or a transparency of 0) is not compared. `material=-` stands for the four colours and the shininess: a side
+ * that prints it and a side that sets a colour are different appearances (Java's coloring attributes against a material), unless
+ * `options.materialAgainstColour` allows it, which `SceneDump.test.mjs` does for the one shape the base is recorded to build so (the wall's selection shape, P5-T1-4 d).
  */
-export function sameAppearance(a, b) {
+export function sameAppearance(a, b, options = {}) {
   const x = parseAppearance(a);
   const y = parseAppearance(b);
   const MATERIAL = ['ambient', 'diffuse', 'emissive', 'specular', 'shininess'];
@@ -230,6 +271,12 @@ export function sameAppearance(a, b) {
       continue;
     }
     if (MATERIAL.includes(key) && (x.material === '-' || y.material === '-')) {
+      if (x.material === y.material || options.materialAgainstColour === true) {
+        continue;
+      }
+      if ((x[key] ?? '-') !== '-' || (y[key] ?? '-') !== '-') {
+        return false;
+      }
       continue;
     }
     if (x[key] !== undefined && y[key] !== undefined && x[key] !== '-' && y[key] !== '-' && x[key] !== y[key]) {

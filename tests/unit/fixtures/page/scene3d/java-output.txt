@@ -5,10 +5,11 @@
 # // in the git-ignored folder .superpowers/oracles/java3d-1.6.2/ of the repository. The scene is built by the Java of bb90e71 (`git archive bb90e71 sh3d/src`): Wall3D,
 # // Object3DBranch and what they need. Java3D's scene graph cannot start headless with its default pipeline (VirtualUniverse refuses a headless
 # // toolkit), so it runs with -Dj3d.rend=noop (its no-op pipeline: nothing is drawn, the scene graph is built and readable).
-# // Two sets of classes the bb90e71 sources import are not in the archive and are compiled as empty stubs, which no case reaches: org.apache.batik.parser
-# // (ParseException extends RuntimeException; the interface PathHandler; AWTPathProducer implements PathHandler with getShape(); PathParser with setPathHandler(PathHandler)
-# // and parse(String); the last two throw UnsupportedOperationException) for ShapeTools' SVG path, and com.apple.eio.FileManager (findFolder(short, int)) for OperatingSystem.
+# // Two sets of classes the bb90e71 sources import are not in the archive and are compiled as stubs that no case reaches: org.apache.batik.parser (for ShapeTools' SVG path)
+# // and com.apple.eio.FileManager (for OperatingSystem). Their sources are committed in tests/unit/fixtures/page/scene3d/stubs.txt (the gate refuses tracked .java files): one `//// <path>` line, then the file, for each (a stub is one throwing method).
 # // Steps (from the repository root, in a scratch folder outside the repository; `Compile` is a launcher whose main is System.exit(javax.tools.ToolProvider.getSystemJavaCompiler().run(null, null, null, args))):
+# //   java scratch/tool/Compile.java -d scratch/tool scratch/tool/Compile.java      # once, after writing scratch/tool/Compile.java
+# //   awk '/^\/\/\/\/ /{f="scratch/stubs/" $2; system("mkdir -p $(dirname " f ")"); next} {print > f}' tests/unit/fixtures/page/scene3d/stubs.txt
 # //   git archive bb90e71 sh3d/src | tar -x -C scratch/src
 # //   sed -n 's/^# \{0,1\}//p' tests/unit/fixtures/page/scene3d/java-output.txt > scratch/SceneDump.java
 # //   J=.superpowers/oracles/java3d-1.6.2; CP=$J/j3dcore.jar:$J/j3dutils.jar:$J/vecmath.jar
@@ -144,6 +145,7 @@
 #       strips = new int[((IndexedGeometryStripArray)ga).getNumStrips()];
 #       ((IndexedGeometryStripArray)ga).getStripIndexCounts(strips);
 #     }
+#     // the split of a quad into two triangles is this program's convention (and dumpScene's): Java3D defines none, and a planar quad split along the other diagonal prints other triangles
 #     if (ga instanceof QuadArray || ga instanceof IndexedQuadArray) {
 #       kind = "triangles";
 #       for (int i = 0; i + 4 <= n; i += 4) { corners.add(new int[] {i, i + 1, i + 2}); corners.add(new int[] {i, i + 2, i + 3}); }

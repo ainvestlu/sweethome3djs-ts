@@ -2,10 +2,11 @@
 //
 // The oracle is the Java of bb90e71 (Wall3D, Object3DBranch, ...) on Java3D 1.6.2's own scene graph, run headless by OpenJDK 21 (Java3D's no-op pipeline) by the program in the
 // `#` lines of tests/unit/fixtures/page/scene3d/java-output.txt (the jars and the steps are named there; no gate needs a JDK) for the cases of scene-cases.txt: a Java3D `Box`
-// (Primitive.java of j3dutils.jar: six TriangleStripArray faces) and walls (`Wall3D.java:87-135`, one wall of a home, no drawing-mode shapes). Both sides print one format
+// (Primitive.java of j3dutils.jar: six TriangleStripArray faces) and walls (`Wall3D.java:94-135`, one wall of a home, no drawing-mode shapes). Both sides print one format
 // (tests/unit/support/scene-dump.mjs): the page's scene3d graph through `dumpScene`, Java through the program. This test
 //  - pins the format with Java's own lines: the Java3D box and the wall's bottom shape, character for character, and the same shapes as the page prints them;
-//  - compares the page's scene with Java's for each case: the nodes, the shapes' triangles and segments, the shapes' appearances;
+//  - compares the page's scene with Java's for each case: the nodes, and, shape by shape in node order (`sameShapes`), the shape's appearance with its triangles and segments (P5-T1-3);
+//    only the Box, whose Java form is six strips against the page's one shape, is compared in the merged form;
 //  - records what differs at the base (the findings below), which a later task of plan 5 either fixes under a defect number or keeps.
 // Findings at the base (75b6238), none fixed by Task 1:
 //  - the sign of a zero: Java3D's NormalGenerator gives `-0.0` for the x of a normal pointing along +x (`1.0 -0.0 0.0`), the page's `0.0`; not what a drawing reads (compared as 0.0);
@@ -18,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, ulpsBetween } from '../support/scene-dump.mjs';
+import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, sameShapes, ulpsBetween } from '../support/scene-dump.mjs';
 import { APPLICATION, buildScene, JAVA_OUTPUT, programOf, readCases } from '../support/scene-cases.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
 
@@ -107,11 +108,23 @@ test('walls: along an axis the page builds Java\'s triangles and segments exactl
   assert.deepEqual(b.triangles, a.triangles);
   assert.equal(a.segments.length, 12);
   assert.deepEqual(b.segments, a.segments);
+  // shape by shape: each shape holds the same triangles and segments as Java's shape at its place, and an appearance that agrees (the selection shape's colour apart)
+  const perShape = sameShapes(a, b, { materialAgainstColour: true });
+  assert.equal(perShape.length, 9);
+  assert.ok(perShape.every((shape) => shape.appearance && shape.triangles && shape.segments));
+  // swapping two shapes' geometry is seen
+  const swapped = { ...b, shapes: b.shapes.map((shape, i) => ({ ...shape, triangles: b.shapes[(i + 1) % b.shapes.length].triangles })) };
+  assert.ok(sameShapes(a, swapped, { materialAgainstColour: true }).some((shape) => !shape.triangles));
+  // the selection shape is a colour where Java's is coloring attributes: without the allowance exactly that shape differs
+  assert.deepEqual(sameShapes(a, b).filter((shape) => !shape.appearance).map((shape) => shape.index), [8]);
 });
 
 test('walls: along a diagonal 8 of the 20 triangles differ from Java\'s by one float in their normals (-0.6 against -0.59999996) and by nothing else', () => {
   const a = canonicalCase(java.get('wall2'));
   const b = canonicalCase(js.get('wall2'));
+  const perShape = sameShapes(a, b, { materialAgainstColour: true });
+  assert.ok(perShape.every((shape) => shape.appearance && shape.segments));
+  assert.equal(perShape.filter((shape) => !shape.triangles).length, 2); // the two long sides
   const inB = new Set(b.triangles);
   const inA = new Set(a.triangles);
   const onlyJava = a.triangles.filter((t) => !inB.has(t));
@@ -140,12 +153,17 @@ test('appearances: the 9 of a wall agree with Java\'s on every attribute both se
   const a = canonicalCase(java.get('wall1')).appearances;
   const b = canonicalCase(js.get('wall1')).appearances;
   assert.equal(a.length, 9);
-  assert.deepEqual(a.map((line, i) => sameAppearance(line, b[i])), new Array(9).fill(true));
+  assert.deepEqual(a.map((line, i) => sameAppearance(line, b[i], { materialAgainstColour: true })), new Array(9).fill(true));
+  assert.deepEqual(a.map((line, i) => sameAppearance(line, b[i])), [true, true, true, true, true, true, true, true, false]);
   assert.deepEqual(a.map((line, i) => line === b[i]), new Array(9).fill(false));
   assert.equal(b.filter((line) => parseAppearance(line).emissive === '-').length, 9);
   assert.equal(b.filter((line) => parseAppearance(line).transparency === '-').length, 3); // two wall shapes and the selection shape
   assert.equal(sameAppearance('appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 texture=none', 'appearance ambient=0.2 0.2 0.2 diffuse=0.0 1.0 1.0 texture=none'), false);
-  assert.equal(sameAppearance('appearance material=- texture=none', 'appearance ambient=0.2 0.2 0.2 texture=none'), true);
+  // `material=-` on one side only is a difference (coloring attributes against a material), unless the caller allows it
+  assert.equal(sameAppearance('appearance material=- texture=none', 'appearance ambient=0.2 0.2 0.2 texture=none'), false);
+  assert.equal(sameAppearance('appearance material=- texture=none', 'appearance ambient=0.2 0.2 0.2 texture=none', { materialAgainstColour: true }), true);
+  assert.equal(sameAppearance('appearance material=- texture=none', 'appearance ambient=- diffuse=- texture=none'), true);
+  assert.equal(sameAppearance('appearance material=- texture=none', 'appearance material=- texture=none'), true);
   assert.deepEqual(parseAppearance(a[0]), { ambient: '0.2 0.2 0.2', diffuse: '1.0 1.0 1.0', emissive: '0.0 0.0 0.0', specular: '0.0 0.0 0.0', shininess: '1.0', transparency: '0.0', cull: '-', backFaceNormalFlip: '-', texture: 'none' });
   assert.equal(parseAppearance(b[0]).emissive, '-');
 });

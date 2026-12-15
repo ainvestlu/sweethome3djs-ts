@@ -1,0 +1,22 @@
+//// org/apache/batik/parser/ParseException.java
+package org.apache.batik.parser;
+public class ParseException extends RuntimeException {}
+//// org/apache/batik/parser/PathHandler.java
+package org.apache.batik.parser;
+public interface PathHandler {}
+//// org/apache/batik/parser/AWTPathProducer.java
+package org.apache.batik.parser;
+public class AWTPathProducer implements PathHandler {
+  public java.awt.Shape getShape() { throw new UnsupportedOperationException(); }
+}
+//// org/apache/batik/parser/PathParser.java
+package org.apache.batik.parser;
+public class PathParser {
+  public void setPathHandler(PathHandler handler) { throw new UnsupportedOperationException(); }
+  public void parse(String text) { throw new UnsupportedOperationException(); }
+}
+//// com/apple/eio/FileManager.java
+package com.apple.eio;
+public class FileManager {
+  public static String findFolder(short domain, int type) { throw new UnsupportedOperationException(); }
+}
