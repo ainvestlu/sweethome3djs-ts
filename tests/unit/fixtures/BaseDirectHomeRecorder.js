@@ -1,3 +1,6 @@
+// The JavaScript of sh3djs/src/DirectHomeRecorder.js at 711f481, the base of page-code wave plan 4, Task 7, renamed BaseDirectHomeRecorder and edited only to follow renames; never edited otherwise: it is the oracle.
+// tests/unit/page/DirectHomeRecorder.test.mjs compares the TypeScript class with it (DHR:<line> cites a line of the original file at 711f481, three lines before the same line here). Upstream's licence header follows.
+
 /*
  * DirectHomeRecorder.js
  *
@@ -33,11 +36,11 @@
  *         }} [configuration] the recorder configuration
  * @author Emmanuel Puybaret
  */
-function DirectHomeRecorder(configuration) {
+function BaseDirectHomeRecorder(configuration) {
   HomeRecorder.call(this, configuration);
 }
-DirectHomeRecorder.prototype = Object.create(HomeRecorder.prototype);
-DirectHomeRecorder.prototype.constructor = DirectHomeRecorder;
+BaseDirectHomeRecorder.prototype = Object.create(HomeRecorder.prototype);
+BaseDirectHomeRecorder.prototype.constructor = BaseDirectHomeRecorder;
 
 /**
  * Reads a home with this recorder.
@@ -45,7 +48,7 @@ DirectHomeRecorder.prototype.constructor = DirectHomeRecorder;
  *                          or the URL of the home if <code>readHomeURL</code> service is missing 
  * @param {{homeLoaded: function, homeError: function, progression: function}} observer  callbacks used to follow the reading of the home 
  */
-DirectHomeRecorder.prototype.readHome = function(homeName, observer) {
+BaseDirectHomeRecorder.prototype.readHome = function(homeName, observer) {
   if (this.configuration.readHomeURL !== undefined) {
     // Replace % sequence by %% except %s before formating readHomeURL with home name 
     var readHomeUrl = CoreTools.format(this.configuration.readHomeURL.replace(/(%[^s])/g, "%$1"), encodeURIComponent(homeName));
@@ -63,7 +66,7 @@ DirectHomeRecorder.prototype.readHome = function(homeName, observer) {
  * @param {{homeSaved: function, homeError: function}} [observer]  The callbacks used to follow the writing operation of the home
  * @return {abort: function} a function that will abort writing operation if needed 
  */
-DirectHomeRecorder.prototype.writeHome = function(home, homeName, observer) {
+BaseDirectHomeRecorder.prototype.writeHome = function(home, homeName, observer) {
   var localContents = [];
   // Keep only local contents which have to be saved
   this.searchContents(home, [], localContents, function(content) {
@@ -167,7 +170,7 @@ DirectHomeRecorder.prototype.writeHome = function(home, homeName, observer) {
  * @return {abort: function} an object containing <code>abort</code> method to abort the write operations  
  * @private 
  */
-DirectHomeRecorder.prototype.saveContents = function(localContents, contentsObserver) {
+BaseDirectHomeRecorder.prototype.saveContents = function(localContents, contentsObserver) {
   var abortableOperations = {};
   var savedContents = {};
   var savedContentNames = {};
@@ -276,7 +279,7 @@ DirectHomeRecorder.prototype.saveContents = function(localContents, contentsObse
  * @return {abort: function} a function that will abort request 
  *                           or <code>null</code> if no request was performed  
  */
-DirectHomeRecorder.prototype.getAvailableHomes = function(observer) {
+BaseDirectHomeRecorder.prototype.getAvailableHomes = function(observer) {
   if (this.configuration.listHomesURL !== undefined) {
     var url = this.configuration.listHomesURL;
     if (url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) === 0) {
@@ -417,7 +420,7 @@ DirectHomeRecorder.prototype.getAvailableHomes = function(observer) {
  * @return {abort: function} a function that will abort deletion 
  *                           or <code>null</code> if no deletion was performed  
  */
-DirectHomeRecorder.prototype.deleteHome = function(homeName, observer) {
+BaseDirectHomeRecorder.prototype.deleteHome = function(homeName, observer) {
   if (this.configuration.deleteHomeURL !== undefined) {
     var url = CoreTools.format(this.configuration.deleteHomeURL.replace(/(%[^s])/g, "%$1"), encodeURIComponent(homeName));
     if (url.indexOf(LocalStorageURLContent.LOCAL_STORAGE_PREFIX) === 0) {
