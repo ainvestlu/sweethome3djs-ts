@@ -8383,16 +8383,16 @@
   },
   "sh3djs/src/view/DAELoader.ts": {
     "lines": {
-      "covered": 1186,
-      "total": 1186
+      "covered": 1252,
+      "total": 1252
     },
     "branches": {
-      "covered": 482,
-      "total": 483
+      "covered": 516,
+      "total": 517
     },
     "functions": {
-      "covered": 40,
-      "total": 40
+      "covered": 42,
+      "total": 42
     },
     "setAside": {
       "branches": {
@@ -8548,12 +8548,12 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1675,
-      "total": 1675
+      "covered": 1676,
+      "total": 1676
     },
     "branches": {
-      "covered": 216,
-      "total": 217
+      "covered": 219,
+      "total": 220
     },
     "functions": {
       "covered": 37,

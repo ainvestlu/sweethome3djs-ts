@@ -94,6 +94,12 @@ test('a number that does not parse, or is missing, reads as 0 and the rest of th
   const zero = load({ 'm.obj': `${TRIANGLE}v 10 0 0\nf 1 2 4\n` });
   assert.equal(shapeCount(abc), 1);
   assert.deepEqual(shapeKeys(abc.scene.split('\n')), shapeKeys(zero.scene.split('\n')));
+  // NaN and the infinities, which Java's parseFloat reads, are not usable either: 0 as well
+  for (const bad of ['NaN', 'Infinity', '-Infinity']) {
+    const read = load({ 'm.obj': `${TRIANGLE}v 10 ${bad} 0\nf 1 2 4\n` });
+    assert.deepEqual(shapeKeys(read.scene.split('\n')), shapeKeys(zero.scene.split('\n')), bad);
+    assert.doesNotMatch(read.scene, /NaN|Infinity/, bad);
+  }
   // a missing coordinate is 0 too
   const missing = load({ 'm.obj': `${TRIANGLE}v 10 5\nf 1 2 4\n` });
   const five = load({ 'm.obj': `${TRIANGLE}v 10 5 0\nf 1 2 4\n` });
@@ -129,6 +135,12 @@ test('a material line whose number cannot be read is ignored, and the material k
     assert.match(sceneOf(`newmtl a\n${line}\n`), /transparency=- /, line);
   }
   assert.match(sceneOf('newmtl a\nd 0.25\nd q\n'), /transparency=0\.75 /);
+  // NaN and the infinities Java reads are not usable numbers either: the line is ignored
+  for (const line of ['Kd NaN 0 0', 'Kd 0 Infinity 0', 'Ks -Infinity 0 0', 'Ka 1 1 NaN']) {
+    assert.match(sceneOf(`newmtl a\n${line}\n`), /material=- /, line);
+  }
+  assert.match(sceneOf('newmtl a\nd NaN\n'), /transparency=- /);
+  assert.match(sceneOf('newmtl a\nNs Infinity\n'), /material=- /);
   // Tr and Ni are not read, whatever their numbers
   assert.match(sceneOf('newmtl a\nTr q\nNi\n'), /transparency=- /);
   // the library is kept when a line is bad: the lines and the materials after it are read

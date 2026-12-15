@@ -272,6 +272,48 @@ test('a face or a segment with a vertex, normal or texture coordinate index past
   assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'triangles', '<p>0 1 2</p>')), 'triangles'), [1, 1]);
 });
 
+// the index lines of the first shape of a dump, as `name -> numbers`
+const indexLines = (outcome) => Object.fromEntries(['coordinateIndices', 'normalIndices', 'textureCoordinateIndices'].map((name) => [name, (outcome.scene.match(new RegExp(`${name} (.*)\\n`)) || [])[1]]));
+
+test('a triangle with a bad normal index is dropped and the others keep their own vertex, normal and texture coordinate (P5-T5b-10, defect 801)', () => {
+  // corners are written vertex, normal; the second triangle has a normal past the two there are
+  const outcome = oneGeometry(inputGeometry('g', 'triangles', '<p>0 0  1 1  2 0   3 5  4 1  0 0   4 1  3 0  2 1</p>', { normals: true }));
+  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1]);
+  assert.deepEqual(indexLines(outcome), { coordinateIndices: '0 1 2 4 3 2', normalIndices: '0 1 0 1 0 1', textureCoordinateIndices: '-' });
+});
+
+test('a triangle with a bad texture coordinate index is dropped and the others keep their own vertex, normal and texture coordinate (P5-T5b-10, defect 801)', () => {
+  // corners are written vertex, normal, texture coordinate; the second triangle has a texture coordinate past the three there are
+  const outcome = oneGeometry(inputGeometry('g', 'triangles', '<p>0 0 0  1 1 1  2 0 2   3 0 9  4 1 1  0 0 2   4 1 2  3 0 0  2 1 1</p>', { normals: true, texture: true }));
+  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1]);
+  assert.deepEqual(indexLines(outcome), { coordinateIndices: '0 1 2 4 3 2', normalIndices: '0 1 0 1 0 1', textureCoordinateIndices: '0 1 2 2 0 1' });
+});
+
+test('a strip or a fan loses only the triangles that use a bad index, and the kept triangles of a strip keep their winding (P5-T5b-10, defect 801)', () => {
+  // the strip 0 1 2 3 9 4 0 1 has the triangles (0 1 2), (1 3 2), (2 3 9) x, (3 9 4) x, (9 4 0) x, (4 0 1): the last one stands at an odd place of the strip, so it is written 4 1 0
+  const strip = oneGeometry(inputGeometry('g', 'tristrips', '<p>0 1 2 3 9 4 0 1</p>'));
+  assert.deepEqual(countOf(strip, 'triangles'), [3, 1]);
+  assert.equal(indexLines(strip).coordinateIndices, '0 1 2 1 3 2 4 1 0');
+  // a strip starting with a bad vertex keeps the triangles after it, the one at an odd place of the strip with its last two corners swapped
+  assert.equal(indexLines(oneGeometry(inputGeometry('g', 'tristrips', '<p>9 0 1 2 3 4</p>'))).coordinateIndices, '0 2 1 1 2 3 2 4 3');
+  // a fan loses the triangles of its bad vertex and keeps the others; a bad centre drops the whole fan
+  const fan = oneGeometry(inputGeometry('g', 'trifans', '<p>0 1 2 3 9 4</p>'));
+  assert.deepEqual(countOf(fan, 'triangles'), [2, 1]);
+  assert.equal(indexLines(fan).coordinateIndices, '0 1 2 0 2 3');
+  assert.equal(shapeCount(lines(oneGeometry(inputGeometry('g', 'trifans', '<p>9 1 2 3</p>')))), 1);
+  // a polygon or a polylist face with a bad index is one face: all of it goes
+  assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'polylist', '<vcount>4 3</vcount><p>0 1 2 3 0 1 9</p>')), 'triangles'), [2, 1]);
+});
+
+test('a strip of 200 000 indices loads, with the triangles that use its one bad index left out (P5-T5b-10, defect 801)', () => {
+  // the filter copied a slice into a spread call per unit: a unit of about 125 000 indices threw, and the catch of the parse gave the empty scene
+  // 100 000 corners of a vertex and a normal each; the normals are given, as generating them for 5 vertices shared by every face is slow
+  const indices = Array.from({ length: 100000 }, (_, index) => `${index === 50000 ? 9 : index % 5} 0`).join(' ');
+  const outcome = oneGeometry(inputGeometry('g', 'tristrips', `<p>${indices}</p>`, { normals: true }));
+  assert.deepEqual(outcome.thrown, []);
+  assert.deepEqual(countOf(outcome, 'triangles'), [99995, 1]);
+});
+
 test('an <instance_geometry> of another document is skipped, with no group pushed and none popped, and the rest of the file loads, where Java refuses it (owner-ruled, P5-T5b-3, defects 773 and 798)', () => {
   // base DAELoader.js:321-335 pushed a group only for a url starting with "#" and :485 popped one at every "</instance_geometry>": the pop of the emptied stack gave undefined with no error and the file loaded with
   // the shapes of its other nodes; Java's pop throws an EmptyStackException (the `!` line of the case). Neither is kept: the pushes and the pops are balanced

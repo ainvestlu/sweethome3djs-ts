@@ -1456,14 +1456,15 @@ class OBJLoader extends ModelLoader {
 
     /**
      * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it,
-     * or <code>null</code> when it is missing or Java refuses it.
+     * or <code>null</code> when it is missing, Java refuses it, or it reads NaN or infinite (P5-T5b-1: not a usable number).
      */
     private static readNumber(strings: string[], index: number): number | null {
         if (index >= strings.length) {
             return null;
         }
         try {
-            return Floats.parseFloat(strings[index]);
+            const number = Floats.parseFloat(strings[index]);
+            return isFinite(number) ? number : null;
         } catch (ex) {
             return null;
         }
