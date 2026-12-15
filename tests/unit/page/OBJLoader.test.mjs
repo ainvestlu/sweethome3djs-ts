@@ -110,19 +110,29 @@ test('a number that does not parse, or is missing, reads as 0 and the rest of th
   assert.ok(JAVA.get('obj-bad-numbers').some((line) => line.includes('Found abc instead of a number')));
 });
 
-test('a number of a material that does not parse, or is missing, reads as 0 and the library and the model load (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
-  const diffuseOf = (mtl) => {
+test('a material line whose number cannot be read is ignored, and the material keeps that property\'s default: the library and the model load (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
+  const sceneOf = (mtl) => {
     const outcome = load({ 'm.obj': `mtllib m.mtl\n${TRIANGLE}usemtl a\nf 1 2 3\n`, 'm.mtl': mtl });
     assert.equal(shapeCount(outcome), 1, mtl);
     assert.doesNotMatch(outcome.scene, /NaN/, mtl);
     return outcome.scene;
   };
-  assert.match(diffuseOf('newmtl a\nKd 0.5 abc 0.1\n'), /diffuse=0\.5 0\.0 0\.1 /);
-  assert.match(diffuseOf('newmtl a\nKd 1 1\n'), /diffuse=1\.0 1\.0 0\.0 /);
-  assert.match(diffuseOf('newmtl a\nKs 1 1 1\nNs x\n'), /shininess=1\.0/);
-  assert.match(diffuseOf('newmtl a\nd q\n'), /transparency=1\.0/);
-  // the library is kept when one of its numbers is bad: the material after it is read
-  assert.match(diffuseOf('newmtl b\nKd 0.2 0.2 0.2\nNs x\nnewmtl a\nKd 0.5 0.5 0.5\nKd 0.4 q 0.4\n'), /diffuse=0\.4 0\.0 0\.4 /);
+  // an unreadable or missing `Kd` keeps the default colour (none is set), an earlier good line is kept
+  assert.match(sceneOf('newmtl a\nKd 0.5 abc 0.1\n'), /material=- /);
+  assert.match(sceneOf('newmtl a\nKd 1 1\n'), /material=- /);
+  assert.match(sceneOf('newmtl a\nKd 0.2 0.3 0.4\nKd 0.5 abc 0.1\n'), /diffuse=0\.2 0\.3 0\.4 /);
+  assert.match(sceneOf('newmtl a\nKa 1 x 1\n'), /material=- /);
+  assert.match(sceneOf('newmtl a\nKs 1 1 q\n'), /material=- /);
+  assert.match(sceneOf('newmtl a\nKs 0.6 0.6 0.6\nNs x\n'), /specular=0\.6 0\.6 0\.6 shininess=-/);
+  // an unreadable `d`, a bare `d` and `d -halo` leave the material opaque
+  for (const line of ['d q', 'd', 'd -halo 0.5', 'd -halo x']) {
+    assert.match(sceneOf(`newmtl a\n${line}\n`), /transparency=- /, line);
+  }
+  assert.match(sceneOf('newmtl a\nd 0.25\nd q\n'), /transparency=0\.75 /);
+  // Tr and Ni are not read, whatever their numbers
+  assert.match(sceneOf('newmtl a\nTr q\nNi\n'), /transparency=- /);
+  // the library is kept when a line is bad: the lines and the materials after it are read
+  assert.match(sceneOf('newmtl b\nKd 0.2 0.2 0.2\nNs x\nnewmtl a\nKd 0.5 0.5 0.5\nKd 0.4 q 0.4\nd 0.5\n'), /diffuse=0\.5 0\.5 0\.5 .*transparency=0\.5 /);
 });
 
 test('a line or a face with an index that is unreadable, zero or past what the file has is dropped and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-7, defects 745 and 799)', () => {

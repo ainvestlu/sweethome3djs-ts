@@ -1414,9 +1414,6 @@ class OBJLoader extends ModelLoader {
     private static parseVector3f(strings: string[]): Float32Array {
         //     v x y z
         // or vn x y z
-        // or Ka r g b
-        // or Kd r g b
-        // or Ks r g b
         return vec3.fromValues(OBJLoader.parseNumber(strings, 1),
             OBJLoader.parseNumber(strings, 2),
             OBJLoader.parseNumber(strings, 3));
@@ -1459,17 +1456,36 @@ class OBJLoader extends ModelLoader {
 
     /**
      * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it,
-     * or 0 when it is missing or Java refuses it (P5-T5b-1: a model with a few broken numbers loads the rest).
+     * or <code>null</code> when it is missing or Java refuses it.
      */
-    private static parseNumber(strings: string[], index: number): number {
+    private static readNumber(strings: string[], index: number): number | null {
         if (index >= strings.length) {
-            return 0;
+            return null;
         }
         try {
             return Floats.parseFloat(strings[index]);
         } catch (ex) {
-            return 0;
+            return null;
         }
+    }
+
+    /**
+     * Returns the number at the given index in <code>strings</code>, or 0 when it is missing or Java refuses it
+     * (P5-T5b-1: a vertex, a normal or a texture coordinate keeps its place, which the indices of the faces count on).
+     */
+    private static parseNumber(strings: string[], index: number): number {
+        const number = OBJLoader.readNumber(strings, index);
+        return number == null ? 0 : number;
+    }
+
+    /**
+     * Returns a vector created from the numbers in 2nd to 4th strings of a material line, or <code>null</code> if one is unreadable.
+     */
+    private static readVector3f(strings: string[]): Float32Array | null {
+        const x = OBJLoader.readNumber(strings, 1);
+        const y = OBJLoader.readNumber(strings, 2);
+        const z = OBJLoader.readNumber(strings, 3);
+        return x == null || y == null || z == null ? null : vec3.fromValues(x, y, z);
     }
 
     /**
@@ -1489,24 +1505,36 @@ class OBJLoader extends ModelLoader {
                 currentAppearance = new Appearance3D(name);
                 appearances.set(name, currentAppearance);
             } else if (currentAppearance != null) {
+                // A line whose number is unreadable or missing is ignored: the material keeps that property's default (P5-T5b-1)
                 if (start === "Ka") {
-                    currentAppearance.setAmbientColor(OBJLoader.parseVector3f(strings));
+                    const ambientColor = OBJLoader.readVector3f(strings);
+                    if (ambientColor != null) {
+                        currentAppearance.setAmbientColor(ambientColor);
+                    }
                 } else if (start === "Kd") {
-                    currentAppearance.setDiffuseColor(OBJLoader.parseVector3f(strings));
+                    const diffuseColor = OBJLoader.readVector3f(strings);
+                    if (diffuseColor != null) {
+                        currentAppearance.setDiffuseColor(diffuseColor);
+                    }
                 } else if (start === "Ks") {
-                    const specularColor = OBJLoader.parseVector3f(strings);
-                    const illumination = currentAppearance.getIllumination();
-                    // Specular color is ignored with a model that doesn't light with it
-                    currentAppearance.setSpecularColor(illumination === undefined || illumination >= 2 ? specularColor : vec3.create());
+                    const specularColor = OBJLoader.readVector3f(strings);
+                    if (specularColor != null) {
+                        const illumination = currentAppearance.getIllumination();
+                        // Specular color is ignored with a model that doesn't light with it
+                        currentAppearance.setSpecularColor(illumination === undefined || illumination >= 2 ? specularColor : vec3.create());
+                    }
                 } else if (start === "Ns") {
-                    const shininess = OBJLoader.parseNumber(strings, 1);
-                    const illumination = currentAppearance.getIllumination();
-                    currentAppearance.setShininess(illumination === undefined || illumination >= 2 ? Math.max(1, Math.min(shininess, 128)) : 1);
+                    const shininess = OBJLoader.readNumber(strings, 1);
+                    if (shininess != null) {
+                        const illumination = currentAppearance.getIllumination();
+                        currentAppearance.setShininess(illumination === undefined || illumination >= 2 ? Math.max(1, Math.min(shininess, 128)) : 1);
+                    }
                 } else if (start === "d") {
                     // Ignore halo transparency
-                    if (strings[1] !== "-halo") {
+                    const transparency = strings[1] === "-halo" ? null : OBJLoader.readNumber(strings, 1);
+                    if (transparency != null) {
                         // Store transparency opposite value
-                        currentAppearance.setTransparency(1 - Math.max(0, OBJLoader.parseNumber(strings, 1)));
+                        currentAppearance.setTransparency(1 - Math.max(0, transparency));
                     }
                 } else if (start === "illum") {
                     // An illumination model that is not an integer, or is missing, is ignored (P5-T5b-8)

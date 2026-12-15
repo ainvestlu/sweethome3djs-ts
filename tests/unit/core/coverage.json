@@ -8548,16 +8548,16 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1647,
-      "total": 1647
+      "covered": 1675,
+      "total": 1675
     },
     "branches": {
-      "covered": 203,
-      "total": 204
+      "covered": 216,
+      "total": 217
     },
     "functions": {
-      "covered": 35,
-      "total": 35
+      "covered": 37,
+      "total": 37
     },
     "setAside": {
       "branches": {
