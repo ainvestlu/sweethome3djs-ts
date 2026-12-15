@@ -1,34 +1,29 @@
 # Page-code wave: measurements
 
-Measured at commit 674df8826a40 (with uncommitted changes) on 2026-12-14. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit d9b183f20fdd (with uncommitted changes) on 2026-12-15. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
-Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`HomeRecorder.js`) is not measured: page coverage does not see workers.
+Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`HomeZipWorker.ts`) is not measured: page coverage does not see workers.
 
 | file | script | functions | reached by e2e | % |
 | --- | --- | --- | --- | --- |
 | `ColorButton.js` | `sweethome3d.min.js` | 25 | 0 | 0 % |
 | `compiled bridges project` | `core.min.js` | 249 | 158 | 63 % |
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
-| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5145 | 1837 | 36 % |
-| `compiled recorder project` | `recorderworker.min.js` | 138 | 64 | 46 % |
+| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5522 | 2037 | 37 % |
+| `compiled recorder project` | `recorderworker.min.js` | 212 | 88 | 42 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
 | `compiled view project` | `sweethome3d.min.js` | 37 | 20 | 54 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
-| `ContentDigestManager.js` | `sweethome3d.min.js` | 22 | 15 | 68 % |
 | `DAELoader.js` | `sweethome3d.min.js` | 25 | 1 | 4 % |
-| `DefaultFurnitureCatalog.js` | `sweethome3d.min.js` | 24 | 20 | 83 % |
-| `DefaultTexturesCatalog.js` | `sweethome3d.min.js` | 11 | 7 | 64 % |
 | `DimensionLine3D.js` | `sweethome3d.min.js` | 6 | 0 | 0 % |
-| `DirectHomeRecorder.js` | `sweethome3d.min.js` | 42 | 11 | 26 % |
 | `FurnitureCatalogListPanel.js` | `sweethome3d.min.js` | 38 | 12 | 32 % |
 | `FurnitureTablePanel.js` | `sweethome3d.min.js` | 43 | 18 | 42 % |
 | `Ground3D.js` | `sweethome3d.min.js` | 15 | 6 | 40 % |
 | `HomeComponent3D.js` | `sweethome3d.min.js` | 156 | 64 | 41 % |
 | `HomePane.js` | `sweethome3d.min.js` | 168 | 63 | 38 % |
 | `HomePieceOfFurniture3D.js` | `sweethome3d.min.js` | 31 | 18 | 58 % |
-| `HomeRecorder.js` | `recorderworker.min.js` | 81 | 17 | 21 % |
 | `HTMLCanvas3D.js` | `sweethome3d.min.js` | 50 | 40 | 80 % |
 | `IncrementalHomeRecorder.js` | `sweethome3d.min.js` | 41 | 0 | 0 % |
 | `JSViewFactory.js` | `sweethome3d.min.js` | 458 | 6 | 1 % |
@@ -47,25 +42,26 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 86 | 40 | 47 % |
 | `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
 | `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
-| `UserPreferences.js` | `sweethome3d.min.js` | 156 | 85 | 54 % |
 | `Wall3D.js` | `sweethome3d.min.js` | 35 | 20 | 57 % |
 
-Page files (every row but the compiled project): 828 of 2465 functions reached (34 %). With the compiled project: 3066 of 8283 (37 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 673 of 2129 functions reached (32 %). With the compiled project: 3135 of 8398 (37 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
 
-c8 over the unit run (`npm test`'s suites, the vm harness loading the page files from `APPLICATION_SOURCES`), `include: sh3djs/src/*.js`. "Branch points" and "functions (static)" are counted on the source, not run: if and `?:` 2 each, `&&` `||` `??` 1, case/default 1, catch 1, loop 1; every function, method, accessor and arrow. c8 counts V8 blocks, and only inside functions that ran at least once, so its branch totals fall short of the estimate (a file whose functions never ran shows 1/1); "not run" = no test loads the file. `HomeRecorder.js` runs concatenated with the compiled recorder project under one label, so c8 does not map it; converted `.ts` page files are in the coverage record (`tests/unit/core/coverage.json`).
+c8 over the unit run (`npm test`'s suites, the vm harness loading the page files from `APPLICATION_SOURCES`), `include: sh3djs/src/*.js`. "Branch points" and "functions (static)" are counted on the source, not run: if and `?:` 2 each, `&&` `||` `??` 1, case/default 1, catch 1, loop 1; every function, method, accessor and arrow. c8 counts V8 blocks, and only inside functions that ran at least once, so its branch totals fall short of the estimate (a file whose functions never ran shows 1/1); "not run" = no test loads the file. Converted `.ts` page files are in the coverage record (`tests/unit/core/coverage.json`).
 
 | file | lines | functions (static) | branch points (static) | c8 lines | c8 branches | c8 functions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ColorButton.js` | 378 | 25 | 40 | not run | not run | not run |
-| `ContentDigestManager.js` | 243 | 22 | 40 | 211/243 (87 %) | 26/38 (68 %) | 11/16 (69 %) |
+| `ContentDigestManager.ts` | 279 | 26 | 50 | in the coverage record | in the coverage record | in the coverage record |
 | `DAELoader.js` | 1051 | 25 | 464 | 580/1050 (55 %) | 114/171 (67 %) | 13/18 (72 %) |
-| `DefaultFurnitureCatalog.js` | 1167 | 24 | 130 | 1108/1167 (95 %) | 95/119 (80 %) | 23/24 (96 %) |
-| `DefaultTexturesCatalog.js` | 305 | 11 | 30 | 279/305 (91 %) | 16/27 (59 %) | 9/11 (82 %) |
+| `DefaultFurnitureCatalog.ts` | 842 | 33 | 120 | in the coverage record | in the coverage record | in the coverage record |
+| `DefaultPatternTexture.ts` | 95 | 7 | 4 | in the coverage record | in the coverage record | in the coverage record |
+| `DefaultTexturesCatalog.ts` | 206 | 11 | 28 | in the coverage record | in the coverage record | in the coverage record |
+| `DefaultUserPreferences.ts` | 121 | 9 | 8 | in the coverage record | in the coverage record | in the coverage record |
 | `DimensionLine3D.js` | 260 | 6 | 42 | 67/260 (26 %) | 3/6 (50 %) | 2/6 (33 %) |
-| `DirectHomeRecorder.js` | 523 | 42 | 161 | not run | not run | not run |
+| `DirectHomeRecorder.ts` | 489 | 46 | 114 | in the coverage record | in the coverage record | in the coverage record |
 | `FurnitureCatalogListPanel.js` | 523 | 38 | 140 | not run | not run | not run |
 | `FurnitureTablePanel.js` | 710 | 43 | 143 | 184/710 (26 %) | 4/4 (100 %) | 1/21 (5 %) |
 | `Ground3D.js` | 513 | 15 | 122 | 107/513 (21 %) | 1/1 (100 %) | 0/9 (0 %) |
@@ -73,7 +69,6 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `HomeComponent3D.js` | 2956 | 156 | 728 | 533/2956 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
 | `HomePane.js` | 2881 | 168 | 545 | 736/2881 (26 %) | 1/1 (100 %) | 0/86 (0 %) |
 | `HomePieceOfFurniture3D.js` | 836 | 31 | 253 | 221/835 (26 %) | 1/1 (100 %) | 0/27 (0 %) |
-| `HomeRecorder.js` | 1121 | 81 | 264 | 680/1121 (61 %) | 110/136 (81 %) | 33/59 (56 %) |
 | `IncrementalHomeRecorder.js` | 744 | 41 | 213 | 249/744 (33 %) | 27/29 (93 %) | 1/19 (5 %) |
 | `JSViewFactory.js` | 5097 | 458 | 599 | not run | not run | not run |
 | `Label3D.js` | 256 | 3 | 57 | not run | not run | not run |
@@ -87,16 +82,18 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `Object3DBranch.js` | 390 | 10 | 109 | 202/390 (52 %) | 16/26 (62 %) | 7/10 (70 %) |
 | `PlanComponent.js` | 6766 | 307 | 1785 | not run | not run | not run |
 | `Polyline3D.js` | 223 | 3 | 41 | 75/223 (34 %) | 3/6 (50 %) | 2/3 (67 %) |
+| `RecordedUserPreferences.ts` | 1007 | 69 | 199 | in the coverage record | in the coverage record | in the coverage record |
+| `ResourceBundleTools.ts` | 114 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
 | `Room3D.js` | 875 | 19 | 297 | 445/875 (51 %) | 30/83 (36 %) | 12/18 (67 %) |
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
 | `SweetHome3DJSApplication.js` | 934 | 86 | 179 | 263/934 (28 %) | 8/15 (53 %) | 3/26 (12 %) |
 | `TextureChoiceComponent.js` | 531 | 42 | 54 | not run | not run | not run |
-| `UserPreferences.js` | 2165 | 156 | 295 | 1817/2165 (84 %) | 197/239 (82 %) | 106/144 (74 %) |
+| `UserPreferences.ts` | 1056 | 105 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `Wall3D.js` | 1434 | 35 | 375 | 678/1434 (47 %) | 55/103 (53 %) | 19/33 (58 %) |
 | `scene3d.js` | 1735 | 129 | 352 | 1176/1734 (68 %) | 112/190 (59 %) | 60/129 (47 %) |
 | `toolkit.js` | 2455 | 179 | 465 | not run | not run | not run |
 
-Total, 36 files (11 without a c8 entry): 2543 functions and 9807 branch points (static); c8 of the files that ran: lines 12697/27955, branches 954/1371 (70 %), functions 334/915 (37 %).
+Total, 39 files (19 without a c8 entry): 2519 functions and 9552 branch points (static); c8 of the files that ran: lines 8602/22954, branches 510/812 (63 %), functions 152/661 (23 %).
 
 
 ## Localised HTML (R3)

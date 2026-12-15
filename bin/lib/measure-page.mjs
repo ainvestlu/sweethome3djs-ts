@@ -26,7 +26,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SRC = path.join(ROOT, 'sh3djs', 'src');
 const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
 const DEFAULT_PORT = 8295;
-const MAPPED_APART = ['HomeRecorder.js'];
 const COMPILED_LABEL = 'compiled logic project (core + converted page files)';
 // the label of a compiled project other than the logic project's, one row each (the table PROJECTS of core-files.mjs)
 const compiledLabel = (project) => `compiled ${project.name} project`;
@@ -151,7 +150,7 @@ export function table(headers, rows) {
 
 // ---------------------------------------------------------------- shared inputs
 
-/** The page JavaScript files a list of build-dist.mjs (`APPLICATION_SOURCES`, `RECORDER_WORKER_SOURCES`) appends to a script. */
+/** The page JavaScript files a list of build-dist.mjs (`APPLICATION_SOURCES`) appends to a script. */
 function sourcesListed(listName) {
   const text = fs.readFileSync(path.join(ROOT, 'bin', 'lib', 'build-dist.mjs'), 'utf8');
   const list = text.match(new RegExp(`const ${listName} = \\[([^\\]]*)\\];`));
@@ -273,7 +272,7 @@ function unitSection(scratch) {
     const lineCount = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
     if (entry === undefined) {
       sum.notLoaded++;
-      const label = name.endsWith('.ts') ? 'in the coverage record' : MAPPED_APART.includes(name) ? 'not mapped' : 'not run';
+      const label = name.endsWith('.ts') ? 'in the coverage record' : 'not run';
       rows.push([`\`${name}\``, lineCount, estimateFunctions, estimate, label, label, label]);
       continue;
     }
@@ -288,7 +287,7 @@ function unitSection(scratch) {
   out.push('c8 over the unit run (`npm test`\'s suites, the vm harness loading the page files from `APPLICATION_SOURCES`), `include: sh3djs/src/*.js`. '
     + '"Branch points" and "functions (static)" are counted on the source, not run: if and `?:` 2 each, `&&` `||` `??` 1, case/default 1, catch 1, loop 1; every function, method, accessor and arrow. '
     + 'c8 counts V8 blocks, and only inside functions that ran at least once, so its branch totals fall short of the estimate (a file whose functions never ran shows 1/1); "not run" = no test loads the file. '
-    + '`HomeRecorder.js` runs concatenated with the compiled recorder project under one label, so c8 does not map it; converted `.ts` page files are in the coverage record (`tests/unit/core/coverage.json`).', '');
+    + 'Converted `.ts` page files are in the coverage record (`tests/unit/core/coverage.json`).', '');
   out.push(table(['file', 'lines', 'functions (static)', 'branch points (static)', 'c8 lines', 'c8 branches', 'c8 functions'], rows), '');
   const files = pageFiles().length;
   out.push(`Total, ${files} files (${sum.notLoaded} without a c8 entry): ${sum.estimateFunctions} functions and ${sum.estimate} branch points (static); c8 of the files that ran: `
@@ -382,8 +381,6 @@ async function e2eSection(scratch, port, withNames) {
     scripts[script] = [...(scripts[script] ?? []), part];
   }
   scripts['lib/sweethome3d.min.js'].push(...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) })));
-  // recorderworker.min.js: the compiled recorder project, then the page files the worker runs (HomeRecorder.js), as build-dist.mjs builds it
-  scripts['lib/recorderworker.min.js'].push(...sourcesListed('RECORDER_WORKER_SOURCES').map((name) => ({ name, text: read(path.join(SRC, name)) })));
   const offsets = {};
   for (const [script, parts] of Object.entries(scripts)) {
     fs.writeFileSync(path.join(runDir, script), parts.map((part) => part.text).join(''));
@@ -475,7 +472,7 @@ export default defineConfig({
   out.push(`Chromium JS coverage (\`page.coverage\`, every page of the ${passed} tests of \`smoke.spec.ts\` and \`baseline.spec.ts\`, reloads merged) on an unminified bundle `
     + 'built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source '
     + `(functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. `
-    + 'The recorder\'s web worker (`HomeRecorder.js`) is not measured: page coverage does not see workers.', '');
+    + 'The recorder\'s web worker (`HomeZipWorker.ts`) is not measured: page coverage does not see workers.', '');
   out.push(table(['file', 'script', 'functions', 'reached by e2e', '%'], rows), '');
   out.push(`Page files (every row but the compiled project): ${total.pageReached} of ${total.pageFunctions} functions reached (${pct(total.pageReached, total.pageFunctions)}). `
     + `With the compiled project: ${total.reached} of ${total.functions} (${pct(total.reached, total.functions)}); ${total.unmatched} reached V8 functions matched no source function (not counted).`, '');
