@@ -1309,63 +1309,55 @@ class GeometryInfo3D {
             creaseAngle = this.creaseAngle;
         }
         // Generate normals
-        const vector1 = vec3.create();
-        const vector2 = vec3.create();
         if (creaseAngle > 0) {
-            const sharedVertices: (GeometryInfo3D.SharedVertex | undefined)[] = [];
-            for (let i = 0; i < coordinatesIndices.length; i += 3) {
-                const vertex = vertices[coordinatesIndices[i + 1]];
-                vec3.sub(vector1, vertices[coordinatesIndices[i + 2]], vertex);
-                vec3.sub(vector2, vertices[coordinatesIndices[i]], vertex);
-                const normal = vec3.cross(vec3.create(), vector1, vector2);
-                for (let j = 0; j < 3; j++) {
-                    // Add vertex index to the list of shared vertices
-                    const vertexIndex = coordinatesIndices[i + j];
-                    const sharedVertex: GeometryInfo3D.SharedVertex = {normal: normal, nextVertex: sharedVertices[vertexIndex]};
-                    sharedVertices[vertexIndex] = sharedVertex;
-                    // Add normal to normals set
-                    normals.push(normal);
-                    normalIndices.push(normals.length - 1);
-                }
+            const faceCount = Math.ceil(coordinatesIndices.length / 3);
+            const faceNormals = GeometryInfo3D.getFaceCrossProducts(vertices, coordinatesIndices, faceCount);
+            // The corners of each vertex, in the order of their index (a counting sort: those of a vertex start at firstCorner [vertex]), each with the face it belongs to
+            // and the normal of that face, in the order they are read in
+            const firstCorner = new Int32Array(vertices.length + 1);
+            for (let i = 0; i < coordinatesIndices.length; i++) {
+                firstCorner[coordinatesIndices[i] + 1]++;
+            }
+            for (let vertex = 0; vertex < vertices.length; vertex++) {
+                firstCorner[vertex + 1] += firstCorner[vertex];
+            }
+            const cornerFaces = new Int32Array(coordinatesIndices.length);
+            const cornerNormals = new Float32Array(3 * coordinatesIndices.length);
+            const positions = new Int32Array(coordinatesIndices.length);
+            const nextPosition = new Int32Array(firstCorner.subarray(0, vertices.length));
+            for (let i = 0; i < coordinatesIndices.length; i++) {
+                const face = Math.floor(i / 3);
+                const position = nextPosition[coordinatesIndices[i]]++;
+                positions[i] = position;
+                cornerFaces[position] = face;
+                cornerNormals[3 * position] = faceNormals[3 * face];
+                cornerNormals[3 * position + 1] = faceNormals[3 * face + 1];
+                cornerNormals[3 * position + 2] = faceNormals[3 * face + 2];
             }
 
             // Adjust the normals of shared vertices belonging to the smoothing group
-            const crossProduct = vec3.create();
-            for (let i = 0; i < coordinatesIndices.length; i += 3) {
-                for (let j = 0; j < 3; j++) {
-                    const vertexIndex = coordinatesIndices[i + j];
-                    const normalIndex = normalIndices[i + j];
-                    const defaultNormal = normals[normalIndex];
-                    const normal = vec3.create();
-                    for (let sharedVertex = sharedVertices[vertexIndex];
-                            sharedVertex !== undefined;
-                            sharedVertex = sharedVertex.nextVertex) {
-                        // Take into account only normals of shared vertex with a crease angle
-                        // smaller than the given one
-                        if (sharedVertex.normal === defaultNormal) {
-                            vec3.add(normal, normal, sharedVertex.normal);
-                        } else {
-                            const dotProduct = vec3.dot(sharedVertex.normal, defaultNormal);
-                            // Eliminate angles > PI/2 quickly if dotProduct is negative
-                            if (dotProduct > 0 || creaseAngle > Math.PI / 2) {
-                                const angle = Math.abs(Math.atan2(vec3.length(vec3.cross(crossProduct, sharedVertex.normal, defaultNormal)), dotProduct));
-                                if (angle < creaseAngle - 1E-3) {
-                                    vec3.add(normal, normal, sharedVertex.normal);
-                                }
-                            }
-                        }
-                    }
-
-                    if (vec3.squaredLength(normal) !== 0) {
-                        vec3.normalize(normal, normal);
-                    } else {
-                        // If smoothing leads to a null normal, use default normal
-                        vec3.copy(normal, defaultNormal);
-                        vec3.normalize(normal, normal);
-                    }
-                    // Store updated normal
-                    normals[normalIndex] = normal;
+            const maximumAngle = creaseAngle - 1E-3;
+            const limits = GeometryInfo3D.getAngleLimits(maximumAngle);
+            const smoothedNormals = new Float32Array(3 * coordinatesIndices.length);
+            const pairTable = new Uint8Array(GeometryInfo3D.PAIR_TABLE_CORNERS * GeometryInfo3D.PAIR_TABLE_CORNERS);
+            for (let vertex = 0; vertex < vertices.length; vertex++) {
+                const count = firstCorner[vertex + 1] - firstCorner[vertex];
+                GeometryInfo3D.smoothCornerNormals(cornerFaces, cornerNormals, firstCorner[vertex], count, creaseAngle, maximumAngle, limits, pairTable, smoothedNormals);
+            }
+            for (let i = 0; i < coordinatesIndices.length; i++) {
+                const position = positions[i];
+                const normal = vec3.fromValues(smoothedNormals[3 * position], smoothedNormals[3 * position + 1], smoothedNormals[3 * position + 2]);
+                if (vec3.squaredLength(normal) !== 0) {
+                    vec3.normalize(normal, normal);
+                } else {
+                    // If smoothing leads to a null normal, use default normal
+                    const face = cornerFaces[position];
+                    vec3.set(normal, faceNormals[3 * face], faceNormals[3 * face + 1], faceNormals[3 * face + 2]);
+                    vec3.normalize(normal, normal);
                 }
+                // Store the updated normal
+                normals.push(normal);
+                normalIndices.push(normals.length - 1);
             }
         } else {
             for (let i = 0; i < coordinatesIndices.length; i += 3) {
@@ -1382,6 +1374,116 @@ class GeometryInfo3D {
                 }
             }
         }
+    }
+
+    /**
+     * Writes into <code>smoothedNormals</code>, for each of the <code>count</code> corners of a vertex that start at <code>first</code> in
+     * <code>cornerFaces</code> and <code>cornerNormals</code>, the sum of the normals of the corners of the vertex that belong to its smoothing group: the corner's own
+     * face, and the faces whose normal makes with it an angle smaller than the crease angle less 1E-3 (<code>maximumAngle</code>). The corners are added last
+     * first, each sum rounded to a float at each addition. The test of two corners is the same both ways (the dot product, the cross product and so its length only
+     * change sign): a vertex of up to <code>GeometryInfo3D.PAIR_TABLE_CORNERS</code> corners keeps the answer of each pair in <code>pairTable</code> (0 not made yet,
+     * 1 no, 2 yes; that many squared bytes) and makes each test once; a vertex of more corners makes it for each of the two, so that no memory grows with the square of
+     * the corners of a vertex.
+     */
+    private static smoothCornerNormals(cornerFaces: Int32Array, cornerNormals: Float32Array, first: number, count: number, creaseAngle: number, maximumAngle: number,
+                                       limits: GeometryInfo3D.AngleLimits | null, pairTable: Uint8Array, smoothedNormals: Float32Array): void {
+        const fround = Math.fround;
+        const tabled = count <= GeometryInfo3D.PAIR_TABLE_CORNERS;
+        if (tabled) {
+            pairTable.fill(0, 0, count * count);
+        }
+        for (let corner = 0; corner < count; corner++) {
+            const cornerFace = cornerFaces[first + corner];
+            const cornerX = cornerNormals[3 * (first + corner)];
+            const cornerY = cornerNormals[3 * (first + corner) + 1];
+            const cornerZ = cornerNormals[3 * (first + corner) + 2];
+            let x = 0;
+            let y = 0;
+            let z = 0;
+            for (let other = count - 1; other >= 0; other--) {
+                const otherX = cornerNormals[3 * (first + other)];
+                const otherY = cornerNormals[3 * (first + other) + 1];
+                const otherZ = cornerNormals[3 * (first + other) + 2];
+                let isSmoothed = cornerFaces[first + other] === cornerFace;
+                const known = tabled ? pairTable[corner * count + other] : 0;
+                if (known !== 0) {
+                    isSmoothed = known === 2;
+                } else if (!isSmoothed) {
+                    // Take into account only normals of shared vertex with a crease angle
+                    // smaller than the given one
+                    const dotProduct = otherX * cornerX + otherY * cornerY + otherZ * cornerZ;
+                    // Eliminate angles > PI/2 quickly if dotProduct is negative
+                    if (dotProduct > 0 || creaseAngle > Math.PI / 2) {
+                        const crossX = fround(otherY * cornerZ - otherZ * cornerY);
+                        const crossY = fround(otherZ * cornerX - otherX * cornerZ);
+                        const crossZ = fround(otherX * cornerY - otherY * cornerX);
+                        const crossLength = Math.sqrt(crossX * crossX + crossY * crossY + crossZ * crossZ);
+                        isSmoothed = GeometryInfo3D.isAngleBelow(crossLength, dotProduct, maximumAngle, limits);
+                    }
+                    if (tabled) {
+                        pairTable[corner * count + other] = isSmoothed ? 2 : 1;
+                        pairTable[other * count + corner] = isSmoothed ? 2 : 1;
+                    }
+                }
+                if (isSmoothed) {
+                    x = fround(x + otherX);
+                    y = fround(y + otherY);
+                    z = fround(z + otherZ);
+                }
+            }
+            smoothedNormals[3 * (first + corner)] = x;
+            smoothedNormals[3 * (first + corner) + 1] = y;
+            smoothedNormals[3 * (first + corner) + 2] = z;
+        }
+    }
+
+    /**
+     * Returns the cross products of the sides of the faces of the triangles of <code>coordinatesIndices</code> (three indices a face), three floats each,
+     * the first side from the second vertex to the third and the second side from the second vertex to the first, each rounded to a float.
+     */
+    private static getFaceCrossProducts(vertices: ArrayLike<number>[], coordinatesIndices: number[], faceCount: number): Float32Array {
+        const faceNormals = new Float32Array(3 * faceCount);
+        const vector1 = vec3.create();
+        const vector2 = vec3.create();
+        const normal = vec3.create();
+        for (let face = 0, i = 0; face < faceCount; face++, i += 3) {
+            const vertex = vertices[coordinatesIndices[i + 1]];
+            vec3.sub(vector1, vertices[coordinatesIndices[i + 2]], vertex);
+            vec3.sub(vector2, vertices[coordinatesIndices[i]], vertex);
+            vec3.cross(normal, vector1, vector2);
+            faceNormals.set(normal, 3 * face);
+        }
+        return faceNormals;
+    }
+
+    /**
+     * Returns the two slopes between which the angle of two normals is not told by <code>isAngleBelow</code> without <code>atan2</code>: the tangent of
+     * <code>maximumAngle</code> less and more a relative 1E-9, or null when the tangent is not known to that precision (an angle outside [1E-5, PI / 2 - 1E-5]).
+     * The slope of an angle moves by a relative 1E-9 when the angle moves by 1E-9 * sin * cos, 1E-14 or more inside that range, about 45 times or more the
+     * error of <code>Math.atan2</code> and <code>Math.tan</code> (a few units of 2E-16 a unit of an angle under 4).
+     */
+    private static getAngleLimits(maximumAngle: number): GeometryInfo3D.AngleLimits | null {
+        if (maximumAngle > 1E-5 && maximumAngle < Math.PI / 2 - 1E-5) {
+            const slope = Math.tan(maximumAngle);
+            return {below: slope * (1 - 1E-9), above: slope * (1 + 1E-9)};
+        }
+        return null;
+    }
+
+    /**
+     * Returns whether <code>Math.abs(Math.atan2(crossLength, dotProduct)) < maximumAngle</code>, the angle between two normals of the length of their cross
+     * product and their dot product, without calling <code>atan2</code> when the slope <code>crossLength / dotProduct</code> of a positive dot product lies
+     * outside <code>limits</code> (<code>getAngleLimits (maximumAngle)</code>): a slope under the lower limit is an angle below, one over the upper limit an angle above.
+     */
+    private static isAngleBelow(crossLength: number, dotProduct: number, maximumAngle: number, limits: GeometryInfo3D.AngleLimits | null): boolean {
+        if (limits != null && dotProduct > 0) {
+            if (crossLength < dotProduct * limits.below) {
+                return true;
+            } else if (crossLength > dotProduct * limits.above) {
+                return false;
+            }
+        }
+        return Math.abs(Math.atan2(crossLength, dotProduct)) < maximumAngle;
     }
 
     /**
@@ -1587,10 +1689,13 @@ class GeometryInfo3D {
 }
 
 namespace GeometryInfo3D {
-    /** A vertex shared by the faces whose normals are smoothed: the normal of one of them and the next one. */
-    export interface SharedVertex {
-        normal: Float32Array;
-        nextVertex: SharedVertex | undefined;
+    /** The most corners of a vertex whose pairs are decided once and kept (a table of 64 KB); a vertex of more corners decides each pair twice. */
+    export const PAIR_TABLE_CORNERS = 256;
+
+    /** The two slopes between which the angle of two normals is told only by <code>atan2</code>. */
+    export interface AngleLimits {
+        below: number;
+        above: number;
     }
 }
 

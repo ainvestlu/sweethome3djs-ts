@@ -49,17 +49,19 @@ test('the core holds no regular expression literal an ES5 engine cannot parse: f
   assert.ok(!/\/[gim]*$/.test('/^\\p{Nd}$/u') && /\\[pP]\{/.test('/^\\p{Nd}$/u'));
 });
 
-test('without BigInt (ES2020) the core loads, and Float.toString of a float its fast path declines, Float.parseFloat and the Integer and Long parses fail at their first call', () => {
+test('without BigInt (ES2020) the core loads, and Float.toString of a float its fast path declines, Float.parseFloat, the Integer parses of more than nine digits and the Long parses fail at their first call', () => {
   const page = loadCore({ prepare: (context) => vm.runInContext('delete globalThis.BigInt', context) });
   assert.equal(vm.runInContext('typeof BigInt', page), 'undefined');
   // every script of the page loaded, the zip library's (zip.min.js) included
   assert.equal(vm.runInContext('typeof ZipArchive + typeof ZipWriter', page), 'functionfunction');
   const { Floats, Ints, Longs } = page;
   // 2 has a significand that is a power of two: its decimal comes from the exact arithmetic, on BigInts
-  for (const call of [() => Floats.toString(2), () => Floats.parseFloat('1.5'), () => Ints.parseInt('12'),
+  for (const call of [() => Floats.toString(2), () => Floats.parseFloat('1.5'), () => Ints.parseInt('1234567890'), () => Ints.parseInt('ff', 16), () => Ints.parseInt(''),
     () => Longs.parseLong('12')]) {
     assert.throws(call, (ex) => ex.name === 'ReferenceError' && ex.message === 'BigInt is not defined');
   }
+  // an int of up to nine digits is read with plain numbers (P5-T5c-1), so it needs no BigInt
+  assert.deepEqual([Ints.parseInt('12'), Ints.parseInt('-007'), Ints.parseInt('+999999999')], [12, -7, 999999999]);
   // what needs no BigInt works, the text of an ordinary float included (the browser's number printing answers it)
   assert.deepEqual([Floats.compare(1, 2), Floats.floatToIntBits(1), Floats.toString(1.5), Floats.toString(3.1415927)], [-1, 0x3f800000, '1.5', '3.1415927']);
 });
