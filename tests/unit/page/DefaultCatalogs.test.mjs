@@ -84,6 +84,9 @@ function byId(lines) {
 function assertSame(actual, expected, run) {
   const wanted = byId(expected);
   const got = byId(actual);
+  // two lines sharing an id (or a piece with no id) would collapse in the maps without a word
+  assert.equal(got.size, actual.length, `${run}: the page's lines have distinct ids`);
+  assert.equal(wanted.size, expected.length, `${run}: Java's lines have distinct ids`);
   assert.deepEqual([...got.keys()], [...wanted.keys()], `${run}: the ids`);
   for (const [id, line] of wanted) {
     const fields = line.split('\t');

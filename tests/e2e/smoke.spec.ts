@@ -253,10 +253,12 @@ test('the recorder classes are globals made by recorderworker.min.js, loaded bef
       globals: names.filter((name) => Reflect.get(window, name) !== undefined),
       // the page class is the application's, the save worker's script has none
       recorder: { worker: defines(worker, 'HomeRecorder'), application: defines(application, 'HomeRecorder'), global: typeof Reflect.get(window, 'HomeRecorder') },
+      // the logic project's global added by plan 4 (the bundle of the resource bundles), the application's and not the worker's
+      bundleTools: { worker: defines(worker, 'ResourceBundleTools'), application: defines(application, 'ResourceBundleTools'), global: typeof Reflect.get(window, 'ResourceBundleTools') },
     };
   });
   const names = ['URLContent', 'StorageURLs', 'IndexedDBStore', 'LocalURLContent', 'BlobURLContent', 'LocalStorageURLContent', 'IndexedDBURLContent', 'HomeURLContent', 'SimpleURLContent', 'OperatingSystem', 'ZIPTools', 'CoreTools', 'ColorTools', 'ImageTools', 'HomeZipWriter', 'HomeZipWorker'];
-  expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names, recorder: { worker: false, application: true, global: 'function' } });
+  expect(found).toEqual({ order: true, workerDefines: names, applicationDefines: [], globals: names, recorder: { worker: false, application: true, global: 'function' }, bundleTools: { worker: false, application: true, global: 'object' } });
 });
 
 test('the graphics2d classes are globals made by graphics2d.min.js, which keeps their names; sweethome3d.min.js defines none of them; a Graphics2D on a real canvas follows its transform (P3b-T5)', async () => {
