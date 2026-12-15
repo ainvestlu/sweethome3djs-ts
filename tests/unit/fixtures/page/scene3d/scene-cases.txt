@@ -1,0 +1,6 @@
+# The scenes of the oracle, one per line, tab separated: id, kind, parameters. Read by the Java program (the `#` lines of java-output.txt) and by tests/unit/support/scene-cases.mjs.
+# box <dx> <dy> <dz>: Java3D's Box (half sizes, normals and texture coordinates) against the page's Box3D.
+# wall <xStart> <yStart> <xEnd> <yEnd> <thickness> <height>: one Wall3D of a home with that wall (no drawing-mode outline shapes, models and textures waited for).
+box1	box	1	2	3
+wall1	wall	0	0	500	0	7.5	250
+wall2	wall	0	0	300	400	10	250

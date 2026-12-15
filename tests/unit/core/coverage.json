@@ -1919,8 +1919,8 @@
       "total": 106
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 5,
@@ -2480,8 +2480,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 93,
-      "total": 93
+      "covered": 94,
+      "total": 94
     },
     "functions": {
       "covered": 23,
@@ -8354,8 +8354,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 508,
-      "total": 509
+      "covered": 510,
+      "total": 511
     },
     "functions": {
       "covered": 97,

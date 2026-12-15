@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset><up_axis>Y_UP</up_axis></asset>
+  <library_images><image id="ext-image"><init_from>textures/outside.png</init_from></image></library_images>
+  <library_visual_scenes>
+    <visual_scene id="scene"><node id="ext" name="ext"><instance_geometry url="other-file.dae#far-away"/></node></visual_scene>
+  </library_visual_scenes>
+  <scene><instance_visual_scene url="#scene"/></scene>
+</COLLADA>

@@ -85,6 +85,15 @@ The fixture keeps Java3D's full answer for every hand and real case and a 16-dig
 rebuilds, with only `+ - * /`: no `Math.sin`), plus the CRC32 of the floats it read; a case where the JavaScript differs is in `js-divergences.txt`
 until a numbered defect fixes it.
 
+### The Java3D scene oracle (the 3D builders, plan 5)
+
+The page-code wave's plan 5 checks the 3D scene graph, the model loaders and the builders against Java's own: the bb90e71 classes (`Wall3D`, `Object3DBranch`, ...) build a Java3D 1.6.2 scene graph, which a Java program prints
+in the one text format of `tests/unit/support/scene-dump.mjs` (its header describes it); the same module prints the page's `scene3d` graph. The program is the `#` lines of `tests/unit/fixtures/page/scene3d/java-output.txt`, its inputs
+`tests/unit/fixtures/page/scene3d/scene-cases.txt`; its header names the jars (the folder `.superpowers/oracles/java3d-1.6.2/`, as above), the bb90e71 sources to compile, the two sets of stub classes and the steps. Java3D's
+scene graph starts headless only with the no-op pipeline: `java -Dj3d.rend=noop -Djava.awt.headless=true ...`. `node tests/unit/support/scene-cases.mjs js` prints the page's dump of the same cases. The pixels of the 3D view are compared by
+`tests/e2e/scene-pixels.spec.ts` with the PNGs of `tests/e2e/fixtures/scene-pixels/` (rewritten, at the base only, with `RENDER_UPDATE_SCENE_PIXELS=1`); the models' loading is compared by `tests/unit/page/ModelCorpus.test.mjs` with the
+snapshots of `tests/unit/fixtures/page/models/` (a snapshot of the base, not an oracle). The decisions are in `docs/REFACTOR.md`, "The page-code wave, plan 5" (P5-T1-2 to P5-T1-6).
+
 ### The OpenJDK 21 harness (not committed)
 
 The values "printed by OpenJDK 21" and the float witness searches (defects 91-104 of plan 3, 110 on of plan 4, ruling PR-5) come from a

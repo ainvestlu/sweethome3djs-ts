@@ -1,0 +1,13 @@
+newmtl red
+Ka 0.2 0.0 0.0
+Kd 0.8 0.1 0.1
+Ks 0.5 0.5 0.5
+Ns 30
+d 1.0
+newmtl textured
+Ka 0.1 0.1 0.1
+Kd 1.0 1.0 1.0
+Ks 0.0 0.0 0.0
+Ns 10
+d 0.5
+map_Kd texture.png
