@@ -87,26 +87,40 @@ class Object3DBranch extends BranchGroup3D {
     }
 
     /**
-     * Updates an appearance with the given colors.
+     * Updates an appearance with the given colors; an appearance that has them already fires no event.
      */
     protected updateAppearanceMaterial(appearance: Appearance3D, diffuseColor: number | null, ambientColor: number | null, shininess: number): void {
+        let ambient: Float32Array;
+        let diffuse: Float32Array;
         if (diffuseColor != null) {
             // A null ambient colour is black, as the base's `null >>> 16` gave (Java's unboxing throws)
-            const ambient = ambientColor ?? 0;
-            appearance.setAmbientColor(vec3.fromValues(((ambient >>> 16) & 0xFF) / 255,
-                                                       ((ambient >>> 8) & 0xFF) / 255,
-                                                       (ambient & 0xFF) / 255));
-            appearance.setDiffuseColor(vec3.fromValues(((diffuseColor >>> 16) & 0xFF) / 255,
-                                                       ((diffuseColor >>> 8) & 0xFF) / 255,
-                                                       (diffuseColor & 0xFF) / 255));
+            const ambientRgb = ambientColor ?? 0;
+            ambient = vec3.fromValues(((ambientRgb >>> 16) & 0xFF) / 255,
+                                      ((ambientRgb >>> 8) & 0xFF) / 255,
+                                      (ambientRgb & 0xFF) / 255);
+            diffuse = vec3.fromValues(((diffuseColor >>> 16) & 0xFF) / 255,
+                                      ((diffuseColor >>> 8) & 0xFF) / 255,
+                                      (diffuseColor & 0xFF) / 255);
         } else {
-            appearance.setAmbientColor(vec3.fromValues(((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 16) & 0xFF) / 255,
-                                                       ((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 8) & 0xFF) / 255,
-                                                       (Object3DBranch.DEFAULT_AMBIENT_COLOR & 0xFF) / 255));
-            appearance.setDiffuseColor(vec3.fromValues(1, 1, 1));
+            ambient = vec3.fromValues(((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 16) & 0xFF) / 255,
+                                      ((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 8) & 0xFF) / 255,
+                                      (Object3DBranch.DEFAULT_AMBIENT_COLOR & 0xFF) / 255);
+            diffuse = vec3.fromValues(1, 1, 1);
         }
-        appearance.setSpecularColor(vec3.fromValues(shininess, shininess, shininess));
-        appearance.setShininess(Math.max(1, Math.fround(shininess * 128)));
+        const specular = vec3.fromValues(shininess, shininess, shininess);
+        const appearanceShininess = Math.max(1, Math.fround(shininess * 128));
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getAmbientColor(), ambient)) {
+            appearance.setAmbientColor(ambient);
+        }
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getDiffuseColor(), diffuse)) {
+            appearance.setDiffuseColor(diffuse);
+        }
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), specular)) {
+            appearance.setSpecularColor(specular);
+        }
+        if (appearance.getShininess() !== appearanceShininess) {
+            appearance.setShininess(appearanceShininess);
+        }
     }
 
     /**

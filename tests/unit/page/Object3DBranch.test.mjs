@@ -114,6 +114,24 @@ test('the material of an appearance: the ambient, diffuse, specular colours and 
   assert.equal(appearance.getShininess(), 1);
 });
 
+test('the material of an appearance that has the colours already fires no event, and one that changes fires only for the values that change (P5-T8, defect 834; the base fired the four events on every call)', () => {
+  const appearance = new page.Appearance3D();
+  const object = branch();
+  object.updateAppearanceMaterial(appearance, 0xFF8000, 0x102030, 0.5);
+  const events = [];
+  appearance.addPropertyChangeListener({ propertyChange: (event) => events.push(event.getPropertyName()) });
+  object.updateAppearanceMaterial(appearance, 0xFF8000, 0x102030, 0.5);
+  assert.deepEqual(events, []);
+  object.updateAppearanceMaterial(appearance, 0xFF8000, 0x102030, 0.25);
+  assert.deepEqual(events, ['SPECULAR_COLOR', 'SHININESS']);
+  events.length = 0;
+  object.updateAppearanceMaterial(appearance, 0x0000FF, 0x102030, 0.25);
+  assert.deepEqual(events, ['DIFFUSE_COLOR']);
+  events.length = 0;
+  object.updateAppearanceMaterial(appearance, 0x0000FF, 0x000000, 0.25);
+  assert.deepEqual(events, ['AMBIENT_COLOR']);
+});
+
 test('areModelRotationsEqual: the same array, equal values, a null', () => {
   const rotation = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   assert.equal(page.Object3DBranch.areModelRotationsEqual(rotation, rotation), true);

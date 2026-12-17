@@ -1,10 +1,11 @@
 // What the tests of the light 3D builders (page-code wave, plan 5, Task 6) share: the page's staged cases, run once, and Java's lines for them.
 import fs from 'node:fs';
 import { parseDump, loadScenePage } from './scene-dump.mjs';
-import { APPLICATION, JAVA_OUTPUT, readCases } from './scene-cases.mjs';
+import { APPLICATION, JAVA_OUTPUT, PIECE_KINDS, readCases } from './scene-cases.mjs';
 import { runStaged } from './builder-cases.mjs';
-import { compareBuilderCase } from './builder-compare.mjs';
+import { compareBoxCase, compareBuilderCase } from './builder-compare.mjs';
 import { HOME_KINDS, runHomeCase } from './home-cases.mjs';
+import { piecePage, runPieceCase } from './piece-cases.mjs';
 
 /** Java's lines of every case of the fixture: `id.stage` to its lines. */
 export const javaCases = parseDump(fs.readFileSync(JAVA_OUTPUT, 'utf8'));
@@ -16,7 +17,8 @@ export const casesOf = (kind) => readCases().filter((c) => c.kind === kind);
 export async function pageCases(kind) {
   const out = new Map();
   for (const c of casesOf(kind)) {
-    for (const { id, text } of await (HOME_KINDS.includes(kind) ? runHomeCase : runStaged)(loadScenePage(APPLICATION), c)) {
+    const pieces = PIECE_KINDS.includes(kind);
+    for (const { id, text } of await (pieces ? runPieceCase : HOME_KINDS.includes(kind) ? runHomeCase : runStaged)(pieces ? piecePage(APPLICATION) : loadScenePage(APPLICATION), c)) {
       out.set(id, text.split('\n'));
     }
   }
@@ -27,8 +29,25 @@ export async function pageCases(kind) {
 const SMOOTHED = ['wl2.0', 'wl2.1', 'wl2.2', 'wl4.4', 'wl10.0', 'wl10.1', 'wl15.2', 'wl15.3', 'wl18.0', 'wl18.1', 'wl18.2', 'wl18.3', 'wl18.4',
   'rm2.1', 'rm2.2', 'rm2.5', 'rm16.1', 'rm17.0', 'rm17.1', 'rm17.2', 'rm17.3', 'rm17.4', 'rm17.5'];
 
+/**
+ * The appearance attributes the comparison of the pieces leaves out, per stage and shape index, each pinned by `HomePieceOfFurniture3D.test.mjs`:
+ * the specular colour of the window pane that Java restores with a shininess of 1/128 (P5-T8-1), and the ambient colour of a textured material, which the
+ * model manager does not reset as Java's loader does (P5-T8-2).
+ */
+const PIECE_EXEMPTIONS = Object.fromEntries([
+  ...['pc4.1', 'pc4.2', 'pc4.3', 'pc4.4', 'pc4.5'].map((id) => [id, { 2: ['specular'] }]),
+  ...['pc12.0', 'pc12.2', 'pc12.4', 'pc12.6'].map((id) => [id, { 1: ['ambient'] }]),
+]);
+
+/** The stages of the piece whose model cannot be read: a box in the page (the red one) and in Java (`compareBoxCase`: Java's `Box` is six strips, the page's one indexed array). */
+export const PIECE_BOX_STAGES = ['pc14.0', 'pc14.1', 'pc14.3', 'pc14.4'];
+
 /** The options of `compareBuilderCase` for a case `id.stage` of a kind. */
 export function optionsOf(kind, id) {
+  if (PIECE_KINDS.includes(kind)) {
+    // an attribute one side leaves unset is compared as its Java3D default (P5-T7-9, for the pieces too); a shape's pickable flag and texture generation are compared
+    return { pieces: true, unsetDefaults: true, normals: 'float', exemptions: PIECE_EXEMPTIONS[id] ?? {} };
+  }
   if (HOME_KINDS.includes(kind)) {
     return {
       // a room's floor and ceiling are a Group in Java (P5-T7-1), and a sliver has no area (P5-T7-1)
@@ -56,7 +75,7 @@ export async function differences(kind) {
   const out = new Map();
   for (const [id, lines] of javaCases) {
     if (casesOf(kind).some((c) => id.startsWith(`${c.id}.`))) {
-      out.set(id, compareBuilderCase(lines, page.get(id) ?? ['!missing'], optionsOf(kind, id)));
+      out.set(id, PIECE_BOX_STAGES.includes(id) ? compareBoxCase(lines, page.get(id) ?? ['!missing']) : compareBuilderCase(lines, page.get(id) ?? ['!missing'], optionsOf(kind, id)));
     }
   }
   return out;
