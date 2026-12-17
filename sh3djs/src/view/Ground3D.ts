@@ -111,44 +111,29 @@ class Ground3D extends Object3DBranch {
         }
         if (backgroundImage != null) {
             const displayedBackgroundImage = backgroundImage;
-            const observer: TextureManager.TextureObserver = {
-                textureUpdated: (texture: TextureManager.TextureImage): void => {
-                    // Update image location and size
-                    const backgroundImageScale = displayedBackgroundImage.getScale();
-                    const imageWidth = backgroundImageScale * texture.width;
-                    const imageHeight = backgroundImageScale * texture.height;
-                    const backgroundImageTransform = DoubleMatrix.multiply(
-                        DoubleMatrix.translation(imageWidth / 2 - displayedBackgroundImage.getXOrigin(), 0,
-                            imageHeight / 2 - displayedBackgroundImage.getYOrigin()),
-                        DoubleMatrix.scaling(imageWidth, 1, imageHeight));
-                    backgroundImageAppearance.setTextureImage(texture);
-                    backgroundImageGroup.setTransform(backgroundImageTransform);
-                    this.updateGround(waitTextureLoadingEnd,
-                        new Rectangle2D.Float(-displayedBackgroundImage.getXOrigin(), -displayedBackgroundImage.getYOrigin(), imageWidth, imageHeight));
-                },
-                textureError: (): void => {
-                    const errorImage = TextureManager.getInstance().getErrorImage();
-                    if (observer.textureUpdated != null) {
-                        observer.textureUpdated(errorImage);
+            Object3DBranch.requestTexture(backgroundImageAppearance, displayedBackgroundImage.getImage(), waitTextureLoadingEnd,
+                (texture: TextureManager.TextureImage, current: boolean): void => {
+                    if (current) {
+                        // Update image location and size
+                        const backgroundImageScale = displayedBackgroundImage.getScale();
+                        const imageWidth = backgroundImageScale * texture.width;
+                        const imageHeight = backgroundImageScale * texture.height;
+                        const backgroundImageTransform = DoubleMatrix.multiply(
+                            DoubleMatrix.translation(imageWidth / 2 - displayedBackgroundImage.getXOrigin(), 0,
+                                imageHeight / 2 - displayedBackgroundImage.getYOrigin()),
+                            DoubleMatrix.scaling(imageWidth, 1, imageHeight));
+                        backgroundImageAppearance.setTextureImage(texture);
+                        backgroundImageGroup.setTransform(backgroundImageTransform);
+                        this.updateGround(waitTextureLoadingEnd,
+                            new Rectangle2D.Float(-displayedBackgroundImage.getXOrigin(), -displayedBackgroundImage.getYOrigin(), imageWidth, imageHeight));
                     }
-                }
-            };
-            TextureManager.getInstance().loadTexture(Ground3D.getURLContent(displayedBackgroundImage.getImage()), waitTextureLoadingEnd, observer);
+                });
             backgroundImageAppearance.setVisible(true);
         } else {
+            Object3DBranch.cancelTextureRequest(backgroundImageAppearance);
             backgroundImageAppearance.setVisible(false);
             this.updateGround(waitTextureLoadingEnd, null);
         }
-    }
-
-    /**
-     * Returns the content of a background image as the URL content the texture manager loads.
-     */
-    private static getURLContent(content: Content | null): URLContent {
-        if (!(content instanceof URLContent)) {
-            throw new TypeError("The ground loads only the images given by an URL");
-        }
-        return content;
     }
 
     private updateGround(waitTextureLoadingEnd: boolean, backgroundImageRectangle: Rectangle2D | null): void {

@@ -27,11 +27,14 @@ const REFUSED = ['corpus/3ds-truncated', 'corpus/dae-external-reference', 'corpu
 export const MODEL_NAMES = CASE_NAMES.filter((name) => !REFUSED.includes(name));
 
 /**
- * The values of two models that differ from Java's, by key (the first word of a `norm ...` key stands for all of them): `dae-nested-transforms` (carry item 102:
+ * The values of four models that differ from Java's, by key (the first word of a `norm ...` key stands for all of them): `dae-nested-transforms` (carry item 102:
  * `TransformGroup3D` keeps floats where Java3D's keeps doubles) and `lightSource.zip`'s vertex count (carry item 104: the page's line arrays hold the pairs
- * of a strip, Java's the strip's vertices: 144 for 105).
+ * of a strip, Java's the strip's vertices: 144 for 105); and the
+ * shininess of the material of two models whose file sets none (P5-T9-5: 0 for Java's 0.5).
  */
 export const KNOWN_DIFFERENCES = {
+  'corpus/3ds-box': ['materials'],
+  'corpus/obj-missing-texture': ['materials'],
   'corpus/dae-nested-transforms': [
     'bounds',
     'center',

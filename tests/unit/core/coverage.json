@@ -797,8 +797,8 @@
       "total": 574
     },
     "branches": {
-      "covered": 229,
-      "total": 229
+      "covered": 230,
+      "total": 230
     },
     "functions": {
       "covered": 30,
@@ -1886,8 +1886,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 144,
-      "total": 145
+      "covered": 145,
+      "total": 146
     },
     "functions": {
       "covered": 29,
@@ -8482,16 +8482,16 @@
   },
   "sh3djs/src/view/Ground3D.ts": {
     "lines": {
-      "covered": 479,
-      "total": 479
+      "covered": 464,
+      "total": 464
     },
     "branches": {
       "covered": 94,
       "total": 95
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
     "lines": {
-      "covered": 923,
-      "total": 923
+      "covered": 910,
+      "total": 910
     },
     "branches": {
-      "covered": 265,
-      "total": 266
+      "covered": 262,
+      "total": 263
     },
     "functions": {
-      "covered": 40,
-      "total": 40
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -8647,8 +8647,8 @@
   },
   "sh3djs/src/view/ModelManager.ts": {
     "lines": {
-      "covered": 1789,
-      "total": 1789
+      "covered": 1785,
+      "total": 1785
     },
     "branches": {
       "covered": 452,
@@ -8680,12 +8680,12 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1687,
-      "total": 1687
+      "covered": 1693,
+      "total": 1693
     },
     "branches": {
-      "covered": 221,
-      "total": 222
+      "covered": 224,
+      "total": 225
     },
     "functions": {
       "covered": 37,
@@ -8713,16 +8713,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 437,
-      "total": 437
+      "covered": 430,
+      "total": 430
     },
     "branches": {
       "covered": 113,
       "total": 114
     },
     "functions": {
-      "covered": 19,
-      "total": 19
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -8746,12 +8746,12 @@
   },
   "sh3djs/src/view/Polyline3D.ts": {
     "lines": {
-      "covered": 209,
-      "total": 209
+      "covered": 200,
+      "total": 200
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 33,
+      "total": 34
     },
     "functions": {
       "covered": 4,

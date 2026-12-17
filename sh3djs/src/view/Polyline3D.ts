@@ -53,7 +53,8 @@ class Polyline3D extends Object3DBranch {
     public update(): void {
         const polyline = this.getUserData() as Polyline;
         const level = polyline.getLevel();
-        if (polyline.isVisibleIn3D() && (level == null || level.isViewableAndVisible())) {
+        // A polyline of fewer than two points has no line to draw
+        if (polyline.getPoints().length > 1 && polyline.isVisibleIn3D() && (level == null || level.isViewableAndVisible())) {
             const stroke = ShapeTools.getStroke(polyline.getThickness(), polyline.getCapStyle(), polyline.getJoinStyle(),
                 polyline.getDashStyle() !== Polyline.DashStyle.SOLID ? polyline.getDashPattern() : null, // null renders better closed shapes with a solid style
                 polyline.getDashOffset());
@@ -61,25 +62,15 @@ class Polyline3D extends Object3DBranch {
                 polyline.getJoinStyle() === Polyline.JoinStyle.CURVED, polyline.isClosedPath());
 
             // Search angle at start and at end
-            let firstPoint: Float32Array | null = null;
-            let secondPoint: Float32Array | null = null;
-            let beforeLastPoint: Float32Array | null = null;
-            let lastPoint: Float32Array | null = null;
+            const pathPoints: Float32Array[] = [];
             for (const it = polylineShape.getPathIterator(null, 0.5); !it.isDone(); it.next()) {
                 const pathPoint = new Float32Array(2);
                 if (it.currentSegment(pathPoint) !== PathIterator.SEG_CLOSE) {
-                    if (firstPoint == null) {
-                        firstPoint = pathPoint;
-                    } else if (secondPoint == null) {
-                        secondPoint = pathPoint;
-                    }
-                    beforeLastPoint = lastPoint;
-                    lastPoint = pathPoint;
+                    pathPoints.push(pathPoint);
                 }
             }
-            if (firstPoint == null || secondPoint == null || beforeLastPoint == null || lastPoint == null) {
-                throw new RangeError("A polyline shape has at least two points");
-            }
+            const [firstPoint, secondPoint] = pathPoints;
+            const [beforeLastPoint, lastPoint] = pathPoints.slice(-2);
             const angleAtStart = Math.fround(Math.atan2(Math.fround(firstPoint[1] - secondPoint[1]), Math.fround(firstPoint[0] - secondPoint[0])));
             const angleAtEnd = Math.fround(Math.atan2(Math.fround(lastPoint[1] - beforeLastPoint[1]), Math.fround(lastPoint[0] - beforeLastPoint[0])));
             const arrowDelta = polyline.getCapStyle() !== Polyline.CapStyle.BUTT

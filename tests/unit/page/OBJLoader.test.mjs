@@ -79,7 +79,7 @@ test('the illumination: a material with illum 0 or 1 has no specular colour and 
   assert.ok(sameAppearance(a, 'appearance specular=0.0 0.0 0.0 shininess=1.0'));
 });
 
-test('a number that does not parse, or is missing, reads as 0 and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
+test('a number with nothing to read, or missing, reads as 0 and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
   // Java: Float.parseFloat throws, OBJLoader.java turns it into IncorrectFormatException (obj-bad-numbers of obj-java-output.txt: "Found abc instead of a number at line 3"); base OBJLoader.js:1441 (parseNumber) parsed with parseFloat
   // (a NaN or the digits before the letters). The owner's rule: a model with a few broken bits loads the rest, and an unreadable number is 0, as Java's loader does for a COLLADA array (defect 770)
   const positionOf = (line) => load({ 'm.obj': `${TRIANGLE}${line}\nvn 0 0 1\nf 1//1 2//1 3//1\n` });
@@ -105,6 +105,16 @@ test('a number that does not parse, or is missing, reads as 0 and the rest of th
   const missing = load({ 'm.obj': `${TRIANGLE}v 10 5\nf 1 2 4\n` });
   const five = load({ 'm.obj': `${TRIANGLE}v 10 5 0\nf 1 2 4\n` });
   assert.deepEqual(shapeKeys(missing.scene.split('\n')), shapeKeys(five.scene.split('\n')));
+  // a comma between digits, the only one of its text, is a decimal comma (defect 842: 796's first form read 0, so nothing was visible of a file written with decimal commas, and the base read the 10 of 10,5)
+  const pointOf = (text) => load({ 'm.obj': `v 0 0 0\nv 100 0 0\nv 0 ${text} 0\nf 1 2 3\n` }).scene;
+  for (const [text, number] of [['10,5', '10.5'], ['-0,25', '-0.25'], ['1,5e1', '15'], ['10,5x', '10.5'],
+    // otherwise what stands in front of the first bad character counts, as at the base
+    ['3x', '3'], ['1.#QNAN0', '1'], ['2e', '2'], ['1,000,5', '1'], ['12,', '12'], ['4,x', '4'], ['7.5.2', '7.5'], ['1.5,2.5', '1.5']]) {
+    assert.equal(pointOf(text), pointOf(number), text);
+  }
+  for (const text of [',5', 'abc', 'x3', '-', 'NaNx', 'Infinityx', '1e400']) {
+    assert.equal(pointOf(text), pointOf('0'), text);
+  }
   // a number as Java reads it keeps its exact parse: exponent, sign, a trailing f or d, hexadecimal float
   const good = load({ 'm.obj': 'v 0 0 0\nv 1E1 0 0\nv 0 +1.0e1f 0\nf 1 2 3\n' });
   assert.equal(shapeCount(good), 1);
@@ -131,6 +141,8 @@ test('a material line whose number cannot be read is ignored, and the material k
   assert.match(sceneOf('newmtl a\nKa 1 x 1\n'), /material=- /);
   assert.match(sceneOf('newmtl a\nKs 1 1 q\n'), /material=- /);
   assert.match(sceneOf('newmtl a\nKs 0.6 0.6 0.6\nNs x\n'), /specular=0\.6 0\.6 0\.6 shininess=-/);
+  // a decimal comma, and what stands in front of a bad character, are read as in a vertex (defect 842)
+  assert.match(sceneOf('newmtl a\nKd 0,2 0,3 0.4x\nd 0,25\n'), /diffuse=0\.2 0\.3 0\.4 .*transparency=0\.75 /);
   // an unreadable `d`, a bare `d` and `d -halo` leave the material opaque
   for (const line of ['d q', 'd', 'd -halo 0.5', 'd -halo x']) {
     assert.match(sceneOf(`newmtl a\n${line}\n`), /transparency=- /, line);

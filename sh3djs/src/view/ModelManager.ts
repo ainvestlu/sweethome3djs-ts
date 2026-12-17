@@ -139,9 +139,6 @@ class ModelManager {
         ModelManager.MANNEQUIN_RIGHT_ANKLE_PREFIX,
         ModelManager.MANNEQUIN_RIGHT_FOOT_PREFIX];
 
-    /** The shininess of a Java 3D <code>Material</code> that was given none. */
-    private static readonly DEFAULT_SHININESS: number = 64;
-
     /** Java's <code>MINIMUM_SIZE</code>, a float. */
     private static readonly MINIMUM_SIZE: number = Math.fround(0.001);
 
@@ -1116,9 +1113,8 @@ class ModelManager {
                     | (this.getColorComponent(diffuseColor[0]) << 16)
                     | (this.getColorComponent(diffuseColor[1]) << 8)
                     | this.getColorComponent(diffuseColor[2]);
-                // A Java 3D material that sets no shininess has the default 64
-                const appearanceShininess = appearance.getShininess();
-                shininess = Math.fround((appearanceShininess != null ? appearanceShininess : ModelManager.DEFAULT_SHININESS) / 128);
+                // A material that sets no shininess is drawn without highlight: 0, where Java answers the 64 of 128 its Material has by default (P5-T9-5)
+                shininess = Math.fround((appearance.getShininess() ?? 0) / 128);
             }
             const appearanceTexture = appearance.getTextureImage();
             let texture: HomeTexture | null = null;

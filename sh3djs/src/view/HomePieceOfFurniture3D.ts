@@ -657,35 +657,22 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                         mirrored: boolean, modelFlags: number): void {
         const load = this.currentLoad;
         load.texturesCount++;
-        const request = Object3DBranch.startTextureRequest(appearance);
-        const textureUpdated = (textureImage: TextureManager.TextureImage): void => {
-            // A texture that arrives after the appearance was given a colour, no texture or another texture is ignored (but counted)
-            if (Object3DBranch.isTextureRequest(appearance, request)) {
-                appearance.setTextureImage(textureImage);
-                // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
-                this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
-                    TextureManager.getInstance().isTextureTransparent(textureImage)
-                        ? Appearance3D.CULL_NONE
-                        : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
-            }
+        Object3DBranch.requestTexture(appearance, texture.getImage(), typeof waitTextureLoadingEnd === "function" ? false : waitTextureLoadingEnd,
+            (textureImage: TextureManager.TextureImage, current: boolean): void => {
+                if (current) {
+                    appearance.setTextureImage(textureImage);
+                    // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
+                    this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
+                        TextureManager.getInstance().isTextureTransparent(textureImage)
+                            ? Appearance3D.CULL_NONE
+                            : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
+                }
 
-            // If all customized textures are loaded, report loading end to waitTextureLoadingEnd
-            if (--load.texturesCount === 0) {
-                this.reportLoadingEnd(load);
-            }
-        };
-        const image = texture.getImage();
-        if (image instanceof URLContent) {
-            TextureManager.getInstance().loadTexture(image, 0,
-                typeof waitTextureLoadingEnd === "function" ? false : waitTextureLoadingEnd,
-                {
-                    textureUpdated: textureUpdated,
-                    textureError: (): void => textureUpdated(TextureManager.getInstance().getErrorImage())
-                });
-        } else {
-            // An image that is not given by an URL cannot be loaded
-            textureUpdated(TextureManager.getInstance().getErrorImage());
-        }
+                // If all customized textures are loaded (those not wanted any more count too), report loading end to waitTextureLoadingEnd
+                if (--load.texturesCount === 0) {
+                    this.reportLoadingEnd(load);
+                }
+            });
     }
 
     /**

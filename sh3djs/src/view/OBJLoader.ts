@@ -1455,23 +1455,29 @@ class OBJLoader extends ModelLoader {
     }
 
     /**
-     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it,
-     * or <code>null</code> when it is missing, Java refuses it, or it reads NaN or infinite (P5-T5b-1: not a usable number).
+     * Returns the number at the given index in <code>strings</code>, as Java's <code>Float.parseFloat</code> reads it, or <code>null</code>
+     * when it is missing, has no number to read, or reads NaN or infinite (P5-T5b-1: not a usable number). The only comma of a text is a decimal one
+     * when it stands between digits (<code>10,5</code>); of another text that Java refuses, the number in front of its first bad character is read.
      */
     private static readNumber(strings: string[], index: number): number | null {
         if (index >= strings.length) {
             return null;
         }
-        try {
-            const number = Floats.parseFloat(strings[index]);
-            return isFinite(number) ? number : null;
-        } catch (ex) {
-            return null;
+        let text = strings[index];
+        if (text.indexOf(",") > 0) {
+            text = text.replace(/^([^,]*\d),(\d[^,]*)$/, "$1.$2");
         }
+        let number: number;
+        try {
+            number = Floats.parseFloat(text);
+        } catch (ex) {
+            number = Math.fround(parseFloat(text));
+        }
+        return isFinite(number) ? number : null;
     }
 
     /**
-     * Returns the number at the given index in <code>strings</code>, or 0 when it is missing or Java refuses it
+     * Returns the number at the given index in <code>strings</code>, or 0 when it is missing or unreadable
      * (P5-T5b-1: a vertex, a normal or a texture coordinate keeps its place, which the indices of the faces count on).
      */
     private static parseNumber(strings: string[], index: number): number {
