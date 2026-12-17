@@ -5,7 +5,7 @@
 //  - the geometry oracle: `GeometryInfo3D` against Java3D 1.6.2's `GeometryInfo` (tests/unit/fixtures/page/scene3d/geometry-java-output.txt, the program in its `#` lines;
 //    the plain triangle, quad, strip and polygon cases and the flat normals are exact; what Java's smoothing and its quad normals do and the page's does not is pinned as it is, carry item 99);
 //  - the defects of the conversion, each failing on the JavaScript it replaced;
-//  - the members the page's other files read (HTMLCanvas3D.js, ModelManager.ts, the loaders, HomePieceOfFurniture3D.js, HomeComponent3D.js): the names are pinned, and the behaviour of every class.
+//  - the members the page's other files read (HTMLCanvas3D.js, ModelManager.ts, the loaders, HomePieceOfFurniture3D.ts, HomeComponent3D.js): the names are pinned, and the behaviour of every class.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -620,4 +620,17 @@ test('Box3D: twelve triangles, the bounds of its half sizes', () => {
   const lower = vec3.create();
   box.getBounds().getLower(lower);
   same(Array.from(lower), [-1, -2, -3]);
+});
+
+test('P5-T8 defect 835: an unset shininess stays unset, and a set one is at least 1 (the base made `Math.max(undefined, 1)`, NaN)', () => {
+  // base: scene3d.js Appearance3D.setShininess `Math.max(shininess, 1)`
+  const appearance = new page.Appearance3D('s');
+  const told = [];
+  appearance.addPropertyChangeListener({ propertyChange: (e) => told.push([e.getPropertyName(), e.getNewValue()]) });
+  appearance.setShininess(50);
+  appearance.setShininess(0.2);
+  assert.equal(appearance.getShininess(), 1);
+  appearance.setShininess(undefined);
+  assert.equal(appearance.getShininess(), undefined);
+  assert.deepEqual(told, [['SHININESS', 50], ['SHININESS', 1], ['SHININESS', undefined]]);
 });

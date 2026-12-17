@@ -11,7 +11,8 @@
 //   Shape                               a shape: first its appearance, then each geometry
 //     appearance ambient=<r g b> diffuse=<r g b> emissive=<r g b> specular=<r g b> shininess=<f> transparency=<f> cull=<NONE|BACK|FRONT>
 //                backFaceNormalFlip=<bool> texture=<WxH|none> [textureTransform=<16 floats, row by row>]
-//                (`material=-` when no colour is set; `-` for an attribute the shape does not have)
+//                [texgen=<planeS>/<planeT>]  (the pieces' cases print it when the shape generates its texture coordinates; `material=-` when no colour is set; `-` for an attribute the shape does not have)
+//     pickable false                    the shape is not pickable (the cases of the pieces of furniture print it, after the appearance)
 //     appearance none                   a shape with no appearance
 //     geometry <triangles|lines> source=<the class that holds it> vertices=<n> indices=<n|->
 //       coordinates <3 floats per vertex>          normals <3 floats per vertex | ->
@@ -41,7 +42,7 @@ export function loadScenePage(application = SCENE_APPLICATION) {
 
 const row = (m, i) => [m[i], m[i + 4], m[i + 8], m[i + 12]];
 
-export function dumpScene(page, root, { labels = false } = {}) {
+export function dumpScene(page, root, { labels = false, pieces = false } = {}) {
   const { Floats } = page;
   const f = (v) => Floats.toString(v);
   const fs = (list) => Array.from(list, f).join(' ');
@@ -71,6 +72,10 @@ export function dumpScene(page, root, { labels = false } = {}) {
     if (t !== undefined && t !== null) {
       // the page keeps a 3 x 3 matrix (column major) for the 2D transform: its 4 x 4 form puts the translation in the last column
       line += ` textureTransform=${fs([t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, 0, 0, 0, 1])}`;
+    }
+    const g = a.textureCoordinatesGeneration;
+    if (pieces && g !== undefined && g !== null) {
+      line += ` texgen=${fs(g.planeS)}/${fs(g.planeT)}`;
     }
     out.push(line);
     if (a.isVisible() === false) {
@@ -123,6 +128,9 @@ export function dumpScene(page, root, { labels = false } = {}) {
     if (n instanceof page.Shape3D) {
       out.push(`${indent}Shape`);
       appearance(`${indent}  `, n.getAppearance());
+      if (pieces && !n.isPickable()) {
+        out.push(`${indent}  pickable false`);
+      }
       for (const g of n.getGeometries()) {
         geometry(`${indent}  `, g);
       }
@@ -289,7 +297,7 @@ export function sameAppearance(a, b, options = {}) {
   // the selection shape: Java's coloring attributes and a transparency of 0.6, the page's diffuse colour drawn opaque (P5-T7-9, c)
   const selection = options.materialAgainstColour === true && (x.material === '-') !== (y.material === '-');
   if (options.unsetDefaults === true && !selection) {
-    for (const [key, value] of [['transparency', '0.0'], ['emissive', '0.0 0.0 0.0']]) {
+    for (const [key, value] of [['transparency', '0.0'], ['emissive', '0.0 0.0 0.0'], ['backFaceNormalFlip', 'false']]) {
       if (x[key] === '-' && y[key] !== undefined) x[key] = value;
       if (y[key] === '-' && x[key] !== undefined) y[key] = value;
     }

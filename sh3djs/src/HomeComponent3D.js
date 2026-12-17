@@ -21,7 +21,6 @@
 // Requires core.js
 //          scene3d.js
 //          SweetHome3D.js
-//          HomePieceOfFurniture3D.js
 //          HomeController3D.js
 //          HTMLCanvas3D.js
 

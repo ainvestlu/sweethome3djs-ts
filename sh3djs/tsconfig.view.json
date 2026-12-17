@@ -35,6 +35,7 @@
     "src/view/DimensionLine3D.ts",
     "src/view/Ground3D.ts",
     "src/view/Room3D.ts",
-    "src/view/Wall3D.ts"
+    "src/view/Wall3D.ts",
+    "src/view/HomePieceOfFurniture3D.ts"
   ]
 }

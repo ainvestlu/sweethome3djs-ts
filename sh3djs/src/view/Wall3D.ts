@@ -1308,7 +1308,7 @@ class Wall3D extends Object3DBranch {
                                            wallSideColor: number | null, shininess: number): void {
         if (wallSideTexture == null) {
             this.updateAppearanceMaterial(wallSideAppearance, wallSideColor, wallSideColor, shininess);
-            wallSideAppearance.setTextureImage(null);
+            this.clearAppearanceTexture(wallSideAppearance);
         } else {
             this.updateAppearanceMaterial(wallSideAppearance, Object3DBranch.DEFAULT_COLOR, Object3DBranch.DEFAULT_AMBIENT_COLOR, shininess);
             this.updateTextureTransform(wallSideAppearance, wallSideTexture, true);

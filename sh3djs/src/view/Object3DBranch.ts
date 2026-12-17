@@ -64,19 +64,56 @@ class Object3DBranch extends BranchGroup3D {
      */
     protected loadAppearanceTexture(appearance: Appearance3D, texture: HomeTexture, waitTextureLoadingEnd: boolean): void {
         const image = texture.getImage();
-        const setErrorImage = (): void => {
-            appearance.setTextureImage(TextureManager.getInstance().getErrorImage());
+        const request = Object3DBranch.startTextureRequest(appearance);
+        // A texture that arrives after the appearance was given a colour, no texture or another texture is ignored
+        const setImage = (textureImage: TextureManager.TextureImage): void => {
+            if (Object3DBranch.isTextureRequest(appearance, request)) {
+                appearance.setTextureImage(textureImage);
+            }
         };
+        const setErrorImage = (): void => setImage(TextureManager.getInstance().getErrorImage());
         if (image instanceof URLContent) {
             TextureManager.getInstance().loadTexture(image, waitTextureLoadingEnd, {
-                textureUpdated: (textureImage: TextureManager.TextureImage): void => {
-                    appearance.setTextureImage(textureImage);
-                },
+                textureUpdated: setImage,
                 textureError: setErrorImage
             });
         } else {
             setErrorImage();
         }
+    }
+
+    /**
+     * Gives <code>appearance</code> no texture: the texture it was waiting for, if any, will be ignored when it arrives.
+     */
+    protected clearAppearanceTexture(appearance: Appearance3D): void {
+        Object3DBranch.textureRequests.set(appearance, {});
+        appearance.setTextureImage(null);
+    }
+
+    /** The request of the texture each appearance waits for: the last one asked for, whose image is the one the appearance gets. */
+    private static readonly textureRequests = new WeakMap<Appearance3D, object>();
+
+    /**
+     * Makes a new request of texture for <code>appearance</code>, which replaces the one it was waiting for.
+     */
+    protected static startTextureRequest(appearance: Appearance3D): object {
+        const request = {};
+        Object3DBranch.textureRequests.set(appearance, request);
+        return request;
+    }
+
+    /**
+     * Cancels the request of texture <code>appearance</code> waits for.
+     */
+    protected static cancelTextureRequest(appearance: Appearance3D): void {
+        Object3DBranch.textureRequests.set(appearance, {});
+    }
+
+    /**
+     * Returns <code>true</code> if <code>request</code> is still the last one asked for <code>appearance</code>.
+     */
+    protected static isTextureRequest(appearance: Appearance3D, request: object): boolean {
+        return Object3DBranch.textureRequests.get(appearance) === request;
     }
 
     /**
@@ -87,26 +124,40 @@ class Object3DBranch extends BranchGroup3D {
     }
 
     /**
-     * Updates an appearance with the given colors.
+     * Updates an appearance with the given colors; an appearance that has them already fires no event.
      */
     protected updateAppearanceMaterial(appearance: Appearance3D, diffuseColor: number | null, ambientColor: number | null, shininess: number): void {
+        let ambient: Float32Array;
+        let diffuse: Float32Array;
         if (diffuseColor != null) {
             // A null ambient colour is black, as the base's `null >>> 16` gave (Java's unboxing throws)
-            const ambient = ambientColor ?? 0;
-            appearance.setAmbientColor(vec3.fromValues(((ambient >>> 16) & 0xFF) / 255,
-                                                       ((ambient >>> 8) & 0xFF) / 255,
-                                                       (ambient & 0xFF) / 255));
-            appearance.setDiffuseColor(vec3.fromValues(((diffuseColor >>> 16) & 0xFF) / 255,
-                                                       ((diffuseColor >>> 8) & 0xFF) / 255,
-                                                       (diffuseColor & 0xFF) / 255));
+            const ambientRgb = ambientColor ?? 0;
+            ambient = vec3.fromValues(((ambientRgb >>> 16) & 0xFF) / 255,
+                                      ((ambientRgb >>> 8) & 0xFF) / 255,
+                                      (ambientRgb & 0xFF) / 255);
+            diffuse = vec3.fromValues(((diffuseColor >>> 16) & 0xFF) / 255,
+                                      ((diffuseColor >>> 8) & 0xFF) / 255,
+                                      (diffuseColor & 0xFF) / 255);
         } else {
-            appearance.setAmbientColor(vec3.fromValues(((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 16) & 0xFF) / 255,
-                                                       ((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 8) & 0xFF) / 255,
-                                                       (Object3DBranch.DEFAULT_AMBIENT_COLOR & 0xFF) / 255));
-            appearance.setDiffuseColor(vec3.fromValues(1, 1, 1));
+            ambient = vec3.fromValues(((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 16) & 0xFF) / 255,
+                                      ((Object3DBranch.DEFAULT_AMBIENT_COLOR >>> 8) & 0xFF) / 255,
+                                      (Object3DBranch.DEFAULT_AMBIENT_COLOR & 0xFF) / 255);
+            diffuse = vec3.fromValues(1, 1, 1);
         }
-        appearance.setSpecularColor(vec3.fromValues(shininess, shininess, shininess));
-        appearance.setShininess(Math.max(1, Math.fround(shininess * 128)));
+        const specular = vec3.fromValues(shininess, shininess, shininess);
+        const appearanceShininess = Math.max(1, Math.fround(shininess * 128));
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getAmbientColor(), ambient)) {
+            appearance.setAmbientColor(ambient);
+        }
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getDiffuseColor(), diffuse)) {
+            appearance.setDiffuseColor(diffuse);
+        }
+        if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), specular)) {
+            appearance.setSpecularColor(specular);
+        }
+        if (appearance.getShininess() !== appearanceShininess) {
+            appearance.setShininess(appearanceShininess);
+        }
     }
 
     /**

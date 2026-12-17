@@ -40,10 +40,13 @@ export function buildScene(page, { kind, args }) {
 }
 
 /** The page sources each kind needs, in page order. */
-export const APPLICATION = ['HomePieceOfFurniture3D.js'];
+export const APPLICATION = [];
+
+/** The kind of the cases of the pieces of furniture (run by piece-cases.mjs, which imports the model corpus that imports this file: so it is defined here). */
+export const PIECE_KINDS = ['pieces'];
 
 /** The dump of every case of the file, in the Java program's form. */
-export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind) && !HOME_KINDS.includes(c.kind))) {
+export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind) && !HOME_KINDS.includes(c.kind) && !PIECE_KINDS.includes(c.kind))) {
   return cases.map((c) => {
     try {
       return dumpCase(c.id, dumpScene(page, buildScene(page, c)));
@@ -75,6 +78,18 @@ export async function dumpHomeAll(application = APPLICATION, cases = readCases()
   return out.join('');
 }
 
+/** The dump of the cases of the pieces of furniture: one case per stage, each on a page of its own. */
+export async function dumpPiecesAll(application = APPLICATION, cases = readCases().filter((c) => PIECE_KINDS.includes(c.kind))) {
+  const { piecePage, runPieceCase } = await import('./piece-cases.mjs');
+  const out = [];
+  for (const c of cases) {
+    for (const { id, text } of await runPieceCase(piecePage(application), c)) {
+      out.push(dumpCase(id, text));
+    }
+  }
+  return out.join('');
+}
+
 /** The Java program kept in the fixture's `#` lines. */
 export function programOf(fixtureText) {
   return fixtureText.split('\n').filter((line) => line.startsWith('#')).map((line) => line.replace(/^# ?/, '')).join('\n');
@@ -92,6 +107,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.stdout.write(dumpAll(loadScenePage(APPLICATION)));
     process.stdout.write(await dumpStagedAll());
     process.stdout.write(await dumpHomeAll());
+    process.stdout.write(await dumpPiecesAll());
   } else {
     console.error('usage: scene-cases.mjs fixture <SceneDump.java> <java-full.txt> <out> | program <java-output.txt> | js');
     process.exit(1);

@@ -9,8 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
 const page = loadCore({ application: ['HTMLCanvas3D.js',
-  'ModelPreviewComponent.js', 'HomeComponent3D.js',
-  'HomePieceOfFurniture3D.js'], stubs: ['document', 'canvas'] });
+  'ModelPreviewComponent.js', 'HomeComponent3D.js'], stubs: ['document', 'canvas'] });
 const { Object3DBranchFactory, Home, Wall, Room, Polyline, DimensionLine, Group3D, Wall3D, Room3D, Polyline3D, DimensionLine3D } = page;
 
 test('Object3DFactory.createObject3D(Home, Selectable, boolean) returns the 3D object of the item: one per kind of item, and an empty group for any other (O3F:31-37; HomeComponent3D.js:2940-2960)', () => {

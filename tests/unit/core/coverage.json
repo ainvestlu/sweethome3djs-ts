@@ -8513,6 +8513,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
+    "lines": {
+      "covered": 944,
+      "total": 944
+    },
+    "branches": {
+      "covered": 266,
+      "total": 267
+    },
+    "functions": {
+      "covered": 41,
+      "total": 41
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/Label3D.ts": {
     "lines": {
       "covered": 263,
@@ -8618,8 +8651,8 @@
       "total": 1789
     },
     "branches": {
-      "covered": 450,
-      "total": 450
+      "covered": 452,
+      "total": 452
     },
     "functions": {
       "covered": 74,
@@ -8680,16 +8713,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 386,
-      "total": 386
+      "covered": 437,
+      "total": 437
     },
     "branches": {
-      "covered": 104,
-      "total": 105
+      "covered": 113,
+      "total": 114
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -8882,8 +8915,8 @@
       "total": 1713
     },
     "branches": {
-      "covered": 365,
-      "total": 370
+      "covered": 367,
+      "total": 372
     },
     "functions": {
       "covered": 139,

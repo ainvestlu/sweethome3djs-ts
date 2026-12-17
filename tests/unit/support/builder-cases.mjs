@@ -13,8 +13,8 @@ export const STAGED_KINDS = ['polyline', 'label', 'dimension', 'ground'];
 
 export const TEXTURE_URL = 'http://scene.test/oracle-texture.png';
 
-/** The bytes of a PNG of `width` x `height` pixels (RGBA), for the image the texture and the background image load. */
-export async function pngOf(width, height) {
+/** The bytes of a PNG of `width` x `height` pixels (every byte 90; RGBA, which the page takes for a transparent image (`ZIPTools.isTransparentImage` reads the colour type), or RGB when `opaque`), for the image the texture and the background image load. */
+export async function pngOf(width, height, opaque = false) {
   const zlib = await import('node:zlib');
   const chunk = (type, data) => {
     const length = Buffer.alloc(4);
@@ -27,10 +27,11 @@ export async function pngOf(width, height) {
   header.writeUInt32BE(width, 0);
   header.writeUInt32BE(height, 4);
   header[8] = 8;
-  header[9] = 6;
-  const rows = Buffer.alloc(height * (1 + width * 4), 90);
+  header[9] = opaque ? 2 : 6;
+  const stride = 1 + width * (opaque ? 3 : 4);
+  const rows = Buffer.alloc(height * stride, 90);
   for (let y = 0; y < height; y++) {
-    rows[y * (1 + width * 4)] = 0;
+    rows[y * stride] = 0;
   }
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }

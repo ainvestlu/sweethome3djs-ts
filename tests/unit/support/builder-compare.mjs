@@ -12,7 +12,7 @@
 import { canonicalCase, parseAppearance, sameAppearance } from './scene-dump.mjs';
 
 const isNode = (line) => /^\s*(BranchGroup|Group|SharedGroup|Link|TransformGroup|Shape)\b/.test(line);
-const skeleton = (lines, flattenGroups = false) => {
+const skeleton = (lines, flattenGroups = false, groupsAsBranches = false) => {
   const dropped = [];
   const kept = [];
   for (const line of lines.filter(isNode)) {
@@ -23,7 +23,7 @@ const skeleton = (lines, flattenGroups = false) => {
     if (flattenGroups && line.trim() === 'Group') {
       dropped.push(indent);
     } else {
-      kept.push(' '.repeat(indent - 2 * dropped.length) + line.trimStart());
+      kept.push(' '.repeat(indent - 2 * dropped.length) + (groupsAsBranches && line.trim() === 'Group' ? 'BranchGroup' : line.trimStart()));
     }
   }
   return kept.map((line) => line.replace(/ [-\d.E ]+$/, ''));
@@ -171,8 +171,21 @@ const lines = (segments, positions) => (positions === 'exact'
   ? segments
   : segments.map((segment) => segment.replace(/-?\d+(?:\.\d+)?(?:E-?\d+)?/g, (x) => (Math.round(Number(x) * 1000) / 1000).toFixed(3))));
 
-/** The appearance line without what the two sides do not share: the texture transform's z scale, and the texture size when `texture` is false. */
-const comparable = (line, { texture }) => line
+/** For each shape, in node order, whether a `pickable false` line follows its appearance (a ray does not stop at the shape): the cases of the pieces print it (P5-T8-6). */
+function unpickableShapes(lines) {
+  const unpickable = [];
+  lines.forEach((line) => {
+    if (line.trim() === 'Shape') {
+      unpickable.push(false);
+    } else if (line.trim() === 'pickable false') {
+      unpickable[unpickable.length - 1] = true;
+    }
+  });
+  return unpickable;
+}
+
+/** The appearance line without what the two sides do not share: the texture transform's z scale, and the texture size when `texture` is false; a line with no `texgen` says `texgen=-` when `pieces` (a shape that does not generate texture coordinates). */
+const comparable = (line, { texture, pieces = false }) => (pieces && !line.includes(' texgen=') ? `${line} texgen=-` : line)
   .replace(/textureTransform=([-\d.E]+(?: [-\d.E]+){15})/, (all, numbers) => `textureTransform=${numbers.split(' ').map((n, i) => (i === 10 ? '*' : n)).join(' ')}`)
   .replace(texture ? /$^/ : /texture=\S+/, 'texture=*');
 
@@ -185,16 +198,18 @@ const comparable = (line, { texture }) => line
  * `options.normals`: `'float'` compares the normals rounded to five decimals (Java computes a normal in float, the page in double: the two differ by an ulp) and the texture coordinates to two decimals (a curved wall's are float sums in Java), `'angle'` does not compare them as numbers but each normal of Java's must have one of the page's at the same corner within 10 degrees (the smoothing of a curved wall's normals is the generator's, carry item 99), `'none'` does not compare them;
  * `options.positions: 'float'` compares the positions rounded to three decimals (a ceiling that slopes along a curved wall takes its height from Java's float arithmetic, the page's is a double: the two differ by a float ulp, 3e-5, ruling P5-T7-2);
  * `options.slivers: 'ignored'` leaves out the triangles that have no area (a zero area, up to 1e-4 square units: they draw nothing);
+ * `options.pieces`: the cases of the pieces of furniture: the model the model manager loads is a `Group` in the page and a `BranchGroup` in Java (the model manager's own ruling), the shapes a ray does not stop at (`pickable false`) are compared, and a shape with no `texgen` is one that does not generate texture coordinates;
+ * `options.exemptions`: per shape index, the appearance attributes left out of the comparison (each is a ruling that names it: the pieces' P5-T8-1 and P5-T8-2);
  * `options.ignoreLabelZ`: the dimension line's text sits at a distance of its font's ascent or descent from the line, which the two font metrics give differently.
  */
-export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1, flattenGroups = false, unsetDefaults = false, normals = 'exact', slivers = 'compared', positions = 'exact' } = {}) {
+export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1, flattenGroups = false, unsetDefaults = false, pieces = false, exemptions = {}, normals = 'exact', slivers = 'compared', positions = 'exact' } = {}) {
   const problems = [];
   const a = canonicalCase(javaLines);
   const b = canonicalCase(pageLines);
   if (b.error !== undefined) {
     return [`the page: ${b.error}`];
   }
-  if (JSON.stringify(skeleton(javaLines, flattenGroups)) !== JSON.stringify(skeleton(pageLines, flattenGroups))) {
+  if (JSON.stringify(skeleton(javaLines, flattenGroups, pieces)) !== JSON.stringify(skeleton(pageLines, flattenGroups, pieces))) {
     return ['the nodes differ'];
   }
   const labels = labelsOf(javaLines);
@@ -206,7 +221,9 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
   javaGroups.forEach(([line, index], i) => {
     const label = labels.findIndex((l) => l.groupLine === index);
     if (label < 0) {
-      if (line.trim() !== pageGroups[i][0].trim()) problems.push(`transform ${i}: ${line.trim()} / ${pageGroups[i][0].trim()}`);
+      // the sign of a zero is not what a drawing reads (a mirrored piece's matrix has -0.0 in Java): a transform is compared with its zeros unsigned
+      const unsigned = (text) => text.trim().replace(/(^| )-0\.0(?= |$)/g, '$10.0');
+      if (unsigned(line) !== unsigned(pageGroups[i][0])) problems.push(`transform ${i}: ${line.trim()} / ${pageGroups[i][0].trim()}`);
     } else {
       const placement = (lines, l) => multiply(matrixOf(lines[l.groupLine]), invert(l.base));
       const p = placement(javaLines, labels[label]);
@@ -220,16 +237,24 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
   javaHidden.forEach((hidden, index) => {
     if (hidden !== pageHidden[index] && !(index === adaptedLinesShape && pageHidden[index])) problems.push(`shape ${index}: hidden ${hidden} / ${pageHidden[index]}`);
   });
+  if (pieces) {
+    const javaUnpickable = unpickableShapes(javaLines);
+    const pageUnpickable = unpickableShapes(pageLines);
+    javaUnpickable.forEach((unpickable, index) => {
+      if (unpickable !== pageUnpickable[index]) problems.push(`shape ${index}: unpickable ${unpickable} / ${pageUnpickable[index]}`);
+    });
+  }
   a.shapes.forEach((shape, index) => {
     const other = b.shapes[index];
     const quad = quads.has(index);
     const labelQuad = labels.some((label) => label.quadShape === index);
-    if (!sameAppearance(comparable(shape.appearance, { texture: !labelQuad }), comparable(other.appearance, { texture: !labelQuad }), { materialAgainstColour: true, unsetDefaults })) {
+    const exempt = (line) => (exemptions[index] ?? []).reduce((text, key) => text.replace(new RegExp(` ${key}=.*?(?= \\w+=|$)`), ''), line);
+    if (!sameAppearance(exempt(comparable(shape.appearance, { texture: !labelQuad, pieces })), exempt(comparable(other.appearance, { texture: !labelQuad, pieces })), { materialAgainstColour: true, unsetDefaults })) {
       problems.push(`shape ${index}: appearance ${shape.appearance} / ${other.appearance}`);
     }
     // Java's coloring attributes (`colour=`) are the page's diffuse colour: the colour of the lines is compared, never masked
     const javaColour = parseAppearance(shape.appearance).colour;
-    if (javaColour !== undefined && javaColour !== parseAppearance(other.appearance).diffuse) {
+    if (!pieces && javaColour !== undefined && javaColour !== parseAppearance(other.appearance).diffuse) {
       problems.push(`shape ${index}: colour ${javaColour} / ${parseAppearance(other.appearance).diffuse}`);
     }
     if (quad) {
@@ -248,5 +273,55 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
       if (JSON.stringify(lines(shape.segments, positions)) !== JSON.stringify(lines(other.segments, positions))) problems.push(`shape ${index}: segments`);
     }
   });
+  return problems;
+}
+
+/**
+ * The differences between Java's lines and the page's for a piece that shows a box (its model is not there: the wait box, or the red box of a model that failed): Java's `Box` is six
+ * shapes of triangle strips and the page's `Box3D` one shape of indexed triangles, along other diagonals (P5-T1-3; `SceneDump.test.mjs` pins it), so the box is compared as its set of
+ * corners (position and normal) and its diffuse colour, the ambient colour within 0.01 (Java's `Color.darker()` is 0.698 of the colour, the page's 0.7: P5-T8-5), and the rest of the
+ * scene as `compareBuilderCase` does with the box's shapes taken out.
+ */
+export function compareBoxCase(javaLines, pageLines) {
+  const problems = [];
+  const a = canonicalCase(javaLines);
+  const b = canonicalCase(pageLines);
+  if (b.error !== undefined) {
+    return [`the page: ${b.error}`];
+  }
+  // the box is the model's shapes: all the shapes but the last (the selection box)
+  const javaBox = a.shapes.slice(0, -1);
+  const pageBox = b.shapes.slice(0, -1);
+  if (pageBox.length !== 1) {
+    return [`the page's box is ${pageBox.length} shapes`];
+  }
+  const colourOf = (shape, key) => parseAppearance(shape.appearance)[key].split(' ').map(Number);
+  for (const shape of javaBox) {
+    if (colourOf(shape, 'diffuse').join(' ') !== colourOf(pageBox[0], 'diffuse').join(' ')) problems.push(`box diffuse ${colourOf(shape, 'diffuse')} / ${colourOf(pageBox[0], 'diffuse')}`);
+    if (!colourOf(shape, 'ambient').every((x, k) => Math.abs(x - colourOf(pageBox[0], 'ambient')[k]) <= 0.01)) problems.push(`box ambient ${colourOf(shape, 'ambient')} / ${colourOf(pageBox[0], 'ambient')}`);
+  }
+  if (JSON.stringify(corners(javaBox.flatMap((shape) => shape.triangles))) !== JSON.stringify(corners(pageBox[0].triangles))) problems.push('the box corners differ');
+  const withoutBox = (lines, boxShapes) => {
+    // the lines of the scene with the box's shapes (the first `boxShapes` Shape blocks) left out
+    const out = [];
+    let shapes = 0;
+    let skipping = false;
+    for (const line of lines) {
+      if (line.trim() === 'Shape') {
+        skipping = shapes++ < boxShapes;
+      }
+      if (/^\s*(BranchGroup|Group|SharedGroup|Link|TransformGroup)\b/.test(line)) {
+        skipping = false;
+      }
+      if (!skipping) out.push(line);
+    }
+    return out;
+  };
+  const skeletonOf = (lines) => skeleton(lines, false, true);
+  const javaScene = skeletonOf(withoutBox(javaLines, javaBox.length)).filter((line) => !/^\s*TransformGroup/.test(line));
+  const pageScene = skeletonOf(withoutBox(pageLines, 1)).filter((line) => !/^\s*TransformGroup/.test(line));
+  if (JSON.stringify(javaScene.filter((line) => line.trim() !== 'BranchGroup' && line.trim() !== 'Group')) !== JSON.stringify(pageScene.filter((line) => line.trim() !== 'BranchGroup' && line.trim() !== 'Group'))) problems.push('the nodes differ');
+  const matrices = (lines) => lines.filter((line) => /^\s*TransformGroup/.test(line)).map((line) => line.trim().replace(/(^| )-0\.0(?= |$)/g, '$10.0'));
+  if (JSON.stringify(matrices(javaLines)) !== JSON.stringify(matrices(pageLines))) problems.push(`transforms ${matrices(javaLines)} / ${matrices(pageLines)}`);
   return problems;
 }
