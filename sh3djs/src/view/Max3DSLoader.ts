@@ -772,6 +772,13 @@ namespace Max3DSLoader {
         }
 
         /**
+         * Returns <code>true</code> if the three indices of <code>face</code> are below <code>count</code>.
+         */
+        private static hasIndicesBelow(face: Face3DS, count: number): boolean {
+            return face.vertexIndices.every((index: number): boolean => index < count);
+        }
+
+        /**
          * Creates the 3D shapes matching the parsed mesh data, and adds them to the scene.
          */
         public createShapes(mesh: Mesh3DS): void {
@@ -779,17 +786,18 @@ namespace Max3DSLoader {
             if (vertices == null || mesh.faces == null) {
                 return;
             }
-            // A face with a vertex index past the vertices, or past the texture coordinates the shape reads with the same indices, is left out, and so is a mesh left with no face (P5-T5b-7, P5-T5b-10)
-            const textureCoordinates = mesh.textureCoordinates;
-            const indexCount = textureCoordinates == null ? vertices.length : Math.min(vertices.length, textureCoordinates.length);
-            const faces = mesh.faces.filter((face: Face3DS): boolean => face.vertexIndices.every((index: number): boolean => index < indexCount));
+            // A face with an index past the vertices is left out, and so is a mesh left with no face (P5-T5b-7)
+            const faces = mesh.faces.filter((face: Face3DS): boolean => SceneBuilder.hasIndicesBelow(face, vertices.length));
             if (faces.length === 0) {
                 return;
             }
             const normals = SceneBuilder.computeNormals(vertices, faces);
+            // A face with an index past the texture coordinates, read with the indices of the vertices, goes without them (P5-T5b-10)
+            const textureCoordinates = mesh.textureCoordinates ?? [];
+            const isMapped = (face: Face3DS): boolean => SceneBuilder.hasIndicesBelow(face, textureCoordinates.length);
 
             // Sort faces to ensure they are cited material group by material group,
-            // the groups in the order of the first face of their material (faces with no material first)
+            // the groups in the order of the first face of their material (faces with no material first), the faces with texture coordinates first in each
             const materialRanks = new Map<Material3DS, number>();
             for (let i = 0; i < faces.length; i++) {
                 const material = faces[i].material;
@@ -798,7 +806,8 @@ namespace Max3DSLoader {
                 }
             }
             const rankOf = (face: Face3DS): number => face.material == null ? -1 : materialRanks.get(face.material) as number;
-            faces.sort((face1: Face3DS, face2: Face3DS): number => rankOf(face1) - rankOf(face2) || face1.index - face2.index);
+            faces.sort((face1: Face3DS, face2: Face3DS): number => rankOf(face1) - rankOf(face2)
+                || Number(isMapped(face2)) - Number(isMapped(face1)) || face1.index - face2.index);
 
             // Seek the parent of this mesh
             let parentGroup: Group3D;
@@ -829,11 +838,13 @@ namespace Max3DSLoader {
             let i = 0;
             while (i < faces.length) {
                 const firstMaterial = faces[i].material;
+                const mapped = isMapped(faces[i]);
 
                 // Search how many faces share the same characteristics
                 let max = i;
                 while (++max < faces.length) {
-                    if (firstMaterial !== faces[max].material) {
+                    if (firstMaterial !== faces[max].material
+                            || mapped !== isMapped(faces[max])) {
                         break;
                     }
                 }
@@ -855,7 +866,7 @@ namespace Max3DSLoader {
                 geometryInfo.setCoordinateIndices(coordinateIndices);
                 geometryInfo.setNormals(normals);
                 geometryInfo.setNormalIndices(normalIndices);
-                if (textureCoordinates != null) {
+                if (mapped) {
                     geometryInfo.setTextureCoordinates(textureCoordinates);
                     geometryInfo.setTextureCoordinateIndices(coordinateIndices);
                 }

@@ -92,6 +92,12 @@ namespace DAELoader {
     /** The profiles of the extra techniques that tell a material is double sided. */
     const DOUBLE_SIDED_PROFILES: string[] = ["GOOGLEEARTH", "MAX3D", "MAYA"];
 
+    /** Faces or segments of a primitive that have the same attributes: the sizes of the faces, when they can differ, and the indices of the vertices and of each attribute (none when it lacks). */
+    interface PrimitivePart {
+        readonly sizes: number[] | null;
+        readonly indices: number[][];
+    }
+
     /**
      * SAX handler for DAE Collada stream.
      */
@@ -839,10 +845,10 @@ namespace DAELoader {
             } else if (PRIMITIVES.indexOf(name) >= 0
                        // Ignore geometries with missing vertices
                        && this.geometryVertices != null) {
-                const geometry = "lines" === name || "linestrips" === name
-                    ? this.getLinesGeometry(name, this.geometryVertices)
-                    : this.getFacesGeometry(name, this.geometryVertices);
-                if (geometry != null) {
+                const geometries = "lines" === name || "linestrips" === name
+                    ? this.getLinesGeometries(name, this.geometryVertices)
+                    : this.getFacesGeometries(name, this.geometryVertices);
+                for (const geometry of geometries) {
                     (this.geometries.get(this.geometryId) as IndexedGeometryArray3D[]).push(geometry);
                     if (this.geometryAppearance != null) {
                         this.geometryAppearances.set(geometry, this.geometryAppearance);
@@ -873,100 +879,90 @@ namespace DAELoader {
         }
 
         /**
-         * Returns which entries of the lists of <code>indices</code> (read together: the n-th entry of each is one corner) lie outside the range of their
-         * list (<code>counts</code>), or <code>null</code> when every one is in range. The lists are scanned once and nothing is allocated for good indices.
-         * A list with no entry is not checked; an entry a list lacks is bad.
+         * Returns <code>true</code> if the entries of <code>indices</code> from <code>start</code> to <code>end</code> excluded are all there and below <code>count</code>.
          */
-        private static badEntries(counts: number[], indices: number[][]): boolean[] | null {
-            let bad: boolean[] | null = null;
+        private static areValid(indices: number[], count: number, start: number, end: number): boolean {
+            for (let k = start; k < end; k++) {
+                if (!(indices[k] >= 0 && indices[k] < count)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /**
+         * Returns <code>true</code> if every entry of the lists of <code>indices</code> is in the range of its list (<code>counts</code>). The lists are read together,
+         * the n-th entry of each is one corner; the first one is the vertices', and a list with no entry is an attribute the primitive doesn't have.
+         */
+        private static areAllValid(counts: number[], indices: number[][]): boolean {
+            return indices.every((list: number[], l: number): boolean => list.length === 0 || DAEHandler.areValid(list, counts[l], 0, indices[0].length));
+        }
+
+        /**
+         * Returns the units of a primitive (faces or segments, one after the other: <code>sizes</code> entries each, or <code>unitSize</code> when <code>sizes</code> is null)
+         * in one part for each set of attributes they can be drawn with: a unit with a bad vertex index is left out, one with a bad index of another list goes without that
+         * attribute (P5-T5b-10). A primitive with good indices only is one part that holds the given arrays.
+         */
+        private static splitUnits(sizes: number[] | null, unitSize: number, counts: number[], indices: number[][]): PrimitivePart[] {
+            if (DAEHandler.areAllValid(counts, indices)) {
+                return [{sizes: sizes, indices: indices}];
+            }
+            const parts: PrimitivePart[] = [];
+            const partsByAttributes = new Map<string, PrimitivePart>();
             const length = indices[0].length;
-            for (let l = 0; l < indices.length; l++) {
-                const list = indices[l];
-                if (list.length > 0) {
-                    for (let k = 0; k < length; k++) {
-                        if (!(list[k] >= 0 && list[k] < counts[l])) {
-                            if (bad == null) {
-                                bad = [];
-                            }
-                            bad[k] = true;
+            for (let u = 0, start = 0; sizes != null ? u < sizes.length : start + unitSize <= length; u++) {
+                const end = start + (sizes != null ? sizes[u] : unitSize);
+                const valid = indices.map((list: number[], l: number): boolean => list.length > 0 && DAEHandler.areValid(list, counts[l], start, end));
+                if (valid[0]) {
+                    const key = valid.join();
+                    let part = partsByAttributes.get(key);
+                    if (part === undefined) {
+                        part = {sizes: sizes != null ? [] : null, indices: indices.map((): number[] => [])};
+                        partsByAttributes.set(key, part);
+                        parts.push(part);
+                    }
+                    if (part.sizes != null) {
+                        part.sizes.push(end - start);
+                    }
+                    for (let l = 0; l < indices.length; l++) {
+                        for (let k = start; k < end && valid[l]; k++) {
+                            part.indices[l].push(indices[l][k]);
                         }
                     }
                 }
+                start = end;
             }
-            return bad;
+            return parts;
         }
 
         /**
-         * Appends to each list of <code>out</code> the entries from <code>start</code> to <code>end</code> excluded of the same list of <code>indices</code>.
+         * Returns the triangles of the strips (or fans, when <code>fan</code> is true) of <code>stripCounts</code> entries, written out in the order the page draws them
+         * (the odd triangles of a strip have their last two corners swapped), so that each keeps its winding wherever it stands in its strip.
          */
-        private static appendRange(out: number[][], indices: number[][], start: number, end: number): void {
-            for (let l = 0; l < indices.length; l++) {
-                for (let k = start; k < end && indices[l].length > 0; k++) {
-                    out[l].push(indices[l][k]);
-                }
-            }
-        }
-
-        /**
-         * Returns <code>indices</code> without the units (faces or segments, one after the other: <code>sizes</code> entries each, or <code>unitSize</code>
-         * when <code>sizes</code> is null) that hold a bad entry, with the sizes of the units kept, or <code>null</code> when nothing is bad (P5-T5b-10).
-         */
-        private static keepValidUnits(sizes: number[] | null, unitSize: number, counts: number[], indices: number[][]): { sizes: number[]; indices: number[][] } | null {
-            const bad = DAEHandler.badEntries(counts, indices);
-            if (bad == null) {
-                return null;
-            }
-            const kept = { sizes: [] as number[], indices: indices.map((): number[] => []) };
-            const length = indices[0].length;
-            let start = 0;
-            for (let u = 0; sizes != null ? u < sizes.length : start + unitSize <= length; u++) {
-                const size = sizes != null ? sizes[u] : unitSize;
-                let valid = true;
-                for (let k = start; k < start + size && valid; k++) {
-                    valid = bad[k] !== true;
-                }
-                if (valid) {
-                    kept.sizes.push(size);
-                    DAEHandler.appendRange(kept.indices, indices, start, start + size);
-                }
-                start += size;
-            }
-            return kept;
-        }
-
-        /**
-         * Returns the triangles of the strips (or fans, when <code>fan</code> is true) of <code>stripCounts</code> entries that use no bad entry, written out as
-         * a list of triangles in the order the page draws them (the odd triangles of a strip have their last two corners swapped), so that a kept triangle keeps its winding
-         * wherever it stands in its strip; <code>null</code> when nothing is bad (P5-T5b-10).
-         */
-        private static keepValidTriangles(fan: boolean, stripCounts: number[], counts: number[], indices: number[][]): number[][] | null {
-            const bad = DAEHandler.badEntries(counts, indices);
-            if (bad == null) {
-                return null;
-            }
-            const kept = indices.map((): number[] => []);
+        private static getStripsTriangles(fan: boolean, stripCounts: number[], indices: number[][]): number[][] {
+            const triangles = indices.map((): number[] => []);
             let start = 0;
             for (const stripCount of stripCounts) {
                 for (let k = 0; k < stripCount - 2; k++) {
-                    const first = fan ? start : start + k;
-                    const second = fan ? start + k + 1 : start + k + (k % 2 === 0 ? 1 : 2);
-                    const third = fan ? start + k + 2 : start + k + (k % 2 === 0 ? 2 : 1);
-                    if (bad[first] !== true && bad[second] !== true && bad[third] !== true) {
-                        DAEHandler.appendRange(kept, indices, first, first + 1);
-                        DAEHandler.appendRange(kept, indices, second, second + 1);
-                        DAEHandler.appendRange(kept, indices, third, third + 1);
+                    const corners = fan
+                        ? [start, start + k + 1, start + k + 2]
+                        : [start + k, start + k + (k % 2 === 0 ? 1 : 2), start + k + (k % 2 === 0 ? 2 : 1)];
+                    for (let l = 0; l < indices.length; l++) {
+                        for (let corner = 0; corner < 3 && indices[l].length > 0; corner++) {
+                            triangles[l].push(indices[l][corners[corner]]);
+                        }
                     }
                 }
                 start += stripCount;
             }
-            return kept;
+            return triangles;
         }
 
         /**
-         * Returns the triangles or polygons geometry matching the read values,
-         * or null for a primitive with no index (P5-T5b-2: it is left out and the rest of the file loads).
+         * Returns the triangles or polygons geometries matching the read values: one, unless some faces lack an attribute the others have (P5-T5b-10),
+         * or none for a primitive with no index (P5-T5b-2: it is left out and the rest of the file loads).
          */
-        private getFacesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D | null {
+        private getFacesGeometries(name: string, geometryVertices: number[]): IndexedGeometryArray3D[] {
             let primitiveType: number;
             if ("triangles" === name) {
                 primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
@@ -980,13 +976,13 @@ namespace DAELoader {
 
             const coordinateIndices = this.getIndices(this.geometryVertexOffset);
             if (coordinateIndices.length === 0) {
-                return null;
+                return [];
             }
             const coordinates = DAEHandler.vectors(geometryVertices, 3);
-            const normals = this.geometryNormals != null ? DAEHandler.vectors(this.geometryNormals, 3) : null;
-            const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : null;
-            const normalIndices = normals != null ? this.getIndices(this.geometryNormalOffset) : [];
-            const textureCoordinateIndices = textureCoordinates != null ? this.getIndices(this.geometryTextureCoordinatesOffset) : [];
+            const normals = this.geometryNormals != null ? DAEHandler.vectors(this.geometryNormals, 3) : [];
+            const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : [];
+            const normalIndices = this.geometryNormals != null ? this.getIndices(this.geometryNormalOffset) : [];
+            const textureCoordinateIndices = this.geometryTextureCoordinates != null ? this.getIndices(this.geometryTextureCoordinatesOffset) : [];
 
             let stripCounts: number[] | null = null;
             if ("tristrips" === name
@@ -1021,47 +1017,34 @@ namespace DAELoader {
                 }
             }
 
-            // A face with an index past its vertices, normals or texture coordinates is left out, with the others of its primitive kept (P5-T5b-10)
             let indices = [coordinateIndices, normalIndices, textureCoordinateIndices];
-            const counts = [coordinates.length, normals != null ? normals.length : 0, textureCoordinates != null ? textureCoordinates.length : 0];
-            if ("tristrips" === name || "trifans" === name) {
-                const triangles = DAEHandler.keepValidTriangles("trifans" === name, stripCounts as number[], counts, indices);
-                if (triangles != null) {
-                    // what is left of the strips is a list of triangles
-                    primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
-                    stripCounts = null;
-                    indices = triangles;
+            const counts = [coordinates.length, normals.length, textureCoordinates.length];
+            if (stripCounts != null && ("tristrips" === name || "trifans" === name) && !DAEHandler.areAllValid(counts, indices)) {
+                // Each triangle of a strip with a bad index is kept or left out by itself
+                indices = DAEHandler.getStripsTriangles("trifans" === name, stripCounts, indices);
+                primitiveType = GeometryInfo3D.TRIANGLE_ARRAY;
+                stripCounts = null;
+            }
+            return DAEHandler.splitUnits(stripCounts, 3, counts, indices).map((part: PrimitivePart): IndexedGeometryArray3D => {
+                const geometryInfo = new GeometryInfo3D(primitiveType);
+                geometryInfo.setCoordinates(coordinates);
+                geometryInfo.setCoordinateIndices(part.indices[0]);
+                if (part.indices[1].length > 0) {
+                    geometryInfo.setNormals(normals);
+                    geometryInfo.setNormalIndices(part.indices[1]);
+                } else {
+                    geometryInfo.setCreaseAngle(Math.PI / 2);
+                    geometryInfo.setGeneratedNormals(true);
                 }
-            } else if (stripCounts != null || "triangles" === name) {
-                const kept = DAEHandler.keepValidUnits(stripCounts, 3, counts, indices);
-                if (kept != null) {
-                    stripCounts = stripCounts != null ? kept.sizes : null;
-                    indices = kept.indices;
+                if (part.indices[2].length > 0) {
+                    geometryInfo.setTextureCoordinates(textureCoordinates);
+                    geometryInfo.setTextureCoordinateIndices(part.indices[2]);
                 }
-            }
-            if (indices[0].length === 0) {
-                return null;
-            }
-            const geometryInfo = new GeometryInfo3D(primitiveType);
-            geometryInfo.setCoordinates(coordinates);
-            geometryInfo.setCoordinateIndices(indices[0]);
-            if (normals != null) {
-                geometryInfo.setNormals(normals);
-                geometryInfo.setNormalIndices(indices[1]);
-            }
-            if (textureCoordinates != null) {
-                geometryInfo.setTextureCoordinates(textureCoordinates);
-                geometryInfo.setTextureCoordinateIndices(indices[2]);
-            }
-            if (stripCounts != null) {
-                geometryInfo.setStripCounts(stripCounts);
-            }
-
-            if (this.geometryNormals == null) {
-                geometryInfo.setCreaseAngle(Math.PI / 2);
-                geometryInfo.setGeneratedNormals(true);
-            }
-            return geometryInfo.getIndexedGeometryArray();
+                if (part.sizes != null) {
+                    geometryInfo.setStripCounts(part.sizes);
+                }
+                return geometryInfo.getIndexedGeometryArray();
+            });
         }
 
         /**
@@ -1076,9 +1059,10 @@ namespace DAELoader {
         }
 
         /**
-         * Returns the lines geometry matching the read values.
+         * Returns the lines geometries matching the read values: one, unless some segments lack the texture coordinates the others have (P5-T5b-10),
+         * or none for lines with an empty index set.
          */
-        private getLinesGeometry(name: string, geometryVertices: number[]): IndexedGeometryArray3D | null {
+        private getLinesGeometries(name: string, geometryVertices: number[]): IndexedGeometryArray3D[] {
             let coordinatesIndices = this.getIndices(this.geometryVertexOffset);
             if (coordinatesIndices.length !== 0) {
                 let textureCoordinatesIndices = this.geometryTextureCoordinates != null
@@ -1103,21 +1087,12 @@ namespace DAELoader {
                     textureCoordinatesIndices = noStripTextureCoordinatesIndices;
                 }
                 const coordinates = DAEHandler.vectors(geometryVertices, 3);
-                const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : undefined;
-                // A segment with an index past its vertices or texture coordinates is left out (P5-T5b-10)
-                const kept = DAEHandler.keepValidUnits(null, 2, [coordinates.length, textureCoordinates !== undefined ? textureCoordinates.length : 0],
-                    [coordinatesIndices, textureCoordinatesIndices]);
-                if (kept != null) {
-                    coordinatesIndices = kept.indices[0];
-                    textureCoordinatesIndices = kept.indices[1];
-                    if (coordinatesIndices.length === 0) {
-                        return null;
-                    }
-                }
-                return new IndexedLineArray3D(coordinates, coordinatesIndices, textureCoordinates, textureCoordinatesIndices);
+                const textureCoordinates = this.geometryTextureCoordinates != null ? this.getTextureCoordinates(this.geometryTextureCoordinates) : [];
+                return DAEHandler.splitUnits(null, 2, [coordinates.length, textureCoordinates.length], [coordinatesIndices, textureCoordinatesIndices]).
+                    map((part: PrimitivePart): IndexedGeometryArray3D => new IndexedLineArray3D(coordinates, part.indices[0], textureCoordinates, part.indices[1]));
             } else {
                 // Ignore lines with an empty index set
-                return null;
+                return [];
             }
         }
 

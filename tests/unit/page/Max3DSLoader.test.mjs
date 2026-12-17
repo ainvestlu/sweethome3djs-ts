@@ -139,15 +139,27 @@ test('a face with a vertex index past the vertices is dropped, a mesh left with 
   assert.equal(shapeCount(lines(outcome)), 2);
   const clean = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('part', { vertices: triangle, faces: [[0, 1, 2]] }), mesh('good', { vertices: triangle, faces: [[0, 1, 2]] }))) }));
   assert.deepEqual(unmatchedShapes(lines(outcome), lines(clean)), []);
-  // a face whose index is past the texture coordinates, which the shape reads with the vertex indices, is dropped too (defect 801)
+});
+
+test('a face with an index past the texture coordinates of its mesh, read with the vertex indices, keeps its shape without them (owner-ruled, P5-T5b-10, defect 801)', () => {
   const square = [[0, 0, 0], [10, 0, 0], [0, 10, 0], [10, 10, 0]];
   const uvs = [[0, 0], [1, 0], [0, 1]];
   const short = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2], [1, 2, 3]], uvs }))) }));
-  const whole = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2]], uvs }))) }));
   assert.equal(short.calls.join(), 'modelLoaded');
-  assert.equal(shapeCount(lines(short)), 1);
   assert.doesNotMatch(short.scene, /\?/);
-  assert.deepEqual(unmatchedShapes(lines(short), lines(whole)), []);
+  // two shapes of the mesh, the first with its texture coordinates, whatever the order of the faces in the file
+  const uvLines = (outcome) => [...outcome.scene.matchAll(/textureCoordinateIndices (.*)\n/g)].map((match) => match[1]);
+  assert.deepEqual([...short.scene.matchAll(/triangles (\d+)\n/g)].map((match) => match[1]), ['1', '1']);
+  assert.deepEqual(uvLines(short), ['0 1 2', '-']);
+  const reversed = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[1, 2, 3], [0, 1, 2], [2, 1, 3]], uvs }))) }));
+  assert.deepEqual([...reversed.scene.matchAll(/triangles (\d+)\n/g)].map((match) => match[1]), ['1', '2']);
+  assert.deepEqual(uvLines(reversed), ['0 1 2', '-']);
+  // a mapping chunk with no coordinate is no mapping: the mesh is the one of a file without the chunk (the first form of 801 dropped every face, where the base drew them)
+  const faces = [[0, 1, 2], [1, 2, 3]];
+  const empty = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces, uvs: [] }))) }));
+  const none = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces }))) }));
+  assert.match(empty.scene, /triangles 2\n/);
+  assert.equal(empty.scene, none.scene);
 });
 
 test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {

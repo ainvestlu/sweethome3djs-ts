@@ -51,7 +51,7 @@ export const OBJ_CASES = {
     'model/tex.png': PNG,
     'model/my tex.png': PNG,
   },
-  // an index of a face or a line that is zero or past what the file has: Java3D's arrays throw ArrayIndexOutOfBoundsException (obj-java-output.txt), the page drops the face (P5-T5b-7), and these files have no other, so it builds no shape
+  // an index of a face or a line that is zero or past what the file has: Java3D's arrays throw ArrayIndexOutOfBoundsException (obj-java-output.txt), the page drops the face of a bad vertex index, and these files have no other, so it builds no shape; it keeps the face of a bad texture coordinate or normal index without that attribute (P5-T5b-7)
   'obj-index-vertex': { 'm.obj': `${SQUARE}f 1 2 9\n` },
   'obj-index-zero': { 'm.obj': `${SQUARE}f 0 1 2\n` },
   'obj-index-texture': { 'm.obj': `${SQUARE}vt 0 0\nf 1/5 2/1 3/1\n` },

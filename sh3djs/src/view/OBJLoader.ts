@@ -1014,8 +1014,8 @@ class OBJLoader extends ModelLoader {
      */
     private createGroupShapes(objects: OBJLoader.ParsedObjects, group: OBJLoader.OBJGroup, appearances: Map<string, Appearance3D>,
                               sceneRoot: Group3D): void {
-        // A line or a face with an index that doesn't match what the file holds is left out (P5-T5b-7)
-        const geometries = group.geometries.filter((geometry: OBJLoader.OBJGeometry): boolean => geometry.hasValidIndices(objects));
+        // A line or a face with an index that matches no vertex is left out, one with an index that matches no texture coordinate or normal goes without them (P5-T5b-7)
+        const geometries = group.geometries.filter((geometry: OBJLoader.OBJGeometry): boolean => geometry.keepValidIndices(objects));
         let i = 0;
         while (i < geometries.length) {
             const firstGeometry = geometries[i];
@@ -1588,7 +1588,8 @@ namespace OBJLoader {
      */
     export abstract class OBJGeometry {
         public readonly vertexIndices: number[];
-        public readonly textureCoordinateIndices: number[];
+        /** None when the geometry has no texture coordinates. */
+        public textureCoordinateIndices: number[];
         public readonly material: string;
 
         public constructor(vertexIndices: number[], textureCoordinateIndices: number[], material: string) {
@@ -1598,11 +1599,14 @@ namespace OBJLoader {
         }
 
         /**
-         * Returns <code>true</code> if every index of this geometry matches a parsed vertex or texture coordinate.
+         * Returns <code>true</code> if every vertex index of this geometry matches a parsed vertex,
+         * after it dropped the texture coordinate indices if one of them matches no parsed texture coordinate.
          */
-        public hasValidIndices(objects: ParsedObjects): boolean {
-            return OBJGeometry.areValid(this.vertexIndices, objects.vertices.length)
-                && OBJGeometry.areValid(this.textureCoordinateIndices, objects.textureCoordinates.length);
+        public keepValidIndices(objects: ParsedObjects): boolean {
+            if (!OBJGeometry.areValid(this.textureCoordinateIndices, objects.textureCoordinates.length)) {
+                this.textureCoordinateIndices = [];
+            }
+            return OBJGeometry.areValid(this.vertexIndices, objects.vertices.length);
         }
 
         /**
@@ -1623,7 +1627,8 @@ namespace OBJLoader {
      * Creates a face read in an OBJ file.
      */
     export class OBJFace extends OBJGeometry {
-        public readonly normalIndices: number[];
+        /** None when the normals of the face are to be generated. */
+        public normalIndices: number[];
         public readonly smooth: boolean;
 
         public constructor(vertexIndices: number[], textureCoordinateIndices: number[], normalIndices: number[], smooth: boolean, material: string) {
@@ -1632,8 +1637,14 @@ namespace OBJLoader {
             this.smooth = smooth;
         }
 
-        public hasValidIndices(objects: ParsedObjects): boolean {
-            return super.hasValidIndices(objects) && OBJGeometry.areValid(this.normalIndices, objects.normals.length);
+        /**
+         * Does as for a line, and drops the normal indices if one of them matches no parsed normal.
+         */
+        public keepValidIndices(objects: ParsedObjects): boolean {
+            if (!OBJGeometry.areValid(this.normalIndices, objects.normals.length)) {
+                this.normalIndices = [];
+            }
+            return super.keepValidIndices(objects);
         }
     }
 
