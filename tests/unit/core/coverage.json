@@ -797,8 +797,8 @@
       "total": 574
     },
     "branches": {
-      "covered": 229,
-      "total": 229
+      "covered": 230,
+      "total": 230
     },
     "functions": {
       "covered": 30,
@@ -1886,8 +1886,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 144,
-      "total": 145
+      "covered": 145,
+      "total": 146
     },
     "functions": {
       "covered": 29,
@@ -1919,8 +1919,8 @@
       "total": 106
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 18,
+      "total": 18
     },
     "functions": {
       "covered": 5,
@@ -2480,8 +2480,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 94,
-      "total": 94
+      "covered": 93,
+      "total": 93
     },
     "functions": {
       "covered": 23,
@@ -8354,8 +8354,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 524,
-      "total": 525
+      "covered": 525,
+      "total": 526
     },
     "functions": {
       "covered": 97,
@@ -8383,12 +8383,12 @@
   },
   "sh3djs/src/view/DAELoader.ts": {
     "lines": {
-      "covered": 1252,
-      "total": 1252
+      "covered": 1227,
+      "total": 1227
     },
     "branches": {
-      "covered": 516,
-      "total": 517
+      "covered": 497,
+      "total": 498
     },
     "functions": {
       "covered": 42,
@@ -8482,16 +8482,16 @@
   },
   "sh3djs/src/view/Ground3D.ts": {
     "lines": {
-      "covered": 479,
-      "total": 479
+      "covered": 464,
+      "total": 464
     },
     "branches": {
       "covered": 94,
       "total": 95
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
     "lines": {
-      "covered": 944,
-      "total": 944
+      "covered": 906,
+      "total": 906
     },
     "branches": {
-      "covered": 266,
-      "total": 267
+      "covered": 259,
+      "total": 260
     },
     "functions": {
-      "covered": 41,
-      "total": 41
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -8581,16 +8581,16 @@
   },
   "sh3djs/src/view/Max3DSLoader.ts": {
     "lines": {
-      "covered": 1240,
-      "total": 1240
+      "covered": 1250,
+      "total": 1250
     },
     "branches": {
-      "covered": 314,
-      "total": 315
+      "covered": 323,
+      "total": 324
     },
     "functions": {
-      "covered": 50,
-      "total": 50
+      "covered": 52,
+      "total": 52
     },
     "setAside": {
       "branches": {
@@ -8647,8 +8647,8 @@
   },
   "sh3djs/src/view/ModelManager.ts": {
     "lines": {
-      "covered": 1789,
-      "total": 1789
+      "covered": 1785,
+      "total": 1785
     },
     "branches": {
       "covered": 452,
@@ -8680,12 +8680,12 @@
   },
   "sh3djs/src/view/OBJLoader.ts": {
     "lines": {
-      "covered": 1676,
-      "total": 1676
+      "covered": 1693,
+      "total": 1693
     },
     "branches": {
-      "covered": 219,
-      "total": 220
+      "covered": 224,
+      "total": 225
     },
     "functions": {
       "covered": 37,
@@ -8713,16 +8713,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 437,
-      "total": 437
+      "covered": 430,
+      "total": 430
     },
     "branches": {
       "covered": 113,
       "total": 114
     },
     "functions": {
-      "covered": 19,
-      "total": 19
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -8746,12 +8746,12 @@
   },
   "sh3djs/src/view/Polyline3D.ts": {
     "lines": {
-      "covered": 209,
-      "total": 209
+      "covered": 200,
+      "total": 200
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 35,
+      "total": 36
     },
     "functions": {
       "covered": 4,
@@ -8882,8 +8882,8 @@
       "total": 1352
     },
     "branches": {
-      "covered": 318,
-      "total": 319
+      "covered": 317,
+      "total": 318
     },
     "functions": {
       "covered": 30,
@@ -8911,16 +8911,16 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1713,
-      "total": 1713
+      "covered": 1688,
+      "total": 1688
     },
     "branches": {
-      "covered": 367,
-      "total": 372
+      "covered": 365,
+      "total": 370
     },
     "functions": {
-      "covered": 139,
-      "total": 139
+      "covered": 137,
+      "total": 137
     },
     "setAside": {
       "branches": {

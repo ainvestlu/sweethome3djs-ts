@@ -139,9 +139,6 @@ class ModelManager {
         ModelManager.MANNEQUIN_RIGHT_ANKLE_PREFIX,
         ModelManager.MANNEQUIN_RIGHT_FOOT_PREFIX];
 
-    /** The shininess of a Java 3D <code>Material</code> that was given none. */
-    private static readonly DEFAULT_SHININESS: number = 64;
-
     /** Java's <code>MINIMUM_SIZE</code>, a float. */
     private static readonly MINIMUM_SIZE: number = Math.fround(0.001);
 
@@ -1052,9 +1049,9 @@ class ModelManager {
     }
 
     /**
-     * Returns <code>true</code> if the given <code>node</code> is a transform group with a deformable name.
+     * Returns <code>true</code> if the given <code>node</code> is a transform group whose name ends with <code>DEFORMABLE_TRANSFORM_GROUP_SUFFIX</code>.
      */
-    private isDeformableGroup(node: Node3D): node is TransformGroup3D {
+    public isDeformableGroup(node: Node3D): node is TransformGroup3D {
         if (node instanceof TransformGroup3D) {
             const name = node.getName();
             return name != null && name.length >= ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX.length
@@ -1116,9 +1113,8 @@ class ModelManager {
                     | (this.getColorComponent(diffuseColor[0]) << 16)
                     | (this.getColorComponent(diffuseColor[1]) << 8)
                     | this.getColorComponent(diffuseColor[2]);
-                // A Java 3D material that sets no shininess has the default 64
-                const appearanceShininess = appearance.getShininess();
-                shininess = Math.fround((appearanceShininess != null ? appearanceShininess : ModelManager.DEFAULT_SHININESS) / 128);
+                // A material that sets no shininess is drawn without highlight: 0, where Java answers the 64 of 128 its Material has by default (P5-T9-5)
+                shininess = Math.fround((appearance.getShininess() ?? 0) / 128);
             }
             const appearanceTexture = appearance.getTextureImage();
             let texture: HomeTexture | null = null;
@@ -1495,7 +1491,7 @@ class ModelManager {
                 const geometries = node.getGeometries();
                 for (let i = 0; i < geometries.length; i++) {
                     // Java's geometries list each corner of a triangle: the vertices array of the page also holds the vertices shared or never used.
-                    // The pairs of a strip's lines count its inner vertices twice, where Java's strip counts them once (P5-T5-6)
+                    // The pairs of a strip's lines count its inner vertices twice, where Java's strip counts them once (P5-T5-13)
                     count += geometries[i].vertexIndices.length;
                 }
             }
@@ -1717,7 +1713,7 @@ class ModelManager {
     }
 
     /**
-     * Returns a float that is positive when vertex2 is left of the line from vertex0 to vertex1, computed in floats.
+     * Returns a number that is positive when vertex2 is left of the line from vertex0 to vertex1, computed in doubles (P5-T5-11).
      */
     private isLeft(vertex0: Float32Array, vertex1: Float32Array, vertex2: Float32Array): number {
         return (vertex1[0] - vertex0[0]) * (vertex2[1] - vertex0[1])

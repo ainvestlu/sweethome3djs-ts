@@ -2,8 +2,8 @@
 //
 // The oracle is the Java DAELoader of bb90e71 on Java3D 1.6.2 (tests/unit/fixtures/page/models/3ds-dae-java-output.txt holds the program and the scene it builds for the corpus' DAE models and for
 // tests/unit/support/dae-cases.mjs). The page's scene must be the node tree of Java's (the same transforms, in the same order) with the same shapes, each with the same appearance and the same
-// triangles and segments, with the same positions and texture coordinates: the normals are left out, because the page's GeometryInfo3D and Java3D's NormalGenerator differ there (carry item 99),
-// except for the models whose file gives them. A file Java refuses gives the empty scene (P5-T4-3), a DOCTYPE does too (P5-T4-4), and a polygon's hole is a polygon of its own (P5-T4-5).
+// triangles and segments, with the same positions, normals and texture coordinates: the normals are left out only for the five cases where the page's GeometryInfo3D and Java3D's NormalGenerator
+// differ (carry item 99). A file Java refuses gives the empty scene (P5-T4-3), a DOCTYPE does too (P5-T4-4), and a polygon's hole is a polygon of its own (P5-T4-5).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,13 +11,13 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { DAE_CASES, archiveOfCase, daeCases, collada, geometry, library, scene, source } from '../support/dae-cases.mjs';
+import { DAE_CASES, archiveOfCase, daeCases, collada, geometry, instance, library, scene, source } from '../support/dae-cases.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 const JAVA = parseDump(fs.readFileSync(path.join(CORPUS_DIR, '3ds-dae-java-output.txt'), 'utf8'));
 const CASES = [...corpusFolders().filter(({ name }) => name.startsWith('dae-')).map(({ name, files }) => ({ name, bytes: archiveOf(files) })), ...daeCases()];
-// the files that give their normals: the page's scene must have Java's normals, not only its triangles
-const WITH_NORMALS = ['dae-triangles', 'dae-normals-in-vertices', 'dae-normals-order'];
+// the cases whose normals are generated, and not as Java3D generates them (carry item 99): compared without them
+const GENERATED_NORMALS = ['dae-no-normals', 'dae-strips-fans', 'dae-polygons', 'dae-effects', 'dae-float-garbage'];
 // the cases the page does not read as Java does, each ruled
 const RULED = ['dae-doctype', 'dae-polygons-hole', 'dae-undeclared-latin1'];
 // the cases where Java refuses the file or builds another scene and the page, by the owner's decision, does not (P5-T5b), each pinned by its own test below
@@ -36,6 +36,7 @@ const primitiveGeometry = (id, tag, indices) => geometry(id, `${source(`${id}-po
   + `<${tag} count="1"><input semantic="VERTEX" source="#${id}-vert" offset="0"/>${indices}</${tag}>`);
 const triangle = (id) => primitiveGeometry(id, 'triangles', '<p>0 1 2</p>');
 const inline = (geometries, nodes) => loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': collada(`${library('geometries', geometries)}${scene(nodes)}`) }));
+const shapesOf = (node) => (node.getChildren === undefined ? [node] : [...node.getChildren()].flatMap(shapesOf));
 const place = (id) => `<instance_geometry url="#${id}"/>`;
 
 test('the corpus and the cases: the page builds the scene Java builds (nodes, shapes, appearances, triangles, segments, positions and texture coordinates), or the empty scene where Java refuses the file', () => {
@@ -52,7 +53,9 @@ test('the corpus and the cases: the page builds the scene Java builds (nodes, sh
       assert.equal(shapeCount(lines(outcome)), 0, name);
     } else if (!RULED.includes(name) && !OWNER_RULED.includes(name)) {
       assert.deepEqual(skeleton(lines(outcome)), skeleton(java), name);
-      assert.deepEqual(unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals: WITH_NORMALS.includes(name), ordered: true }), [], name);
+      const unmatched = (normals) => unmatchedShapes(lines(outcome), java, { appearance: APPEARANCE, normals, ordered: true });
+      assert.deepEqual(unmatched(!GENERATED_NORMALS.includes(name)), [], name);
+      assert.equal(unmatched(true).length > 0, GENERATED_NORMALS.includes(name), `${name}: its normals are Java's, compare them`);
       compared++;
     }
   }
@@ -224,22 +227,23 @@ const inputGeometry = (id, tag, indices, { normals = false, texture = false, hea
 const oneGeometry = (geometries) => inline(geometries + triangle('z'), `<node id="a" name="a">${place('g')}</node><node id="b" name="b">${place('z')}</node>`);
 const countOf = (outcome, kind) => [...outcome.scene.matchAll(new RegExp(`${kind} (\\d+)\\n`, 'g'))].map((match) => Number(match[1]));
 
-test('a face or a segment with a vertex, normal or texture coordinate index past its source is dropped and the rest of the file loads, where the renderer would break on it (P5-T5b-10, defect 801)', () => {
+test('a face or a segment with a vertex index past its source is dropped, one with a bad normal or texture coordinate index goes without them, and the rest of the file loads, where the renderer would break on it (P5-T5b-10, defect 801)', () => {
   // base DAELoader.js and the page before this defect passed the indices through: a vertex index past the vertices threw a TypeError that the catch of the parse turned into the empty scene for the whole file, and a normal or a
   // texture coordinate one gave a geometry whose index reached nothing (the dump shows `?`), which HTMLCanvas3D.prepareBuffer cannot draw; Java3D refuses the file
   const cases = {
-    'a vertex': ['<p>0 1 2 0 1 9</p>', {}],
-    'a normal': ['<p>0 0 1 0 2 1  0 0 1 0 2 7</p>', { normals: true }],
-    'a texture coordinate': ['<p>0 0 1 0 2 1  0 0 1 0 2 9</p>', { texture: true }],
-    'a negative one': ['<p>0 0 1 0 2 1  0 0 1 0 2 -1</p>', { normals: true }],
+    'a vertex': ['<p>0 1 2 0 1 9</p>', {}, [1, 1]],
+    'a vertex and a normal': ['<p>0 0 1 0 2 1  0 0 1 0 9 7</p>', { normals: true }, [1, 1]],
+    'a normal': ['<p>0 0 1 0 2 1  0 0 1 0 2 7</p>', { normals: true }, [1, 1, 1]],
+    'a texture coordinate': ['<p>0 0 1 0 2 1  0 0 1 0 2 9</p>', { texture: true }, [1, 1, 1]],
+    'a negative one': ['<p>0 0 1 0 2 1  0 0 1 0 2 -1</p>', { normals: true }, [1, 1, 1]],
   };
-  for (const [kind, [indices, options]] of Object.entries(cases)) {
+  for (const [kind, [indices, options, triangles]] of Object.entries(cases)) {
     // two triangles, the second with the bad index, then a good triangle in the geometry of another node
     const outcome = oneGeometry(inputGeometry('g', 'triangles', indices, options));
     assert.deepEqual(outcome.thrown, [], kind);
     assert.equal(outcome.calls.join(), 'modelLoaded', kind);
-    assert.equal(shapeCount(lines(outcome)), 2, kind);
-    assert.deepEqual(countOf(outcome, 'triangles'), [1, 1], kind);
+    assert.equal(shapeCount(lines(outcome)), triangles.length, kind);
+    assert.deepEqual(countOf(outcome, 'triangles'), triangles, kind);
     assert.doesNotMatch(outcome.scene, /\?/, kind);
   }
   // a primitive left with nothing is skipped (797) and the other geometries load
@@ -272,21 +276,42 @@ test('a face or a segment with a vertex, normal or texture coordinate index past
   assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'triangles', '<p>0 1 2</p>')), 'triangles'), [1, 1]);
 });
 
-// the index lines of the first shape of a dump, as `name -> numbers`
-const indexLines = (outcome) => Object.fromEntries(['coordinateIndices', 'normalIndices', 'textureCoordinateIndices'].map((name) => [name, (outcome.scene.match(new RegExp(`${name} (.*)\\n`)) || [])[1]]));
+// the index lines of a shape of a dump (the first one by default), as `name -> numbers`
+const indexLines = (outcome, shape = 0) => Object.fromEntries(['coordinateIndices', 'normalIndices', 'textureCoordinateIndices'].map((name) => [name, [...outcome.scene.matchAll(new RegExp(`${name} (.*)\\n`, 'g'))].map((match) => match[1])[shape]]));
 
-test('a triangle with a bad normal index is dropped and the others keep their own vertex, normal and texture coordinate (P5-T5b-10, defect 801)', () => {
+test('a triangle with a bad normal index gets generated normals and the others keep their own vertex and normal (P5-T5b-10, defect 801)', () => {
   // corners are written vertex, normal; the second triangle has a normal past the two there are
   const outcome = oneGeometry(inputGeometry('g', 'triangles', '<p>0 0  1 1  2 0   3 5  4 1  0 0   4 1  3 0  2 1</p>', { normals: true }));
-  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1]);
+  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1, 1]);
   assert.deepEqual(indexLines(outcome), { coordinateIndices: '0 1 2 4 3 2', normalIndices: '0 1 0 1 0 1', textureCoordinateIndices: '-' });
+  assert.deepEqual(indexLines(outcome, 1), { coordinateIndices: '3 4 0', normalIndices: '0 1 2', textureCoordinateIndices: '-' });
 });
 
-test('a triangle with a bad texture coordinate index is dropped and the others keep their own vertex, normal and texture coordinate (P5-T5b-10, defect 801)', () => {
+test('a triangle with a bad texture coordinate index keeps its vertices and normals, and the others their texture coordinates too (P5-T5b-10, defect 801)', () => {
   // corners are written vertex, normal, texture coordinate; the second triangle has a texture coordinate past the three there are
   const outcome = oneGeometry(inputGeometry('g', 'triangles', '<p>0 0 0  1 1 1  2 0 2   3 0 9  4 1 1  0 0 2   4 1 2  3 0 0  2 1 1</p>', { normals: true, texture: true }));
-  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1]);
+  assert.deepEqual(countOf(outcome, 'triangles'), [2, 1, 1]);
   assert.deepEqual(indexLines(outcome), { coordinateIndices: '0 1 2 4 3 2', normalIndices: '0 1 0 1 0 1', textureCoordinateIndices: '0 1 2 2 0 1' });
+  assert.deepEqual(indexLines(outcome, 1), { coordinateIndices: '3 4 0', normalIndices: '0 1 0', textureCoordinateIndices: '-' });
+  // a polygon of another size than its neighbours, a triangle of a strip and a segment keep theirs the same way
+  assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'polylist', '<vcount>4 3</vcount><p>0 0 1 1 2 2 3 9  0 0 1 1 2 2</p>', { texture: true })), 'triangles'), [2, 1, 1]);
+  const strip = oneGeometry(inputGeometry('g', 'tristrips', '<p>0 0 1 1 2 2 3 9</p>', { texture: true }));
+  assert.deepEqual([indexLines(strip).coordinateIndices, indexLines(strip).textureCoordinateIndices], ['0 1 2', '0 1 2']);
+  assert.deepEqual([indexLines(strip, 1).coordinateIndices, indexLines(strip, 1).textureCoordinateIndices], ['1 3 2', '-']);
+  assert.deepEqual(countOf(oneGeometry(inputGeometry('g', 'lines', '<p>0 0 1 1  1 1 2 9</p>', { texture: true })), 'segments'), [1, 1]);
+});
+
+test('a primitive whose normal or texture coordinate source holds no value is drawn without them, or with generated normals, as if it did not name the source (P5-T5b-10, defect 801)', () => {
+  // the first form of 801 dropped every face, so the file was refused, where the base drew it (6 corners in both cases)
+  for (const [kind, semantic, size] of [['texture coordinates', 'TEXCOORD', 2], ['normals', 'NORMAL', 3]]) {
+    const square = (sources, input, indices) => oneGeometry(geometry('g', `${source('g-pos', POINTS)}${sources}<vertices id="g-vert"><input semantic="POSITION" source="#g-pos"/></vertices>`
+      + `<triangles count="2"><input semantic="VERTEX" source="#g-vert" offset="0"/>${input}<p>${indices}</p></triangles>`));
+    const outcome = square(source('g-none', [], size), `<input semantic="${semantic}" source="#g-none" offset="1"/>`, '0 0 1 1 2 2  0 0 2 2 3 3');
+    assert.equal(outcome.calls.join(), 'modelLoaded', kind);
+    assert.deepEqual(countOf(outcome, 'triangles'), [2, 1], kind);
+    assert.doesNotMatch(outcome.scene, /\?/, kind);
+    assert.equal(outcome.scene, square('', '', '0 1 2  0 2 3').scene, kind);
+  }
 });
 
 test('a strip or a fan loses only the triangles that use a bad index, and the kept triangles of a strip keep their winding (P5-T5b-10, defect 801)', () => {
@@ -374,4 +399,23 @@ test('a material without a name sets the name of its appearance to null, as the 
   // base DAELoader.js:408 called appearance.setName(handler.materialNames [...]) whatever the name was: the appearance two materials share ends with the name of the last
   const appearanceNames = names(loadCase('material-no-name').model).filter((name) => typeof name === 'string' && name.startsWith('appearance '));
   assert.deepEqual(appearanceNames, ['appearance null', 'appearance null']);
+});
+
+test('a material is drawn on both faces for the double_sided of the three profiles Java knows, and of no other', () => {
+  const effects = DAE_CASES.effects['model.dae'];
+  const other = '<technique profile="OTHER"><double_sided>1';
+  assert.equal(effects.split(other).length, 2);
+  const culled = (profile) => {
+    const outcome = loadWith(modelPage(), 'DAELoader', archiveOfCase({ 'model.dae': effects.replace(other, other.replace('OTHER', profile)) }));
+    // the case draws one shape per effect, this one is the tenth
+    return shapesOf(outcome.model)[9].getAppearance().getCullFace();
+  };
+  assert.deepEqual(['GOOGLEEARTH', 'MAX3D', 'MAYA', 'OTHER'].map(culled), [0, 0, 0, undefined]);
+});
+
+test('the shapes of one named instance of a geometry are told apart by a suffix', () => {
+  const primitive = '<triangles count="1"><input semantic="VERTEX" source="#g-vert" offset="0"/><p>0 1 2</p></triangles>';
+  const body = `${source('g-pos', POINTS)}<vertices id="g-vert"><input semantic="POSITION" source="#g-pos"/></vertices>${primitive.repeat(3)}`;
+  const outcome = inline(geometry('g', body), instance('g', 'desk'));
+  assert.deepEqual(shapesOf(outcome.model).map((shape) => shape.getName()), ['desk', 'desk_1', 'desk_2']);
 });

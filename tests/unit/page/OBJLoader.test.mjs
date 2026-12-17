@@ -14,9 +14,10 @@ import { appearancesOf, loadObj, objCases, archiveOfCase, positionDigest, shapeK
 
 const FIXTURES = path.join(CORPUS_DIR);
 const JAVA = parseDump(fs.readFileSync(path.join(FIXTURES, 'obj-java-output.txt'), 'utf8'));
-// the case Java refuses and the page loads, by the owner's decision (P5-T5b-1, -7), pinned by its own test below; the five obj-index-* cases hold one bad face each, so the page's scene is empty as Java's refusal
-const OWNER_RULED = ['obj-bad-numbers'];
+// the cases Java refuses and the page loads, by the owner's decision (P5-T5b-1, -7), pinned by their own tests below; the other three obj-index-* cases hold one face with a bad vertex index each, so the page's scene is empty as Java's refusal
+const OWNER_RULED = ['obj-bad-numbers', 'obj-index-texture', 'obj-index-normal'];
 const TRIANGLE = 'v 0 0 0\nv 10 0 0\nv 0 10 0\n';
+const SQUARE = 'v 0 0 0\nv 10 0 0\nv 10 10 0\nv 0 10 0\n';
 
 /** The shapes of the scene the page's OBJLoader builds for the files (name to text), or the outcome's error. */
 const load = (files) => loadObj(modelPage(), archiveOfCase(files));
@@ -36,7 +37,7 @@ test('the corpus and the extra cases: the page builds the scene Java builds (pos
     } else if (OWNER_RULED.includes(name)) {
       assert.equal(java.some((line) => line.trim().startsWith('!')), true, name);
     } else if (java.some((line) => line.trim().startsWith('!'))) {
-      // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers loads, its bad faces dropped, P5-T5b-7): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
+      // Java's loader throws (ArrayIndexOutOfBoundsException for an index; IncorrectFormatException for a number, which the page reads as 0: obj-bad-numbers loads, its bad faces dropped, P5-T5b-1): the page's gives the empty scene, which is what ModelManager turns into "Unsupported 3D format"
       assert.equal(shapeCount(outcome), 0, name);
     } else {
       const page = outcome.scene.split('\n');
@@ -78,7 +79,7 @@ test('the illumination: a material with illum 0 or 1 has no specular colour and 
   assert.ok(sameAppearance(a, 'appearance specular=0.0 0.0 0.0 shininess=1.0'));
 });
 
-test('a number that does not parse, or is missing, reads as 0 and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
+test('a number with nothing to read, or missing, reads as 0 and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-1, defects 744 and 796)', () => {
   // Java: Float.parseFloat throws, OBJLoader.java turns it into IncorrectFormatException (obj-bad-numbers of obj-java-output.txt: "Found abc instead of a number at line 3"); base OBJLoader.js:1441 (parseNumber) parsed with parseFloat
   // (a NaN or the digits before the letters). The owner's rule: a model with a few broken bits loads the rest, and an unreadable number is 0, as Java's loader does for a COLLADA array (defect 770)
   const positionOf = (line) => load({ 'm.obj': `${TRIANGLE}${line}\nvn 0 0 1\nf 1//1 2//1 3//1\n` });
@@ -104,6 +105,16 @@ test('a number that does not parse, or is missing, reads as 0 and the rest of th
   const missing = load({ 'm.obj': `${TRIANGLE}v 10 5\nf 1 2 4\n` });
   const five = load({ 'm.obj': `${TRIANGLE}v 10 5 0\nf 1 2 4\n` });
   assert.deepEqual(shapeKeys(missing.scene.split('\n')), shapeKeys(five.scene.split('\n')));
+  // a comma between digits, the only one of its text, is a decimal comma (defect 842: 796's first form read 0, so nothing was visible of a file written with decimal commas, and the base read the 10 of 10,5)
+  const pointOf = (text) => load({ 'm.obj': `v 0 0 0\nv 100 0 0\nv 0 ${text} 0\nf 1 2 3\n` }).scene;
+  for (const [text, number] of [['10,5', '10.5'], ['-0,25', '-0.25'], ['1,5e1', '15'], ['10,5x', '10.5'],
+    // otherwise what stands in front of the first bad character counts, as at the base
+    ['3x', '3'], ['1.#QNAN0', '1'], ['2e', '2'], ['1,000,5', '1'], ['12,', '12'], ['4,x', '4'], ['7.5.2', '7.5'], ['1.5,2.5', '1.5']]) {
+    assert.equal(pointOf(text), pointOf(number), text);
+  }
+  for (const text of [',5', 'abc', 'x3', '-', 'NaNx', 'Infinityx', '1e400']) {
+    assert.equal(pointOf(text), pointOf('0'), text);
+  }
   // a number as Java reads it keeps its exact parse: exponent, sign, a trailing f or d, hexadecimal float
   const good = load({ 'm.obj': 'v 0 0 0\nv 1E1 0 0\nv 0 +1.0e1f 0\nf 1 2 3\n' });
   assert.equal(shapeCount(good), 1);
@@ -130,6 +141,8 @@ test('a material line whose number cannot be read is ignored, and the material k
   assert.match(sceneOf('newmtl a\nKa 1 x 1\n'), /material=- /);
   assert.match(sceneOf('newmtl a\nKs 1 1 q\n'), /material=- /);
   assert.match(sceneOf('newmtl a\nKs 0.6 0.6 0.6\nNs x\n'), /specular=0\.6 0\.6 0\.6 shininess=-/);
+  // a decimal comma, and what stands in front of a bad character, are read as in a vertex (defect 842)
+  assert.match(sceneOf('newmtl a\nKd 0,2 0,3 0.4x\nd 0,25\n'), /diffuse=0\.2 0\.3 0\.4 .*transparency=0\.75 /);
   // an unreadable `d`, a bare `d` and `d -halo` leave the material opaque
   for (const line of ['d q', 'd', 'd -halo 0.5', 'd -halo x']) {
     assert.match(sceneOf(`newmtl a\n${line}\n`), /transparency=- /, line);
@@ -147,10 +160,10 @@ test('a material line whose number cannot be read is ignored, and the material k
   assert.match(sceneOf('newmtl b\nKd 0.2 0.2 0.2\nNs x\nnewmtl a\nKd 0.5 0.5 0.5\nKd 0.4 q 0.4\nd 0.5\n'), /diffuse=0\.5 0\.5 0\.5 .*transparency=0\.5 /);
 });
 
-test('a line or a face with an index that is unreadable, zero or past what the file has is dropped and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-7, defects 745 and 799)', () => {
+test('a line or a face with a vertex index that is unreadable, zero or past what the file has is dropped and the rest of the model loads, where Java refuses the file (owner-ruled, P5-T5b-7, defects 745 and 799)', () => {
   // Java3D's arrays throw ArrayIndexOutOfBoundsException for each (the obj-index-* cases of obj-java-output.txt); base OBJLoader.js:1320-1368 pushed `parseInteger(...) - 1` unchecked, `vertices [index]` was undefined and the
   // triangulator threw a TypeError inside the timer, so the observer was never told and the loader's queue stayed busy (the hang of defect 745, fixed). Defect 799: the bad face is dropped, the good ones are built
-  for (const face of ['f 1 2 9', 'f 0 1 2', 'f 1/5 2/1 3/1', 'f 1//3 2//3 3//3', 'f 1 2 x', 'f 1 2 3.5', 'f 1/x 2/1 3/1', 'f 1//y 2//1 3//1', 'l 1 7', 'l 1 x']) {
+  for (const face of ['f 1 2 9', 'f 0 1 2', 'f 1 2 x', 'f 1 2 3.5', 'f 1/1/1 2/1/1 9/1/1', 'l 1 7', 'l 1 x', 'l 1/1 7/1']) {
     const outcome = load({ 'm.obj': `${TRIANGLE}vt 0 0\nvn 0 0 1\n${face}\nf 1 2 3\n` });
     assert.deepEqual(outcome.thrown, [], face);
     assert.equal(outcome.calls.join(), 'modelLoaded', face);
@@ -170,6 +183,39 @@ test('a line or a face with an index that is unreadable, zero or past what the f
   const mixed = load({ 'm.obj': `${TRIANGLE}v 10 10 0\nf 1 2 3\nf 1 2 9\nf 2 4 3\n` });
   const clean = load({ 'm.obj': `${TRIANGLE}v 10 10 0\nf 1 2 3\nf 2 4 3\n` });
   assert.deepEqual(shapeKeys(mixed.scene.split('\n')), shapeKeys(clean.scene.split('\n')));
+});
+
+test('faces that cite texture coordinates or normals the file does not have are drawn without them, or with generated normals, as if they did not cite them (owner-ruled, P5-T5b-7, defect 799)', () => {
+  // the first form of 799 dropped them all, so a file without a `vt` or a `vn` line was refused, where the base drew it (measured: 6 corners in the three cases, at the base and here)
+  const VT = 'vt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\n';
+  const VN = 'vn 0 0 1\n';
+  const square = (head, corner) => load({ 'm.obj': `${SQUARE}${head}f ${corner(1)} ${corner(2)} ${corner(3)}\nf ${corner(1)} ${corner(3)} ${corner(4)}\n` });
+  const cited = (index) => `${index}/${index}/1`;
+  for (const [kind, head, corner] of [['no vt line', VN, (index) => `${index}//1`], ['no vn line', VT, (index) => `${index}/${index}`], ['neither', '', (index) => `${index}`]]) {
+    const outcome = square(head, cited);
+    assert.deepEqual(outcome.thrown, [], kind);
+    assert.equal(outcome.calls.join(), 'modelLoaded', kind);
+    assert.match(outcome.scene, /triangles 2\n/, kind);
+    assert.doesNotMatch(outcome.scene, /\?/, kind);
+    assert.equal(outcome.scene, square(head, corner).scene, kind);
+  }
+});
+
+test('a face or a line whose only bad index is a texture or a normal one keeps its shape without that attribute (owner-ruled, P5-T5b-7, defect 799)', () => {
+  const HEAD = `${SQUARE}vt 0 0\nvt 1 0\nvt 1 1\nvn 0 0 1\n`;
+  const good = 'f 1/1/1 2/2/1 3/3/1\n';
+  // each bad face or line, and the same one written without what it cites wrongly
+  for (const [bad, without] of [['f 1/1/1 3/3/1 4/4/1', 'f 1//1 3//1 4//1'], ['f 1/x/1 3/3/1 4/1/1', 'f 1//1 3//1 4//1'], ['f 1/1/1 3/3/1 4/1/2', 'f 1/1 3/3 4/1'], ['f 1/1/1 3/3/y 4/1/1', 'f 1/1 3/3 4/1'],
+    ['f 1/1/1 3/3/0 4/9/1', 'f 1 3 4'], ['l 1/1 3/4', 'l 1 3']]) {
+    for (const others of ['', good]) {
+      const outcome = load({ 'm.obj': `${HEAD}${others}${bad}\n` });
+      assert.deepEqual(outcome.thrown, [], bad);
+      assert.equal(outcome.calls.join(), 'modelLoaded', bad);
+      assert.doesNotMatch(outcome.scene, /\?/, bad);
+      assert.equal(shapeCount(outcome), others === '' ? 1 : 2, bad);
+      assert.equal(outcome.scene, load({ 'm.obj': `${HEAD}${others}${without}\n` }).scene, bad);
+    }
+  }
 });
 
 test('an illumination model that is not an integer, or is missing its number, is ignored and the material keeps its other lines (owner-ruled, P5-T5b-8, defect 800)', () => {
@@ -517,4 +563,27 @@ test('an observer whose modelError throws does not stop the queue, and one told 
   drain(thrown);
   assert.deepEqual([told, thrown], [['a loaded'], ['observer again']]);
   assert.equal(loader.parserBusy, false);
+});
+
+test('the model of an archive is the entry with the extension of the loader, in any case of letters, wherever it is in the archive', () => {
+  const outcome = load({ 'a-readme.txt': 'no model', 'MODEL.OBJ': `${TRIANGLE}f 1 2 3\n` });
+  assert.deepEqual(outcome.thrown, []);
+  assert.equal(shapeCount(outcome), 1);
+});
+
+test('the image of a texture says whether it is transparent: the canvas sorts and draws its shapes after the others', () => {
+  // PNG files of one pixel: RGB (colour type 2), RGB with alpha (6), and a palette (3) with transparent colours (a tRNS chunk)
+  const png = (...chunks) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), ...chunks.map(([type, data]) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    return Buffer.concat([length, Buffer.from(type), Buffer.from(data), Buffer.alloc(4)]);
+  }), Buffer.alloc(12)]);
+  const header = (type) => ['IHDR', [0, 0, 0, 1, 0, 0, 0, 1, 8, type, 0, 0, 0]];
+  for (const [name, image, transparent] of [['opaque', png(header(2), ['IDAT', [0]]), false], ['alpha', png(header(6), ['IDAT', [0]]), true],
+    ['palette', png(header(3), ['PLTE', [0, 0, 0]], ['tRNS', [0]], ['IDAT', [0]]), true]]) {
+    const outcome = loadObj(modelPage(), archiveOfCase({
+      'm.obj': `mtllib m.mtl\n${TRIANGLE}usemtl a\nf 1 2 3\n`, 'm.mtl': 'newmtl a\nmap_Kd tex.png\n', 'tex.png': image,
+    }));
+    assert.equal(outcome.model.children[0].getAppearance().getTextureImage().transparent, transparent, name);
+  }
 });

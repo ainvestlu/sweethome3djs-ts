@@ -26,11 +26,11 @@
  * @author Emmanuel Puybaret
  */
 abstract class ModelLoader {
-    // Constants used to follow model loading progression (moved from Node3D)
-    public static readonly READING_MODEL: string = Node3D.READING_MODEL;
-    public static readonly PARSING_MODEL: string = Node3D.PARSING_MODEL;
-    public static readonly BUILDING_MODEL: string = Node3D.BUILDING_MODEL;
-    public static readonly BINDING_MODEL: string = Node3D.BINDING_MODEL;
+    // Constants used to follow model loading progression
+    public static readonly READING_MODEL: string = "Reading model";
+    public static readonly PARSING_MODEL: string = "Parsing model";
+    public static readonly BUILDING_MODEL: string = "Building model";
+    public static readonly BINDING_MODEL: string = "Binding model";
 
     private readonly modelExtension: string;
     private parserBusy: boolean;

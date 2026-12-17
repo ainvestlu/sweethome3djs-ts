@@ -50,13 +50,31 @@ test('the selection shape is drawn only while the 3D view allows editing and the
   assert.equal(hidden('pl5.2'), false);
 });
 
-test('a polyline with a single point has no outline to build: the build is refused with a RangeError', async () => {
+test('defect 841: a polyline of fewer than two points draws nothing, where the base throws, and is drawn again with a second point', async () => {
+  // base: Polyline3D.js:87 `Math.atan2(firstPoint[1] - secondPoint[1], ...)` with secondPoint null: a TypeError; HomeComponent3D.updateObjects clears its queue after the last update, so
+  // one that throws left every 3D update that followed undone
   const { loadScenePage } = await import('../support/scene-dump.mjs');
   const { APPLICATION } = await import('../support/scene-cases.mjs');
   const { javaDefaultPreferences } = await import('../support/test-preferences.mjs');
   const page = loadScenePage(APPLICATION);
   const home = new page.Home();
-  const polyline = new page.Polyline([[0, 0]]);
-  polyline.setVisibleIn3D(true);
-  assert.throws(() => new page.Polyline3D(polyline, home, javaDefaultPreferences(page), true), { name: 'RangeError', message: 'A polyline shape has at least two points' });
+  const build = (points, setup = () => {}) => {
+    const polyline = new page.Polyline(points);
+    polyline.setVisibleIn3D(true);
+    setup(polyline);
+    return { polyline, branch: new page.Polyline3D(polyline, home, javaDefaultPreferences(page), true) };
+  };
+  for (const points of [[], [[0, 0]]]) {
+    assert.equal(build(points).branch.getChildren().length, 0);
+    assert.equal(build(points, (polyline) => polyline.setClosedPath(true)).branch.getChildren().length, 0);
+    assert.equal(build(points, (polyline) => polyline.setJoinStyle(page.Polyline.JoinStyle.CURVED)).branch.getChildren().length, 0);
+  }
+  const { polyline, branch } = build([[0, 0], [100, 0]]);
+  assert.equal(branch.getChildren().length, 1);
+  polyline.setPoints([[0, 0]]);
+  branch.update();
+  assert.equal(branch.getChildren().length, 0);
+  polyline.setPoints([[0, 0], [100, 0]]);
+  branch.update();
+  assert.equal(branch.getChildren().length, 1);
 });

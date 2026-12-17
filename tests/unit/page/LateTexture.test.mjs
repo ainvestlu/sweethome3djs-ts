@@ -1,7 +1,7 @@
 // Defect 837 (page-code wave, plan 5, Task 8): a texture that arrives after its appearance was given a colour, no texture or another texture is ignored, in the one helper
 // the builders share (Object3DBranch: loadAppearanceTexture, clearAppearanceTexture) and in the piece of furniture, which counts it for its loading end all the same.
 // The base set the image whenever it arrived (Wall3D.js, Room3D.js, Ground3D.js, HomePieceOfFurniture3D.js, as Java's texture observers do): the colour or the texture chosen last
-// was overwritten until the next update. The texture manager is held: its observers are kept and answered by hand, in the order the test wants.
+// was overwritten until the next update. Defect 840 (Task 9) is the same for the background image of the ground, which has its own observer. The texture manager is held: its observers are kept and answered by hand, in the order the test wants.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadScenePage } from '../support/scene-dump.mjs';
@@ -126,3 +126,60 @@ for (const [name, make] of Object.entries(builders())) {
     assert.ok(found.length > 0 && found.every((image) => image === wait), 'the texture chosen last stays');
   });
 }
+
+/** A ground with a background image `one` that loads, its area (holes taken off), and the rectangle its background image is drawn on (`null` when it is not visible). */
+function groundWithImage() {
+  const held = heldPage();
+  const { page, pending } = held;
+  const home = new page.Home();
+  home.getEnvironment().setBackgroundImageVisibleOnGround3D(true);
+  const image = (name) => new page.BackgroundImage(new page.URLContent(`http://textures.test/${name}.png`), 100, 0, 0, 100, 0, 0, 0, true);
+  home.setBackgroundImage(image('one'));
+  const ground = new page.Ground3D(home, -1000, -1000, 2000, 2000, false);
+  const area = () => {
+    const { vertices, vertexIndices } = ground.getChild(0).getGeometries()[0];
+    let sum = 0;
+    for (let i = 0; i < vertexIndices.length; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => vertices[vertexIndices[i + k]]);
+      sum += Math.abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])) / 2;
+    }
+    return Math.round(sum);
+  };
+  const quad = () => ground.getChild(1).getChild(0).getAppearance();
+  return { page, pending, home, image, ground, area, quad };
+}
+
+test('defect 840: the background image of the ground that arrives after it was removed digs no hole in the ground, loaded or not', () => {
+  // base: Ground3D.js:116-136, an observer with no check: the area of the ground went from 4000000 to 3999975, under an image that is not visible
+  for (const arrives of ['textureUpdated', 'textureError']) {
+    const { page, pending, home, ground, area, quad } = groundWithImage();
+    const [first] = pending.splice(0);
+    home.setBackgroundImage(null);
+    ground.update();
+    assert.equal(area(), 4000000);
+    first[arrives]({ width: 5, height: 5 });
+    assert.equal(area(), 4000000, arrives);
+    assert.ok(quad().isVisible() === false && quad().getTextureImage() == null, arrives);
+    assert.ok(page.TextureManager.getInstance().getErrorImage() != null);
+  }
+});
+
+test('defect 840: the background image chosen last stays, whatever the order in which the images arrive', () => {
+  const { pending, home, image, ground, area, quad } = groundWithImage();
+  const [first] = pending.splice(0);
+  home.setBackgroundImage(image('two'));
+  ground.update();
+  const [second] = pending.splice(0);
+  const a = { width: 5, height: 5 };
+  const b = { width: 10, height: 10 };
+  second.textureUpdated(b);
+  assert.equal(area(), 4000000 - 100);
+  first.textureUpdated(a);
+  assert.equal(area(), 4000000 - 100);
+  assert.ok(quad().getTextureImage() === b && quad().isVisible());
+  // an image that fails shows the error image in its place, as before
+  home.setBackgroundImage(image('three'));
+  ground.update();
+  pending.splice(0)[0].textureError();
+  assert.notEqual(quad().getTextureImage(), b);
+});

@@ -12,7 +12,8 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { MAX3DS_CASES, archiveOfCase, editor, file, max3dsCases, mesh } from '../support/max3ds-cases.mjs';
+import { ID, MAX3DS_CASES, archiveOfCase, editor, file, material, max3dsCases, mesh } from '../support/max3ds-cases.mjs';
+import { chunk, f32 } from '../support/make-3ds.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 // the cases where Java builds another scene than the page, by the owner's decision (P5-T5b-4: a material defined twice gives its faces the last definition), pinned by the test of defect 776
@@ -139,15 +140,27 @@ test('a face with a vertex index past the vertices is dropped, a mesh left with 
   assert.equal(shapeCount(lines(outcome)), 2);
   const clean = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('part', { vertices: triangle, faces: [[0, 1, 2]] }), mesh('good', { vertices: triangle, faces: [[0, 1, 2]] }))) }));
   assert.deepEqual(unmatchedShapes(lines(outcome), lines(clean)), []);
-  // a face whose index is past the texture coordinates, which the shape reads with the vertex indices, is dropped too (defect 801)
+});
+
+test('a face with an index past the texture coordinates of its mesh, read with the vertex indices, keeps its shape without them (owner-ruled, P5-T5b-10, defect 801)', () => {
   const square = [[0, 0, 0], [10, 0, 0], [0, 10, 0], [10, 10, 0]];
   const uvs = [[0, 0], [1, 0], [0, 1]];
   const short = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2], [1, 2, 3]], uvs }))) }));
-  const whole = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[0, 1, 2]], uvs }))) }));
   assert.equal(short.calls.join(), 'modelLoaded');
-  assert.equal(shapeCount(lines(short)), 1);
   assert.doesNotMatch(short.scene, /\?/);
-  assert.deepEqual(unmatchedShapes(lines(short), lines(whole)), []);
+  // two shapes of the mesh, the first with its texture coordinates, whatever the order of the faces in the file
+  const uvLines = (outcome) => [...outcome.scene.matchAll(/textureCoordinateIndices (.*)\n/g)].map((match) => match[1]);
+  assert.deepEqual([...short.scene.matchAll(/triangles (\d+)\n/g)].map((match) => match[1]), ['1', '1']);
+  assert.deepEqual(uvLines(short), ['0 1 2', '-']);
+  const reversed = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces: [[1, 2, 3], [0, 1, 2], [2, 1, 3]], uvs }))) }));
+  assert.deepEqual([...reversed.scene.matchAll(/triangles (\d+)\n/g)].map((match) => match[1]), ['1', '2']);
+  assert.deepEqual(uvLines(reversed), ['0 1 2', '-']);
+  // a mapping chunk with no coordinate is no mapping: the mesh is the one of a file without the chunk (the first form of 801 dropped every face, where the base drew them)
+  const faces = [[0, 1, 2], [1, 2, 3]];
+  const empty = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces, uvs: [] }))) }));
+  const none = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': file(editor(mesh('m', { vertices: square, faces }))) }));
+  assert.match(empty.scene, /triangles 2\n/);
+  assert.equal(empty.scene, none.scene);
 });
 
 test('the synchronous parse of a content gives the scene, or the empty scene when the content is wrong', () => {
@@ -198,6 +211,25 @@ test('a file cut anywhere gives a scene or the empty one, never an exception', (
       const outcome = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': bytes.subarray(0, length), 'tex.png': MAX3DS_CASES[name]['tex.png'] ?? '' }));
       assert.deepEqual(outcome.thrown, [], `${name} cut at ${length}`);
       assert.equal(outcome.calls.join(), 'modelLoaded', `${name} cut at ${length}`);
+    }
+  }
+});
+
+test('of the two forms of a colour, the linear one wins over the plain one, whatever their order, in bytes and in floats', () => {
+  const bytes = (...values) => Buffer.from(values);
+  const plain = [chunk(ID.COLOR_24, bytes(255, 0, 0)), chunk(ID.COLOR_FLOAT, f32(1, 0, 0))];
+  const linear = [chunk(ID.LINEAR_24, bytes(0, 0, 255)), chunk(ID.LINEAR_FLOAT, f32(0, 0, 1))];
+  const diffuseOf = (...forms) => {
+    const model = file(editor(material('m', chunk(ID.DIFFUSE, ...forms)),
+      mesh('one', { vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0]], faces: [[0, 1, 2]], groups: [['m', [0]]] })));
+    const outcome = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': model }));
+    return / diffuse=(\S+ \S+ \S+) /.exec(outcome.scene)[1];
+  };
+  for (const one of plain) {
+    assert.equal(diffuseOf(one), '1.0 0.0 0.0');
+    for (const other of linear) {
+      assert.equal(diffuseOf(one, other), '0.0 0.0 1.0');
+      assert.equal(diffuseOf(other, one), '0.0 0.0 1.0');
     }
   }
 });

@@ -330,7 +330,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                 }
             }
         }
-        if (this.setNotUpdatedTranformationsToIdentity(node, updatedTransformations)) {
+        if (this.setNotUpdatedTransformationsToIdentity(node, updatedTransformations)) {
             modifiedTransformations = true;
         }
         return modifiedTransformations;
@@ -383,16 +383,12 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     /**
      * Sets the transformation matrix of the children which user data is not in <code>updatedTransformations</code> to identity.
      */
-    private setNotUpdatedTranformationsToIdentity(node: Node3D, updatedTransformations: string[] | null): boolean {
+    private setNotUpdatedTransformationsToIdentity(node: Node3D, updatedTransformations: string[] | null): boolean {
         let modifiedTransformations = false;
         if (node instanceof Group3D) {
-            const name = node.getName();
-            if (node instanceof TransformGroup3D
-                && name != null
-                && name.indexOf(ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX) >= 0
-                && name.indexOf(ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX) === name.length - ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX.length
+            if (ModelManager.getInstance().isDeformableGroup(node)
                 && (updatedTransformations == null
-                    || updatedTransformations.indexOf(name) < 0)) {
+                    || updatedTransformations.indexOf(node.getName() as string) < 0)) {
                 const transform = mat4.create();
                 node.getTransform(transform);
                 if (!TransformGroup3D.isIdentity(transform)) {
@@ -403,7 +399,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             }
             const children = node.getChildren();
             for (let i = 0; i < children.length; i++) {
-                if (this.setNotUpdatedTranformationsToIdentity(children[i], updatedTransformations)) {
+                if (this.setNotUpdatedTransformationsToIdentity(children[i], updatedTransformations)) {
                     modifiedTransformations = true;
                 }
             }
@@ -433,6 +429,8 @@ class HomePieceOfFurniture3D extends Object3DBranch {
         if (piece.isDoorOrWindow()) {
             this.setTransparentShapeNotPickable(modelNode);
         }
+        // A canvas listens to the appearance a shape has when it joins the live scene: a shape with none would not show what the piece changes
+        HomePieceOfFurniture3D.setMissingAppearances(modelNode);
 
         const transformGroup = this.getChild(0) as TransformGroup3D;
         // Remove previous nodes
@@ -444,10 +442,6 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             this.updatePieceOfFurnitureTransform();
         }
 
-        // Flip normals if back faces of model are shown
-        if (piece.isBackFaceShown()) {
-            this.setBackFaceNormalFlip(this.getModelNode(), true);
-        }
         // Update piece color, visibility and model mirror
         // (the count starts at 1: the end is not reported before every shape has asked for its texture)
         load.texturesCount = 1;
@@ -498,7 +492,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
         } else if (node instanceof Shape3D) {
             const shape = node;
             const shapeName = shape.getName();
-            const appearance = HomePieceOfFurniture3D.appearanceOf(shape);
+            const appearance = shape.getAppearance() as Appearance3D;
 
             // Check appearance wasn't already changed
             if (modifiedAppearances.indexOf(appearance) === -1) {
@@ -630,15 +624,16 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     }
 
     /**
-     * Returns the appearance of <code>shape</code>, which gets a new one when it has none.
+     * Gives a new appearance to the <code>Shape3D</code> children nodes of <code>node</code> that have none.
      */
-    private static appearanceOf(shape: Shape3D): Appearance3D {
-        let appearance = shape.getAppearance();
-        if (appearance == null) {
-            appearance = new Appearance3D();
-            shape.setAppearance(appearance);
+    private static setMissingAppearances(node: Node3D | null): void {
+        if (node instanceof Group3D) {
+            node.getChildren().forEach(HomePieceOfFurniture3D.setMissingAppearances);
+        } else if (node instanceof Link3D) {
+            HomePieceOfFurniture3D.setMissingAppearances(node.getSharedGroup());
+        } else if (node instanceof Shape3D && node.getAppearance() == null) {
+            node.setAppearance(new Appearance3D());
         }
-        return appearance;
     }
 
     /**
@@ -658,35 +653,22 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                         mirrored: boolean, modelFlags: number): void {
         const load = this.currentLoad;
         load.texturesCount++;
-        const request = Object3DBranch.startTextureRequest(appearance);
-        const textureUpdated = (textureImage: TextureManager.TextureImage): void => {
-            // A texture that arrives after the appearance was given a colour, no texture or another texture is ignored (but counted)
-            if (Object3DBranch.isTextureRequest(appearance, request)) {
-                appearance.setTextureImage(textureImage);
-                // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
-                this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
-                    TextureManager.getInstance().isTextureTransparent(textureImage)
-                        ? Appearance3D.CULL_NONE
-                        : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
-            }
+        Object3DBranch.requestTexture(appearance, texture.getImage(), typeof waitTextureLoadingEnd === "function" ? false : waitTextureLoadingEnd,
+            (textureImage: TextureManager.TextureImage, current: boolean): void => {
+                if (current) {
+                    appearance.setTextureImage(textureImage);
+                    // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
+                    this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
+                        TextureManager.getInstance().isTextureTransparent(textureImage)
+                            ? Appearance3D.CULL_NONE
+                            : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
+                }
 
-            // If all customized textures are loaded, report loading end to waitTextureLoadingEnd
-            if (--load.texturesCount === 0) {
-                this.reportLoadingEnd(load);
-            }
-        };
-        const image = texture.getImage();
-        if (image instanceof URLContent) {
-            TextureManager.getInstance().loadTexture(image, 0,
-                typeof waitTextureLoadingEnd === "function" ? false : waitTextureLoadingEnd,
-                {
-                    textureUpdated: textureUpdated,
-                    textureError: (): void => textureUpdated(TextureManager.getInstance().getErrorImage())
-                });
-        } else {
-            // An image that is not given by an URL cannot be loaded
-            textureUpdated(TextureManager.getInstance().getErrorImage());
-        }
+                // If all customized textures are loaded (those not wanted any more count too), report loading end to waitTextureLoadingEnd
+                if (--load.texturesCount === 0) {
+                    this.reportLoadingEnd(load);
+                }
+            });
     }
 
     /**
@@ -726,10 +708,12 @@ class HomePieceOfFurniture3D extends Object3DBranch {
 
     /**
      * Gives <code>appearance</code> the cull face it gets from <code>cullFace</code>, which it has or is about to have: a shape drawn on both faces stays so,
-     * the others are drawn on the face that the mirror, the back faces and the cull face they had by default decide. An event is fired only for a change.
+     * the others are drawn on the face that the mirror, the back faces and the cull face they had by default decide. The normals are flipped on the shapes
+     * of which the piece shows the back face only (the canvas flips those of both faces, so a shape drawn on both keeps its own). An event is fired only for a change.
      */
     private updateCullFace(appearance: Appearance3D, mirrored: boolean, backFaceShown: boolean, cullFace: number | undefined): void {
         let newCullFace = cullFace;
+        let backFaceNormalFlip = false;
         if (cullFace !== Appearance3D.CULL_NONE) {
             let defaultCullFace = appearance.defaultCullFace;
             if (defaultCullFace === undefined) {
@@ -738,9 +722,13 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             newCullFace = (mirrored !== backFaceShown) !== (defaultCullFace === Appearance3D.CULL_FRONT)
                 ? Appearance3D.CULL_FRONT
                 : Appearance3D.CULL_BACK;
+            backFaceNormalFlip = backFaceShown && defaultCullFace !== Appearance3D.CULL_FRONT;
         }
         if (appearance.getCullFace() !== newCullFace) {
             appearance.setCullFace(newCullFace);
+        }
+        if (appearance.isBackFaceNormalFlip() !== backFaceNormalFlip) {
+            appearance.setBackFaceNormalFlip(backFaceNormalFlip);
         }
     }
 
@@ -809,7 +797,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             }
         } else if (node instanceof Shape3D) {
             const shape = node;
-            const appearance = HomePieceOfFurniture3D.appearanceOf(shape);
+            const appearance = shape.getAppearance() as Appearance3D;
             const shapeName = shape.getName();
             const home = this.getHome();
             if (visible
@@ -875,32 +863,6 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             }
         }
         return false;
-    }
-
-    /**
-     * Sets whether all <code>Shape3D</code> children nodes of <code>node</code> should have
-     * their normal flipped or not.
-     * Caution !!! Should be executed only once per instance
-     * @param backFaceNormalFlip <code>true</code> if normals should be flipped.
-     */
-    private setBackFaceNormalFlip(node: Node3D, backFaceNormalFlip: boolean): void {
-        if (node instanceof Group3D) {
-            // Set back face normal flip of all children
-            const children = node.getChildren();
-            for (let i = 0; i < children.length; i++) {
-                this.setBackFaceNormalFlip(children[i], backFaceNormalFlip);
-            }
-        } else if (node instanceof Link3D) {
-            const sharedGroup = node.getSharedGroup();
-            if (sharedGroup != null) {
-                this.setBackFaceNormalFlip(sharedGroup, backFaceNormalFlip);
-            }
-        } else if (node instanceof Shape3D) {
-            const appearance = HomePieceOfFurniture3D.appearanceOf(node);
-            // Change back face normal flip
-            appearance.setBackFaceNormalFlip(
-                backFaceNormalFlip !== (appearance.getCullFace() === Appearance3D.CULL_FRONT));
-        }
     }
 
     /**

@@ -6,7 +6,7 @@
 // Numbered defects (docs/FORK.md, `git log --grep "P5-T5, defects 777-790"`), each with its test below:
 //   777 the vertex count counted the coordinates of the vertex arrays, where Java counts the corners (JS:1514, MM.java:2079): the areas on the floor took the convex hull for models that are not that big;
 //   778 a colour component was rounded, where Java truncates its float times 255 (JS:1109-1111, MM.java:1569);
-//   779 a material that sets no shininess read none, where Java 3D's Material has 64 (JS:1112, MM.java:1572);
+//   779 a material that sets no shininess read none; it reads 0 (JS:1112; Java 3D's Material has 64, MM.java:1572);
 //   780 the materials were sorted by the locale, where Java compares the names (JS:1150, MM.java:1550);
 //   781 the minimum size was a double 0.001, where Java's is the float 0.001f (JS:155, MM.java:215);
 //   782 the normalized transformations and the bounds were computed in floats, where Java computes them in doubles (JS:1000-1300 through gl-matrix, MM.java:339-470);
@@ -58,10 +58,13 @@ for (const name of MODEL_NAMES) {
     for (const [what, expected] of java.get(name)) {
       const actual = values.get(what);
       if (known.includes(what)) {
-        // carry items 102 and 104: listed keys differ from Java's, never by more than the rounding of a float at each group
+        // carry items 102 and 104, and P5-T9-5: listed keys differ from Java's, never by more than the rounding of a float at each group
         assert.equal(sameValue(what, expected, actual), false, `${name} ${what} is Java's now: drop it from KNOWN_DIFFERENCES`);
         if (what === 'vcount') {
           assert.deepEqual([expected, actual], ['105', '144']);
+        } else if (what === 'materials') {
+          assert.deepEqual([expected.split('/')[2], actual.split('/')[2]], ['0.5', '0']);
+          assert.equal(actual, expected.replace('/0.5/', '/0/'));
         } else {
           assert.equal(actual, nestedPage.get(what), `${name} ${what}: the page's value is pinned in modelmanager-dae-nested-page.txt`);
           const kind = what.split(' ')[0];
@@ -114,7 +117,7 @@ test('defect 778: the colour of a material is Java\'s float times 255 truncated 
   assert.equal(material.getColor(), 0xFF000000 | (127 << 16) | (254 << 8) | 1);
 });
 
-test('defect 779: a material with no shininess has Java 3D\'s default 64, which a home keeps as 0.5 (MM.java:1572, JS:1112)', () => {
+test('defect 779: a material with no shininess has 0, as it is drawn without highlight (JS:1112 left it out; MM.java:1572 answers Java 3D\'s default, 64 of 128)', () => {
   const page = modelPage();
   const appearance = new page.Appearance3D('m');
   appearance.setDiffuseColor([1, 0, 0]);
@@ -122,7 +125,7 @@ test('defect 779: a material with no shininess has Java 3D\'s default 64, which 
   shiny.setDiffuseColor([1, 0, 0]);
   shiny.setShininess(32);
   const mm = page.ModelManager.getInstance();
-  assert.equal(mm.getMaterials(new page.Shape3D(null, appearance))[0].getShininess(), 0.5);
+  assert.equal(mm.getMaterials(new page.Shape3D(null, appearance))[0].getShininess(), 0);
   assert.equal(mm.getMaterials(new page.Shape3D(null, shiny))[0].getShininess(), 0.25);
   // no colour, no material: no shininess either
   assert.equal(mm.getMaterials(new page.Shape3D(null, new page.Appearance3D('n')))[0].getShininess(), null);
@@ -510,6 +513,30 @@ test('the manager is a singleton, its shapes clone as Java\'s do, and clear() em
   mm.clear();
   assert.equal(mm.loadedModelNodes.size, 0);
   assert.equal(mm.loadingModelObservers.size, 0);
+});
+
+test('a model asked for again after a clear() is loaded again and its observer told, whatever the step of the load the clear() came at', () => {
+  let steps = 0;
+  for (let loading = true; loading; steps++) {
+    const page = freshPage();
+    const mm = page.ModelManager.getInstance();
+    const first = observerOf();
+    mm.loadModel(new page.URLContent(URL_A), first.observer);
+    for (let step = 0; step < steps; step++) {
+      page.xhr.flush();
+      if (page.timers.length > 0) {
+        page.timers.shift()[0]();
+      }
+    }
+    loading = first.log.updated.length === 0;
+    mm.clear();
+    assert.equal(mm.loadingModelObservers.size, 0);
+    const again = observerOf();
+    mm.loadModel(new page.URLContent(URL_A), again.observer);
+    settle(page);
+    assert.equal(again.log.updated.length, 1, `cleared after ${steps} steps`);
+  }
+  assert.ok(steps > 3, `${steps} steps`);
 });
 
 test('a model no loader reads is an error once: "Unsupported 3D format" (the truncated 3DS of the corpus)', () => {

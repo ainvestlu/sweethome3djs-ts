@@ -28,23 +28,6 @@
  * @author Emmanuel Puybaret
  */
 class Node3D {
-    /**
-     * @deprecated Replaced by ModelLoader.READING_MODEL
-     */
-    public static readonly READING_MODEL: string = "Reading model";
-    /**
-     * @deprecated Replaced by ModelLoader.PARSING_MODEL
-     */
-    public static readonly PARSING_MODEL: string = "Parsing model";
-    /**
-     * @deprecated Replaced by ModelLoader.BUILDING_MODEL
-     */
-    public static readonly BUILDING_MODEL: string = "Building model";
-    /**
-     * @deprecated Replaced by ModelLoader.BINDING_MODEL
-     */
-    public static readonly BINDING_MODEL: string = "Binding model";
-
     private capabilities?: number;
     private userData?: unknown;
     private name?: string;
@@ -750,10 +733,6 @@ class Appearance3D {
         this.firePropertyChange("EMISSIVE_COLOR", oldEmissiveColor, emissiveColor);
     }
 
-    public getEmissiveColor(): ArrayLike<number> | undefined {
-        return this.emissiveColor;
-    }
-
     /**
      * Sets the diffuse color of this appearance.
      */
@@ -920,10 +899,6 @@ class Appearance3D {
         const oldBackFaceNormalFlip = this.backFaceNormalFlip;
         this.backFaceNormalFlip = backFaceNormalFlip;
         this.firePropertyChange("BACK_FACE_NORMAL_FLIP", oldBackFaceNormalFlip, backFaceNormalFlip);
-    }
-
-    public getBackFaceNormalFlip(): boolean | undefined {
-        return this.backFaceNormalFlip;
     }
 
     public isBackFaceNormalFlip(): boolean {

@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, sameShapes } from '../support/scene-dump.mjs';
 import { APPLICATION, buildScene, JAVA_OUTPUT, programOf, readCases } from '../support/scene-cases.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
+import { needlessMasks } from '../support/builder-oracle.mjs';
 
 const javaText = fs.readFileSync(JAVA_OUTPUT, 'utf8');
 const java = new Map([...parseDump(javaText)].filter(([id]) => !id.includes('.')));
@@ -163,4 +164,10 @@ test('canonicalCase: triangles are compared as sets with the orientation kept; s
   assert.deepEqual(x.triangles, [triangle('1 | - | -', '3 | - | -', '2 | - | -'), triangle('1 | - | -', '3 | - | -', '2 | - | -')]);
   assert.deepEqual(canonicalCase(['  segments 1', '    b | - | - ;; a | - | -']).segments, ['a | - | - ;; b | - | -']);
   assert.deepEqual(canonicalCase(['  !java.lang.Error: x']), { error: '!java.lang.Error: x' });
+});
+
+test('each mask of the comparison with Java is needed by each stage it is given to', async () => {
+  for (const kind of ['polyline', 'label', 'dimension', 'ground', 'walls', 'rooms', 'pieces']) {
+    assert.deepEqual(await needlessMasks(kind), [], kind);
+  }
 });
