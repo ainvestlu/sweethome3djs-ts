@@ -540,7 +540,7 @@ test('the constructors: with the preferences and the wait flag, or the wait flag
 
 // A model built by hand and handed to the piece in place of a read one: the oracle's models (OBJ text) have no named transform groups, no links and no shape with a transparency,
 // which are what a model of the catalogue (Collada, 3DS) brings. The expected values are Java's code (HomePieceOfFurniture3D.java: updateTransformation, setColorAndTexture, setVisible,
-// setBackFaceNormalFlip, setTransparentShapeNotPickable), cited in each test; no oracle compares them (the Java program has no loader for such a model).
+// setTransparentShapeNotPickable), cited in each test; no oracle compares them (the Java program has no loader for such a model).
 async function handRig() {
   const context = await rig();
   const { page } = context;
@@ -559,6 +559,8 @@ async function handRig() {
   const linked = shape('linked', (a) => a.setTransparency(0.25));
   const shared = new page.SharedGroup3D();
   shared.addChild(linked);
+  const linkedBare = new page.Shape3D(page.HomePieceOfFurniture3D.SELECTION_BOX_GEOMETRY, null);
+  shared.addChild(linkedBare);
   const hinge = new page.TransformGroup3D();
   hinge.setName(`hinge${page.ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX}`);
   hinge.addChild(plain);
@@ -568,13 +570,13 @@ async function handRig() {
   root.addChild(edge);
   root.addChild(new page.Link3D(shared));
   root.addChild(new page.Link3D(null));
-  // a shape with no appearance of its own (Java: `appearance == null` gives it a new one, in each of the three passes)
+  // a shape with no appearance of its own (Java: `appearance == null` gives it a new one)
   const bare = new page.Shape3D(page.HomePieceOfFurniture3D.SELECTION_BOX_GEOMETRY, null);
   root.addChild(bare);
   // a shape drawn on its back faces by the model itself (Java's polygon attributes of the model: cull front)
   const front = shape('front', (a) => a.setCullFace(page.Appearance3D.CULL_FRONT));
   root.addChild(front);
-  Object.assign(parts, { plain, clear, edge, linked, hinge, bare, front });
+  Object.assign(parts, { plain, clear, edge, linked, hinge, bare, linkedBare, front });
   page.ModelManager.getInstance().loadModel = (content, wait, observer) => observer.modelUpdated(root);
   return { ...context, parts };
 }
@@ -607,7 +609,7 @@ test('the model transformations reach the transform group of that name, as Java\
   assert.deepEqual(read(), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 });
 
-test('back faces, edge colour shapes, links and transparent shapes: Java\'s setBackFaceNormalFlip, setVisible and setTransparentShapeNotPickable on a model with links', async () => {
+test('back faces, edge colour shapes, links and transparent shapes: Java\'s setVisible and setTransparentShapeNotPickable on a model with links', async () => {
   const { page, piece, build, parts } = await handRig();
   const catalog = new page.CatalogDoorOrWindow(null, 'Door', null, null, null, null, null, null, null, new page.URLContent(modelUrl('piece-two')), 80, 20, 90, 0, 1, true,
     page.PieceOfFurniture.DEFAULT_CUT_OUT_SHAPE, 1, 0, false, true, pageArray(page, []), null, false, null, null, true, true, true, null, null, null, null);
@@ -615,11 +617,12 @@ test('back faces, edge colour shapes, links and transparent shapes: Java\'s setB
   made.setX(100);
   made.setModelFlags(page.PieceOfFurniture.SHOW_BACK_FACE | page.PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL);
   const root = build(made);
-  const flip = (shape) => shape.getAppearance().getBackFaceNormalFlip();
+  const flip = (shape) => shape.getAppearance().isBackFaceNormalFlip();
   // Java's setCullFace: `mirrored ^ backFaceShown ^ (default == CULL_FRONT)` is front: a shape that culls its front by default is culled at the back when back faces are shown
   assert.ok(parts.front.getAppearance().getCullFace() === page.Appearance3D.CULL_BACK && parts.plain.getAppearance().getCullFace() === page.Appearance3D.CULL_FRONT);
-  // the cull face is none (clear): the flip is true; back (plain, linked, edge): the flip is true too, as Java's `backFaceNormalFlip != (cullFace == CULL_FRONT)`
-  assert.ok([parts.plain, parts.clear, parts.edge, parts.linked].every((shape) => flip(shape) === true));
+  // a shape whose back face alone is shown has its normals flipped, as Java's `backFaceNormalFlip != (cullFace == CULL_FRONT)`; the one that shows its front face now, and the one
+  // drawn on both faces (clear), keep theirs (defect 839)
+  assert.deepEqual([parts.plain, parts.edge, parts.linked, parts.front, parts.clear].map(flip), [true, true, true, false, false]);
   assert.ok(parts.edge.getAppearance().isVisible() === false && parts.plain.getAppearance().isVisible() === true && parts.linked.getAppearance().isVisible() === true);
   // transparent shapes cannot be picked, the others can (Java: transparency > 0 sets the pickable capability off)
   assert.ok(parts.clear.isPickable() === false && parts.linked.isPickable() === false && parts.plain.isPickable() === true);
@@ -634,6 +637,39 @@ test('back faces, edge colour shapes, links and transparent shapes: Java\'s setB
   made.setModelFlags(0);
   root.update();
   assert.ok(parts.edge.getAppearance().isVisible() === true);
+  // with the flag back to false no normal stays flipped, and the model's own cull faces are back
+  assert.deepEqual([parts.plain, parts.edge, parts.linked, parts.front, parts.clear].map(flip), [false, false, false, false, false]);
+  assert.ok(parts.front.getAppearance().getCullFace() === page.Appearance3D.CULL_FRONT && parts.plain.getAppearance().getCullFace() === page.Appearance3D.CULL_BACK);
+});
+
+test('defect 839: a transparent texture put on a piece that shows its back faces draws both faces with their own normals, and taken off, or replaced by an opaque one, the back faces are flipped again', async () => {
+  const { page, piece, build, parts, texture } = await handRig();
+  const state = (shape) => [shape.getAppearance().getCullFace(), shape.getAppearance().isBackFaceNormalFlip()];
+  const { CULL_NONE, CULL_FRONT, CULL_BACK } = page.Appearance3D;
+  const made = piece('piece-two');
+  made.setModelFlags(page.PieceOfFurniture.SHOW_BACK_FACE);
+  const root = build(made);
+  assert.deepEqual([state(parts.plain), state(parts.front)], [[CULL_FRONT, true], [CULL_BACK, false]]);
+  made.setTexture(await alphaTexture(page));
+  root.update();
+  await settle(page);
+  assert.deepEqual([state(parts.plain), state(parts.front)], [[CULL_NONE, false], [CULL_NONE, false]]);
+  made.setTexture(null);
+  root.update();
+  assert.deepEqual([state(parts.plain), state(parts.front)], [[CULL_FRONT, true], [CULL_BACK, false]]);
+  made.setTexture(await alphaTexture(page));
+  root.update();
+  await settle(page);
+  made.setTexture(texture());
+  root.update();
+  await settle(page);
+  assert.deepEqual([state(parts.plain), state(parts.front)], [[CULL_FRONT, true], [CULL_BACK, false]]);
+  // a mirrored piece shows the same face of its model, seen from the other side of the mirror: its normals need no flip
+  made.setModelFlags(0);
+  made.setModelMirrored(true);
+  root.update();
+  await settle(page);
+  assert.deepEqual([state(parts.plain), state(parts.front)], [[CULL_FRONT, false], [CULL_BACK, false]]);
 });
 
 test('a material with a colour whose alpha is set colours the shape of that name and keeps its transparency, as Java\'s setColorAndTexture', async () => {
@@ -658,6 +694,29 @@ test('a piece turned around a horizontal axis is placed by its model\'s centre w
   const flat = new Float32Array(16);
   build(plain).getChild(0).getTransform(flat);
   assert.ok(matrix.some((value, i) => value !== flat[i]));
+});
+
+test('defect 843: a shape with no appearance has one before its model joins the scene, so what listens to the scene from then on is told of what the piece changes on it', async () => {
+  // base: HomePieceOfFurniture3D.js:433-438 `appearance = new Appearance3D(); node.setAppearance(appearance);` after `transformGroup.addChild(modelBranch)`: the canvas had
+  // prepared the shape as one with no appearance, and listened to none (a COLLADA geometry with no material, see tests/e2e/back-faces.spec.ts)
+  const { page, home, piece, preferences, parts } = await handRig();
+  const scene = new page.BranchGroup3D();
+  const made = piece('piece-two', { model: null });
+  const root = new page.HomePieceOfFurniture3D(made, home, preferences, false);
+  scene.addChild(root);
+  // what the two shapes have when the last branch is added: the box that stands for the model, then the model
+  let joined = [];
+  root.getChild(0).addChildrenListener({
+    childAdded: () => { joined = [parts.bare.getAppearance(), parts.linkedBare.getAppearance()]; },
+    childRemoved: () => {}
+  });
+  made.setModel(new page.URLContent(modelUrl('piece-two')));
+  root.update();
+  assert.deepEqual(joined.map((appearance) => appearance instanceof page.Appearance3D), [true, true]);
+  made.setColor(0xFF0000);
+  root.update();
+  assert.ok(joined[0] === parts.bare.getAppearance() && joined[1] === parts.linkedBare.getAppearance());
+  assert.deepEqual(joined.map((appearance) => [...appearance.getDiffuseColor()]), [[1, 0, 0], [1, 0, 0]]);
 });
 
 test('a shape with no appearance gets one, and what the model changed on a shape after the piece took its colour is given back with the colour removed (Java: restoreDefaultMaterialAndTexture sets the default transparency and polygon attributes)', async () => {

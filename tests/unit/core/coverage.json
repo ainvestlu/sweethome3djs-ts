@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
     "lines": {
-      "covered": 944,
-      "total": 944
+      "covered": 923,
+      "total": 923
     },
     "branches": {
-      "covered": 266,
-      "total": 267
+      "covered": 265,
+      "total": 266
     },
     "functions": {
-      "covered": 41,
-      "total": 41
+      "covered": 40,
+      "total": 40
     },
     "setAside": {
       "branches": {

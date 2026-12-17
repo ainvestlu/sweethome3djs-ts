@@ -32,11 +32,13 @@ const SMOOTHED = ['wl2.0', 'wl2.1', 'wl2.2', 'wl4.4', 'wl10.0', 'wl10.1', 'wl15.
 /**
  * The appearance attributes the comparison of the pieces leaves out, per stage and shape index, each pinned by `HomePieceOfFurniture3D.test.mjs`:
  * the specular colour of the window pane that Java restores with a shininess of 1/128 (P5-T8-1), and the ambient colour of a textured material, which the
- * model manager does not reset as Java's loader does (P5-T8-2).
+ * model manager does not reset as Java's loader does (P5-T8-2). pc4.6 shows the back faces of a piece that is already built: Java flips its normals only when the model is loaded,
+ * the page with the cull face (defect 839).
  */
 const PIECE_EXEMPTIONS = Object.fromEntries([
   ...['pc4.1', 'pc4.2'].map((id) => [id, { 2: ['specular'] }]),
   ...['pc12.0', 'pc12.2', 'pc12.4', 'pc12.6'].map((id) => [id, { 1: ['ambient'] }]),
+  ['pc4.6', { 0: ['backFaceNormalFlip'], 1: ['backFaceNormalFlip'], 2: ['backFaceNormalFlip'] }],
   // a colour on a shape whose material has no shininess: Java's default of 64 gives it a highlight, the page keeps the no highlight the shape is drawn with (P5-T8-12)
   ['pc15.6', { 1: ['specular', 'shininess'] }],
 ]);

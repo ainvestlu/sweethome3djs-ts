@@ -12,7 +12,8 @@ const BUILD_HOME = `
     const application = window.application;
     const home = application.getHomes()[0];
     const plan = application.getHomeController(home).getPlanController();
-    application.getUserPreferences().setAerialViewCenteredOnSelectionEnabled(false);
+    // The controller's own state, not the preference: a preference is saved on the server for the specs that follow, the language with it
+    application.getHomeController(home).getHomeController3D().topCameraState.setAerialViewCenteredOnSelectionEnabled(false);
     const ground = new Level('Ground', 0, 12, 250);
     const partitions = new Level('Partitions', 0, 12, 250);
     home.addLevel(ground);
