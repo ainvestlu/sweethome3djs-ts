@@ -74,6 +74,7 @@ export async function runStaged(page, { id, kind, args }) {
   const level = (text) => (text === 'none' ? null : levels[Number(text)]);
   let item = null;
   let root = null;
+  let replacedCamera = null;
   const results = [];
 
   function applyCommon(key, value) {
@@ -101,8 +102,16 @@ export async function runStaged(page, { id, kind, args }) {
         camera.setZ(z);
         return true;
       }
+      case 'oldcam': {
+        const [x, y, z] = value.split(':').map(Number);
+        replacedCamera.setX(x);
+        replacedCamera.setY(y);
+        replacedCamera.setZ(z);
+        return true;
+      }
       case 'newcam': {
         const [x, y, z] = value.split(':').map(Number);
+        replacedCamera = home.getCamera();
         home.setCamera(new page.Camera(x, y, z, 0, 0, 1));
         return true;
       }

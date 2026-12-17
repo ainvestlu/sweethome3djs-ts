@@ -1523,8 +1523,8 @@
       "total": 1892
     },
     "branches": {
-      "covered": 505,
-      "total": 506
+      "covered": 506,
+      "total": 507
     },
     "functions": {
       "covered": 60,
@@ -3668,8 +3668,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 168,
-      "total": 168
+      "covered": 169,
+      "total": 169
     },
     "functions": {
       "covered": 23,
@@ -8482,12 +8482,12 @@
   },
   "sh3djs/src/view/Ground3D.ts": {
     "lines": {
-      "covered": 486,
-      "total": 486
+      "covered": 487,
+      "total": 487
     },
     "branches": {
-      "covered": 99,
-      "total": 100
+      "covered": 105,
+      "total": 106
     },
     "functions": {
       "covered": 14,
@@ -8680,12 +8680,12 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 363,
-      "total": 363
+      "covered": 365,
+      "total": 365
     },
     "branches": {
-      "covered": 97,
-      "total": 98
+      "covered": 98,
+      "total": 99
     },
     "functions": {
       "covered": 12,
@@ -8812,8 +8812,8 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1711,
-      "total": 1711
+      "covered": 1713,
+      "total": 1713
     },
     "branches": {
       "covered": 365,

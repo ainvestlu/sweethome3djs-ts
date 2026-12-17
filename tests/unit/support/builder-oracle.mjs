@@ -27,9 +27,9 @@ export function optionsOf(kind, id) {
   return {
     quadShapes: kind === 'ground' ? [1] : [],
     ignoreLabelZ: kind === 'dimension',
-    adaptedLinesShape: kind === 'dimension' ? 2 : -1,
+    adaptedLinesShape: id === 'dm3.0' ? 2 : -1,
     // the stroke of a curved join is Pisces's, Java's (OpenJDK 21) is Marlin's (ruling L2-C of the libraries wave, P5-T6-4)
-    strokeGeometry: id !== 'pl2.0',
+    strokeGeometry: id === 'pl2.0' ? 'tolerance' : true,
   };
 }
 

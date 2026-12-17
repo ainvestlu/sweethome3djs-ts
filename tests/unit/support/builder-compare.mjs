@@ -9,7 +9,7 @@
 //  - the texture transform of an appearance is a 3x3 matrix in the page and a 4x4 in Java, whose z scale (the 11th number) is not what a drawing reads;
 //  - the outline Java strokes with Marlin (OpenJDK 21) and the page with Pisces (ruling L2-C of the libraries wave): a case with a curved join or a round cap
 //    is compared as its nodes and appearances (`strokeGeometry: false`).
-import { canonicalCase, sameAppearance } from './scene-dump.mjs';
+import { canonicalCase, parseAppearance, sameAppearance } from './scene-dump.mjs';
 
 const isNode = (line) => /^\s*(BranchGroup|Group|SharedGroup|Link|TransformGroup|Shape)\b/.test(line);
 const skeleton = (lines) => lines.filter(isNode).map((line) => line.replace(/ [-\d.E ]+$/, ''));
@@ -62,6 +62,20 @@ function labelsOf(lines) {
   return labels.map((label, i) => ({ ...label, base: bases[i] }));
 }
 
+/** The bounding box (min and max of x, y, z) and the area of the triangles of a shape. */
+function extent(triangles) {
+  const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  let area = 0;
+  for (const triangle of triangles) {
+    const [a, b, c] = triangle.split(' ;; ').map((corner) => corner.split(' | ')[0].split(' ').map(Number));
+    for (const point of [a, b, c]) point.forEach((x, k) => { box[k] = Math.min(box[k], x); box[k + 3] = Math.max(box[k + 3], x); });
+    const u = b.map((x, k) => x - a[k]);
+    const v = c.map((x, k) => x - a[k]);
+    area += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+  }
+  return [box, area];
+}
+
 /** For each shape, in node order, whether a `visible false` line follows its appearance (the shape is not drawn). */
 function hiddenShapes(lines) {
   const hidden = [];
@@ -90,7 +104,7 @@ const comparable = (line, { texture }) => line
 
 /**
  * The differences between the lines Java printed and the lines of the page for one case, as texts (empty when they agree).
- * `options.quadShapes`: the indices of the shapes that are a quad (the ground's background quad is shape 1); `options.strokeGeometry: false` skips the stroked geometry;
+ * `options.quadShapes`: the indices of the shapes that are a quad (the ground's background quad is shape 1); `options.strokeGeometry: false` skips the stroked geometry and `'tolerance'` compares its bounding box (0.5, the flatness) and area (1 %) only;
  * `options.adaptedLinesShape`: the index of the dimension line's main lines, which the page hides while the line is selected, as there is no line thickness in WebGL (P5-T6-3), where Java draws both;
  * `options.ignoreLabelZ`: the dimension line's text sits at a distance of its font's ascent or descent from the line, which the two font metrics give differently.
  */
@@ -134,8 +148,21 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
     if (!sameAppearance(comparable(shape.appearance, { texture: !labelQuad }), comparable(other.appearance, { texture: !labelQuad }), { materialAgainstColour: true })) {
       problems.push(`shape ${index}: appearance ${shape.appearance} / ${other.appearance}`);
     }
+    // Java's coloring attributes (`colour=`) are the page's diffuse colour: the colour of the lines is compared, never masked
+    const javaColour = parseAppearance(shape.appearance).colour;
+    if (javaColour !== undefined && javaColour !== parseAppearance(other.appearance).diffuse) {
+      problems.push(`shape ${index}: colour ${javaColour} / ${parseAppearance(other.appearance).diffuse}`);
+    }
     if (quad) {
       if (JSON.stringify(corners(shape.triangles)) !== JSON.stringify(corners(other.triangles))) problems.push(`shape ${index}: the quad's corners differ`);
+    } else if (strokeGeometry === 'tolerance' && shape.triangles.length === 0) {
+      const [javaBox] = extent(shape.segments.map((segment) => `${segment} ;; ${segment.split(' ;; ')[0]}`));
+      const [pageBox] = extent(other.segments.map((segment) => `${segment} ;; ${segment.split(' ;; ')[0]}`));
+      if (!javaBox.every((x, k) => Math.abs(x - pageBox[k]) <= 0.5)) problems.push(`shape ${index}: outline segments ${javaBox} / ${pageBox}`);
+    } else if (strokeGeometry === 'tolerance') {
+      const [javaBox, javaArea] = extent(shape.triangles);
+      const [pageBox, pageArea] = extent(other.triangles);
+      if (!javaBox.every((x, k) => Math.abs(x - pageBox[k]) <= 0.5) || Math.abs(javaArea - pageArea) > 0.01 * javaArea) problems.push(`shape ${index}: outline ${javaBox} ${javaArea} / ${pageBox} ${pageArea}`);
     } else if (strokeGeometry) {
       if (JSON.stringify(shape.triangles) !== JSON.stringify(other.triangles)) problems.push(`shape ${index}: triangles`);
       if (JSON.stringify(shape.segments) !== JSON.stringify(other.segments)) problems.push(`shape ${index}: segments`);

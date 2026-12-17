@@ -115,11 +115,11 @@ class Ground3D extends Object3DBranch {
                 textureUpdated: (texture: TextureManager.TextureImage): void => {
                     // Update image location and size
                     const backgroundImageScale = displayedBackgroundImage.getScale();
-                    const imageWidth = Math.fround(backgroundImageScale * texture.width);
-                    const imageHeight = Math.fround(backgroundImageScale * texture.height);
+                    const imageWidth = backgroundImageScale * texture.width;
+                    const imageHeight = backgroundImageScale * texture.height;
                     const backgroundImageTransform = DoubleMatrix.multiply(
-                        DoubleMatrix.translation(Math.fround(Math.fround(imageWidth / 2) - displayedBackgroundImage.getXOrigin()), 0,
-                            Math.fround(Math.fround(imageHeight / 2) - displayedBackgroundImage.getYOrigin())),
+                        DoubleMatrix.translation(imageWidth / 2 - displayedBackgroundImage.getXOrigin(), 0,
+                            imageHeight / 2 - displayedBackgroundImage.getYOrigin()),
                         DoubleMatrix.scaling(imageWidth, 1, imageHeight));
                     backgroundImageAppearance.setTextureImage(texture);
                     backgroundImageGroup.setTransform(backgroundImageTransform);
@@ -276,21 +276,21 @@ class Ground3D extends Object3DBranch {
         // Define ground and underground levels surfaces
         let groundArea = new Area(this.getShape(
             [[this.originX, this.originY],
-             [this.originX, Math.fround(this.originY + this.depth)],
-             [Math.fround(this.originX + this.width), Math.fround(this.originY + this.depth)],
-             [Math.fround(this.originX + this.width), this.originY]]));
+             [this.originX, this.originY + this.depth],
+             [this.originX + this.width, this.originY + this.depth],
+             [this.originX + this.width, this.originY]]));
         let removedAreaBounds = areaRemovedFromGround.getBounds2D();
         if (!groundArea.getBounds2D().equals(removedAreaBounds)) {
             const outsideGroundArea = groundArea;
             if (areaRemovedFromGround.isEmpty()) {
                 removedAreaBounds = new Rectangle2D.Float(Math.max(-5000, this.originX), Math.max(-5000, this.originY), 0, 0);
-                removedAreaBounds.add(Math.min(5000, Math.fround(this.originX + this.width)),
-                    Math.min(5000, Math.fround(this.originY + this.depth)));
+                removedAreaBounds.add(Math.min(5000, this.originX + this.width),
+                    Math.min(5000, this.originY + this.depth));
             } else {
                 removedAreaBounds.add(Math.max(removedAreaBounds.getMinX() - 5000, this.originX),
                     Math.max(removedAreaBounds.getMinY() - 5000, this.originY));
-                removedAreaBounds.add(Math.min(removedAreaBounds.getMaxX() + 5000, Math.fround(this.originX + this.width)),
-                    Math.min(removedAreaBounds.getMaxY() + 5000, Math.fround(this.originY + this.depth)));
+                removedAreaBounds.add(Math.min(removedAreaBounds.getMaxX() + 5000, this.originX + this.width),
+                    Math.min(removedAreaBounds.getMaxY() + 5000, this.originY + this.depth));
             }
             groundArea = new Area(removedAreaBounds);
             outsideGroundArea.subtract(groundArea);
@@ -305,9 +305,9 @@ class Ground3D extends Object3DBranch {
         for (const levelAreas of undergroundAreas) {
             const elevation = levelAreas.level.getElevation();
             this.addAreaGeometry(groundShape, groundTexture, levelAreas.undergroundArea, elevation);
-            if (Math.fround(previousLevelElevation - elevation) > 0) {
+            if (previousLevelElevation - elevation > 0) {
                 for (const points of this.getPoints(levelAreas.undergroundSideArea)) {
-                    this.addAreaSidesGeometry(groundShape, groundTexture, points, elevation, Math.fround(previousLevelElevation - elevation));
+                    this.addAreaSidesGeometry(groundShape, groundTexture, points, elevation, previousLevelElevation - elevation);
                 }
                 this.addAreaGeometry(groundShape, groundTexture, levelAreas.upperLevelArea, previousLevelElevation);
             }
@@ -327,10 +327,9 @@ class Ground3D extends Object3DBranch {
         const areaPoints: number[][][] = [];
         let areaPartPoints: number[][] = [];
         let previousRoomPoint: number[] | null = null;
-        const coordinates = new Float32Array(2);
         for (const it = area.getPathIterator(null, 1); !it.isDone(); it.next()) {
-            const segment = it.currentSegment(coordinates);
-            if (segment === PathIterator.SEG_CLOSE) {
+            const roomPoint = [0, 0];
+            if (it.currentSegment(roomPoint) === PathIterator.SEG_CLOSE) {
                 if (previousRoomPoint != null
                     && areaPartPoints[0][0] === previousRoomPoint[0]
                     && areaPartPoints[0][1] === previousRoomPoint[1]) {
@@ -342,8 +341,6 @@ class Ground3D extends Object3DBranch {
                 areaPartPoints = [];
                 previousRoomPoint = null;
             } else {
-                // The points are floats, as the float [] of the Java class
-                const roomPoint = [coordinates[0], coordinates[1]];
                 if (previousRoomPoint == null
                     || roomPoint[0] !== previousRoomPoint[0]
                     || roomPoint[1] !== previousRoomPoint[1]) {
@@ -418,13 +415,15 @@ class Ground3D extends Object3DBranch {
                 vertexCount += stripCounts[i];
             }
             const geometryCoords: Float32Array[] = new Array(vertexCount);
-            const geometryTextureCoords: Float32Array[] = new Array(vertexCount);
+            const geometryTextureCoords: Float32Array[] = new Array(groundTexture != null ? vertexCount : 0);
 
             let j = 0;
             for (const areaPartPoints of areaPoints) {
                 for (const point of areaPartPoints) {
                     geometryCoords[j] = vec3.fromValues(point[0], elevation, point[1]);
-                    geometryTextureCoords[j] = vec2.fromValues(Math.fround(point[0] - this.originX), Math.fround(this.originY - point[1]));
+                    if (groundTexture != null) {
+                        geometryTextureCoords[j] = vec2.fromValues(point[0] - this.originX, this.originY - point[1]);
+                    }
                     j++;
                 }
             }
@@ -446,20 +445,22 @@ class Ground3D extends Object3DBranch {
      */
     private addAreaSidesGeometry(groundShape: Shape3D, groundTexture: HomeTexture | null, areaPoints: number[][], elevation: number, sideHeight: number): void {
         const geometryCoords: Float32Array[] = new Array(areaPoints.length * 4);
-        const geometryTextureCoords: Float32Array[] = new Array(geometryCoords.length);
+        const geometryTextureCoords: Float32Array[] = new Array(groundTexture != null ? geometryCoords.length : 0);
         for (let i = 0, j = 0; i < areaPoints.length; i++) {
             const point = areaPoints[i];
             const nextPoint = areaPoints[i < areaPoints.length - 1 ? i + 1 : 0];
-            const upperElevation = Math.fround(elevation + sideHeight);
+            const upperElevation = elevation + sideHeight;
             geometryCoords[j++] = vec3.fromValues(point[0], elevation, point[1]);
             geometryCoords[j++] = vec3.fromValues(point[0], upperElevation, point[1]);
             geometryCoords[j++] = vec3.fromValues(nextPoint[0], upperElevation, nextPoint[1]);
             geometryCoords[j++] = vec3.fromValues(nextPoint[0], elevation, nextPoint[1]);
-            const distance = Math.fround(Point2D.distance(point[0], point[1], nextPoint[0], nextPoint[1]));
-            geometryTextureCoords[j - 4] = vec2.fromValues(point[0], elevation);
-            geometryTextureCoords[j - 3] = vec2.fromValues(point[0], upperElevation);
-            geometryTextureCoords[j - 2] = vec2.fromValues(Math.fround(point[0] - distance), upperElevation);
-            geometryTextureCoords[j - 1] = vec2.fromValues(Math.fround(point[0] - distance), elevation);
+            if (groundTexture != null) {
+                const distance = Point2D.distance(point[0], point[1], nextPoint[0], nextPoint[1]);
+                geometryTextureCoords[j - 4] = vec2.fromValues(point[0], elevation);
+                geometryTextureCoords[j - 3] = vec2.fromValues(point[0], upperElevation);
+                geometryTextureCoords[j - 2] = vec2.fromValues(point[0] - distance, upperElevation);
+                geometryTextureCoords[j - 1] = vec2.fromValues(point[0] - distance, elevation);
+            }
         }
 
         const geometryInfo = new GeometryInfo3D(GeometryInfo3D.QUAD_ARRAY);

@@ -69,10 +69,12 @@ class Object3DBranch extends BranchGroup3D {
      * Updates an appearance with the given colors.
      */
     protected updateAppearanceMaterial(appearance: Appearance3D, diffuseColor: number | null, ambientColor: number | null, shininess: number): void {
-        if (diffuseColor != null && ambientColor != null) {
-            appearance.setAmbientColor(vec3.fromValues(((ambientColor >>> 16) & 0xFF) / 255,
-                                                       ((ambientColor >>> 8) & 0xFF) / 255,
-                                                       (ambientColor & 0xFF) / 255));
+        if (diffuseColor != null) {
+            // A null ambient colour is black, as the base's `null >>> 16` gave (Java's unboxing throws)
+            const ambient = ambientColor ?? 0;
+            appearance.setAmbientColor(vec3.fromValues(((ambient >>> 16) & 0xFF) / 255,
+                                                       ((ambient >>> 8) & 0xFF) / 255,
+                                                       (ambient & 0xFF) / 255));
             appearance.setDiffuseColor(vec3.fromValues(((diffuseColor >>> 16) & 0xFF) / 255,
                                                        ((diffuseColor >>> 8) & 0xFF) / 255,
                                                        (diffuseColor & 0xFF) / 255));

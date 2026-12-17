@@ -28,7 +28,7 @@ for (const id of ["gr1", "gr2", "gr3", "gr4", "gr5", "gr6", "gr7", "gr8", "gr9",
 }
 
 test('defect 807: the texture transform is computed in double precision from the float values of the texture, as Java 3D\'s Transform3D does', () => {
-  // at the base the 3x3 was multiplied in floats: 0.81268543 where Java gives 0.81268513 (the texture of gr3.0: offset 10, 20, angle 0.5, scale 2)
+  // base: Object3DBranch.js:128-129. At the base the 3x3 was multiplied in floats: 0.81268543 where Java gives 0.81268513 (the texture of gr3.0: offset 10, 20, angle 0.5, scale 2)
   const transform = (lines) => lines.find((line) => line.includes('textureTransform=')).match(/textureTransform=(.*)$/)[1].split(' ').map(Number);
   const java = transform(javaCases.get('gr3.0'));
   const page = transform(scenes.get('gr3.0'));
@@ -37,7 +37,7 @@ test('defect 807: the texture transform is computed in double precision from the
   assert.equal(java[3], 0.81268513);
 });
 
-test('defect 809: the ground knows its home: Java\'s Ground3D is an Object3DBranch of the home, the page\'s answered null', () => {
+test('defect 809 (latent): the ground knows its home through getHome(): Java\'s Ground3D is an Object3DBranch of the home, the page\'s getHome() answered null (base: Ground3D.js:38; its user data was set on the next line)', () => {
   const page = loadScenePage(APPLICATION);
   const home = new page.Home();
   const ground = new page.Ground3D(home, -100, -100, 200, 200, true);

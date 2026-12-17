@@ -5,7 +5,7 @@
 # (stage 0: builds it) and prints one scene `<id>.<stage>`; the keys are the labels of `apply` and `applyGround` in the Java program and of tests/unit/support/builder-cases.mjs.
 #   polyline: pts thickness cap join dash dashOffset start end closed color elevation visible3d level   label: text x y elevation style color outline angle pitch level
 #   dimension: xs ys es xe ye ee offset pitch style color endmark level visible3d delete   ground: origin gcolor gtex bgvis bg room rooms wall piece group hide level
-#   common: lv=<elevation>:<floor thickness>:<height>:<visible>:<viewable> (a level of the home, in order) edit3d select cam=<x>:<y>:<z> newcam=<x>:<y>:<z> noupdate
+#   common: lv=<elevation>:<floor thickness>:<height>:<visible>:<viewable> (a level of the home, in order) edit3d select cam=<x>:<y>:<z> newcam=<x>:<y>:<z> oldcam=<x>:<y>:<z> (the camera newcam replaced) noupdate
 #   style=<size>:<bold>:<italic>:<font|null>:<alignment>|none  gtex=<xOffset>:<yOffset>:<angle>:<scale>:<width>:<height>|none  bg=<scale>:<xOrigin>:<yOrigin>:<visible>@<level|home>
 #   room=<x,y;x,y;...>@<level|none>@<floor visible>  wall=<xs,ys,xe,ye,thickness,height>@<level>  piece=<x,y,width,depth,height,elevation>@<level>  group=<piece>+<piece>@<level>
 box1	box	1	2	3
@@ -26,7 +26,7 @@ lb4	label	text=NoPitch	style=18:false:false:Serif:CENTER	--	pitch=0.5
 lb5	label	lv=0:12:250:true:true	lv=250:12:250:false:true	text=Level	style=18:false:false:Serif:CENTER	pitch=0	level=1	--	level=0	--	style=none
 lb6	label	text=Plain	style=18:false:false:null:CENTER	pitch=0	color=none	--	text=
 dm1	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	offset=-30	--	xe=300	ye=400	--	es=10	ee=200	--	pitch=1.5707964	--	color=255	--	endmark=20	--	visible3d=0	--	visible3d=1
-dm2	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	cam=1000:1000:170	noupdate=1	--	cam=-1000:-1000:170	noupdate=1	--	newcam=300:-800:100	noupdate=1	--	cam=300:900:100	noupdate=1	--	delete=1	noupdate=1	--	cam=1000:-1000:170	noupdate=1
+dm2	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	cam=1000:1000:170	noupdate=1	--	cam=-1000:-1000:170	noupdate=1	--	cam=300:900:-100	noupdate=1	--	newcam=300:-800:-100	noupdate=1	--	cam=300:900:100	noupdate=1	--	oldcam=300:900:-100	noupdate=1	--	delete=1	noupdate=1	--	cam=300:900:-100	noupdate=1	--	cam=300:900:100	noupdate=1
 dm3	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	visible3d=1	edit3d=1	select=1	--	select=0	--	style=30:false:false:Serif:CENTER
 dm4	dimension	lv=0:12:250:true:true	lv=250:12:250:true:true	xs=0	ys=0	xe=500	ye=0	offset=0	style=18:false:false:Serif:CENTER	visible3d=1	level=1	--	level=0
 dm5	dimension	xs=100	ys=100	xe=100	ye=100	es=0	ee=300	offset=20	style=18:false:false:Serif:CENTER	visible3d=1

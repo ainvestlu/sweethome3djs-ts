@@ -92,14 +92,61 @@ test('a browser with no 2D canvas context refuses the label with an error, at th
   assert.throws(labelOn(pageWithBrokenCanvas(1)), { message: 'The browser gives no 2D canvas context' });
 });
 
-test('a label whose text is null is drawn as an empty text, which has no size: nothing is drawn', () => {
+test('defect 811: a label of a home file that has no <text> has a null text and is not drawn, where the base threw from text.replace (Label3D.js:90)', () => {
+  const page = loadScenePage(APPLICATION);
+  const preferences = javaDefaultPreferences(page);
+  const handler = new page.HomeXMLHandler(preferences);
+  handler.homeUrl = 'test://home.sh3d';
+  page.XmlReader.parse('<?xml version="1.0"?><home version="7400"><label x="10" y="20" pitch="0"><textStyle fontSize="18" alignment="CENTER"/></label></home>', handler);
+  const home = handler.getHome();
+  const label = home.getLabels()[0];
+  assert.equal(label.getText(), null);
+  assert.equal(label.getPitch(), 0);
+  const label3D = new page.Label3D(label, home, preferences, true);
+  assert.equal(label3D.getChildren().length, 0);
+});
+
+test('defect 808 must not make an unchanged matrix look changed: 10 updates of a label with nothing changed fire no TRANSFORM event, and a moved label fires one', () => {
   const page = loadScenePage(APPLICATION);
   const home = new page.Home();
   const label = new page.Label('Text', 0, 0);
   label.setStyle(new page.TextStyle('Serif', 18, false, false, page.TextStyle.Alignment.CENTER));
   label.setPitch(0);
-  label.setText(null);
   home.addLabel(label);
   const label3D = new page.Label3D(label, home, javaDefaultPreferences(page), true);
-  assert.equal(label3D.getChildren().length, 0);
+  let count = 0;
+  const watch = (node) => {
+    if (node instanceof page.TransformGroup3D) node.addPropertyChangeListener('TRANSFORM', () => { count++; });
+    if (typeof node.getChildren === 'function') node.getChildren().forEach(watch);
+  };
+  watch(label3D);
+  for (let i = 0; i < 10; i++) label3D.update();
+  assert.equal(count, 0);
+  label.setX(100);
+  label3D.update();
+  assert.ok(count > 0);
+});
+
+test('the text is drawn from the last line up, each line aligned, filled with the label\'s colour and then stroked with its outline colour (Label3D.java drawing calls)', () => {
+  const page = loadScenePage(APPLICATION);
+  const home = new page.Home();
+  const label = new page.Label('a\nbb\nccc', 0, 0);
+  label.setStyle(new page.TextStyle('Serif', 20, false, false, page.TextStyle.Alignment.RIGHT));
+  label.setPitch(0);
+  label.setColor(0xFF8000);
+  label.setOutlineColor(0x0010FF);
+  home.addLabel(label);
+  const label3D = new page.Label3D(label, home, javaDefaultPreferences(page), true);
+  const find = (node) => (typeof node.getAppearance === 'function' && node.getAppearance().getTextureImage() != null ? node.getAppearance().getTextureImage() : (node.getChildren?.() ?? []).map(find).find((x) => x != null));
+  const canvas = find(label3D);
+  const calls = canvas.getContext('2d').calls;
+  const named = (name) => calls.filter((call) => call[0] === name);
+  assert.deepEqual(named('fillText').map((call) => call[1]), ['ccc', 'bb', 'a']);
+  assert.deepEqual(named('strokeText').map((call) => call[1]), ['ccc', 'bb', 'a']);
+  assert.deepEqual(calls.filter((call) => call[0] === 'set fillStyle').map((call) => call[1]), ['rgb(255,128,0)']);
+  assert.deepEqual(calls.filter((call) => call[0] === 'set strokeStyle').map((call) => call[1]), ['rgb(0,16,255)']);
+  // right aligned: the shorter lines are moved right by the difference of widths (a character is 0.6 of the 50 high font wide: 30), then back and up by the font height (50 in the stub's metrics, as the lines of the text texture are)
+  const translations = named('translate').map((call) => [call[1], call[2]]);
+  assert.deepEqual(translations.slice(1, 3), [[0, 0], [-0, -50]]);
+  assert.deepEqual(translations[3], [30, 0]);
 });

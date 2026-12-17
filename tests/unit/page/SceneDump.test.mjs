@@ -82,7 +82,7 @@ test('the format, pinned by Java: the bottom shape of a wall 500 long, 7.5 thick
   assert.ok(wall.some((line) => line.includes('normals -1.0 0.0 0.0 -1.0 0.0 0.0 1.0 -0.0 0.0 1.0 -0.0 0.0')));
   // the selection shape: line strips, printed as segments
   assert.ok(wall.some((line) => line.trim() === 'geometry lines source=IndexedLineStripArray vertices=8 indices=18'));
-  assert.ok(wall.some((line) => line.trim() === 'appearance material=- transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none'));
+  assert.ok(wall.some((line) => line.trim() === 'appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none'));
 });
 
 test('the page prints the same format: a Box3D is one shape of 12 triangles, a wall the nodes Java has', () => {

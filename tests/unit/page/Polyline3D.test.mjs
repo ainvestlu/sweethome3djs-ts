@@ -31,7 +31,7 @@ test('pl2: a curved join, a dash and round caps: the nodes, the appearances and 
 });
 
 test('defect 802: the arrows of a polyline are Java\'s size and shape: the scale is thickness to the power of the float 0.66, the angles and the points are floats', () => {
-  // pl4 has an OPEN arrow at each end, a thickness of 4: at the base the arrow came out of Math.pow(4, 0.66) and double points, 0.0004 to 0.07 off Java's points
+  // base: Polyline3D.js:201. pl4 has an OPEN arrow at each end, a thickness of 4: at the base the arrow came out of Math.pow(4, 0.66) and double points, 2.8E-6 off Java's points on pl4 (4E-5 on pl2 stage 1)
   assert.deepEqual(diffs.get('pl4.0'), []);
 });
 

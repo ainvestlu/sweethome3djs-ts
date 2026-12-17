@@ -25,7 +25,7 @@ test('getAreaPoints: a square with a hole is one polygon that goes around the ho
   assert.equal(polygons[0].length, 10);
 });
 
-test('defect 805: with two squares that each have a hole, each polygon gets its own hole whichever hole is listed first (the base removed the first hole listed, not the one joined)', () => {
+test('defect 805 (base: Object3DBranch.js:357): with two squares that each have a hole, each polygon gets its own hole whichever hole is listed first (the base removed the first hole listed, not the one joined)', () => {
   for (const [left, right] of [[[0, 0], [300, 0]], [[300, 0], [0, 0]], [[0, 0], [0, 300]], [[0, 300], [0, 0]], [[0, 0], [300, 300]], [[300, 300], [0, 0]]]) {
     const area = squareWithHole(left[0], left[1], 100, 20);
     area.add(squareWithHole(right[0], right[1], 100, 20));
@@ -34,15 +34,19 @@ test('defect 805: with two squares that each have a hole, each polygon gets its 
   }
 });
 
-test('defect 805: three squares with a hole each and one with two holes are joined to their own holes', () => {
+test('defect 805: squares with one hole each and a square with two holes are joined to their own holes', () => {
   const area = squareWithHole(0, 0, 100, 20);
   area.add(squareWithHole(0, 300, 100, 20));
-  area.add(squareWithHole(300, 0, 100, 20));
+  const twoHoles = new page.Area(new page.Rectangle2D.Float(300, 0, 200, 100));
+  twoHoles.subtract(new page.Area(new page.Rectangle2D.Float(320, 20, 20, 20)));
+  twoHoles.subtract(new page.Area(new page.Rectangle2D.Float(440, 60, 20, 20)));
+  area.add(twoHoles);
   const polygons = branch().getAreaPoints(area, 1, false);
-  assert.deepEqual(Array.from(polygons, (points) => points.length), [10, 10, 10]);
+  assert.deepEqual(Array.from(polygons, (points) => points.length).sort((x, y) => x - y), [10, 10, 16]);
 });
 
-test('defect 803: the points of a polygon are floats, as Java\'s float [] of PathIterator.currentSegment(float []): 0.1 comes back as the float nearest to it', () => {
+
+test('defect 803 (base: Object3DBranch.js:201): the points of a polygon are floats, as Java\'s float [] of PathIterator.currentSegment(float []): 0.1 comes back as the float nearest to it', () => {
   const path = new page.GeomPath2D.Double();
   path.moveTo(0.1, 0.1);
   path.lineTo(100.3, 0.1);
@@ -69,7 +73,7 @@ test('getAreaPoints: the detailed form fills the polygons and the holes of the a
   assert.ok(reversedPoints[0].length >= 4);
 });
 
-test('defect 804: a texture fitted to an area of no width or no height gets the transform of the texture as is (scaled), not an infinite scale', () => {
+test('defect 804 (base: Object3DBranch.js:151): a texture fitted to an area of no width or no height gets the transform of the texture as is (scaled), not an infinite scale', () => {
   const texture = new page.HomeTexture(new page.CatalogTexture('t', new page.URLContent('http://scene.test/t.png'), 40, 20));
   const object = branch();
   const degenerate = new page.Appearance3D();
@@ -176,4 +180,11 @@ test('an island in the hole of an area is a polygon of its own, whatever the ord
   const far = new page.Area(new page.Rectangle2D.Float(-500, -500, 40, 40));
   far.add(separate);
   assert.equal(branch().getAreaPoints(far, 1, false).length, 5);
+});
+
+test('a diffuse colour with no ambient colour makes the ambient colour black, as the base did (Java unboxes the null and throws; no caller does it)', () => {
+  const appearance = new page.Appearance3D();
+  branch().updateAppearanceMaterial(appearance, 0x336699, null, 0);
+  assert.deepEqual([...appearance.getAmbientColor()], [0, 0, 0]);
+  assert.deepEqual([...appearance.getDiffuseColor()], [Math.fround(0x33 / 255), Math.fround(0x66 / 255), Math.fround(0x99 / 255)]);
 });
