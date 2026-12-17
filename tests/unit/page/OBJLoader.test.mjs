@@ -564,3 +564,26 @@ test('an observer whose modelError throws does not stop the queue, and one told 
   assert.deepEqual([told, thrown], [['a loaded'], ['observer again']]);
   assert.equal(loader.parserBusy, false);
 });
+
+test('the model of an archive is the entry with the extension of the loader, in any case of letters, wherever it is in the archive', () => {
+  const outcome = load({ 'a-readme.txt': 'no model', 'MODEL.OBJ': `${TRIANGLE}f 1 2 3\n` });
+  assert.deepEqual(outcome.thrown, []);
+  assert.equal(shapeCount(outcome), 1);
+});
+
+test('the image of a texture says whether it is transparent: the canvas sorts and draws its shapes after the others', () => {
+  // PNG files of one pixel: RGB (colour type 2), RGB with alpha (6), and a palette (3) with transparent colours (a tRNS chunk)
+  const png = (...chunks) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), ...chunks.map(([type, data]) => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    return Buffer.concat([length, Buffer.from(type), Buffer.from(data), Buffer.alloc(4)]);
+  }), Buffer.alloc(12)]);
+  const header = (type) => ['IHDR', [0, 0, 0, 1, 0, 0, 0, 1, 8, type, 0, 0, 0]];
+  for (const [name, image, transparent] of [['opaque', png(header(2), ['IDAT', [0]]), false], ['alpha', png(header(6), ['IDAT', [0]]), true],
+    ['palette', png(header(3), ['PLTE', [0, 0, 0]], ['tRNS', [0]], ['IDAT', [0]]), true]]) {
+    const outcome = loadObj(modelPage(), archiveOfCase({
+      'm.obj': `mtllib m.mtl\n${TRIANGLE}usemtl a\nf 1 2 3\n`, 'm.mtl': 'newmtl a\nmap_Kd tex.png\n', 'tex.png': image,
+    }));
+    assert.equal(outcome.model.children[0].getAppearance().getTextureImage().transparent, transparent, name);
+  }
+});

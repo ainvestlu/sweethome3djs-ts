@@ -275,12 +275,14 @@ test('Appearance3D.clone has the attributes of the appearance and none of its li
   const appearance = new page.Appearance3D('wood');
   appearance.setDiffuseColor(vec3.fromValues(1, 0, 0));
   appearance.defaultCullFace = 2;
+  appearance.setTextureTransform([2, 0, 0, 0, 3, 0, 0.5, 0.25, 1]);
   const told = [];
   appearance.addPropertyChangeListener((e) => told.push(e.getPropertyName()));
   const clone = appearance.clone();
   assert.equal(clone.getName(), 'wood');
   same(Array.from(clone.getDiffuseColor()), [1, 0, 0]);
   assert.equal(clone.defaultCullFace, 2);
+  same(clone.getTextureTransform(), [2, 0, 0, 0, 3, 0, 0.5, 0.25, 1]);
   clone.setTransparency(0.5);
   same(told, []);
   appearance.setTransparency(0.25);

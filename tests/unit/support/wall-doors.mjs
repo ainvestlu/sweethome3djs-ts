@@ -1,6 +1,7 @@
 // What the tests of Wall3D (page-code wave, plan 5, Task 7) share to build a wall with doors and windows whose model is loaded: a page that holds the model
 // manager and the timers, the archive of a triangle model (its front area is not the whole face, so the wall is cut around it), and doors and windows made as
 // the plan controller makes them.
+import assert from 'node:assert/strict';
 import { loadCore, pageArray } from './core.mjs';
 import { archiveOf, corpusFolders } from './model-corpus.mjs';
 import { APPLICATION } from './scene-cases.mjs';
@@ -25,10 +26,11 @@ export function wallPage() {
   return loadCore({ application: APPLICATION, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
 }
 
-/** Runs what the page scheduled: the requests, then the timers, until nothing is left. */
+/** Runs what the page scheduled: the requests, then the timers, until nothing is left; a page that keeps scheduling work fails the test. */
 export function settle(page) {
   page.xhr.flush();
-  while (page.timers.length > 0) {
+  for (let rounds = 0; page.timers.length > 0; rounds++) {
+    assert.ok(rounds < 1000, 'the page keeps scheduling work');
     const [callback] = page.timers.shift();
     callback();
     page.xhr.flush();

@@ -515,6 +515,30 @@ test('the manager is a singleton, its shapes clone as Java\'s do, and clear() em
   assert.equal(mm.loadingModelObservers.size, 0);
 });
 
+test('a model asked for again after a clear() is loaded again and its observer told, whatever the step of the load the clear() came at', () => {
+  let steps = 0;
+  for (let loading = true; loading; steps++) {
+    const page = freshPage();
+    const mm = page.ModelManager.getInstance();
+    const first = observerOf();
+    mm.loadModel(new page.URLContent(URL_A), first.observer);
+    for (let step = 0; step < steps; step++) {
+      page.xhr.flush();
+      if (page.timers.length > 0) {
+        page.timers.shift()[0]();
+      }
+    }
+    loading = first.log.updated.length === 0;
+    mm.clear();
+    assert.equal(mm.loadingModelObservers.size, 0);
+    const again = observerOf();
+    mm.loadModel(new page.URLContent(URL_A), again.observer);
+    settle(page);
+    assert.equal(again.log.updated.length, 1, `cleared after ${steps} steps`);
+  }
+  assert.ok(steps > 3, `${steps} steps`);
+});
+
 test('a model no loader reads is an error once: "Unsupported 3D format" (the truncated 3DS of the corpus)', () => {
   const page = modelPage();
   page.xhr.files.set(URL_A, modelArchive('corpus/3ds-truncated'));

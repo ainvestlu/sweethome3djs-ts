@@ -1919,8 +1919,8 @@
       "total": 106
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 18,
+      "total": 18
     },
     "functions": {
       "covered": 5,
@@ -2480,8 +2480,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 94,
-      "total": 94
+      "covered": 93,
+      "total": 93
     },
     "functions": {
       "covered": 23,
@@ -8585,8 +8585,8 @@
       "total": 1251
     },
     "branches": {
-      "covered": 319,
-      "total": 320
+      "covered": 323,
+      "total": 324
     },
     "functions": {
       "covered": 52,
@@ -8750,8 +8750,8 @@
       "total": 200
     },
     "branches": {
-      "covered": 33,
-      "total": 34
+      "covered": 35,
+      "total": 36
     },
     "functions": {
       "covered": 4,
@@ -8882,8 +8882,8 @@
       "total": 1352
     },
     "branches": {
-      "covered": 318,
-      "total": 319
+      "covered": 317,
+      "total": 318
     },
     "functions": {
       "covered": 30,

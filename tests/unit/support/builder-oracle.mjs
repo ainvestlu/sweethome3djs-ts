@@ -25,9 +25,18 @@ export async function pageCases(kind) {
   return out;
 }
 
-/** The stages of the wall and room cases whose normals are those of a smoothed surface (a curved wall, a sloping ceiling): the other stages' normals are Java's to the fifth decimal. */
+/**
+ * The masks of the walls and rooms, each with the stages that need it (P5-T7-1, P5-T7-2); every other stage is compared exactly. `needlessMasks` finds one that is not needed any more.
+ * SMOOTHED: the normals of a smoothed surface (a curved wall, a sloping ceiling) are the generator's own (carry item 99), compared within an angle.
+ * FLOAT_NORMALS: the normals are Java's to the fifth decimal and the texture coordinates to the second.
+ * SLIVERS: triangles with no area on one side only.
+ * FLOAT_POSITIONS: the heights of a ceiling that slopes along a curved wall are Java's to the third decimal.
+ */
 const SMOOTHED = ['wl2.0', 'wl2.1', 'wl2.2', 'wl4.4', 'wl10.0', 'wl10.1', 'wl15.2', 'wl15.3', 'wl18.0', 'wl18.1', 'wl18.2', 'wl18.3', 'wl18.4',
   'rm2.1', 'rm2.2', 'rm2.5', 'rm16.1', 'rm17.0', 'rm17.1', 'rm17.2', 'rm17.3', 'rm17.4', 'rm17.5'];
+const FLOAT_NORMALS = ['wl1.4', 'wl2.3', 'wl3.5', 'wl11.3', 'wl11.4', 'wl15.0', 'wl15.1'];
+const SLIVERS = ['wl10.0', 'wl10.1', 'wl11.1', 'wl15.0', 'wl15.1'];
+const FLOAT_POSITIONS = ['rm17.3', 'rm17.4'];
 
 /**
  * The appearance attributes the comparison of the pieces leaves out, per stage and shape index, each pinned by `HomePieceOfFurniture3D.test.mjs`:
@@ -46,30 +55,24 @@ const PIECE_EXEMPTIONS = Object.fromEntries([
 /** The stages of the piece whose model cannot be read: a box in the page (the red one) and in Java (`compareBoxCase`: Java's `Box` is six strips, the page's one indexed array). */
 export const PIECE_BOX_STAGES = ['pc14.0', 'pc14.1', 'pc14.3', 'pc14.4'];
 
-/** The options of `compareBuilderCase` for a case `id.stage` of a kind. */
+/** The options of `compareBuilderCase` for a case `id.stage` of a kind: the masks it needs, and no other. */
 export function optionsOf(kind, id) {
-  if (PIECE_KINDS.includes(kind)) {
-    // an attribute one side leaves unset is compared as its Java3D default (P5-T7-9, for the pieces too); a shape's pickable flag and texture generation are compared
-    return { pieces: true, unsetDefaults: true, normals: 'float', exemptions: PIECE_EXEMPTIONS[id] ?? {} };
-  }
-  if (HOME_KINDS.includes(kind)) {
-    return {
-      // a room's floor and ceiling are a Group in Java (P5-T7-1), and a sliver has no area (P5-T7-1)
-      flattenGroups: kind === 'rooms',
-      slivers: 'ignored',
-      // an attribute one side leaves unset is compared as its Java3D default (P5-T7-9)
-      unsetDefaults: true,
-      // the normals are Java's to the fifth decimal (P5-T7-1), but where a curved wall's or a sloping ceiling's smoothing is the generator's (carry item 99)
-      positions: id.startsWith('rm17.') ? 'float' : 'exact',
-      normals: SMOOTHED.includes(id) ? 'angle' : 'float',
-    };
-  }
   return {
-    quadShapes: kind === 'ground' ? [1] : [],
-    ignoreLabelZ: kind === 'dimension',
-    adaptedLinesShape: id === 'dm3.0' ? 2 : -1,
+    // the cases of the pieces also print a shape's pickable flag and texture generation
+    ...(PIECE_KINDS.includes(kind) && { pieces: true }),
+    ...(PIECE_EXEMPTIONS[id] !== undefined && { exemptions: PIECE_EXEMPTIONS[id] }),
+    // a room's floor and ceiling are a Group in Java (P5-T7-1)
+    ...(kind === 'rooms' && { flattenGroups: true }),
+    ...(SLIVERS.includes(id) && { slivers: 'ignored' }),
+    ...(FLOAT_POSITIONS.includes(id) && { positions: 'float' }),
+    ...(FLOAT_NORMALS.includes(id) && { normals: 'float' }),
+    ...(SMOOTHED.includes(id) && { normals: 'angle' }),
+    ...(kind === 'ground' && { quadShapes: [1] }),
+    // dm1.7 is a line whose text's distance does not depend on its font
+    ...(kind === 'dimension' && id !== 'dm1.7' && { ignoreLabelZ: true }),
+    ...(id === 'dm3.0' && { adaptedLinesShape: 2 }),
     // the stroke of a curved join is Pisces's, Java's (OpenJDK 21) is Marlin's (ruling L2-C of the libraries wave, P5-T6-4)
-    strokeGeometry: id === 'pl2.0' ? 'tolerance' : true,
+    ...(id === 'pl2.0' && { strokeGeometry: 'tolerance' }),
   };
 }
 
@@ -83,4 +86,18 @@ export async function differences(kind) {
     }
   }
   return out;
+}
+
+/** The masks of the stages of a kind that are not needed, as `id.stage option`: Java's scene and the page's agree without them too. */
+export async function needlessMasks(kind) {
+  const needless = [];
+  for (const [id, lines] of await pageCases(kind)) {
+    const masks = optionsOf(kind, id);
+    for (const mask of Object.keys(masks).filter((option) => option !== 'pieces' && javaCases.has(id))) {
+      if (compareBuilderCase(javaCases.get(id), lines, { ...masks, [mask]: undefined }).length === 0) {
+        needless.push(`${id} ${mask}`);
+      }
+    }
+  }
+  return needless;
 }

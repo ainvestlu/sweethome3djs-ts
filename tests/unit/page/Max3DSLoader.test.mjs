@@ -12,7 +12,8 @@ import path from 'node:path';
 import { CORPUS_DIR, corpusFolders, archiveOf, modelPage } from '../support/model-corpus.mjs';
 import { parseDump } from '../support/scene-dump.mjs';
 import { loadWith } from '../support/obj-cases.mjs';
-import { MAX3DS_CASES, archiveOfCase, editor, file, max3dsCases, mesh } from '../support/max3ds-cases.mjs';
+import { ID, MAX3DS_CASES, archiveOfCase, editor, file, material, max3dsCases, mesh } from '../support/max3ds-cases.mjs';
+import { chunk, f32 } from '../support/make-3ds.mjs';
 import { shapeCount, skeleton, unmatchedShapes } from '../support/model-java.mjs';
 
 // the cases where Java builds another scene than the page, by the owner's decision (P5-T5b-4: a material defined twice gives its faces the last definition), pinned by the test of defect 776
@@ -210,6 +211,25 @@ test('a file cut anywhere gives a scene or the empty one, never an exception', (
       const outcome = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': bytes.subarray(0, length), 'tex.png': MAX3DS_CASES[name]['tex.png'] ?? '' }));
       assert.deepEqual(outcome.thrown, [], `${name} cut at ${length}`);
       assert.equal(outcome.calls.join(), 'modelLoaded', `${name} cut at ${length}`);
+    }
+  }
+});
+
+test('of the two forms of a colour, the linear one wins over the plain one, whatever their order, in bytes and in floats', () => {
+  const bytes = (...values) => Buffer.from(values);
+  const plain = [chunk(ID.COLOR_24, bytes(255, 0, 0)), chunk(ID.COLOR_FLOAT, f32(1, 0, 0))];
+  const linear = [chunk(ID.LINEAR_24, bytes(0, 0, 255)), chunk(ID.LINEAR_FLOAT, f32(0, 0, 1))];
+  const diffuseOf = (...forms) => {
+    const model = file(editor(material('m', chunk(ID.DIFFUSE, ...forms)),
+      mesh('one', { vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0]], faces: [[0, 1, 2]], groups: [['m', [0]]] })));
+    const outcome = loadWith(modelPage(), 'Max3DSLoader', archiveOfCase({ 'model.3ds': model }));
+    return / diffuse=(\S+ \S+ \S+) /.exec(outcome.scene)[1];
+  };
+  for (const one of plain) {
+    assert.equal(diffuseOf(one), '1.0 0.0 0.0');
+    for (const other of linear) {
+      assert.equal(diffuseOf(one, other), '0.0 0.0 1.0');
+      assert.equal(diffuseOf(other, one), '0.0 0.0 1.0');
     }
   }
 });

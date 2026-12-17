@@ -66,8 +66,16 @@ test('defect 813: a baseboard side is rebuilt once, not twice, when the models o
     calls++;
     return original.apply(this, args);
   };
+  // one request for each side, although the wall's pass and the baseboard's both miss the model on the left side
+  let requests = 0;
+  const loadModel = page.ModelManager.prototype.loadModel;
+  page.ModelManager.prototype.loadModel = function (...args) {
+    requests++;
+    return loadModel.apply(this, args);
+  };
   const wall3d = new page.Wall3D(wall, home, preferences, false);
   assert.equal(calls, 2);
+  assert.equal(requests, 2);
   settle(page);
   assert.equal(calls, 4);
   assert.deepEqual(geometryCounts(wall3d), [2, 2, 9, 0, 6, 6, 3, 3]);
