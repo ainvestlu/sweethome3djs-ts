@@ -230,9 +230,7 @@ class Object3DBranch extends BranchGroup3D {
                     currentPathPoints.pop();
                 }
                 if (currentPathPoints.length > 2) {
-                    // A copy, as Java's toArray: joining the holes below changes currentPathPoints and must not reach the returned points
-                    let areaPartPoints = currentPathPoints.slice(0);
-                    const subRoom = new Room(areaPartPoints);
+                    const subRoom = new Room(currentPathPoints);
                     if (subRoom.getArea() > 0) {
                         const pathPointsClockwise = subRoom.isClockwise();
                         if (pathPointsClockwise) {
@@ -242,9 +240,10 @@ class Object3DBranch extends BranchGroup3D {
                             areaPointsLists.push(currentPathPoints);
                         }
                         if (areaPoints != null || areaHoles != null) {
-                            // Store path points in returned lists
+                            // Store path points in returned lists, as a copy (Java's toArray): joining the holes below changes currentPathPoints
+                            const areaPartPoints = currentPathPoints.slice(0);
                             if (pathPointsClockwise !== reversed) {
-                                areaPartPoints = currentPathPoints.slice(0).reverse();
+                                areaPartPoints.reverse();
                             }
                             if (pathPointsClockwise) {
                                 if (areaHoles != null) {

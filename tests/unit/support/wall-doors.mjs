@@ -14,6 +14,9 @@ export const DEFAULT_CUT_OUT = 'default';
 /** The archive of a triangular model (what the loader needs for a door or window whose cut out shape is not the default one). */
 export const triangleModel = () => archiveOf({ 'model.obj': Buffer.from('v 0 0 0\nv 10 0 0\nv 0 10 0\nf 1 2 3\n') });
 
+/** The archive of a square model, which has no corner cut: its front area is the whole box. */
+export const squareModel = () => archiveOf({ 'model.obj': Buffer.from('v 0 0 0\nv 10 0 0\nv 10 10 0\nv 0 10 0\nf 1 2 3 4\n') });
+
 /** The archive of a model the loader refuses (an OBJ with nothing in it): the error comes after the parsing, when a valid model of the same wall has been read. */
 export const brokenModel = () => archiveOf(corpusFolders().find((folder) => folder.name === 'obj-empty').files);
 
@@ -33,7 +36,7 @@ export function settle(page) {
 }
 
 /** A door or window of the model number `n` (a URL: the archive is given to `page.xhr.files`), cut out with `cutOutShape`. */
-export function doorWithModel(page, n, { x, y = 0, width = 90, depth = 10, height = 200, elevation = 0, angle = 0, cutOutShape = CUT_OUT, wallWidth = 1, wallLeft = 0, wallHeight = 1, wallTop = 0, mirrored = false, transformations = null, plainPiece = false }) {
+export function doorWithModel(page, n, { x, y = 0, width = 90, depth = 10, height = 200, elevation = 0, angle = 0, cutOutShape = CUT_OUT, wallWidth = 1, wallLeft = 0, wallHeight = 1, wallTop = 0, mirrored = false, transformations = null, modelRotation = null, plainPiece = false }) {
   const cutOut = cutOutShape === DEFAULT_CUT_OUT ? page.PieceOfFurniture.DEFAULT_CUT_OUT_SHAPE : cutOutShape;
   const catalog = new page.CatalogDoorOrWindow(null, 'Door', null, null, null, null, null, null, null, new page.URLContent(MODEL_URL(n)), width, depth, height, elevation, 1, true,
     cutOut, 1, 0, false, true, pageArray(page, []), null, false, null, null, true, true, true, null, null, null, null);
@@ -49,6 +52,9 @@ export function doorWithModel(page, n, { x, y = 0, width = 90, depth = 10, heigh
     piece.setWallTop(wallTop);
   }
   piece.setModelMirrored(mirrored);
+  if (modelRotation !== null) {
+    piece.setModelRotation(modelRotation);
+  }
   if (transformations !== null) {
     piece.setModelTransformations(transformations);
   }

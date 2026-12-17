@@ -88,12 +88,18 @@ test('a background image that cannot be read gives the error image to the backgr
   assert.equal(textureImages(ground).filter((image) => image === error).length, 2);
 });
 
-test('only the images an URL gives are loaded by the ground: another content is refused with a TypeError', () => {
+test('the ground loads only the images an URL gives: a background image of another content is refused with a TypeError, a ground texture of another content shows the error image', () => {
   const page = loadScenePage(APPLICATION);
-  const home = new page.Home();
   const content = { getURL: () => 'x', isJAREntry: () => false, openStream: () => null, getSize: () => 0 };
+  const background = new page.Home();
+  background.getEnvironment().setBackgroundImageVisibleOnGround3D(true);
+  background.setBackgroundImage(new page.BackgroundImage(content, 100, 0, 0, 100, 0, 0, 0, true));
+  assert.throws(() => new page.Ground3D(background, -1000, -1000, 2000, 2000, false), { name: 'TypeError', message: 'The ground loads only the images given by an URL' });
+  // ruling P5-T7-10: the texture goes through the helper of Object3DBranch that Room3D and Wall3D use (the base threw the TypeError for it too); no home file gives such a content
+  const home = new page.Home();
   home.getEnvironment().setGroundTexture(new page.HomeTexture(new page.CatalogTexture('t', content, 100, 100)));
-  assert.throws(() => new page.Ground3D(home, -1000, -1000, 2000, 2000, false), { name: 'TypeError', message: 'The ground loads only the images given by an URL' });
+  const ground = new page.Ground3D(home, -1000, -1000, 2000, 2000, false);
+  assert.equal(ground.getChild(0).getAppearance().getTextureImage() === page.TextureManager.getInstance().getErrorImage(), true);
 });
 
 test('update() with no argument does not wait for the textures, and a piece at an underground level with a cut-out shape digs the ground by the area it covers on the floor', async () => {

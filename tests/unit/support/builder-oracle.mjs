@@ -23,19 +23,22 @@ export async function pageCases(kind) {
   return out;
 }
 
-/** The stages of the wall and room cases whose normals are those of a smoothed surface: a curved wall, a sloping ceiling. */
-const SMOOTHED = ['wl2.', 'wl4.4', 'wl10.', 'wl15.2', 'wl15.3', 'wl15.4', 'wl15.5', 'wl18.', 'rm2.1', 'rm2.2', 'rm2.5', 'rm16.1', 'rm17.'];
+/** The stages of the wall and room cases whose normals are those of a smoothed surface (a curved wall, a sloping ceiling): the other stages' normals are Java's to the fifth decimal. */
+const SMOOTHED = ['wl2.0', 'wl2.1', 'wl2.2', 'wl4.4', 'wl10.0', 'wl10.1', 'wl15.2', 'wl15.3', 'wl18.0', 'wl18.1', 'wl18.2', 'wl18.3', 'wl18.4',
+  'rm2.1', 'rm2.2', 'rm2.5', 'rm16.1', 'rm17.0', 'rm17.1', 'rm17.2', 'rm17.3', 'rm17.4', 'rm17.5'];
 
 /** The options of `compareBuilderCase` for a case `id.stage` of a kind. */
 export function optionsOf(kind, id) {
   if (HOME_KINDS.includes(kind)) {
     return {
-      // a room's floor and ceiling are a Group in Java (P5-T7-1), and a sliver has no area (P5-T7-2)
+      // a room's floor and ceiling are a Group in Java (P5-T7-1), and a sliver has no area (P5-T7-1)
       flattenGroups: kind === 'rooms',
       slivers: 'ignored',
-      // the normals are Java's to the fifth decimal (P5-T7-3), but where a curved wall's or a sloping ceiling's smoothing is the generator's (carry item 99)
+      // an attribute one side leaves unset is compared as its Java3D default (P5-T7-9)
+      unsetDefaults: true,
+      // the normals are Java's to the fifth decimal (P5-T7-1), but where a curved wall's or a sloping ceiling's smoothing is the generator's (carry item 99)
       positions: id.startsWith('rm17.') ? 'float' : 'exact',
-      normals: SMOOTHED.some((prefix) => id.startsWith(prefix)) ? 'none' : 'float',
+      normals: SMOOTHED.includes(id) ? 'angle' : 'float',
     };
   }
   return {

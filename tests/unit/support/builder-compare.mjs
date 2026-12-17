@@ -112,6 +112,9 @@ export function placementsOf(lines) {
 /** The corners (position and normal) of the triangles of a shape, as a sorted set of text. */
 const corners = (triangles) => [...new Set(triangles.flatMap((t) => t.split(' ;; ').map((corner) => corner.split(' | ').slice(0, 2).join(' | '))))].sort();
 
+/** The angle, in degrees, within which the normals of a smoothed surface are Java's (P5-T7-1): the measured largest is 7 degrees. */
+const NORMAL_ANGLE = 10;
+
 /** The triangles as compared under the options `normals` and `slivers` of `compareBuilderCase`. */
 function solid(triangles, normals, slivers, positions = 'exact') {
   if (normals === 'exact' && slivers === 'compared' && positions === 'exact') {
@@ -126,9 +129,41 @@ function solid(triangles, normals, slivers, positions = 'exact') {
       if (normals === 'exact') {
         return [where, normal, texture].join(' | ');
       }
-      return [where, normals === 'none' ? '*' : rounded(normal, 5), rounded(texture, 2)].join(' | ');
+      return [where, normals === 'none' || normals === 'angle' ? '*' : rounded(normal, 5), rounded(texture, 2)].join(' | ');
     }).join(' ;; '))
     .sort();
+}
+
+/**
+ * The largest angle, in degrees, between a normal of Java's triangles and the nearest normal of the page's at the same corner (the same position and texture
+ * coordinates), over the corners of the triangles that have an area; `Infinity` when a corner has no counterpart. A smoothed surface's normals are the generator's own
+ * (carry item 99), so they differ by an angle, and a flipped or a wrong normal is far more than that.
+ */
+function largestNormalAngle(javaTriangles, pageTriangles) {
+  const cornersOf = (triangles) => {
+    const map = new Map();
+    for (const triangle of triangles.filter((t) => extent([t])[1] > 1e-4)) {
+      for (const corner of triangle.split(' ;; ')) {
+        const [position, normal, texture] = corner.split(' | ');
+        const key = `${position.split(' ').map((x) => Number(x).toFixed(3)).join(' ')} | ${texture === undefined || texture === '-' ? '-' : texture.split(' ').map((x) => Number(x).toFixed(2)).join(' ')}`;
+        map.set(key, [...(map.get(key) ?? []), normal.split(' ').map(Number)]);
+      }
+    }
+    return map;
+  };
+  const javaCorners = cornersOf(javaTriangles);
+  const pageCorners = cornersOf(pageTriangles);
+  let largest = 0;
+  for (const [key, javaNormals] of javaCorners) {
+    for (const normal of javaNormals) {
+      const angles = (pageCorners.get(key) ?? []).map((other) => {
+        const dot = normal.reduce((sum, x, k) => sum + x * other[k], 0) / (Math.hypot(...normal) * Math.hypot(...other));
+        return (Math.acos(Math.max(-1, Math.min(1, dot))) * 180) / Math.PI;
+      });
+      largest = Math.max(largest, angles.length === 0 ? Infinity : Math.min(...angles));
+    }
+  }
+  return largest;
 }
 
 /** The segments as compared under the option `positions` of `compareBuilderCase`. */
@@ -146,12 +181,13 @@ const comparable = (line, { texture }) => line
  * `options.quadShapes`: the indices of the shapes that are a quad (the ground's background quad is shape 1); `options.strokeGeometry: false` skips the stroked geometry and `'tolerance'` compares its bounding box (0.5, the flatness) and area (1 %) only;
  * `options.adaptedLinesShape`: the index of the dimension line's main lines, which the page hides while the line is selected, as there is no line thickness in WebGL (P5-T6-3), where Java draws both;
  * `options.flattenGroups`: a room's floor and ceiling are each a `Group` in Java (it holds the filled shape and, in the drawing mode Java3D's outline needs, the outline shape); the page's room holds the filled shape itself (P5-T7-1);
- * `options.normals`: `'float'` compares the normals rounded to five decimals (Java computes a normal in float, the page in double: the two differ by an ulp) and the texture coordinates to two decimals (a curved wall's are float sums in Java), `'none'` does not compare them (the smoothing of a curved wall's normals is the generator's, carry item 99);
- * `options.positions: 'float'` compares the positions rounded to three decimals (a ceiling that slopes along a curved wall takes its height from Java's float arithmetic, the page's is a double: the two differ by a float ulp, 3e-5, ruling P5-T7-4);
+ * `options.unsetDefaults`: an appearance attribute printed `-` is Java3D's default (a transparency of 0, a black emissive colour), as `sameAppearance` reads it (P5-T7-9);
+ * `options.normals`: `'float'` compares the normals rounded to five decimals (Java computes a normal in float, the page in double: the two differ by an ulp) and the texture coordinates to two decimals (a curved wall's are float sums in Java), `'angle'` does not compare them as numbers but each normal of Java's must have one of the page's at the same corner within 10 degrees (the smoothing of a curved wall's normals is the generator's, carry item 99), `'none'` does not compare them;
+ * `options.positions: 'float'` compares the positions rounded to three decimals (a ceiling that slopes along a curved wall takes its height from Java's float arithmetic, the page's is a double: the two differ by a float ulp, 3e-5, ruling P5-T7-2);
  * `options.slivers: 'ignored'` leaves out the triangles that have no area (a zero area, up to 1e-4 square units: they draw nothing);
  * `options.ignoreLabelZ`: the dimension line's text sits at a distance of its font's ascent or descent from the line, which the two font metrics give differently.
  */
-export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1, flattenGroups = false, normals = 'exact', slivers = 'compared', positions = 'exact' } = {}) {
+export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1, flattenGroups = false, unsetDefaults = false, normals = 'exact', slivers = 'compared', positions = 'exact' } = {}) {
   const problems = [];
   const a = canonicalCase(javaLines);
   const b = canonicalCase(pageLines);
@@ -188,7 +224,7 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
     const other = b.shapes[index];
     const quad = quads.has(index);
     const labelQuad = labels.some((label) => label.quadShape === index);
-    if (!sameAppearance(comparable(shape.appearance, { texture: !labelQuad }), comparable(other.appearance, { texture: !labelQuad }), { materialAgainstColour: true })) {
+    if (!sameAppearance(comparable(shape.appearance, { texture: !labelQuad }), comparable(other.appearance, { texture: !labelQuad }), { materialAgainstColour: true, unsetDefaults })) {
       problems.push(`shape ${index}: appearance ${shape.appearance} / ${other.appearance}`);
     }
     // Java's coloring attributes (`colour=`) are the page's diffuse colour: the colour of the lines is compared, never masked
@@ -208,6 +244,7 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
       if (!javaBox.every((x, k) => Math.abs(x - pageBox[k]) <= 0.5) || Math.abs(javaArea - pageArea) > 0.01 * javaArea) problems.push(`shape ${index}: outline ${javaBox} ${javaArea} / ${pageBox} ${pageArea}`);
     } else if (strokeGeometry) {
       if (JSON.stringify(solid(shape.triangles, normals, slivers, positions)) !== JSON.stringify(solid(other.triangles, normals, slivers, positions))) problems.push(`shape ${index}: triangles`);
+      if (normals === 'angle' && largestNormalAngle(shape.triangles, other.triangles) > NORMAL_ANGLE) problems.push(`shape ${index}: normals turned by more than ${NORMAL_ANGLE} degrees`);
       if (JSON.stringify(lines(shape.segments, positions)) !== JSON.stringify(lines(other.segments, positions))) problems.push(`shape ${index}: segments`);
     }
   });

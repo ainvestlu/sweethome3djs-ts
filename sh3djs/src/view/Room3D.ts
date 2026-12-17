@@ -46,7 +46,6 @@ class Room3D extends Object3DBranch {
         const roomSelectionShape = new Shape3D();
         roomSelectionShape.setAppearance(this.getSelectionAppearance());
         roomSelectionShape.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
-        roomSelectionShape.setPickable(false);
         this.addChild(roomSelectionShape);
 
         // Set room shape geometry and appearance

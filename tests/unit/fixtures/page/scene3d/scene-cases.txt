@@ -53,7 +53,7 @@ wl6	walls	wall=0,0,400,0,10,250	wall=400,0,400,300,10,250	wje=0:1:start	dw=400,0
 wl7	walls	wall=0,0,400,0,10,250	wset=0:lbb:2/10/none/none	wset=0:rbb:3/15/255/none	build=wall:0	--	wset=0:ltex:10:20:0.5:2:100:100:0:1	--	wset=0:rbb:2/10/none/10:20:0.5:2:100:100:0:1	--	dw=200,0,100,10,100,100,0	dw=100,0,90,10,210,0,0	--	wset=0:lbb:none
 wl8	walls	lv=0:12:250:true:true	lv=250:12:250:true:true	wall=0,0,400,0,10,250@1	dw=100,0,90,10,100,0,0@1	dw=300,0,60,10,100,50,0@1	build=wall:0	--	lset=1:elevation:300	--	lset=1:thickness:20	lset=1:height:200	--	lset=1:viewable:0	--	lset=1:viewable:1	wset=0:level:0
 wl9	walls	wall=100,100,100,100,10,250	wset=0:ltex:10:20:0.5:2:100:100:0:1	build=wall:0	--	dw=100,100,50,10,100,0,0	--	wset=0:xe:200
-wl10	walls	subpart=100	wall=0,0,200,0,10,250	wall=0,100,200,100,10,250	wset=0:ltex:10:20:0.5:2:100:100:0:1	wset=1:arc:1	build=wall:0,wall:1	--	dw=100,0,60,10,100,100,0	--	wset=0:he:400
+wl10	walls	subpart=100	wall=0,0,200,0,10,250	wall=0,100,200,100,10,250	wset=0:ltex:10:20:0.5:2:100:100:0:1	wset=1:arc:1	build=wall:0,wall:1	--	dw=100,0,60,10,100,100,0
 wl11	walls	wall=0,0,500,0,10,250	dw=200,0,100,10,100,50,0	dw=210,0,100,10,100,120,0	dw=250,0,60,10,200,0,0	build=wall:0	--	pset=1:elevation:30	--	pset=2:height:100	pset=2:elevation:200	--	wset=0:he:400	--	pdel=0
 wl12	walls	wall=0,0,500,0,10,250	dw=200,0,100,30,100,50,0,1,0,1	dw=400,0,60,30,100,50,0.3,1,0,1	build=wall:0	--	wset=0:lbb:2/10/none/none	--	pset=0:angle:3.1415927	--	wset=0:thick:30
 wl13	walls	wall=0,0,400,0,10,250	build=wall:0	--	wset=0:h:none	wset=0:he:100	--	wset=0:level:none	--	wallsalpha=1
@@ -69,7 +69,7 @@ rm9	rooms	lv=0:12:250:false:true	lv=250:12:250:true:false	room=0,0;400,0;400,300
 rm10	rooms	room=0,0;400,0;400,300;0,300	room=100,100;300,100;300,200;100,200	build=room:0,room:1	--	rset=1:floortex:10:20:0.5:2:100:100:0:1	--	rset=0:ceiltex:10:20:0.5:2:100:100:0:1	--	rdel=1
 rm11	rooms	lv=0:12:250:true:true	lv=250:12:250:true:true	room=0,0;400,0;400,300;0,300@1	stair=100,100,100,200,300,0,0@0	build=room:0	--	rset=0:floortex:10:20:0.5:2:100:100:0:1	--	rset=0:floortex:0:0:0:1:50:50:1:1	--	rset=0:ceiltex:10:20:0.5:2:100:100:0:1	rset=0:floorcolor:255
 wl14	walls	wall=0,0,500,0,10,250	dw=100,0,60,10,100,50,0	dw=300,0,60,10,100,50,0	dwg=200,0,60,10,100,0,0	build=wall:0	--	pset=2:elevation:50
-wl15	walls	wall=0,0,500,0,10,250	wset=0:he:150	dw=400,0,90,10,210,0,0	dw=450,0,40,10,100,0,0	dw=60,0,40,10,200,0,0	build=wall:0	--	wset=0:he:100	--	wset=0:he:150	wset=0:arc:1	--	wset=0:arc:-1	--	wset=0:he:250	wset=0:arc:2.5	--	wset=0:arc:-2.5
+wl15	walls	wall=0,0,500,0,10,250	wset=0:he:150	dw=400,0,90,10,210,0,0	dw=450,0,40,10,100,0,0	dw=60,0,40,10,200,0,0	build=wall:0	--	wset=0:he:100	--	wset=0:he:150	wset=0:arc:1	--	wset=0:arc:-1
 wl16	walls	wall=0,0,400,0,10,250	wset=0:rtex:10:20:0.5:2:100:100:0:1	wset=0:rbb:2/10/none/none	build=wall:0	--	wset=0:rcolor:255	--	wset=0:rtex:none	--	wset=0:lbb:2/10/none/none	wset=0:ltex:10:20:0.5:2:100:100:0:1
 rm12	rooms	lv=0:12:250:true:true	lv=250:12:250:true:true	room=0,0;400,0;400,300;0,300@1	stair=200,150,100,100,300,0,0@0	build=room:0	--	rset=0:floortex:10:20:0.5:2:100:100:0:1	--	rset=0:floortex:0:0:0:1:50:50:1:1	--	rset=0:floortex:none
 rm13	rooms	lv=0:12:250:true:true	lv=250:12:250:true:true	room=0,0;400,0;400,300;0,300@0	stairg=200,150,100,100,320,0,0@0	stairg=50,50,40,40,300,0,0@0	build=room:0	--	rset=0:ceiltex:10:20:0.5:2:100:100:0:1	--	rset=0:ceilvis:0
@@ -82,4 +82,4 @@ rm19	rooms	lv=0:12:238:true:true	lv=250:12:250:true:true	room=0,0;300,0;300,300;
 rm20	rooms	wall=0,0,400,0,10,250	wall=400,0,400,300,10,250	wset=0:h:none	wset=0:he:300	wset=1:h:none	room=0,0;400,0;400,300;0,300	rset=0:flat:1	build=room:0	--	wset=0:he:none	--	wset=1:he:280
 rm21	rooms	lv=0:12:250:true:true	room=0,0;400,0;400,300;0,300@0	stairg=200,150,100,100,100,-50,0@0	build=room:0
 wl17	walls	wall=0,0,400,0,0.05,250	build=wall:0	--	wset=0:thick:10	--	wset=0:thick:0.05	wset=0:ltex:10:20:0.5:2:100:100:0:1
-wl18	walls	wall=0,0,-400,0,10,250	wset=0:arc:2	wset=0:ltex:10:20:0.5:2:100:100:0:1	build=wall:0	--	wset=0:arc:-2	--	wset=0:xe:0	wset=0:ye:400	wset=0:arc:2.5	--	wset=0:arc:-2.5	--	wset=0:xs:-100	wset=0:ys:-100	wset=0:xe:100	wset=0:ye:-100	wset=0:arc:3.5	--	wset=0:arc:-3.5	--	wset=0:xs:100	wset=0:xe:-100	wset=0:arc:3.5	--	wset=0:arc:-3.5
+wl18	walls	wall=0,0,-400,0,10,250	wset=0:arc:2	wset=0:ltex:10:20:0.5:2:100:100:0:1	build=wall:0	--	wset=0:arc:-2	--	wset=0:xe:0	wset=0:ye:400	wset=0:arc:2.5	--	wset=0:arc:-2.5	--	wset=0:xs:-100	wset=0:ys:-100	wset=0:xe:100	wset=0:ye:-100	wset=0:arc:3.5

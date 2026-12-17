@@ -55,7 +55,6 @@ class Wall3D extends Object3DBranch {
         const wallSelectionShape = new Shape3D();
         wallSelectionShape.setAppearance(this.getSelectionAppearance());
         wallSelectionShape.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
-        wallSelectionShape.setPickable(false);
         this.addChild(wallSelectionShape);
 
         this.updateWallGeometry(waitModelAndTextureLoadingEnd);
@@ -115,17 +114,25 @@ class Wall3D extends Object3DBranch {
             currentGeometriesCounts.push(wallFilledShape.getGeometries().length);
         }
         const level = wall.getLevel();
+        // The doors and windows whose model is to be loaded, for the wall's pass and the baseboard's: one rebuild once they are all there
+        const requests: Wall3D.ModelRequests = { missing: [], loaded: false, building: true, rebuild: (): void => {
+            if (!requests.building && requests.loaded && requests.missing.length === 0) {
+                setTimeout((): void => {
+                    this.updateWallSideGeometry(wallSide, waitDoorOrWindowModelsLoadingEnd);
+                }, 0);
+            }
+        } };
         if (level == null || level.isViewableAndVisible()) {
             const wallGeometries: (IndexedGeometryArray3D | null)[][] = [[], [], [], []];
             this.createWallGeometries(wallGeometries[0], wallGeometries[2], wallGeometries[3], wallSide,
-                null, wallTexture, waitDoorOrWindowModelsLoadingEnd);
+                null, wallTexture, waitDoorOrWindowModelsLoadingEnd, requests);
             if (baseboard != null) {
                 let baseboardTexture = baseboard.getTexture();
                 if (baseboardTexture == null && baseboard.getColor() == null) {
                     baseboardTexture = wallTexture;
                 }
                 this.createWallGeometries(wallGeometries[1], wallGeometries[1], wallGeometries[1], wallSide,
-                    baseboard, baseboardTexture, waitDoorOrWindowModelsLoadingEnd);
+                    baseboard, baseboardTexture, waitDoorOrWindowModelsLoadingEnd, requests);
             }
             for (let i = 0; i < wallFilledShapes.length; i++) {
                 for (let j = 0; j < wallGeometries[i].length; j++) {
@@ -141,6 +148,8 @@ class Wall3D extends Object3DBranch {
                 wallFilledShapes[i].removeGeometry(j);
             }
         }
+        requests.building = false;
+        requests.rebuild();
     }
 
     /**
@@ -149,7 +158,8 @@ class Wall3D extends Object3DBranch {
      */
     private createWallGeometries(bottomGeometries: (IndexedGeometryArray3D | null)[], sideGeometries: (IndexedGeometryArray3D | null)[],
                                  topGeometries: (IndexedGeometryArray3D | null)[], wallSide: number,
-                                 baseboard: Baseboard | null, texture: HomeTexture | null, waitDoorOrWindowModelsLoadingEnd: boolean): void {
+                                 baseboard: Baseboard | null, texture: HomeTexture | null, waitDoorOrWindowModelsLoadingEnd: boolean,
+                                 requests: Wall3D.ModelRequests): void {
         const wall = this.getUserData() as Wall;
         const wallShape = this.getShape(wall.getPoints());
         const wallSidePoints = this.getWallSidePoints(wallSide);
@@ -404,7 +414,9 @@ class Wall3D extends Object3DBranch {
         // Generate geometry around non rectangular doors and windows placed in straight walls along the same axis
         if (!roundWall && intersectingDoorOrWindows.length > 0) {
             const epsilon = Math.PI / 720; // Quarter of a degree
-            const missingModels: Wall3D.MissingModel[] = [];
+            // A wall that waits for its models has them at once, and keeps its own list; the others share the list of the side
+            const missingModels = waitDoorOrWindowModelsLoadingEnd ? [] : requests.missing;
+            const requestedModels: Wall3D.MissingModel[] = [];
             // Compute geometry for doors or windows that have a known front area
             for (let i = 0; i < intersectingDoorOrWindows.length; i++) {
                 const piece = intersectingDoorOrWindows[i];
@@ -424,32 +436,34 @@ class Wall3D extends Object3DBranch {
                         const rotatedModelFrontArea = Wall3D.getRotatedModelFrontArea(piece, model);
                         if (rotatedModelFrontArea != null
                             && (missingModels.length === 0 || !waitDoorOrWindowModelsLoadingEnd)) {
-                            this.createGeometriesSurroundingDoorOrWindow(piece, rotatedModelFrontArea, frontOrBackSide,
-                                wall, sideGeometries, topGeometries,
-                                wallSideOrBaseboardPoints, wallElevation, cosWallYawAngle, sinWallYawAngle, topLineAlpha, topLineBeta,
-                                texture, textureReferencePoint, wallSide);
-                        } else {
-                            missingModels.push({ doorOrWindow: piece, model: model });
+                            // a model that could not be read has no surroundings: the opening stays as the window cuts it
+                            if (rotatedModelFrontArea !== Wall3D.FULL_FACE_CUT_OUT_AREA) {
+                                this.createGeometriesSurroundingDoorOrWindow(piece, rotatedModelFrontArea, frontOrBackSide,
+                                    wall, sideGeometries, topGeometries,
+                                    wallSideOrBaseboardPoints, wallElevation, cosWallYawAngle, sinWallYawAngle, topLineAlpha, topLineBeta,
+                                    texture, textureReferencePoint, wallSide);
+                            }
+                        } else if (!missingModels.some((missing: Wall3D.MissingModel): boolean => missing.doorOrWindow === piece)) {
+                            const missingModel = { doorOrWindow: piece, model: model };
+                            missingModels.push(missingModel);
+                            requestedModels.push(missingModel);
                         }
                     }
                 }
             }
-            if (missingModels.length > 0) {
+            if (requestedModels.length > 0) {
                 const modelManager = ModelManager.getInstance();
-                // Request the models of a copy: a cached model notifies its observer at once, which removes it from missingModels
-                const requestedModels = missingModels.slice(0);
+                // The models are requested from a list of their own: a cached model notifies its observer at once, which removes it from missingModels
                 for (let i = 0; i < requestedModels.length; i++) {
                     const doorOrWindow = requestedModels[i].doorOrWindow;
                     const model = requestedModels[i].model;
-                    // Request a new update only once all missing models are loaded
-                    const modelHandled = (): void => {
+                    // Request a new update only once all missing models are handled, and one of them was read
+                    const modelHandled = (read: boolean): void => {
                         missingModels.splice(missingModels.indexOf(requestedModels[i]), 1);
-                        if (missingModels.length === 0
-                            && baseboard == null) {
-                            setTimeout((): void => {
-                                this.updateWallSideGeometry(wallSide, waitDoorOrWindowModelsLoadingEnd);
-                            }, 0);
+                        if (read) {
+                            requests.loaded = true;
                         }
+                        requests.rebuild();
                     };
                     const modelObserver: ModelManager.ModelObserver = {
                         modelUpdated: (modelRoot: Node3D): void => {
@@ -473,7 +487,7 @@ class Wall3D extends Object3DBranch {
                                     wall, sideGeometries, topGeometries, wallSideOrBaseboardPoints, wallElevation, cosWallYawAngle, sinWallYawAngle, topLineAlpha, topLineBeta,
                                     texture, textureReferencePoint, wallSide);
                             } else {
-                                modelHandled();
+                                modelHandled(true);
                             }
                         },
                         modelError: (): void => {
@@ -487,7 +501,7 @@ class Wall3D extends Object3DBranch {
                                 });
                             }
                             if (!waitDoorOrWindowModelsLoadingEnd) {
-                                modelHandled();
+                                modelHandled(false);
                             }
                         }
                     };
@@ -1312,6 +1326,16 @@ namespace Wall3D {
         modelRotation: number[][] | null;
         cutOutShape: string | null;
         frontArea: Area;
+    }
+
+    /** The models a wall side waits for: its wall's pass and its baseboard's share it, and ask for one rebuild. */
+    export interface ModelRequests {
+        missing: MissingModel[];
+        /** Whether a model was read (a side of failed models has nothing new to draw). */
+        loaded: boolean;
+        /** True while the side is being built: a cached model tells its observer before the second pass has run. */
+        building: boolean;
+        rebuild: () => void;
     }
 
     /** A door or window whose model is to be loaded to know its front area. */

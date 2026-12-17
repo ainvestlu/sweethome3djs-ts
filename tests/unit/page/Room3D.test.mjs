@@ -84,7 +84,7 @@ test('a room floor whose texture content is not an URL shows the error image, as
   assert.equal(room3D.getChild(0).getAppearance().getTextureImage() === page.TextureManager.getInstance().getErrorImage(), true);
 });
 
-test('the ceiling part and the selection shape of a room are pickable, as its floor is (ruling P5-T7-5: Java makes both unpickable)', () => {
+test('the ceiling part and the selection shape of a room are pickable, as its floor is (ruling P5-T7-8: Java makes both unpickable)', () => {
   const page = loadScenePage(APPLICATION);
   const home = new page.Home();
   const room = new page.Room([[0, 0], [400, 0], [400, 300], [0, 300]]);
