@@ -553,6 +553,7 @@ HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeom
                 canvas3D.prepareGeometry(addedGeometry, nodeAppearance, texture, node, 
                     sharedGeometries, sceneGeometries, backgroundGeometries, background, parentLinks, canvas3D.getTransformFromRoot(node));
               }
+              canvas3D.repaint();
             }
           });
     }
