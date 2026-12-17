@@ -34533,7 +34533,7 @@ case pc4.2
           TransformGroup 0.5 0.0 0.0 -0.5 0.0 0.5 0.0 -0.5 0.0 0.0 5.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
                 geometry triangles source=TriangleArray vertices=12 indices=-
                   triangles 4
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 -0.0 1.0 | -
@@ -34542,7 +34542,7 @@ case pc4.2
                     0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 0.2 | -0.0 -1.0 0.0 | -
               Group
                 Shape
-                  appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                  appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
                   geometry triangles source=TriangleArray vertices=3 indices=-
                     triangles 1
                       0.0 0.0 0.1 | 0.0 0.0 -1.0 | - ;; 0.0 0.01 0.1 | 0.0 0.0 -1.0 | - ;; 0.01 0.0 0.1 | 0.0 0.0 -1.0 | -
@@ -34584,7 +34584,7 @@ case pc4.3
           TransformGroup 0.5 0.0 0.0 -0.5 0.0 0.5 0.0 -0.5 0.0 0.0 5.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
                 geometry triangles source=TriangleArray vertices=12 indices=-
                   triangles 4
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 -0.0 1.0 | -
@@ -34593,14 +34593,14 @@ case pc4.3
                     0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 0.2 | -0.0 -1.0 0.0 | -
               Group
                 Shape
-                  appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                  appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
                   geometry triangles source=TriangleArray vertices=3 indices=-
                     triangles 1
                       0.0 0.0 0.1 | 0.0 0.0 -1.0 | - ;; 0.0 0.01 0.1 | 0.0 0.0 -1.0 | - ;; 0.01 0.0 0.1 | 0.0 0.0 -1.0 | -
               TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
                 Group
                   Shape
-                    appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=BACK backFaceNormalFlip=false texture=none
+                    appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=BACK backFaceNormalFlip=false texture=none
                     pickable false
                     geometry triangles source=TriangleArray vertices=6 indices=-
                       triangles 2
@@ -34635,7 +34635,8 @@ case pc4.4
           TransformGroup 0.5 0.0 0.0 -0.5 0.0 0.5 0.0 -0.5 0.0 0.0 5.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                visible false
                 geometry triangles source=TriangleArray vertices=12 indices=-
                   triangles 4
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 -0.0 1.0 | -
@@ -34644,14 +34645,16 @@ case pc4.4
                     0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 0.2 | -0.0 -1.0 0.0 | -
               Group
                 Shape
-                  appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                  appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                  visible false
                   geometry triangles source=TriangleArray vertices=3 indices=-
                     triangles 1
                       0.0 0.0 0.1 | 0.0 0.0 -1.0 | - ;; 0.0 0.01 0.1 | 0.0 0.0 -1.0 | - ;; 0.01 0.0 0.1 | 0.0 0.0 -1.0 | -
               TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
                 Group
                   Shape
-                    appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=BACK backFaceNormalFlip=false texture=none
+                    appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0 0.0 0.0 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=BACK backFaceNormalFlip=false texture=none
+                    visible false
                     pickable false
                     geometry triangles source=TriangleArray vertices=6 indices=-
                       triangles 2
@@ -34686,7 +34689,7 @@ case pc4.5
           TransformGroup 0.5 0.0 0.0 -0.5 0.0 0.5 0.0 -0.5 0.0 0.0 5.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
                 geometry triangles source=TriangleArray vertices=12 indices=-
                   triangles 4
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 -0.0 1.0 | -
@@ -34695,14 +34698,14 @@ case pc4.5
                     0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 0.2 | -0.0 -1.0 0.0 | -
               Group
                 Shape
-                  appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                  appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=BACK backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
                   geometry triangles source=TriangleArray vertices=3 indices=-
                     triangles 1
                       0.0 0.0 0.1 | 0.0 0.0 -1.0 | - ;; 0.0 0.01 0.1 | 0.0 0.0 -1.0 | - ;; 0.01 0.0 0.1 | 0.0 0.0 -1.0 | -
               TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
                 Group
                   Shape
-                    appearance ambient=0.5224 0.5224 0.5224 diffuse=0.8245 0.8245 0.8245 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=FRONT backFaceNormalFlip=false texture=none
+                    appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=BACK backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
                     pickable false
                     geometry triangles source=TriangleArray vertices=6 indices=-
                       triangles 2
@@ -34729,6 +34732,57 @@ case pc4.5
                 -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
                 0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
 end pc4.5
+case pc4.6
+  root
+    BranchGroup
+      TransformGroup 100.0 0.0 0.0 100.0 0.0 120.0 0.0 110.0 0.0 0.0 20.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 0.5 0.0 0.0 -0.5 0.0 0.5 0.0 -0.5 0.0 0.0 5.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
+                geometry triangles source=TriangleArray vertices=12 indices=-
+                  triangles 4
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 2.0 2.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 2.0 0.0 | 0.0 0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 2.0 0.0 0.0 | 0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | 0.0 -1.0 0.0 | -
+                    0.0 0.0 0.0 | -0.0 -1.0 0.0 | - ;; 2.0 0.0 0.2 | -0.0 -1.0 0.0 | - ;; 0.0 0.0 0.2 | -0.0 -1.0 0.0 | -
+              Group
+                Shape
+                  appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=- cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
+                  geometry triangles source=TriangleArray vertices=3 indices=-
+                    triangles 1
+                      0.0 0.0 0.1 | 0.0 0.0 -1.0 | - ;; 0.0 0.01 0.1 | 0.0 0.0 -1.0 | - ;; 0.01 0.0 0.1 | 0.0 0.0 -1.0 | -
+              TransformGroup 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 0.0 1.0
+                Group
+                  Shape
+                    appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.0078125 0.0078125 0.0078125 shininess=1.0 colour=0.8245 0.8245 0.8245 transparency=0.5 cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=50.0 0.0 0.0 -0.0/0.0 60.0 -100.0 20.0
+                    pickable false
+                    geometry triangles source=TriangleArray vertices=6 indices=-
+                      triangles 2
+                        0.2 0.2 0.1 | 0.0 -0.0 1.0 | - ;; 1.8 0.2 0.1 | 0.0 -0.0 1.0 | - ;; 1.8 1.8 0.1 | 0.0 -0.0 1.0 | -
+                        0.2 0.2 0.1 | 0.0 0.0 1.0 | - ;; 1.8 1.8 0.1 | 0.0 0.0 1.0 | - ;; 0.2 1.8 0.1 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc4.6
 case pc5.0
   root
     BranchGroup
@@ -35965,13 +36019,13 @@ case pc11.4
           TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=0.0 cull=NONE backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=80.0 0.0 0.0 -0.0/0.0 90.0 -60.0 60.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | 0.0 0.0 ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | 1.0 0.0 ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | 1.0 1.0
                     0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=0.0 cull=NONE backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=80.0 0.0 0.0 -0.0/0.0 90.0 -60.0 60.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
@@ -36005,13 +36059,13 @@ case pc11.5
           TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=- cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=80.0 0.0 0.0 -0.0/0.0 90.0 -60.0 60.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | 0.0 0.0 ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | 1.0 0.0 ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | 1.0 1.0
                     0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=- cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=80.0 0.0 0.0 -0.0/0.0 90.0 -60.0 60.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
@@ -36045,13 +36099,13 @@ case pc11.6
           TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
             BranchGroup
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.8 0.6 0.3 transparency=0.0 cull=NONE backFaceNormalFlip=false texture=16x8 textureTransform=0.43879128 -0.23971277 0.0 0.81268513 0.23971277 0.43879128 0.0 -22.345907 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 0.0 | 0.0 -0.0 1.0 | 0.0 0.0 ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | 1.0 0.0 ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | 1.0 1.0
                     0.0 0.0 0.0 | 0.0 0.0 1.0 | 0.0 0.0 ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | 1.0 1.0 ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | 0.0 1.0
               Shape
-                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.25 0.25 0.25 shininess=32.0 colour=0.5 0.5 0.5 transparency=- cull=FRONT backFaceNormalFlip=false texture=16x8 textureTransform=0.004387913 -0.0023971277 0.0 0.81268513 0.0023971277 0.004387913 0.0 -22.345905 0.0 0.0 0.5 0.0 0.0 0.0 0.0 1.0 texgen=80.0 0.0 0.0 -0.0/0.0 90.0 -60.0 60.0
                 geometry triangles source=TriangleArray vertices=6 indices=-
                   triangles 2
                     0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
@@ -36860,3 +36914,323 @@ case pc14.4
                 -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
                 0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
 end pc14.4
+case pc15.0
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=50.0 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.4 0.4 0.4 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.0
+case pc15.1
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.8 0.8 0.8 shininess=102.4 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=1.0 0.0 0.0 diffuse=1.0 0.0 0.0 emissive=0.0 0.0 0.0 specular=0.8 0.8 0.8 shininess=102.4 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.1
+case pc15.2
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=50.0 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.4 0.4 0.4 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.2
+case pc15.3
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.3
+case pc15.4
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=50.0 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.4 0.4 0.4 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.4
+case pc15.5
+  root
+    BranchGroup
+      TransformGroup -80.0 0.0 0.0 100.0 -0.0 90.0 0.0 45.0 -0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=50.0 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.4 0.4 0.4 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.5
+case pc15.6
+  root
+    BranchGroup
+      TransformGroup -80.0 0.0 0.0 100.0 -0.0 90.0 0.0 45.0 -0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.390625 0.390625 0.390625 shininess=50.0 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.0 0.0 1.0 diffuse=0.0 0.0 1.0 emissive=0.0 0.0 0.0 specular=0.5 0.5 0.5 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=FRONT backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.6
+case pc15.7
+  root
+    BranchGroup
+      TransformGroup 80.0 0.0 0.0 100.0 0.0 90.0 0.0 45.0 0.0 0.0 60.0 50.0 0.0 0.0 0.0 1.0
+        BranchGroup
+          TransformGroup 1.0 0.0 0.0 -0.5 0.0 1.0 0.0 -0.5 0.0 0.0 1.0 -0.5 0.0 0.0 0.0 1.0
+            BranchGroup
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=1.0 1.0 1.0 emissive=0.0 0.0 0.0 specular=0.3 0.3 0.3 shininess=50.0 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 0.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 0.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 0.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 0.0 | 0.0 0.0 1.0 | -
+              Shape
+                appearance ambient=0.2 0.2 0.2 diffuse=0.2 0.4 0.6 emissive=0.0 0.0 0.0 specular=0.4 0.4 0.4 shininess=64.0 colour=0.2 0.4 0.6 transparency=- cull=BACK backFaceNormalFlip=false texture=none
+                geometry triangles source=TriangleArray vertices=6 indices=-
+                  triangles 2
+                    0.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 0.0 1.0 | 0.0 -0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 -0.0 1.0 | -
+                    0.0 0.0 1.0 | 0.0 0.0 1.0 | - ;; 1.0 1.0 1.0 | 0.0 0.0 1.0 | - ;; 0.0 1.0 1.0 | 0.0 0.0 1.0 | -
+          Shape
+            appearance material=- colour=0.0 0.0 0.7102 transparency=0.6 cull=NONE backFaceNormalFlip=false texture=none
+            visible false
+            pickable false
+            geometry lines source=IndexedLineStripArray vertices=8 indices=22
+              segments 14
+                -0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 -0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 0.5 -0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; -0.5 0.5 -0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 -0.5 -0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 0.5 0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                -0.5 -0.5 -0.5 | - | - ;; -0.5 -0.5 0.5 | - | -
+                0.5 -0.5 -0.5 | - | - ;; 0.5 -0.5 0.5 | - | -
+                0.5 0.5 -0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                -0.5 0.5 -0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+                -0.5 -0.5 0.5 | - | - ;; 0.5 0.5 0.5 | - | -
+                0.5 -0.5 0.5 | - | - ;; -0.5 0.5 0.5 | - | -
+end pc15.7

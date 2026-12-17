@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
     "lines": {
-      "covered": 953,
-      "total": 953
+      "covered": 944,
+      "total": 944
     },
     "branches": {
-      "covered": 269,
-      "total": 270
+      "covered": 266,
+      "total": 267
     },
     "functions": {
-      "covered": 42,
-      "total": 42
+      "covered": 41,
+      "total": 41
     },
     "setAside": {
       "branches": {
@@ -8713,16 +8713,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 400,
-      "total": 400
+      "covered": 437,
+      "total": 437
     },
     "branches": {
-      "covered": 108,
-      "total": 109
+      "covered": 113,
+      "total": 114
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -8915,8 +8915,8 @@
       "total": 1713
     },
     "branches": {
-      "covered": 365,
-      "total": 370
+      "covered": 367,
+      "total": 372
     },
     "functions": {
       "covered": 139,

@@ -161,7 +161,7 @@ class Ground3D extends Object3DBranch {
         if (groundTexture == null) {
             const groundColor = home.getEnvironment().getGroundColor();
             this.updateAppearanceMaterial(groundAppearance, groundColor, groundColor, 0);
-            groundAppearance.setTextureImage(null);
+            this.clearAppearanceTexture(groundAppearance);
         } else {
             this.updateAppearanceMaterial(groundAppearance, Object3DBranch.DEFAULT_COLOR, Object3DBranch.DEFAULT_COLOR, 0);
             this.updateTextureTransform(groundAppearance, groundTexture, true);

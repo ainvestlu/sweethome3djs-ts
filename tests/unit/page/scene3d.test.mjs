@@ -621,3 +621,16 @@ test('Box3D: twelve triangles, the bounds of its half sizes', () => {
   box.getBounds().getLower(lower);
   same(Array.from(lower), [-1, -2, -3]);
 });
+
+test('P5-T8 defect 835: an unset shininess stays unset, and a set one is at least 1 (the base made `Math.max(undefined, 1)`, NaN)', () => {
+  // base: scene3d.js Appearance3D.setShininess `Math.max(shininess, 1)`
+  const appearance = new page.Appearance3D('s');
+  const told = [];
+  appearance.addPropertyChangeListener({ propertyChange: (e) => told.push([e.getPropertyName(), e.getNewValue()]) });
+  appearance.setShininess(50);
+  appearance.setShininess(0.2);
+  assert.equal(appearance.getShininess(), 1);
+  appearance.setShininess(undefined);
+  assert.equal(appearance.getShininess(), undefined);
+  assert.deepEqual(told, [['SHININESS', 50], ['SHININESS', 1], ['SHININESS', undefined]]);
+});

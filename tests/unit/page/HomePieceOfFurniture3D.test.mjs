@@ -14,12 +14,12 @@ import { pngOf, TEXTURE_URL } from '../support/builder-cases.mjs';
 import { pageArray } from '../support/core.mjs';
 import { javaDefaultPreferences } from '../support/test-preferences.mjs';
 
-const IDS = ['pc1', 'pc2', 'pc3', 'pc4', 'pc5', 'pc6', 'pc8', 'pc9', 'pc11', 'pc12', 'pc13', 'pc14'];
+const IDS = ['pc1', 'pc2', 'pc3', 'pc4', 'pc5', 'pc6', 'pc8', 'pc9', 'pc11', 'pc12', 'pc13', 'pc14', 'pc15'];
 const diffs = await differences('pieces');
 
 test('every piece case is built by Java and by the page, stage by stage', () => {
   assert.deepEqual(casesOf('pieces').map((c) => c.id), IDS);
-  assert.equal(diffs.size, 66);
+  assert.equal(diffs.size, 75);
   assert.deepEqual(PIECE_BOX_STAGES.filter((id) => !diffs.has(id)), []);
 });
 
@@ -33,6 +33,27 @@ for (const id of IDS) {
   });
 }
 
+/** The stages of Java's output that repeat the stage before them, each with why: every other stage changes what Java builds (a stage that changes nothing tests nothing). */
+const REPEATS = {
+  'pc1.4': 'the centring of a model is read when it loads: changing it afterwards changes nothing, in Java or in the page',
+  'pc6.2': 'the piece of a selected group is shown as selected, as when it is selected itself',
+  'pc6.5': 'with editing in 3D off no selection box is shown, whatever is selected',
+  'pc13.3': 'the model has no edge colour shape for the flag to hide (the hand-built model of the tests below has one)',
+  'pc14.4': 'a rotation does not change the red box'
+};
+
+test('every stage of the oracle cases changes what Java builds, but the ones that say why they do not', () => {
+  const repeats = [];
+  for (const id of IDS) {
+    for (let stage = 1; javaCases.has(`${id}.${stage}`); stage++) {
+      if (JSON.stringify(javaCases.get(`${id}.${stage}`)) === JSON.stringify(javaCases.get(`${id}.${stage - 1}`))) {
+        repeats.push(`${id}.${stage}`);
+      }
+    }
+  }
+  assert.deepEqual(repeats, Object.keys(REPEATS));
+});
+
 const attributeOf = (lines, shape, key) => {
   const appearances = lines.filter((line) => line.trim().startsWith('appearance '));
   return parseAppearance(appearances[shape])[key];
@@ -41,10 +62,15 @@ const attributeOf = (lines, shape, key) => {
 test('P5-T8-1 and P5-T8-2 pin what the comparison leaves out: the window pane keeps the model\'s specular colour where Java restores it with a shininess of 1/128, and a textured material keeps the loader\'s ambient colour', async () => {
   const page = await pageCases('pieces');
   // the pane (shape 2 of piece-window) after a colour, a texture, mirrored...: Java's restore gives 1/128, the page keeps the default (0)
-  for (const id of ['pc4.1', 'pc4.2', 'pc4.3', 'pc4.4', 'pc4.5']) {
+  for (const id of ['pc4.1', 'pc4.2']) {
     assert.equal(attributeOf(javaCases.get(id), 2, 'specular'), '0.0078125 0.0078125 0.0078125', id);
     assert.equal(attributeOf(page.get(id), 2, 'specular'), '0.0 0.0 0.0', id);
   }
+  // a colour over a shape whose material has no shininess (P5-T8-12): Java's default of 64 gives it a highlight, the page keeps drawing it without one
+  assert.equal(attributeOf(javaCases.get('pc15.6'), 1, 'shininess'), '64.0');
+  assert.equal(attributeOf(page.get('pc15.6'), 1, 'shininess'), '1.0');
+  assert.equal(attributeOf(javaCases.get('pc15.6'), 1, 'specular'), '0.5 0.5 0.5');
+  assert.equal(attributeOf(page.get('pc15.6'), 1, 'specular'), '0.0 0.0 0.0');
   // the textured material of obj-groups (shape 1): Java's loader turns the lights off and sets the ambient to 0.2
   for (const id of ['pc12.0', 'pc12.2', 'pc12.4', 'pc12.6']) {
     assert.equal(attributeOf(javaCases.get(id), 1, 'ambient'), '0.2 0.2 0.2', id);
@@ -371,26 +397,6 @@ test('defect 831: the function that waits for the piece is called once, when eve
   assert.deepEqual(calls, [[true, true]]);
 });
 
-test('defect 832: the textures of a model that was replaced do not report the loading end of the new one (base 3D.js:355 reset one counter shared by both loads: the old texture called the wait function before the new one was applied)', async () => {
-  // base: HomePieceOfFurniture3D.js:355 `this.modifiedTexturesCount = 0` at the arrival of each model, the counter of the replaced load's observers still decrements it
-  const { page, piece, build, texture, content } = await rig();
-  const warm = piece('piece-window', { x: 0 });
-  warm.setTexture(texture());
-  build(warm);
-  await settle(page);
-  const calls = [];
-  const made = piece('piece-two', { x: 500 });
-  made.setTexture(texture());
-  const root = build(made, (piece3D) => calls.push(modelShapes(page, piece3D).map((shape) => shape.getAppearance().getTextureImage() != null)));
-  page.xhr.flush();
-  await new Promise((resolve) => setImmediate(resolve));
-  made.setModel(content('piece-window'));
-  root.update();
-  await settle(page);
-  // the third shape is the window's pane, which a texture of the piece does not reach
-  assert.deepEqual(calls, [[true, true, false]]);
-});
-
 test('defect 833: a texture whose image is not an URL gets the error image (base 3D.js:303 passed it to the texture manager: a TypeError from update())', async () => {
   // base: HomePieceOfFurniture3D.js:303 `TextureManager.getInstance().loadTexture(texture.getImage(), 0, ...)`; Object3DBranch.loadAppearanceTexture does the same for the other builders (P5-T7-10)
   const { page, piece, build, texture } = await rig();
@@ -407,44 +413,82 @@ test('defect 833: a texture whose image is not an URL gets the error image (base
   assert.ok(modelShapes(page, root).every((shape) => shape.getAppearance().getTextureImage() !== page.TextureManager.getInstance().getErrorImage()));
 });
 
-test('defect 834: an update with nothing changed fires no event, and moving or turning a piece fires only its own transform (base fired a visibility and a cull face event per shape, 5 for piece-two, on every update)', async () => {
-  // base: HomePieceOfFurniture3D.js:466 `this.setCullFace(...)` twice and `appearance.setVisible(visible)` three times per update fired their events whatever the value
+/** Counts the events the canvas would hear (those a real listener receives, not the calls of `firePropertyChange`, which drops an unchanged value): on the appearances of the shapes of a built piece and on its transform. */
+function delivered(page, root) {
+  const counts = { appearance: 0, transform: 0 };
+  for (const shape of modelShapes(page, root)) {
+    shape.getAppearance().addPropertyChangeListener({ propertyChange: () => counts.appearance++ });
+  }
+  root.getChild(0).addPropertyChangeListener('TRANSFORM', { propertyChange: () => counts.transform++ });
+  return (action) => {
+    counts.appearance = counts.transform = 0;
+    action();
+    return { ...counts };
+  };
+}
+
+test('defects 834 and 835: an update with nothing changed delivers no event, whatever the piece has, and moving or turning a piece delivers only its own transform (base: mirrored, shininess, flags, materials or a removed colour delivered 4 to 7 events per update, each of which scans the scene\'s geometries and repaints; a plain piece delivered none)', async () => {
+  // base: HomePieceOfFurniture3D.js:466 `this.setCullFace(...)` after `restoreDefaultAppearance` that had set the model's cull face back: 2 -> undefined, undefined -> 2 on every update of a mirrored piece
   const { page, piece, build, texture } = await rig();
-  const count = counting(page);
-  const plain = piece('piece-two');
-  const textured = piece('piece-two', { x: 400 });
-  textured.setTexture(texture());
-  const coloured = piece('piece-two', { x: 800 });
-  coloured.setColor(0xFF0000);
-  coloured.setModelMirrored(true);
-  const roots = [plain, textured, coloured].map((made) => build(made));
-  await settle(page);
-  roots.forEach((root, i) => {
-    const made = [plain, textured, coloured][i];
-    assert.deepEqual(count(() => root.update()), { appearance: 0, node: 0, loadModel: 0 }, `idle ${i}`);
+  const pieces = {
+    plain: () => {},
+    mirrored: (made) => made.setModelMirrored(true),
+    shininess: (made) => made.setShininess(0.5),
+    'shininess 0': (made) => made.setShininess(0),
+    flags: (made) => made.setModelFlags(page.PieceOfFurniture.SHOW_BACK_FACE),
+    'material shininess': (made) => made.setModelMaterials([new page.HomeMaterial('flgrey', null, null, null, 0.7)]),
+    'material colour on one shape': (made) => made.setModelMaterials([new page.HomeMaterial('flgrey', null, 0xFF00FF00, null, null)]),
+    'material texture on one shape': (made) => made.setModelMaterials([new page.HomeMaterial('flgrey', null, null, texture(), null)]),
+    coloured: (made) => made.setColor(0xFF0000),
+    'coloured, then removed': (made) => made.setColor(null),
+    'textured and mirrored': (made) => {
+      made.setTexture(texture());
+      made.setModelMirrored(true);
+    }
+  };
+  for (const [name, setup] of Object.entries(pieces)) {
+    const made = piece('piece-two');
+    if (name === 'coloured, then removed') {
+      made.setColor(0xFF0000);
+    }
+    const root = build(made);
+    await settle(page);
+    if (name === 'coloured, then removed') {
+      made.setColor(null);
+      root.update();
+    } else {
+      setup(made);
+      root.update();
+    }
+    await settle(page);
+    const count = delivered(page, root);
+    assert.deepEqual(count(() => root.update()), { appearance: 0, transform: 0 }, `idle ${name}`);
     made.setX(made.getX() + 10);
-    assert.deepEqual(count(() => root.update()), { appearance: 0, node: 1, loadModel: 0 }, `move ${i}`);
+    assert.deepEqual(count(() => root.update()), { appearance: 0, transform: 1 }, `move ${name}`);
     made.setAngle(0.4);
-    assert.deepEqual(count(() => root.update()), { appearance: 0, node: 1, loadModel: 0 }, `turn ${i}`);
-  });
+    assert.deepEqual(count(() => root.update()), { appearance: 0, transform: 1 }, `turn ${name}`);
+  }
 });
 
-test('defect 834, what must still fire: a colour, a hidden piece, a mirror and a new model reach the shapes (the events are only saved when the value is the same)', async () => {
+test('defect 834, what must still fire: a colour, a hidden piece, a mirror and a new model reach the shapes (an event is saved only when the value is the same)', async () => {
   const { page, piece, build } = await rig();
   const made = piece('piece-two');
   const root = build(made);
   await settle(page);
-  const count = counting(page);
+  const count = delivered(page, root);
   made.setColor(0x00FF00);
   assert.ok(count(() => root.update()).appearance > 0);
+  made.setColor(null);
+  root.update();
   made.setVisible(false);
   assert.equal(count(() => root.update()).appearance, 2, 'one per shape');
   made.setVisible(true);
+  root.update();
   made.setModelMirrored(true);
-  assert.ok(count(() => root.update()).appearance >= 2);
+  assert.equal(count(() => root.update()).appearance, 2, 'the cull face of each shape, once');
   assert.ok(modelShapes(page, root).every((shape) => shape.getAppearance().getCullFace() === page.Appearance3D.CULL_FRONT && shape.getAppearance().isVisible()));
   made.setModelMirrored(false);
-  root.update();
+  assert.equal(count(() => root.update()).appearance, 2);
   assert.ok(modelShapes(page, root).every((shape) => shape.getAppearance().getCullFace() === page.Appearance3D.CULL_BACK));
 });
 
@@ -470,7 +514,7 @@ test('the piece adds no listener to the home, the pieces, the scene or the appea
   assert.ok(modelShapes(page, roots[0])[0].getAppearance() !== modelShapes(page, roots[1])[0].getAppearance(), 'an appearance per piece');
 });
 
-test('the constructors: with the preferences and the wait flag, or the wait flag alone; a piece with no home has no selection box (P5-T8-3)', async () => {
+test('the constructors: with the preferences and the wait flag, or the wait flag alone; a piece with no home has no selection box (P5-T8-11)', async () => {
   const { page, home, piece, preferences } = await rig();
   const made = piece('piece-two');
   const withPreferences = new page.HomePieceOfFurniture3D(made, home, preferences, false);
@@ -662,3 +706,244 @@ async function handRigWithNames() {
   context.parts.plain.getAppearance().setName('keyed');
   return context;
 }
+
+/** A rig whose texture manager answers nothing until told (`pending` keeps the observers in the order they were asked). */
+async function heldRig() {
+  const context = await rig();
+  const pending = [];
+  context.page.TextureManager.getInstance().loadTexture = (...args) => pending.push(args[args.length - 1]);
+  return { ...context, pending };
+}
+
+test('defect 832: the textures of a model that was replaced do not report the loading end of the new one, which is told once, when its own textures are there (base 3D.js:355 reset one counter shared by both loads: with the first model in and its texture pending, the base called the waiter once with [false, false, false])', async () => {
+  // base: HomePieceOfFurniture3D.js:355 `this.modifiedTexturesCount = 0` at the arrival of each model, the counter of the replaced load's observers still decrements it
+  const { page, piece, build, texture, content, pending } = await heldRig();
+  const calls = [];
+  const made = piece('piece-two', { x: 500 });
+  made.setTexture(texture());
+  const root = build(made, (piece3D) => calls.push(modelShapes(page, piece3D).map((shape) => shape.getAppearance().getTextureImage() != null)));
+  await settle(page);
+  const old = pending.splice(0);
+  assert.equal(old.length, 2, 'the first model has its two textures pending');
+  made.setModel(content('piece-window'));
+  root.update();
+  await settle(page);
+  const wanted = pending.splice(0);
+  assert.equal(wanted.length, 2, 'the new model asks for its own (the third shape is the window\'s pane, which a texture of the piece does not reach)');
+  // the textures of the replaced model arrive: nothing is reported
+  old.forEach((observer) => observer.textureUpdated(page.TextureManager.getInstance().getWaitImage()));
+  assert.deepEqual(calls, []);
+  wanted.forEach((observer) => observer.textureUpdated(page.TextureManager.getInstance().getWaitImage()));
+  assert.deepEqual(calls, [[true, true, false]]);
+});
+
+test('what waits for the piece is told once: not again at a later texture change nor at a later model change (the load ends once)', async () => {
+  const { page, piece, build, texture, content } = await rig();
+  const calls = [];
+  const made = piece('piece-two', { x: 500 });
+  made.setTexture(texture());
+  const root = build(made, (piece3D) => calls.push(piece3D));
+  await settle(page);
+  assert.equal(calls.length, 1);
+  made.setTexture(texture(false));
+  root.update();
+  await settle(page);
+  assert.equal(calls.length, 1, 'a texture that changes later is not the loading end');
+  made.setModel(content('piece-window'));
+  root.update();
+  await settle(page);
+  assert.equal(calls.length, 1, 'neither is a model that changes later');
+});
+
+test('a deleted piece leaves the scene: detach removes its branch from its parent (HomeComponent3D.deleteObject)', async () => {
+  const { page, piece, build } = await rig();
+  const root = build(piece('piece-two'));
+  const scene = new page.BranchGroup3D();
+  scene.addChild(root);
+  assert.equal(scene.getChildren().length, 1);
+  root.detach();
+  assert.equal(scene.getChildren().length, 0);
+});
+
+test('a model that comes back as an equal object is not loaded again, and a model with another URL is (the piece ignores an equal model, but not one that went through another while it was hidden)', async () => {
+  const { page, piece, build, content } = await rig();
+  const count = counting(page);
+  const made = piece('piece-two');
+  const root = build(made);
+  await settle(page);
+  made.setVisible(false);
+  root.update();
+  made.setModel(content('piece-window'));
+  root.update();
+  made.setModel(new page.URLContent(modelUrl('piece-two')));
+  root.update();
+  made.setVisible(true);
+  assert.equal(count(() => root.update()).loadModel, 0, 'the same model, under another object');
+  made.setModel(content('piece-window'));
+  assert.equal(count(() => root.update()).loadModel, 1);
+});
+
+/** A texture with a transparent pixel, which the piece draws on both faces. */
+async function alphaTexture(page) {
+  const url = 'http://scene.test/piece-alpha.png';
+  page.imageFiles.set(url, { width: 16, height: 8 });
+  page.xhr.files.set(url, await pngOf(16, 8, false));
+  return new page.HomeTexture(new page.CatalogTexture('a', new page.URLContent(url), 100, 100), 10, 20, 0.5, 2, false, true);
+}
+
+test('a shape drawn on both faces for a transparent texture gets its face back when the texture is removed, when an opaque one replaces it and when a colour does', async () => {
+  const { page, piece, build, texture } = await rig();
+  const made = piece('piece-two');
+  const root = build(made);
+  await settle(page);
+  const faces = () => modelShapes(page, root).map((shape) => shape.getAppearance().getCullFace());
+  const back = page.Appearance3D.CULL_BACK;
+  assert.deepEqual(faces(), [back, back]);
+  made.setTexture(await alphaTexture(page));
+  root.update();
+  await settle(page);
+  assert.deepEqual(faces(), [page.Appearance3D.CULL_NONE, page.Appearance3D.CULL_NONE]);
+  made.setTexture(null);
+  root.update();
+  assert.deepEqual(faces(), [back, back], 'texture removed');
+  made.setTexture(await alphaTexture(page));
+  root.update();
+  await settle(page);
+  made.setTexture(texture());
+  root.update();
+  await settle(page);
+  assert.deepEqual(faces(), [back, back], 'an opaque texture instead');
+  made.setTexture(await alphaTexture(page));
+  root.update();
+  await settle(page);
+  made.setTexture(null);
+  made.setColor(0xFF0000);
+  root.update();
+  assert.deepEqual(faces(), [back, back], 'a colour instead');
+});
+
+/** A model whose shapes leave things unset, as the OBJ ones of home files do: no diffuse colour; no shininess; a texture and no specular colour. */
+async function bareRig() {
+  const context = await rig();
+  const { page } = context;
+  const shape = (name, setup) => {
+    const appearance = new page.Appearance3D(name);
+    setup(appearance);
+    return new page.Box3D(1, 1, 1, appearance);
+  };
+  const noDiffuse = shape('nodiffuse', (a) => {
+    a.setSpecularColor([0.3, 0.3, 0.3]);
+    a.setShininess(50);
+  });
+  const noShininess = shape('noshininess', (a) => {
+    a.setDiffuseColor([0.2, 0.4, 0.6]);
+    a.setSpecularColor([0.4, 0.4, 0.4]);
+  });
+  const textureOnly = shape('textureonly', (a) => a.setTextureImage(page.TextureManager.getInstance().getWaitImage()));
+  const root = new page.Group3D();
+  [noDiffuse, noShininess, textureOnly].forEach((one) => root.addChild(one));
+  page.ModelManager.getInstance().loadModel = (content, wait, observer) => observer.modelUpdated(root);
+  const state = () => [noDiffuse, noShininess, textureOnly].map((one) => {
+    const a = one.getAppearance();
+    return [a.getDiffuseColor() === undefined ? 'unset' : [...a.getDiffuseColor()], a.getSpecularColor() === undefined ? 'unset' : [...a.getSpecularColor()],
+      a.getShininess() ?? 'unset', a.getTextureImage() ?? 'none'];
+  });
+  return { ...context, state };
+}
+
+test('defect 835: removing a colour gives every shape what its model had, what the model left unset included: the shape is drawn as when it was loaded (base 3D.js:655-688 restored the diffuse colour, the specular colour and the shininess only when the model had a diffuse colour: a red shape kept its red, its highlight and its shininess)', async () => {
+  // base: HomePieceOfFurniture3D.js:661 `if (defaultAppearance.getDiffuseColor() !== undefined) { ...diffuse, specular, shininess... }`; an unset shininess became NaN (Math.max(undefined, 1))
+  const { piece, build, state } = await bareRig();
+  const made = piece('piece-two');
+  const root = build(made);
+  const loaded = state();
+  assert.deepEqual(loaded.map((one) => one[0]), ['unset', [0.2, 0.4, 0.6], 'unset']);
+  made.setColor(0xFF0000);
+  made.setShininess(0.8);
+  root.update();
+  assert.notDeepEqual(state(), loaded);
+  made.setColor(null);
+  made.setShininess(null);
+  root.update();
+  assert.deepEqual(state(), loaded);
+  // a shininess of the piece without a colour reaches the shapes whose model had no diffuse colour too (Java's restoreDefaultMaterialAndTexture)
+  made.setShininess(0.5);
+  root.update();
+  assert.deepEqual(state().map((one) => [one[1], one[2]]), [[[0.5, 0.5, 0.5], 64], [[0.5, 0.5, 0.5], 64], [[0.5, 0.5, 0.5], 64]]);
+  made.setShininess(null);
+  root.update();
+  assert.deepEqual(state(), loaded);
+  // a mirror and a colour, then both removed: no highlight appears for a shape that had none
+  made.setModelMirrored(true);
+  made.setColor(0x0000FF);
+  root.update();
+  made.setColor(null);
+  made.setModelMirrored(false);
+  root.update();
+  assert.deepEqual(state(), loaded);
+});
+
+test('defect 836: a model that cannot be read, or a piece with no model, keeps its red box until the model or its rotation changes: it is asked for once, not at every update, and the box does not flicker (base 3D.js:94-97 stored no rotation on the red box, so every update asked again, showing the white box, then the red one)', async () => {
+  // base: HomePieceOfFurniture3D.js:94-97 `piece3D.updatePieceOfFurnitureModelNode(piece3D.getModelBox(vec3.fromValues(1, 0, 0)), new TransformGroup3D(), ...)`
+  const { page, piece, build, content } = await rig();
+  const count = counting(page);
+  const made = piece('missing', { model: content('missing') });
+  let root;
+  assert.equal(count(() => { root = build(made); }).loadModel, 1);
+  await settle(page);
+  const box = modelShapes(page, root)[0];
+  assert.ok(isBox(page, root));
+  for (let i = 0; i < 10; i++) {
+    made.setX(made.getX() + 10);
+    assert.equal(count(() => root.update()).loadModel, 0, `move ${i}`);
+    assert.equal(modelShapes(page, root)[0], box, 'the same red box');
+  }
+  // the rotation changes: asked for again; the model changes: asked for again
+  made.setModelRotation([[0, 1, 0], [-1, 0, 0], [0, 0, 1]]);
+  assert.equal(count(() => root.update()).loadModel, 1);
+  await settle(page);
+  made.setModel(content('piece-two'));
+  assert.equal(count(() => root.update()).loadModel, 1);
+  await settle(page);
+  assert.equal(modelShapes(page, root).length, 2);
+  // a piece with no model: its box is not rebuilt either
+  const none = piece('piece-two', { model: null });
+  const noneRoot = build(none);
+  const noneBox = modelShapes(page, noneRoot)[0];
+  noneRoot.update();
+  noneRoot.update();
+  assert.ok(isBox(page, noneRoot) && modelShapes(page, noneRoot)[0] === noneBox);
+});
+
+test('defect 837, the piece: a texture that arrives after a colour, after no texture or after another texture does not replace the choice, and what waits for the piece is told all the same', async () => {
+  // base: HomePieceOfFurniture3D.js:566-600 `getTextureObserver` set the image whenever it arrived (Java does too)
+  const { page, piece, build, texture, pending } = await heldRig();
+  const wait = page.TextureManager.getInstance().getWaitImage();
+  const error = page.TextureManager.getInstance().getErrorImage();
+  const calls = [];
+  const made = piece('piece-two');
+  made.setTexture(texture());
+  const root = build(made, (piece3D) => calls.push(piece3D));
+  await settle(page);
+  const first = pending.splice(0);
+  assert.equal(first.length, 2);
+  const shown = () => modelShapes(page, root).map((shape) => shape.getAppearance().getTextureImage());
+  made.setColor(0xFF0000);
+  root.update();
+  first.forEach((observer) => observer.textureUpdated(error));
+  assert.deepEqual(shown(), [null, null]);
+  made.setColor(null);
+  root.update();
+  const second = pending.splice(0);
+  made.setTexture(texture(false));
+  root.update();
+  const third = pending.splice(0);
+  third.forEach((observer) => observer.textureUpdated(wait));
+  second.forEach((observer) => observer.textureUpdated(error));
+  assert.deepEqual(shown(), [wait, wait]);
+  made.setTexture(null);
+  root.update();
+  const fourth = pending.splice(0);
+  assert.equal(fourth.length, 0);
+  assert.deepEqual(shown().map((image) => image === error), [false, false]);
+});

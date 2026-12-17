@@ -783,11 +783,11 @@ class Appearance3D {
     /**
      * Sets the shininess of this appearance.
      */
-    public setShininess(shininess: number): void {
-        shininess = Math.max(shininess, 1);
+    public setShininess(shininess: number | undefined): void {
+        const newShininess = shininess === undefined ? undefined : Math.max(shininess, 1);
         const oldShininess = this.shininess;
-        this.shininess = shininess;
-        this.firePropertyChange("SHININESS", oldShininess, shininess);
+        this.shininess = newShininess;
+        this.firePropertyChange("SHININESS", oldShininess, newShininess);
     }
 
     public getShininess(): number | undefined {

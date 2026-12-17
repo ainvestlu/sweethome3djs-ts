@@ -42,10 +42,10 @@ export function buildScene(page, { kind, args }) {
 /** The page sources each kind needs, in page order. */
 export const APPLICATION = [];
 
-/** The dump of every case of the file, in the Java program's form. */
 /** The kind of the cases of the pieces of furniture (run by piece-cases.mjs, which imports the model corpus that imports this file: so it is defined here). */
 export const PIECE_KINDS = ['pieces'];
 
+/** The dump of every case of the file, in the Java program's form. */
 export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind) && !HOME_KINDS.includes(c.kind) && !PIECE_KINDS.includes(c.kind))) {
   return cases.map((c) => {
     try {

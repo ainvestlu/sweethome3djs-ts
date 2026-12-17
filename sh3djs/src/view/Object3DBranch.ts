@@ -64,19 +64,56 @@ class Object3DBranch extends BranchGroup3D {
      */
     protected loadAppearanceTexture(appearance: Appearance3D, texture: HomeTexture, waitTextureLoadingEnd: boolean): void {
         const image = texture.getImage();
-        const setErrorImage = (): void => {
-            appearance.setTextureImage(TextureManager.getInstance().getErrorImage());
+        const request = Object3DBranch.startTextureRequest(appearance);
+        // A texture that arrives after the appearance was given a colour, no texture or another texture is ignored
+        const setImage = (textureImage: TextureManager.TextureImage): void => {
+            if (Object3DBranch.isTextureRequest(appearance, request)) {
+                appearance.setTextureImage(textureImage);
+            }
         };
+        const setErrorImage = (): void => setImage(TextureManager.getInstance().getErrorImage());
         if (image instanceof URLContent) {
             TextureManager.getInstance().loadTexture(image, waitTextureLoadingEnd, {
-                textureUpdated: (textureImage: TextureManager.TextureImage): void => {
-                    appearance.setTextureImage(textureImage);
-                },
+                textureUpdated: setImage,
                 textureError: setErrorImage
             });
         } else {
             setErrorImage();
         }
+    }
+
+    /**
+     * Gives <code>appearance</code> no texture: the texture it was waiting for, if any, will be ignored when it arrives.
+     */
+    protected clearAppearanceTexture(appearance: Appearance3D): void {
+        Object3DBranch.textureRequests.set(appearance, {});
+        appearance.setTextureImage(null);
+    }
+
+    /** The request of the texture each appearance waits for: the last one asked for, whose image is the one the appearance gets. */
+    private static readonly textureRequests = new WeakMap<Appearance3D, object>();
+
+    /**
+     * Makes a new request of texture for <code>appearance</code>, which replaces the one it was waiting for.
+     */
+    protected static startTextureRequest(appearance: Appearance3D): object {
+        const request = {};
+        Object3DBranch.textureRequests.set(appearance, request);
+        return request;
+    }
+
+    /**
+     * Cancels the request of texture <code>appearance</code> waits for.
+     */
+    protected static cancelTextureRequest(appearance: Appearance3D): void {
+        Object3DBranch.textureRequests.set(appearance, {});
+    }
+
+    /**
+     * Returns <code>true</code> if <code>request</code> is still the last one asked for <code>appearance</code>.
+     */
+    protected static isTextureRequest(appearance: Appearance3D, request: object): boolean {
+        return Object3DBranch.textureRequests.get(appearance) === request;
     }
 
     /**

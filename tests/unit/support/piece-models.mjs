@@ -81,9 +81,34 @@ Ks 0.2 0.2 0.2
 Ns 32
 `;
 
+/** Two shapes whose materials leave things unset: `nokd` has no diffuse colour (a specular colour and a shininess only), `nons` has no shininess. */
+const BARE = `mtllib bare.mtl
+g first
+usemtl nokd
+v 0 0 0
+v 1 0 0
+v 1 1 0
+v 0 1 0
+f 1 2 3 4
+g second
+usemtl nons
+v 0 0 1
+v 1 0 1
+v 1 1 1
+v 0 1 1
+f 5 6 7 8
+`;
+const BARE_MTL = `newmtl nokd
+Ks 0.3 0.3 0.3
+Ns 50
+newmtl nons
+Kd 0.2 0.4 0.6
+Ks 0.4 0.4 0.4
+`;
+
 /** The models made here: name to OBJ text. */
-export const PIECE_MODELS = { 'piece-window': WINDOW, 'piece-light': LIGHT, 'piece-two': TWO };
-const MATERIAL_LIBRARIES = { 'piece-two': TWO_MTL };
+export const PIECE_MODELS = { 'piece-window': WINDOW, 'piece-light': LIGHT, 'piece-two': TWO, 'piece-bare': BARE };
+const MATERIAL_LIBRARIES = { 'piece-two': ['two.mtl', TWO_MTL], 'piece-bare': ['bare.mtl', BARE_MTL] };
 
 /** The archive of a model of the cases: one made here, or one of the catalogue or the corpus. */
-export const pieceModelArchive = (name, text = undefined) => (name in PIECE_MODELS ? archiveOf({ [`${name}.obj`]: Buffer.from(text ?? PIECE_MODELS[name]), ...(name in MATERIAL_LIBRARIES ? { 'two.mtl': Buffer.from(MATERIAL_LIBRARIES[name]) } : {}) }) : modelArchive(name));
+export const pieceModelArchive = (name, text = undefined) => (name in PIECE_MODELS ? archiveOf({ [`${name}.obj`]: Buffer.from(text ?? PIECE_MODELS[name]), ...(name in MATERIAL_LIBRARIES ? { [MATERIAL_LIBRARIES[name][0]]: Buffer.from(MATERIAL_LIBRARIES[name][1]) } : {}) }) : modelArchive(name));

@@ -802,7 +802,7 @@ class Room3D extends Object3DBranch {
                                      roomPartColor: number | null, shininess: number, visible: boolean, ignoreTransparency: boolean, floor: boolean): void {
         if (roomPartTexture == null) {
             this.updateAppearanceMaterial(roomPartAppearance, roomPartColor, roomPartColor, shininess);
-            roomPartAppearance.setTextureImage(null);
+            this.clearAppearanceTexture(roomPartAppearance);
         } else {
             this.updateAppearanceMaterial(roomPartAppearance, Object3DBranch.DEFAULT_COLOR, Object3DBranch.DEFAULT_AMBIENT_COLOR, shininess);
             const room = this.getUserData() as Room;

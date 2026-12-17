@@ -143,7 +143,10 @@ class HomePieceOfFurniture3D extends Object3DBranch {
      * In case of problem use a default red box.
      */
     private showModelError(load: HomePieceOfFurniture3D.ModelLoad): void {
-        this.updatePieceOfFurnitureModelNode(this.getModelBox(vec3.fromValues(1, 0, 0)), new TransformGroup3D(), load);
+        // The box keeps the rotation the piece has now, as the white box does: an update leaves it alone until the model or its rotation changes
+        const normalization = new TransformGroup3D();
+        normalization.setUserData(this.getPiece().getModelRotation());
+        this.updatePieceOfFurnitureModelNode(this.getModelBox(vec3.fromValues(1, 0, 0)), normalization, load);
     }
 
     private isCurrentLoad(load: HomePieceOfFurniture3D.ModelLoad): boolean {
@@ -195,7 +198,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             } else {
                 // The model is asked for again: what still waits for the loading end of the one it replaces waits for this one
                 const load = this.currentLoad;
-                this.loadPieceOfFurnitureModel(!load.ended && !load.abandoned && typeof load.wait === "function" ? load.wait : false);
+                this.loadPieceOfFurnitureModel(!load.ended && typeof load.wait === "function" ? load.wait : false);
             }
         }
         this.updatePieceOfFurnitureVisibility();
@@ -499,6 +502,10 @@ class HomePieceOfFurniture3D extends Object3DBranch {
 
             // Check appearance wasn't already changed
             if (modifiedAppearances.indexOf(appearance) === -1) {
+                // The texture this shape waited for, if any, is not wanted any more: the pass below says which one it gets
+                Object3DBranch.cancelTextureRequest(appearance);
+                // The cull face goes back to the model's, except when a texture is asked for (the image decides then): it is set once, below
+                let cullFaceRestored = true;
                 let defaultAppearance: Appearance3D | undefined;
                 const colorModified = color != null;
                 const textureModified = !colorModified
@@ -542,7 +549,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                         // Change material if no default texture is displayed on the shape
                         // (textures always keep the colors of their image file)
                         this.updateAppearanceMaterial(appearance, color, color, materialShininess);
-                        HomePieceOfFurniture3D.restoreTransparencyAndCullFace(appearance, defaultAppearance);
+                        HomePieceOfFurniture3D.restoreTransparency(appearance, defaultAppearance);
                         appearance.setTextureCoordinatesGeneration(defaultAppearance.getTextureCoordinatesGeneration());
                         appearance.setTextureTransform(defaultAppearance.getTextureTransform());
                         appearance.setTextureImage(null);
@@ -552,6 +559,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                     if (windowPane) {
                         this.restoreDefaultAppearance(appearance, null);
                     } else {
+                        cullFaceRestored = false;
                         appearance.setTextureCoordinatesGeneration(this.getTextureCoordinates(texture, pieceSize, modelBounds));
                         this.updateTextureTransform(appearance, texture, true);
                         this.updateAppearanceMaterial(appearance, Object3DBranch.DEFAULT_COLOR, Object3DBranch.DEFAULT_AMBIENT_COLOR, materialShininess);
@@ -578,9 +586,10 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                             if (materialColor != null
                                 && (materialColor & 0xFF000000) !== 0) {
                                 this.updateAppearanceMaterial(appearance, materialColor, materialColor, materialShininess);
-                                HomePieceOfFurniture3D.restoreTransparencyAndCullFace(appearance, defaultAppearance);
+                                HomePieceOfFurniture3D.restoreTransparency(appearance, defaultAppearance);
                                 appearance.setTextureImage(null);
                             } else if (materialColor == null && materialTexture != null) {
+                                cullFaceRestored = false;
                                 if (this.isTexturesCoordinatesDefined(shape)) {
                                     this.restoreDefaultTextureCoordinatesGeneration(appearance);
                                     this.updateTextureTransform(appearance, materialTexture);
@@ -604,7 +613,8 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                     this.restoreDefaultAppearance(appearance, shininess);
                 }
 
-                this.setCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0);
+                this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
+                    cullFaceRestored ? HomePieceOfFurniture3D.originalOf(appearance).getCullFace() : appearance.getCullFace());
 
                 // Store modified appearances to avoid changing their values more than once
                 modifiedAppearances.push(appearance);
@@ -632,16 +642,12 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     }
 
     /**
-     * Gives back to <code>appearance</code> the transparency and the cull face it had by default.
+     * Gives back to <code>appearance</code> the transparency it had by default.
      */
-    private static restoreTransparencyAndCullFace(appearance: Appearance3D, defaultAppearance: Appearance3D): void {
+    private static restoreTransparency(appearance: Appearance3D, defaultAppearance: Appearance3D): void {
         const transparency = defaultAppearance.getTransparency();
         if (transparency !== undefined && appearance.getTransparency() !== transparency) {
             appearance.setTransparency(transparency);
-        }
-        const cullFace = defaultAppearance.getCullFace();
-        if (cullFace !== undefined && appearance.getCullFace() !== cullFace) {
-            appearance.setCullFace(cullFace);
         }
     }
 
@@ -652,15 +658,17 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                         mirrored: boolean, modelFlags: number): void {
         const load = this.currentLoad;
         load.texturesCount++;
+        const request = Object3DBranch.startTextureRequest(appearance);
         const textureUpdated = (textureImage: TextureManager.TextureImage): void => {
-            if (appearance.getTextureImage() !== textureImage) {
+            // A texture that arrives after the appearance was given a colour, no texture or another texture is ignored (but counted)
+            if (Object3DBranch.isTextureRequest(appearance, request)) {
                 appearance.setTextureImage(textureImage);
+                // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
+                this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
+                    TextureManager.getInstance().isTextureTransparent(textureImage)
+                        ? Appearance3D.CULL_NONE
+                        : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
             }
-            // A transparent texture is drawn on both faces, an other one with the cull face the shape had, from which the mirror and the back faces decide
-            this.updateCullFace(appearance, mirrored, (modelFlags & PieceOfFurniture.SHOW_BACK_FACE) !== 0,
-                TextureManager.getInstance().isTextureTransparent(textureImage)
-                    ? Appearance3D.CULL_NONE
-                    : HomePieceOfFurniture3D.originalOf(appearance).getCullFace());
 
             // If all customized textures are loaded, report loading end to waitTextureLoadingEnd
             if (--load.texturesCount === 0) {
@@ -717,13 +725,6 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     }
 
     /**
-     * Sets the cull face of the given <code>appearance</code>.
-     */
-    private setCullFace(appearance: Appearance3D, mirrored: boolean, backFaceShown: boolean): void {
-        this.updateCullFace(appearance, mirrored, backFaceShown, appearance.getCullFace());
-    }
-
-    /**
      * Gives <code>appearance</code> the cull face it gets from <code>cullFace</code>, which it has or is about to have: a shape drawn on both faces stays so,
      * the others are drawn on the face that the mirror, the back faces and the cull face they had by default decide. An event is fired only for a change.
      */
@@ -749,40 +750,30 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     private restoreDefaultAppearance(appearance: Appearance3D, shininess: number | null): void {
         const defaultAppearance = appearance.defaultAppearance;
         if (defaultAppearance !== undefined) {
+            // Each value goes back to what the model had, one that the model leaves unset included: the shape is drawn as when it was loaded
             if (!TransformGroup3D.areTransformationsEqual(appearance.getAmbientColor(), defaultAppearance.getAmbientColor())) {
                 appearance.setAmbientColor(defaultAppearance.getAmbientColor());
             }
-            const defaultDiffuseColor = defaultAppearance.getDiffuseColor();
-            if (defaultDiffuseColor !== undefined) {
-                if (!TransformGroup3D.areTransformationsEqual(appearance.getDiffuseColor(), defaultDiffuseColor)) {
-                    appearance.setDiffuseColor(defaultDiffuseColor);
+            if (!TransformGroup3D.areTransformationsEqual(appearance.getDiffuseColor(), defaultAppearance.getDiffuseColor())) {
+                appearance.setDiffuseColor(defaultAppearance.getDiffuseColor());
+            }
+            if (shininess != null) {
+                const specularColor = vec3.fromValues(shininess, shininess, shininess);
+                if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), specularColor)) {
+                    appearance.setSpecularColor(specularColor);
                 }
-                if (shininess != null) {
-                    const specularColor = vec3.fromValues(shininess, shininess, shininess);
-                    if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), specularColor)) {
-                        appearance.setSpecularColor(specularColor);
-                    }
-                    if (appearance.getShininess() !== shininess * 128) {
-                        appearance.setShininess(shininess * 128);
-                    }
-                } else {
-                    if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), defaultAppearance.getSpecularColor())) {
-                        appearance.setSpecularColor(defaultAppearance.getSpecularColor());
-                    }
-                    const defaultShininess = defaultAppearance.getShininess();
-                    if (defaultShininess !== undefined && appearance.getShininess() !== defaultShininess) {
-                        appearance.setShininess(defaultShininess);
-                    }
+                if (appearance.getShininess() !== shininess * 128) {
+                    appearance.setShininess(shininess * 128);
+                }
+            } else {
+                if (!TransformGroup3D.areTransformationsEqual(appearance.getSpecularColor(), defaultAppearance.getSpecularColor())) {
+                    appearance.setSpecularColor(defaultAppearance.getSpecularColor());
+                }
+                if (appearance.getShininess() !== defaultAppearance.getShininess()) {
+                    appearance.setShininess(defaultAppearance.getShininess());
                 }
             }
-            const transparency = defaultAppearance.getTransparency();
-            if (transparency !== undefined && appearance.getTransparency() !== transparency) {
-                appearance.setTransparency(transparency);
-            }
-            if (appearance.getCullFace() !== undefined
-                && appearance.getCullFace() !== defaultAppearance.getCullFace()) {
-                appearance.setCullFace(defaultAppearance.getCullFace());
-            }
+            HomePieceOfFurniture3D.restoreTransparency(appearance, defaultAppearance);
             appearance.setTextureCoordinatesGeneration(defaultAppearance.getTextureCoordinatesGeneration());
             appearance.setTextureTransform(defaultAppearance.getTextureTransform());
             if (appearance.getTextureImage() !== undefined) {

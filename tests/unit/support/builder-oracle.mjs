@@ -35,8 +35,10 @@ const SMOOTHED = ['wl2.0', 'wl2.1', 'wl2.2', 'wl4.4', 'wl10.0', 'wl10.1', 'wl15.
  * model manager does not reset as Java's loader does (P5-T8-2).
  */
 const PIECE_EXEMPTIONS = Object.fromEntries([
-  ...['pc4.1', 'pc4.2', 'pc4.3', 'pc4.4', 'pc4.5'].map((id) => [id, { 2: ['specular'] }]),
+  ...['pc4.1', 'pc4.2'].map((id) => [id, { 2: ['specular'] }]),
   ...['pc12.0', 'pc12.2', 'pc12.4', 'pc12.6'].map((id) => [id, { 1: ['ambient'] }]),
+  // a colour on a shape whose material has no shininess: Java's default of 64 gives it a highlight, the page keeps the no highlight the shape is drawn with (P5-T8-12)
+  ['pc15.6', { 1: ['specular', 'shininess'] }],
 ]);
 
 /** The stages of the piece whose model cannot be read: a box in the page (the red one) and in Java (`compareBoxCase`: Java's `Box` is six strips, the page's one indexed array). */

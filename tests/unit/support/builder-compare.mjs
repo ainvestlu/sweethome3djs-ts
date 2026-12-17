@@ -171,7 +171,7 @@ const lines = (segments, positions) => (positions === 'exact'
   ? segments
   : segments.map((segment) => segment.replace(/-?\d+(?:\.\d+)?(?:E-?\d+)?/g, (x) => (Math.round(Number(x) * 1000) / 1000).toFixed(3))));
 
-/** For each shape, in node order, whether a `pickable false` line follows its appearance (a ray does not stop at the shape): the cases of the pieces print it (P5-T8-2). */
+/** For each shape, in node order, whether a `pickable false` line follows its appearance (a ray does not stop at the shape): the cases of the pieces print it (P5-T8-6). */
 function unpickableShapes(lines) {
   const unpickable = [];
   lines.forEach((line) => {
@@ -279,7 +279,7 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
 /**
  * The differences between Java's lines and the page's for a piece that shows a box (its model is not there: the wait box, or the red box of a model that failed): Java's `Box` is six
  * shapes of triangle strips and the page's `Box3D` one shape of indexed triangles, along other diagonals (P5-T1-3; `SceneDump.test.mjs` pins it), so the box is compared as its set of
- * corners (position and normal) and its diffuse colour, the ambient colour within 0.01 (Java's `Color.darker()` is 0.698 of the colour, the page's 0.7: P5-T8-3), and the rest of the
+ * corners (position and normal) and its diffuse colour, the ambient colour within 0.01 (Java's `Color.darker()` is 0.698 of the colour, the page's 0.7: P5-T8-5), and the rest of the
  * scene as `compareBuilderCase` does with the box's shapes taken out.
  */
 export function compareBoxCase(javaLines, pageLines) {
@@ -317,7 +317,7 @@ export function compareBoxCase(javaLines, pageLines) {
     }
     return out;
   };
-  const skeletonOf = (lines) => skeleton(lines.filter((line) => !/^\s*(Group)$/.test(line.trim()) || true), false, true);
+  const skeletonOf = (lines) => skeleton(lines, false, true);
   const javaScene = skeletonOf(withoutBox(javaLines, javaBox.length)).filter((line) => !/^\s*TransformGroup/.test(line));
   const pageScene = skeletonOf(withoutBox(pageLines, 1)).filter((line) => !/^\s*TransformGroup/.test(line));
   if (JSON.stringify(javaScene.filter((line) => line.trim() !== 'BranchGroup' && line.trim() !== 'Group')) !== JSON.stringify(pageScene.filter((line) => line.trim() !== 'BranchGroup' && line.trim() !== 'Group'))) problems.push('the nodes differ');
