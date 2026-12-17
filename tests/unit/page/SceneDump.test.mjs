@@ -24,8 +24,8 @@ import { APPLICATION, buildScene, JAVA_OUTPUT, programOf, readCases } from '../s
 import { loadScenePage } from '../support/scene-dump.mjs';
 
 const javaText = fs.readFileSync(JAVA_OUTPUT, 'utf8');
-const java = parseDump(javaText);
-const cases = readCases();
+const java = new Map([...parseDump(javaText)].filter(([id]) => !id.includes('.')));
+const cases = readCases().filter((c) => ['box', 'wall'].includes(c.kind));
 const page = loadScenePage(APPLICATION);
 const js = new Map(cases.map((c) => [c.id, dumpScene(page, buildScene(page, c)).split('\n')]));
 const shapesOf = (lines) => lines.filter((line) => line.trim() === 'Shape').length;

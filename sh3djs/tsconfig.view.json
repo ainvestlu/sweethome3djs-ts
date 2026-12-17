@@ -28,6 +28,11 @@
     "src/view/OBJLoader.ts",
     "src/view/Max3DSLoader.ts",
     "src/view/DAELoader.ts",
-    "src/view/ModelManager.ts"
+    "src/view/ModelManager.ts",
+    "src/view/Object3DBranch.ts",
+    "src/view/Polyline3D.ts",
+    "src/view/Label3D.ts",
+    "src/view/DimensionLine3D.ts",
+    "src/view/Ground3D.ts"
   ]
 }
