@@ -142,7 +142,7 @@ class Ground3D extends Object3DBranch {
     }
 
     /**
-     * Returns the content of a texture or a background image as the URL content the texture manager loads.
+     * Returns the content of a background image as the URL content the texture manager loads.
      */
     private static getURLContent(content: Content | null): URLContent {
         if (!(content instanceof URLContent)) {
@@ -165,15 +165,7 @@ class Ground3D extends Object3DBranch {
         } else {
             this.updateAppearanceMaterial(groundAppearance, Object3DBranch.DEFAULT_COLOR, Object3DBranch.DEFAULT_COLOR, 0);
             this.updateTextureTransform(groundAppearance, groundTexture, true);
-            const observer: TextureManager.TextureObserver = {
-                textureUpdated: (texture: TextureManager.TextureImage): void => {
-                    groundAppearance.setTextureImage(texture);
-                },
-                textureError: (): void => {
-                    groundAppearance.setTextureImage(TextureManager.getInstance().getErrorImage());
-                }
-            };
-            TextureManager.getInstance().loadTexture(Ground3D.getURLContent(groundTexture.getImage()), waitTextureLoadingEnd, observer);
+            this.loadAppearanceTexture(groundAppearance, groundTexture, waitTextureLoadingEnd);
         }
 
         const areaRemovedFromGround = new Area();

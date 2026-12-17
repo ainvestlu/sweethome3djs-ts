@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dumpCase, dumpScene, loadScenePage } from './scene-dump.mjs';
 import { runStaged, STAGED_KINDS } from './builder-cases.mjs';
+import { HOME_KINDS, runHomeCase } from './home-cases.mjs';
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'page', 'scene3d');
 export const CASES_FILE = path.join(FIXTURES, 'scene-cases.txt');
@@ -31,7 +32,7 @@ export function buildScene(page, { kind, args }) {
       const home = new page.Home();
       const wall = new page.Wall(n[0], n[1], n[2], n[3], n[4], n[5]);
       home.addWall(wall);
-      return new page.Wall3D(wall, home, true);
+      return new page.Wall3D(wall, home, null, true);
     }
     default:
       throw new Error(`scene-cases: unknown kind ${kind}`);
@@ -39,10 +40,10 @@ export function buildScene(page, { kind, args }) {
 }
 
 /** The page sources each kind needs, in page order. */
-export const APPLICATION = ['HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js'];
+export const APPLICATION = ['HomePieceOfFurniture3D.js'];
 
 /** The dump of every case of the file, in the Java program's form. */
-export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind))) {
+export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind) && !HOME_KINDS.includes(c.kind))) {
   return cases.map((c) => {
     try {
       return dumpCase(c.id, dumpScene(page, buildScene(page, c)));
@@ -57,6 +58,17 @@ export async function dumpStagedAll(application = APPLICATION, cases = readCases
   const out = [];
   for (const c of cases) {
     for (const { id, text } of await runStaged(loadScenePage(application), { id: c.id, kind: c.kind, args: c.args })) {
+      out.push(dumpCase(id, text));
+    }
+  }
+  return out.join('');
+}
+
+/** The dump of the cases of the wall and room builders: one case per stage, each on a page of its own. */
+export async function dumpHomeAll(application = APPLICATION, cases = readCases().filter((c) => HOME_KINDS.includes(c.kind))) {
+  const out = [];
+  for (const c of cases) {
+    for (const { id, text } of await runHomeCase(loadScenePage(application), c)) {
       out.push(dumpCase(id, text));
     }
   }
@@ -79,6 +91,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (command === 'js' && rest.length === 0) {
     process.stdout.write(dumpAll(loadScenePage(APPLICATION)));
     process.stdout.write(await dumpStagedAll());
+    process.stdout.write(await dumpHomeAll());
   } else {
     console.error('usage: scene-cases.mjs fixture <SceneDump.java> <java-full.txt> <out> | program <java-output.txt> | js');
     process.exit(1);

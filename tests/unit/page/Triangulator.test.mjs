@@ -10,7 +10,7 @@
 //
 // The corpus (tests/unit/support/triangulator-corpus.mjs, shared with the Java program): 57 hand cases, 1 570 real ones (the polygons GeometryInfo3D handed the
 // Triangulator, captured in Chromium from the dev page: the e2e fixture home and the 100 pieces of the default catalogue (OBJ models), more rooms, walls with
-// arcs, slopes, doors and windows, the five catalogue doors and windows with a curved cut-out in walls (Wall3D.js: createGeometriesSurroundingDoorOrWindow), and polylines), and 6 000 random ones from a seeded generator (the inputs of those are not committed).
+// arcs, slopes, doors and windows, the five catalogue doors and windows with a curved cut-out in walls (Wall3D.ts: createGeometriesSurroundingDoorOrWindow), and polylines), and 6 000 random ones from a seeded generator (the inputs of those are not committed).
 // Each case is compared with Java3D's indices (and, for the cases that have them, the texture and normal indices). Every case runs under a time limit
 // (triangulator-run.mjs: vm's `timeout`); no case reaches it.
 //

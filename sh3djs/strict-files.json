@@ -265,6 +265,8 @@
   "sh3djs/src/view/Object3DBranch.ts",
   "sh3djs/src/view/Polyline3D.ts",
   "sh3djs/src/view/ResourceAction.ts",
+  "sh3djs/src/view/Room3D.ts",
   "sh3djs/src/view/TextureManager.ts",
+  "sh3djs/src/view/Wall3D.ts",
   "sh3djs/src/view/scene3d.ts"
 ]

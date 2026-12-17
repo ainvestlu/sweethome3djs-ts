@@ -279,13 +279,23 @@ export function parseAppearance(line) {
  * attribute, as the emissive colour or a transparency of 0) is not compared. `material=-` stands for the four colours and the shininess: a side
  * that prints it and a side that sets a colour are different appearances (Java's coloring attributes against a material), unless
  * `options.materialAgainstColour` allows it, which `SceneDump.test.mjs` does for the one shape the base is recorded to build so (the wall's selection shape, P5-T1-4 d).
+ * With `options.unsetDefaults` an attribute printed `-` is the Java3D default (a transparency of 0, a black emissive colour), so a side that sets the default
+ * and a side that does not agree, and a side that sets another value does not (P5-T7-9: the walls and the rooms).
  */
 export function sameAppearance(a, b, options = {}) {
   const x = parseAppearance(a);
   const y = parseAppearance(b);
   const MATERIAL = ['ambient', 'diffuse', 'emissive', 'specular', 'shininess'];
+  // the selection shape: Java's coloring attributes and a transparency of 0.6, the page's diffuse colour drawn opaque (P5-T7-9, c)
+  const selection = options.materialAgainstColour === true && (x.material === '-') !== (y.material === '-');
+  if (options.unsetDefaults === true && !selection) {
+    for (const [key, value] of [['transparency', '0.0'], ['emissive', '0.0 0.0 0.0']]) {
+      if (x[key] === '-' && y[key] !== undefined) x[key] = value;
+      if (y[key] === '-' && x[key] !== undefined) y[key] = value;
+    }
+  }
   for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) {
-    if (key === 'material') {
+    if (key === 'material' || (key === 'transparency' && selection && options.unsetDefaults === true)) {
       continue;
     }
     if (MATERIAL.includes(key) && (x.material === '-' || y.material === '-')) {
