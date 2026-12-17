@@ -19,7 +19,6 @@
  */
 
 // Requires scene3d.js
-//          Object3DBranch.js
 //          HomeObject.js
 //          HomePieceOfFurniture.js
 

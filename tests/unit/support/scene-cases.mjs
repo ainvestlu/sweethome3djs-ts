@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dumpCase, dumpScene, loadScenePage } from './scene-dump.mjs';
+import { runStaged, STAGED_KINDS } from './builder-cases.mjs';
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'page', 'scene3d');
 export const CASES_FILE = path.join(FIXTURES, 'scene-cases.txt');
@@ -38,11 +39,10 @@ export function buildScene(page, { kind, args }) {
 }
 
 /** The page sources each kind needs, in page order. */
-export const APPLICATION = ['Object3DBranch.js',
-  'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js', 'Ground3D.js', 'Polyline3D.js', 'DimensionLine3D.js', 'Label3D.js'];
+export const APPLICATION = ['HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js'];
 
 /** The dump of every case of the file, in the Java program's form. */
-export function dumpAll(page, cases = readCases()) {
+export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.includes(c.kind))) {
   return cases.map((c) => {
     try {
       return dumpCase(c.id, dumpScene(page, buildScene(page, c)));
@@ -50,6 +50,17 @@ export function dumpAll(page, cases = readCases()) {
       return dumpCase(c.id, `  !${e.constructor.name}: ${e.message}`);
     }
   }).join('');
+}
+
+/** The dump of the staged cases (the light builders) of the file, in the Java program's form: one case per stage, each on a page of its own. */
+export async function dumpStagedAll(application = APPLICATION, cases = readCases().filter((c) => STAGED_KINDS.includes(c.kind))) {
+  const out = [];
+  for (const c of cases) {
+    for (const { id, text } of await runStaged(loadScenePage(application), { id: c.id, kind: c.kind, args: c.args })) {
+      out.push(dumpCase(id, text));
+    }
+  }
+  return out.join('');
 }
 
 /** The Java program kept in the fixture's `#` lines. */
@@ -67,6 +78,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.stdout.write(`${programOf(fs.readFileSync(rest[0], 'utf8'))}\n`);
   } else if (command === 'js' && rest.length === 0) {
     process.stdout.write(dumpAll(loadScenePage(APPLICATION)));
+    process.stdout.write(await dumpStagedAll());
   } else {
     console.error('usage: scene-cases.mjs fixture <SceneDump.java> <java-full.txt> <out> | program <java-output.txt> | js');
     process.exit(1);

@@ -611,10 +611,12 @@ class TransformGroup3D extends Group3D {
     }
 
     public setTransform(transform: ArrayLike<number>): void {
-        if (!TransformGroup3D.areTransformationsEqual(this.transform, transform)) {
+        // A matrix composed in doubles is rounded to floats once, here, before it is compared with the stored one
+        const rounded = mat4.clone(transform);
+        if (!TransformGroup3D.areTransformationsEqual(this.transform, rounded)) {
             const oldTransform = mat4.clone(this.transform);
-            mat4.copy(this.transform, transform);
-            this.firePropertyChange("TRANSFORM", oldTransform, transform);
+            mat4.copy(this.transform, rounded);
+            this.firePropertyChange("TRANSFORM", oldTransform, rounded);
         }
     }
 

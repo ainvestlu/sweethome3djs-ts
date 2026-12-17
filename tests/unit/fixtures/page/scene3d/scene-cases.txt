@@ -1,6 +1,45 @@
 # The scenes of the oracle, one per line, tab separated: id, kind, parameters. Read by the Java program (the `#` lines of java-output.txt) and by tests/unit/support/scene-cases.mjs.
 # box <dx> <dy> <dz>: Java3D's Box (half sizes, normals and texture coordinates) against the page's Box3D.
 # wall <xStart> <yStart> <xEnd> <yEnd> <thickness> <height>: one Wall3D of a home with that wall (no drawing-mode outline shapes, models and textures waited for).
+# The light builders (Task 6) are staged cases: `id kind token...`, tokens `key=value`, `--` between the stages; each stage applies its tokens to the model, updates the 3D object
+# (stage 0: builds it) and prints one scene `<id>.<stage>`; the keys are the labels of `apply` and `applyGround` in the Java program and of tests/unit/support/builder-cases.mjs.
+#   polyline: pts thickness cap join dash dashOffset start end closed color elevation visible3d level   label: text x y elevation style color outline angle pitch level
+#   dimension: xs ys es xe ye ee offset pitch style color endmark level visible3d delete   ground: origin gcolor gtex bgvis bg room rooms wall piece group hide level
+#   common: lv=<elevation>:<floor thickness>:<height>:<visible>:<viewable> (a level of the home, in order) edit3d select cam=<x>:<y>:<z> newcam=<x>:<y>:<z> oldcam=<x>:<y>:<z> (the camera newcam replaced) noupdate
+#   style=<size>:<bold>:<italic>:<font|null>:<alignment>|none  gtex=<xOffset>:<yOffset>:<angle>:<scale>:<width>:<height>|none  bg=<scale>:<xOrigin>:<yOrigin>:<visible>@<level|home>
+#   room=<x,y;x,y;...>@<level|none>@<floor visible>  wall=<xs,ys,xe,ye,thickness,height>@<level>  piece=<x,y,width,depth,height,elevation>@<level>  group=<piece>+<piece>@<level>
 box1	box	1	2	3
 wall1	wall	0	0	500	0	7.5	250
 wall2	wall	0	0	300	400	10	250
+pl1	polyline	pts=0,0;300,0	thickness=2	visible3d=1	--	thickness=6	color=16711680	--	pts=0,0;300,0;300,200	--	visible3d=0	--	visible3d=1	elevation=100
+pl2	polyline	pts=0,0;200,100;300,0;400,150;500,50	thickness=5	join=CURVED	cap=ROUND	dash=DASH	dashOffset=3	start=DELTA	end=DISC	visible3d=1	color=3368601	--	join=MITER	dash=SOLID	--	closed=1	start=NONE	end=NONE
+pl3	polyline	pts=0,0;200,0;200,200;0,200	closed=1	join=ROUND	thickness=8	visible3d=1	--	closed=0	cap=SQUARE	--	join=BEVEL	dash=DOT
+pl4	polyline	pts=0,0;250,80;400,0	thickness=4	cap=SQUARE	join=BEVEL	dash=DOT	start=OPEN	end=OPEN	visible3d=1
+pl5	polyline	pts=0,0;300,100	thickness=3	visible3d=1	edit3d=1	select=1	--	select=0	--	select=1
+pl6	polyline	lv=0:12:250:true:true	lv=250:12:250:true:true	pts=0,0;300,100	thickness=3	visible3d=1	level=1	elevation=20	--	level=0	--	lv=500:12:250:false:true	level=2	--	level=none
+pl7	polyline	pts=0,0;100,0;100,100;0,100	closed=1	join=CURVED	thickness=2	visible3d=1	elevation=10	--	elevation=0
+pl8	polyline	pts=0,0;100,50	thickness=1	visible3d=0
+lb1	label	text=Hello	style=18:false:false:Serif:CENTER	pitch=0	--	text=Bye	--	pitch=1.5707964	angle=0.5	x=100	y=50	elevation=20	--	style=24:true:true:Serif:LEFT	--	color=255	--	outline=16711680	text=Again	--	pitch=none	--	pitch=0	--	angle=-1	elevation=50
+lb2	label	text=a\nbb\nccc	style=20:false:false:Serif:RIGHT	pitch=0	x=10	y=20	--	style=20:false:true:Serif:CENTER	--	text=a\nbb\nccc\n\n
+lb3	label	text=Sel	style=18:false:false:Serif:CENTER	pitch=0	edit3d=1	select=1	--	select=0
+lb4	label	text=NoPitch	style=18:false:false:Serif:CENTER	--	pitch=0.5
+lb5	label	lv=0:12:250:true:true	lv=250:12:250:false:true	text=Level	style=18:false:false:Serif:CENTER	pitch=0	level=1	--	level=0	--	style=none
+lb6	label	text=Plain	style=18:false:false:null:CENTER	pitch=0	color=none	--	text=
+dm1	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	offset=-30	--	xe=300	ye=400	--	es=10	ee=200	--	pitch=1.5707964	--	color=255	--	endmark=20	--	visible3d=0	--	visible3d=1
+dm2	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	cam=1000:1000:170	noupdate=1	--	cam=-1000:-1000:170	noupdate=1	--	cam=300:900:-100	noupdate=1	--	newcam=300:-800:-100	noupdate=1	--	cam=300:900:100	noupdate=1	--	oldcam=300:900:-100	noupdate=1	--	delete=1	noupdate=1	--	cam=300:900:-100	noupdate=1	--	cam=300:900:100	noupdate=1
+dm3	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	visible3d=1	edit3d=1	select=1	--	select=0	--	style=30:false:false:Serif:CENTER
+dm4	dimension	lv=0:12:250:true:true	lv=250:12:250:true:true	xs=0	ys=0	xe=500	ye=0	offset=0	style=18:false:false:Serif:CENTER	visible3d=1	level=1	--	level=0
+dm5	dimension	xs=100	ys=100	xe=100	ye=100	es=0	ee=300	offset=20	style=18:false:false:Serif:CENTER	visible3d=1
+dm6	dimension	xs=0	ys=0	xe=500	ye=0	offset=20	style=18:false:false:Serif:CENTER	visible3d=1	--	cam=300:900:-100	noupdate=1	--	cam=300:900:170	noupdate=1	--	newcam=300:-800:-100	noupdate=1
+gr1	ground	origin=-1000,-1000,2000,2000	--	gcolor=16711680	--	noupdate=1
+gr2	ground	origin=-1000,-1000,2000,2000	room=0,0;300,0;300,200;0,200	room=200,100;500,100;500,300;200,300	--	rooms=1	--	room=0,0;300,0;300,200;0,200@none@0
+gr3	ground	origin=-1000,-1000,2000,2000	gtex=10:20:0.5:2:100:100	room=0,0;300,0;300,200;0,200	--	gtex=none	--	gtex=0:0:0:1:50:50	--	gcolor=255
+gr4	ground	origin=-1000,-1000,2000,2000	lv=-500:12:250:true:true	lv=-250:12:250:true:true	lv=0:12:250:true:true	room=0,0;400,0;400,300;0,300@1	wall=0,0,400,0,10,250@2	wall=400,0,400,300,10,250@2	wall=400,300,0,300,10,250@2	wall=0,300,0,0,10,250@2	--	room=100,100;200,100;200,200;100,200@0	--	room=-300,-300;-100,-300;-100,-100;-300,-100@2
+gr5	ground	origin=-1000,-1000,2000,2000	lv=-250:12:250:true:true	lv=0:12:250:true:true	piece=0,0,200,100,250,-250@0	group=500,0,100,100,200,-250+700,0,100,100,200,-250@0	room=-400,-400;-200,-400;-200,-200;-400,-200@0	--	hide=1	--	level=0
+gr6	ground	origin=-1000,-1000,2000,2000	bgvis=1	bg=1:10:20:1@home	--	bg=2:0:0:1@home	--	bgvis=0
+gr7	ground	origin=-1000,-1000,2000,2000	bgvis=1	lv=0:12:250:true:true	lv=250:12:250:true:true	bg=1:10:20:1@0	room=0,0;100,0;100,100;0,100@0	--	bg=1:10:20:0@0
+gr8	ground	origin=-100,-100,200,200	room=-50,-50;50,-50;50,50;-50,50
+gr9	ground	origin=0,0,10000,10000	room=2000,2000;2500,2000;2500,2500;2000,2500
+gr10	ground	origin=-1000,-1000,2000,2000	gtex=0:0:0:1:100:100	lv=-250:12:250:true:true	lv=-250:12:250:true:true	wall=0,0,400,0,10,250@0	wall=400,0,400,300,10,250@0	wall=400,300,0,300,10,250@1	wall=0,300,0,0,10,250@1	room=0,0;400,0;400,300;0,300@0
+gr11	ground	origin=-1000,-1000,2000,2000	room=0,0;300,0;300,200;0,200;0,0	--	room=100,100;400,100;400,400;100,400;100,100@none@0
+gr12	ground	origin=-1000,-1000,2000,2000	lv=-250:12:250:true:true	lv=-100:12:250:true:true	wall=0,0,400,0,10,250@0	wall=400,0,400,300,10,250@0	wall=400,300,0,300,10,250@0	wall=0,300,0,0,10,250@0	wall=100,100,300,100,10,250@0	wall=300,100,300,200,10,250@0	wall=300,200,100,200,10,250@0	wall=100,200,100,100,10,250@0

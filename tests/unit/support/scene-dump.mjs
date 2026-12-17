@@ -41,7 +41,7 @@ export function loadScenePage(application = SCENE_APPLICATION) {
 
 const row = (m, i) => [m[i], m[i + 4], m[i + 8], m[i + 12]];
 
-export function dumpScene(page, root) {
+export function dumpScene(page, root, { labels = false } = {}) {
   const { Floats } = page;
   const f = (v) => Floats.toString(v);
   const fs = (list) => Array.from(list, f).join(' ');
@@ -73,6 +73,10 @@ export function dumpScene(page, root) {
       line += ` textureTransform=${fs([t[0], t[3], 0, t[6], t[1], t[4], 0, t[7], 0, 0, 1, 0, 0, 0, 0, 1])}`;
     }
     out.push(line);
+    if (a.isVisible() === false) {
+      // an appearance that is not drawn (the selection lines of an unselected item): a line of its own, as the Java program prints it, so that the appearance line stays the same
+      out.push(`${indent}visible false`);
+    }
   }
 
   function geometry(indent, g) {
@@ -128,7 +132,8 @@ export function dumpScene(page, root) {
       out.push(`${indent}TransformGroup ${fs([...row(m, 0), ...row(m, 1), ...row(m, 2), ...row(m, 3)])}`);
       n.getChildren().forEach((c) => node(`${indent}  `, c));
     } else if (n instanceof page.BranchGroup3D) {
-      out.push(`${indent}BranchGroup`);
+      // a Label3D is marked: its transformation holds the text's size, which the oracle's fonts do not give (normalizeLabels)
+      out.push(`${indent}BranchGroup${page.Label3D !== undefined && n instanceof page.Label3D ? ' label' : ''}`);
       n.getChildren().forEach((c) => node(`${indent}  `, c));
     } else if (n instanceof page.SharedGroup3D) {
       out.push(`${indent}SharedGroup`);
@@ -145,6 +150,19 @@ export function dumpScene(page, root) {
   }
 
   node('  ', root);
+  if (labels) {
+    // the base line transformation of each Label3D, in node order, as the Java program prints it (a private field of Label3D there too)
+    const baseLines = (n) => {
+      if (page.Label3D !== undefined && n instanceof page.Label3D && n.baseLineTransform !== null && n.baseLineTransform !== undefined) {
+        const m = n.baseLineTransform;
+        out.push(`  labelBaseLine ${fs([...row(m, 0), ...row(m, 1), ...row(m, 2), ...row(m, 3)])}`);
+      }
+      if (n instanceof page.Group3D) {
+        n.getChildren().forEach(baseLines);
+      }
+    };
+    baseLines(root);
+  }
   return out.join('\n');
 }
 

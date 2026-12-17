@@ -24,9 +24,6 @@
 //          HomePieceOfFurniture3D.js
 //          Wall3D.js
 //          Room3D.js
-//          Polyline3D.js
-//          DimensionLine3D.js
-//          Label3D.js
 //          HomeController3D.js
 //          HTMLCanvas3D.js
 

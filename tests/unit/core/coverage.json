@@ -1523,8 +1523,8 @@
       "total": 1892
     },
     "branches": {
-      "covered": 505,
-      "total": 506
+      "covered": 506,
+      "total": 507
     },
     "functions": {
       "covered": 60,
@@ -1787,8 +1787,8 @@
       "total": 271
     },
     "branches": {
-      "covered": 71,
-      "total": 71
+      "covered": 72,
+      "total": 72
     },
     "functions": {
       "covered": 20,
@@ -2645,8 +2645,8 @@
       "total": 101
     },
     "branches": {
-      "covered": 15,
-      "total": 15
+      "covered": 16,
+      "total": 16
     },
     "functions": {
       "covered": 4,
@@ -2843,8 +2843,8 @@
       "total": 551
     },
     "branches": {
-      "covered": 108,
-      "total": 109
+      "covered": 109,
+      "total": 110
     },
     "functions": {
       "covered": 21,
@@ -3008,8 +3008,8 @@
       "total": 787
     },
     "branches": {
-      "covered": 152,
-      "total": 153
+      "covered": 153,
+      "total": 154
     },
     "functions": {
       "covered": 33,
@@ -3668,8 +3668,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 168,
-      "total": 168
+      "covered": 169,
+      "total": 169
     },
     "functions": {
       "covered": 23,
@@ -5054,8 +5054,8 @@
       "total": 1246
     },
     "branches": {
-      "covered": 231,
-      "total": 236
+      "covered": 230,
+      "total": 235
     },
     "functions": {
       "covered": 84,
@@ -8354,8 +8354,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 515,
-      "total": 516
+      "covered": 521,
+      "total": 522
     },
     "functions": {
       "covered": 97,
@@ -8414,6 +8414,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/view/DimensionLine3D.ts": {
+    "lines": {
+      "covered": 250,
+      "total": 250
+    },
+    "branches": {
+      "covered": 43,
+      "total": 44
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/DoubleMatrix.ts": {
     "lines": {
       "covered": 206,
@@ -8439,6 +8472,72 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/Ground3D.ts": {
+    "lines": {
+      "covered": 487,
+      "total": 487
+    },
+    "branches": {
+      "covered": 105,
+      "total": 106
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/Label3D.ts": {
+    "lines": {
+      "covered": 263,
+      "total": 263
+    },
+    "branches": {
+      "covered": 64,
+      "total": 65
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {
@@ -8579,6 +8678,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/view/Object3DBranch.ts": {
+    "lines": {
+      "covered": 365,
+      "total": 365
+    },
+    "branches": {
+      "covered": 98,
+      "total": 99
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/Polyline3D.ts": {
+    "lines": {
+      "covered": 209,
+      "total": 209
+    },
+    "branches": {
+      "covered": 45,
+      "total": 46
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/ResourceAction.ts": {
     "lines": {
       "covered": 197,
@@ -8647,8 +8812,8 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1711,
-      "total": 1711
+      "covered": 1713,
+      "total": 1713
     },
     "branches": {
       "covered": 365,
