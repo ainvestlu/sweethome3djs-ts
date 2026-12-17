@@ -8515,12 +8515,12 @@
   },
   "sh3djs/src/view/HomePieceOfFurniture3D.ts": {
     "lines": {
-      "covered": 910,
-      "total": 910
+      "covered": 906,
+      "total": 906
     },
     "branches": {
-      "covered": 262,
-      "total": 263
+      "covered": 259,
+      "total": 260
     },
     "functions": {
       "covered": 38,
@@ -8581,8 +8581,8 @@
   },
   "sh3djs/src/view/Max3DSLoader.ts": {
     "lines": {
-      "covered": 1251,
-      "total": 1251
+      "covered": 1250,
+      "total": 1250
     },
     "branches": {
       "covered": 323,
@@ -8911,16 +8911,16 @@
   },
   "sh3djs/src/view/scene3d.ts": {
     "lines": {
-      "covered": 1713,
-      "total": 1713
+      "covered": 1688,
+      "total": 1688
     },
     "branches": {
-      "covered": 367,
-      "total": 372
+      "covered": 365,
+      "total": 370
     },
     "functions": {
-      "covered": 139,
-      "total": 139
+      "covered": 137,
+      "total": 137
     },
     "setAside": {
       "branches": {

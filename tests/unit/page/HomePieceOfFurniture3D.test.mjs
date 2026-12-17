@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { casesOf, differences, javaCases, pageCases, PIECE_BOX_STAGES } from '../support/builder-oracle.mjs';
-import { parseAppearance } from '../support/scene-dump.mjs';
+import { loadScenePage, parseAppearance } from '../support/scene-dump.mjs';
 import { modelUrl, piecePage, settle } from '../support/piece-cases.mjs';
 import { PIECE_MODELS, pieceModelArchive } from '../support/piece-models.mjs';
 import { pngOf, TEXTURE_URL } from '../support/builder-cases.mjs';
@@ -427,7 +427,7 @@ function delivered(page, root) {
   };
 }
 
-test('defects 834 and 835: an update with nothing changed delivers no event, whatever the piece has, and moving or turning a piece delivers only its own transform (base: mirrored, shininess, flags, materials or a removed colour delivered 4 to 7 events per update, each of which scans the scene\'s geometries and repaints; a plain piece delivered none)', async () => {
+test('defects 834 and 835: an update with nothing changed delivers no event, whatever the piece has, and moving or turning a piece delivers only its own transform (base: mirrored, shininess, flags, materials or a removed colour delivered 1 to 10 events per update, each of which scans the scene\'s geometries and repaints; a plain piece delivered none)', async () => {
   // base: HomePieceOfFurniture3D.js:466 `this.setCullFace(...)` after `restoreDefaultAppearance` that had set the model's cull face back: 2 -> undefined, undefined -> 2 on every update of a mirrored piece
   const { page, piece, build, texture } = await rig();
   const pieces = {
@@ -603,10 +603,38 @@ test('the model transformations reach the transform group of that name, as Java\
   // the same transformation again changes nothing, and no event (the node would fire one)
   const events = counting(page);
   assert.equal(events(() => root.update()).node, 0);
-  // no transformation: the group goes back to the identity (Java: setNotUpdatedTranformationsToIdentity)
+  // no transformation: the group goes back to the identity (Java's setNotUpdatedTranformationsToIdentity)
   made.setModelTransformations(null);
   root.update();
   assert.deepEqual(read(), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+});
+
+test('defect 844: a transform group is deformable when its name ends with the suffix, for the piece and for the preview of the model as for the model manager', async () => {
+  // base: HomePieceOfFurniture3D.js `name.indexOf(suffix) === name.length - suffix.length` missed a name that holds the suffix twice; ModelPreviewComponent.js:703 `name.lastIndexOf(suffix) ===
+  // name.length - suffix.length` took every name of one letter less than the suffix (-1 is then the difference), and removed the transformation such a group of the file has
+  const page = loadScenePage(['HTMLCanvas3D.js', 'ModelPreviewComponent.js']);
+  const { prototype } = page.ModelPreviewComponent;
+  const moved = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1);
+  const suffix = page.ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX;
+  for (const [name, deformable] of [[`lid${suffix}`, true], [`lid${suffix}${suffix}`, true], ['x'.repeat(suffix.length - 1), false], [`lid${suffix}s`, false], [undefined, false]]) {
+    const root = new page.Group3D();
+    const group = new page.TransformGroup3D(moved);
+    if (name !== undefined) {
+      group.setName(name);
+    }
+    root.addChild(group);
+    const isMoved = () => {
+      const matrix = new Float32Array(16);
+      group.getTransform(matrix);
+      return matrix[12] === 5;
+    };
+    assert.equal(page.ModelManager.getInstance().isDeformableGroup(group), deformable, name);
+    prototype.setNodeTransformations(root, null);
+    assert.equal(isMoved(), !deformable, `the preview, ${name}`);
+    group.setTransform(moved);
+    page.HomePieceOfFurniture3D.prototype.setNotUpdatedTransformationsToIdentity(root, null);
+    assert.equal(isMoved(), !deformable, `the piece, ${name}`);
+  }
 });
 
 test('back faces, edge colour shapes, links and transparent shapes: Java\'s setVisible and setTransparentShapeNotPickable on a model with links', async () => {

@@ -330,7 +330,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                 }
             }
         }
-        if (this.setNotUpdatedTranformationsToIdentity(node, updatedTransformations)) {
+        if (this.setNotUpdatedTransformationsToIdentity(node, updatedTransformations)) {
             modifiedTransformations = true;
         }
         return modifiedTransformations;
@@ -383,16 +383,12 @@ class HomePieceOfFurniture3D extends Object3DBranch {
     /**
      * Sets the transformation matrix of the children which user data is not in <code>updatedTransformations</code> to identity.
      */
-    private setNotUpdatedTranformationsToIdentity(node: Node3D, updatedTransformations: string[] | null): boolean {
+    private setNotUpdatedTransformationsToIdentity(node: Node3D, updatedTransformations: string[] | null): boolean {
         let modifiedTransformations = false;
         if (node instanceof Group3D) {
-            const name = node.getName();
-            if (node instanceof TransformGroup3D
-                && name != null
-                && name.indexOf(ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX) >= 0
-                && name.indexOf(ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX) === name.length - ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX.length
+            if (ModelManager.getInstance().isDeformableGroup(node)
                 && (updatedTransformations == null
-                    || updatedTransformations.indexOf(name) < 0)) {
+                    || updatedTransformations.indexOf(node.getName() as string) < 0)) {
                 const transform = mat4.create();
                 node.getTransform(transform);
                 if (!TransformGroup3D.isIdentity(transform)) {
@@ -403,7 +399,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
             }
             const children = node.getChildren();
             for (let i = 0; i < children.length; i++) {
-                if (this.setNotUpdatedTranformationsToIdentity(children[i], updatedTransformations)) {
+                if (this.setNotUpdatedTransformationsToIdentity(children[i], updatedTransformations)) {
                     modifiedTransformations = true;
                 }
             }

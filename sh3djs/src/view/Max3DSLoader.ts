@@ -83,8 +83,7 @@ class Max3DSLoader extends ModelLoader {
     }
 
     /**
-     * Creates a new scene from the parsed data and calls onmodelcreated asynchronously or
-     * returns the created scene if onmodelcreated is null.
+     * Returns a new scene created at once from the parsed data.
      */
     private createScene(parsed: Max3DSLoader.ParsedScene, onprogression: ModelLoader.Progression): Group3D {
         const scene = new Max3DSLoader.SceneBuilder(parsed);

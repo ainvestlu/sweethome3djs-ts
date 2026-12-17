@@ -698,9 +698,7 @@ ModelPreviewComponent.prototype.resetModelTransformations = function() {
  */
 ModelPreviewComponent.prototype.setNodeTransformations = function(node, transformations) {
   if (node instanceof Group3D) {
-    if (node instanceof TransformGroup3D
-        && node.getName() !== null
-        && node.getName().lastIndexOf(ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX) === node.getName().length - ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX.length) {
+    if (ModelManager.getInstance().isDeformableGroup(node)) {
       node.setTransform(mat4.create());
       if (transformations != null) {
         var transformationName = node.getName();

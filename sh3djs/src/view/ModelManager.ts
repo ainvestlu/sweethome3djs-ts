@@ -1049,9 +1049,9 @@ class ModelManager {
     }
 
     /**
-     * Returns <code>true</code> if the given <code>node</code> is a transform group with a deformable name.
+     * Returns <code>true</code> if the given <code>node</code> is a transform group whose name ends with <code>DEFORMABLE_TRANSFORM_GROUP_SUFFIX</code>.
      */
-    private isDeformableGroup(node: Node3D): node is TransformGroup3D {
+    public isDeformableGroup(node: Node3D): node is TransformGroup3D {
         if (node instanceof TransformGroup3D) {
             const name = node.getName();
             return name != null && name.length >= ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX.length
@@ -1491,7 +1491,7 @@ class ModelManager {
                 const geometries = node.getGeometries();
                 for (let i = 0; i < geometries.length; i++) {
                     // Java's geometries list each corner of a triangle: the vertices array of the page also holds the vertices shared or never used.
-                    // The pairs of a strip's lines count its inner vertices twice, where Java's strip counts them once (P5-T5-6)
+                    // The pairs of a strip's lines count its inner vertices twice, where Java's strip counts them once (P5-T5-13)
                     count += geometries[i].vertexIndices.length;
                 }
             }
@@ -1713,7 +1713,7 @@ class ModelManager {
     }
 
     /**
-     * Returns a float that is positive when vertex2 is left of the line from vertex0 to vertex1, computed in floats.
+     * Returns a number that is positive when vertex2 is left of the line from vertex0 to vertex1, computed in doubles (P5-T5-11).
      */
     private isLeft(vertex0: Float32Array, vertex1: Float32Array, vertex2: Float32Array): number {
         return (vertex1[0] - vertex0[0]) * (vertex2[1] - vertex0[1])

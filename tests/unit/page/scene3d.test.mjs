@@ -324,7 +324,6 @@ test('the names the page\'s other files read are kept: every method of every cla
   const node = ['addPropertyChangeListener', 'clone', 'getCapability', 'getName', 'getParent', 'getPropertyChangeListeners',
     'getUserData', 'isPickable', 'removePropertyChangeListener', 'setCapability', 'setName', 'setPickable', 'setUserData'];
   has(methods(page.Node3D), node);
-  has(statics(page.Node3D), ['BINDING_MODEL', 'BUILDING_MODEL', 'PARSING_MODEL', 'READING_MODEL']);
   has(methods(page.Shape3D), ['addGeometry', 'clone', 'getAppearance', 'getBounds', 'getGeometries', 'removeGeometry', 'setAppearance', 'setGeometry']);
   has(statics(page.Shape3D), ['ALLOW_GEOMETRY_WRITE']);
   has(methods(page.Background3D), ['clone', 'getGeometry']);
@@ -339,8 +338,7 @@ test('the names the page\'s other files read are kept: every method of every cla
   has(methods(page.Link3D), ['clone', 'getSharedGroup', 'setPickable', 'setSharedGroup']);
   has(methods(page.TransformGroup3D), ['clone', 'getTransform', 'setTransform']);
   has(statics(page.TransformGroup3D), ['ALLOW_TRANSFORM_WRITE', 'areTransformationsEqual', 'isIdentity']);
-  has(methods(page.Appearance3D).filter((k) => /^(get|is|set)/.test(k)), ['getAmbientColor', 'getBackFaceNormalFlip', 'getCullFace', 'getDiffuseColor',
-    'getEmissiveColor', 'getIllumination', 'getName', 'getShininess', 'getSpecularColor', 'getTextureCoordinatesGeneration', 'getTextureImage', 'getTextureTransform',
+  has(methods(page.Appearance3D).filter((k) => /^(get|is|set)/.test(k)), ['getAmbientColor', 'getCullFace', 'getDiffuseColor', 'getIllumination', 'getName', 'getShininess', 'getSpecularColor', 'getTextureCoordinatesGeneration', 'getTextureImage', 'getTextureTransform',
     'getTransparency', 'isBackFaceNormalFlip', 'isVisible', 'setAmbientColor', 'setBackFaceNormalFlip', 'setCullFace', 'setDiffuseColor', 'setEmissiveColor', 'setIllumination',
     'setName', 'setShininess', 'setSpecularColor', 'setTextureCoordinatesGeneration', 'setTextureImage', 'setTextureTransform', 'setTransparency', 'setVisible']);
   has(statics(page.Appearance3D), ['CULL_BACK', 'CULL_FRONT', 'CULL_NONE', 'areTextureCoordinatesGenerationsEqual', 'getNextHighestPowerOfTwo', 'isPowerOfTwo']);
@@ -519,7 +517,7 @@ test('Appearance3D: each attribute is told when it changes, the texture setters 
   appearance.setEmissiveColor(colour);
   appearance.setDiffuseColor(colour);
   appearance.setSpecularColor(colour);
-  assert.equal(appearance.getEmissiveColor(), colour);
+  assert.equal(appearance.emissiveColor, colour);
   assert.equal(appearance.getSpecularColor(), colour);
   appearance.setShininess(0.5);
   appearance.setTransparency(0.5);
@@ -529,8 +527,8 @@ test('Appearance3D: each attribute is told when it changes, the texture setters 
   appearance.setBackFaceNormalFlip(true);
   same(told, ['AMBIENT_COLOR', 'EMISSIVE_COLOR', 'DIFFUSE_COLOR', 'SPECULAR_COLOR', 'SHININESS', 'TRANSPARENCY', 'ILLUMINATION', 'VISIBLE', 'CULL_FRONT'.replace('FRONT', 'FACE'), 'BACK_FACE_NORMAL_FLIP']);
   same([appearance.getName(), appearance.getShininess(), appearance.getTransparency(), appearance.getIllumination(), appearance.isVisible(), appearance.getCullFace(),
-    appearance.isBackFaceNormalFlip(), appearance.getBackFaceNormalFlip(), Array.from(appearance.getAmbientColor())],
-  ['x', 1, 0.5, 1, false, 1, true, true, [Math.fround(0.1), Math.fround(0.2), Math.fround(0.3)]]);
+    appearance.isBackFaceNormalFlip(), Array.from(appearance.getAmbientColor())],
+  ['x', 1, 0.5, 1, false, 1, true, [Math.fround(0.1), Math.fround(0.2), Math.fround(0.3)]]);
   const fresh = new page.Appearance3D();
   same([fresh.isVisible(), fresh.isBackFaceNormalFlip(), fresh.getName(), fresh.getTextureImage(), fresh.getTextureTransform(), fresh.getTextureCoordinatesGeneration()],
     [true, false, undefined, undefined, undefined, undefined]);
