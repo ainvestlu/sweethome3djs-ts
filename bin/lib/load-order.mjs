@@ -3,7 +3,7 @@
 // be defined by an earlier part. What is read at load is taken from the code, never from a list: every identifier read in the code
 // that runs when the script loads, that is the top level and the body of a function called at once (tsc's ES5 class and namespace
 // wrappers, whose static fields and `extends` run there), and not the bodies of other functions. So an `extends`
-// (`}(Base))`), `Object.create(X.prototype)`, a top-level `new X()`, a static read (`Node3D.READING_MODEL`) and an alias (`var B = Base`)
+// (`}(Base))`), `Object.create(X.prototype)`, a top-level `new X()`, a static read (`ModelLoader.READING_MODEL`) and an alias (`var B = Base`)
 // all count. Not counted: property names, declaration names, and the parameters and locals of a function called at once. A name
 // defined in no part (the browser) is not judged; one defined by a later part and by none up to its own fails.
 import { createRequire } from 'node:module';

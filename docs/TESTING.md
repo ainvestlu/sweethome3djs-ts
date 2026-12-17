@@ -98,6 +98,31 @@ The light builders (Task 6: `Polyline3D`, `Label3D`, `DimensionLine3D`, `Ground3
 
 `ModelManager` (Task 5) has its own Java program in the `#` lines of `tests/unit/fixtures/page/models/modelmanager-java-output.txt`: it loads 100 models (the 93 of the catalogue and the 7 corpus folders Java loads; `tests/unit/support/modelmanager-cases.mjs` lists them and writes the archives) through Java's `ModelManager` and prints 28 values each, compared by `tests/unit/page/ModelManager.test.mjs`. The header of the fixture gives the steps; the program is run in the same scratch folder as the scene oracle's (its `tool/`, `stubs/` and `src/`), with `-Dj3d.rend=noop`.
 
+**Running the scene oracle again.** The expected values are never rebuilt by a gate: they are re-made only when a case is added, and a re-run must print the committed fixture byte for byte. From the repository root, in a scratch folder
+outside it, follow the steps in the header of `tests/unit/fixtures/page/scene3d/java-output.txt` (the `#` lines; `node tests/unit/support/scene-cases.mjs program <fixture>` prints the Java program back): write the `Compile`
+launcher and compile it, unpack the stub classes of `stubs.txt` (they are text, because the gate refuses a tracked `.java`) and `git archive bb90e71 sh3d/src`, compile the seven builders and `SceneDump` against the three Java3D
+1.6.2 jars (their sha256 are in the header; the folder is git-ignored), write the pieces' model archives with `node tests/unit/support/piece-cases.mjs models <dir>`, run `SceneDump` with
+`-Dj3d.rend=noop -Djava.awt.headless=true` on `scene-cases.txt`, and write the fixture with `node tests/unit/support/scene-cases.mjs fixture <SceneDump.java> <java-full.txt> <out>`. `ModelManager`'s program
+(`modelmanager-java-output.txt`) and the loaders' (`obj-java-output.txt`, `3ds-dae-java-output.txt`) are re-run the same way from their own headers. A new kind of case is added to `scene-cases.txt`, to `build` in the Java program and
+to `buildScene` in `scene-cases.mjs`.
+
+**The comparison's masks.** `builder-compare.mjs` compares one case stage at a time and `builder-oracle.mjs` (`optionsOf`) gives each stage only the masks it needs, by name; `needlessMasks` (run by `SceneDump.test.mjs`) takes each off in turn and fails
+for one that is not needed, so a mask cannot outlive its reason. By stage (351 stages): nothing is masked for the polylines, labels and ground but their kind's own rules (a label's placement instead of its font-dependent transform, the ground's quad
+read as corners, the polyline stage `pl2.0` whose curved join is Pisces's stroke and not Marlin's: a tolerance on its geometry); the dimension lines ignore the text's height in all stages but `dm1.7`; the rooms flatten Java's groups
+(Java wraps each part of a room in a `Group`); smoothed surfaces (23 stages: sloped or curved walls and rooms) compare their normals within an angle (carry item 99); 7 wall stages compare normals to the fifth decimal (floats), 5 ignore slivers
+(triangles with no area on one side) and 2 room stages (`rm17.3`, `rm17.4`) the ceiling's heights to the third decimal; the pieces have three exemptions by stage (a window pane's specular colour, a textured material's ambient colour and the back-face flip of
+`pc4.6`, by shape). An attribute one side leaves unset is compared as Java3D's default in every stage. The COLLADA cases are compared with their normals but for five (`DAELoader.test.mjs`). The reasons are P5-T6-1 to P5-T6-8, P5-T7-1 to P5-T7-9,
+P5-T8-5, P5-T8-6 and P5-T9-7 in `docs/REFACTOR.md`.
+
+**The pixel e2e (`tests/e2e/scene-pixels.spec.ts`).** Nine canvas images (400 x 300, a viewport of 700 x 632) of three homes in the editor's own 3D view, compared byte for byte with `tests/e2e/fixtures/scene-pixels/*.png`, which were drawn at the base of
+plan 5 and rewritten only for a numbered defect (`RENDER_UPDATE_SCENE_PIXELS=1`, three images once, by 1 pixel each, defect 782). Before a picture it waits for every model and texture to load (a callback, no timer), then two animation frames, and it sets
+the camera to a fixed value, which repaints. A mismatch writes the actual image and a diff beside the run's results.
+
+**The repaint e2e (`tests/e2e/scene-repaint.spec.ts`), and why it never moves the camera.** It edits a wall, a room and a level as the user does (the plan's mouse, the wall and level controllers), each followed by its undo, in the visitor and the aerial view, and compares
+the picture the view then holds with the one a forced repaint gives; every edit must also change the picture. The camera is set once, before the first edit, and never again, and nothing is selected or moved between pictures: a camera move or a selection asks for a frame
+itself, and the pixel spec's habit of setting the camera before each picture is exactly what hid defect 838, a view that kept its old picture after an edit that changes only a geometry. The aerial view is not centred on the selection either, for the same reason (a change of the
+bounds would move its camera). `tests/e2e/back-faces.spec.ts` compares COLLADA boxes it writes itself with one another, with no reference image (defects 839 and 843).
+
 ### The OpenJDK 21 harness (not committed)
 
 The values "printed by OpenJDK 21" and the float witness searches (defects 91-104 of plan 3, 110 on of plan 4, ruling PR-5) come from a

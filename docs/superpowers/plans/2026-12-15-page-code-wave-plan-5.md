@@ -189,13 +189,13 @@ records its id in P5-T1-1. The survey's measurements (lines, consumers) were tak
 - `tests/e2e/scene-pixels.spec.ts` and its base PNGs under `tests/e2e/fixtures/scene-pixels/`.
 - The loader corpus under `tests/unit/fixtures/page/models/` (P5-E).
 
-- [ ] **Step 1:** The survey: the carry items naming a file of this plan; the base's coverage of each file under the unit harness, by
+- [x] **Step 1:** The survey: the carry items naming a file of this plan; the base's coverage of each file under the unit harness, by
   running the files' functions through `loadCore({ application: [...] })`. Record both.
-- [ ] **Step 2:** The dump on both sides. Pin the format with one Java-printed fixture: a `Box` with known coordinates, and a wall of
+- [x] **Step 2:** The dump on both sides. Pin the format with one Java-printed fixture: a `Box` with known coordinates, and a wall of
   one `Wall3D`.
-- [ ] **Step 3:** The pixel spec at the base, run twice. Commit the PNGs only if the two runs are byte-identical; otherwise rule the
+- [x] **Step 3:** The pixel spec at the base, run twice. Commit the PNGs only if the two runs are byte-identical; otherwise rule the
   tolerance (P5-D).
-- [ ] **Step 4:** Every gate. Commit `test: the 3D oracle, the scene dump and the pixel e2e plan 5 needs (P5-T1)`.
+- [x] **Step 4:** Every gate. Commit `test: the 3D oracle, the scene dump and the pixel e2e plan 5 needs (P5-T1)`.
 
 ### Task 2: `scene3d`
 
@@ -211,10 +211,10 @@ and the strict list.
 - `HTMLCanvas3D.js` reads their fields directly (the WebGL buffers it caches on geometries, the listeners it adds to nodes). Those
   fields stay readable under their names: rule which members are public for it, and list them.
 
-- [ ] **Step 1:** Expected values. Java3D 1.6.2 for `GeometryInfo3D` (triangulation through `Triangulator`, normal generation with
+- [x] **Step 1:** Expected values. Java3D 1.6.2 for `GeometryInfo3D` (triangulation through `Triangulator`, normal generation with
   the crease angle, `BoundingBox3D`'s combine and transform); the base for the listeners, the clone of a shared group and
   `Appearance3D`'s change notifications.
-- [ ] **Step 2:** The defects, each failing first; the conversion; every gate, with the pixel e2e unchanged; commit(s) tagged
+- [x] **Step 2:** The defects, each failing first; the conversion; every gate, with the pixel e2e unchanged; commit(s) tagged
   `(P5-T2, defect N)`.
 
 ### Task 3: `ModelLoader` and `OBJLoader`
@@ -222,10 +222,10 @@ and the strict list.
 **Files:** create `sh3djs/src/view/ModelLoader.ts` and `OBJLoader.ts`, and delete the `.js` files. Tests go in
 `tests/unit/page/OBJLoader.test.mjs`. The corpus is P5-E's.
 
-- [ ] **Step 1:** Expected values: `OBJLoader.java` and `OBJMaterial.java` on the corpus and the catalogue's OBJ models, through the
+- [x] **Step 1:** Expected values: `OBJLoader.java` and `OBJMaterial.java` on the corpus and the catalogue's OBJ models, through the
   dump. The base gives the async API: `load(url, synchronous, loadingObserver)`, the zip entries a model's MTL and textures are read
   from, and the progress notifications.
-- [ ] **Step 2:** The defects, each failing first: a number that does not parse, a face index out of range, a missing MTL or texture,
+- [x] **Step 2:** The defects, each failing first: a number that does not parse, a face index out of range, a missing MTL or texture,
   an empty file. The conversion; every gate; commit(s) tagged `(P5-T3, defect N)`.
 
 ### Task 4: `Max3DSLoader` and `DAELoader`
@@ -234,8 +234,8 @@ and the strict list.
 `tests/unit/page/Max3DSLoader.test.mjs` and `DAELoader.test.mjs`. `DAELoader` reads XML through the libraries wave's SAX parser,
 which refuses any DOCTYPE.
 
-- [ ] **Step 1:** Expected values: `Max3DSLoader.java` and `DAELoader.java` on the corpus, through the dump.
-- [ ] **Step 2:** The defects, each failing first: a truncated chunk, a chunk length past the end, an unknown chunk, a DAE `<instance_*>`
+- [x] **Step 1:** Expected values: `Max3DSLoader.java` and `DAELoader.java` on the corpus, through the dump.
+- [x] **Step 2:** The defects, each failing first: a truncated chunk, a chunk length past the end, an unknown chunk, a DAE `<instance_*>`
   that names a missing id, a cycle of node instances. The conversion; every gate; commit(s) tagged `(P5-T4, defect N)`.
 
 ### Task 5: `ModelManager`
@@ -248,19 +248,19 @@ one load, and a failure is told once to every waiter. It also covers the model's
 `getBounds`), the area of a model seen from above (`getAreaOnFloor`, used by the plan's outlines), the material names
 (`getMaterials`), and the special shapes (`isDeformed`, `getFrontArea`).
 
-- [ ] **Step 1:** Expected values: `ModelManager.java` for the bounds, the normalized transform, the area on the floor and the
+- [x] **Step 1:** Expected values: `ModelManager.java` for the bounds, the normalized transform, the area on the floor and the
   materials, on the catalogue's models and the corpus, printed by the oracle. The base for the queue and the cache.
-- [ ] **Step 2:** The defects, each failing first; the conversion; every gate; commit(s) tagged `(P5-T5, defect N)`.
+- [x] **Step 2:** The defects, each failing first; the conversion; every gate; commit(s) tagged `(P5-T5, defect N)`.
 
 ### Task 6: `Object3DBranch` and the light builders
 
 **Files:** create `sh3djs/src/view/Object3DBranch.ts`, `Polyline3D.ts`, `Label3D.ts`, `DimensionLine3D.ts` and `Ground3D.ts`, and
 delete the `.js` files. Tests go in `tests/unit/page/` (one file per class).
 
-- [ ] **Step 1:** Expected values: the Java of each class on fixture homes, through the dump, at construction and after each model
+- [x] **Step 1:** Expected values: the Java of each class on fixture homes, through the dump, at construction and after each model
   change its listeners follow (a polyline's points, a label's text and style, a dimension line's offset, the ground's color and
   texture with rooms cut out of it).
-- [ ] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
+- [x] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
   `(P5-T6, defect N)`.
 
 ### Task 7: `Room3D` and `Wall3D`
@@ -272,14 +272,14 @@ delete the `.js` files. Tests go in `tests/unit/page/` (one file per class).
 `wallCutOutOnBothSides`, `wallDistance`). It also builds arcs, sloping heights and baseboards. `Room3D` builds floor and ceiling over
 the levels, with the stairs cut out. These are Review Focus 1 and 4.
 
-- [ ] **Step 1:** Expected values: `Wall3D.java` and `Room3D.java` on fixture homes, through the dump. The fixtures cover:
+- [x] **Step 1:** Expected values: `Wall3D.java` and `Room3D.java` on fixture homes, through the dump. The fixtures cover:
   - a straight wall, an arc wall, a sloping wall;
   - walls joined at both ends;
   - a door and a window, rotated, at a wall's end and across two walls;
   - a baseboard;
   - a room on two levels with a staircase cut out;
   - each update after a model change.
-- [ ] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
+- [x] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
   `(P5-T7, defect N)`.
 
 ### Task 8: `HomePieceOfFurniture3D`
@@ -287,14 +287,14 @@ the levels, with the stairs cut out. These are Review Focus 1 and 4.
 **Files:** create `sh3djs/src/view/HomePieceOfFurniture3D.ts` and delete the `.js`. Tests go in
 `tests/unit/page/HomePieceOfFurniture3D.test.mjs`.
 
-- [ ] **Step 1:** Expected values: `HomePieceOfFurniture3D.java` through the dump on these pieces:
+- [x] **Step 1:** Expected values: `HomePieceOfFurniture3D.java` through the dump on these pieces:
   - a piece of the catalogue, moved, resized, rotated on its three axes, mirrored;
   - a piece with changed materials or color or texture;
   - a light, a door or window, a group, a hidden piece;
   - a piece whose model failed to load (the box).
 
   Plus each update after a model change.
-- [ ] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
+- [x] **Step 2:** The defects, each failing first; the conversion; every gate with the pixel e2e unchanged; commit(s) tagged
   `(P5-T8, defect N)`.
 
 ### Task 9: close, final review and its fix wave
@@ -306,9 +306,9 @@ the levels, with the stairs cut out. These are Review Focus 1 and 4.
 - `docs/PAGE-WAVE.md`, regenerated by `bin/lib/measure-page.mjs`.
 - `CLAUDE.md` (Status) and `README.md`.
 
-- [ ] **Step 1:** An independent review of the whole plan's diff on opus, with the Review Focus:
+- [x] **Step 1:** An independent review of the whole plan's diff on opus, with the Review Focus:
   - draw the pixel fixtures and a few more homes at the base and at the close in Chromium, and compare;
   - load every catalogue model and the corpus at the base and at the close, and compare the dumps;
   - edit a piece, a wall and a room in the 3D view at both, and compare.
-- [ ] **Step 2:** One fix wave, then a re-review of the fixes.
-- [ ] **Step 3:** The docs, with figures measured after the last fix. Every gate. Commit `docs: the page-code wave, plan 5, done`.
+- [x] **Step 2:** One fix wave, then a re-review of the fixes.
+- [x] **Step 3:** The docs, with figures measured after the last fix. Every gate. Commit `docs: the page-code wave, plan 5, done`.
