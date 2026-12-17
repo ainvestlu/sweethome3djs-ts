@@ -12,7 +12,22 @@
 import { canonicalCase, parseAppearance, sameAppearance } from './scene-dump.mjs';
 
 const isNode = (line) => /^\s*(BranchGroup|Group|SharedGroup|Link|TransformGroup|Shape)\b/.test(line);
-const skeleton = (lines) => lines.filter(isNode).map((line) => line.replace(/ [-\d.E ]+$/, ''));
+const skeleton = (lines, flattenGroups = false) => {
+  const dropped = [];
+  const kept = [];
+  for (const line of lines.filter(isNode)) {
+    const indent = line.length - line.trimStart().length;
+    while (dropped.length > 0 && dropped[dropped.length - 1] >= indent) {
+      dropped.pop();
+    }
+    if (flattenGroups && line.trim() === 'Group') {
+      dropped.push(indent);
+    } else {
+      kept.push(' '.repeat(indent - 2 * dropped.length) + line.trimStart());
+    }
+  }
+  return kept.map((line) => line.replace(/ [-\d.E ]+$/, ''));
+};
 
 /** The 16 numbers of a transform group line, row by row. */
 const matrixOf = (line) => line.trim().replace(/^TransformGroup /, '').split(' ').map(Number);
@@ -97,6 +112,30 @@ export function placementsOf(lines) {
 /** The corners (position and normal) of the triangles of a shape, as a sorted set of text. */
 const corners = (triangles) => [...new Set(triangles.flatMap((t) => t.split(' ;; ').map((corner) => corner.split(' | ').slice(0, 2).join(' | '))))].sort();
 
+/** The triangles as compared under the options `normals` and `slivers` of `compareBuilderCase`. */
+function solid(triangles, normals, slivers, positions = 'exact') {
+  if (normals === 'exact' && slivers === 'compared' && positions === 'exact') {
+    return triangles;
+  }
+  return triangles
+    .filter((triangle) => slivers === 'compared' || extent([triangle])[1] > 1e-4)
+    .map((triangle) => triangle.split(' ;; ').map((corner) => {
+      const [position, normal, texture] = corner.split(' | ');
+      const rounded = (text, decimals) => (text === '-' ? text : text.split(' ').map((x) => (Math.round(Number(x) * 10 ** decimals) / 10 ** decimals).toFixed(decimals)).join(' '));
+      const where = positions === 'exact' ? position : rounded(position, 3);
+      if (normals === 'exact') {
+        return [where, normal, texture].join(' | ');
+      }
+      return [where, normals === 'none' ? '*' : rounded(normal, 5), rounded(texture, 2)].join(' | ');
+    }).join(' ;; '))
+    .sort();
+}
+
+/** The segments as compared under the option `positions` of `compareBuilderCase`. */
+const lines = (segments, positions) => (positions === 'exact'
+  ? segments
+  : segments.map((segment) => segment.replace(/-?\d+(?:\.\d+)?(?:E-?\d+)?/g, (x) => (Math.round(Number(x) * 1000) / 1000).toFixed(3))));
+
 /** The appearance line without what the two sides do not share: the texture transform's z scale, and the texture size when `texture` is false. */
 const comparable = (line, { texture }) => line
   .replace(/textureTransform=([-\d.E]+(?: [-\d.E]+){15})/, (all, numbers) => `textureTransform=${numbers.split(' ').map((n, i) => (i === 10 ? '*' : n)).join(' ')}`)
@@ -106,16 +145,20 @@ const comparable = (line, { texture }) => line
  * The differences between the lines Java printed and the lines of the page for one case, as texts (empty when they agree).
  * `options.quadShapes`: the indices of the shapes that are a quad (the ground's background quad is shape 1); `options.strokeGeometry: false` skips the stroked geometry and `'tolerance'` compares its bounding box (0.5, the flatness) and area (1 %) only;
  * `options.adaptedLinesShape`: the index of the dimension line's main lines, which the page hides while the line is selected, as there is no line thickness in WebGL (P5-T6-3), where Java draws both;
+ * `options.flattenGroups`: a room's floor and ceiling are each a `Group` in Java (it holds the filled shape and, in the drawing mode Java3D's outline needs, the outline shape); the page's room holds the filled shape itself (P5-T7-1);
+ * `options.normals`: `'float'` compares the normals rounded to five decimals (Java computes a normal in float, the page in double: the two differ by an ulp) and the texture coordinates to two decimals (a curved wall's are float sums in Java), `'none'` does not compare them (the smoothing of a curved wall's normals is the generator's, carry item 99);
+ * `options.positions: 'float'` compares the positions rounded to three decimals (a ceiling that slopes along a curved wall takes its height from Java's float arithmetic, the page's is a double: the two differ by a float ulp, 3e-5, ruling P5-T7-4);
+ * `options.slivers: 'ignored'` leaves out the triangles that have no area (a zero area, up to 1e-4 square units: they draw nothing);
  * `options.ignoreLabelZ`: the dimension line's text sits at a distance of its font's ascent or descent from the line, which the two font metrics give differently.
  */
-export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1 } = {}) {
+export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], strokeGeometry = true, ignoreLabelZ = false, adaptedLinesShape = -1, flattenGroups = false, normals = 'exact', slivers = 'compared', positions = 'exact' } = {}) {
   const problems = [];
   const a = canonicalCase(javaLines);
   const b = canonicalCase(pageLines);
   if (b.error !== undefined) {
     return [`the page: ${b.error}`];
   }
-  if (JSON.stringify(skeleton(javaLines)) !== JSON.stringify(skeleton(pageLines))) {
+  if (JSON.stringify(skeleton(javaLines, flattenGroups)) !== JSON.stringify(skeleton(pageLines, flattenGroups))) {
     return ['the nodes differ'];
   }
   const labels = labelsOf(javaLines);
@@ -164,8 +207,8 @@ export function compareBuilderCase(javaLines, pageLines, { quadShapes = [], stro
       const [pageBox, pageArea] = extent(other.triangles);
       if (!javaBox.every((x, k) => Math.abs(x - pageBox[k]) <= 0.5) || Math.abs(javaArea - pageArea) > 0.01 * javaArea) problems.push(`shape ${index}: outline ${javaBox} ${javaArea} / ${pageBox} ${pageArea}`);
     } else if (strokeGeometry) {
-      if (JSON.stringify(shape.triangles) !== JSON.stringify(other.triangles)) problems.push(`shape ${index}: triangles`);
-      if (JSON.stringify(shape.segments) !== JSON.stringify(other.segments)) problems.push(`shape ${index}: segments`);
+      if (JSON.stringify(solid(shape.triangles, normals, slivers, positions)) !== JSON.stringify(solid(other.triangles, normals, slivers, positions))) problems.push(`shape ${index}: triangles`);
+      if (JSON.stringify(lines(shape.segments, positions)) !== JSON.stringify(lines(other.segments, positions))) problems.push(`shape ${index}: segments`);
     }
   });
   return problems;

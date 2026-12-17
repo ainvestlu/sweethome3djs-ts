@@ -302,8 +302,8 @@
       "total": 140
     },
     "branches": {
-      "covered": 45,
-      "total": 45
+      "covered": 46,
+      "total": 46
     },
     "functions": {
       "covered": 3,
@@ -797,8 +797,8 @@
       "total": 574
     },
     "branches": {
-      "covered": 228,
-      "total": 228
+      "covered": 229,
+      "total": 229
     },
     "functions": {
       "covered": 30,
@@ -3041,8 +3041,8 @@
       "total": 641
     },
     "branches": {
-      "covered": 240,
-      "total": 242
+      "covered": 243,
+      "total": 245
     },
     "functions": {
       "covered": 39,
@@ -3668,8 +3668,8 @@
       "total": 374
     },
     "branches": {
-      "covered": 169,
-      "total": 169
+      "covered": 171,
+      "total": 171
     },
     "functions": {
       "covered": 23,
@@ -5054,8 +5054,8 @@
       "total": 1246
     },
     "branches": {
-      "covered": 230,
-      "total": 235
+      "covered": 231,
+      "total": 236
     },
     "functions": {
       "covered": 84,
@@ -6176,8 +6176,8 @@
       "total": 1098
     },
     "branches": {
-      "covered": 252,
-      "total": 252
+      "covered": 254,
+      "total": 254
     },
     "functions": {
       "covered": 76,
@@ -8354,8 +8354,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 521,
-      "total": 522
+      "covered": 524,
+      "total": 525
     },
     "functions": {
       "covered": 97,
@@ -8552,8 +8552,8 @@
       "total": 1240
     },
     "branches": {
-      "covered": 313,
-      "total": 314
+      "covered": 314,
+      "total": 315
     },
     "functions": {
       "covered": 50,
@@ -8618,8 +8618,8 @@
       "total": 1789
     },
     "branches": {
-      "covered": 447,
-      "total": 447
+      "covered": 450,
+      "total": 450
     },
     "functions": {
       "covered": 74,
@@ -8680,16 +8680,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 365,
-      "total": 365
+      "covered": 387,
+      "total": 387
     },
     "branches": {
-      "covered": 98,
-      "total": 99
+      "covered": 104,
+      "total": 105
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {
@@ -8777,6 +8777,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/view/Room3D.ts": {
+    "lines": {
+      "covered": 825,
+      "total": 825
+    },
+    "branches": {
+      "covered": 253,
+      "total": 254
+    },
+    "functions": {
+      "covered": 19,
+      "total": 19
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/TextureManager.ts": {
     "lines": {
       "covered": 333,
@@ -8802,6 +8835,39 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/Wall3D.ts": {
+    "lines": {
+      "covered": 1328,
+      "total": 1328
+    },
+    "branches": {
+      "covered": 309,
+      "total": 310
+    },
+    "functions": {
+      "covered": 29,
+      "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {

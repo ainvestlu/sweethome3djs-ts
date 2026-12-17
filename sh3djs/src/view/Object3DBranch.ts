@@ -59,6 +59,27 @@ class Object3DBranch extends BranchGroup3D {
     }
 
     /**
+     * Gives <code>appearance</code> the image of <code>texture</code> once it is loaded, or the error image when it cannot be loaded
+     * (an image that is not given by an URL cannot be loaded).
+     */
+    protected loadAppearanceTexture(appearance: Appearance3D, texture: HomeTexture, waitTextureLoadingEnd: boolean): void {
+        const image = texture.getImage();
+        const setErrorImage = (): void => {
+            appearance.setTextureImage(TextureManager.getInstance().getErrorImage());
+        };
+        if (image instanceof URLContent) {
+            TextureManager.getInstance().loadTexture(image, waitTextureLoadingEnd, {
+                textureUpdated: (textureImage: TextureManager.TextureImage): void => {
+                    appearance.setTextureImage(textureImage);
+                },
+                textureError: setErrorImage
+            });
+        } else {
+            setErrorImage();
+        }
+    }
+
+    /**
      * Returns the closed shape matching the coordinates in <code>points</code> array.
      */
     protected getShape(points: number[][]): Shape {
@@ -209,7 +230,8 @@ class Object3DBranch extends BranchGroup3D {
                     currentPathPoints.pop();
                 }
                 if (currentPathPoints.length > 2) {
-                    let areaPartPoints = currentPathPoints;
+                    // A copy, as Java's toArray: joining the holes below changes currentPathPoints and must not reach the returned points
+                    let areaPartPoints = currentPathPoints.slice(0);
                     const subRoom = new Room(areaPartPoints);
                     if (subRoom.getArea() > 0) {
                         const pathPointsClockwise = subRoom.isClockwise();

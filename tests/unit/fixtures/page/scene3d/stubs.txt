@@ -12,7 +12,7 @@ public class AWTPathProducer implements PathHandler {
 //// org/apache/batik/parser/PathParser.java
 package org.apache.batik.parser;
 public class PathParser {
-  public void setPathHandler(PathHandler handler) { throw new UnsupportedOperationException(); }
+  public void setPathHandler(PathHandler handler) { throw new NoClassDefFoundError("org.apache.batik.parser.PathParser"); }
   public void parse(String text) { throw new UnsupportedOperationException(); }
 }
 //// com/apple/eio/FileManager.java

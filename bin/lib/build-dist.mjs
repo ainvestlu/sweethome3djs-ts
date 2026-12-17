@@ -36,7 +36,7 @@ const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 const APPLICATION_SOURCES = [
   'HTMLCanvas3D.js',
   'ModelPreviewComponent.js', 'HomeComponent3D.js',
-  'HomePieceOfFurniture3D.js', 'Room3D.js', 'Wall3D.js',
+  'HomePieceOfFurniture3D.js',
   'PlanComponent.js', 'HomePane.js',
   'FurnitureCatalogListPanel.js',
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',

@@ -192,7 +192,7 @@ test('a texture that cannot be loaded tells every observer that waits "Can\'t lo
   const manager = page.TextureManager.getInstance();
   const missing = 'http://tex.test/missing.png';
   const events = [];
-  // the observers of the page recover with the error image from their own textureError (Wall3D.js:1411): `this` is the observer
+  // the observers of the page recover with the error image from their own textureError (`Wall3D.ts`, `loadAppearanceTexture`): `this` is the observer
   const recovering = {
     textureUpdated: (image) => events.push(['R', 'updated', image]),
     textureError(error) {

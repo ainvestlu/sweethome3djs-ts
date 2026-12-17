@@ -4,6 +4,7 @@ import { parseDump, loadScenePage } from './scene-dump.mjs';
 import { APPLICATION, JAVA_OUTPUT, readCases } from './scene-cases.mjs';
 import { runStaged } from './builder-cases.mjs';
 import { compareBuilderCase } from './builder-compare.mjs';
+import { HOME_KINDS, runHomeCase } from './home-cases.mjs';
 
 /** Java's lines of every case of the fixture: `id.stage` to its lines. */
 export const javaCases = parseDump(fs.readFileSync(JAVA_OUTPUT, 'utf8'));
@@ -15,15 +16,28 @@ export const casesOf = (kind) => readCases().filter((c) => c.kind === kind);
 export async function pageCases(kind) {
   const out = new Map();
   for (const c of casesOf(kind)) {
-    for (const { id, text } of await runStaged(loadScenePage(APPLICATION), c)) {
+    for (const { id, text } of await (HOME_KINDS.includes(kind) ? runHomeCase : runStaged)(loadScenePage(APPLICATION), c)) {
       out.set(id, text.split('\n'));
     }
   }
   return out;
 }
 
+/** The stages of the wall and room cases whose normals are those of a smoothed surface: a curved wall, a sloping ceiling. */
+const SMOOTHED = ['wl2.', 'wl4.4', 'wl10.', 'wl15.2', 'wl15.3', 'wl15.4', 'wl15.5', 'wl18.', 'rm2.1', 'rm2.2', 'rm2.5', 'rm16.1', 'rm17.'];
+
 /** The options of `compareBuilderCase` for a case `id.stage` of a kind. */
 export function optionsOf(kind, id) {
+  if (HOME_KINDS.includes(kind)) {
+    return {
+      // a room's floor and ceiling are a Group in Java (P5-T7-1), and a sliver has no area (P5-T7-2)
+      flattenGroups: kind === 'rooms',
+      slivers: 'ignored',
+      // the normals are Java's to the fifth decimal (P5-T7-3), but where a curved wall's or a sloping ceiling's smoothing is the generator's (carry item 99)
+      positions: id.startsWith('rm17.') ? 'float' : 'exact',
+      normals: SMOOTHED.some((prefix) => id.startsWith(prefix)) ? 'none' : 'float',
+    };
+  }
   return {
     quadShapes: kind === 'ground' ? [1] : [],
     ignoreLabelZ: kind === 'dimension',

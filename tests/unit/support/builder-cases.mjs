@@ -11,10 +11,10 @@ import { javaDefaultPreferences } from './test-preferences.mjs';
 
 export const STAGED_KINDS = ['polyline', 'label', 'dimension', 'ground'];
 
-const TEXTURE_URL = 'http://scene.test/oracle-texture.png';
+export const TEXTURE_URL = 'http://scene.test/oracle-texture.png';
 
 /** The bytes of a PNG of `width` x `height` pixels (RGBA), for the image the texture and the background image load. */
-async function pngOf(width, height) {
+export async function pngOf(width, height) {
   const zlib = await import('node:zlib');
   const chunk = (type, data) => {
     const length = Buffer.alloc(4);
@@ -54,7 +54,7 @@ const colorOf = (text) => (text === 'none' ? null : Number(text));
 const flag = (text) => text === '1' || text === 'true';
 
 /** Lets the images load and answers the pending requests, until nothing is left to do. */
-async function settle(page) {
+export async function settle(page) {
   for (let round = 0; round < 6; round++) {
     await new Promise((resolve) => setImmediate(resolve));
     page.xhr.flush();
