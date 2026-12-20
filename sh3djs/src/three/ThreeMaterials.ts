@@ -1,0 +1,280 @@
+/*
+ * ThreeMaterials.ts
+ *
+ * Written for sweethome3djs-ts (docs/FORK.md): the Three.js materials that stand for what HTMLCanvas3D.js's shader and drawGeometry did with an appearance
+ * (HTMLCanvas3D.js at 841d2e0e, 1184-1360), and the listener of the appearance that kept a drawn geometry up to date (589-637).
+ */
+
+/**
+ * Makes the material of a shape's geometry from its appearance, and keeps it up to date: a change of an appearance property changes the material in place,
+ * and only a change of the class that the appearance needs (lit or not, with a specular colour or not) makes a new one. The materials belong to one mesh each,
+ * which is known once {@link #bind(Mesh | LineSegments)} was called.
+ */
+class ThreeMaterials {
+    private readonly textures: ThreeTextures;
+    private ambientLight: number[] = [0, 0, 0];
+    private ignoreShininess = false;
+    private entries: Record<number, ThreeMaterials.Entry> = {};
+
+    public constructor(textures: ThreeTextures) {
+        this.textures = textures;
+    }
+
+    /**
+     * Returns the material of <code>geometry</code> drawn with <code>appearance</code>:
+     * a <code>MeshPhongMaterial</code> for lit triangles with a specular colour and a shininess, a <code>MeshLambertMaterial</code> for lit triangles without,
+     * a <code>MeshBasicMaterial</code> for triangles that are not lit (an illumination below 1, or no normals) and a <code>LineBasicMaterial</code> for lines.
+     * The texture of the appearance is the <code>map</code> (the colour is then white and the ambient term none), else the colour is the diffuse colour and
+     * the emissive colour the material's ambient colour times the ambient light. A transparency, or a transparent image, makes it transparent with premultiplied blending.
+     */
+    public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D): ThreeMaterials.Surface {
+        const kind = this.kindOf(appearance, geometry);
+        const image = appearance.getTextureImage();
+        const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
+        const entry: ThreeMaterials.Entry = {material: ThreeMaterials.instantiate(kind), kind: kind, appearance: appearance, geometry: geometry, texture: texture, mesh: null};
+        this.entries[entry.material.id] = entry;
+        this.apply(entry);
+        return entry.material;
+    }
+
+    /**
+     * Tells that <code>mesh</code> shows the material it holds, which <code>create</code> made: from now on its visibility and its side follow the appearance.
+     */
+    public bind(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined) {
+            entry.mesh = mesh;
+            this.apply(entry);
+        }
+    }
+
+    /**
+     * Ends the use of the material of <code>mesh</code>: it is disposed and its texture released.
+     */
+    public release(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined) {
+            this.discard(entry);
+        }
+    }
+
+    /**
+     * Updates the material of <code>mesh</code> after the property <code>propertyName</code> of its appearance changed (the names of the base's appearance listener,
+     * HTMLCanvas3D.js 589-637), or after its world matrix changed (the name <code>CULL_FACE</code>: the side depends on it). A name it does not know changes nothing.
+     */
+    public update(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, propertyName: string): void {
+        const entry = this.entryOf(mesh);
+        if (entry === undefined || ThreeMaterials.PROPERTIES.indexOf(propertyName) < 0) {
+            return;
+        }
+        if (propertyName === "TEXTURE_IMAGE" || propertyName === "TEXTURE_TRANSFORM") {
+            if (entry.texture != null) {
+                this.textures.release(entry.texture);
+            }
+            const image = entry.appearance.getTextureImage();
+            entry.texture = image != null ? this.textures.acquire(image, entry.appearance.getTextureTransform()) : null;
+        }
+        this.refresh(entry);
+    }
+
+    /**
+     * Sets the sum of the colours of the ambient lights: the lit materials without a texture add their ambient colour times it.
+     */
+    public setAmbientLight(color: ArrayLike<number>): void {
+        this.ambientLight = [color[0], color[1], color[2]];
+        for (const id of Object.keys(this.entries)) {
+            this.apply(this.entries[Number(id)]);
+        }
+    }
+
+    /**
+     * Sets whether the specular colours and the shininess are ignored (the lit materials are then Lambert's).
+     */
+    public setIgnoreShininess(ignoreShininess: boolean): void {
+        if (this.ignoreShininess !== ignoreShininess) {
+            this.ignoreShininess = ignoreShininess;
+            for (const id of Object.keys(this.entries)) {
+                this.refresh(this.entries[Number(id)]);
+            }
+        }
+    }
+
+    /**
+     * Returns how <code>mesh</code> is drawn now (its side, and what its geometry must hold: see {@link ThreeMaterials#orientation}).
+     */
+    public orientationOf(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): ThreeMaterials.Orientation {
+        const entry = this.entryOf(mesh);
+        if (entry === undefined) {
+            return {side: Three.FrontSide, negated: false, doubled: false};
+        }
+        return ThreeMaterials.orientation(entry.appearance.getCullFace(), entry.appearance.isBackFaceNormalFlip(),
+            entry.kind === "phong" || entry.kind === "lambert", mesh.matrixWorld.determinant() < 0);
+    }
+
+    /**
+     * Returns the side of a mesh, and the normals of its geometry, that draw what HTMLCanvas3D.js drew (drawGeometry, 1184-1201, and its shader, 69-102).
+     * The base culled by the winding of the triangles on the screen, which a mirror (a world matrix of a negative determinant) reverses, and Three.js turns its own
+     * front face with the determinant, so the side is the other one for a mirrored mesh. The base lit a triangle with its normal as it is (the opposite when
+     * <code>backFaceNormalFlip</code>) whichever face was drawn, and Three.js reverses the normal of the faces drawn with <code>BackSide</code>:
+     * <code>negated</code> says that the normals of the geometry are given with the opposite sign. A lit shape drawn on both faces is a geometry with each triangle
+     * twice (<code>doubled</code>: the second time reversed), seen from the front by Three.js whichever the side, since <code>DoubleSide</code>
+     * would reverse the normal of its back faces.
+     */
+    public static orientation(cullFace: number | undefined, backFaceNormalFlip: boolean, lit: boolean, mirrored: boolean): ThreeMaterials.Orientation {
+        const cull = cullFace === undefined ? Appearance3D.CULL_BACK : cullFace;
+        if (cull === Appearance3D.CULL_NONE) {
+            return lit
+                ? {side: Three.FrontSide, negated: backFaceNormalFlip, doubled: true}
+                : {side: Three.DoubleSide, negated: false, doubled: false};
+        }
+        const front = (cull === Appearance3D.CULL_BACK) !== mirrored;
+        // The lit normal is the geometry's sign times -1 for BackSide: it must be -1 with the flip, else 1
+        return {side: front ? Three.FrontSide : Three.BackSide, negated: lit && (front ? backFaceNormalFlip : !backFaceNormalFlip), doubled: false};
+    }
+
+    private entryOf(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): ThreeMaterials.Entry | undefined {
+        return this.entries[mesh.material.id];
+    }
+
+    private discard(entry: ThreeMaterials.Entry): void {
+        if (entry.texture != null) {
+            this.textures.release(entry.texture);
+            entry.texture = null;
+        }
+        delete this.entries[entry.material.id];
+        entry.material.dispose();
+    }
+
+    private kindOf(appearance: Appearance3D, geometry: IndexedGeometryArray3D): ThreeMaterials.Kind {
+        if (!(geometry instanceof IndexedTriangleArray3D)) {
+            return "line";
+        }
+        const illumination = appearance.getIllumination();
+        if ((illumination != null && illumination < 1)
+            || geometry.normals === undefined || geometry.normalIndices === undefined
+            || geometry.normals.length === 0 || geometry.normalIndices.length !== geometry.vertexIndices.length) {
+            return "basic";
+        }
+        const specular = appearance.getSpecularColor();
+        return !this.ignoreShininess && specular !== undefined && appearance.getShininess() !== undefined
+            && specular[0] > 0 && specular[1] > 0 && specular[2] > 0
+            ? "phong"
+            : "lambert";
+    }
+
+    private static instantiate(kind: ThreeMaterials.Kind): ThreeMaterials.Surface {
+        switch (kind) {
+            case "phong":
+                return new Three.MeshPhongMaterial();
+            case "lambert":
+                return new Three.MeshLambertMaterial();
+            case "basic":
+                return new Three.MeshBasicMaterial();
+            default:
+                return new Three.LineBasicMaterial();
+        }
+    }
+
+    /**
+     * Gives the mesh a new material when the appearance now needs another class, then updates the material in place.
+     */
+    private refresh(entry: ThreeMaterials.Entry): void {
+        const kind = this.kindOf(entry.appearance, entry.geometry);
+        if (kind !== entry.kind) {
+            const old = entry.material;
+            delete this.entries[old.id];
+            entry.kind = kind;
+            entry.material = ThreeMaterials.instantiate(kind);
+            this.entries[entry.material.id] = entry;
+            if (entry.mesh != null) {
+                entry.mesh.material = entry.material;
+            }
+            old.dispose();
+        }
+        this.apply(entry);
+    }
+
+    private apply(entry: ThreeMaterials.Entry): void {
+        const appearance = entry.appearance;
+        const material = entry.material;
+        const textured = entry.texture != null;
+        const diffuse = appearance.getDiffuseColor();
+        if (textured || diffuse === undefined) {
+            material.color.setRGB(1, 1, 1);
+        } else {
+            material.color.setRGB(diffuse[0], diffuse[1], diffuse[2]);
+        }
+        if (material.map !== entry.texture) {
+            material.map = entry.texture;
+            material.needsUpdate = true;
+        }
+        if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
+            const ambient = appearance.getAmbientColor();
+            if (textured || ambient === undefined) {
+                material.emissive.setRGB(0, 0, 0);
+            } else {
+                material.emissive.setRGB(ambient[0] * this.ambientLight[0], ambient[1] * this.ambientLight[1], ambient[2] * this.ambientLight[2]);
+            }
+        }
+        if (material instanceof Three.MeshPhongMaterial) {
+            const specular = appearance.getSpecularColor();
+            const shininess = appearance.getShininess();
+            if (specular !== undefined) {
+                material.specular.setRGB(specular[0], specular[1], specular[2]);
+            }
+            if (shininess !== undefined) {
+                material.shininess = shininess;
+            }
+        }
+        const transparency = appearance.getTransparency();
+        const alpha = transparency != null ? 1 - transparency : 1;
+        const image = appearance.getTextureImage();
+        const transparent = alpha !== 1 || (image != null && "transparent" in image && image.transparent === true);
+        if (material.transparent !== transparent) {
+            material.transparent = transparent;
+            material.premultipliedAlpha = transparent;
+            material.needsUpdate = true;
+        }
+        material.opacity = alpha;
+        // A geometry that is completely transparent is not drawn
+        material.visible = alpha > 0;
+        const mesh = entry.mesh;
+        if (mesh != null) {
+            mesh.visible = appearance.isVisible();
+            const side = this.orientationOf(mesh).side;
+            if (material.side !== side) {
+                material.side = side;
+                material.needsUpdate = true;
+            }
+        }
+    }
+}
+
+namespace ThreeMaterials {
+    /** The names of the properties of an appearance that change a material (the cases of HTMLCanvas3D.js 589-637; the generation of texture coordinates is a geometry's). */
+    export const PROPERTIES: string[] = ["AMBIENT_COLOR", "DIFFUSE_COLOR", "SPECULAR_COLOR", "SHININESS", "TRANSPARENCY", "ILLUMINATION", "TEXTURE_IMAGE",
+        "TEXTURE_COORDINATES_GENERATION", "TEXTURE_TRANSFORM", "VISIBLE", "CULL_FACE", "BACK_FACE_NORMAL_FLIP"];
+
+    /** The materials this class makes. */
+    export type Surface = ThreeTypes.MeshPhongMaterial | ThreeTypes.MeshLambertMaterial | ThreeTypes.MeshBasicMaterial | ThreeTypes.LineBasicMaterial;
+
+    /** The class a material has: Phong's, Lambert's, the basic mesh's (not lit) or the line's. */
+    export type Kind = "phong" | "lambert" | "basic" | "line";
+
+    /** How a mesh is drawn: its material's side, whether the normals of its geometry are given with the opposite sign, whether it holds each triangle twice. */
+    export interface Orientation {
+        side: ThreeTypes.Side;
+        negated: boolean;
+        doubled: boolean;
+    }
+
+    /** What is known of a material: the appearance and the geometry it stands for, its texture and the mesh that shows it. */
+    export interface Entry {
+        material: Surface;
+        kind: Kind;
+        appearance: Appearance3D;
+        geometry: IndexedGeometryArray3D;
+        texture: ThreeTypes.Texture | null;
+        mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
+    }
+}

@@ -63,6 +63,7 @@ const corePath = compiledPath('logic');
 const graphics2dPath = compiledPath('graphics2d');
 const triangulatorPath = compiledPath('triangulator');
 const viewPath = compiledPath('view');
+const threePath = compiledPath('three');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function read(file) {
@@ -227,6 +228,7 @@ const PART_BUILDERS = {
   'lib/sweethome3d.min.js': () => [
     ...transpiledParts(ROOT, sourceFiles('logic')),
     ...transpiledParts(ROOT, sourceFiles('view')),
+    ...transpiledParts(ROOT, sourceFiles('three')),
     ...APPLICATION_SOURCES.map(sourcePart),
   ],
   // Three.js: a library of its own (bin/lib/build-three.mjs), no part of ours reads a global of it while loading
@@ -255,8 +257,8 @@ if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does no
 write('three.min.js', three);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
-  minify(Buffer.concat([read(corePath), read(viewPath), ...APPLICATION_SOURCES.map(src)]),
-    'sweethome3d.js (SweetHome3D.js + View.js + the application sources)', true));
+  minify(Buffer.concat([read(corePath), read(viewPath), read(threePath), ...APPLICATION_SOURCES.map(src)]),
+    'sweethome3d.js (SweetHome3D.js + View.js + Three.js + the application sources)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
 // compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2).

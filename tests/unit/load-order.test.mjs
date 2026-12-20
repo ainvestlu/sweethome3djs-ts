@@ -111,6 +111,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     writeFileSync(join(tmp, 'compiled/Graphics2D.js'), 'var g2d = 1;\n');
     writeFileSync(join(tmp, 'compiled/Triangulator.js'), 'var tri = 1;\n');
     writeFileSync(join(tmp, 'compiled/View.js'), 'var viewed = 1;\n');
+    writeFileSync(join(tmp, 'compiled/Three.js'), 'var threed = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });

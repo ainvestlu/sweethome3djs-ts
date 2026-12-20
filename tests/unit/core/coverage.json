@@ -8348,6 +8348,105 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/three/ThreeMaterials.ts": {
+    "lines": {
+      "covered": 280,
+      "total": 280
+    },
+    "branches": {
+      "covered": 87,
+      "total": 88
+    },
+    "functions": {
+      "covered": 15,
+      "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeScene.ts": {
+    "lines": {
+      "covered": 641,
+      "total": 641
+    },
+    "branches": {
+      "covered": 194,
+      "total": 194
+    },
+    "functions": {
+      "covered": 34,
+      "total": 34
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeTextures.ts": {
+    "lines": {
+      "covered": 184,
+      "total": 184
+    },
+    "branches": {
+      "covered": 52,
+      "total": 52
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/triangulator/Triangulator.ts": {
     "lines": {
       "covered": 1693,
@@ -8915,8 +9014,8 @@
       "total": 1688
     },
     "branches": {
-      "covered": 365,
-      "total": 370
+      "covered": 370,
+      "total": 375
     },
     "functions": {
       "covered": 137,
