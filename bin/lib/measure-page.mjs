@@ -6,7 +6,7 @@
 //   unit   c8 over the unit run (`npm test`'s suites) of the page files sh3djs/src/*.js: lines, branches and functions per file
 //          (slow: the whole unit run), plus a static estimate of the branch points of every page file
 //   e2e    the functions of the page files the Playwright suite reaches (smoke.spec.ts and baseline.spec.ts, the 11 tests that load
-//          the editor): the bundle is rebuilt unminified in a scratch folder, served by the dev router on <port> (default 8295, the e2e port: it waits for it to be free; another port skips the one test whose saved home names 8295),
+//          the editor): the bundle is rebuilt unminified in a scratch folder, served by the dev router on <port> (default 8320, the first e2e port: it waits for it to be free; the port reaches the specs as RENDER_E2E_PORT (home names 8295),
 //          and the specs are copied there with `test` replaced by one that records Chromium's JS coverage (page.coverage); the
 //          committed dist and specs are never touched (about 4 minutes). --names lists the reached functions of each file
 //   all    the three, with the commit measured and the date
@@ -25,7 +25,7 @@ import { PROJECTS } from './core-files.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = path.join(ROOT, 'sh3djs', 'src');
 const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
-const DEFAULT_PORT = 8295;
+const DEFAULT_PORT = 8320;
 const COMPILED_LABEL = 'compiled logic project (core + converted page files)';
 // the label of a compiled project other than the logic project's, one row each (the table PROJECTS of core-files.mjs)
 const compiledLabel = (project) => `compiled ${project.name} project`;
@@ -388,7 +388,7 @@ async function e2eSection(scratch, port, withNames) {
   }
   // 2. the specs, copied; their `test` and the port replaced
   const e2e = path.join(ROOT, 'tests', 'e2e');
-  const swap = (text) => text.replaceAll('8295', String(port));
+  const swap = (text) => text; // the port reaches the specs as RENDER_E2E_PORT (tests/e2e/support/constants.ts), never by editing them
   for (const spec of ['smoke.spec.ts', 'baseline.spec.ts']) {
     fs.writeFileSync(path.join(pw, 'tests', spec), swap(read(path.join(e2e, spec))).replace("from '@playwright/test'", "from './measure'"));
   }
@@ -426,10 +426,8 @@ export default defineConfig({
   let tests = '';
   try {
     await waitFor(`http://127.0.0.1:${port}/`, 15000);
-    // The saved home of baseline.spec.ts (a zip) names port 8295 in its URLs: on another port its test cannot pass under the CSP
-    const skip = port === DEFAULT_PORT ? [] : ['--grep-invert', 'saved before the conversion'];
-    const result = spawnSync(path.join(ROOT, 'node_modules', '.bin', 'playwright'), ['test', '-c', path.join(pw, 'playwright.config.ts'), ...skip],
-      { cwd: pw, encoding: 'utf8', timeout: 900_000, env: { ...process.env, RENDER_E2E_RUN_DIR: runDir } });
+    const result = spawnSync(path.join(ROOT, 'node_modules', '.bin', 'playwright'), ['test', '-c', path.join(pw, 'playwright.config.ts')],
+      { cwd: pw, encoding: 'utf8', timeout: 900_000, env: { ...process.env, RENDER_E2E_RUN_DIR: runDir, RENDER_E2E_PORT: String(port) } });
     tests = (result.stdout ?? '') + (result.stderr ?? '');
     if (result.status !== 0) throw new Error(`the e2e run failed:\n${tests}`);
   } finally {

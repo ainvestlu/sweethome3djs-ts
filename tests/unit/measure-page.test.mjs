@@ -3,6 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { htmlTags, taggedKeys, entities, placeholders, functionNodes, branchPoints, partOffsets, reachedStarts, table } from '../../bin/lib/measure-page.mjs';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 test('htmlTags counts opening tags and their attributes, not closing tags', () => {
   assert.deepEqual(htmlTags('<html>a<br>b<br/><font size="2" face=x>c</font></html>'), {
@@ -55,4 +58,12 @@ test('reachedStarts merges loads, keeps run functions and leaves the script top 
 
 test('table prints a Markdown table', () => {
   assert.equal(table(['a', 'b'], [[1, 'x']]), '| a | b |\n| --- | --- |\n| 1 | x |');
+});
+
+test('the e2e section gives the specs their port as RENDER_E2E_PORT and never edits the support files (constants.ts no longer holds a port to swap), and skips no test', () => {
+  const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../bin/lib/measure-page.mjs'), 'utf8');
+  assert.match(source, /RENDER_E2E_PORT: String\(port\)/);
+  assert.doesNotMatch(source, /replaceAll\('8295'/);
+  assert.doesNotMatch(source, /grep-invert/);
+  assert.match(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../e2e/support/constants.ts'), 'utf8'), /process\.env\.RENDER_E2E_PORT/);
 });
