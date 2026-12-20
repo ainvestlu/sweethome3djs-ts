@@ -13,6 +13,7 @@ class ThreeTextures {
     private readonly repaint: () => void;
     private entries: ThreeTextures.Entry[] = [];
     private loadingCount = 0;
+    private loadListener: ((texture: ThreeTypes.Texture) => void) | null = null;
 
     /**
      * Creates the textures of a drawing, which asks <code>repaint</code> once each time an image that was loading is ready.
@@ -48,6 +49,9 @@ class ThreeTextures {
         texture.matrixAutoUpdate = false;
         if (transform !== undefined) {
             texture.matrix.fromArray(transform);
+        } else {
+            // A clone has the matrix of the texture it was made from
+            texture.matrix.identity();
         }
         if (entry.image.width !== 0) {
             texture.needsUpdate = true;
@@ -82,7 +86,29 @@ class ThreeTextures {
     }
 
     /**
-     * Returns <code>true</code> if every image that textures show is ready to be drawn (an image without a source is: it never will be more).
+     * Sets the function told with each texture of an image that was loading, when the image is there (before the repaint is asked).
+     */
+    public setLoadListener(listener: ((texture: ThreeTypes.Texture) => void) | null): void {
+        this.loadListener = listener;
+    }
+
+    /**
+     * Returns <code>false</code> while the image of <code>texture</code> is loading: a shape that shows it is then drawn with its colour, as the base did
+     * (HTMLCanvas3D.js 1266-1269, 1320-1322), the texture being empty.
+     */
+    public isReady(texture: ThreeTypes.Texture): boolean {
+        for (const entry of this.entries) {
+            for (const use of entry.uses) {
+                if (use.texture === texture) {
+                    return !entry.loading;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns <code>true</code> if every image that textures show is ready to be drawn.
      */
     public isLoadingCompleted(): boolean {
         return this.loadingCount === 0;
@@ -115,8 +141,8 @@ class ThreeTextures {
     private createEntry(image: Appearance3D.TextureImage): ThreeTextures.Entry {
         const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null};
         this.entries.push(entry);
-        if (image.width === 0 && ThreeTextures.sourceOf(image) !== "") {
-            // The image is still loading: its textures are uploaded once it is there
+        if (image.width === 0) {
+            // The image is still loading (or has no source yet: ModelLoader gives the image to the appearance, then its source): its textures are uploaded once it is there
             entry.loading = true;
             this.loadingCount++;
             const onload = (): void => {
@@ -126,6 +152,11 @@ class ThreeTextures {
                 this.loadingCount--;
                 for (let i = 0; i < entry.uses.length; i++) {
                     entry.uses[i].texture.needsUpdate = true;
+                }
+                if (this.loadListener != null) {
+                    for (let i = 0; i < entry.uses.length; i++) {
+                        this.loadListener(entry.uses[i].texture);
+                    }
                 }
                 this.repaint();
             };
@@ -146,10 +177,6 @@ class ThreeTextures {
 
     private static urlOf(image: Appearance3D.TextureImage): string | undefined {
         return "url" in image ? image.url : undefined;
-    }
-
-    private static sourceOf(image: Appearance3D.TextureImage): string {
-        return "src" in image ? image.src : "";
     }
 
     private static sameTransform(transform: number[] | null, other: ArrayLike<number> | undefined): boolean {

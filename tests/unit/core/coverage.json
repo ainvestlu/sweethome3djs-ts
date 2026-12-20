@@ -8350,12 +8350,12 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 280,
-      "total": 280
+      "covered": 291,
+      "total": 291
     },
     "branches": {
-      "covered": 87,
-      "total": 88
+      "covered": 91,
+      "total": 92
     },
     "functions": {
       "covered": 15,
@@ -8416,16 +8416,16 @@
   },
   "sh3djs/src/three/ThreeTextures.ts": {
     "lines": {
-      "covered": 184,
-      "total": 184
+      "covered": 211,
+      "total": 211
     },
     "branches": {
-      "covered": 52,
-      "total": 52
+      "covered": 57,
+      "total": 57
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {

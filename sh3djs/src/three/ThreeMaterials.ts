@@ -2,7 +2,7 @@
  * ThreeMaterials.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the Three.js materials that stand for what HTMLCanvas3D.js's shader and drawGeometry did with an appearance
- * (HTMLCanvas3D.js at 841d2e0e, 1184-1360), and the listener of the appearance that kept a drawn geometry up to date (589-637).
+ * (HTMLCanvas3D.js at 841d2e0e, 1184-1360), and the listener of the appearance that kept a drawn geometry up to date (561-619).
  */
 
 /**
@@ -18,6 +18,14 @@ class ThreeMaterials {
 
     public constructor(textures: ThreeTextures) {
         this.textures = textures;
+        // A shape whose image was decoding shows its texture once the image is there
+        textures.setLoadListener((texture: ThreeTypes.Texture): void => {
+            for (const id of Object.keys(this.entries)) {
+                if (this.entries[Number(id)].texture === texture) {
+                    this.apply(this.entries[Number(id)]);
+                }
+            }
+        });
     }
 
     /**
@@ -60,7 +68,7 @@ class ThreeMaterials {
 
     /**
      * Updates the material of <code>mesh</code> after the property <code>propertyName</code> of its appearance changed (the names of the base's appearance listener,
-     * HTMLCanvas3D.js 589-637), or after its world matrix changed (the name <code>CULL_FACE</code>: the side depends on it). A name it does not know changes nothing.
+     * HTMLCanvas3D.js 561-619), or after its world matrix changed (the name <code>CULL_FACE</code>: the side depends on it). A name it does not know changes nothing.
      */
     public update(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, propertyName: string): void {
         const entry = this.entryOf(mesh);
@@ -112,7 +120,7 @@ class ThreeMaterials {
     }
 
     /**
-     * Returns the side of a mesh, and the normals of its geometry, that draw what HTMLCanvas3D.js drew (drawGeometry, 1184-1201, and its shader, 69-102).
+     * Returns the side of a mesh, and the normals of its geometry, that draw what HTMLCanvas3D.js drew (drawGeometry, 1186-1209, and its shader, 91-103).
      * The base culled by the winding of the triangles on the screen, which a mirror (a world matrix of a negative determinant) reverses, and Three.js turns its own
      * front face with the determinant, so the side is the other one for a mirrored mesh. The base lit a triangle with its normal as it is (the opposite when
      * <code>backFaceNormalFlip</code>) whichever face was drawn, and Three.js reverses the normal of the faces drawn with <code>BackSide</code>:
@@ -197,15 +205,18 @@ class ThreeMaterials {
     private apply(entry: ThreeMaterials.Entry): void {
         const appearance = entry.appearance;
         const material = entry.material;
+        // The base drew the texture only once its image was bound, and the diffuse colour before (HTMLCanvas3D.js 1266-1269, 1320-1322), but it never
+        // gave the ambient term to a geometry that has a texture (1217-1222)
         const textured = entry.texture != null;
+        const shown = entry.texture != null && this.textures.isReady(entry.texture) ? entry.texture : null;
         const diffuse = appearance.getDiffuseColor();
-        if (textured || diffuse === undefined) {
+        if (shown != null || diffuse === undefined) {
             material.color.setRGB(1, 1, 1);
         } else {
             material.color.setRGB(diffuse[0], diffuse[1], diffuse[2]);
         }
-        if (material.map !== entry.texture) {
-            material.map = entry.texture;
+        if (material.map !== shown) {
+            material.map = shown;
             material.needsUpdate = true;
         }
         if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
@@ -251,7 +262,7 @@ class ThreeMaterials {
 }
 
 namespace ThreeMaterials {
-    /** The names of the properties of an appearance that change a material (the cases of HTMLCanvas3D.js 589-637; the generation of texture coordinates is a geometry's). */
+    /** The names of the properties of an appearance that change a material (the cases of HTMLCanvas3D.js 561-619; the generation of texture coordinates is a geometry's). */
     export const PROPERTIES: string[] = ["AMBIENT_COLOR", "DIFFUSE_COLOR", "SPECULAR_COLOR", "SHININESS", "TRANSPARENCY", "ILLUMINATION", "TEXTURE_IMAGE",
         "TEXTURE_COORDINATES_GENERATION", "TEXTURE_TRANSFORM", "VISIBLE", "CULL_FACE", "BACK_FACE_NORMAL_FLIP"];
 

@@ -1,9 +1,9 @@
 // ThreeScene (sh3djs/src/three/ThreeScene.ts: the scene graph of the page as Three.js objects; the plan "The 3D drawing on Three.js", Task 3, steps 4 and 5), against the base's drawing,
-// `git show 841d2e0e:sh3djs/src/HTMLCanvas3D.js` (cited HC3D:<line>): prepareScene (HC3D:441-649: the groups, the transform groups with the listener of a writable transformation, the children
-// listener of a group that can extend, the links, the shapes with the listener of a writable geometry and the one of their appearance, the backgrounds, the lights), prepareGeometry (HC3D:667-800:
-// the buffers shared by the shapes whose geometry cannot be written, `center`, the de-indexed buffers), updateChildrenTransformation (HC3D:803-843), removeDisplayedItems (HC3D:853-899),
-// removeNodeListeners (HC3D:902-925), prepareBuffer (HC3D:1035-1048), the generation of the texture coordinates (shader HC3D:82-88 and HC3D:1285-1300) and the lights (HC3D:1052-1075, shader 125-137).
-// Numbered defect (docs/FORK.md): the base never removed most of the listeners it added: removeNodeListeners looks for the property `canvas3D` that only the listener of a light's colour has (HC3D:902-925),
+// `git show 841d2e0e:sh3djs/src/HTMLCanvas3D.js` (cited HC3D:<line>): prepareScene (HC3D:459-645: the groups, the transform groups with the listener of a writable transformation, the children
+// listener of a group that can extend, the links, the shapes with the listener of a writable geometry and the one of their appearance, the backgrounds, the lights), prepareGeometry (HC3D:682-797:
+// the buffers shared by the shapes whose geometry cannot be written, `center`, the de-indexed buffers), updateChildrenTransformation (HC3D:799-845), removeDisplayedItems (HC3D:855-895),
+// removeNodeListeners (HC3D:902-923), prepareBuffer (HC3D:1029-1044), the generation of the texture coordinates (shader HC3D:82-88 and HC3D:1279-1287) and the lights (HC3D:1063-1098, shader 126-148).
+// Numbered defect (docs/FORK.md): the base never removed most of the listeners it added: removeNodeListeners looks for the property `canvas3D` that only the listener of a light's colour has (HC3D:902-923, the listener of the colour at 631-644),
 // so the children listeners, the transform, geometry and appearance listeners stayed on the nodes of a home that was closed or whose piece was removed, and kept the scene alive: defect 845.
 // Ours (rulings T3-T3-n, the report of the task): the lights, the mirror and the specular highlight are Three.js's; the scene updates the world matrices of what changed only.
 import test from 'node:test';
@@ -88,7 +88,7 @@ const shape = (appearance = new Appearance3D(), ...geometriesOfShape) => {
 
 // --- Step 4: the graph -----------------------------------------------------------------------------------------------------------------------------------------------------------
 
-test('groups and transform groups: each mesh has the product of the transformations above it as its world matrix (HC3D:441-480)', () => {
+test('groups and transform groups: each mesh has the product of the transformations above it as its world matrix (HC3D:459-486)', () => {
   const { threeScene } = setup();
   const leaf = shape(new Appearance3D(), triangles());
   threeScene.setRoot(branch(transformGroup(translation(1, 2, 3), new Group3D(), transformGroup(scaling(2, 2, 2), leaf))));
@@ -98,7 +98,7 @@ test('groups and transform groups: each mesh has the product of the transformati
   assert.equal(meshesOf(threeScene.background).length, 0);
 });
 
-test('a link is the objects of its shared group: a shared group linked twice gives two objects, one geometry and one buffer (HC3D:482-486, prepareGeometry 667-700)', () => {
+test('a link is the objects of its shared group: a shared group linked twice gives two objects, one geometry and one buffer (HC3D:502-505, prepareGeometry 686-700)', () => {
   const { threeScene } = setup();
   const sharedShape = shape(new Appearance3D(), triangles());
   const shared = new SharedGroup3D();
@@ -128,7 +128,7 @@ test('a shape of several geometries is one object for each, triangles as meshes 
   assert.ok(objects[1].material instanceof Three.LineBasicMaterial);
 });
 
-test('a shape with no appearance is drawn with the default one, a geometry with no index gives nothing (prepareBuffer, HC3D:1035-1048), and neither does one with no vertex', () => {
+test('a shape with no appearance is drawn with the default one, a geometry with no index gives nothing (prepareBuffer, HC3D:1029-1044), and neither does one with no vertex', () => {
   const { threeScene } = setup();
   const noIndex = new IndexedTriangleArray3D(VERTICES, [], undefined, undefined, NORMALS, []);
   const noVertex = new IndexedTriangleArray3D([], [0, 1, 2]);
@@ -163,7 +163,7 @@ test('the buffers are de-indexed in the order of the indices: positions, normals
   assert.equal(mesh.geometry.index, null);
 });
 
-test('the texture coordinates: generated from the planes S and T of the appearance (shader HC3D:82-88), else the geometry\'s, else x and y (HC3D:1285-1300); none without a texture', () => {
+test('the texture coordinates: generated from the planes S and T of the appearance (shader HC3D:82-88), else the geometry\'s, else x and y (HC3D:1279-1287); none without a texture', () => {
   const { threeScene } = setup();
   const generated = new Appearance3D();
   generated.setTextureImage(picture());
@@ -200,7 +200,7 @@ test('a background is a scene of its own; the objects of the scene are the only 
   assert.throws(() => threeScene.getNode(new Three.Group()), /Not an object of the scene/);
 });
 
-test('a shape that is not visible, or not pickable, is not visited by forEachPickable (HC3D:1585-1588)', () => {
+test('a shape that is not visible, or not pickable, is not visited by forEachPickable (HC3D:1584-1587)', () => {
   const { threeScene } = setup();
   const hidden = new Appearance3D();
   hidden.setVisible(false);
@@ -214,7 +214,7 @@ test('a shape that is not visible, or not pickable, is not visited by forEachPic
   assert.equal(meshesOf(threeScene.scene).filter((m) => m.visible).length, 2, 'the hidden one is not drawn');
 });
 
-test('the lights: a directional light shines along its direction through the transformations above it, in the scene and in the background; the ambient lights add up for the materials (HC3D:1052-1075)', () => {
+test('the lights: a directional light shines along its direction through the transformations above it, in the scene and in the background; the ambient lights add up for the materials (HC3D:1063-1098)', () => {
   const { threeScene } = setup();
   const lit = new Appearance3D();
   lit.setAmbientColor([1, 0.5, 0.25]);
@@ -289,7 +289,7 @@ test('a world matrix is computed only for what changed: a transform asks the mat
   near(worldOf(leftMesh).slice(12, 15), [7, 0, 0]);
 });
 
-test('every geometry has one buffer, shared by the shapes that use it and released at the last use; a shape whose geometry can be written keeps its own (HC3D:667-700, 853-899)', () => {
+test('every geometry has one buffer, shared by the shapes that use it and released at the last use; a shape whose geometry can be written keeps its own (HC3D:686-700, 855-895)', () => {
   const { threeScene } = setup();
   const common = triangles();
   const a = shape(new Appearance3D(), common);
@@ -317,7 +317,7 @@ test('every geometry has one buffer, shared by the shapes that use it and releas
   assert.notEqual(m1.geometry.attributes.position, m2.geometry.attributes.position);
 });
 
-test('onprogression is told the part of the geometries bound each time 10 % more are, before each shape (HC3D:497-502); none for the background', () => {
+test('onprogression is told the part of the geometries bound each time 10 % more are, before each shape (HC3D:507-512); none for the background', () => {
   const { threeScene } = setup();
   const told = [];
   const nodes = [];
@@ -355,7 +355,7 @@ test('setRoot replaces the previous scene: its objects, listeners, buffers and t
 
 // --- Step 5: listeners and release -----------------------------------------------------------------------------------------------------------------------------------------------
 
-test('a child added to a group that can extend gets its objects, with the transformations above it; removed, they go; one repaint each (HC3D:482-495)', () => {
+test('a child added to a group that can extend gets its objects, with the transformations above it; removed, they go; one repaint each (HC3D:487-500)', () => {
   const { threeScene, repaints } = setup();
   const group = new Group3D();
   group.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);
@@ -390,7 +390,7 @@ test('a child added to a group that can extend gets its objects, with the transf
   assert.equal(meshesOf(threeScene.scene).length, 0);
 });
 
-test('a removed child leaves no listener on its nodes and appearances, however deep (defect 845: HC3D:902-925 looked for a property the listeners do not have)', () => {
+test('a removed child leaves no listener on its nodes and appearances, however deep (defect 845: HC3D:902-923 looked for a property the listeners do not have)', () => {
   const { threeScene } = setup();
   const group = new Group3D();
   group.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);
@@ -446,7 +446,7 @@ test('defect 845, the base: its removeNodeListeners leaves the children, transfo
   assert.equal(counts.added - counts.removed, 1, 'the appearance listener stays');
 });
 
-test('a transform changes the world matrices below it, the side of a mirrored mesh and its normals, with one repaint (HC3D:455-466, 803-843)', () => {
+test('a transform changes the world matrices below it, the side of a mirrored mesh and its normals, with one repaint (HC3D:467-480, 799-845)', () => {
   const { threeScene, repaints } = setup();
   const leaf = shape(new Appearance3D(), triangles());
   const light = new DirectionalLight3D([1, 1, 1], [0, 0, -1]);
@@ -475,7 +475,7 @@ test('a transform changes the world matrices below it, the side of a mirrored me
   assert.ok(meshes.every((m) => m.material.side === Three.FrontSide && m.geometry.attributes.normal.array[2] === 1));
 });
 
-test('a geometry that is set, added or removed changes the meshes of its shape, with one repaint each (HC3D:517-546)', () => {
+test('a geometry that is set, added or removed changes the meshes of its shape, with one repaint each (HC3D:527-559)', () => {
   const { threeScene, repaints } = setup();
   const node = shape(new Appearance3D(), triangles());
   node.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
@@ -516,7 +516,7 @@ test('a geometry that is set, added or removed changes the meshes of its shape, 
   assert.equal(meshesOf(threeScene.scene).length, 1);
 });
 
-test('the appearance listener: each property of HC3D:589-637 changes the mesh of every geometry of the shape, with one repaint', () => {
+test('the appearance listener: each property of HC3D:561-619 changes the mesh of every geometry of the shape, with one repaint', () => {
   const { threeScene, repaints } = setup();
   const appearance = new Appearance3D();
   appearance.setSpecularColor([0.5, 0.5, 0.5]);

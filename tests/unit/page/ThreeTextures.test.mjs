@@ -1,8 +1,8 @@
 // ThreeTextures (sh3djs/src/three/ThreeTextures.ts: the textures of the Three.js drawing; the plan "The 3D drawing on Three.js", Task 3, step 1), against the base's drawing,
 // `git show 841d2e0e:sh3djs/src/HTMLCanvas3D.js` (cited HC3D:<line>): one texture for each `url` (prepareTexture, HC3D:931-962, the search by `image.url` at HC3D:934-939), a texture bound at once when
-// the image has a width (HC3D:947-948) and waited for with a `load` listener when it has none (HC3D:949-956), repeat wrapping and the filters of a power-of-two image (bindTexture, HC3D:1007-1021; the
-// resize to a power of two, HC3D:970-994, goes: WebGL 2 repeats a texture of any size), the image flipped (HC3D:1005), and isLoadingCompleted, which asks that every texture used be `bound` (HC3D:1420-1430).
-// Numbered defect (docs/FORK.md): an image with no source is never bound, so the base's isLoadingCompleted stays false for ever (HC3D:949-956 waits for a `load` that never comes, HC3D:1420-1430): defect 846.
+// the image has a width (HC3D:944-945) and waited for with a `load` listener when it has none (HC3D:946-954), repeat wrapping and the filters of a power-of-two image (bindTexture, HC3D:1006-1024; the
+// resize to a power of two, HC3D:970-994, goes: WebGL 2 repeats a texture of any size), the image flipped (HC3D:1008), and isLoadingCompleted, which asks that every texture used be `bound` (HC3D:1412-1431).
+// Defect 846 (an image with no source counts as loaded) was withdrawn in the fix round 1: no page path leaves an image with no source (ModelLoader gives it one at once), and the base waits for its load too.
 // Ours (rulings T3-T3-n, the report of the task): the texture is not premultiplied at upload (the material premultiplies, so a partly transparent texel is weighted once, as the base's shader did).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,12 +54,10 @@ test('an image with no url and no src property (a canvas) is its own texture and
   const t = textures.acquire(canvas, undefined);
   assert.equal(textures.acquire(canvas, undefined), t);
   assert.ok(t.version > 0);
-  const empty = { width: 0, height: 0, addEventListener() { assert.fail('nothing to wait for'); }, removeEventListener() {} };
-  textures.acquire(empty, undefined);
   assert.equal(textures.isLoadingCompleted(), true);
 });
 
-test('a texture is repeated, flipped and filtered as the base binds it (HC3D:1005-1013), with no colour conversion', () => {
+test('a texture is repeated, flipped and filtered as the base binds it (HC3D:1008-1018), with no colour conversion', () => {
   const { p, textures } = setup();
   const t = textures.acquire(fakeImage({ url: 'u', width: 4 }), undefined);
   assert.equal(t.wrapS, p.Three.RepeatWrapping);
@@ -101,7 +99,7 @@ test('an image that is loaded is uploaded at once and asks no repaint', () => {
   assert.equal(repaints.count, 0);
 });
 
-test('an image still loading keeps isLoadingCompleted() false, then its textures are uploaded and one repaint is asked (HC3D:949-956)', () => {
+test('an image still loading keeps isLoadingCompleted() false, then its textures are uploaded and one repaint is asked (HC3D:946-954)', () => {
   const { textures, repaints } = setup();
   const image = fakeImage({ url: 'u' });
   const plain = textures.acquire(image, undefined);
@@ -118,14 +116,54 @@ test('an image still loading keeps isLoadingCompleted() false, then its textures
   assert.equal(image.listeners.length, 0);
 });
 
-test('defect 846: an image with no source counts as loaded, where the base waited for ever (HC3D:949-956, 1420-1430)', () => {
+test('an image with no source yet is waited for like any image: a src set after the texture was made is uploaded when it loads, as the base did (HC3D:944-954; ModelLoader sets the image, then its src)', () => {
   const { textures, repaints } = setup();
   const image = fakeImage({ url: 'u', src: '' });
   const t = textures.acquire(image, undefined);
-  assert.equal(textures.isLoadingCompleted(), true);
-  assert.equal(image.listeners.length, 0);
+  assert.equal(textures.isLoadingCompleted(), false);
+  assert.equal(image.listeners.length, 1);
   assert.equal(t.version, 0);
-  assert.equal(repaints.count, 0);
+  assert.equal(textures.isReady(t), false);
+  image.src = 'data:image/png;base64,AAAA';
+  image.finish();
+  assert.ok(t.version > 0);
+  assert.equal(textures.isReady(t), true);
+  assert.equal(textures.isLoadingCompleted(), true);
+  assert.equal(repaints.count, 1);
+});
+
+test('a texture without a transformation has the identity matrix, whatever the use that was made before it (the base used the identity, HC3D:1295-1297)', () => {
+  const { textures } = setup();
+  const image = fakeImage({ url: 'u', width: 4 });
+  const rotated = [0, 1, 0, -1, 0, 0, 0, 0, 1];
+  const a = textures.acquire(image, rotated);
+  const b = textures.acquire(image, undefined);
+  assert.notEqual(a, b);
+  assert.deepEqual(Array.from(a.matrix.elements), rotated);
+  assert.deepEqual(Array.from(b.matrix.elements), [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  // and the other way round
+  const other = fakeImage({ url: 'v', width: 4 });
+  const plain = textures.acquire(other, undefined);
+  const moved = textures.acquire(other, rotated);
+  assert.deepEqual(Array.from(plain.matrix.elements), [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+  assert.deepEqual(Array.from(moved.matrix.elements), rotated);
+});
+
+test('isReady tells whether the image of a texture is there; the load listener is told with each texture before the repaint', () => {
+  const { textures, repaints } = setup();
+  const told = [];
+  textures.setLoadListener((texture) => told.push([texture, repaints.count]));
+  const image = fakeImage({ url: 'u' });
+  const a = textures.acquire(image, undefined);
+  const b = textures.acquire(image, [1, 0, 0, 0, 1, 0, 1, 0, 1]);
+  assert.deepEqual([textures.isReady(a), textures.isReady(b)], [false, false]);
+  image.finish();
+  assert.deepEqual(told, [[a, 0], [b, 0]]);
+  assert.deepEqual([textures.isReady(a), textures.isReady(b)], [true, true]);
+  assert.equal(repaints.count, 1);
+  const loaded = textures.acquire(fakeImage({ url: 'w', width: 4 }), undefined);
+  assert.equal(textures.isReady(loaded), true);
+  assert.equal(textures.isReady(new (page().Three.Texture)()), true, 'a texture that is not ours has nothing to wait for');
 });
 
 test('release: a texture is disposed at its last use, the image is forgotten with its last texture, and a release of an unknown texture does nothing', () => {

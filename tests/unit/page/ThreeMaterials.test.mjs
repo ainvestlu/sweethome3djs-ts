@@ -1,13 +1,13 @@
 // ThreeMaterials (sh3djs/src/three/ThreeMaterials.ts: the materials of the Three.js drawing; the plan "The 3D drawing on Three.js", Task 3, steps 2 and 3), against the base's drawing,
 // `git show 841d2e0e:sh3djs/src/HTMLCanvas3D.js` (cited HC3D:<line>): what drawGeometry (HC3D:1184-1360) and the shader (HC3D:57-166) did with an appearance, and what its listener did with a change of
-// the appearance (HC3D:589-637). The base's rules, in short:
-//  - lit = (illumination unset or >= 1) and the geometry has normals (HC3D:787-789; lines have none, HC3D:735-741); a lit geometry is lit by the ambient colour (the material's ambient colour times the
-//    sum of the ambient lights, HC3D:1215-1221, and none with a texture) plus the diffuse colour times the directional lights, plus the specular colour when it and the shininess are set, unless the
-//    shininess is ignored, and its three parts are above 0 (HC3D:1223-1236, shader 117-141); an unlit one is drawn in its diffuse colour (shader 143-144);
-//  - a texture replaces the diffuse colour by white (HC3D:1281, shader 157-163); a transparency t gives alpha 1 - t, drawn blended with ONE, ONE_MINUS_SRC_ALPHA after the opaque ones (HC3D:1135-1141,
-//    1150-1165), or not at all when it is 0 (HC3D:1141); a transparent texture image is drawn blended too (HC3D:1137-1138); a geometry that is not visible is not drawn (HC3D:1134);
-//  - the faces: the base culls by the winding of the triangles on the screen, with cull BACK when the cull face is unset (HC3D:1190-1209, no correction for a mirror), and lights a triangle with its normal
-//    as it is, or with the opposite when backFaceNormalFlip (shader 93-100), whichever face is drawn.
+// the appearance (HC3D:561-619). The base's rules, in short:
+//  - lit = (illumination unset or >= 1) and the geometry has normals (HC3D:778-780: `geometry.normalBuffer !== null`, which a line's undefined `normalBuffer` satisfies, so a line is lit too, with the normal (1, 1, 1) of the shader, HC3D:91-103 and 1254-1256); a lit geometry is lit by the ambient colour (the material's ambient colour times the
+//    sum of the ambient lights, HC3D:1217-1222, and none with a texture) plus the diffuse colour times the directional lights, plus the specular colour when it and the shininess are set, unless the
+//    shininess is ignored, and its three parts are above 0 (HC3D:1229-1240, shader 126-153); an unlit one is drawn in its diffuse colour (shader 155-156);
+//  - a texture replaces the diffuse colour by white (HC3D:1265, shader 159-164); a transparency t gives alpha 1 - t, drawn blended with ONE, ONE_MINUS_SRC_ALPHA after the opaque ones (HC3D:1133-1139,
+//    1141-1162), or not at all when it is 0 (HC3D:1139); a transparent texture image is drawn blended too (HC3D:1135-1137); a geometry that is not visible is not drawn (HC3D:1132);
+//  - the faces: the base culls by the winding of the triangles on the screen, with cull BACK when the cull face is unset (HC3D:1186-1209, no correction for a mirror), and lights a triangle with its normal
+//    as it is, or with the opposite when backFaceNormalFlip (shader 91-103), whichever face is drawn.
 // Ours (rulings T3-T3-n, the report of the task): Three.js's own materials; a texture is not premultiplied at upload (the material premultiplies).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -55,7 +55,7 @@ const disposedCount = (object) => {
   return state;
 };
 
-test('the class follows the appearance and the geometry: Phong for lit triangles with a specular colour and a shininess (HC3D:1223-1236), Lambert for lit ones without, basic for the unlit, line for lines', () => {
+test('the class follows the appearance and the geometry: Phong for lit triangles with a specular colour and a shininess (HC3D:1229-1240), Lambert for lit ones without, basic for the unlit, line for lines', () => {
   const { make } = setup();
   const phong = new Appearance3D();
   phong.setSpecularColor([0.5, 0.5, 0.5]);
@@ -72,7 +72,7 @@ test('the class follows the appearance and the geometry: Phong for lit triangles
     const black = new Appearance3D();
     black.setSpecularColor(parts);
     black.setShininess(20);
-    assert.ok(make(black).material instanceof Three.MeshLambertMaterial, `a specular colour ${parts} has a part that is not above 0 (shader HC3D:121-124)`);
+    assert.ok(make(black).material instanceof Three.MeshLambertMaterial, `a specular colour ${parts} has a part that is not above 0 (shader HC3D:131-136)`);
   }
   const unlit = new Appearance3D();
   unlit.setIllumination(0.5);
@@ -87,7 +87,7 @@ test('the class follows the appearance and the geometry: Phong for lit triangles
   assert.ok(make(textured, lines()).material instanceof Three.LineBasicMaterial);
 });
 
-test('a geometry whose normals were disposed or are empty is not lit (the buffer is null, HC3D:1035-1048)', () => {
+test('a geometry whose normals were disposed or are empty is not lit (the buffer is null, HC3D:1029-1044)', () => {
   const { make } = setup();
   const geometry = triangles();
   geometry.disposeCoordinates();
@@ -95,7 +95,7 @@ test('a geometry whose normals were disposed or are empty is not lit (the buffer
   assert.ok(make(new Appearance3D(), new IndexedTriangleArray3D(VERTICES, [0, 1, 2], undefined, undefined, [], [])).material instanceof Three.MeshBasicMaterial);
 });
 
-test('ignoreShininess turns every Phong material into a Lambert one, and back (HC3D:1227)', () => {
+test('ignoreShininess turns every Phong material into a Lambert one, and back (HC3D:1229)', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setSpecularColor([0.5, 0.5, 0.5]);
@@ -118,7 +118,7 @@ test('ignoreShininess turns every Phong material into a Lambert one, and back (H
   assert.ok(make(appearance).material instanceof Three.MeshLambertMaterial);
 });
 
-test('the colours: the diffuse colour (white when unset), the emissive colour is the material ambient colour times the ambient light (HC3D:1215-1221), a line and an unlit mesh show the diffuse colour (shader 143-144)', () => {
+test('the colours: the diffuse colour (white when unset), the emissive colour is the material ambient colour times the ambient light (HC3D:1217-1222), a line and an unlit mesh show the diffuse colour (shader 155-156)', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setDiffuseColor([0.2, 0.4, 0.6]);
@@ -143,7 +143,7 @@ test('the colours: the diffuse colour (white when unset), the emissive colour is
   near(colour(make(line, lines()).material.color), [0.9, 0.8, 0.7], 'line');
 });
 
-test('a texture is the map, the colour is white and there is no ambient term (HC3D:1215, 1281); a texture on a line is kept as a map', () => {
+test('a texture is the map, the colour is white and there is no ambient term (HC3D:1217-1222, 1265); a texture on a line is kept as a map', () => {
   const { make } = setup();
   const appearance = new Appearance3D();
   appearance.setDiffuseColor([0.2, 0.4, 0.6]);
@@ -172,7 +172,7 @@ test('the texture transformation is the map\'s matrix, and the same image gives 
   assert.equal(make(b).material.map, first);
 });
 
-test('transparency: a transparency t above 0, or a transparent image, makes the material transparent with premultiplied blending and the opacity 1 - t (HC3D:1135-1165); t = 1 is not drawn (HC3D:1141)', () => {
+test('transparency: a transparency t above 0, or a transparent image, makes the material transparent with premultiplied blending and the opacity 1 - t (HC3D:1133-1162); t = 1 is not drawn (HC3D:1139)', () => {
   const { make } = setup();
   const opaque = make(new Appearance3D()).material;
   assert.equal(opaque.transparent, false);
@@ -204,7 +204,7 @@ test('transparency: a transparency t above 0, or a transparent image, makes the 
   assert.equal(make(zero).material.transparent, false);
 });
 
-test('a shape that is not visible is not drawn (HC3D:1134), and a mesh is shown again when it becomes visible', () => {
+test('a shape that is not visible is not drawn (HC3D:1132), and a mesh is shown again when it becomes visible', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setVisible(false);
@@ -215,7 +215,7 @@ test('a shape that is not visible is not drawn (HC3D:1134), and a mesh is shown 
   assert.equal(mesh.visible, true);
 });
 
-test('every property name of the base\'s appearance listener (HC3D:589-637) updates the material in place, and the name of nothing changes nothing', () => {
+test('every property name of the base\'s appearance listener (HC3D:561-619) updates the material in place, and the name of nothing changes nothing', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setSpecularColor([0.5, 0.5, 0.5]);
@@ -310,7 +310,7 @@ test('release: the material is disposed and its texture released at the last use
 
 // --- Step 3: sides and normals ----------------------------------------------------------------------------------------------------------------------------------------------------
 
-/** Whether the faces seen with the winding `winding` ('ccw' or 'cw') on the screen are drawn by the base: cull BACK hides the clockwise ones, cull FRONT the counter-clockwise ones (HC3D:1190-1209), cull NONE none. */
+/** Whether the faces seen with the winding `winding` ('ccw' or 'cw') on the screen are drawn by the base: cull BACK hides the clockwise ones, cull FRONT the counter-clockwise ones (HC3D:1186-1209), cull NONE none. */
 const baseDraws = (cull, winding) => cull === CULL_NONE || (cull === CULL_BACK ? winding === 'ccw' : winding === 'cw');
 /** The same for Three.js: its front faces have the winding `frontFace` of the GL state, which is turned to clockwise for a world matrix of a negative determinant (WebGLRenderer renderObject: setFlipSided). */
 const threeDraws = (side, determinant, winding) => {
@@ -392,4 +392,26 @@ test('ThreeMaterials.orientation is pure: the table of the base (cull, flip, lit
   assert.deepEqual(o(CULL_NONE, true, true, true), ['front', true, true]);
   assert.deepEqual(o(CULL_NONE, true, false, true), ['double', false, false]);
   assert.deepEqual(o(undefined, false, false, true), ['back', false, false]);
+});
+
+test('a texture whose image is still decoding is drawn with the diffuse colour, as the base did (HC3D:1266-1269, 1320-1322), then with the map once it is there, with one repaint (fix round 1, finding 5)', () => {
+  const { make, repaints } = setup();
+  const listeners = [];
+  const loading = { url: 'http://t/late.png', width: 0, height: 0, transparent: false,
+    addEventListener(type, listener) { listeners.push(listener); }, removeEventListener() {},
+    finish() { this.width = this.height = 4; listeners.forEach((l) => l()); } };
+  const appearance = new Appearance3D();
+  appearance.setDiffuseColor([0.2, 0.4, 0.6]);
+  appearance.setAmbientColor([1, 1, 1]);
+  appearance.setTextureImage(loading);
+  const mesh = make(appearance);
+  assert.equal(mesh.material.map, null);
+  near(colour(mesh.material.color), [0.2, 0.4, 0.6], 'the diffuse colour while the image decodes');
+  // the base drew no ambient term for a geometry that has a texture, loaded or not (HC3D:1217-1222: geometry.texture === undefined)
+  near(colour(mesh.material.emissive), [0, 0, 0], 'no ambient term, as with a texture');
+  loading.finish();
+  assert.ok(mesh.material.map instanceof Three.Texture);
+  assert.ok(mesh.material.map.version > 0);
+  near(colour(mesh.material.color), [1, 1, 1], 'white with the map');
+  assert.equal(repaints.count, 1);
 });

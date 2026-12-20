@@ -2,7 +2,7 @@
  * ThreeScene.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the scene graph of scene3d.ts as Three.js objects, and the listeners that follow it, which HTMLCanvas3D.js did with
- * its prepareScene, prepareGeometry, updateChildrenTransformation, removeDisplayedItems and removeNodeListeners (HTMLCanvas3D.js at 841d2e0e, 441-925).
+ * its prepareScene, prepareGeometry, updateChildrenTransformation, removeDisplayedItems and removeNodeListeners (HTMLCanvas3D.js at 841d2e0e, 426-925).
  */
 
 /**
@@ -37,7 +37,7 @@ class ThreeScene {
 
     /**
      * Builds the objects of <code>root</code> (the objects of the previous root go). <code>onprogression</code> is told the part of the geometries bound, each time 10 %
-     * more are (HTMLCanvas3D.js 497-502).
+     * more are (HTMLCanvas3D.js 507-512).
      */
     public setRoot(root: Node3D, onprogression?: (part: string, info: string, percentage: number) => void): void {
         this.clear();
@@ -424,7 +424,7 @@ class ThreeScene {
     }
 
     /**
-     * Returns the data of an index list as one array: the items of <code>data</code> in the order of <code>indices</code> (as the base's prepareBuffer, HTMLCanvas3D.js 1035-1048),
+     * Returns the data of an index list as one array: the items of <code>data</code> in the order of <code>indices</code> (as the base's prepareBuffer, HTMLCanvas3D.js 1029-1044),
      * or <code>null</code> when there is none or the lists differ in length.
      */
     private static deindex(data: ArrayLike<number>[], indices: number[], count: number, size: number): Float32Array | null {
@@ -479,7 +479,7 @@ class ThreeScene {
     }
 
     /**
-     * Returns the texture coordinates of the geometry, de-indexed, or its x and y when it has none (HC3D:1285-1300).
+     * Returns the texture coordinates of the geometry, de-indexed, or its x and y when it has none (HTMLCanvas3D.js 1279-1287).
      */
     private static coordinatesOf(buffers: ThreeScene.Buffers): Float32Array {
         if (buffers.texCoords == null) {
