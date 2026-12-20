@@ -62,3 +62,32 @@ test('over a large home seen from afar a pick finds the floor wherever the groun
   expect(picks).toBe(withoutGround);
   await guards.expectClean();
 });
+
+// The picture half of defect 848: Three.js's depth buffer left the ground in bands over the floors of the same home (14 800 pixels of this picture with a polygon
+// offset of 0 and 1 step, against 141 with the ground taken out: the horizon and the ground's own grey).
+const COUNT = `(async (a, b) => {
+  const load = async (s) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], { type: 'image/png' })); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; };
+  const x = await load(a), y = await load(b); let n = 0;
+  for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++;
+  return n; })`;
+
+test('over a large home seen from afar the picture shows no band of ground over the floors (defect 848)', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await openEditor(page);
+  await page.evaluate(BUILD_LARGE_HOME);
+  await page.evaluate(`(() => { const home = window.application.getHomes()[0]; for (const room of home.getRooms()) room.setFloorColor(0xCC3333); for (const wall of home.getWalls().slice()) home.deleteWall(wall); })()`);
+  await setCamera(page, 'top', 2000, 4800, 4000, Math.PI, 0.9);
+  const shot = async (): Promise<string> => { await settle(page); return (await page.locator('#home-3D-view').screenshot()).toString('base64'); };
+  const grounds = (visible: boolean): Promise<unknown> => page.evaluate(`(() => {
+    const home = window.application.getHomes()[0];
+    const view = window.application.getHomeController(home).getHomeController3D().getView();
+    view.canvas3D.threeScene.scene.traverse((o) => { if (o.isMesh && o.geometry.boundingBox === null) o.geometry.computeBoundingBox(); if (o.isMesh && o.geometry.boundingBox.max.x - o.geometry.boundingBox.min.x > 10000) o.visible = ${visible}; });
+    view.canvas3D.repaint();
+  })()`);
+  const withGround = await shot();
+  await grounds(false);
+  const withoutGround = await shot();
+  const differing = await page.evaluate<number>(`${COUNT}(${JSON.stringify(withGround)}, ${JSON.stringify(withoutGround)})`);
+  expect(differing, 'pixels where the ground shows over a floor (the horizon and the ground\'s grey: 141)').toBeLessThan(400);
+  await guards.expectClean();
+});

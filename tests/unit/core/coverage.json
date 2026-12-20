@@ -8383,12 +8383,12 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 373,
-      "total": 373
+      "covered": 376,
+      "total": 376
     },
     "branches": {
-      "covered": 113,
-      "total": 114
+      "covered": 114,
+      "total": 115
     },
     "functions": {
       "covered": 22,

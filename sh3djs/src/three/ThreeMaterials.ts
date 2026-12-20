@@ -289,7 +289,10 @@ class ThreeMaterials {
         const transparency = appearance.getTransparency();
         const alpha = transparency != null ? 1 - transparency : 1;
         const transparent = alpha !== 1 || (image != null && "transparent" in image && image.transparent === true);
-        const side = mesh != null ? this.orientationOf(mesh).side : Three.FrontSide;
+        // the side of the class the mesh gets now, not of the one it had (orientationOf reads the entry's kind, which is set after this)
+        const side = mesh != null && !(mesh instanceof Three.LineSegments)
+            ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
+            : Three.FrontSide;
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
@@ -348,7 +351,7 @@ namespace ThreeMaterials {
      * buffer cannot tell them apart and changes no pixel of the pictures recorded from the base (more would: the ground and the walls meet along the seams of the floors).
      * The picks use <code>PICK_BIAS_FACTOR</code> and <code>PICK_BIAS_UNITS</code>, which no picture shows (defect 848).
      */
-    export const DEPTH_BIAS_FACTOR = 0;
+    export const DEPTH_BIAS_FACTOR = 1;
     export const DEPTH_BIAS_UNITS = 1;
     export const PICK_BIAS_FACTOR = 2;
     export const PICK_BIAS_UNITS = 4;

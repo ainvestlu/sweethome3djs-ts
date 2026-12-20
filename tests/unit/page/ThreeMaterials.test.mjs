@@ -598,3 +598,21 @@ test('fix round 1, finding 1: a Three.js whose bsdfs chunk lacks the line, or ha
     Three.ShaderChunk.bsdfs = chunk;
   }
 });
+
+test('fix round 1, important 1: a CULL_NONE shape that changes between lit and unlit gets the side its new class has, the one orientationOf answers', () => {
+  const { materials, make } = setup();
+  const appearance = new Appearance3D();
+  appearance.setCullFace(CULL_NONE);
+  const mesh = make(appearance);
+  assert.equal(mesh.material.side, Three.FrontSide, 'lit: front side, the geometry holds each triangle twice');
+  assert.equal(materials.orientationOf(mesh).doubled, true);
+  appearance.setIllumination(0);
+  materials.update(mesh, 'ILLUMINATION');
+  assert.equal(materials.orientationOf(mesh).doubled, false);
+  assert.equal(mesh.material.side, Three.DoubleSide, 'unlit: both sides of one copy');
+  assert.equal(mesh.material.side, materials.orientationOf(mesh).side);
+  appearance.setIllumination(1);
+  materials.update(mesh, 'ILLUMINATION');
+  assert.equal(mesh.material.side, Three.FrontSide);
+  assert.equal(mesh.material.side, materials.orientationOf(mesh).side);
+});
