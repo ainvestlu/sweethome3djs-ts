@@ -12,7 +12,7 @@ import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
+import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
 
 const PICKING_DIR = path.join(__dirname, 'fixtures', 'scene-picking');
 const UPDATE = process.env.RENDER_UPDATE_SCENE_PICKING === '1';
@@ -54,11 +54,12 @@ const PICK_GRID = (step: number, origin: number, columns: number, rows: number):
     return picks;
   })()`;
 
-async function pickGrid(page: Page): Promise<PickGrid> {
+/** The grid over the canvas as it is now: `size` is the canvas size the caller expects, [400, 300] unless the page was resized. */
+async function pickGrid(page: Page, size: number[] = [400, 300]): Promise<PickGrid> {
   const box = await page.locator('#home-3D-view').boundingBox();
-  expect([box?.width, box?.height]).toEqual([400, 300]);
-  const columns = 400 / STEP;
-  const rows = 300 / STEP;
+  expect([box?.width, box?.height]).toEqual(size);
+  const columns = Math.floor(size[0] / STEP);
+  const rows = Math.floor(size[1] / STEP);
   const picks = await page.evaluate<Pick[][]>(PICK_GRID(STEP, ORIGIN, columns, rows));
   return { step: STEP, origin: [ORIGIN, ORIGIN], columns, rows, picks };
 }
@@ -69,8 +70,8 @@ function format(grid: PickGrid): string {
   return `{\n  "step": ${grid.step},\n  "origin": ${JSON.stringify(grid.origin)},\n  "columns": ${grid.columns},\n  "rows": ${grid.rows},\n  "picks": [\n${rows}\n  ]\n}\n`;
 }
 
-async function expectPicks(page: Page, name: string): Promise<PickGrid> {
-  const grid = await pickGrid(page);
+async function expectPicks(page: Page, name: string, size: number[] = [400, 300]): Promise<PickGrid> {
+  const grid = await pickGrid(page, size);
   const file = path.join(PICKING_DIR, `${name}.json`);
   const text = format(grid);
   if (UPDATE) {
@@ -98,6 +99,42 @@ test('the picks of a built home, in the aerial and the visitor views, are the re
   await expectPicks(page, 'built-aerial');
   await setCamera(page, 'observer', 500, 40, 150, 0, 0.25);
   await expectPicks(page, 'built-visitor');
+  await guards.expectClean();
+});
+
+test('through the panes of the glass home a pick hits what stands behind them', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await openEditor(page);
+  await page.evaluate(LOAD_ALL);
+  await page.evaluate(BUILD_GLASS);
+  await page.evaluate(LOAD_ALL);
+  await setCamera(page, 'observer', 300, -220, 140, 0, 0.05);
+  const grid = await expectPicks(page, 'glass-front');
+  // columns 8..11 look through the front window's pane: rows 9..11 hit the sofa (piece 1) behind it, rows 5..8 the frame of the mirrored window
+  // (piece 0), and columns 9..10 of rows 6..8 hit nothing: the ray crosses the panes of the front window, the mirrored window and the French window
+  expect(grid.picks[10][9], 'a cell on the front pane hits the sofa behind it').toEqual(['piece', 1]);
+  expect(grid.picks[5][9], 'a cell above it hits the mirrored window behind the pane').toEqual(['piece', 0]);
+  expect([grid.picks[7][9], grid.picks[7][10]], 'cells through three panes hit nothing').toEqual([null, null]);
+  await setCamera(page, 'observer', 300, 640, 140, Math.PI, 0.05);
+  await expectPicks(page, 'glass-back');
+  await guards.expectClean();
+});
+
+test('the picks of the built home after the page was resized are the recorded ones', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await openEditor(page);
+  await page.evaluate(LOAD_ALL);
+  await page.evaluate(BUILD_HOME);
+  await page.evaluate(LOAD_ALL);
+  await setCamera(page, 'top', 300, 560, 800, Math.PI, 1.1);
+  // a first grid makes the picking buffer for the 400 x 300 canvas; the resize must make it again
+  await pickGrid(page);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await expect.poll(async () => (await page.locator('#home-3D-view').boundingBox())?.width).not.toBe(400);
+  const box = await page.locator('#home-3D-view').boundingBox();
+  const size = [box?.width ?? 0, box?.height ?? 0];
+  await setCamera(page, 'top', 300, 560, 800, Math.PI, 1.1);
+  await expectPicks(page, 'built-aerial-resized', size);
   await guards.expectClean();
 });
 

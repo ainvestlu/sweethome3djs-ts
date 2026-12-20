@@ -73,6 +73,51 @@ export const BUILD_HOME = `
     home.addLabel(label);
   })()`;
 
+// Runs in the page: the second built home (transparency, mirrors, lines, label), centimetres. On the line of sight x = 300 stand, from the front wall
+// (y = 0) to the back wall (y = 400): a window, a sofa, a mirrored window (a pane of its own) and a French window (glass door). A second window
+// is beside the first one.
+export const BUILD_GLASS = `
+  (() => {
+    const application = window.application;
+    const home = application.getHomes()[0];
+    const preferences = application.getUserPreferences();
+    const pieces = [];
+    for (const category of preferences.getFurnitureCatalog().getCategories()) pieces.push(...category.getFurniture());
+    const piece = (name) => pieces.find((p) => p.getName() === name);
+    const walls = [new Wall(0, 0, 600, 0, 10, 250), new Wall(600, 0, 600, 400, 10, 250), new Wall(600, 400, 0, 400, 10, 250), new Wall(0, 400, 0, 0, 10, 250)];
+    walls[0].setLeftSideColor(0xCCDDFF);
+    walls[2].setRightSideColor(0xFFDDCC);
+    walls.forEach((wall) => home.addWall(wall));
+    const room = new Room([[5, 5], [595, 5], [595, 395], [5, 395]]);
+    room.setFloorColor(0xB08050);
+    home.addRoom(room);
+    for (const x of [300, 480]) {
+      const window3D = new HomeDoorOrWindow(piece('Window'));
+      window3D.setX(x); window3D.setY(0);
+      home.addPieceOfFurniture(window3D);
+    }
+    const glassDoor = new HomeDoorOrWindow(piece('French window'));
+    glassDoor.setX(300); glassDoor.setY(400); glassDoor.setAngle(Math.PI);
+    home.addPieceOfFurniture(glassDoor);
+    const mirrored = new HomePieceOfFurniture(piece('Fixed window'));
+    mirrored.setX(300); mirrored.setY(250); mirrored.setElevation(40);
+    mirrored.setModelMirrored(true);
+    home.addPieceOfFurniture(mirrored);
+    const sofa = new HomePieceOfFurniture(piece('Sofa'));
+    sofa.setX(300); sofa.setY(130); sofa.setAngle(Math.PI);
+    home.addPieceOfFurniture(sofa);
+    const polyline = new Polyline([[60, 100], [200, 160], [200, 260]]);
+    polyline.setVisibleIn3D(true); polyline.setElevation(1); polyline.setThickness(8); polyline.setColor(0x0000FF);
+    home.addPolyline(polyline);
+    const dimension = new DimensionLine(60, 350, 260, 350, 0);
+    dimension.setElevationStart(0); dimension.setElevationEnd(0); dimension.setVisibleIn3D(true);
+    home.addDimensionLine(dimension);
+    const label = new Label('Casa', 480, 200);
+    label.setPitch(0); label.setElevation(1); label.setStyle(new TextStyle(40)); label.setColor(0xAA0000);
+    home.addLabel(label);
+    home.setSelectedItems([dimension]);
+  })()`;
+
 export const nextFrames = (page: Page): Promise<unknown> => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
 // Runs in the page: resolves when the 3D view's camera animation (75 ms of wall-clock time, started by the camera change in a timer) has ended

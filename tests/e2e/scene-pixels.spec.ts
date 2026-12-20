@@ -8,8 +8,8 @@
 // - a built home (5 walls with a coloured side and a textured side, a door and a window cut in them, a room with a textured floor and a ceiling,
 //   a sofa, a polyline, a dimension line and a label, the default ground);
 // - one piece of the default catalogue, mirrored, rotated and resized;
-// - a second built home (plan 6, Task 1, recorded before the 3D drawing moves to Three.js) for what is drawn through glass: two windows in
-//   line and a glass door in walls, a mirrored window with a sofa behind it, a selected dimension line, a polyline and a label.
+// - a second built home (plan 6, Task 1, recorded before the 3D drawing moves to Three.js) for what is drawn through glass: a window in the
+//   front wall, a mirrored window and a glass door in the back wall on one line of sight (x = 300), a sofa behind the mirrored window, a selected dimension line, a polyline and a label.
 // The page is drawn only after every model and texture of the home reported that it was loaded (the page script `loadAll` waits for the
 // callbacks of ModelManager and TextureManager, no timer), then two animation frames are awaited so that the canvas holds the new frame.
 // The viewport is 700 x 632 so that the canvas is 400 x 300 (the dev page's layout, dev/editor.css).
@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DEV_PORT } from './support/constants';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
+import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
 
 const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
 if (RUN_DIR === undefined || RUN_DIR === '') {
@@ -29,51 +29,6 @@ const HOME_FIXTURE_DIR = path.join(__dirname, 'fixtures', 'home-bb90e71');
 const PIXELS_DIR = path.join(__dirname, 'fixtures', 'scene-pixels');
 const FIXTURE_NAME = 'Casa Fixture ñ';
 const UPDATE = process.env.RENDER_UPDATE_SCENE_PIXELS === '1';
-
-// Runs in the page: the second built home (the four images of transparency, mirrors, lines and the label). Centimetres.
-const BUILD_GLASS = `
-  (() => {
-    const application = window.application;
-    const home = application.getHomes()[0];
-    const preferences = application.getUserPreferences();
-    const pieces = [];
-    for (const category of preferences.getFurnitureCatalog().getCategories()) pieces.push(...category.getFurniture());
-    const piece = (name) => pieces.find((p) => p.getName() === name);
-    const walls = [new Wall(0, 0, 600, 0, 10, 250), new Wall(600, 0, 600, 400, 10, 250), new Wall(600, 400, 0, 400, 10, 250), new Wall(0, 400, 0, 0, 10, 250)];
-    walls[0].setLeftSideColor(0xCCDDFF);
-    walls[2].setRightSideColor(0xFFDDCC);
-    walls.forEach((wall) => home.addWall(wall));
-    const room = new Room([[5, 5], [595, 5], [595, 395], [5, 395]]);
-    room.setFloorColor(0xB08050);
-    home.addRoom(room);
-    // two windows in line in the front wall, a glass door in the back wall
-    for (const x of [150, 330]) {
-      const window3D = new HomeDoorOrWindow(piece('Window'));
-      window3D.setX(x); window3D.setY(0);
-      home.addPieceOfFurniture(window3D);
-    }
-    const glassDoor = new HomeDoorOrWindow(piece('French window'));
-    glassDoor.setX(300); glassDoor.setY(400); glassDoor.setAngle(Math.PI);
-    home.addPieceOfFurniture(glassDoor);
-    // a mirrored window (transparent pane) standing in the room, with a sofa behind it
-    const mirrored = new HomePieceOfFurniture(piece('Fixed window'));
-    mirrored.setX(300); mirrored.setY(230); mirrored.setElevation(40); mirrored.setAngle(0.4);
-    mirrored.setModelMirrored(true);
-    home.addPieceOfFurniture(mirrored);
-    const sofa = new HomePieceOfFurniture(piece('Sofa'));
-    sofa.setX(330); sofa.setY(310); sofa.setAngle(0.4 + Math.PI);
-    home.addPieceOfFurniture(sofa);
-    const polyline = new Polyline([[60, 100], [200, 160], [200, 260]]);
-    polyline.setVisibleIn3D(true); polyline.setElevation(1); polyline.setThickness(8); polyline.setColor(0x0000FF);
-    home.addPolyline(polyline);
-    const dimension = new DimensionLine(60, 350, 260, 350, 0);
-    dimension.setElevationStart(0); dimension.setElevationEnd(0); dimension.setVisibleIn3D(true);
-    home.addDimensionLine(dimension);
-    const label = new Label('Casa', 480, 200);
-    label.setPitch(0); label.setElevation(1); label.setStyle(new TextStyle(40)); label.setColor(0xAA0000);
-    home.addLabel(label);
-    home.setSelectedItems([dimension]);
-  })()`;
 
 // Runs in the page: the home of the third image, one piece mirrored, rotated and resized.
 const BUILD_PIECE = `
@@ -186,14 +141,15 @@ test('a second built home draws, through its glass, the same pixels', async ({ p
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_GLASS);
   await page.evaluate(LOAD_ALL);
-  // from inside, looking at the two windows in line (the ground and the sky behind the panes)
-  await setCamera(page, 'observer', 240, 205, 140, Math.PI, 0.05);
+  // from outside the front wall, along the line x = 300: through the front window, the mirrored window and the French window (three panes in line,
+  // with the sofa between the first two)
+  await setCamera(page, 'observer', 300, -220, 140, 0, 0.05);
   await expectPixels(page, 'transparent-front');
-  // from outside, looking back through the windows at the sofa and the mirrored window
-  await setCamera(page, 'observer', 240, -250, 140, 0, 0.1);
+  // from beyond the back wall, the same line the other way: the French window, the mirrored window, the sofa behind it, the front window
+  await setCamera(page, 'observer', 300, 640, 140, Math.PI, 0.05);
   await expectPixels(page, 'transparent-back');
   // the mirrored window and what is behind it, from above
-  await setCamera(page, 'top', 300, 520, 330, Math.PI, 0.9);
+  await setCamera(page, 'top', 300, 380, 300, Math.PI, 0.9);
   await expectPixels(page, 'mirrored-transparent');
   // the selected dimension line, the polyline and the label, from above
   await setCamera(page, 'top', 270, 330, 520, Math.PI, 1.35);
