@@ -37,8 +37,12 @@ test.afterAll(async () => {
   await context.close();
 });
 
-test('the cases are written for the port of the e2e suite', () => {
-  expect(fidelity.ORIGIN).toBe(ORIGIN);
+// The cases are given the origin of the server they run on (`run(origin)`): the suite runs on several ports at once (tests/e2e/support/constants.ts), and the unit suites' own origin,
+// `fidelity.ORIGIN`, must not be written into a case or into an answer it expects
+test('the cases take the origin of the server they run on: none names the unit suites\' origin', () => {
+  for (const fidelityCase of fidelity.CASES) {
+    expect(`${fidelityCase.run.toString()}${JSON.stringify(fidelityCase.expected)}${fidelityCase.cspBlocked ?? ''}`, fidelityCase.name).not.toContain(fidelity.ORIGIN);
+  }
 });
 
 for (const fidelityCase of fidelity.CASES) {

@@ -17,6 +17,7 @@ import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEV_PORT } from './support/constants';
+import { copyHomeFixture } from './support/home-fixture';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
 
@@ -171,11 +172,7 @@ test('a mirrored, rotated and resized piece draws the same pixels', async ({ pag
 });
 
 test('the home saved by bb90e71 draws the same pixels', async ({ page }) => {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const copied = fs.readdirSync(HOME_FIXTURE_DIR).filter((file) => file !== 'README.md');
-  for (const file of copied) {
-    fs.copyFileSync(path.join(HOME_FIXTURE_DIR, file), path.join(DATA_DIR, file));
-  }
+  const copied = copyHomeFixture(HOME_FIXTURE_DIR, DATA_DIR);
   try {
     const guards = await attachGuards(page, EN_404_PATHS);
     await openEditor(page);

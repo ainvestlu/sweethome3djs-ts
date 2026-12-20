@@ -241,10 +241,12 @@ test('Inflater.inflate reads about 1 MB of dynamic blocks of 15-bit codes at onc
   const data = bits.bytes();
   assert.ok(data.length >= 1_000_000);
   assert.equal(inflateRawSync(data).length, 0);
-  const started = Date.now();
+  // the CPU time of this process, not the wall clock: the suites run side by side on every core, and a descheduled process must not fail a test about the cost of the algorithm
+  const started = process.cpuUsage();
   assert.equal(Inflater.inflate(view(data), 0).length, 0);
-  const elapsed = Date.now() - started;
-  assert.ok(elapsed < 1000, `${data.length} bytes took ${elapsed} ms`);
+  const used = process.cpuUsage(started);
+  const elapsed = Math.round((used.user + used.system) / 1000);
+  assert.ok(elapsed < 1000, `${data.length} bytes took ${elapsed} ms of CPU`);
   console.log(`# 15-bit dynamic blocks: ${data.length} bytes inflated in ${elapsed} ms`);
 });
 

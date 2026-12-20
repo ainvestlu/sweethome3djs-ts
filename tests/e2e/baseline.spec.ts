@@ -5,6 +5,7 @@ import { test, expect, type Page, type Browser, type BrowserContext } from '@pla
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEV_PORT } from './support/constants';
+import { copyHomeFixture } from './support/home-fixture';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
 interface UpstreamWall { getXStart(): number; getYStart(): number; getXEnd(): number; getYEnd(): number }
@@ -58,11 +59,7 @@ async function openGuardedEditor(browser: Browser, locale: string, allowed404: r
 
 test('opens a home saved before the conversion', async ({ browser }) => {
   // The fixture is what dev/writeData.php wrote for a home saved by bb90e71 (fixtures/home-bb90e71/README.md)
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const copied = fs.readdirSync(FIXTURE_DIR).filter((file) => file !== 'README.md');
-  for (const file of copied) {
-    fs.copyFileSync(path.join(FIXTURE_DIR, file), path.join(DATA_DIR, file));
-  }
+  const copied = copyHomeFixture(FIXTURE_DIR, DATA_DIR);
   try {
     const { page, guards } = await openGuardedEditor(browser, 'en-US', EN_404_PATHS);
     const response = await page.request.get('/listHomes.php');

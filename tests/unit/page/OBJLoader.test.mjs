@@ -8,7 +8,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CORPUS_DIR, corpusFolders, archiveOf, catalogueModels, modelPage } from '../support/model-corpus.mjs';
+import { CATALOGUE_SHARDS } from '../support/catalogue-shards.mjs';
 import { parseDump, sameAppearance } from '../support/scene-dump.mjs';
 import { appearancesOf, loadObj, objCases, archiveOfCase, positionDigest, shapeKeys } from '../support/obj-cases.mjs';
 
@@ -48,11 +50,15 @@ test('the corpus and the extra cases: the page builds the scene Java builds (pos
   assert.ok(compared >= 10, `${compared} scenes compared`);
 });
 
-test('the catalogue: the 93 models give the triangles, colours and textures Java gives (obj-java-catalogue.txt)', () => {
+// The 93 catalogue models are compared with Java's by OBJLoaderCatalogue0..3.test.mjs, a quarter each (tests/unit/support/catalogue-shards.mjs), so that the suites run on several cores
+test('the catalogue: 93 models, 93 digests of Java\'s, and every shard file that compares a quarter of them is there', () => {
   const expected = fs.readFileSync(path.join(FIXTURES, 'obj-java-catalogue.txt'), 'utf8').split('\n').filter((line) => line !== '' && !line.startsWith('#'));
-  const actual = catalogueModels().map(({ name, bytes }) => `${name}\t${positionDigest(loadObj(modelPage(), bytes).scene.split('\n'))}`);
-  assert.equal(actual.length, 93);
-  assert.deepEqual(actual, expected);
+  assert.equal(catalogueModels().length, 93);
+  assert.equal(expected.length, 93);
+  for (let part = 0; part < CATALOGUE_SHARDS; part++) {
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), `OBJLoaderCatalogue${part}.test.mjs`);
+    assert.match(fs.readFileSync(file, 'utf8'), new RegExp(`registerObjDigestShard\\(${part}\\);`), file);
+  }
 });
 
 test('the halo transparency of a material is ignored as Java ignores it, a plain one counts (defect 750)', () => {

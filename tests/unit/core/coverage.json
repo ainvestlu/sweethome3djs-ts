@@ -3998,8 +3998,8 @@
       "total": 159
     },
     "branches": {
-      "covered": 74,
-      "total": 74
+      "covered": 75,
+      "total": 75
     },
     "functions": {
       "covered": 8,
@@ -8519,8 +8519,8 @@
       "total": 1227
     },
     "branches": {
-      "covered": 497,
-      "total": 498
+      "covered": 498,
+      "total": 499
     },
     "functions": {
       "covered": 42,
@@ -8717,8 +8717,8 @@
       "total": 1250
     },
     "branches": {
-      "covered": 323,
-      "total": 324
+      "covered": 322,
+      "total": 323
     },
     "functions": {
       "covered": 52,
@@ -8816,8 +8816,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 224,
-      "total": 225
+      "covered": 225,
+      "total": 226
     },
     "functions": {
       "covered": 37,

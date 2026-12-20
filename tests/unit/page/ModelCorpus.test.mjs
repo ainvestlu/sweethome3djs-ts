@@ -25,7 +25,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CORPUS_DIR, catalogueLines, corpusLines, corpusFolders } from '../support/model-corpus.mjs';
+import { fileURLToPath } from 'node:url';
+import { CORPUS_DIR, catalogueModels, corpusLines, corpusFolders } from '../support/model-corpus.mjs';
+import { CATALOGUE_SHARDS } from '../support/catalogue-shards.mjs';
 import { box3ds, truncated3ds } from '../support/make-3ds.mjs';
 
 const read = (name) => fs.readFileSync(path.join(CORPUS_DIR, name), 'utf8').trimEnd().split('\n');
@@ -53,9 +55,12 @@ test('the corpus: 11 models, each a few KB, and the base\'s outcome for each as 
   assert.match(outcome.get('obj-negative-indices'), /^loaded: 2 shapes, 4 triangles$/);
 });
 
-test('the catalogue: every one of the 93 models loads, to the scene the snapshot records', () => {
-  const lines = catalogueLines();
-  assert.equal(lines.length, 93);
-  assert.deepEqual(lines, read('catalogue-base.txt'));
-  assert.equal(lines.filter((line) => line.split('\t')[1].startsWith('loaded: ')).length, 93);
+// The 93 catalogue models are loaded by ModelCorpusCatalogue0..3.test.mjs, a quarter each (tests/unit/support/catalogue-shards.mjs), so that the suites run on several cores
+test('the catalogue: 93 models, 93 lines in the snapshot, and every shard file that loads a quarter of them is there', () => {
+  assert.equal(catalogueModels().length, 93);
+  assert.equal(read('catalogue-base.txt').length, 93);
+  for (let part = 0; part < CATALOGUE_SHARDS; part++) {
+    const file = path.join(path.dirname(fileURLToPath(import.meta.url)), `ModelCorpusCatalogue${part}.test.mjs`);
+    assert.match(fs.readFileSync(file, 'utf8'), new RegExp(`registerSnapshotShard\\(${part}\\);`), file);
+  }
 });
