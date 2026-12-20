@@ -50,6 +50,12 @@ class HTMLCanvas3D {
     private viewPlatformTransform: Float32Array = mat4.create();
     private viewportWidth = -1;
     private viewportHeight = -1;
+    /** The device pixels the canvas has for a CSS pixel (the renderer's pixel ratio): the screen's up to 2 for a canvas on the page, 1 for one that has no size there (its own size is the one asked for). */
+    private pixelRatio = 1;
+    /** Whether the canvas has a size on the page: the ratio of a canvas that has none stays 1. */
+    private shown = false;
+    /** The media query on the screen's resolution that tells the window moved to another screen, while the view listens. */
+    private resolution: MediaQueryList | null = null;
     private canvasNeededRepaint = false;
     private listening = false;
     private zOrders: Record<number, number> = {};
@@ -77,7 +83,8 @@ class HTMLCanvas3D {
         this.camera.matrixAutoUpdate = false;
         this.camera.matrixWorldAutoUpdate = false;
         const repaint = (): void => this.repaint();
-        this.textures = new ThreeTextures(repaint);
+        // Textures are filtered anisotropically at the best the graphics card gives up to 16 (the renderer says 0 when the extension is missing: 1)
+        this.textures = new ThreeTextures(repaint, (): number => Math.max(1, Math.min(16, this.renderer.capabilities.getMaxAnisotropy())));
         this.materials = new ThreeMaterials(this.textures);
         this.threeScene = new ThreeScene(this.materials, repaint);
         this.updateViewportSize();
@@ -161,10 +168,18 @@ class HTMLCanvas3D {
             width = this.canvas.width;
             height = this.canvas.height;
         }
-        if (this.viewportWidth !== width || this.viewportHeight !== height) {
+        const ratio = visible ? HTMLCanvas3D.screenRatio() : 1;
+        this.shown = visible;
+        if (this.viewportWidth !== width || this.viewportHeight !== height || this.pixelRatio !== ratio) {
+            const ratioChanged = this.pixelRatio !== ratio;
             this.viewportWidth = width;
             this.viewportHeight = height;
+            this.pixelRatio = ratio;
             if (this.rendererMade != null) {
+                // the canvas gets the CSS size times the ratio, the viewport and the projection (the CSS size's) follow
+                if (ratioChanged) {
+                    this.rendererMade.setPixelRatio(ratio);
+                }
                 this.rendererMade.setSize(Math.floor(width), Math.floor(height), false);
             }
             if (visible) {
@@ -306,6 +321,7 @@ class HTMLCanvas3D {
             renderer = HTMLCanvas3D.createRenderer(this.canvas, this.gl);
             this.rendererMade = renderer;
             this.configure(renderer);
+            renderer.setPixelRatio(this.pixelRatio);
             renderer.setSize(Math.floor(this.viewportWidth), Math.floor(this.viewportHeight), false);
         }
         return renderer;
@@ -433,6 +449,9 @@ class HTMLCanvas3D {
 
     // --- The drawing ------------------------------------------------------------------------------------------------------------------------------------------------------
 
+    /** The exposure of the tone mapping: a white wall that faces the default light of a home has the brightness it had before the colours were managed (within a few levels). */
+    private static readonly EXPOSURE: number = 1.4;
+
     /** The colour that no object has: the clear colour of the picking target (white). */
     private static readonly NO_PICK: number = 0xFFFFFF;
 
@@ -442,7 +461,11 @@ class HTMLCanvas3D {
      */
     private configure(renderer: HTMLCanvas3D.Renderer): void {
         renderer.autoClear = false;
-        renderer.outputColorSpace = Three.LinearSRGBColorSpace;
+        // The colours of the model are sRGB and so is the output; the lit shapes are tone mapped (Neutral, which leaves the colours it does not compress as they are) at an exposure that
+        // keeps the brightness of a white wall in the default light (the pick draws into a target, where neither the conversion nor the tone mapping applies)
+        renderer.outputColorSpace = Three.SRGBColorSpace;
+        renderer.toneMapping = Three.NeutralToneMapping;
+        renderer.toneMappingExposure = HTMLCanvas3D.EXPOSURE;
         renderer.setOpaqueSort((a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem): number => a.id - b.id);
         renderer.setTransparentSort((a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem): number => {
             const difference = this.zOrderOf(a.object) - this.zOrderOf(b.object);
@@ -457,10 +480,35 @@ class HTMLCanvas3D {
         this.repaint();
     };
 
+    /**
+     * Takes the size of the canvas again when the screen's resolution changes (the window moved to another screen): the ratio, then a frame. The query that
+     * told it is let go and a new one watches the new resolution.
+     */
+    private readonly resolutionChanged = (): void => {
+        this.stopWatchingResolution();
+        this.watchResolution();
+        this.updateViewportSize();
+        this.repaint();
+    };
+
+    private watchResolution(): void {
+        const query = window.matchMedia("(resolution: " + window.devicePixelRatio + "dppx)");
+        query.addEventListener("change", this.resolutionChanged);
+        this.resolution = query;
+    }
+
+    private stopWatchingResolution(): void {
+        if (this.resolution != null) {
+            this.resolution.removeEventListener("change", this.resolutionChanged);
+            this.resolution = null;
+        }
+    }
+
     private listen(): void {
         if (!this.listening) {
             this.listening = true;
             this.canvas.addEventListener("webglcontextrestored", this.restored);
+            this.watchResolution();
         }
     }
 
@@ -468,7 +516,15 @@ class HTMLCanvas3D {
         if (this.listening) {
             this.listening = false;
             this.canvas.removeEventListener("webglcontextrestored", this.restored);
+            this.stopWatchingResolution();
         }
+    }
+
+    /**
+     * Returns the device pixels the screen has for a CSS pixel, up to 2 (a canvas of a phone's 3 would cost more than it shows).
+     */
+    private static screenRatio(): number {
+        return Math.min(2, window.devicePixelRatio);
     }
 
     /**
@@ -520,7 +576,8 @@ class HTMLCanvas3D {
      */
     private clearCanvas(renderer: HTMLCanvas3D.Renderer): void {
         const color = this.backgroundColor();
-        renderer.setClearColor(new Three.Color(color[0], color[1], color[2]), color[3]);
+        // the colour of the canvas is sRGB: it is cleared to exactly that
+        renderer.setClearColor(new Three.Color().setRGB(color[0], color[1], color[2], Three.SRGBColorSpace), color[3]);
         renderer.clear(true, true, false);
     }
 
@@ -531,6 +588,10 @@ class HTMLCanvas3D {
         if (this.rendererMade == null && this.scene == null) {
             // a frame asked for before a clear(), and nothing to show since: the canvas was blanked then
             return;
+        }
+        if (this.shown && HTMLCanvas3D.screenRatio() !== this.pixelRatio) {
+            // the window is on another screen: the canvas is made again at its ratio before the frame clears it
+            this.updateViewportSize();
         }
         this.clearCanvas(this.renderer);
         const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
@@ -568,6 +629,10 @@ namespace HTMLCanvas3D {
     export interface Renderer {
         autoClear: boolean;
         outputColorSpace: string;
+        toneMapping: number;
+        toneMappingExposure: number;
+        capabilities: {getMaxAnisotropy(): number};
+        setPixelRatio(ratio: number): void;
         setSize(width: number, height: number, updateStyle?: boolean): void;
         setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
         clear(color?: boolean, depth?: boolean, stencil?: boolean): void;

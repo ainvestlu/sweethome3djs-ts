@@ -46,9 +46,11 @@ class FakeCanvas {
 /** A renderer that records what it is told, in `calls` (a snapshot of the cameras and of the materials of the scene at each `render`), and answers a read of pixels with `pixel`. */
 function recordingRenderer(page, record) {
   const renderer = {
-    autoClear: true, outputColorSpace: 'srgb', opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
+    autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
+    setPixelRatio(ratio) { record.push(['setPixelRatio', ratio]); },
     setSize(width, height, updateStyle) { record.push(['setSize', width, height, updateStyle]); },
-    setClearColor(color, alpha) { record.push(['setClearColor', color.isColor ? [color.r, color.g, color.b] : color, alpha]); },
+    // a colour is recorded as the sRGB values it was made from (the renderer converts it to the output's, which is sRGB)
+    setClearColor(color, alpha) { const out = {}; if (color.isColor) color.getRGB(out, page.Three.SRGBColorSpace); record.push(['setClearColor', color.isColor ? [out.r, out.g, out.b] : color, alpha]); },
     clear(color, depth, stencil) { record.push(['clear', color, depth, stencil]); },
     clearDepth() { record.push(['clearDepth']); },
     render(scene, camera) {
@@ -80,7 +82,7 @@ function setup(options = {}) {
   const frames = [];
   const timers = [];
   const renderers = [];
-  const env = { image: { width: 0 } };
+  const env = { image: { width: 0 }, ratio: options.ratio === undefined ? 1 : options.ratio, queries: [] };
   let canvas = null;
   const page = loadCore({
     three: true,
@@ -90,6 +92,15 @@ function setup(options = {}) {
       context.setTimeout = (callback, delay) => { assert.equal(delay, 0); timers.push(callback); return timers.length; };
       context.getComputedStyle = (element) => ({ backgroundColor: element.computed });
       context.Image = class { constructor() { this.listeners = []; this.width = env.image.width; } addEventListener(type, l) { this.listeners.push([type, l]); } removeEventListener(type, l) { this.listeners = this.listeners.filter(([t, x]) => t !== type || x !== l); } };
+      // the screen: its device pixel ratio and the media queries on its resolution, which the test fires by hand
+      context.window = {
+        get devicePixelRatio() { return env.ratio; },
+        matchMedia(media) {
+          const query = { media, listeners: [], addEventListener(type, l) { assert.equal(type, 'change'); this.listeners.push(l); }, removeEventListener(type, l) { assert.equal(type, 'change'); this.listeners = this.listeners.filter((x) => x !== l); }, fire() { this.listeners.slice().forEach((l) => l({ matches: false, media })); } };
+          env.queries.push(query);
+          return query;
+        },
+      };
       context.document = { getElementById: (id) => (id === 'view' ? canvas : null) };
     },
   });
@@ -143,7 +154,9 @@ test('the canvas is found by its id or given; the context asked is WebGL 2 alone
   assert.equal(view.getHTMLElement(), canvas);
   assert.deepEqual(canvas.requested, ['webgl2']);
   assert.equal(last().autoClear, false, 'the passes clear by hand');
-  assert.equal(last().outputColorSpace, page.Three.LinearSRGBColorSpace, 'no conversion of the colours');
+  assert.equal(last().outputColorSpace, page.Three.SRGBColorSpace, 'Task 6, step 3: sRGB in, sRGB out');
+  assert.equal(last().toneMapping, page.Three.NeutralToneMapping);
+  assert.equal(last().toneMappingExposure, 1.4, 'the exposure of the drawing (the report says how it was chosen)');
   assert.equal(typeof last().opaqueSort, 'function');
   assert.equal(typeof last().transparentSort, 'function');
   assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 400, 300, false]]);
@@ -157,6 +170,21 @@ test('the canvas is found by its id or given; the context asked is WebGL 2 alone
   assert.equal(view.getDepthBits(), 0);
   assert.equal(page.HTMLCanvas3D.PARALLEL_PROJECTION, 0);
   assert.equal(page.HTMLCanvas3D.PERSPECTIVE_PROJECTION, 1);
+});
+
+test('Task 6, step 1: the textures of a view are filtered anisotropically at the renderer\'s best up to 16, and at 1 when the extension is missing (the renderer says 0)', () => {
+  const { page, last } = setup();
+  const view = new page.HTMLCanvas3D('view');
+  const image = (url) => ({ url, src: 'data:,', width: 4, height: 4, addEventListener() {}, removeEventListener() {} });
+  const levels = [[32, 16], [16, 16], [8, 8], [0, 1]];
+  for (const [max, expected] of levels) {
+    last().maxAnisotropy = max;
+    assert.equal(view.textures.acquire(image('u' + max), undefined).anisotropy, expected, `renderer ${max}`);
+  }
+  view.clear();
+  const again = new page.HTMLCanvas3D('view');
+  last().maxAnisotropy = 4;
+  assert.equal(again.textures.acquire(image('w'), undefined).anisotropy, 4, 'the renderer of the view that asks');
 });
 
 test('the real renderer is Three.js\'s, made on the canvas and its context, which keeps the browser\'s default attributes', () => {
@@ -187,7 +215,7 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, disposed: 0, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      const renderer = { autoClear: true, disposed: 0, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
       // what the state of Three.js makes: four textures and three frame buffers
       for (let i = 0; i < 4; i++) gl.createTexture();
       for (let i = 0; i < 3; i++) gl.createFramebuffer();
@@ -264,6 +292,112 @@ test('fix round 1, finding 2: a canvas whose bounds are fractional gets the size
   assert.deepEqual(record, [['setSize', 401, 300, false]]);
 });
 
+// --- Task 6, step 2: the drawing at the screen's device pixel ratio (up to 2) --------------------------------------------------------------------------------------------------
+
+/** The names of the screen's queries the view listens to, by their resolution. */
+const watched = (env) => env.queries.filter((q) => q.listeners.length > 0).map((q) => q.media);
+
+for (const [ratio, expected] of [[1, 1], [1.5, 1.5], [2, 2], [3, 2], [4, 2]]) {
+  test(`ratio ${ratio}: the canvas is drawn at ${expected} device pixels for a CSS pixel (the renderer's pixel ratio is set before its size, which stays the CSS size), and the viewport that maps the CSS pixels stays the CSS size`, () => {
+    const env = setup({ ratio });
+    const view = new env.page.HTMLCanvas3D('view');
+    const calls = env.record.filter((c) => c[0] === 'setPixelRatio' || c[0] === 'setSize');
+    assert.deepEqual(calls, expected === 1 ? [['setSize', 400, 300, false]] : [['setPixelRatio', expected], ['setSize', 400, 300, false]]);
+    near(view.getVirtualWorldToImageTransform(env.page.mat4.create()), baseTransform(env.page, view, { viewportWidth: 400, viewportHeight: 300 }), 'the projection is the CSS size\'s');
+  });
+}
+
+test('a canvas with no size on the page (a plan icon\'s, offscreen or hidden) is drawn at the size it has, whatever the ratio of the screen: getImage and the icons keep the pixel size they are asked for', () => {
+  const env = setup({ ratio: 2 });
+  env.canvas.resize(0, 0);
+  env.canvas.width = 128;
+  env.canvas.height = 128;
+  const view = new env.page.HTMLCanvas3D(env.canvas, true);
+  assert.deepEqual(env.record.filter((c) => c[0] === 'setPixelRatio' || c[0] === 'setSize'), [['setSize', 128, 128, false]]);
+  // the canvas gets its place on the page: the ratio is then the screen's
+  env.canvas.resize(400, 300);
+  view.updateViewportSize();
+  assert.deepEqual(env.record.filter((c) => c[0] === 'setPixelRatio' || c[0] === 'setSize').slice(1), [['setPixelRatio', 2], ['setSize', 400, 300, false]]);
+  // and hidden again: the canvas's own size, at ratio 1
+  env.canvas.resize(0, 0);
+  env.record.length = 0;
+  view.updateViewportSize();
+  assert.deepEqual(env.record, [['setPixelRatio', 1], ['setSize', 128, 128, false]]);
+  assert.equal(view.getImage().src, env.canvas.dataUrl);
+});
+
+test('a change of the screen\'s ratio (the window moved to another screen) is taken at the next draw, before the frame clears the canvas, and asks no frame of its own', () => {
+  const env = setup();
+  const view = new env.page.HTMLCanvas3D('view');
+  env.runFrames();
+  env.ratio = 2;
+  env.record.length = 0;
+  view.repaint();
+  env.runFrames();
+  assert.deepEqual(names(env.record), ['setPixelRatio', 'setSize', 'setClearColor', 'clear']);
+  assert.deepEqual(env.record.slice(0, 2), [['setPixelRatio', 2], ['setSize', 400, 300, false]]);
+  assert.equal(env.runFrames(), 0, 'one frame');
+  env.record.length = 0;
+  view.repaint();
+  env.runFrames();
+  assert.deepEqual(names(env.record), ['setClearColor', 'clear'], 'the same ratio: nothing to set');
+  // a canvas with no size keeps its ratio of 1 whatever the screen says
+  env.canvas.resize(0, 0);
+  env.canvas.width = 64;
+  env.canvas.height = 64;
+  view.updateViewportSize();
+  env.ratio = 1.5;
+  env.record.length = 0;
+  view.repaint();
+  env.runFrames();
+  assert.deepEqual(names(env.record), ['setClearColor', 'clear']);
+});
+
+test('a media query on the screen\'s resolution repaints the view when the ratio changes, and is made again for the new ratio; clear() stops listening', () => {
+  const env = setup({ ratio: 2 });
+  const view = new env.page.HTMLCanvas3D('view');
+  assert.deepEqual(watched(env), ['(resolution: 2dppx)']);
+  env.runFrames();
+  env.ratio = 1;
+  env.record.length = 0;
+  env.queries[0].fire();
+  assert.deepEqual(env.record.slice(0, 2), [['setPixelRatio', 1], ['setSize', 400, 300, false]], 'the size is taken at once');
+  assert.equal(env.runFrames(), 1, 'and a frame is asked');
+  assert.deepEqual(watched(env), ['(resolution: 1dppx)'], 'the old query is let go, a new one watches the new resolution');
+  env.ratio = 2;
+  env.queries[1].fire();
+  assert.deepEqual(watched(env), ['(resolution: 2dppx)']);
+  view.clear();
+  assert.deepEqual(watched(env), [], 'a cleared view listens to nothing');
+  view.setScene(sceneKit(env.page).branch());
+  assert.deepEqual(watched(env), ['(resolution: 2dppx)'], 'and again with a scene');
+  view.setScene(sceneKit(env.page).branch());
+  assert.equal(env.queries.filter((q) => q.listeners.length > 0).length, 1, 'one listener whatever the scenes');
+});
+
+test('the pick of a view at ratio 2 draws a picture of the canvas\'s device pixels and reads the pixel under a point given in CSS pixels, half a CSS pixel being a device pixel', () => {
+  const env = setup({ ratio: 2 });
+  const kit = sceneKit(env.page);
+  const view = new env.page.HTMLCanvas3D('view');
+  env.canvas.width = 800;
+  env.canvas.height = 600;
+  view.setScene(kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles()), kit.shape(new kit.Appearance3D(), kit.triangles())));
+  env.runTimers();
+  const colour = (number) => [(number >>> 16) & 255, (number >>> 8) & 255, number & 255, 255];
+  // the numbers 0 and 1 are the two shapes: the first covers the device columns up to 200, the second from 201 on
+  env.last().pixelAt = (column) => colour(column <= 200 ? 0 : 1);
+  const [first, second] = [view.getClosestShapeAt(10 + 100.25, 20 + 5), view.getClosestShapeAt(10 + 100.75, 20 + 5)];
+  assert.notEqual(first, null);
+  assert.notEqual(second, null);
+  assert.notEqual(first, second, 'the two device pixels of one CSS pixel are told apart');
+  const read = env.record.filter((c) => c[0] === 'read');
+  assert.equal(read.length, 1, 'one picture');
+  assert.deepEqual(read[0].slice(2), [0, 0, 800, 600]);
+  assert.equal(read[0][1].width, 800);
+  const render = env.record.filter((c) => c[0] === 'render').pop();
+  near(render[2], baseTransform(env.page, view, {}, 400 / 300), 'the picture has the aspect of the view, whatever its pixels');
+});
+
 // --- Repaints and frames ----------------------------------------------------------------------------------------------------------------------------------------------------
 
 test('a frame for any number of repaints, none offscreen (HC3D:1373-1390), and one setter that changes nothing asks nothing', () => {
@@ -324,14 +458,15 @@ test('a frame without scene clears colour and depth to the background of the can
     runFrames();
     assert.deepEqual(names(record), ['setClearColor', 'clear']);
     assert.deepEqual(record[1], ['clear', true, true, false]);
-    return [Array.from(record[0][1]), record[0][2]];
+    return [Array.from(record[0][1]).map((v) => Math.round(v * 1e4) / 1e4), record[0][2]];
   };
-  assert.deepEqual(cleared('rgb(204, 102, 0)'), [[204 / 256, 102 / 256, 0], 1]);
-  assert.deepEqual(cleared('rgba(0, 0, 0, 0)'), [[0, 0, 0], 0]);
-  assert.deepEqual(cleared('rgba(255, 0, 128, 0.5)'), [[255 / 256, 0, 128 / 256], 0.5]);
-  assert.deepEqual(cleared('', 'rgba(0, 0, 0, 0)'), [[0, 0, 0], 0], 'a detached canvas has no computed style: the style it was given');
-  assert.deepEqual(cleared('', ''), [[0, 0, 0], 1], 'nothing: opaque black');
-  assert.deepEqual(cleared('rgb(1 2 3 / 0.25)'), [[1 / 256, 2 / 256, 3 / 256], 0.25], 'the space separated form');
+  const q = (colour, alpha) => [colour.map((v) => Math.round(v * 1e4) / 1e4), alpha];
+  assert.deepEqual(cleared('rgb(204, 102, 0)'), q([204 / 256, 102 / 256, 0], 1));
+  assert.deepEqual(cleared('rgba(0, 0, 0, 0)'), q([0, 0, 0], 0));
+  assert.deepEqual(cleared('rgba(255, 0, 128, 0.5)'), q([255 / 256, 0, 128 / 256], 0.5));
+  assert.deepEqual(cleared('', 'rgba(0, 0, 0, 0)'), q([0, 0, 0], 0), 'a detached canvas has no computed style: the style it was given');
+  assert.deepEqual(cleared('', ''), q([0, 0, 0], 1), 'nothing: opaque black');
+  assert.deepEqual(cleared('rgb(1 2 3 / 0.25)'), q([1 / 256, 2 / 256, 3 / 256], 0.25), 'the space separated form');
 });
 
 for (const [policy, label] of [[1, 'perspective'], [0, 'parallel']]) {
@@ -887,7 +1022,8 @@ test('clear() releases the scene, its materials and its textures and the rendere
   const newer = renderers[1];
   assert.equal(newer.autoClear, false);
   assert.equal(typeof newer.opaqueSort, 'function');
-  assert.deepEqual(names(record), ['setSize', 'setClearColor', 'clear', 'render', 'clearDepth', 'render']);
+  assert.deepEqual(names(record), ['setPixelRatio', 'setSize', 'setClearColor', 'clear', 'render', 'clearDepth', 'render']);
+  assert.deepEqual(record[0], ['setPixelRatio', 1], 'the ratio of the screen, as the first renderer had it');
   // a new view on the same canvas
   const again = new page.HTMLCanvas3D(canvas);
   assert.equal(again.getHTMLElement(), canvas);

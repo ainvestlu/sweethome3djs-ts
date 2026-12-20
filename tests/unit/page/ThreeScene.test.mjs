@@ -28,6 +28,8 @@ const NORMALS = [[0, 0, 1], [0, 1, 0]];
 const triangles = () => new IndexedTriangleArray3D(VERTICES, [0, 1, 2], undefined, undefined, NORMALS, [0, 0, 0]);
 const lines = () => new IndexedLineArray3D(VERTICES, [0, 1]);
 const picture = (url = `u${Math.random()}`) => ({ url, width: 4, height: 4, addEventListener() {}, removeEventListener() {} });
+const srgbOf = (c) => { const out = {}; c.getRGB(out, page.Three.SRGBColorSpace); return [out.r, out.g, out.b]; };
+const toLinear = (v) => (v <= 0.04045 ? v * 0.0773993808 : Math.pow((v + 0.055) / 1.055, 2.4));
 const near = (actual, expected, message = '') => {
   assert.equal(actual.length, expected.length, message);
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-5, `${message}: ${Array.from(actual)} != ${expected}`));
@@ -246,18 +248,19 @@ test('the lights: a directional light shines along its direction through the tra
   const [sceneLight] = lightsOf(threeScene.scene);
   // the direction (1,0,0) turned by 90 degrees about z is (0,1,0): the light is toward (0,-1,0)
   near(toLight(sceneLight), [0, -1, 0], 'toward the light');
-  near([sceneLight.color.r, sceneLight.color.g, sceneLight.color.b], [1, 0.5, 0.25]);
+  near(srgbOf(sceneLight.color), [1, 0.5, 0.25], 'the light colour is sRGB, held linear');
+  near([sceneLight.color.g], [toLinear(0.5)], 'linear');
   assert.equal(sceneLight.intensity, Math.PI);
   // the background is lit by the same lights, at the same directions
   const backgroundLights = lightsOf(threeScene.background);
   assert.equal(backgroundLights.length, 2);
   near(toLight(backgroundLights.find((l) => Math.abs(l.color.r - 1) < 1e-6)), [0, -1, 0], 'the same light in the background');
-  near(toLight(backgroundLights.find((l) => Math.abs(l.color.r - 0.1) < 1e-6)), [0, 0, 1], 'the background\'s own light');
+  near(toLight(backgroundLights.find((l) => Math.abs(l.color.r - toLinear(0.1)) < 1e-6)), [0, 0, 1], 'the background\'s own light');
   const sceneLights = lightsOf(threeScene.scene);
   assert.equal(sceneLights.length, 2, 'and the background\'s own light lights the scene');
-  near(toLight(sceneLights.find((l) => Math.abs(l.color.r - 0.1) < 1e-6)), [0, 0, 1], 'the background\'s own light, in the scene');
+  near(toLight(sceneLights.find((l) => Math.abs(l.color.r - toLinear(0.1)) < 1e-6)), [0, 0, 1], 'the background\'s own light, in the scene');
   const [mesh] = meshesOf(threeScene.scene);
-  near([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [0.3, 0.3, 0.1], 'ambient colour (1, 0.5, 0.25) times the sum of the ambient lights (0.3, 0.6, 0.4)');
+  near([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [toLinear(1) * toLinear(0.3), toLinear(0.5) * toLinear(0.6), toLinear(0.25) * toLinear(0.4)], 'ambient colour (1, 0.5, 0.25) times the sum of the ambient lights (0.3, 0.6, 0.4), each converted to linear');
 });
 
 test('a mirrored shape is drawn on the side the base showed, with the normals of the geometry given for it; a lit shape on both faces holds each triangle twice', () => {
@@ -546,8 +549,8 @@ test('the appearance listener: each property of HC3D:561-619 changes the mesh of
     everyOne(check);
   };
   change(() => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => {});
-  change(() => appearance.setDiffuseColor([0.1, 0.2, 0.3]), (o) => near([o.material.color.r, o.material.color.g, o.material.color.b], [0.1, 0.2, 0.3]));
-  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [0.9 * 4 / 61], 'specular for the shininess 30 of the appearance'));
+  change(() => appearance.setDiffuseColor([0.1, 0.2, 0.3]), (o) => near(srgbOf(o.material.color), [0.1, 0.2, 0.3]));
+  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [toLinear(0.9) * 4 / 61], 'specular for the shininess 30 of the appearance'));
   change(() => appearance.setShininess(50), (o) => assert.equal(o.material.shininess, 200));
   change(() => appearance.setTransparency(0.5), (o) => assert.equal(o.material.opacity, 0.5));
   change(() => appearance.setIllumination(0), (o) => assert.ok(o.material instanceof Three.MeshBasicMaterial));
@@ -572,11 +575,11 @@ test('the colour of a light changes the light, or the ambient sum, with one repa
   const [mesh] = meshesOf(threeScene.scene);
   ambient.setColor([0.2, 0.3, 0.4]);
   assert.equal(repaints.count, 1);
-  near([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [0.2, 0.3, 0.4]);
+  near([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [toLinear(0.2), toLinear(0.3), toLinear(0.4)]);
   directional.setColor([0.5, 0.25, 0.125]);
   assert.equal(repaints.count, 2);
   for (const light of [...lightsOf(threeScene.scene), ...lightsOf(threeScene.background)]) {
-    near([light.color.r, light.color.g, light.color.b], [0.5, 0.25, 0.125]);
+    near(srgbOf(light.color), [0.5, 0.25, 0.125]);
   }
 });
 

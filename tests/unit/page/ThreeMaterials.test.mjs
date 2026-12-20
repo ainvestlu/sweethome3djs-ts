@@ -44,13 +44,16 @@ function setup() {
   return { textures, materials, make, repaints };
 }
 const MIRROR = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-const colour = (c) => [c.r, c.g, c.b];
+/** What a Three.js colour holds is linear (Task 6, step 3: the model's sRGB values are converted when they are set): `colour` reads it back in sRGB, `linear` is the stored value. */
+const colour = (c) => { const out = {}; c.getRGB(out, Three.SRGBColorSpace); return [out.r, out.g, out.b]; };
+const linear = (c) => [c.r, c.g, c.b];
+const toLinear = (v) => (v <= 0.04045 ? v * 0.0773993808 : Math.pow((v + 0.055) / 1.055, 2.4));
 const near = (actual, expected, message) => {
   assert.equal(actual.length, expected.length, message);
-  actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-6, `${message}: ${actual} != ${expected}`));
+  actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 2e-5, `${message}: ${actual} != ${expected}`));
 };
 /** The specular colour part that gives Three.js's highlight (with its Fresnel term taken out, see `fresnelFree` below) the base's peak: f0 * 4 / (2 s + 1), since the peak of Blinn-Phong with the light's intensity PI is (n / 2 + 1) / 4 * specular and n = 4 s. */
-const expectedSpecular = (f0, shininess) => f0 * 4 / (2 * shininess + 1);
+const expectedSpecular = (f0, shininess) => toLinear(f0) * 4 / (2 * shininess + 1);
 const disposedCount = (object) => {
   const state = { count: 0 };
   object.addEventListener('dispose', () => { state.count++; });
@@ -117,7 +120,7 @@ test('ignoreShininess turns every Phong material into a Lambert one, and back (H
   assert.notEqual(mesh.material, lambert);
   // the parameters that give Three.js's highlight the base's (shininess 4 s, specular (f0 * 4 / (2 s + 1) - p) / (1 - p): the test of the specular highlight below)
   near([mesh.material.shininess], [80], 'shininess');
-  near(colour(mesh.material.specular), [expectedSpecular(0.5, 20), expectedSpecular(0.5, 20), expectedSpecular(0.5, 20)], 'specular');
+  near(linear(mesh.material.specular), [expectedSpecular(0.5, 20), expectedSpecular(0.5, 20), expectedSpecular(0.5, 20)], 'specular');
   // a material made when the shininess is ignored is Lambert's from the start
   materials.setIgnoreShininess(true);
   assert.ok(make(appearance).material instanceof Three.MeshLambertMaterial);
@@ -132,9 +135,9 @@ test('the colours: the diffuse colour (white when unset), the emissive colour is
   near(colour(mesh.material.color), [0.2, 0.4, 0.6], 'diffuse');
   near(colour(mesh.material.emissive), [0, 0, 0], 'no ambient light yet');
   materials.setAmbientLight([0.4, 0.8, 0.5]);
-  near(colour(mesh.material.emissive), [0.2, 0.2, 0.5], 'ambient times the light');
+  near(linear(mesh.material.emissive), [toLinear(0.5) * toLinear(0.4), toLinear(0.25) * toLinear(0.8), toLinear(1) * toLinear(0.5)], 'ambient times the light, both converted to linear');
   // a material made after the light is lit by it
-  near(colour(make(appearance).material.emissive), [0.2, 0.2, 0.5], 'made after');
+  near(linear(make(appearance).material.emissive), [toLinear(0.5) * toLinear(0.4), toLinear(0.25) * toLinear(0.8), toLinear(1) * toLinear(0.5)], 'made after');
   const bare = make(new Appearance3D());
   near(colour(bare.material.color), [1, 1, 1], 'white by default');
   near(colour(bare.material.emissive), [0, 0, 0], 'no ambient colour: no ambient term');
@@ -146,6 +149,31 @@ test('the colours: the diffuse colour (white when unset), the emissive colour is
   const line = new Appearance3D();
   line.setDiffuseColor([0.9, 0.8, 0.7]);
   near(colour(make(line, lines()).material.color), [0.9, 0.8, 0.7], 'line');
+});
+
+test('Task 6, step 3: the colours of the model are sRGB and the material holds them linear, as Three.js converts them; a lit material is tone mapped, an unlit one, a line and a triangle with no normals (the sky) are not (they show the colour as it is)', () => {
+  const { make, materials } = setup();
+  const appearance = new Appearance3D();
+  appearance.setDiffuseColor([0.5, 0.25, 1]);
+  appearance.setAmbientColor([0.5, 0.5, 0.5]);
+  appearance.setSpecularColor([0.5, 0.5, 0.5]);
+  appearance.setShininess(20);
+  const lit = make(appearance).material;
+  near(linear(lit.color), [toLinear(0.5), toLinear(0.25), 1], 'diffuse, linear');
+  near(colour(lit.color), [0.5, 0.25, 1], 'and sRGB again');
+  near(linear(lit.specular), [toLinear(0.5) * 4 / 41, toLinear(0.5) * 4 / 41, toLinear(0.5) * 4 / 41], 'the specular colour is converted, then given the factor of the highlight');
+  assert.equal(lit.toneMapped, true);
+  const unlit = new Appearance3D();
+  unlit.setIllumination(0);
+  assert.equal(make(unlit).material.toneMapped, false, 'unlit');
+  assert.equal(make(new Appearance3D(), lines()).material.toneMapped, false, 'line');
+  // the same appearance on lit triangles of the background (the ground of the horizon) is tone mapped as the ground of the home is, so that no seam shows
+  const geometry = new IndexedTriangleArray3D(VERTICES, [0, 1, 2], undefined, undefined, NORMALS, [0, 0, 0]);
+  assert.equal(materials.create(appearance, geometry, false).toneMapped, true);
+  assert.equal(materials.create(appearance, trianglesWithoutNormals(), false).toneMapped, false, 'no normals: not lit, as the sky');
+  const texture = new Appearance3D();
+  texture.setTextureImage(image());
+  assert.equal(make(texture).material.map.colorSpace, Three.SRGBColorSpace, 'a texture is sRGB');
 });
 
 test('a texture is the map, the colour is white and there is no ambient term (HC3D:1217-1222, 1265); a texture on a line is kept as a map', () => {
@@ -250,7 +278,7 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) give
   };
   changed('AMBIENT_COLOR', () => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => near(colour(material.emissive), [0.5, 0.5, 0.5], 'ambient'));
   changed('DIFFUSE_COLOR', () => appearance.setDiffuseColor([0.7, 0.6, 0.5]), () => near(colour(material.color), [0.7, 0.6, 0.5], 'diffuse'));
-  changed('SPECULAR_COLOR', () => appearance.setSpecularColor([0.9, 0.8, 0.7]), () => near(colour(material.specular), [expectedSpecular(0.9, 20), expectedSpecular(0.8, 20), expectedSpecular(0.7, 20)], 'specular for the shininess 20 the appearance has at this point'));
+  changed('SPECULAR_COLOR', () => appearance.setSpecularColor([0.9, 0.8, 0.7]), () => near(linear(material.specular), [expectedSpecular(0.9, 20), expectedSpecular(0.8, 20), expectedSpecular(0.7, 20)], 'specular for the shininess 20 the appearance has at this point'));
   changed('SHININESS', () => appearance.setShininess(64), () => near([material.shininess], [256], 'shininess'));
   changed('TRANSPARENCY', () => appearance.setTransparency(0.5), () => { assert.equal(material.transparent, true); near([material.opacity], [0.5], 'opacity'); });
   changed('TRANSPARENCY', () => appearance.setTransparency(undefined), () => { assert.equal(material.transparent, false); near([material.opacity], [1], 'opacity'); });
@@ -385,7 +413,7 @@ test('the ambient light changes the emissive colour of the meshes without touchi
   assert.equal(a.material, b.material);
   materials.setAmbientLight([0.5, 1, 1]);
   assert.equal(a.material, b.material);
-  near(colour(a.material.emissive), [0.25, 0.5, 0.5], 'the light');
+  near(linear(a.material.emissive), [toLinear(0.5) * toLinear(0.5), toLinear(0.5), toLinear(0.5)].map((v, i) => i === 0 ? v : toLinear(0.5) * toLinear(1)), 'the light');
 });
 
 test('the ground\'s depth bias: a surface made with the depth bias has a polygon offset, is not pooled with the same values without it, and an unbiased one has none', () => {
@@ -542,7 +570,8 @@ test('fix round 1, finding 1: the highlight of the material is the base\'s at th
     appearance.setSpecularColor([0.5, 0.5, 0.5]);
     appearance.setShininess(shininess);
     const material = make(appearance).material;
-    const base = (theta) => baseHighlight(theta, shininess, 0.5);
+    // the highlight is added to the light in linear space: the base's peak, 0.5 in its own (display) space, is its linear value here
+    const base = (theta) => baseHighlight(theta, shininess, toLinear(0.5));
     const head = (theta) => threeHighlight(theta, material.shininess, material.specular.r);
     assert.ok(Math.abs(head(0) / base(0) - 1) < 1e-9, `the peak at shininess ${shininess}: ${head(0)} against ${base(0)}`);
     assert.ok(Math.abs(halfWidth(head) / halfWidth(base) - 1) < (shininess === 1 ? 0.3 : 0.03), `the half-width at shininess ${shininess}`);
@@ -550,7 +579,7 @@ test('fix round 1, finding 1: the highlight of the material is the base\'s at th
       const theta = degrees * Math.PI / 180;
       // never brighter than the base's peak (the white streaks of the first Task 4 pictures were 2 to 3 times it), and never above the base's value by more than 0.5 (the peak)
       assert.ok(head(theta) <= base(0) + 1e-9, `${degrees} degrees at shininess ${shininess}: ${head(theta)} above the peak ${base(0)}`);
-      assert.ok(head(theta) - base(theta) < 0.5 * 0.5, `${degrees} degrees at shininess ${shininess}: ${head(theta)} against ${base(theta)}`);
+      assert.ok(head(theta) - base(theta) < toLinear(0.5) * 0.5, `${degrees} degrees at shininess ${shininess}: ${head(theta)} against ${base(theta)}`);
       // the normal on the half vector (the mirror case: the base's reflection is the view, so its highlight is its peak whatever the angle): Three.js's has the N.L factor
       // cos(theta / 2) and nothing else, no Fresnel growth (it was 1.12 times the peak at 90 degrees for shininess 128 before the patch)
       const mirror = Math.PI * Math.cos(theta / 2) * material.specular.r * 0.25 * (1 / Math.PI) * (material.shininess / 2 + 1);

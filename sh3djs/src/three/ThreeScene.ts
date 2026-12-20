@@ -275,7 +275,7 @@ class ThreeScene {
     }
 
     private static setColor(light: ThreeTypes.DirectionalLight, color: ArrayLike<number>): void {
-        light.color.setRGB(color[0], color[1], color[2]);
+        light.color.setRGB(color[0], color[1], color[2], Three.SRGBColorSpace);
     }
 
     private updateAmbientLight(): void {

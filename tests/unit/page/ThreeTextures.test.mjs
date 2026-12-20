@@ -57,19 +57,33 @@ test('an image with no url and no src property (a canvas) is its own texture and
   assert.equal(textures.isLoadingCompleted(), true);
 });
 
-test('a texture is repeated, flipped and filtered as the base binds it (HC3D:1008-1018), with no colour conversion', () => {
+test('a texture is repeated and flipped as the base binds it (HC3D:1008-1018), filtered with trilinear mipmaps (Task 6, step 1: the owner\'s look decision, the base used the nearest mipmap)', () => {
   const { p, textures } = setup();
   const t = textures.acquire(fakeImage({ url: 'u', width: 4 }), undefined);
   assert.equal(t.wrapS, p.Three.RepeatWrapping);
   assert.equal(t.wrapT, p.Three.RepeatWrapping);
   assert.equal(t.magFilter, p.Three.LinearFilter);
-  assert.equal(t.minFilter, p.Three.LinearMipmapNearestFilter);
+  assert.equal(t.minFilter, p.Three.LinearMipmapLinearFilter);
   assert.equal(t.flipY, true);
-  assert.equal(t.colorSpace, p.Three.NoColorSpace);
+  assert.equal(t.colorSpace, p.Three.SRGBColorSpace, 'Task 6, step 3: the image is sRGB, converted to linear when it is read');
   assert.equal(t.premultiplyAlpha, false);
   assert.equal(t.generateMipmaps, true);
   assert.equal(t.matrixAutoUpdate, false);
   assert.deepEqual(Array.from(t.matrix.elements), [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+});
+
+test('Task 6, step 1: a texture asks for the anisotropy the view gives (one by default), a clone too, and the value is read when the texture is made', () => {
+  const p = page();
+  assert.equal(new p.ThreeTextures(() => {}).acquire(fakeImage({ url: 'u', width: 4 }), undefined).anisotropy, 1, 'one without a source');
+  let level = 16;
+  const textures = new p.ThreeTextures(() => {}, () => level);
+  const image = fakeImage({ url: 'u', width: 4 });
+  const plain = textures.acquire(image, undefined);
+  const clone = textures.acquire(image, [0, 1, 0, -1, 0, 0, 0.5, 0.25, 1]);
+  assert.equal(plain.anisotropy, 16);
+  assert.equal(clone.anisotropy, 16);
+  level = 4;
+  assert.equal(textures.acquire(fakeImage({ url: 'other', width: 4 }), undefined).anisotropy, 4);
 });
 
 test('a clone for each texture transformation: the same transformation gives the same texture, another one a clone that shares the image, with the matrix of the transformation', () => {

@@ -37,6 +37,8 @@ class ThreeMaterials {
      * a <code>MeshBasicMaterial</code> for triangles that are not lit (an illumination below 1, or no normals) and a <code>LineBasicMaterial</code> for lines.
      * The texture of the appearance is the <code>map</code> (the colour is then white and the ambient term none), else the colour is the diffuse colour and
      * the emissive colour the material's ambient colour times the ambient light. A transparency, or a transparent image, makes it transparent with premultiplied blending.
+     * The colours of the appearance and of the lights are sRGB values: the materials hold them linear (Three.js's colour management), and only a lit material of the scene is
+     * tone mapped (the sky, which has no normals, and the lines show their colours as they are; the ground of the horizon is lit as the ground of the home is, so that they meet with no seam).
      */
     public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false): ThreeMaterials.Surface {
         const made = this.resolve(appearance, geometry, depthBias, null);
@@ -277,14 +279,15 @@ class ThreeMaterials {
         const color = shown != null || diffuse === undefined ? [1, 1, 1] : [diffuse[0], diffuse[1], diffuse[2]];
         const ambient = appearance.getAmbientColor();
         const lit = kind === "phong" || kind === "lambert";
+        // the colours the ambient term is the product of (the material's ambient colour and the ambient light), none for an unlit or a textured material
         const emissive = lit && texture == null && ambient !== undefined
-            ? [ambient[0] * this.ambientLight[0], ambient[1] * this.ambientLight[1], ambient[2] * this.ambientLight[2]]
-            : [0, 0, 0];
+            ? [ambient[0], ambient[1], ambient[2], this.ambientLight[0], this.ambientLight[1], this.ambientLight[2]]
+            : [0, 0, 0, 0, 0, 0];
         const specular = appearance.getSpecularColor();
         const shininess = appearance.getShininess();
+        // the specular colour (sRGB) and the shininess the highlight is made from
         const highlight = kind === "phong" && shininess !== undefined && specular !== undefined
-            ? [ThreeMaterials.specularOf(specular[0], shininess), ThreeMaterials.specularOf(specular[1], shininess), ThreeMaterials.specularOf(specular[2], shininess),
-                ThreeMaterials.shininessOf(shininess)]
+            ? [specular[0], specular[1], specular[2], shininess]
             : [0, 0, 0, 0];
         const transparency = appearance.getTransparency();
         const alpha = transparency != null ? 1 - transparency : 1;
@@ -293,18 +296,24 @@ class ThreeMaterials {
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
             ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
             : Three.FrontSide;
-        const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias].join("|");
+        // only a lit triangle is tone mapped: a line shows its colour as it is (the base lit it with a constant normal), and so does the sky (it has no normals)
+        const toneMapped = lit && geometry instanceof IndexedTriangleArray3D;
+        const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
             const material = ThreeMaterials.instantiate(kind);
-            material.color.setRGB(color[0], color[1], color[2]);
+            material.color.setRGB(color[0], color[1], color[2], Three.SRGBColorSpace);
             if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
-                material.emissive.setRGB(emissive[0], emissive[1], emissive[2]);
+                // the ambient light is a light of the model: its colour is converted, as the material's, before they are multiplied
+                material.emissive.setRGB(emissive[0], emissive[1], emissive[2], Three.SRGBColorSpace).multiply(
+                    new Three.Color().setRGB(emissive[3], emissive[4], emissive[5], Three.SRGBColorSpace));
             }
             if (material instanceof Three.MeshPhongMaterial) {
-                material.specular.setRGB(highlight[0], highlight[1], highlight[2]);
-                material.shininess = highlight[3];
+                // the specular colour converted, then the factor that gives the highlight the base's peak (specularOf is linear in the colour)
+                material.specular.setRGB(highlight[0], highlight[1], highlight[2], Three.SRGBColorSpace).multiplyScalar(ThreeMaterials.specularOf(1, highlight[3]));
+                material.shininess = ThreeMaterials.shininessOf(highlight[3]);
             }
+            material.toneMapped = toneMapped;
             material.map = shown;
             material.transparent = transparent;
             material.premultipliedAlpha = transparent;

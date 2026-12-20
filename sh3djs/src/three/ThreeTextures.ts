@@ -11,15 +11,18 @@
  */
 class ThreeTextures {
     private readonly repaint: () => void;
+    private readonly anisotropy: () => number;
     private entries: ThreeTextures.Entry[] = [];
     private loadingCount = 0;
     private loadListener: ((texture: ThreeTypes.Texture) => void) | null = null;
 
     /**
-     * Creates the textures of a drawing, which asks <code>repaint</code> once each time an image that was loading is ready.
+     * Creates the textures of a drawing, which asks <code>repaint</code> once each time an image that was loading is ready. A texture is filtered
+     * anisotropically at the level <code>anisotropy</code> gives when it is made (1: none).
      */
-    public constructor(repaint: () => void) {
+    public constructor(repaint: () => void, anisotropy: () => number = (): number => 1) {
         this.repaint = repaint;
+        this.anisotropy = anisotropy;
     }
 
     /**
@@ -43,9 +46,10 @@ class ThreeTextures {
         texture.wrapS = Three.RepeatWrapping;
         texture.wrapT = Three.RepeatWrapping;
         texture.magFilter = Three.LinearFilter;
-        texture.minFilter = Three.LinearMipmapNearestFilter;
+        texture.minFilter = Three.LinearMipmapLinearFilter;
+        texture.anisotropy = this.anisotropy();
         texture.flipY = true;
-        texture.colorSpace = Three.NoColorSpace;
+        texture.colorSpace = Three.SRGBColorSpace;
         texture.matrixAutoUpdate = false;
         if (transform !== undefined) {
             texture.matrix.fromArray(transform);

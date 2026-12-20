@@ -8,7 +8,7 @@ export {
   Group, Mesh, LineSegments, Scene,
   PerspectiveCamera,
   LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial,
-  Texture, RepeatWrapping, LinearFilter, LinearMipmapNearestFilter, NoColorSpace, LinearSRGBColorSpace,
+  Texture, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, LinearSRGBColorSpace, SRGBColorSpace, NeutralToneMapping,
   FrontSide, BackSide, DoubleSide,
   ShaderChunk, ShaderMaterial,
   WebGLRenderer, WebGLRenderTarget,
