@@ -10,5 +10,5 @@ export {
   LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial,
   Texture, RepeatWrapping, LinearFilter, LinearMipmapNearestFilter, NoColorSpace, LinearSRGBColorSpace,
   FrontSide, BackSide, DoubleSide,
-  WebGLRenderer,
+  WebGLRenderer, WebGLRenderTarget,
 } from 'three';

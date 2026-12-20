@@ -8,6 +8,7 @@ declare const Three: typeof import("three");
 declare namespace ThreeTypes {
     type BufferAttribute = import("three").BufferAttribute;
     type BufferGeometry = import("three").BufferGeometry;
+    type Color = import("three").Color;
     type Group = import("three").Group;
     type DirectionalLight = import("three").DirectionalLight;
     type LineBasicMaterial = import("three").LineBasicMaterial;
@@ -18,7 +19,11 @@ declare namespace ThreeTypes {
     type MeshLambertMaterial = import("three").MeshLambertMaterial;
     type MeshPhongMaterial = import("three").MeshPhongMaterial;
     type Object3D = import("three").Object3D;
+    type PerspectiveCamera = import("three").PerspectiveCamera;
+    type RenderItem = import("three").RenderItem;
     type Scene = import("three").Scene;
     type Side = import("three").Side;
     type Texture = import("three").Texture;
+    type WebGLRenderer = import("three").WebGLRenderer;
+    type WebGLRenderTarget = import("three").WebGLRenderTarget;
 }

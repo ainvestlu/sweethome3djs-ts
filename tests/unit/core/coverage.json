@@ -8348,14 +8348,47 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/three/HTMLCanvas3D.ts": {
+    "lines": {
+      "covered": 516,
+      "total": 516
+    },
+    "branches": {
+      "covered": 104,
+      "total": 105
+    },
+    "functions": {
+      "covered": 29,
+      "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
       "covered": 325,
       "total": 325
     },
     "branches": {
-      "covered": 96,
-      "total": 97
+      "covered": 97,
+      "total": 98
     },
     "functions": {
       "covered": 18,
@@ -8387,8 +8420,8 @@
       "total": 669
     },
     "branches": {
-      "covered": 202,
-      "total": 202
+      "covered": 203,
+      "total": 203
     },
     "functions": {
       "covered": 36,
@@ -8420,8 +8453,8 @@
       "total": 211
     },
     "branches": {
-      "covered": 57,
-      "total": 57
+      "covered": 58,
+      "total": 58
     },
     "functions": {
       "covered": 13,

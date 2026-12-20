@@ -612,7 +612,7 @@ test('the model transformations reach the transform group of that name, as Java\
 test('defect 844: a transform group is deformable when its name ends with the suffix, for the piece and for the preview of the model as for the model manager', async () => {
   // base: HomePieceOfFurniture3D.js `name.indexOf(suffix) === name.length - suffix.length` missed a name that holds the suffix twice; ModelPreviewComponent.js:703 `name.lastIndexOf(suffix) ===
   // name.length - suffix.length` took every name of one letter less than the suffix (-1 is then the difference), and removed the transformation such a group of the file has
-  const page = loadScenePage(['HTMLCanvas3D.js', 'ModelPreviewComponent.js']);
+  const page = loadScenePage(['ModelPreviewComponent.js']);
   const { prototype } = page.ModelPreviewComponent;
   const moved = Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 6, 7, 1);
   const suffix = page.ModelManager.DEFORMABLE_TRANSFORM_GROUP_SUFFIX;

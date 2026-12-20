@@ -8,9 +8,16 @@
 // Ours (rulings T3-T3-n, the report of the task): the lights, the mirror and the specular highlight are Three.js's; the scene updates the world matrices of what changed only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 import { loadCore } from '../support/core.mjs';
 
-const page = loadCore({ three: true, application: ['HTMLCanvas3D.js'], stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob'] });
+const page = loadCore({ three: true, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob'] });
+// The base's drawing, kept as the class BaseHTMLCanvas3D (tests/unit/fixtures/BaseHTMLCanvas3D.js: the file Task 4 deleted), the evidence of two defects
+const BASE_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'BaseHTMLCanvas3D.js');
+vm.runInContext(fs.readFileSync(BASE_FIXTURE, 'utf8'), page, { filename: BASE_FIXTURE });
 const {
   Three, Appearance3D, IndexedTriangleArray3D, IndexedLineArray3D, ThreeTextures, ThreeMaterials, ThreeScene, Shape3D, Group3D, BranchGroup3D, SharedGroup3D, TransformGroup3D, Link3D,
   Background3D, AmbientLight3D, DirectionalLight3D, mat4, ModelLoader,
@@ -428,8 +435,8 @@ test('a removed child leaves no listener on its nodes and appearances, however d
   assert.equal(counts.added, counts.removed);
 });
 
-test('defect 845, the base: its removeNodeListeners leaves the children, transform, geometry and appearance listeners it added (evidence: the base\'s own code, which Task 4 deletes with its file)', () => {
-  const canvas = Object.create(page.HTMLCanvas3D.prototype);
+test('defect 845, the base: its removeNodeListeners leaves the children, transform, geometry and appearance listeners it added (evidence: the base\'s own code, tests/unit/fixtures/BaseHTMLCanvas3D.js)', () => {
+  const canvas = Object.create(page.BaseHTMLCanvas3D.prototype);
   // a WebGL context that accepts everything: every constant is its own name, every call answers an object
   canvas.gl = new Proxy({}, { get: (target, name) => (/^[A-Z_0-9]+$/.test(String(name)) ? String(name) : () => ({})) });
   canvas.textures = [];
@@ -725,7 +732,7 @@ function baseNormalTransform(modelView) {
     }
     return /^[A-Z_0-9]+$/.test(String(name)) ? String(name) : () => ({});
   } });
-  const canvas = Object.create(page.HTMLCanvas3D.prototype);
+  const canvas = Object.create(page.BaseHTMLCanvas3D.prototype);
   Object.assign(canvas, {
     gl, shaderProgram: { normalTransform: 'normalTransform' }, shaderCullFace: undefined, ignoreShininess: false,
     geometryAmbientColor: page.vec3.create(), shaderAmbientColor: page.vec3.create(), geometrySpecularColor: page.vec3.create(), shaderSpecularColor: page.vec3.create(),

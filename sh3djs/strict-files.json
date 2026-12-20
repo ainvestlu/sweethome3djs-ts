@@ -252,6 +252,7 @@
   "sh3djs/src/recorder/StorageURLs.ts",
   "sh3djs/src/recorder/URLContent.ts",
   "sh3djs/src/recorder/ZIPTools.ts",
+  "sh3djs/src/three/HTMLCanvas3D.ts",
   "sh3djs/src/three/ThreeMaterials.ts",
   "sh3djs/src/three/ThreeScene.ts",
   "sh3djs/src/three/ThreeTextures.ts",

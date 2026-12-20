@@ -3370,7 +3370,7 @@ follows ruling V1-FR-2.
     The same `setSupportedLanguages` compares `this.supportedLanguages != supportedLanguages` by identity too: item 45.
 15. The photo and video actions of `HomeController` (`createPhoto`, `createVideo`, `createPhotos`) and the photo and video views of
     `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29).
-16. `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
+16. *Closed by the Three.js drawing, Task 4: `HTMLCanvas3D.js` is gone (`ThreeScene` removes every listener it added, defect 845).* `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
     (`:631-644`), added for a name and so listed as a `PropertyChangeListenerProxy`; with defect 106's bridge the fix is one call,
     `getPropertyChangeListeners("COLOR")`, or reading `getListener().canvas3D` of each proxy (batch-4 item 40).
 17. *Closed in plan 4, Task 3: defects 668 and 669 (`DefaultFurnitureCatalog.ts`).* `DefaultFurnitureCatalog.js`: its `PropertyKey` has no `MODEL_FLAGS` (Java's `modelFlags`, `DefaultFurnitureCatalog.java:320`,

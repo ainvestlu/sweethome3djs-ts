@@ -25,6 +25,7 @@
     "src/types/three-global.d.ts",
     "src/three/ThreeTextures.ts",
     "src/three/ThreeMaterials.ts",
-    "src/three/ThreeScene.ts"
+    "src/three/ThreeScene.ts",
+    "src/three/HTMLCanvas3D.ts"
   ]
 }

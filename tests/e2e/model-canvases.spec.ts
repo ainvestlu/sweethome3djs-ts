@@ -44,7 +44,7 @@ const PREVIEW = (pieceName: string, textureName: string | null): string => `
     let completed = 0;
     while (completed < 3) { await frame(); completed = preview.canvas3D.isLoadingCompleted() ? completed + 1 : 0; }
     // the browser clears a WebGL canvas once it showed it: draw again, then read in the same task
-    preview.canvas3D.canvasNeededRepaint = true;
+    preview.canvas3D.repaint();
     const url = preview.canvas3D.getImage().src;
     preview.canvas3D.clear();
     canvas.remove();

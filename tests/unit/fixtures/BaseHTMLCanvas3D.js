@@ -1,5 +1,8 @@
+// The JavaScript of sh3djs/src/HTMLCanvas3D.js at 841d2e0e, the base of the plan "The 3D drawing on Three.js", Task 4, renamed BaseHTMLCanvas3D and edited only by that rename; never edited otherwise: it is the oracle.
+// tests/unit/page/ThreeScene.test.mjs and HTMLCanvas3D.test.mjs run it (HC3D:<line> cites a line of the original file at 841d2e0e, which is three lines further down here). Upstream's licence header follows.
+
 /*
- * HTMLCanvas3D.js
+ * BaseHTMLCanvas3D.js
  *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *
@@ -28,7 +31,7 @@
  * @constructor
  * @author Emmanuel Puybaret
  */
-function HTMLCanvas3D(canvasId, offscreen) {
+function BaseHTMLCanvas3D(canvasId, offscreen) {
   this.scene = null;
   this.textures = [];
   this.sharedGeometries = [];
@@ -38,7 +41,7 @@ function HTMLCanvas3D(canvasId, offscreen) {
   this.fieldOfView = Math.PI * 45 / 180;
   this.frontClipDistance = 0.1;
   this.backClipDistance = 100; 
-  this.projectionPolicy = HTMLCanvas3D.PERSPECTIVE_PROJECTION;
+  this.projectionPolicy = BaseHTMLCanvas3D.PERSPECTIVE_PROJECTION;
   this.offscreen = offscreen === true;
   
   // Initialize WebGL
@@ -113,8 +116,8 @@ function HTMLCanvas3D(canvasId, offscreen) {
     + "uniform bool  lightingEnabled;"
     + "uniform vec3  ambientColor;"
     + "uniform int   directionalLightCount;"
-    + "uniform vec3  lightDirections[" + HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "];"
-    + "uniform vec3  directionalLightColors[" + HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "];"
+    + "uniform vec3  lightDirections[" + BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "];"
+    + "uniform vec3  directionalLightColors[" + BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "];"
     + "varying vec2  varTextureCoord;"
     + "varying vec4  varVertexPosition;"
     + "varying vec3  varTransformedNormal;"
@@ -135,7 +138,7 @@ function HTMLCanvas3D(canvasId, offscreen) {
     + "        computeSpecularLightWeight = length(eyeDirection) <= 1.0001;"  // May happen under iOS even after a normalization
     + "      }"
     + ""
-    + "      for (int i = 0; i < " + HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "; i++) {" 
+    + "      for (int i = 0; i < " + BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT + "; i++) {" 
     + "        if (i >= directionalLightCount) {" 
     + "          break;" 
     + "        }" 
@@ -243,19 +246,19 @@ function HTMLCanvas3D(canvasId, offscreen) {
   this.gl.bindTexture(this.gl.TEXTURE_2D, null);
 }
 
-HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT = 16;
-HTMLCanvas3D.VEC4_DEFAULT_PLANE_S = vec4.fromValues(1, 0, 0, 0);
-HTMLCanvas3D.VEC4_DEFAULT_PLANE_T = vec4.fromValues(0, 1, 0, 0);
-HTMLCanvas3D.MAT3_IDENTITY = mat3.create();
+BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT = 16;
+BaseHTMLCanvas3D.VEC4_DEFAULT_PLANE_S = vec4.fromValues(1, 0, 0, 0);
+BaseHTMLCanvas3D.VEC4_DEFAULT_PLANE_T = vec4.fromValues(0, 1, 0, 0);
+BaseHTMLCanvas3D.MAT3_IDENTITY = mat3.create();
 
-HTMLCanvas3D.PARALLEL_PROJECTION = 0;
-HTMLCanvas3D.PERSPECTIVE_PROJECTION = 1; 
+BaseHTMLCanvas3D.PARALLEL_PROJECTION = 0;
+BaseHTMLCanvas3D.PERSPECTIVE_PROJECTION = 1; 
 
 /**
  * Returns a shader from the given source code.
  * @private
  */
-HTMLCanvas3D.prototype.createShader = function(type, source) {
+BaseHTMLCanvas3D.prototype.createShader = function(type, source) {
   var shader = this.gl.createShader(type);
   this.gl.shaderSource(shader, source);
   this.gl.compileShader(shader);
@@ -268,7 +271,7 @@ HTMLCanvas3D.prototype.createShader = function(type, source) {
 /**
  * Returns the HTML canvas associated to this component.
  */
-HTMLCanvas3D.prototype.getCanvas = function() {
+BaseHTMLCanvas3D.prototype.getCanvas = function() {
   return this.canvas;
 }
 
@@ -276,14 +279,14 @@ HTMLCanvas3D.prototype.getCanvas = function() {
  * Returns the HTML element used to view this component at screen.
  * @see #getCanvas
  */
-HTMLCanvas3D.prototype.getHTMLElement = function() {
+BaseHTMLCanvas3D.prototype.getHTMLElement = function() {
   return this.getCanvas();
 }
 
 /**
  * Returns the depth bits count in WebGL.
  */
-HTMLCanvas3D.prototype.getDepthBits = function() {
+BaseHTMLCanvas3D.prototype.getDepthBits = function() {
   return this.gl.getParameter(this.gl.DEPTH_BITS);
 }
 
@@ -291,7 +294,7 @@ HTMLCanvas3D.prototype.getDepthBits = function() {
  * Sets the field of view of this component.
  * @param {number} fieldOfView
  */
-HTMLCanvas3D.prototype.setFieldOfView = function(fieldOfView) {
+BaseHTMLCanvas3D.prototype.setFieldOfView = function(fieldOfView) {
   if (this.fieldOfView != fieldOfView) {
     this.fieldOfView = fieldOfView;
     this.repaint();
@@ -302,7 +305,7 @@ HTMLCanvas3D.prototype.setFieldOfView = function(fieldOfView) {
  * Sets the front clip distance of the frustrum.
  * @param {number} frontClipDistance
  */
-HTMLCanvas3D.prototype.setFrontClipDistance = function(frontClipDistance) {
+BaseHTMLCanvas3D.prototype.setFrontClipDistance = function(frontClipDistance) {
   if (this.frontClipDistance != frontClipDistance) {
     this.frontClipDistance = frontClipDistance;
     this.repaint();
@@ -313,7 +316,7 @@ HTMLCanvas3D.prototype.setFrontClipDistance = function(frontClipDistance) {
  * Sets the back clip distance of the frustrum.
  * @param {number} frontClipDistance
  */
-HTMLCanvas3D.prototype.setBackClipDistance = function(backClipDistance) {
+BaseHTMLCanvas3D.prototype.setBackClipDistance = function(backClipDistance) {
   if (this.backClipDistance != backClipDistance) {
     this.backClipDistance = backClipDistance;
     this.repaint();
@@ -323,14 +326,14 @@ HTMLCanvas3D.prototype.setBackClipDistance = function(backClipDistance) {
 /**
  * Returns the given transformation filled with one used to view the scene.
  */
-HTMLCanvas3D.prototype.getViewPlatformTransform = function(transform) {
+BaseHTMLCanvas3D.prototype.getViewPlatformTransform = function(transform) {
   return mat4.copy(transform, this.viewPlatformTransform);
 }
 
 /**
  * Updates the transformation used to view the scene and redraws it.
  */
-HTMLCanvas3D.prototype.setViewPlatformTransform = function(viewPlatformTransform) {
+BaseHTMLCanvas3D.prototype.setViewPlatformTransform = function(viewPlatformTransform) {
   if (this.viewPlatformTransform != viewPlatformTransform) {
     this.viewPlatformTransform = viewPlatformTransform;
     this.repaint();
@@ -342,7 +345,7 @@ HTMLCanvas3D.prototype.setViewPlatformTransform = function(viewPlatformTransform
  * @package
  * @ignore
  */
-HTMLCanvas3D.prototype.updateViewportSize = function() {
+BaseHTMLCanvas3D.prototype.updateViewportSize = function() {
   var canvasBounds;
   try {
     canvasBounds = this.canvas.getBoundingClientRect();
@@ -378,7 +381,7 @@ HTMLCanvas3D.prototype.updateViewportSize = function() {
  * @param {Node3D} scene  the scene to view in this component
  * @param onprogression   progression call back
  */
-HTMLCanvas3D.prototype.setScene = function(scene, onprogression) {
+BaseHTMLCanvas3D.prototype.setScene = function(scene, onprogression) {
   var sharedGeometries = [];
   var sceneGeometries = [];
   var backgroundGeometries = [];
@@ -414,7 +417,7 @@ HTMLCanvas3D.prototype.setScene = function(scene, onprogression) {
  * @package
  * @ignore
  */
-HTMLCanvas3D.prototype.getScene = function() {
+BaseHTMLCanvas3D.prototype.getScene = function() {
   return this.scene;
 }
 
@@ -423,7 +426,7 @@ HTMLCanvas3D.prototype.getScene = function() {
  * @param {Node3D} node
  * @private
  */
-HTMLCanvas3D.prototype.countDisplayedGeometries = function(node) {
+BaseHTMLCanvas3D.prototype.countDisplayedGeometries = function(node) {
   if (node instanceof Group3D) {
     var sceneGeometryCount = 0;
     var children = node.getChildren();
@@ -440,7 +443,7 @@ HTMLCanvas3D.prototype.countDisplayedGeometries = function(node) {
   }
 }
 
-HTMLCanvas3D.DEFAULT_APPEARANCE = new Appearance3D();
+BaseHTMLCanvas3D.DEFAULT_APPEARANCE = new Appearance3D();
 
 /**
  * Prepares the scene to be rendered, creating the required buffers and textures in WebGL.  
@@ -456,7 +459,7 @@ HTMLCanvas3D.DEFAULT_APPEARANCE = new Appearance3D();
  * @param {number}  sceneGeometryCount
  * @private
  */
-HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeometries, backgroundGeometries, background, parentLinks, lights, parentTransforms, 
+BaseHTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeometries, backgroundGeometries, background, parentLinks, lights, parentTransforms, 
                                                onprogression, sceneGeometryCount) {
   var canvas3D = this;
   if (node instanceof Group3D) {
@@ -512,7 +515,7 @@ HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeom
     }
     var nodeAppearance = node.getAppearance();
     if (!nodeAppearance) {
-      nodeAppearance = HTMLCanvas3D.DEFAULT_APPEARANCE;
+      nodeAppearance = BaseHTMLCanvas3D.DEFAULT_APPEARANCE;
     }
     var texture = null;
     if (nodeAppearance.getTextureImage()) {
@@ -544,7 +547,7 @@ HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeom
                 // Retrieve possibly updated appearance and texture
                 var nodeAppearance = node.getAppearance();
                 if (!nodeAppearance) {
-                  nodeAppearance = HTMLCanvas3D.DEFAULT_APPEARANCE;
+                  nodeAppearance = BaseHTMLCanvas3D.DEFAULT_APPEARANCE;
                 }
                 var texture = null;
                 if (nodeAppearance.getTextureImage()) {
@@ -558,7 +561,7 @@ HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeom
           });
     }
 
-    if (nodeAppearance !== HTMLCanvas3D.DEFAULT_APPEARANCE) {
+    if (nodeAppearance !== BaseHTMLCanvas3D.DEFAULT_APPEARANCE) {
       nodeAppearance.addPropertyChangeListener(
           {
             propertyChange : function(ev) {
@@ -651,7 +654,7 @@ HTMLCanvas3D.prototype.prepareScene = function(node, sharedGeometries, sceneGeom
  * @returns {mat4}
  * @private
  */
-HTMLCanvas3D.prototype.getTransformFromRoot = function(node) {
+BaseHTMLCanvas3D.prototype.getTransformFromRoot = function(node) {
   var transform = mat4.create();
   if (node instanceof TransformGroup3D) {
     node.getTransform(transform);
@@ -679,7 +682,7 @@ HTMLCanvas3D.prototype.getTransformFromRoot = function(node) {
  * @param {mat4}    transform
  * @private
  */
-HTMLCanvas3D.prototype.prepareGeometry = function(nodeGeometry, nodeAppearance, texture, node,
+BaseHTMLCanvas3D.prototype.prepareGeometry = function(nodeGeometry, nodeAppearance, texture, node,
                                                   sharedGeometries, sceneGeometries, backgroundGeometries, background, 
                                                   parentLinks, transform) {
   var geometry = null;
@@ -796,7 +799,7 @@ HTMLCanvas3D.prototype.prepareGeometry = function(nodeGeometry, nodeAppearance, 
  * @param {mat4}    parentTransforms
  * @private  
  */
-HTMLCanvas3D.prototype.updateChildrenTransformation = function(node, geometries, parentLinks, lights, parentTransforms) {
+BaseHTMLCanvas3D.prototype.updateChildrenTransformation = function(node, geometries, parentLinks, lights, parentTransforms) {
   var canvas3D = this;
   if (node instanceof Group3D) {
     if (node instanceof TransformGroup3D) {
@@ -852,7 +855,7 @@ HTMLCanvas3D.prototype.updateChildrenTransformation = function(node, geometries,
  * @param {Array}   lights
  * @private  
  */
-HTMLCanvas3D.prototype.removeDisplayedItems = function(node, sharedGeometries, geometries, lights) {
+BaseHTMLCanvas3D.prototype.removeDisplayedItems = function(node, sharedGeometries, geometries, lights) {
   if (node instanceof Group3D) {
     var children = node.getChildren();
     for (var i = 0; i < children.length; i++) {
@@ -899,7 +902,7 @@ HTMLCanvas3D.prototype.removeDisplayedItems = function(node, sharedGeometries, g
  * @param {Node3D}  node
  * @private  
  */
-HTMLCanvas3D.prototype.removeNodeListeners = function(node) {
+BaseHTMLCanvas3D.prototype.removeNodeListeners = function(node) {
   var listeners = node.getPropertyChangeListeners();
   for (var i = 0; i < listeners.length; i++) {
     if (listeners [i].canvas3D === this) {
@@ -928,7 +931,7 @@ HTMLCanvas3D.prototype.removeNodeListeners = function(node) {
  * @return {WebGLTexture} a texture object
  * @private
  */
-HTMLCanvas3D.prototype.prepareTexture = function(textureImage) {
+BaseHTMLCanvas3D.prototype.prepareTexture = function(textureImage) {
   if (textureImage.url !== undefined) {
     // Search whether texture already exists
     for (var i = 0; i < this.textures.length; i++) {
@@ -961,14 +964,14 @@ HTMLCanvas3D.prototype.prepareTexture = function(textureImage) {
   }
 }
 
-HTMLCanvas3D.resizeTransparentTextures = true;
+BaseHTMLCanvas3D.resizeTransparentTextures = true;
 
 /**
  * @private
  */
-HTMLCanvas3D.prototype.bindTextureAndRepaint = function(texture, bindOnly) {
+BaseHTMLCanvas3D.prototype.bindTextureAndRepaint = function(texture, bindOnly) {
   if ((!Appearance3D.isPowerOfTwo(texture.image.naturalWidth) || !Appearance3D.isPowerOfTwo(texture.image.naturalHeight)) 
-      && (!texture.image.transparent || HTMLCanvas3D.resizeTransparentTextures)) {
+      && (!texture.image.transparent || BaseHTMLCanvas3D.resizeTransparentTextures)) {
     // From https://www.khronos.org/webgl/wiki/WebGL_and_OpenGL_Differences#Non-Power_of_Two_Texture_Support
     // Scale up the texture image to the next highest power of two dimensions
     var canvas = document.createElement("canvas");
@@ -1003,7 +1006,7 @@ HTMLCanvas3D.prototype.bindTextureAndRepaint = function(texture, bindOnly) {
 /**
  * @private
  */
-HTMLCanvas3D.prototype.bindTexture = function(texture) {
+BaseHTMLCanvas3D.prototype.bindTexture = function(texture) {
   this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
   this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, true);
   this.gl.pixelStorei(this.gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -1026,7 +1029,7 @@ HTMLCanvas3D.prototype.bindTexture = function(texture) {
 /**
  * @private
  */
-HTMLCanvas3D.prototype.prepareBuffer = function(data, indices) {
+BaseHTMLCanvas3D.prototype.prepareBuffer = function(data, indices) {
   if (indices.length > 0 && data.length > 0) {
     // Create buffer from data without indices
     var buffer = this.gl.createBuffer();
@@ -1047,7 +1050,7 @@ HTMLCanvas3D.prototype.prepareBuffer = function(data, indices) {
  * Draws the prepared scene at screen.
  * @private
  */
-HTMLCanvas3D.prototype.drawScene = function() {
+BaseHTMLCanvas3D.prototype.drawScene = function() {
   this.gl.viewport(0, 0, this.viewportWidth, this.viewportHeight);
   var backgroundColor = getComputedStyle(this.canvas).backgroundColor;
   if (backgroundColor == "") {
@@ -1084,9 +1087,9 @@ HTMLCanvas3D.prototype.drawScene = function() {
       }
     }
     this.gl.uniform1i(this.shaderProgram.directionalLightCount, directionalLightCount);
-    if (directionalLightCount < HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT) {
-      // Complete arrays to HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT
-      var emptyArray = new Array((HTMLCanvas3D.MAX_DIRECTIONAL_LIGHT - directionalLightCount) * 3);
+    if (directionalLightCount < BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT) {
+      // Complete arrays to BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT
+      var emptyArray = new Array((BaseHTMLCanvas3D.MAX_DIRECTIONAL_LIGHT - directionalLightCount) * 3);
       // No fill method in IE
       for (var j = 0; j < emptyArray.length; j++) {
 	    emptyArray [j] = 0;
@@ -1101,7 +1104,7 @@ HTMLCanvas3D.prototype.drawScene = function() {
     var verticalFieldOfView = 2 * Math.atan(this.viewportHeight / this.viewportWidth * Math.tan(this.fieldOfView / 2));
     // First draw background geometries (contained in a unit sphere)
     var projectionTransform = mat4.create();
-    if (this.projectionPolicy === HTMLCanvas3D.PARALLEL_PROJECTION) {
+    if (this.projectionPolicy === BaseHTMLCanvas3D.PARALLEL_PROJECTION) {
       mat4.ortho(projectionTransform, -1., 1., -1., 1., 0.001, 1.);
     } else {
       mat4.perspective(projectionTransform, verticalFieldOfView, this.viewportWidth / this.viewportHeight, 
@@ -1181,7 +1184,7 @@ HTMLCanvas3D.prototype.drawScene = function() {
  * Draws the given shape geometry.
  * @private
  */
-HTMLCanvas3D.prototype.drawGeometry = function(geometry, viewPlatformInvertedTransform, ambientLightColor, 
+BaseHTMLCanvas3D.prototype.drawGeometry = function(geometry, viewPlatformInvertedTransform, ambientLightColor, 
                                                lightingEnabled, textureEnabled, transparencyEnabled) {
   // Call face management methods only if cullFace changed from previous geometry  
   if (geometry.cullFace !== this.shaderCullFace) {
@@ -1278,8 +1281,8 @@ HTMLCanvas3D.prototype.drawGeometry = function(geometry, viewPlatformInvertedTra
       }
     } else if (geometry.textureCoordinatesBuffer === null) {
       // Default way to generate missing texture coordinates
-      this.gl.uniform4fv(this.shaderProgram.planeS, HTMLCanvas3D.VEC4_DEFAULT_PLANE_S);
-      this.gl.uniform4fv(this.shaderProgram.planeT, HTMLCanvas3D.VEC4_DEFAULT_PLANE_T);
+      this.gl.uniform4fv(this.shaderProgram.planeS, BaseHTMLCanvas3D.VEC4_DEFAULT_PLANE_S);
+      this.gl.uniform4fv(this.shaderProgram.planeT, BaseHTMLCanvas3D.VEC4_DEFAULT_PLANE_T);
       // Call uniform1i only if textureCoordinatesGenerated changed from previous geometry
       if (!this.shaderTextureCoordinatesGenerated) {
         this.shaderTextureCoordinatesGenerated = true;
@@ -1294,7 +1297,7 @@ HTMLCanvas3D.prototype.drawGeometry = function(geometry, viewPlatformInvertedTra
     }
     var geometryTextureTransform = geometry.textureTransform !== undefined 
         ? geometry.textureTransform 
-        : HTMLCanvas3D.MAT3_IDENTITY;
+        : BaseHTMLCanvas3D.MAT3_IDENTITY;
     // Call uniformMatrix3fv only if geometryTextureTransform changed from previous geometry
     if (!mat3.exactEquals(this.shaderTextureTransform, geometryTextureTransform)) {
       mat3.copy(this.shaderTextureTransform, geometryTextureTransform);
@@ -1363,14 +1366,14 @@ HTMLCanvas3D.prototype.drawGeometry = function(geometry, viewPlatformInvertedTra
  * Returns the last measured number of frames drawn by second by this component.
  * @return {number}
  */
-HTMLCanvas3D.prototype.getFramesPerSecond = function() {
+BaseHTMLCanvas3D.prototype.getFramesPerSecond = function() {
   return this.framesPerSecond;
 }
 
 /**
  * Repaints as soon as possible the scene of this component.
  */
-HTMLCanvas3D.prototype.repaint = function() {
+BaseHTMLCanvas3D.prototype.repaint = function() {
   if (!this.canvasNeededRepaint) {
     this.canvasNeededRepaint = true;
     if (!this.offscreen) {
@@ -1393,12 +1396,12 @@ HTMLCanvas3D.prototype.repaint = function() {
  * @param {mat4} transform
  * @param {number} [aspect] image aspect ratio (width / height)
  */
-HTMLCanvas3D.prototype.getVirtualWorldToImageTransform = function(transform, aspect) {
+BaseHTMLCanvas3D.prototype.getVirtualWorldToImageTransform = function(transform, aspect) {
   if (aspect === undefined) {
     aspect = this.viewportWidth / this.viewportHeight;
   }
   var verticalFieldOfView = 2 * Math.atan(Math.tan(this.fieldOfView / 2) / aspect);
-  if (this.projectionPolicy === HTMLCanvas3D.PARALLEL_PROJECTION) {
+  if (this.projectionPolicy === BaseHTMLCanvas3D.PARALLEL_PROJECTION) {
     mat4.ortho(transform, -1., 1., -1., 1., this.frontClipDistance, this.backClipDistance);
   } else {
     mat4.perspective(transform, verticalFieldOfView, aspect, this.frontClipDistance, this.backClipDistance);
@@ -1409,7 +1412,7 @@ HTMLCanvas3D.prototype.getVirtualWorldToImageTransform = function(transform, asp
 /**
  * Returns <code>true</code> if all data of the scene are ready to be displayed.
  */
-HTMLCanvas3D.prototype.isLoadingCompleted = function() {
+BaseHTMLCanvas3D.prototype.isLoadingCompleted = function() {
   return this.isTextureLoadingCompleted(this.backgroundGeometries)
       && this.isTextureLoadingCompleted(this.sceneGeometries);
 }
@@ -1418,7 +1421,7 @@ HTMLCanvas3D.prototype.isLoadingCompleted = function() {
  * Returns <code>true</code> if all the textures used by the given geometries are loaded.
  * @private
  */
-HTMLCanvas3D.prototype.isTextureLoadingCompleted = function(geometries) {
+BaseHTMLCanvas3D.prototype.isTextureLoadingCompleted = function(geometries) {
   for (var i = 0; i < geometries.length; i++) {
     var texture = geometries [i].texture;
     if (texture !== undefined 
@@ -1435,7 +1438,7 @@ HTMLCanvas3D.prototype.isTextureLoadingCompleted = function(geometries) {
  * @param {function} [observer] a function that will receive the generated image as parameter.
  * @return {Image} the image of the canvas
  */
-HTMLCanvas3D.prototype.getImage = function(observer) {
+BaseHTMLCanvas3D.prototype.getImage = function(observer) {
   // Return image with possible missing texture images
   if (this.canvasNeededRepaint) {
     this.drawScene();
@@ -1463,7 +1466,7 @@ HTMLCanvas3D.prototype.getImage = function(observer) {
 /**
  * Frees buffers and other resources used by this component.
  */
-HTMLCanvas3D.prototype.clear = function() {
+BaseHTMLCanvas3D.prototype.clear = function() {
   for (var i = 0; i < this.textures.length; i++) {
     delete this.textures [i].src;
     this.gl.deleteTexture(this.textures [i]);
@@ -1495,7 +1498,7 @@ HTMLCanvas3D.prototype.clear = function() {
  * Frees buffers used by the given geometries.
  * @private
  */
-HTMLCanvas3D.prototype.clearGeometries = function(geometries) {
+BaseHTMLCanvas3D.prototype.clearGeometries = function(geometries) {
   for (var i = 0; i < geometries.length; i++) {
     this.clearGeometryBuffers(geometries [i]);
   }
@@ -1506,7 +1509,7 @@ HTMLCanvas3D.prototype.clearGeometries = function(geometries) {
  * Frees buffers used by the given geometry.
  * @private
  */
-HTMLCanvas3D.prototype.clearGeometryBuffers = function(geometry) {
+BaseHTMLCanvas3D.prototype.clearGeometryBuffers = function(geometry) {
   this.gl.deleteBuffer(geometry.vertexBuffer);
   if (geometry.textureCoordinatesBuffer !== null
       && geometry.texture !== undefined) {
@@ -1521,14 +1524,14 @@ HTMLCanvas3D.prototype.clearGeometryBuffers = function(geometry) {
  * Sets the projection policy of this component.
  * @param {number} projectionPolicy PARALLEL_PROJECTION or PERSPECTIVE_PROJECTION 
  */
-HTMLCanvas3D.prototype.setProjectionPolicy = function(projectionPolicy) {
+BaseHTMLCanvas3D.prototype.setProjectionPolicy = function(projectionPolicy) {
   this.projectionPolicy = projectionPolicy;
 }
 
 /**
  * Sets whether shininess should be taken into account by the shader or not.
  */
-HTMLCanvas3D.prototype.setIgnoreShininess = function(ignoreShininess) {
+BaseHTMLCanvas3D.prototype.setIgnoreShininess = function(ignoreShininess) {
   this.ignoreShininess = ignoreShininess;
   this.repaint();
 }
@@ -1539,7 +1542,7 @@ HTMLCanvas3D.prototype.setIgnoreShininess = function(ignoreShininess) {
  * @param {number} y
  * @return {Node3D}
  */
-HTMLCanvas3D.prototype.getClosestShapeAt = function(x, y) {
+BaseHTMLCanvas3D.prototype.getClosestShapeAt = function(x, y) {
   // Inspired from http://coffeesmudge.blogspot.fr/2013/08/implementing-picking-in-webgl.html
   if (this.pickingFrameBuffer === undefined) {
     this.pickingFrameBuffer = this.gl.createFramebuffer();

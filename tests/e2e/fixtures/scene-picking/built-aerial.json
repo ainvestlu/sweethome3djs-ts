@@ -10,7 +10,7 @@
     [null,null,null,["wall",3],["wall",0],["wall",0],null,null,["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",1],null,null,null],
     [null,null,null,["wall",3],["wall",3],["wall",0],["door-or-window",1],["door-or-window",1],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",0],["wall",1],["wall",1],null,null,null],
     [null,null,["wall",3],["wall",3],["wall",3],["room",0],["room",0],["room",0],["room",0],["room",0],null,null,null,null,null,["wall",1],["wall",1],["wall",1],null,null],
-    [null,null,["wall",3],["wall",3],["wall",3],["room",0],["room",0],["room",0],["room",0],["room",0],null,null,null,null,null,["wall",1],["wall",1],["wall",1],null,null],
+    [null,null,["wall",3],["wall",3],["wall",3],["room",0],["room",0],["room",0],["room",0],["room",0],null,null,null,null,["polyline",0],["wall",1],["wall",1],["wall",1],null,null],
     [null,null,["wall",3],["wall",3],["wall",3],["room",0],["room",0],["room",0],["room",0],["room",0],null,null,null,null,null,["wall",1],["wall",1],["wall",1],null,null],
     [null,null,["wall",3],["wall",3],null,["room",0],["room",0],["room",0],["room",0],["room",0],null,null,["piece",0],null,null,null,["wall",1],["wall",1],null,null],
     [null,["wall",3],["wall",3],["wall",3],["room",0],["room",0],["room",0],["room",0],["room",0],["room",0],null,null,["piece",0],["piece",0],["piece",0],null,["wall",1],["wall",1],["wall",1],null],

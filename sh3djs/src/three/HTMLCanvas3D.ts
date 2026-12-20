@@ -1,0 +1,516 @@
+/*
+ * Converted from Sweet Home 3D JS 7.5.2's HTMLCanvas3D.js (its WebGL 1 shader and its own drawing replaced), modified for sweethome3djs-ts (docs/FORK.md);
+ * upstream's header follows.
+ *
+ * HTMLCanvas3D.js
+ *
+ * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+
+/**
+ * Creates a canvas 3D bound to HTML canvas with the given id, which draws the scene with Three.js on WebGL 2 (the scene graph as Three.js objects is
+ * {@link ThreeScene}'s, the materials {@link ThreeMaterials}', the textures {@link ThreeTextures}'). The cameras of the two passes (the background, then the scene)
+ * get the matrices of the base's drawing as they are (HTMLCanvas3D.js at 841d2e0e, 1050-1110, 1396-1410), the pick is a one pixel draw of flat colours.
+ * @param canvasId  the value of the id attribute of the canvas bound to this component or the canvas itself
+ * @param offscreen  <code>true</code> if the canvas is never shown: nothing is drawn until an image is asked for
+ * @author Emmanuel Puybaret
+ */
+class HTMLCanvas3D {
+    public static readonly PARALLEL_PROJECTION: number = 0;
+    public static readonly PERSPECTIVE_PROJECTION: number = 1;
+
+    private readonly canvas: HTMLCanvasElement;
+    private readonly offscreen: boolean;
+    private readonly gl: WebGL2RenderingContext;
+    private renderer: HTMLCanvas3D.Renderer;
+    private readonly textures: ThreeTextures;
+    private readonly materials: ThreeMaterials;
+    private readonly threeScene: ThreeScene;
+    private readonly camera: ThreeTypes.PerspectiveCamera;
+    private scene: Node3D | null = null;
+    private fieldOfView: number = Math.PI * 45 / 180;
+    private frontClipDistance = 0.1;
+    private backClipDistance = 100;
+    private projectionPolicy: number = HTMLCanvas3D.PERSPECTIVE_PROJECTION;
+    private viewPlatformTransform: Float32Array = mat4.create();
+    private viewportWidth = -1;
+    private viewportHeight = -1;
+    private canvasNeededRepaint = false;
+    private listening = false;
+    private zOrders: Record<number, number> = {};
+    private viewInverse: Float32Array = mat4.create();
+
+    public constructor(canvasId: string | HTMLCanvasElement, offscreen?: boolean) {
+        this.offscreen = offscreen === true;
+        const element = typeof canvasId === "string" ? document.getElementById(canvasId) : canvasId;
+        if (!(element instanceof HTMLCanvasElement)) {
+            throw new Error("No canvas");
+        }
+        this.canvas = element;
+        const gl = this.canvas.getContext("webgl2");
+        if (gl == null) {
+            throw "No WebGL";
+        }
+        this.gl = gl;
+        this.renderer = HTMLCanvas3D.createRenderer(this.canvas, gl);
+        this.configure();
+        this.listen();
+        this.camera = new Three.PerspectiveCamera();
+        this.camera.matrixAutoUpdate = false;
+        this.camera.matrixWorldAutoUpdate = false;
+        const repaint = (): void => this.repaint();
+        this.textures = new ThreeTextures(repaint);
+        this.materials = new ThreeMaterials(this.textures);
+        this.threeScene = new ThreeScene(this.materials, repaint);
+        this.updateViewportSize();
+    }
+
+    /**
+     * Returns the HTML element used to view this component at screen.
+     */
+    public getHTMLElement(): HTMLCanvasElement {
+        return this.canvas;
+    }
+
+    /**
+     * Returns the depth bits count in WebGL.
+     */
+    public getDepthBits(): number {
+        const bits: unknown = this.gl.getParameter(this.gl.DEPTH_BITS);
+        return typeof bits === "number" ? bits : 0;
+    }
+
+    /**
+     * Sets the field of view of this component.
+     */
+    public setFieldOfView(fieldOfView: number): void {
+        if (this.fieldOfView !== fieldOfView) {
+            this.fieldOfView = fieldOfView;
+            this.repaint();
+        }
+    }
+
+    /**
+     * Sets the front clip distance of the frustrum.
+     */
+    public setFrontClipDistance(frontClipDistance: number): void {
+        if (this.frontClipDistance !== frontClipDistance) {
+            this.frontClipDistance = frontClipDistance;
+            this.repaint();
+        }
+    }
+
+    /**
+     * Sets the back clip distance of the frustrum.
+     */
+    public setBackClipDistance(backClipDistance: number): void {
+        if (this.backClipDistance !== backClipDistance) {
+            this.backClipDistance = backClipDistance;
+            this.repaint();
+        }
+    }
+
+    /**
+     * Returns the given transformation filled with one used to view the scene.
+     */
+    public getViewPlatformTransform(transform: Float32Array): Float32Array {
+        return mat4.copy(transform, this.viewPlatformTransform);
+    }
+
+    /**
+     * Updates the transformation used to view the scene and redraws it.
+     */
+    public setViewPlatformTransform(viewPlatformTransform: Float32Array): void {
+        if (this.viewPlatformTransform !== viewPlatformTransform) {
+            this.viewPlatformTransform = viewPlatformTransform;
+            this.repaint();
+        }
+    }
+
+    /**
+     * Updates the viewport size from HTML canvas size.
+     */
+    public updateViewportSize(): void {
+        let width: number;
+        let height: number;
+        const bounds = this.canvas.getBoundingClientRect();
+        const visible = bounds.width !== 0 && bounds.height !== 0;
+        if (visible) {
+            width = bounds.width;
+            height = bounds.height;
+        } else {
+            // May happen for offscreen or invisible canvas
+            width = this.canvas.width;
+            height = this.canvas.height;
+        }
+        if (this.viewportWidth !== width || this.viewportHeight !== height) {
+            this.viewportWidth = width;
+            this.viewportHeight = height;
+            this.renderer.setSize(width, height, false);
+            if (visible) {
+                this.repaint();
+            }
+        }
+    }
+
+    /**
+     * Displays the given scene in the canvas.
+     * @param scene  the scene to view in this component
+     * @param onprogression  progression call back
+     */
+    public setScene(scene: Node3D, onprogression?: (part: string, info: string, percentage: number) => void): void {
+        this.listen();
+        this.threeScene.setRoot(scene, onprogression);
+        this.scene = scene;
+        if (this.offscreen) {
+            this.canvasNeededRepaint = true;
+            if (onprogression !== undefined) {
+                onprogression(ModelLoader.BINDING_MODEL, "", 1);
+            }
+        } else {
+            setTimeout((): void => {
+                if (onprogression !== undefined) {
+                    onprogression(ModelLoader.BINDING_MODEL, "", 1);
+                }
+                this.drawScene();
+            }, 0);
+        }
+    }
+
+    /**
+     * Returns the scene viewed in this component.
+     */
+    public getScene(): Node3D | null {
+        return this.scene;
+    }
+
+    /**
+     * Repaints as soon as possible the scene of this component: one frame, however many repaints were asked before it is drawn.
+     */
+    public repaint(): void {
+        if (!this.canvasNeededRepaint) {
+            this.canvasNeededRepaint = true;
+            if (!this.offscreen) {
+                requestAnimationFrame((): void => {
+                    if (this.canvasNeededRepaint) {
+                        this.drawScene();
+                        this.canvasNeededRepaint = false;
+                    }
+                });
+            }
+        }
+    }
+
+    /**
+     * Returns <code>mat4</code> filled with the transformation used to obtain pixel point from virtual world coordinates.
+     * @param aspect  image aspect ratio (width / height)
+     */
+    public getVirtualWorldToImageTransform(transform: Float32Array, aspect?: number): Float32Array {
+        const ratio = aspect !== undefined ? aspect : this.viewportWidth / this.viewportHeight;
+        const verticalFieldOfView = 2 * Math.atan(Math.tan(this.fieldOfView / 2) / ratio);
+        if (this.projectionPolicy === HTMLCanvas3D.PARALLEL_PROJECTION) {
+            mat4.ortho(transform, -1, 1, -1, 1, this.frontClipDistance, this.backClipDistance);
+        } else {
+            mat4.perspective(transform, verticalFieldOfView, ratio, this.frontClipDistance, this.backClipDistance);
+        }
+        return transform;
+    }
+
+    /**
+     * Returns <code>true</code> if all data of the scene are ready to be displayed.
+     */
+    public isLoadingCompleted(): boolean {
+        return this.textures.isLoadingCompleted();
+    }
+
+    /**
+     * Creates an image of canvas content.
+     * @param observer  a function that will receive the generated image as parameter.
+     * @return the image of the canvas
+     */
+    public getImage(observer?: (image: HTMLImageElement) => void): HTMLImageElement {
+        // Return image with possible missing texture images
+        if (this.canvasNeededRepaint) {
+            this.drawScene();
+            this.canvasNeededRepaint = false;
+        }
+        const image = new Image();
+        image.crossOrigin = "anonymous";
+        let imageLoadingListener: (() => void) | undefined;
+        if (observer !== undefined) {
+            const observed = observer;
+            imageLoadingListener = (): void => {
+                image.removeEventListener("load", imageLoadingListener as () => void);
+                observed(image);
+            };
+            image.addEventListener("load", imageLoadingListener);
+        }
+        image.src = this.canvas.toDataURL();
+        if (image.width !== 0 && imageLoadingListener !== undefined) {
+            imageLoadingListener();
+        }
+        return image;
+    }
+
+    /**
+     * Frees buffers and other resources used by this component: the scene, the materials and the textures of Three.js, and its renderer, which is made again
+     * so that the component and its canvas stay usable (a new scene can be set; so can a new component on the same canvas).
+     */
+    public clear(): void {
+        this.threeScene.dispose();
+        this.textures.dispose();
+        this.unlisten();
+        this.renderer.dispose();
+        this.renderer = HTMLCanvas3D.createRenderer(this.canvas, this.gl);
+        this.configure();
+        this.renderer.setSize(this.viewportWidth, this.viewportHeight, false);
+        this.scene = null;
+        this.repaint();
+    }
+
+    /**
+     * Sets the projection policy of this component.
+     * @param projectionPolicy  PARALLEL_PROJECTION or PERSPECTIVE_PROJECTION
+     */
+    public setProjectionPolicy(projectionPolicy: number): void {
+        this.projectionPolicy = projectionPolicy;
+    }
+
+    /**
+     * Returns the closest shape displayed at client coordinates (x, y) among the displayed objects, or <code>null</code>: the pickable objects are drawn,
+     * each in the flat colour of its number, in a target of one pixel (the pixel under the point), and the colour of that pixel is read.
+     */
+    public getClosestShapeAt(x: number, y: number): Shape3D | null {
+        const bounds = this.canvas.getBoundingClientRect();
+        if (this.scene == null || this.gl.isContextLost() || !(x >= bounds.left && y >= bounds.top && x < bounds.right && y < bounds.bottom)) {
+            return null;
+        }
+        const width = this.canvas.width;
+        const height = this.canvas.height;
+        const pixelX = Math.min(width - 1, Math.floor((x - bounds.left) / bounds.width * width));
+        const pixelY = Math.min(height - 1, Math.floor((y - bounds.top) / bounds.height * height));
+        const target = new Three.WebGLRenderTarget(1, 1, {depthBuffer: true, stencilBuffer: false});
+        const swaps: HTMLCanvas3D.Swap[] = [];
+        const hidden: ThreeTypes.Object3D[] = [];
+        const nodes: Shape3D[] = [];
+        // white, what a pixel that was not drawn holds
+        const pixel = Uint8Array.of(255, 255, 255, 255);
+        try {
+            this.threeScene.forEachPickable((object: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D): void => {
+                const index = nodes.length;
+                const flat = object instanceof Three.LineSegments ? new Three.LineBasicMaterial() : new Three.MeshBasicMaterial();
+                flat.color.setRGB(((index >>> 16) & 0xFF) / 255, ((index >>> 8) & 0xFF) / 255, (index & 0xFF) / 255);
+                flat.side = object.material.side;
+                swaps.push({object: object, material: object.material, flat: flat});
+                object.material = flat;
+                nodes.push(node);
+            });
+            // What is not pickable (the panes of glass, for one) is not drawn, as in the base: a pick goes through it
+            const drawn: ThreeTypes.Object3D[] = swaps.map((swap) => swap.object);
+            this.threeScene.scene.traverse((object: ThreeTypes.Object3D): void => {
+                if ((object instanceof Three.Mesh || object instanceof Three.LineSegments) && object.visible && drawn.indexOf(object) < 0) {
+                    object.visible = false;
+                    hidden.push(object);
+                }
+            });
+            // The projection of the scene (the aspect of the canvas), cropped to the pixel: x and y of the clip coordinates are those of the pixel's centre
+            // (which maps to the centre of the target), times the size of the canvas
+            const projection = this.getVirtualWorldToImageTransform(mat4.create(), width / height);
+            const centerX = (2 * (pixelX + 0.5) / width) - 1;
+            const centerY = 1 - 2 * (pixelY + 0.5) / height;
+            const cropped = mat4.fromValues(
+                width, 0, 0, 0,
+                0, height, 0, 0,
+                0, 0, 1, 0,
+                -centerX * width, -centerY * height, 0, 1);
+            mat4.mul(cropped, cropped, projection);
+            const inverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
+            if (inverse != null) {
+                this.setCamera(cropped, this.viewPlatformTransform, inverse);
+                this.renderer.setRenderTarget(target);
+                this.renderer.setClearColor(HTMLCanvas3D.NO_PICK, 1);
+                this.renderer.clear(true, true, false);
+                this.renderer.render(this.threeScene.scene, this.camera);
+                this.renderer.readRenderTargetPixels(target, 0, 0, 1, 1, pixel);
+            }
+        } finally {
+            this.renderer.setRenderTarget(null);
+            for (const object of hidden) {
+                object.visible = true;
+            }
+            for (const swap of swaps) {
+                swap.object.material = swap.material;
+                swap.flat.dispose();
+            }
+            target.dispose();
+        }
+        const found = pixel[0] * 65536 + pixel[1] * 256 + pixel[2];
+        return found !== 0xFFFFFF && found < nodes.length ? nodes[found] : null;
+    }
+
+    // --- The drawing ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    /** The colour that no object has: the clear colour of the picking target (white). */
+    private static readonly NO_PICK: number = 0xFFFFFF;
+
+    /**
+     * Makes the renderer draw in what the base did: no automatic clear (the two passes clear by hand), no conversion of the colours, the opaque objects in the order of
+     * the scene (the base's) and the transparent ones from the farthest to the closest by the centre of their shape's bounds.
+     */
+    private configure(): void {
+        this.renderer.autoClear = false;
+        this.renderer.outputColorSpace = Three.LinearSRGBColorSpace;
+        this.renderer.setOpaqueSort((a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem): number => a.id - b.id);
+        this.renderer.setTransparentSort((a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem): number => {
+            const difference = this.zOrderOf(a.object) - this.zOrderOf(b.object);
+            return difference !== 0 && !isNaN(difference) ? difference : a.id - b.id;
+        });
+    }
+
+    /**
+     * Asks for a frame when the browser gives the graphics context back after losing it: Three.js builds its buffers and textures again by itself.
+     */
+    private readonly restored = (): void => {
+        this.repaint();
+    };
+
+    private listen(): void {
+        if (!this.listening) {
+            this.listening = true;
+            this.canvas.addEventListener("webglcontextrestored", this.restored);
+        }
+    }
+
+    private unlisten(): void {
+        if (this.listening) {
+            this.listening = false;
+            this.canvas.removeEventListener("webglcontextrestored", this.restored);
+        }
+    }
+
+    /**
+     * Returns the depth of the centre of the bounds of the shape of <code>object</code> in the view of the frame being drawn (HTMLCanvas3D.js 1139-1158).
+     */
+    private zOrderOf(object: ThreeTypes.Object3D): number {
+        let zOrder = this.zOrders[object.id];
+        if (zOrder === undefined) {
+            const bounds = this.threeScene.getNode(object).getBounds();
+            const lower = vec3.create();
+            const upper = vec3.create();
+            bounds.getLower(lower);
+            bounds.getUpper(upper);
+            const world = mat4.mul(mat4.create(), this.viewInverse, object.matrixWorld.elements);
+            const x = (lower[0] + upper[0]) / 2;
+            const y = (lower[1] + upper[1]) / 2;
+            const z = (lower[2] + upper[2]) / 2;
+            zOrder = world[2] * x + world[6] * y + world[10] * z + world[14];
+            this.zOrders[object.id] = zOrder;
+        }
+        return zOrder;
+    }
+
+    private setCamera(projection: Float32Array, view: Float32Array, viewInverse: Float32Array): void {
+        this.camera.projectionMatrix.fromArray(projection);
+        this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
+        this.camera.matrixWorld.fromArray(view);
+        this.camera.matrixWorldInverse.fromArray(viewInverse);
+    }
+
+    /**
+     * Returns the red, green, blue and alpha (0 to 1) of the background of the canvas, which is the colour the frame is cleared to.
+     */
+    private backgroundColor(): number[] {
+        let css = getComputedStyle(this.canvas).backgroundColor;
+        if (css === "") {
+            css = this.canvas.style.backgroundColor;
+        }
+        const match = /^rgba?\(\s*([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)(?:[\s,/]+([0-9.]+))?\s*\)$/.exec(css);
+        if (match == null) {
+            return [0, 0, 0, 1];
+        }
+        // The base divided by 256 (HTMLCanvas3D.js 1056), so that white clears to 255/256: kept
+        return [Number(match[1]) / 256, Number(match[2]) / 256, Number(match[3]) / 256, match[4] !== undefined ? Number(match[4]) : 1];
+    }
+
+    /**
+     * Draws the prepared scene at screen: the background with its own projection, then the scene above it.
+     */
+    private drawScene(): void {
+        const color = this.backgroundColor();
+        this.renderer.setClearColor(new Three.Color(color[0], color[1], color[2]), color[3]);
+        this.renderer.clear(true, true, false);
+        const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
+        if (this.scene != null && viewInverse != null) {
+            this.viewInverse = viewInverse;
+            this.zOrders = {};
+            // Convert horizontal field of view to vertical
+            const verticalFieldOfView = 2 * Math.atan(this.viewportHeight / this.viewportWidth * Math.tan(this.fieldOfView / 2));
+            // First draw background geometries (contained in a unit sphere), seen from the centre
+            const projection = mat4.create();
+            if (this.projectionPolicy === HTMLCanvas3D.PARALLEL_PROJECTION) {
+                mat4.ortho(projection, -1, 1, -1, 1, 0.001, 1);
+            } else {
+                mat4.perspective(projection, verticalFieldOfView, this.viewportWidth / this.viewportHeight, 0.001, 1);
+            }
+            const backgroundTransform = mat4.clone(this.viewPlatformTransform);
+            backgroundTransform[12] = 0;
+            backgroundTransform[13] = 0;
+            backgroundTransform[14] = 0;
+            const backgroundInverse = mat4.invert(mat4.create(), backgroundTransform);
+            if (backgroundInverse != null) {
+                this.setCamera(projection, backgroundTransform, backgroundInverse);
+                this.renderer.render(this.threeScene.background, this.camera);
+            }
+            // Reset depth buffer to draw the scene above background
+            this.renderer.clearDepth();
+            this.setCamera(this.getVirtualWorldToImageTransform(projection), this.viewPlatformTransform, viewInverse);
+            this.renderer.render(this.threeScene.scene, this.camera);
+        }
+    }
+}
+
+namespace HTMLCanvas3D {
+    /** What the drawing uses of Three.js's renderer (the class itself has all of it): a seam for the tests, which draw with a renderer that records its calls. */
+    export interface Renderer {
+        autoClear: boolean;
+        outputColorSpace: string;
+        setSize(width: number, height: number, updateStyle?: boolean): void;
+        setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
+        clear(color?: boolean, depth?: boolean, stencil?: boolean): void;
+        clearDepth(): void;
+        render(scene: ThreeTypes.Scene, camera: ThreeTypes.PerspectiveCamera): void;
+        setRenderTarget(target: ThreeTypes.WebGLRenderTarget | null): void;
+        readRenderTargetPixels(target: ThreeTypes.WebGLRenderTarget, x: number, y: number, width: number, height: number, buffer: Uint8Array): void;
+        setOpaqueSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
+        setTransparentSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
+        dispose(): void;
+    }
+
+    /** An object of the scene shown with the flat material of its pick, and the material it has. */
+    export interface Swap {
+        object: ThreeTypes.Mesh | ThreeTypes.LineSegments;
+        material: ThreeTypes.Material;
+        flat: ThreeTypes.MeshBasicMaterial | ThreeTypes.LineBasicMaterial;
+    }
+
+    /**
+     * Makes the renderer of a canvas that has a WebGL 2 context: the context is the one made with the browser's default attributes (anti-aliasing included, as the
+     * base's), and Three.js is given it.
+     */
+    export let createRenderer: (canvas: HTMLCanvasElement, context: WebGL2RenderingContext) => Renderer =
+        (canvas: HTMLCanvasElement, context: WebGL2RenderingContext): Renderer => new Three.WebGLRenderer({canvas: canvas, context: context});
+}
