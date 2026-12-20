@@ -31,11 +31,16 @@ const worldOf = (object) => Array.from(object.matrixWorld.elements);
 
 /** The geometries made by Three.js in this test file, with the number of times each was disposed. */
 const geometries = new Map();
+/** The attributes that Three.js's renderer would delete from the GPU: `WebGLGeometries.destroyGeometry` (three/src/renderers/webgl/WebGLGeometries.js) removes each attribute a geometry holds when it is disposed. */
+const removedAttributes = new Set();
 const setAttribute = Three.BufferGeometry.prototype.setAttribute;
 Three.BufferGeometry.prototype.setAttribute = function (name, attribute) {
   if (!geometries.has(this)) {
     geometries.set(this, 0);
-    this.addEventListener('dispose', () => geometries.set(this, geometries.get(this) + 1));
+    this.addEventListener('dispose', () => {
+      geometries.set(this, geometries.get(this) + 1);
+      Object.values(this.attributes).forEach((a) => removedAttributes.add(a));
+    });
   }
   return setAttribute.call(this, name, attribute);
 };
@@ -43,6 +48,7 @@ Three.BufferGeometry.prototype.setAttribute = function (name, attribute) {
 /** A scene of a page with the repaints it asks, the textures, and every texture made (disposed once each when the scene lets them go). */
 function setup() {
   geometries.clear();
+  removedAttributes.clear();
   const repaints = { count: 0 };
   const repaint = () => { repaints.count++; };
   const textures = new ThreeTextures(repaint);
@@ -125,7 +131,7 @@ test('a shape of several geometries is one object for each, triangles as meshes 
   assert.equal(objects.length, 3);
   assert.deepEqual(objects.map((o) => o.isLineSegments === true), [false, true, false]);
   objects.forEach((o) => assert.equal(threeScene.getNode(o), node));
-  assert.ok(objects[1].material instanceof Three.LineBasicMaterial);
+  assert.ok(objects[1].material instanceof Three.MeshLambertMaterial, 'a line is lit as the base lit it (HC3D:778-780)');
 });
 
 test('a shape with no appearance is drawn with the default one, a geometry with no index gives nothing (prepareBuffer, HC3D:1029-1044), and neither does one with no vertex', () => {
@@ -534,8 +540,8 @@ test('the appearance listener: each property of HC3D:561-619 changes the mesh of
   };
   change(() => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => {});
   change(() => appearance.setDiffuseColor([0.1, 0.2, 0.3]), (o) => near([o.material.color.r, o.material.color.g, o.material.color.b], [0.1, 0.2, 0.3]));
-  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [0.9]));
-  change(() => appearance.setShininess(50), (o) => assert.equal(o.material.shininess, 50));
+  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [(0.9 * 4 / 61 - Math.pow(2, -5.55473 - 6.98316)) / (1 - Math.pow(2, -5.55473 - 6.98316))], 'specular for the shininess 30 of the appearance'));
+  change(() => appearance.setShininess(50), (o) => assert.equal(o.material.shininess, 200));
   change(() => appearance.setTransparency(0.5), (o) => assert.equal(o.material.opacity, 0.5));
   change(() => appearance.setIllumination(0), (o) => assert.ok(o.material instanceof Three.MeshBasicMaterial));
   change(() => appearance.setIllumination(1), (o) => assert.ok(o.material instanceof Three.MeshPhongMaterial));
@@ -645,4 +651,133 @@ test('dispose() leaves no listener on any node or appearance and no geometry or 
   appearances.forEach((a) => a.setDiffuseColor([0.3, 0.3, 0.3]));
   assert.equal(repaints.count, 0);
   threeScene.dispose();
+});
+
+// --- Fix round 1 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+test('finding 1: a mesh with generated texture coordinates has its own geometry, and disposing it deletes no buffer that another mesh of the same geometry draws with (two pieces of one model, base HC3D:686-700)', () => {
+  const { threeScene } = setup();
+  const common = triangles();
+  const textured = new Appearance3D();
+  textured.setTextureImage(picture());
+  textured.setTextureCoordinatesGeneration({ planeS: [1, 0, 0, 0], planeT: [0, 1, 0, 0] });
+  const group = new Group3D();
+  group.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);
+  const withTexture = shape(textured, common);
+  const plain = shape(new Appearance3D(), common);
+  group.addChild(withTexture);
+  group.addChild(plain);
+  threeScene.setRoot(branch(group));
+  const [textureMesh, plainMesh] = meshesOf(threeScene.scene);
+  assert.notEqual(textureMesh.geometry, plainMesh.geometry);
+  const drawnByPlain = Object.values(plainMesh.geometry.attributes);
+  assert.ok(drawnByPlain.length >= 2);
+  // a change of the texture of the first: its own geometry goes (Three.js's renderer deletes the attributes that geometry holds)
+  textured.setTextureCoordinatesGeneration({ planeS: [2, 0, 0, 0], planeT: [0, 2, 0, 0] });
+  for (const attribute of drawnByPlain) {
+    assert.equal(removedAttributes.has(attribute), false, 'a buffer the other mesh draws with was deleted by the change of the texture');
+  }
+  assert.ok(removedAttributes.size > 0, 'the own geometry of the first was disposed with its own uv');
+  textured.setTextureImage(null);
+  for (const attribute of drawnByPlain) {
+    assert.equal(removedAttributes.has(attribute), false, 'nor by the end of the texture');
+  }
+  // the removal of the textured shape
+  textured.setTextureImage(picture());
+  textured.setTextureCoordinatesGeneration({ planeS: [1, 0, 0, 0], planeT: [0, 1, 0, 0] });
+  group.removeChild(withTexture);
+  for (const attribute of drawnByPlain) {
+    assert.equal(removedAttributes.has(attribute), false, 'nor by the removal of the shape');
+  }
+  // and when the last mesh goes, the buffers go with it
+  group.removeChild(plain);
+  for (const attribute of drawnByPlain) {
+    assert.equal(removedAttributes.has(attribute), true);
+  }
+});
+
+test('finding 6: a line is lit as the base lit it (HC3D:778-780: a line\'s normalBuffer is undefined, not null) with the normal (1, 1, 1) of the shader (HC3D:91-103, 1254-1256), unless its illumination is below 1; the flip and the cull face change nothing for it', () => {
+  const { threeScene } = setup();
+  const flipped = new Appearance3D();
+  flipped.setBackFaceNormalFlip(true);
+  flipped.setCullFace(Appearance3D.CULL_NONE);
+  const unlit = new Appearance3D();
+  unlit.setIllumination(0);
+  threeScene.setRoot(branch(shape(new Appearance3D(), lines()), shape(flipped, lines()), shape(unlit, lines())));
+  const [litLine, flippedLine, unlitLine] = meshesOf(threeScene.scene);
+  for (const line of [litLine, flippedLine]) {
+    assert.ok(line.isLineSegments);
+    assert.ok(line.material instanceof Three.MeshLambertMaterial);
+    assert.deepEqual(Array.from(line.geometry.attributes.normal.array), [1, 1, 1, 1, 1, 1]);
+    assert.equal(line.geometry.attributes.position.count, 2, 'a line is not doubled');
+    assert.equal(line.material.side, Three.FrontSide);
+  }
+  assert.ok(unlitLine.material instanceof Three.LineBasicMaterial);
+  assert.equal(unlitLine.geometry.attributes.normal, undefined);
+});
+
+/** The base's `drawGeometry` (HC3D:1184-1360) run with a gl that records the matrices it is given: what the base sent the shader as `normalTransform`. */
+function baseNormalTransform(modelView) {
+  const captured = [];
+  const gl = new Proxy({}, { get: (target, name) => {
+    if (name === 'uniformMatrix3fv') {
+      return (location, transpose, value) => { if (location === 'normalTransform') captured.push(Array.from(value)); };
+    }
+    return /^[A-Z_0-9]+$/.test(String(name)) ? String(name) : () => ({});
+  } });
+  const canvas = Object.create(page.HTMLCanvas3D.prototype);
+  Object.assign(canvas, {
+    gl, shaderProgram: { normalTransform: 'normalTransform' }, shaderCullFace: undefined, ignoreShininess: false,
+    geometryAmbientColor: page.vec3.create(), shaderAmbientColor: page.vec3.create(), geometrySpecularColor: page.vec3.create(), shaderSpecularColor: page.vec3.create(),
+    geometryDiffuseColor: page.vec3.create(), shaderDiffuseColor: page.vec3.fromValues(1, 1, 1), geometryModelViewTransform: mat4.create(), shaderModelViewTransform: mat4.create(),
+    geometryNormalTransform: page.mat3.create(), shaderNormalTransform: page.mat3.create(), shaderLightingEnabled: true, shaderShininess: 1, shaderIgnoreNormal: false,
+    shaderBackFaceNormalFlip: false, shaderTextureCoordinatesGenerated: false, shaderUseTextures: false, shaderAlpha: 1,
+  });
+  canvas.drawGeometry({ transform: modelView, mode: 'TRIANGLES', backFaceNormalFlip: false, textureCoordinatesBuffer: null, vertexCount: 3, vertexBuffer: {}, normalBuffer: {} },
+    mat4.create(), [0, 0, 0], true, true, true);
+  assert.equal(captured.length, 1);
+  return captured[0];
+}
+
+/** The inverse transpose of the upper 3 x 3 of a column-major 4 x 4 matrix, as cofactors over the determinant (Java 3D lights a normal with it). */
+function inverseTranspose3(m) {
+  const a = [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]];
+  const cof = (r, c) => {
+    const rows = [0, 1, 2].filter((i) => i !== r);
+    const cols = [0, 1, 2].filter((i) => i !== c);
+    return ((r + c) % 2 === 0 ? 1 : -1) * (a[rows[0]][cols[0]] * a[rows[1]][cols[1]] - a[rows[0]][cols[1]] * a[rows[1]][cols[0]]);
+  };
+  const det = a[0][0] * cof(0, 0) + a[0][1] * cof(0, 1) + a[0][2] * cof(0, 2);
+  // column-major: element (r, c) at c * 3 + r
+  const out = [];
+  for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < 3; r++) {
+      out.push(cof(r, c) / det);
+    }
+  }
+  return out;
+}
+
+test('defect 847: a normal is transformed by the inverse transpose of the model matrix, as Java 3D does, where the base used the 3 x 3 of the model-view matrix itself (HC3D:1247-1251), which tilts the normals of a piece scaled differently along its axes', () => {
+  const c = Math.cos(Math.PI / 6);
+  const s = Math.sin(Math.PI / 6);
+  // a rotation of 30 degrees about z after a scale of 2, 1, 1: the matrix of a model normalised then stretched to the width of its piece (HomePieceOfFurniture3D.ts:216-219)
+  const matrix = [2 * c, 2 * s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const reference = inverseTranspose3(matrix);
+  // the head: Three.js's own normal matrix of a mesh of the scene, from the model-view matrix it draws with
+  const { threeScene } = setup();
+  threeScene.setRoot(branch(transformGroup(matrix, shape(new Appearance3D(), triangles()))));
+  const [mesh] = meshesOf(threeScene.scene);
+  mesh.modelViewMatrix.copy(mesh.matrixWorld);
+  mesh.normalMatrix.getNormalMatrix(mesh.modelViewMatrix);
+  near(Array.from(mesh.normalMatrix.elements), reference, 'Three.js lights a normal with the inverse transpose');
+  // the base: the matrix itself, which is not the inverse transpose
+  const baseMatrix = baseNormalTransform(matrix);
+  near(baseMatrix, [2 * c, 2 * s, 0, -s, c, 0, 0, 0, 1], 'the base sent the 3 x 3 of the model-view matrix');
+  assert.ok(baseMatrix.some((v, i) => Math.abs(v - reference[i]) > 0.1), 'and that is not what Java 3D uses');
+  // the effect on the normal (1, 1, 0) of a piece stretched twice along x: the base tilts it toward the stretched axis
+  const stretched = [2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const along = (m3, n) => { const v = [m3[0] * n[0] + m3[3] * n[1], m3[1] * n[0] + m3[4] * n[1]]; const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; };
+  near(along(baseNormalTransform(stretched), [1, 1]), [0.8944272, 0.4472136], 'the base');
+  near(along(inverseTranspose3(stretched), [1, 1]), [0.4472136, 0.8944272], 'Java 3D');
 });

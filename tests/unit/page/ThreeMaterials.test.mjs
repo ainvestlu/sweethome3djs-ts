@@ -49,6 +49,8 @@ const near = (actual, expected, message) => {
   assert.equal(actual.length, expected.length, message);
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-6, `${message}: ${actual} != ${expected}`));
 };
+/** The specular colour part that gives Three.js's highlight the base's peak: (f0 * 4 / (2 s + 1) - p) / (1 - p), p being Schlick's term of F_Schlick at the peak (bsdfs.glsl.js: exp2((-5.55473 * dotVH - 6.98316) * dotVH), dotVH = 1). */
+const expectedSpecular = (f0, shininess) => { const p = Math.pow(2, -5.55473 - 6.98316); return Math.max(0, (f0 * 4 / (2 * shininess + 1) - p) / (1 - p)); };
 const disposedCount = (object) => {
   const state = { count: 0 };
   object.addEventListener('dispose', () => { state.count++; });
@@ -81,7 +83,9 @@ test('the class follows the appearance and the geometry: Phong for lit triangles
   lit.setIllumination(1);
   assert.ok(make(lit).material instanceof Three.MeshLambertMaterial);
   assert.ok(make(new Appearance3D(), trianglesWithoutNormals()).material instanceof Three.MeshBasicMaterial);
-  assert.ok(make(new Appearance3D(), lines()).material instanceof Three.LineBasicMaterial);
+  // a line is lit too (HC3D:778-780: its normalBuffer is undefined, which is not null; the shader lights it with the normal (1, 1, 1), HC3D:91-103), unless its illumination is below 1
+  assert.ok(make(new Appearance3D(), lines()).material instanceof Three.MeshLambertMaterial);
+  assert.ok(make(phong, lines()).material instanceof Three.MeshPhongMaterial);
   const textured = new Appearance3D();
   textured.setIllumination(0);
   assert.ok(make(textured, lines()).material instanceof Three.LineBasicMaterial);
@@ -111,8 +115,9 @@ test('ignoreShininess turns every Phong material into a Lambert one, and back (H
   materials.setIgnoreShininess(false);
   assert.ok(mesh.material instanceof Three.MeshPhongMaterial);
   assert.notEqual(mesh.material, lambert);
-  near([mesh.material.shininess], [20], 'shininess');
-  near(colour(mesh.material.specular), [0.5, 0.5, 0.5], 'specular');
+  // the parameters that give Three.js's highlight the base's (shininess 4 s, specular (f0 * 4 / (2 s + 1) - p) / (1 - p): the test of the specular highlight below)
+  near([mesh.material.shininess], [80], 'shininess');
+  near(colour(mesh.material.specular), [expectedSpecular(0.5, 20), expectedSpecular(0.5, 20), expectedSpecular(0.5, 20)], 'specular');
   // a material made when the shininess is ignored is Lambert's from the start
   materials.setIgnoreShininess(true);
   assert.ok(make(appearance).material instanceof Three.MeshLambertMaterial);
@@ -233,8 +238,8 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) upda
   };
   changed('AMBIENT_COLOR', () => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => near(colour(material.emissive), [0.5, 0.5, 0.5], 'ambient'));
   changed('DIFFUSE_COLOR', () => appearance.setDiffuseColor([0.7, 0.6, 0.5]), () => near(colour(material.color), [0.7, 0.6, 0.5], 'diffuse'));
-  changed('SPECULAR_COLOR', () => appearance.setSpecularColor([0.9, 0.8, 0.7]), () => near(colour(material.specular), [0.9, 0.8, 0.7], 'specular'));
-  changed('SHININESS', () => appearance.setShininess(64), () => near([material.shininess], [64], 'shininess'));
+  changed('SPECULAR_COLOR', () => appearance.setSpecularColor([0.9, 0.8, 0.7]), () => near(colour(material.specular), [expectedSpecular(0.9, 20), expectedSpecular(0.8, 20), expectedSpecular(0.7, 20)], 'specular for the shininess 20 the appearance has at this point'));
+  changed('SHININESS', () => appearance.setShininess(64), () => near([material.shininess], [256], 'shininess'));
   changed('TRANSPARENCY', () => appearance.setTransparency(0.5), () => { assert.equal(material.transparent, true); near([material.opacity], [0.5], 'opacity'); });
   changed('TRANSPARENCY', () => appearance.setTransparency(undefined), () => { assert.equal(material.transparent, false); near([material.opacity], [1], 'opacity'); });
   changed('TEXTURE_IMAGE', () => appearance.setTextureImage(image()), () => { assert.ok(material.map instanceof Three.Texture); near(colour(material.color), [1, 1, 1], 'white'); });
@@ -414,4 +419,47 @@ test('a texture whose image is still decoding is drawn with the diffuse colour, 
   assert.ok(mesh.material.map.version > 0);
   near(colour(mesh.material.color), [1, 1, 1], 'white with the map');
   assert.equal(repaints.count, 1);
+});
+
+/** The highlight of the base's shader for N = V = (0, 0, 1) and a light at the angle `theta` from N: reflect(-L, N).E is cos(theta) (HC3D:145-146, no factor for N.L), times the specular colour. */
+const baseHighlight = (theta, shininess, specular) => specular * Math.pow(Math.max(Math.cos(theta), 0), shininess);
+/** The highlight of Three.js r187 for the same geometry, written from its shaders (bsdfs.glsl.js BRDF_BlinnPhong, D_BlinnPhong, G_BlinnPhong_Implicit, F_Schlick; lights_phong_pars_fragment.glsl.js RE_Direct_BlinnPhong), with the light colour times the intensity PI of the scene. */
+const threeHighlight = (theta, shininess, specular) => {
+  const dotNL = Math.max(Math.cos(theta), 0);
+  const dotNH = Math.cos(theta / 2);
+  const dotVH = Math.cos(theta / 2);
+  const fresnel = Math.pow(2, (-5.55473 * dotVH - 6.98316) * dotVH);
+  const F = specular * (1 - fresnel) + fresnel;
+  const D = (1 / Math.PI) * (shininess / 2 + 1) * Math.pow(dotNH, shininess);
+  return Math.PI * dotNL * F * 0.25 * D;
+};
+/** The angle (degrees) at which a highlight falls to half its peak. */
+const halfWidth = (highlight) => {
+  let low = 0;
+  let high = Math.PI / 2;
+  for (let i = 0; i < 60; i++) {
+    const middle = (low + high) / 2;
+    if (highlight(middle) > highlight(0) / 2) low = middle; else high = middle;
+  }
+  return low * 180 / Math.PI;
+};
+
+test('finding 3: the specular highlight of the material is the base\'s: its peak and its width at the shininess values 1, 16, 64 and 128, from the base\'s shader formula (HC3D:144-153) against the formula of Three.js r187 with the material\'s own parameters', () => {
+  const { make } = setup();
+  const measured = [];
+  for (const shininess of [1, 16, 64, 128]) {
+    const appearance = new Appearance3D();
+    appearance.setSpecularColor([0.5, 0.5, 0.5]);
+    appearance.setShininess(shininess);
+    const material = make(appearance).material;
+    const base = (theta) => baseHighlight(theta, shininess, 0.5);
+    const head = (theta) => threeHighlight(theta, material.shininess, material.specular.r);
+    const peakRatio = head(0) / base(0);
+    const widthRatio = halfWidth(head) / halfWidth(base);
+    measured.push([shininess, peakRatio.toFixed(4), widthRatio.toFixed(4)]);
+    assert.ok(Math.abs(peakRatio - 1) < 0.005, `the peak at shininess ${shininess}: ${peakRatio}`);
+    // the lobes are Phong's of the angle 2 b against Blinn's of the angle b: equal for a narrow highlight, and a little narrower at 1 (see the report)
+    assert.ok(Math.abs(widthRatio - 1) < (shininess === 1 ? 0.3 : 0.03), `the half-width at shininess ${shininess}: ${widthRatio}`);
+  }
+  assert.equal(measured.length, 4);
 });

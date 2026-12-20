@@ -322,7 +322,7 @@ class ThreeScene {
         mesh.removeFromParent();
         this.materials.release(mesh);
         if (entry.own != null) {
-            entry.own.dispose();
+            ThreeScene.disposeOwn(entry.own);
         }
         delete this.meshes[mesh.id];
         const index = this.pickables.indexOf(entry);
@@ -346,13 +346,15 @@ class ThreeScene {
             generation = appearance.getTextureCoordinatesGeneration();
             uv = generation != null ? "generated" : "coordinates";
         }
-        const key = `${orientation.negated ? 1 : 0}${orientation.doubled ? 1 : 0}${uv}${generation != null ? Array.prototype.join.call(generation.planeS, ",") + ";" + Array.prototype.join.call(generation.planeT, ",") : ""}`;
+        // A lit line has the constant normal the base's shader gave it (HTMLCanvas3D.js 91-103, 1254-1256)
+        const litLine = entry.mesh instanceof Three.LineSegments && this.materials.isLit(entry.mesh);
+        const key = `${orientation.negated ? 1 : 0}${orientation.doubled ? 1 : 0}${litLine ? 1 : 0}${uv}${generation != null ? Array.prototype.join.call(generation.planeS, ",") + ";" + Array.prototype.join.call(generation.planeT, ",") : ""}`;
         if (key === entry.key) {
             return;
         }
         entry.key = key;
         if (entry.own != null) {
-            entry.own.dispose();
+            ThreeScene.disposeOwn(entry.own);
             entry.own = null;
         }
         const buffers = entry.buffers;
@@ -365,6 +367,8 @@ class ThreeScene {
             geometry.setAttribute("position", ThreeScene.attribute(buffers, "position", buffers.positions, 3, false, doubled));
             if (normals != null && lit) {
                 geometry.setAttribute("normal", ThreeScene.attribute(buffers, "normal", normals, 3, orientation.negated, doubled));
+            } else if (litLine) {
+                geometry.setAttribute("normal", ThreeScene.attribute(buffers, "lineNormal", ThreeScene.constantNormals(buffers), 3, false, false));
             }
             if (generation != null && uv === "generated") {
                 // The coordinates depend on the appearance: this mesh has its own geometry, which shares the other buffers
@@ -378,6 +382,16 @@ class ThreeScene {
             }
         }
         entry.mesh.geometry = geometry;
+    }
+
+    /**
+     * Disposes the geometry that a mesh has of its own (one with generated texture coordinates). It holds the position and normal attributes that the other meshes of the
+     * same geometry draw with, and Three.js's renderer deletes every attribute a disposed geometry holds, so it lets them go first.
+     */
+    private static disposeOwn(own: ThreeTypes.BufferGeometry): void {
+        own.deleteAttribute("position");
+        own.deleteAttribute("normal");
+        own.dispose();
     }
 
     // --- The buffers of a geometry ------------------------------------------------------------------------------------------------------------------------------------------
@@ -396,7 +410,7 @@ class ThreeScene {
         if (positions == null) {
             return null;
         }
-        const buffers: ThreeScene.Buffers = {geometry: geometry, refs: 1, shared: shared, positions: positions, normals: null, texCoords: null, attributes: {}, arrays: {}, geometries: {}};
+        const buffers: ThreeScene.Buffers = {geometry: geometry, refs: 1, shared: shared, positions: positions, normals: null, texCoords: null, ones: null, attributes: {}, arrays: {}, geometries: {}};
         if (geometry instanceof IndexedTriangleArray3D && geometry.normals !== undefined && geometry.normalIndices !== undefined) {
             buffers.normals = ThreeScene.deindex(geometry.normals, geometry.normalIndices, count, 3);
         }
@@ -476,6 +490,19 @@ class ThreeScene {
             buffers.attributes[key] = attribute;
         }
         return attribute;
+    }
+
+    /**
+     * Returns the normal (1, 1, 1) of each vertex, which the base's shader gave a line (HTMLCanvas3D.js 91-103).
+     */
+    private static constantNormals(buffers: ThreeScene.Buffers): Float32Array {
+        if (buffers.ones == null) {
+            buffers.ones = new Float32Array(buffers.positions.length);
+            for (let i = 0; i < buffers.ones.length; i++) {
+                buffers.ones[i] = 1;
+            }
+        }
+        return buffers.ones;
     }
 
     /**
@@ -625,6 +652,7 @@ namespace ThreeScene {
         positions: Float32Array;
         normals: Float32Array | null;
         texCoords: Float32Array | null;
+        ones: Float32Array | null;
         attributes: Record<string, ThreeTypes.BufferAttribute>;
         arrays: Record<string, Float32Array>;
         geometries: Record<string, ThreeTypes.BufferGeometry>;
