@@ -38,7 +38,7 @@ test('ascii-check exits 0 for an ASCII file, 1 with the lines on stderr for a no
 });
 
 test('--bundles checks every bundle of ASCII_BUNDLES in a dist/lib folder and names the bundle of each line: the committed ones pass, one non-ASCII byte in any of them fails, an unreadable one exits 2 (P3b-I)', () => {
-  assert.deepEqual(ASCII_BUNDLES, ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js']);
+  assert.deepEqual(ASCII_BUNDLES, ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js', 'three.min.js']);
   const dist = fileURLToPath(new URL('../../sh3djs/dist/lib', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'ascii-bundles-'));
   try {

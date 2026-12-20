@@ -26,6 +26,7 @@
 //   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
 //                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
 //                                        PlanComponent.js); not measured by c8, which reports the core only
+//   loadCore({ three: true })            the same, also running lib/three.min.js (the committed build, the global `Three`)
 //   loadCore({ prepare })                the same, after prepare(context) has run on the new global object, before any script of the
 //                                        page (the test of the runtime floor removes a built-in there, as an older browser lacks it)
 //   plain(value), pageArray(page, value) move arrays between the test's realm and the page's (see each)
@@ -62,10 +63,13 @@ const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
 // The last script of the page the harness runs: the compiled core and view projects (with the hand-written view sources, not run, after them)
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
+const THREE_SCRIPT = 'lib/three.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
 // order (bin/lib/build-dist.mjs: the files at the top of sh3djs/lib/ are copied as they are, the others are minified from
 // these sources; minifying does not change what the code does)
 export const SOURCES = {
+  // Three.js, built by bin/lib/build-three.mjs: the committed dist file, run only by a suite that asks for it (loadCore's `three` option)
+  'lib/three.min.js': [],
   // the compiled projects alone (the bridges, the zip library), which loadCore() runs; the logic project's script is CORE_SCRIPT
   ...Object.fromEntries(PROJECTS.filter((project) => `lib/${project.script}` !== CORE_SCRIPT).map((project) => [`lib/${project.script}`, []])),
 };
@@ -199,13 +203,14 @@ export function loadWorker() {
 /**
  * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
  * order. Each call starts from scratch.
- * @param {{ application?: string[], stubs?: string[], prepare?: (context: import('node:vm').Context) => void }} [options]
+ * @param {{ application?: string[], stubs?: string[], prepare?: (context: import('node:vm').Context) => void, three?: boolean }} [options]
  *   application: hand-written sources of sh3djs/src/ to run after the core, a subset of the ones sweethome3d.min.js appends to it, in
  *   that order (a test needing one names it); stubs: optional browser stubs of browser-stubs.mjs to install before the page's scripts
- *   run (a test needing one names it); prepare: run on the new global object after the stubs, before the page's scripts
+ *   run (a test needing one names it); prepare: run on the new global object after the stubs, before the page's scripts;
+ *   three: also run lib/three.min.js (the global `Three`; sh3djs/dist, as built), which the core's own tests do not need
  * @returns {import('node:vm').Context}
  */
-export function loadCore({ application = [], stubs = [], prepare = () => {} } = {}) {
+export function loadCore({ application = [], stubs = [], prepare = () => {}, three = false } = {}) {
   const order = applicationSources();
   let previous = -1;
   for (const file of application) {
@@ -223,6 +228,12 @@ export function loadCore({ application = [], stubs = [], prepare = () => {} } = 
   installBrowserStubs(context, stubs);
   prepare(context);
   for (const script of pageScripts()) {
+    if (script === THREE_SCRIPT) {
+      if (three) {
+        run(context, fs.readFileSync(path.join(SH3DJS, 'dist', script), 'utf8'), path.join(SH3DJS, 'dist', script));
+      }
+      continue;
+    }
     runScript(context, script);
   }
   for (const file of application) {

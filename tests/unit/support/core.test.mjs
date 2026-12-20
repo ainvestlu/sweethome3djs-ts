@@ -40,6 +40,12 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
       assert.ok(fs.existsSync(path.join(ROOT, 'sh3djs/lib', name)), `${name} is not at the top of sh3djs/lib`);
       continue;
     }
+    if (script === 'lib/three.min.js') {
+      // bundled from sh3djs/src/three/three-entry.mjs by bin/lib/build-three.mjs, no hand-written file here
+      assert.deepEqual(files, []);
+      assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
+      continue;
+    }
     const project = PROJECTS.find((p) => `lib/${p.script}` === script);
     if (project) {
       // a compiled project alone (tsconfig.<project>.json), which loadCore() runs from its compiled script
@@ -53,6 +59,11 @@ test('SOURCES agrees with bin/lib/build-dist.mjs and the committed dist', () => 
     assert.ok(build.includes(`minify(${dir}('${base}')`), `build-dist.mjs does not minify ${files[0]} into ${name}`);
     assert.ok(build.includes(`write('${name}'`), `build-dist.mjs does not write ${name}`);
   }
+});
+
+test('loadCore runs lib/three.min.js only when asked: without the option the page has no Three, with it the global Three of revision 187', () => {
+  assert.equal(vm.runInContext('typeof Three', loadCore()), 'undefined');
+  assert.equal(vm.runInContext('Three.REVISION', loadCore({ three: true })), '187');
 });
 
 test('pageObject makes an Object of the page realm holding the entries; pageError an Error of that realm', () => {

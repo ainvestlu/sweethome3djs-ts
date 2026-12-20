@@ -8,11 +8,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The bundles of dist/lib that hold ASCII only (measured at the base of plan 3b): the bridges, the zip library, the recorder worker, graphics2d
- * and the triangulator. Not sweethome3d.min.js: the compiled logic project, JSViewFactory.js and toolkit.js hold raw accented letters in
+ * The bundles of dist/lib that hold ASCII only (measured at the base of plan 3b): the bridges, the zip library, the recorder worker, graphics2d,
+ * the triangulator and three.min.js (esbuild --charset=ascii). Not sweethome3d.min.js: the compiled logic project, JSViewFactory.js and toolkit.js hold raw accented letters in
  * their regexes and strings.
  */
-export const ASCII_BUNDLES = ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js'];
+export const ASCII_BUNDLES = ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js', 'three.min.js'];
 
 /** The lines of <bytes> (a Buffer) holding a byte above 0x7F, each as [its 1-based number, its text decoded as UTF-8]. */
 export function nonAsciiLines(bytes) {

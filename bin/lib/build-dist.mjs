@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PROJECTS, projectFiles } from './core-files.mjs';
 import { SHARED_HELPERS, implicitGlobalProblems, sharedNameProblems } from './global-names.mjs';
+import { threeScript } from './build-three.mjs';
 import { chainProblems, listedOrderProblems, loadOrderProblems, pageScripts, transpiledParts } from './load-order.mjs';
 
 const VERSION = '7.5.2';
@@ -215,6 +216,7 @@ const sourceFiles = (project) => {
   return files;
 };
 const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
+const three = threeScript();
 const PART_BUILDERS = {
   // each file of the bridges, zip, recorder, logic, graphics2d, triangulator and view projects is a part (carry item 78, P3b-G, P3c-G)
   'lib/core.min.js': () => transpiledParts(ROOT, sourceFiles('bridges')),
@@ -227,6 +229,8 @@ const PART_BUILDERS = {
     ...transpiledParts(ROOT, sourceFiles('view')),
     ...APPLICATION_SOURCES.map(sourcePart),
   ],
+  // Three.js: a library of its own (bin/lib/build-three.mjs), no part of ours reads a global of it while loading
+  'lib/three.min.js': () => [{ name: 'lib/three.min.js', text: three.toString('latin1') }],
   'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
 };
 // each script's parts are made once: the page's check and the worker's chain both read them
@@ -247,6 +251,8 @@ const workerParts = WORKER_SCRIPTS.flatMap((script) => BUNDLE_PARTS[script]());
 const workerLoad = [...loadOrderProblems(workerParts), ...chainProblems(workerParts, Object.keys(BUNDLE_PARTS).filter((s) => !WORKER_SCRIPTS.includes(s)).flatMap((s) => BUNDLE_PARTS[s]()),
   `the worker's chain (${WORKER_SCRIPTS.join(', ')})`)];
 if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does not load:\n${workerLoad.join('\n')}`);
+// Three.js (the global `Three`, loaded before the application)
+write('three.min.js', three);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
   minify(Buffer.concat([read(corePath), read(viewPath), ...APPLICATION_SOURCES.map(src)]),

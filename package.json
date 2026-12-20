@@ -22,6 +22,7 @@
     "c8": "12.0.0",
     "esbuild": "0.25.12",
     "java-parser": "3.0.1",
+    "three": "0.187.0",
     "typescript": "5.9.3"
   },
   "overrides": {
