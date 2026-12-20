@@ -53,7 +53,7 @@ class HTMLCanvas3D {
     private canvasNeededRepaint = false;
     private listening = false;
     private zOrders: Record<number, number> = {};
-    private flats: Record<number, ThreeTypes.ShaderMaterial> = {};
+    private flats: Record<string, ThreeTypes.ShaderMaterial> = {};
     /** The picture of the last pick (the number of the object drawn at each pixel), kept, as the base keeps its own, until the view changes: a mouse that moves over a view that does not change draws once. */
     private pickImage: HTMLCanvas3D.PickImage | null = null;
     private viewInverse: Float32Array = mat4.create();
@@ -282,7 +282,7 @@ class HTMLCanvas3D {
         this.threeScene.dispose();
         this.textures.dispose();
         for (const side of Object.keys(this.flats)) {
-            this.flats[Number(side)].dispose();
+            this.flats[side].dispose();
         }
         this.flats = {};
         this.pickImage = null;
@@ -375,7 +375,7 @@ class HTMLCanvas3D {
             // Each pickable object is drawn with the one flat material of its side (made once, kept for the next pick) in the colour of its number, which its own
             // onBeforeRender puts in the material's uniform just before the object is drawn
             swaps.forEach((swap: HTMLCanvas3D.Swap, index: number): void => {
-                const flat = this.flatMaterial(swap.material.side);
+                const flat = this.flatMaterial(swap.material.side, swap.material.polygonOffset);
                 swap.object.visible = true;
                 swap.object.material = flat;
                 swap.object.onBeforeRender = (): void => {
@@ -412,8 +412,9 @@ class HTMLCanvas3D {
      * of the number of the object being drawn, set just before it is drawn). The three of them (one per side) and their programs live until the view is cleared, so a
      * click compiles nothing and no material is made or disposed per object.
      */
-    private flatMaterial(side: number): ThreeTypes.ShaderMaterial {
-        const kept = this.flats[side];
+    private flatMaterial(side: number, biased: boolean): ThreeTypes.ShaderMaterial {
+        const name = biased ? "b" + side : String(side);
+        const kept = this.flats[name];
         if (kept != null) {
             return kept;
         }
@@ -421,9 +422,12 @@ class HTMLCanvas3D {
             uniforms: {color: {value: new Three.Color()}},
             vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
             fragmentShader: "uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }",
-            side: side as ThreeTypes.Material["side"]
+            side: side as ThreeTypes.Material["side"],
+            polygonOffset: biased,
+            polygonOffsetFactor: ThreeMaterials.PICK_BIAS_FACTOR,
+            polygonOffsetUnits: ThreeMaterials.PICK_BIAS_UNITS
         });
-        this.flats[side] = flat;
+        this.flats[name] = flat;
         return flat;
     }
 

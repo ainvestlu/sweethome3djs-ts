@@ -300,7 +300,7 @@ class ThreeScene {
             // A geometry without an index has nothing to draw
             return;
         }
-        const material = this.materials.create(appearance, geometry);
+        const material = this.materials.create(appearance, geometry, ThreeScene.underGround(instance));
         const mesh = geometry instanceof IndexedTriangleArray3D
             ? new Three.Mesh(new Three.BufferGeometry(), material)
             : new Three.LineSegments(new Three.BufferGeometry(), material);
@@ -315,6 +315,21 @@ class ThreeScene {
         }
         instance.meshes.push(entry);
         this.orient(entry, "CULL_FACE");
+    }
+
+    /**
+     * Returns <code>true</code> if the shape is part of the ground: it is drawn with a depth bias, since a large home seen from afar leaves too few depth
+     * values between the ground (0.2 cm under the floors) and the floors, and the ground then hid them in bands of the picture and of the picks (defect 848).
+     */
+    private static underGround(instance: ThreeScene.Instance | null): boolean {
+        let current = instance;
+        while (current != null) {
+            if (current.node instanceof Ground3D) {
+                return true;
+            }
+            current = current.parent;
+        }
+        return false;
     }
 
     private removeMesh(entry: ThreeScene.MeshEntry): void {

@@ -58,7 +58,7 @@ function recordingRenderer(page, record) {
         if (!(o.isMesh || o.isLineSegments)) return;
         if (o.visible) o.onBeforeRender(renderer, scene, camera, o.geometry, o.material, null);
         const colour = o.material.isShaderMaterial ? o.material.uniforms.color.value : o.material.color;
-        materials.push({ type: o.material.type, color: colour.getHex(page.Three.LinearSRGBColorSpace), side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible, material: o.material });
+        materials.push({ type: o.material.type, color: colour.getHex(page.Three.LinearSRGBColorSpace), side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible, material: o.material, offset: o.material.polygonOffset ? [o.material.polygonOffsetFactor, o.material.polygonOffsetUnits] : null });
       });
       record.push(['render', scene, Array.from(camera.projectionMatrix.elements), Array.from(camera.matrixWorld.elements), Array.from(camera.matrixWorldInverse.elements), materials]);
     },
@@ -589,6 +589,22 @@ test('a pick draws the visible pickable objects, each in the flat colour of its 
   assert.equal(page.Three.WebGLRenderTarget, target.constructor);
 });
 
+test('defect 848: the ground is drawn in a pick with a depth bias, with a flat material of its own, so that it never hides a floor', () => {
+  const { page, view, record, last } = pickingView();
+  const meshes = [];
+  view.threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) meshes.push(o); });
+  meshes[0].material = meshes[0].material.clone();
+  meshes[0].material.polygonOffset = true;
+  meshes[0].material.polygonOffsetFactor = page.ThreeMaterials.DEPTH_BIAS_FACTOR;
+  meshes[0].material.polygonOffsetUnits = page.ThreeMaterials.DEPTH_BIAS_UNITS;
+  last().pixel = [255, 255, 255, 255];
+  view.getClosestShapeAt(60, 60);
+  const flat = record.find((c) => c[0] === 'render')[5];
+  const bias = [page.ThreeMaterials.PICK_BIAS_FACTOR, page.ThreeMaterials.PICK_BIAS_UNITS];
+  assert.deepEqual(flat.map((m) => m.offset), [bias, null, null, null, null, null]);
+  assert.notEqual(flat[0].material, flat[3].material);
+}); 
+
 test('what is not pickable is not drawn by a pick, so the pick goes through it as through the panes of glass of the base (HC3D:1587-1590), and is drawn again after it', () => {
   const { view, record, last } = pickingView();
   const meshes = [];
@@ -844,7 +860,8 @@ test('clear() releases the scene, its materials and its textures and the rendere
   const meshes = [];
   view.threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) meshes.push(o); });
   const disposed = new Set();
-  meshes.forEach((m) => m.material.addEventListener('dispose', () => disposed.add(m.material)));
+  const distinct = new Set(meshes.map((m) => m.material));
+  distinct.forEach((material) => material.addEventListener('dispose', () => disposed.add(material)));
   runFrames();
   const first = renderers[renderers.length - 1];
   view.repaint();
@@ -853,7 +870,7 @@ test('clear() releases the scene, its materials and its textures and the rendere
   assert.deepEqual(names(record), ['setClearColor', 'clear', 'dispose'], 'the canvas is blanked with the renderer that goes');
   assert.equal(first.disposed, 1);
   assert.equal(renderers.length, 1, 'no renderer is made until something draws');
-  assert.equal(disposed.size, meshes.length, 'every material was disposed');
+  assert.equal(disposed.size, distinct.size, 'every material was disposed');
   assert.equal(view.getScene(), null);
   assert.equal(view.threeScene.scene.children.length, 0);
   assert.equal(view.getClosestShapeAt(60, 60), null, 'no scene: no pick');

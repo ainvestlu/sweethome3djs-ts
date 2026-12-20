@@ -6,23 +6,26 @@
  */
 
 /**
- * Makes the material of a shape's geometry from its appearance, and keeps it up to date: a change of an appearance property changes the material in place,
- * and only a change of the class that the appearance needs (lit or not, with a specular colour or not) makes a new one. The materials belong to one mesh each,
- * which is known once {@link #bind(Mesh | LineSegments)} was called.
+ * Makes the material of a shape's geometry from its appearance, and keeps it up to date. The materials are pooled by value: the key of a material holds every
+ * value that changes the drawing (its class, colours, shininess, transparency, side, texture and its transformation, depth bias), meshes that need the same
+ * share one material, and a material is never changed after it was made. A change of an appearance gives the mesh the pooled material of its new values
+ * (copy on write); a material and its texture are freed when the last mesh that uses it goes. The mesh is known once {@link #bind(Mesh | LineSegments)} was called.
  */
 class ThreeMaterials {
     private readonly textures: ThreeTextures;
     private ambientLight: number[] = [0, 0, 0];
     private ignoreShininess = false;
+    private pool: Record<string, ThreeMaterials.Shared> = {};
     private entries: Record<number, ThreeMaterials.Entry> = {};
+    private unbound: ThreeMaterials.Entry[] = [];
 
     public constructor(textures: ThreeTextures) {
         this.textures = textures;
         // A shape whose image was decoding shows its texture once the image is there
         textures.setLoadListener((texture: ThreeTypes.Texture): void => {
-            for (const id of Object.keys(this.entries)) {
-                if (this.entries[Number(id)].texture === texture) {
-                    this.apply(this.entries[Number(id)]);
+            for (const entry of this.all()) {
+                if (entry.shared.texture === texture) {
+                    this.assign(entry);
                 }
             }
         });
@@ -35,24 +38,25 @@ class ThreeMaterials {
      * The texture of the appearance is the <code>map</code> (the colour is then white and the ambient term none), else the colour is the diffuse colour and
      * the emissive colour the material's ambient colour times the ambient light. A transparency, or a transparent image, makes it transparent with premultiplied blending.
      */
-    public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D): ThreeMaterials.Surface {
-        const kind = this.kindOf(appearance, geometry);
-        const image = appearance.getTextureImage();
-        const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
-        const entry: ThreeMaterials.Entry = {material: ThreeMaterials.instantiate(kind), kind: kind, appearance: appearance, geometry: geometry, texture: texture, mesh: null};
-        this.entries[entry.material.id] = entry;
-        this.apply(entry);
-        return entry.material;
+    public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false): ThreeMaterials.Surface {
+        const made = this.resolve(appearance, geometry, depthBias, null);
+        this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, shared: made.shared, mesh: null});
+        return made.shared.material;
     }
 
     /**
      * Tells that <code>mesh</code> shows the material it holds, which <code>create</code> made: from now on its visibility and its side follow the appearance.
      */
     public bind(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void {
-        const entry = this.entryOf(mesh);
-        if (entry !== undefined) {
-            entry.mesh = mesh;
-            this.apply(entry);
+        for (let i = 0; i < this.unbound.length; i++) {
+            const entry = this.unbound[i];
+            if (entry.shared.material === mesh.material) {
+                this.unbound.splice(i, 1);
+                entry.mesh = mesh;
+                this.entries[mesh.id] = entry;
+                this.assign(entry);
+                return;
+            }
         }
     }
 
@@ -60,9 +64,10 @@ class ThreeMaterials {
      * Ends the use of the material of <code>mesh</code>: it is disposed and its texture released.
      */
     public release(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void {
-        const entry = this.entryOf(mesh);
+        const entry = this.entries[mesh.id];
         if (entry !== undefined) {
-            this.discard(entry);
+            delete this.entries[mesh.id];
+            this.unuse(entry.shared);
         }
     }
 
@@ -75,14 +80,7 @@ class ThreeMaterials {
         if (entry === undefined || ThreeMaterials.PROPERTIES.indexOf(propertyName) < 0) {
             return;
         }
-        if (propertyName === "TEXTURE_IMAGE" || propertyName === "TEXTURE_TRANSFORM") {
-            if (entry.texture != null) {
-                this.textures.release(entry.texture);
-            }
-            const image = entry.appearance.getTextureImage();
-            entry.texture = image != null ? this.textures.acquire(image, entry.appearance.getTextureTransform()) : null;
-        }
-        this.refresh(entry);
+        this.assign(entry);
     }
 
     /**
@@ -90,8 +88,8 @@ class ThreeMaterials {
      */
     public setAmbientLight(color: ArrayLike<number>): void {
         this.ambientLight = [color[0], color[1], color[2]];
-        for (const id of Object.keys(this.entries)) {
-            this.apply(this.entries[Number(id)]);
+        for (const entry of this.all()) {
+            this.assign(entry);
         }
     }
 
@@ -101,8 +99,8 @@ class ThreeMaterials {
     public setIgnoreShininess(ignoreShininess: boolean): void {
         if (this.ignoreShininess !== ignoreShininess) {
             this.ignoreShininess = ignoreShininess;
-            for (const id of Object.keys(this.entries)) {
-                this.refresh(this.entries[Number(id)]);
+            for (const entry of this.all()) {
+                this.assign(entry);
             }
         }
     }
@@ -171,16 +169,22 @@ class ThreeMaterials {
     }
 
     private entryOf(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): ThreeMaterials.Entry | undefined {
-        return this.entries[mesh.material.id];
+        return this.entries[mesh.id];
     }
 
-    private discard(entry: ThreeMaterials.Entry): void {
-        if (entry.texture != null) {
-            this.textures.release(entry.texture);
-            entry.texture = null;
+    private all(): ThreeMaterials.Entry[] {
+        return this.unbound.concat(Object.keys(this.entries).map((id: string): ThreeMaterials.Entry => this.entries[Number(id)]));
+    }
+
+    /** Ends one use of a pooled material: the last one frees it and its texture. */
+    private unuse(shared: ThreeMaterials.Shared): void {
+        if (--shared.uses === 0) {
+            delete this.pool[shared.key];
+            shared.material.dispose();
+            if (shared.texture != null) {
+                this.textures.release(shared.texture);
+            }
         }
-        delete this.entries[entry.material.id];
-        entry.material.dispose();
     }
 
     private kindOf(appearance: Appearance3D, geometry: IndexedGeometryArray3D): ThreeMaterials.Kind {
@@ -238,81 +242,86 @@ class ThreeMaterials {
         }
     }
 
-    /**
-     * Gives the mesh a new material when the appearance now needs another class, then updates the material in place.
-     */
-    private refresh(entry: ThreeMaterials.Entry): void {
-        const kind = this.kindOf(entry.appearance, entry.geometry);
-        if (kind !== entry.kind) {
-            const old = entry.material;
-            delete this.entries[old.id];
-            entry.kind = kind;
-            entry.material = ThreeMaterials.instantiate(kind);
-            this.entries[entry.material.id] = entry;
-            if (entry.mesh != null) {
-                entry.mesh.material = entry.material;
-            }
-            old.dispose();
-        }
-        this.apply(entry);
-    }
-
-    private apply(entry: ThreeMaterials.Entry): void {
-        const appearance = entry.appearance;
-        const material = entry.material;
-        // The base drew the texture only once its image was bound, and the diffuse colour before (HTMLCanvas3D.js 1266-1269, 1320-1322), but it never
-        // gave the ambient term to a geometry that has a texture (1217-1222)
-        const textured = entry.texture != null;
-        const shown = entry.texture != null && this.textures.isReady(entry.texture) ? entry.texture : null;
-        const diffuse = appearance.getDiffuseColor();
-        if (shown != null || diffuse === undefined) {
-            material.color.setRGB(1, 1, 1);
-        } else {
-            material.color.setRGB(diffuse[0], diffuse[1], diffuse[2]);
-        }
-        if (material.map !== shown) {
-            material.map = shown;
-            material.needsUpdate = true;
-        }
-        if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
-            const ambient = appearance.getAmbientColor();
-            if (textured || ambient === undefined) {
-                material.emissive.setRGB(0, 0, 0);
-            } else {
-                material.emissive.setRGB(ambient[0] * this.ambientLight[0], ambient[1] * this.ambientLight[1], ambient[2] * this.ambientLight[2]);
-            }
-        }
-        if (material instanceof Three.MeshPhongMaterial) {
-            const specular = appearance.getSpecularColor();
-            const shininess = appearance.getShininess();
-            // A material is Phong's only with both (kindOf); the appearance has both unless it changes and the material is about to be another
-            if (shininess !== undefined && specular !== undefined) {
-                material.shininess = ThreeMaterials.shininessOf(shininess);
-                material.specular.setRGB(ThreeMaterials.specularOf(specular[0], shininess), ThreeMaterials.specularOf(specular[1], shininess),
-                    ThreeMaterials.specularOf(specular[2], shininess));
-            }
-        }
-        const transparency = appearance.getTransparency();
-        const alpha = transparency != null ? 1 - transparency : 1;
-        const image = appearance.getTextureImage();
-        const transparent = alpha !== 1 || (image != null && "transparent" in image && image.transparent === true);
-        if (material.transparent !== transparent) {
-            material.transparent = transparent;
-            material.premultipliedAlpha = transparent;
-            material.needsUpdate = true;
-        }
-        material.opacity = alpha;
-        // A geometry that is completely transparent is not drawn
-        material.visible = alpha > 0;
+    /** Gives the entry the pooled material of the values its appearance, its mesh and the ambient light have now. */
+    private assign(entry: ThreeMaterials.Entry): void {
         const mesh = entry.mesh;
         if (mesh != null) {
-            mesh.visible = appearance.isVisible();
-            const side = this.orientationOf(mesh).side;
-            if (material.side !== side) {
-                material.side = side;
-                material.needsUpdate = true;
-            }
+            mesh.visible = entry.appearance.isVisible();
         }
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, mesh);
+        entry.kind = made.kind;
+        if (made.shared === entry.shared) {
+            made.shared.uses--;
+            return;
+        }
+        const old = entry.shared;
+        entry.shared = made.shared;
+        if (mesh != null) {
+            mesh.material = made.shared.material;
+        }
+        this.unuse(old);
+    }
+
+    /**
+     * Returns the pooled material of the values an appearance, a geometry and a mesh (none yet: the front side) have now, making it if no mesh needs it yet, and
+     * counts one more use of it. The base drew the texture only once its image was bound, and the diffuse colour before (HTMLCanvas3D.js 1266-1269, 1320-1322),
+     * but it never gave the ambient term to a geometry that has a texture (1217-1222).
+     */
+    private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null):
+            {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+        const kind = this.kindOf(appearance, geometry);
+        const image = appearance.getTextureImage();
+        const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
+        const shown = texture != null && this.textures.isReady(texture) ? texture : null;
+        const diffuse = appearance.getDiffuseColor();
+        const color = shown != null || diffuse === undefined ? [1, 1, 1] : [diffuse[0], diffuse[1], diffuse[2]];
+        const ambient = appearance.getAmbientColor();
+        const lit = kind === "phong" || kind === "lambert";
+        const emissive = lit && texture == null && ambient !== undefined
+            ? [ambient[0] * this.ambientLight[0], ambient[1] * this.ambientLight[1], ambient[2] * this.ambientLight[2]]
+            : [0, 0, 0];
+        const specular = appearance.getSpecularColor();
+        const shininess = appearance.getShininess();
+        const highlight = kind === "phong" && shininess !== undefined && specular !== undefined
+            ? [ThreeMaterials.specularOf(specular[0], shininess), ThreeMaterials.specularOf(specular[1], shininess), ThreeMaterials.specularOf(specular[2], shininess),
+                ThreeMaterials.shininessOf(shininess)]
+            : [0, 0, 0, 0];
+        const transparency = appearance.getTransparency();
+        const alpha = transparency != null ? 1 - transparency : 1;
+        const transparent = alpha !== 1 || (image != null && "transparent" in image && image.transparent === true);
+        const side = mesh != null ? this.orientationOf(mesh).side : Three.FrontSide;
+        const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias].join("|");
+        let shared = this.pool[key];
+        if (shared === undefined) {
+            const material = ThreeMaterials.instantiate(kind);
+            material.color.setRGB(color[0], color[1], color[2]);
+            if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
+                material.emissive.setRGB(emissive[0], emissive[1], emissive[2]);
+            }
+            if (material instanceof Three.MeshPhongMaterial) {
+                material.specular.setRGB(highlight[0], highlight[1], highlight[2]);
+                material.shininess = highlight[3];
+            }
+            material.map = shown;
+            material.transparent = transparent;
+            material.premultipliedAlpha = transparent;
+            material.opacity = alpha;
+            // A geometry that is completely transparent is not drawn
+            material.visible = alpha > 0;
+            material.side = side;
+            if (depthBias) {
+                material.polygonOffset = true;
+                material.polygonOffsetFactor = ThreeMaterials.DEPTH_BIAS_FACTOR;
+                material.polygonOffsetUnits = ThreeMaterials.DEPTH_BIAS_UNITS;
+            }
+            shared = {key: key, material: material, texture: texture, uses: 0};
+            this.pool[key] = shared;
+        } else if (texture != null) {
+            // The pooled material already holds the texture
+            this.textures.release(texture);
+        }
+        shared.uses++;
+        return {kind: kind, shared: shared};
     }
 }
 
@@ -334,13 +343,31 @@ namespace ThreeMaterials {
         doubled: boolean;
     }
 
-    /** What is known of a material: the appearance and the geometry it stands for, its texture and the mesh that shows it. */
-    export interface Entry {
+    /**
+     * The depth bias of a surface drawn at the bottom of the home (the ground), in the picture: one depth step, which keeps it behind the floors where the depth
+     * buffer cannot tell them apart and changes no pixel of the pictures recorded from the base (more would: the ground and the walls meet along the seams of the floors).
+     * The picks use <code>PICK_BIAS_FACTOR</code> and <code>PICK_BIAS_UNITS</code>, which no picture shows (defect 848).
+     */
+    export const DEPTH_BIAS_FACTOR = 0;
+    export const DEPTH_BIAS_UNITS = 1;
+    export const PICK_BIAS_FACTOR = 2;
+    export const PICK_BIAS_UNITS = 4;
+
+    /** A pooled material: the values it was made for (its key), its texture, and how many meshes show it. */
+    export interface Shared {
+        key: string;
         material: Surface;
+        texture: ThreeTypes.Texture | null;
+        uses: number;
+    }
+
+    /** What is known of a mesh's drawing: the appearance and the geometry it stands for, whether it is the ground's, its pooled material and the mesh. */
+    export interface Entry {
         kind: Kind;
         appearance: Appearance3D;
         geometry: IndexedGeometryArray3D;
-        texture: ThreeTypes.Texture | null;
+        depthBias: boolean;
+        shared: Shared;
         mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
     }
 }

@@ -220,7 +220,7 @@ test('a shape that is not visible is not drawn (HC3D:1132), and a mesh is shown 
   assert.equal(mesh.visible, true);
 });
 
-test('every property name of the base\'s appearance listener (HC3D:561-619) updates the material in place, and the name of nothing changes nothing', () => {
+test('every property name of the base\'s appearance listener (HC3D:561-619) gives the mesh the material of its new values and leaves the material it shared as it was, and the name of nothing changes nothing', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setSpecularColor([0.5, 0.5, 0.5]);
@@ -229,11 +229,23 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) upda
   appearance.setAmbientColor([1, 1, 1]);
   const mesh = make(appearance);
   materials.setAmbientLight([1, 1, 1]);
-  const material = mesh.material;
+  // a second mesh of the same values shares the material, and none of the changes below touches it
+  const twin = new Appearance3D();
+  twin.setSpecularColor([0.5, 0.5, 0.5]);
+  twin.setShininess(20);
+  twin.setDiffuseColor([0.2, 0.2, 0.2]);
+  twin.setAmbientColor([1, 1, 1]);
+  const sibling = make(twin);
+  const shared = sibling.material;
+  assert.equal(mesh.material, shared, 'equal values, one material');
+  const frozen = JSON.stringify(shared.toJSON());
+  let material = mesh.material;
   const changed = (name, change, check) => {
     change();
     materials.update(mesh, name);
-    assert.equal(mesh.material, material, `${name} keeps the material`);
+    material = mesh.material;
+    assert.equal(sibling.material, shared, `${name}: the other mesh keeps its material`);
+    assert.equal(JSON.stringify(shared.toJSON()), frozen, `${name}: a shared material is never changed`);
     check();
   };
   changed('AMBIENT_COLOR', () => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => near(colour(material.emissive), [0.5, 0.5, 0.5], 'ambient'));
@@ -243,18 +255,18 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) upda
   changed('TRANSPARENCY', () => appearance.setTransparency(0.5), () => { assert.equal(material.transparent, true); near([material.opacity], [0.5], 'opacity'); });
   changed('TRANSPARENCY', () => appearance.setTransparency(undefined), () => { assert.equal(material.transparent, false); near([material.opacity], [1], 'opacity'); });
   changed('TEXTURE_IMAGE', () => appearance.setTextureImage(image()), () => { assert.ok(material.map instanceof Three.Texture); near(colour(material.color), [1, 1, 1], 'white'); });
-  const first = material.map;
+  const first = mesh.material.map;
   changed('TEXTURE_TRANSFORM', () => appearance.setTextureTransform([2, 0, 0, 0, 2, 0, 0, 0, 1]), () => { assert.notEqual(material.map, first); near(Array.from(material.map.matrix.elements), [2, 0, 0, 0, 2, 0, 0, 0, 1], 'matrix'); });
   changed('TEXTURE_IMAGE', () => appearance.setTextureImage(null), () => { assert.equal(material.map, null); near(colour(material.color), [0.7, 0.6, 0.5], 'diffuse again'); });
   changed('TEXTURE_COORDINATES_GENERATION', () => appearance.setTextureCoordinatesGeneration({ planeS: [1, 0, 0, 0], planeT: [0, 1, 0, 0] }), () => {});
   changed('VISIBLE', () => appearance.setVisible(false), () => assert.equal(mesh.visible, false));
   changed('CULL_FACE', () => appearance.setCullFace(CULL_FRONT), () => assert.equal(material.side, Three.BackSide));
   changed('BACK_FACE_NORMAL_FLIP', () => appearance.setBackFaceNormalFlip(true), () => assert.equal(material.side, Three.BackSide));
-  // the class changes with the illumination, the specular colour and the shininess: a new material then
+  // the class changes with the illumination, the specular colour and the shininess
   appearance.setIllumination(0);
   materials.update(mesh, 'ILLUMINATION');
   assert.ok(mesh.material instanceof Three.MeshBasicMaterial);
-  assert.notEqual(mesh.material, material);
+  assert.notEqual(mesh.material, shared);
   const basic = mesh.material;
   near(colour(basic.color), [0.7, 0.6, 0.5], 'diffuse of the new material');
   assert.equal(basic.visible, true);
@@ -269,7 +281,7 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) upda
   assert.ok(mesh.material instanceof Three.MeshPhongMaterial);
   appearance.setSpecularColor(undefined);
   materials.update(mesh, 'SPECULAR_COLOR');
-  assert.ok(mesh.material instanceof Three.MeshLambertMaterial || mesh.material instanceof Three.MeshLambertMaterial);
+  assert.ok(mesh.material instanceof Three.MeshLambertMaterial);
   // unknown names, and a mesh the materials did not make, change nothing
   const kept = mesh.material;
   materials.update(mesh, 'NAME');
@@ -277,7 +289,7 @@ test('every property name of the base\'s appearance listener (HC3D:561-619) upda
   materials.update(new Three.Mesh(new Three.BufferGeometry(), new Three.MeshBasicMaterial()), 'VISIBLE');
 });
 
-test('a material replaced by a change of class goes with its mesh and the old one is disposed; the texture follows', () => {
+test('a material replaced by a change of class goes with its mesh and the old one is disposed when no other mesh shows it; the texture follows', () => {
   const { materials, make } = setup();
   const appearance = new Appearance3D();
   appearance.setTextureImage(image());
@@ -299,18 +311,100 @@ test('release: the material is disposed and its texture released at the last use
   const a = make(appearance);
   const b = make(appearance);
   const map = a.material.map;
+  assert.equal(b.material, a.material, 'one material for the two meshes');
   assert.equal(b.material.map, map);
   const mapDisposed = disposedCount(map);
   const aMaterial = disposedCount(a.material);
   materials.release(a);
-  assert.equal(aMaterial.count, 1);
+  assert.equal(aMaterial.count, 0, 'the other mesh still shows it');
   assert.equal(mapDisposed.count, 0);
   materials.release(b);
+  assert.equal(aMaterial.count, 1);
   assert.equal(mapDisposed.count, 1);
   materials.release(b);
   materials.update(a, 'VISIBLE');
   materials.bind(a);
   assert.equal(materials.orientationOf(a).doubled, false);
+});
+
+test('pooled by value: meshes whose appearances give the same values share one material, and any value that changes the drawing gives another', () => {
+  const { materials, make } = setup();
+  const plain = () => { const a = new Appearance3D(); a.setDiffuseColor([0.3, 0.4, 0.5]); a.setAmbientColor([0.1, 0.1, 0.1]); return a; };
+  const base = make(plain());
+  assert.equal(make(plain()).material, base.material, 'equal values');
+  assert.equal(make(plain(), triangles(), MIRROR).material.side, Three.BackSide);
+  assert.notEqual(make(plain(), triangles(), MIRROR).material, base.material, 'the side');
+  const other = (change) => { const a = plain(); change(a); return make(a).material; };
+  for (const [name, change] of [
+    ['diffuse', (a) => a.setDiffuseColor([0.3, 0.4, 0.6])],
+    ['ambient', (a) => { materials.setAmbientLight([1, 1, 1]); a.setAmbientColor([0.2, 0.1, 0.1]); }],
+    ['transparency', (a) => a.setTransparency(0.25)],
+    ['specular and shininess', (a) => { a.setSpecularColor([0.5, 0.5, 0.5]); a.setShininess(10); }],
+    ['unlit', (a) => a.setIllumination(0)],
+    ['texture', (a) => a.setTextureImage(image())]
+  ]) {
+    assert.notEqual(other(change), base.material, name);
+  }
+  // two textures of the same image and transformation, and of the same image with another transformation
+  const picture = image(false, 'http://t/pooled.png');
+  const textured = (transform) => { const a = plain(); a.setTextureImage(picture); a.setTextureTransform(transform); return make(a).material; };
+  assert.equal(textured([1, 0, 0, 0, 1, 0, 0, 0, 1]), textured([1, 0, 0, 0, 1, 0, 0, 0, 1]));
+  assert.notEqual(textured([1, 0, 0, 0, 1, 0, 0, 0, 1]), textured([2, 0, 0, 0, 2, 0, 0, 0, 1]));
+  // an unlit line and an unlit mesh are of another class, so they do not share
+  const unlit = () => { const a = plain(); a.setIllumination(0); return a; };
+  assert.notEqual(make(unlit(), lines()).material, make(unlit()).material);
+});
+
+test('copy on write: an appearance that changes gives its mesh the pooled material of the new values, and the meshes that share the old one are untouched', () => {
+  const { materials, make } = setup();
+  const make1 = () => { const a = new Appearance3D(); a.setDiffuseColor([0.3, 0.4, 0.5]); return a; };
+  const first = make1();
+  const meshes = [make(first), make(make1()), make(make1())];
+  const old = meshes[0].material;
+  assert.deepEqual(meshes.map((m) => m.material === old), [true, true, true]);
+  first.setDiffuseColor([0.9, 0.9, 0.9]);
+  materials.update(meshes[0], 'DIFFUSE_COLOR');
+  assert.notEqual(meshes[0].material, old);
+  near(colour(meshes[0].material.color), [0.9, 0.9, 0.9], 'the changed mesh');
+  near(colour(old.color), [0.3, 0.4, 0.5], 'the shared material');
+  assert.equal(meshes[1].material, old);
+  assert.equal(meshes[2].material, old);
+  // the mesh that changes back finds the pooled material again, and the one nobody shows is freed
+  const gone = disposedCount(meshes[0].material);
+  first.setDiffuseColor([0.3, 0.4, 0.5]);
+  materials.update(meshes[0], 'DIFFUSE_COLOR');
+  assert.equal(meshes[0].material, old);
+  assert.equal(gone.count, 1, 'the material no mesh shows any more is disposed');
+});
+
+test('the ambient light changes the emissive colour of the meshes without touching a material that others share: each mesh gets the pooled material of its new value', () => {
+  const { materials, make } = setup();
+  const appearance = () => { const a = new Appearance3D(); a.setAmbientColor([0.5, 0.5, 0.5]); return a; };
+  const a = make(appearance());
+  const b = make(appearance());
+  assert.equal(a.material, b.material);
+  materials.setAmbientLight([0.5, 1, 1]);
+  assert.equal(a.material, b.material);
+  near(colour(a.material.emissive), [0.25, 0.5, 0.5], 'the light');
+});
+
+test('the ground\'s depth bias: a surface made with the depth bias has a polygon offset, is not pooled with the same values without it, and an unbiased one has none', () => {
+  const { materials } = setup();
+  const appearance = () => { const a = new Appearance3D(); a.setDiffuseColor([0.3, 0.4, 0.5]); return a; };
+  const made = (bias) => {
+    const material = materials.create(appearance(), triangles(), bias);
+    const mesh = new Three.Mesh(new Three.BufferGeometry(), material);
+    materials.bind(mesh);
+    return mesh.material;
+  };
+  const biased = made(true);
+  assert.equal(biased.polygonOffset, true);
+  assert.equal(biased.polygonOffsetFactor, ThreeMaterials.DEPTH_BIAS_FACTOR);
+  assert.equal(biased.polygonOffsetUnits, ThreeMaterials.DEPTH_BIAS_UNITS);
+  assert.equal(made(true), biased);
+  const plain = made(false);
+  assert.notEqual(plain, biased);
+  assert.equal(plain.polygonOffset, false);
 });
 
 // --- Step 3: sides and normals ----------------------------------------------------------------------------------------------------------------------------------------------------

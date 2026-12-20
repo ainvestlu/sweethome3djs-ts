@@ -20,7 +20,7 @@ const BASE_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..
 vm.runInContext(fs.readFileSync(BASE_FIXTURE, 'utf8'), page, { filename: BASE_FIXTURE });
 const {
   Three, Appearance3D, IndexedTriangleArray3D, IndexedLineArray3D, ThreeTextures, ThreeMaterials, ThreeScene, Shape3D, Group3D, BranchGroup3D, SharedGroup3D, TransformGroup3D, Link3D,
-  Background3D, AmbientLight3D, DirectionalLight3D, mat4, ModelLoader,
+  Background3D, AmbientLight3D, DirectionalLight3D, mat4, ModelLoader, Ground3D, Home,
 } = page;
 
 const VERTICES = [[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0]];
@@ -787,4 +787,19 @@ test('defect 847: a normal is transformed by the inverse transpose of the model 
   const along = (m3, n) => { const v = [m3[0] * n[0] + m3[3] * n[1], m3[1] * n[0] + m3[4] * n[1]]; const l = Math.hypot(v[0], v[1]); return [v[0] / l, v[1] / l]; };
   near(along(baseNormalTransform(stretched), [1, 1]), [0.8944272, 0.4472136], 'the base');
   near(along(inverseTranspose3(stretched), [1, 1]), [0.4472136, 0.8944272], 'Java 3D');
+});
+
+test('defect 848: what is part of the ground is drawn with a depth bias, what is not has none, and the meshes of equal values share one material', () => {
+  const { threeScene } = setup();
+  const ground = new Ground3D(new Home(), -100, -100, 200, 200, true);
+  const appearance = () => { const a = new Appearance3D(); a.setDiffuseColor([0.3, 0.3, 0.3]); return a; };
+  const leaf = new Shape3D(triangles(), appearance());
+  const other = new Shape3D(triangles(), appearance());
+  threeScene.setRoot(branch(ground, new Group3D(), leaf, other));
+  const meshes = objectsOf(threeScene.scene, (o) => o.isMesh);
+  const groundMeshes = meshes.filter((m) => m.material.polygonOffset);
+  assert.ok(groundMeshes.length >= 1, 'the ground has a depth bias');
+  const plain = meshes.filter((m) => !m.material.polygonOffset);
+  assert.equal(plain.length, 2);
+  assert.equal(plain[0].material, plain[1].material, 'two shapes of equal values, one material');
 });
