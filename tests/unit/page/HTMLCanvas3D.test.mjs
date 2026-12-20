@@ -5,8 +5,9 @@
 // bounds, 1139-1158), `getVirtualWorldToImageTransform` (1396-1410), `getImage` (1438-1458), `clear` (1466-1495) and `getClosestShapeAt` (1542-1626).
 // There is no WebGL in Node: the renderer is a recording one (HTMLCanvas3D.createRenderer, the seam of the class), the canvas and its context are fakes. What Three.js does with the real context is the e2e suite's
 // (tests/e2e/scene-pixels.spec.ts, scene-picking.spec.ts, scene-context.spec.ts, model-canvases.spec.ts).
-// Ours (rulings T3-T4-n, the report of the task): the pick crops the projection by hand instead of `camera.setViewOffset` (which computes the matrix from fov, near and far and cannot hold the base's orthographic
-// projection); `clear()` makes the renderer again, because the base's `clear()` left the instance usable (ModelPreviewComponent.js:544 sets a scene again after it).
+// Ours (rulings T3-T4-n, the report of the task): the pick draws the picture of the whole canvas once and keeps it until the view changes, as the base does (Task 5, step 1: a pick that drew at each mouse move was
+// 40 to 1000 times slower than the base's); a renderer deletes the objects its state made (Task 5, step 1); `clear()` leaves no renderer until something draws again, because the base's `clear()` left the instance
+// usable (ModelPreviewComponent.js:544 sets a scene again after it).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -62,7 +63,11 @@ function recordingRenderer(page, record) {
       record.push(['render', scene, Array.from(camera.projectionMatrix.elements), Array.from(camera.matrixWorld.elements), Array.from(camera.matrixWorldInverse.elements), materials]);
     },
     setRenderTarget(target) { record.push(['setRenderTarget', target]); },
-    readRenderTargetPixels(target, x, y, width, height, buffer) { record.push(['read', target, x, y, width, height]); buffer.set(renderer.pixel); },
+    // a read fills the buffer as the GPU does: the row 0 is the bottom one; `pixelAt(column, row)` answers a pixel by place, else every pixel is `pixel`
+    readRenderTargetPixels(target, x, y, width, height, buffer) {
+      record.push(['read', target, x, y, width, height]);
+      for (let i = 0; i < width * height; i++) buffer.set(renderer.pixelAt ? renderer.pixelAt(x + (i % width), y + Math.floor(i / width)) : renderer.pixel, i * 4);
+    },
     setOpaqueSort(sort) { renderer.opaqueSort = sort; },
     setTransparentSort(sort) { renderer.transparentSort = sort; },
     dispose() { renderer.disposed++; record.push(['dispose']); },
@@ -158,7 +163,7 @@ test('the real renderer is Three.js\'s, made on the canvas and its context, whic
   const { page, canvas } = setup({ realFactory: true });
   const made = [];
   // the page's `Three` is a namespace of getters: the view reads it again at each use, so a copy with the fake class replaces it
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, setSize() {}, setOpaqueSort() {}, setTransparentSort() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, setSize() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
   const view = new page.HTMLCanvas3D('view');
   assert.equal(made.length, 1);
   assert.deepEqual(Object.keys(made[0]).sort(), ['canvas', 'context']);
@@ -166,6 +171,61 @@ test('the real renderer is Three.js\'s, made on the canvas and its context, whic
   assert.equal(made[0].context, canvas.gl);
   assert.equal(canvas.requested.length, 1);
   assert.ok(view);
+});
+
+test('what a renderer makes in its state when it is made (the empty textures, the frame buffers) is deleted when the renderer is disposed, and nothing else of the context: each view, each icon and each clear() made one and left them (graphics memory kept by a closed home)', () => {
+  const env = setup({ realFactory: true });
+  const { page, canvas } = env;
+  const gl = canvas.gl;
+  let counter = 0;
+  const live = new Set();
+  gl.createTexture = function () { assert.equal(this, gl); const t = { texture: ++counter }; live.add(t); return t; };
+  gl.createFramebuffer = function () { assert.equal(this, gl); const f = { frameBuffer: ++counter }; live.add(f); return f; };
+  gl.deleteTexture = (t) => { assert.ok(live.delete(t), 'a texture of the state'); };
+  gl.deleteFramebuffer = (f) => { assert.ok(live.delete(f), 'a frame buffer of the state'); };
+  const originals = [gl.createTexture, gl.createFramebuffer];
+  const renderers = [];
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () {
+      const renderer = { autoClear: true, disposed: 0, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      // what the state of Three.js makes: four textures and three frame buffers
+      for (let i = 0; i < 4; i++) gl.createTexture();
+      for (let i = 0; i < 3; i++) gl.createFramebuffer();
+      renderers.push(renderer);
+      return renderer;
+    },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  assert.deepEqual([gl.createTexture, gl.createFramebuffer], originals, 'the context\'s own functions are back');
+  assert.equal(live.size, 7);
+  gl.createTexture(); // a texture of the scene, made later: not the renderer's
+  assert.equal(live.size, 8);
+  view.clear();
+  assert.equal(renderers[0].disposed, 1, 'Three.js\'s own dispose runs');
+  assert.equal(renderers.length, 1, 'no renderer is made for a view that nobody uses again');
+  assert.equal(live.size, 1, 'the seven of the renderer are deleted, the later texture stays');
+  view.clear();
+  assert.equal(renderers[0].disposed, 1, 'a renderer is disposed once');
+  // the first thing that draws makes a renderer again, and the next clear() deletes its seven too
+  view.setScene(sceneKit(page).branch());
+  env.runTimers();
+  assert.equal(renderers.length, 2);
+  assert.equal(live.size, 8);
+  view.clear();
+  assert.equal(live.size, 1);
+  renderers[1].dispose();
+  assert.equal(live.size, 1, 'a second dispose of an already disposed renderer deletes nothing more');
+});
+
+test('the renderer is made again when it throws: the context\'s functions are put back', () => {
+  const { page, canvas } = setup({ realFactory: true });
+  const gl = canvas.gl;
+  gl.createTexture = () => ({});
+  gl.createFramebuffer = () => ({});
+  const originals = [gl.createTexture, gl.createFramebuffer];
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { throw new Error('no renderer'); } });
+  assert.throws(() => new page.HTMLCanvas3D('view'), /no renderer/);
+  assert.deepEqual([gl.createTexture, gl.createFramebuffer], originals);
 });
 
 // --- The viewport --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -498,15 +558,15 @@ function pickingView({ hidden = false } = {}) {
 }
 const colorOf = (index) => ((index >>> 16) & 0xFF) * 65536 + ((index >>> 8) & 0xFF) * 256 + (index & 0xFF);
 
-test('a pick draws the visible pickable objects, each in the flat colour of its number, into a target of one pixel, reads it and gives the shape of that number (HC3D:1542-1626)', () => {
+test('a pick draws the visible pickable objects, each in the flat colour of its number, into a target of the canvas\'s size, reads it and gives the shape of that number at the pixel (HC3D:1542-1626)', () => {
   const { page, view, nodes, record, last } = pickingView();
   last().pixel = [0, 0, 2, 255];
   const picked = view.getClosestShapeAt(10 + 200, 20 + 150);
   assert.equal(picked, nodes[3], 'colour 2 is the third visible pickable one (the unpickable and the invisible are not numbered): the shape drawn on both sides');
   assert.deepEqual(names(record), ['setRenderTarget', 'setClearColor', 'clear', 'render', 'read', 'setRenderTarget']);
   const target = record[0][1];
-  assert.equal(target.width, 1);
-  assert.equal(target.height, 1);
+  assert.equal(target.width, 400);
+  assert.equal(target.height, 300);
   assert.equal(target.depthBuffer, true);
   assert.deepEqual(record[1], ['setClearColor', 0xFFFFFF, 1]);
   assert.deepEqual(record[2], ['clear', true, true, false]);
@@ -523,7 +583,7 @@ test('a pick draws the visible pickable objects, each in the flat colour of its 
   assert.equal(flat[0].type, 'ShaderMaterial');
   assert.equal(flat[1].type, 'ShaderMaterial', 'a line is drawn with the same flat shader: the primitive is the geometry\'s');
   assert.equal(record[4][1], target);
-  assert.deepEqual(record[4].slice(2), [0, 0, 1, 1]);
+  assert.deepEqual(record[4].slice(2), [0, 0, 400, 300], 'the whole picture is read once');
   assert.equal(record[5][1], null);
   assert.equal(target.isWebGLRenderTarget, true);
   assert.equal(page.Three.WebGLRenderTarget, target.constructor);
@@ -567,7 +627,8 @@ test('fix round 1, finding 3: a pick over many objects makes no material per obj
   const afterFirst = made.length;
   made.forEach((m) => m.addEventListener('dispose', () => { disposals++; }));
   assert.ok(afterFirst >= 1 && afterFirst <= 3, `${afterFirst} materials made for 300 objects`);
-  env.last().pixel = [0, 0, 7, 255];
+  env.last().pixelAt = (column, row) => (column === 51 && row === 300 - 1 - 41 ? [0, 0, 7, 255] : [255, 255, 255, 255]);
+  view.repaint();
   assert.equal(view.getClosestShapeAt(61, 61), nodes[7]);
   assert.equal(made.length, afterFirst, 'the second pick makes none');
   assert.equal(disposals, 0, 'and nothing is disposed between picks');
@@ -590,7 +651,7 @@ test('fix round 1, finding 3: a pick over many objects makes no material per obj
   assert.ok(visits.count <= small * 25, `visits ${visits.count} against ${small} for 20 times the objects`);
 });
 
-test('the pick leaves the materials of the objects as they were, the target is disposed, nothing is kept between two picks, and white is nothing (HC3D:1542-1626)', () => {
+test('the pick leaves the materials of the objects as they were, the target is disposed, and white is nothing (HC3D:1542-1626)', () => {
   const { view, record, last, page } = pickingView();
   const meshes = [];
   view.threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) meshes.push(o); });
@@ -600,15 +661,104 @@ test('the pick leaves the materials of the objects as they were, the target is d
   page.Three.WebGLRenderTarget.prototype.dispose = function () { targets.push(this); return dispose.call(this); };
   last().pixel = [255, 255, 255, 255];
   assert.equal(view.getClosestShapeAt(60, 60), null);
-  assert.equal(view.getClosestShapeAt(61, 61), null);
   page.Three.WebGLRenderTarget.prototype.dispose = dispose;
-  assert.equal(record.filter((c) => c[0] === 'render').length, 2, 'one draw per pick');
-  assert.equal(targets.length, 2, 'one target per pick, each disposed');
-  assert.notEqual(targets[0], targets[1]);
+  assert.equal(record.filter((c) => c[0] === 'render').length, 1);
+  assert.equal(targets.length, 1, 'the target is disposed as soon as it is read: a pick keeps no graphics memory');
+  assert.equal(targets[0], record.find((c) => c[0] === 'read')[1]);
   meshes.forEach((m, i) => assert.equal(m.material, materials[i]));
   // a number beyond the objects that were drawn is nothing too
   last().pixel = [0, 9, 9, 255];
+  view.repaint();
   assert.equal(view.getClosestShapeAt(60, 60), null);
+});
+
+test('the base keeps the picture of a pick until the view is drawn again: the picks of a mouse that moves over a view that does not change draw once, and each change asks for a new one (HC3D:1569-1605)', () => {
+  const { view, record, last, runFrames, runTimers, page } = pickingView();
+  const draws = () => record.filter((c) => c[0] === 'read').length;
+  last().pixelAt = (column, row) => [0, column % 4, row % 4, 255];
+  const first = view.getClosestShapeAt(10 + 5, 20 + 5);
+  const second = view.getClosestShapeAt(10 + 6, 20 + 5);
+  const third = view.getClosestShapeAt(10 + 7, 20 + 6);
+  assert.equal(draws(), 1, 'three picks, one picture');
+  assert.equal(first, null, 'colour (column 5, row 294) is beyond the six objects');
+  assert.equal(second, null);
+  assert.equal(third, null);
+  // the picture follows every kind of change: a repaint asked (a camera, an edit, a size), a new scene, a clear
+  view.repaint();
+  view.getClosestShapeAt(60, 60);
+  assert.equal(draws(), 2, 'a repaint asked: a new picture');
+  runFrames();
+  view.getClosestShapeAt(60, 60);
+  assert.equal(draws(), 2, 'the frame that answers it does not change the picture');
+  const kit = sceneKit(page);
+  view.setScene(kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles())));
+  runTimers();
+  view.getClosestShapeAt(60, 60);
+  assert.equal(draws(), 3, 'a new scene: a new picture');
+  view.clear();
+  view.getClosestShapeAt(60, 60);
+  assert.equal(draws(), 3, 'a cleared view has no scene: null, nothing drawn, and the picture is dropped');
+  assert.equal(view.pickImage, null);
+});
+
+test('a pick at a pixel reads that pixel of the picture: the first row of the buffer is the bottom of the canvas, the canvas is 400 x 300 and the point is a fraction of its bounds (HC3D:1604-1618)', () => {
+  const { view, last, nodes } = pickingView();
+  const colour = (number) => [(number >>> 16) & 255, (number >>> 8) & 255, number & 255, 255];
+  // the numbers 0 to 3 are the visible pickable shapes: nodes 0, 1, 3 and 4
+  last().pixelAt = (column, row) => colour(column === 3 && row === 300 - 1 - 2 ? 2 : column === 399 && row === 0 ? 3 : column === 0 && row === 299 ? 1 : 0xFFFFFF);
+  assert.equal(view.getClosestShapeAt(10 + 3.5, 20 + 2.5), nodes[3], 'pixel 3,2 from the top is the number 2');
+  assert.equal(view.getClosestShapeAt(10 + 399.9, 20 + 299.9), nodes[4], 'the last pixel: the number 3');
+  assert.equal(view.getClosestShapeAt(10, 20), nodes[1], 'the first pixel: the number 1 (row 299 of the buffer is the top)');
+  assert.equal(view.getClosestShapeAt(10 + 4.5, 20 + 2.5), null, 'the next one is white');
+  assert.equal(view.getClosestShapeAt(10 + 3.5, 20 + 3.5), null, 'and the one under');
+});
+
+/** Applies a column-major 4 x 4 matrix to a point and divides by w. */
+const project = (m, [x, y, z]) => {
+  const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+  return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w];
+};
+
+for (const [policy, label] of [[1, 'perspective'], [0, 'parallel']]) {
+  test(`${label}: the pick draws the picture with the projection of the scene, the aspect of the canvas, and the camera of the view platform (HC3D:1565-1585)`, () => {
+    const { page, view, record, last } = pickingView();
+    view.setProjectionPolicy(policy);
+    view.setFrontClipDistance(1);
+    view.setBackClipDistance(500);
+    last().pixel = [255, 255, 255, 255];
+    const full = baseTransform(page, view, { frontClipDistance: 1, backClipDistance: 500, projectionPolicy: policy }, 400 / 300);
+    view.getClosestShapeAt(60, 60);
+    const drawn = record.find((c) => c[0] === 'render');
+    near(drawn[2], full, 'the whole projection, not cropped');
+    near(drawn[3], Array.from(view.getViewPlatformTransform(new Float32Array(16))), 'the view platform');
+    assert.ok(project(drawn[2], [0, 0, -5]).every((v) => Math.abs(v) < 1e-5));
+  });
+}
+
+test('a pick after the canvas was resized uses the new size: the point is a fraction of the bounds, the pixel a fraction of the canvas, and a picture of another size is made again (HC3D:1604-1618)', () => {
+  const { canvas, view, record, last } = pickingView();
+  last().pixelAt = (column, row) => (column === 100 && row === 300 - 1 - 75 ? [0, 0, 1, 255] : [255, 255, 255, 255]);
+  assert.notEqual(view.getClosestShapeAt(10 + 100.5, 20 + 75.5), null);
+  // the window grew: the bounds are 800 x 600 and the canvas still 400 x 300 (the viewport update comes with the browser's resize event): the same pixel of the same canvas
+  canvas.resize(800, 600);
+  record.length = 0;
+  assert.notEqual(view.getClosestShapeAt(10 + 201, 20 + 151), null);
+  assert.deepEqual(names(record), [], 'the picture of the canvas is still good');
+  // then the canvas takes the size: the pick is at the point of the new picture
+  canvas.width = 800;
+  canvas.height = 600;
+  last().pixelAt = (column, row) => (column === 200 && row === 600 - 1 - 150 ? [0, 0, 1, 255] : [255, 255, 255, 255]);
+  assert.notEqual(view.getClosestShapeAt(10 + 200.5, 20 + 150.5), null);
+  const read = record.find((c) => c[0] === 'read');
+  assert.deepEqual(read.slice(2), [0, 0, 800, 600], 'a picture of the new size');
+  assert.equal(read[1].width, 800);
+});
+
+test('a pick of a point on the last row and column of a canvas whose bounds are not its size stays on the canvas', () => {
+  const { canvas, view, last, nodes } = pickingView();
+  canvas.resize(399.5, 299.5);
+  last().pixelAt = (column, row) => (column === 399 && row === 0 ? [0, 0, 1, 255] : [255, 255, 255, 255]);
+  assert.equal(view.getClosestShapeAt(10 + 399.4, 20 + 299.4), nodes[1]);
 });
 
 test('the flat material has the side of the material it stands for, so the pick sees the faces the base drew (HC3D:1184-1209, 1542-1626)', () => {
@@ -645,75 +795,7 @@ test('a pick of a view that cannot be inverted draws nothing and reads white', (
   record.length = 0;
   assert.equal(view.getClosestShapeAt(60, 60), null);
   assert.deepEqual(names(record), ['setRenderTarget'], 'only the target set back to the canvas');
-});
-
-/** Applies a column-major 4 x 4 matrix to a point and divides by w. */
-const project = (m, [x, y, z]) => {
-  const w = m[3] * x + m[7] * y + m[11] * z + m[15];
-  return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w];
-};
-
-for (const [policy, label] of [[1, 'perspective'], [0, 'parallel']]) {
-  test(`${label}: the projection of a pick is the scene's, cropped to the pixel under the point: the pixel's centre is the centre of the target, its neighbours are outside it (HC3D:1565-1585), at the corners and edges too`, () => {
-    const { page, view, record, last } = pickingView();
-    view.setProjectionPolicy(policy);
-    view.setFrontClipDistance(1);
-    view.setBackClipDistance(500);
-    last().pixel = [255, 255, 255, 255];
-    const full = baseTransform(page, view, { frontClipDistance: 1, backClipDistance: 500, projectionPolicy: policy }, 400 / 300);
-    for (const [px, py] of [[0, 0], [399, 0], [0, 299], [399, 299], [200, 150], [37, 211]]) {
-      record.length = 0;
-      view.getClosestShapeAt(10 + px + 0.25, 20 + py + 0.75);
-      const cropped = record.find((c) => c[0] === 'render')[2];
-      const centerNdc = [(2 * (px + 0.5)) / 400 - 1, 1 - (2 * (py + 0.5)) / 300];
-      // the world point on the ray through the pixel's centre, at z = -5 (the perspective divide gives the pixel's ndc there)
-      const z = -5;
-      const point = policy === 1 ? [centerNdc[0] * -z / full[0], centerNdc[1] * -z / full[5], z] : [centerNdc[0] / full[0], centerNdc[1] / full[5], z];
-      near(project(cropped, point), [0, 0], `pixel ${px},${py}: its centre is the centre of the target`);
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const neighbour = project(full, point).map((v, i) => v + (i === 0 ? dx * 2 / 400 : -dy * 2 / 300));
-        const nearPoint = policy === 1 ? [neighbour[0] * -z / full[0], neighbour[1] * -z / full[5], z] : [neighbour[0] / full[0], neighbour[1] / full[5], z];
-        const [cx, cy] = project(cropped, nearPoint);
-        assert.ok(Math.abs(cx) >= 1 - 1e-5 || Math.abs(cy) >= 1 - 1e-5, `pixel ${px},${py}: the neighbour ${dx},${dy} is outside the target`);
-      }
-    }
-  });
-}
-
-test('a pick after the canvas was resized uses the new size, even before the viewport was updated: the point is a fraction of the bounds, the pixel a fraction of the canvas (HC3D:1604-1618)', () => {
-  const { page, canvas, view, record, last } = pickingView();
-  last().pixel = [255, 255, 255, 255];
-  view.getClosestShapeAt(10 + 100, 20 + 75);
-  const first = record.find((c) => c[0] === 'render')[2];
-  // the window grew: the bounds are 800 x 600 and the canvas still 400 x 300 (the viewport update comes with the browser's resize event)
-  canvas.resize(800, 600);
-  record.length = 0;
-  view.getClosestShapeAt(10 + 200, 20 + 150);
-  const second = record.find((c) => c[0] === 'render')[2];
-  near(second, first, 'the same pixel of the same canvas: the same crop');
-  // then the viewport is updated: the canvas is 800 x 600 and the aspect and the pixel follow
-  view.updateViewportSize();
-  canvas.width = 800;
-  canvas.height = 600;
-  record.length = 0;
-  view.getClosestShapeAt(10 + 200, 20 + 150);
-  assert.ok(record.some((c) => c[0] === 'render'));
-  const third = record.find((c) => c[0] === 'render')[2];
-  const full = baseTransform(page, view, { viewportWidth: 800, viewportHeight: 600 }, 800 / 600);
-  const centerNdc = [(2 * 200.5) / 800 - 1, 1 - (2 * 150.5) / 600];
-  const point = [centerNdc[0] * 5 / full[0], centerNdc[1] * 5 / full[5], -5];
-  near(project(third, point), [0, 0], 'pixel 200,150 of the 800 x 600 canvas');
-});
-
-test('picks of a point on the last row and column of a canvas whose bounds are not its size stay on the canvas', () => {
-  const { page, canvas, view, record, last } = pickingView();
-  last().pixel = [255, 255, 255, 255];
-  canvas.resize(399.5, 299.5);
-  view.getClosestShapeAt(10 + 399.4, 20 + 299.4);
-  const cropped = record.find((c) => c[0] === 'render')[2];
-  const full = baseTransform(page, view, {}, 400 / 300);
-  const point = [(2 * 399.5 / 400 - 1) * 5 / full[0], (1 - 2 * 299.5 / 300) * 5 / full[5], -5];
-  near(project(cropped, point), [0, 0]);
+  assert.equal(view.pickImage, null, 'no picture is kept: the next pick tries again');
 });
 
 // --- Images, release, lost context ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -757,7 +839,7 @@ test('the browser giving the context back after losing it asks one frame (Review
   assert.equal(canvas.listeners.length, 1);
 });
 
-test('clear() releases the scene, its materials and its textures and the renderer, leaves the view usable (a scene can be set again, HC3D:1466-1495, ModelPreviewComponent.js:544) and the canvas usable by a new view', () => {
+test('clear() releases the scene, its materials and its textures and the renderer, blanks the canvas, leaves the view usable (a scene can be set again, HC3D:1466-1495, ModelPreviewComponent.js:544) and the canvas usable by a new view', () => {
   const { page, canvas, view, record, renderers, runFrames, runTimers, kit } = pickingView();
   const meshes = [];
   view.threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) meshes.push(o); });
@@ -765,24 +847,30 @@ test('clear() releases the scene, its materials and its textures and the rendere
   meshes.forEach((m) => m.material.addEventListener('dispose', () => disposed.add(m.material)));
   runFrames();
   const first = renderers[renderers.length - 1];
+  view.repaint();
+  record.length = 0;
   view.clear();
+  assert.deepEqual(names(record), ['setClearColor', 'clear', 'dispose'], 'the canvas is blanked with the renderer that goes');
   assert.equal(first.disposed, 1);
-  assert.equal(renderers.length, 2, 'a renderer again');
+  assert.equal(renderers.length, 1, 'no renderer is made until something draws');
   assert.equal(disposed.size, meshes.length, 'every material was disposed');
   assert.equal(view.getScene(), null);
   assert.equal(view.threeScene.scene.children.length, 0);
   assert.equal(view.getClosestShapeAt(60, 60), null, 'no scene: no pick');
   record.length = 0;
   runFrames();
-  assert.deepEqual(names(record), ['setClearColor', 'clear'], 'the next frame is the blank one');
-  const newer = renderers[renderers.length - 1];
-  assert.equal(newer.autoClear, false);
-  assert.equal(typeof newer.opaqueSort, 'function');
-  assert.ok(record.length > 0);
+  assert.deepEqual(names(record), [], 'a frame that was asked for before the clear() draws nothing: the canvas is blank');
+  assert.equal(renderers.length, 1);
+  view.clear();
+  assert.equal(first.disposed, 1, 'a second clear() has no renderer to dispose');
   view.setScene(kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles())));
   record.length = 0;
   runTimers();
-  assert.deepEqual(names(record), ['setClearColor', 'clear', 'render', 'clearDepth', 'render']);
+  assert.equal(renderers.length, 2, 'a renderer again, for the scene');
+  const newer = renderers[1];
+  assert.equal(newer.autoClear, false);
+  assert.equal(typeof newer.opaqueSort, 'function');
+  assert.deepEqual(names(record), ['setSize', 'setClearColor', 'clear', 'render', 'clearDepth', 'render']);
   // a new view on the same canvas
   const again = new page.HTMLCanvas3D(canvas);
   assert.equal(again.getHTMLElement(), canvas);
@@ -790,17 +878,23 @@ test('clear() releases the scene, its materials and its textures and the rendere
   assert.deepEqual(record.filter((c) => c[0] === 'setSize').slice(-1), [['setSize', 400, 300, false]]);
 });
 
-test('clear() keeps the size of the viewport for the renderer it makes', () => {
-  const { page, canvas, record } = setup();
+test('the renderer a cleared view makes again has the size of the viewport', () => {
+  const { page, canvas, record, runTimers } = setup();
   canvas.resize(300, 100);
   const view = new page.HTMLCanvas3D('view');
-  record.length = 0;
   view.clear();
+  const kit = sceneKit(page);
+  view.setScene(kit.branch());
+  record.length = 0;
+  runTimers();
   assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 300, 100, false]]);
+  view.clear();
   canvas.resize(300.9, 100.9);
   view.updateViewportSize();
+  assert.deepEqual(record.filter((c) => c[0] === 'setSize').slice(1), [], 'a view with no renderer sets none');
+  view.setScene(kit.branch());
   record.length = 0;
-  view.clear();
+  runTimers();
   assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 300, 100, false]], 'the truncated size, as updateViewportSize gives it');
 });
 
