@@ -52,6 +52,7 @@ class HTMLCanvas3D {
     private canvasNeededRepaint = false;
     private listening = false;
     private zOrders: Record<number, number> = {};
+    private flats: Record<number, ThreeTypes.ShaderMaterial> = {};
     private viewInverse: Float32Array = mat4.create();
 
     public constructor(canvasId: string | HTMLCanvasElement, offscreen?: boolean) {
@@ -160,7 +161,7 @@ class HTMLCanvas3D {
         if (this.viewportWidth !== width || this.viewportHeight !== height) {
             this.viewportWidth = width;
             this.viewportHeight = height;
-            this.renderer.setSize(width, height, false);
+            this.renderer.setSize(Math.floor(width), Math.floor(height), false);
             if (visible) {
                 this.repaint();
             }
@@ -273,11 +274,15 @@ class HTMLCanvas3D {
     public clear(): void {
         this.threeScene.dispose();
         this.textures.dispose();
+        for (const side of Object.keys(this.flats)) {
+            this.flats[Number(side)].dispose();
+        }
+        this.flats = {};
         this.unlisten();
         this.renderer.dispose();
         this.renderer = HTMLCanvas3D.createRenderer(this.canvas, this.gl);
         this.configure();
-        this.renderer.setSize(this.viewportWidth, this.viewportHeight, false);
+        this.renderer.setSize(Math.floor(this.viewportWidth), Math.floor(this.viewportHeight), false);
         this.scene = null;
         this.repaint();
     }
@@ -311,21 +316,27 @@ class HTMLCanvas3D {
         const pixel = Uint8Array.of(255, 255, 255, 255);
         try {
             this.threeScene.forEachPickable((object: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D): void => {
-                const index = nodes.length;
-                const flat = object instanceof Three.LineSegments ? new Three.LineBasicMaterial() : new Three.MeshBasicMaterial();
-                flat.color.setRGB(((index >>> 16) & 0xFF) / 255, ((index >>> 8) & 0xFF) / 255, (index & 0xFF) / 255);
-                flat.side = object.material.side;
-                swaps.push({object: object, material: object.material, flat: flat});
-                object.material = flat;
+                swaps.push({object: object, material: object.material, onBeforeRender: object.onBeforeRender});
                 nodes.push(node);
             });
-            // What is not pickable (the panes of glass, for one) is not drawn, as in the base: a pick goes through it
-            const drawn: ThreeTypes.Object3D[] = swaps.map((swap) => swap.object);
+            // What is not pickable (the panes of glass, for one) is not drawn, as in the base: a pick goes through it. Every object is hidden, then the pickable
+            // ones are shown (one pass over the scene: a home has tens of thousands of objects)
             this.threeScene.scene.traverse((object: ThreeTypes.Object3D): void => {
-                if ((object instanceof Three.Mesh || object instanceof Three.LineSegments) && object.visible && drawn.indexOf(object) < 0) {
+                if ((object instanceof Three.Mesh || object instanceof Three.LineSegments) && object.visible) {
                     object.visible = false;
                     hidden.push(object);
                 }
+            });
+            // Each pickable object is drawn with the one flat material of its side (made once, kept for the next pick) in the colour of its number, which its own
+            // onBeforeRender puts in the material's uniform just before the object is drawn
+            swaps.forEach((swap: HTMLCanvas3D.Swap, index: number): void => {
+                const flat = this.flatMaterial(swap.material.side);
+                swap.object.visible = true;
+                swap.object.material = flat;
+                swap.object.onBeforeRender = (): void => {
+                    flat.uniforms.color.value.setRGB(((index >>> 16) & 0xFF) / 255, ((index >>> 8) & 0xFF) / 255, (index & 0xFF) / 255);
+                    flat.uniformsNeedUpdate = true;
+                };
             });
             // The projection of the scene (the aspect of the canvas), cropped to the pixel: x and y of the clip coordinates are those of the pixel's centre
             // (which maps to the centre of the target), times the size of the canvas
@@ -354,12 +365,32 @@ class HTMLCanvas3D {
             }
             for (const swap of swaps) {
                 swap.object.material = swap.material;
-                swap.flat.dispose();
+                swap.object.onBeforeRender = swap.onBeforeRender;
             }
             target.dispose();
         }
         const found = pixel[0] * 65536 + pixel[1] * 256 + pixel[2];
         return found !== 0xFFFFFF && found < nodes.length ? nodes[found] : null;
+    }
+
+    /**
+     * Returns the flat material a pick draws the objects of a side with, made on the first pick: a shader that gives every pixel the colour of its uniform (the colour
+     * of the number of the object being drawn, set just before it is drawn). The three of them (one per side) and their programs live until the view is cleared, so a
+     * click compiles nothing and no material is made or disposed per object.
+     */
+    private flatMaterial(side: number): ThreeTypes.ShaderMaterial {
+        const kept = this.flats[side];
+        if (kept != null) {
+            return kept;
+        }
+        const flat = new Three.ShaderMaterial({
+            uniforms: {color: {value: new Three.Color()}},
+            vertexShader: "void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+            fragmentShader: "uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }",
+            side: side as ThreeTypes.Material["side"]
+        });
+        this.flats[side] = flat;
+        return flat;
     }
 
     // --- The drawing ------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -504,7 +535,7 @@ namespace HTMLCanvas3D {
     export interface Swap {
         object: ThreeTypes.Mesh | ThreeTypes.LineSegments;
         material: ThreeTypes.Material;
-        flat: ThreeTypes.MeshBasicMaterial | ThreeTypes.LineBasicMaterial;
+        onBeforeRender: ThreeTypes.Object3D["onBeforeRender"];
     }
 
     /**

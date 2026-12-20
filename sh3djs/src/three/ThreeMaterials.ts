@@ -160,16 +160,14 @@ class ThreeMaterials {
     }
 
     /**
-     * Returns the part of the specular colour of Three.js's material that gives its highlight the peak of the base's, for a part <code>specular</code> of the appearance's
-     * colour: Three.js's Blinn-Phong peak is <code>(n / 2 + 1) / 4 * F(f0)</code> times the light's colour (<code>RE_Direct_BlinnPhong</code>, <code>D_BlinnPhong</code>,
-     * <code>G_BlinnPhong_Implicit</code>, the light's intensity being PI), the base's is <code>specular</code> (no factor), and with <code>n = 4 s</code> that is
-     * <code>F(f0) = specular * 4 / (2 s + 1)</code>. Schlick's <code>F(f0) = f0 + (1 - f0) * p</code>, with <code>p</code> its value for the view along the half
-     * vector (<code>exp2((-5.55473 * 1 - 6.98316) * 1)</code>), gives <code>f0</code>. What stays different: Three.js's highlight has the N.L factor and
-     * the rest of the Fresnel term, which the base's has not (the report of fix round 1).
+     * Returns the specular colour of Three.js's material that gives its highlight the peak of the base's, for a part <code>specular</code> of the appearance's
+     * colour: Three.js's Blinn-Phong peak, with the Fresnel term taken out (<code>withoutFresnel</code>), is <code>(n / 2 + 1) / 4 * f0</code> times the light's colour
+     * (<code>RE_Direct_BlinnPhong</code>, <code>D_BlinnPhong</code>, <code>G_BlinnPhong_Implicit</code>, the light's intensity being PI), the base's is <code>specular</code>
+     * (no factor), and with <code>n = 4 s</code> that is <code>f0 = specular * 4 / (2 s + 1)</code>. What stays different: Three.js's highlight has the N.L factor, and
+     * Blinn's lobe (the angle between the normal and the half vector) instead of Phong's (the reflection) (the report of fix round 1).
      */
     public static specularOf(specular: number, shininess: number): number {
-        const fresnel = Math.pow(2, -5.55473 - 6.98316);
-        return Math.max(0, (specular * 4 / (2 * shininess + 1) - fresnel) / (1 - fresnel));
+        return specular * 4 / (2 * shininess + 1);
     }
 
     private entryOf(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): ThreeMaterials.Entry | undefined {
@@ -204,10 +202,33 @@ class ThreeMaterials {
             : "lambert";
     }
 
+    /**
+     * Gives <code>material</code> Three.js's Blinn-Phong highlight without its Fresnel term: the base's highlight is the specular colour times the lobe, with no
+     * Schlick factor (which adds a white term growing with the angle between the view and the half vector: the first Task 4 pictures had white streaks where the
+     * base had tan highlights). The one line <code>vec3 F = F_Schlick( specularColor, 1.0, dotVH );</code> of the <code>bsdfs</code> chunk becomes
+     * <code>vec3 F = specularColor;</code>; a Three.js whose chunk has no such line, or two, stops here instead of drawing white highlights.
+     */
+    private static withoutFresnel<M extends ThreeTypes.MeshPhongMaterial>(material: M): M {
+        material.onBeforeCompile = (shader: {fragmentShader: string}): void => {
+            const parts = Three.ShaderChunk.bsdfs.split(ThreeMaterials.FRESNEL_LINE);
+            if (parts.length !== 2) {
+                throw new Error("Three.js's bsdfs chunk has not the one line the Phong highlight is patched at: " + ThreeMaterials.FRESNEL_LINE);
+            }
+            if (shader.fragmentShader.indexOf("#include <bsdfs>") < 0) {
+                throw new Error("The Phong shader has no #include <bsdfs> to patch");
+            }
+            shader.fragmentShader = shader.fragmentShader.split("#include <bsdfs>").join(parts.join("vec3 F = specularColor;"));
+        };
+        material.customProgramCacheKey = (): string => "phong-without-fresnel";
+        return material;
+    }
+
+    private static readonly FRESNEL_LINE = "vec3 F = F_Schlick( specularColor, 1.0, dotVH );";
+
     private static instantiate(kind: ThreeMaterials.Kind): ThreeMaterials.Surface {
         switch (kind) {
             case "phong":
-                return new Three.MeshPhongMaterial();
+                return ThreeMaterials.withoutFresnel(new Three.MeshPhongMaterial());
             case "lambert":
                 return new Three.MeshLambertMaterial();
             case "basic":

@@ -49,8 +49,8 @@ const near = (actual, expected, message) => {
   assert.equal(actual.length, expected.length, message);
   actual.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-6, `${message}: ${actual} != ${expected}`));
 };
-/** The specular colour part that gives Three.js's highlight the base's peak: (f0 * 4 / (2 s + 1) - p) / (1 - p), p being Schlick's term of F_Schlick at the peak (bsdfs.glsl.js: exp2((-5.55473 * dotVH - 6.98316) * dotVH), dotVH = 1). */
-const expectedSpecular = (f0, shininess) => { const p = Math.pow(2, -5.55473 - 6.98316); return Math.max(0, (f0 * 4 / (2 * shininess + 1) - p) / (1 - p)); };
+/** The specular colour part that gives Three.js's highlight (with its Fresnel term taken out, see `fresnelFree` below) the base's peak: f0 * 4 / (2 s + 1), since the peak of Blinn-Phong with the light's intensity PI is (n / 2 + 1) / 4 * specular and n = 4 s. */
+const expectedSpecular = (f0, shininess) => f0 * 4 / (2 * shininess + 1);
 const disposedCount = (object) => {
   const state = { count: 0 };
   object.addEventListener('dispose', () => { state.count++; });
@@ -423,15 +423,12 @@ test('a texture whose image is still decoding is drawn with the diffuse colour, 
 
 /** The highlight of the base's shader for N = V = (0, 0, 1) and a light at the angle `theta` from N: reflect(-L, N).E is cos(theta) (HC3D:145-146, no factor for N.L), times the specular colour. */
 const baseHighlight = (theta, shininess, specular) => specular * Math.pow(Math.max(Math.cos(theta), 0), shininess);
-/** The highlight of Three.js r187 for the same geometry, written from its shaders (bsdfs.glsl.js BRDF_BlinnPhong, D_BlinnPhong, G_BlinnPhong_Implicit, F_Schlick; lights_phong_pars_fragment.glsl.js RE_Direct_BlinnPhong), with the light colour times the intensity PI of the scene. */
+/** The highlight of Three.js r187 for the same geometry, written from its shaders (bsdfs.glsl.js BRDF_BlinnPhong with `F = specularColor` as the material's patch makes it, D_BlinnPhong, G_BlinnPhong_Implicit; lights_phong_pars_fragment.glsl.js RE_Direct_BlinnPhong), with the light colour times the intensity PI of the scene. */
 const threeHighlight = (theta, shininess, specular) => {
   const dotNL = Math.max(Math.cos(theta), 0);
   const dotNH = Math.cos(theta / 2);
-  const dotVH = Math.cos(theta / 2);
-  const fresnel = Math.pow(2, (-5.55473 * dotVH - 6.98316) * dotVH);
-  const F = specular * (1 - fresnel) + fresnel;
   const D = (1 / Math.PI) * (shininess / 2 + 1) * Math.pow(dotNH, shininess);
-  return Math.PI * dotNL * F * 0.25 * D;
+  return Math.PI * dotNL * specular * 0.25 * D;
 };
 /** The angle (degrees) at which a highlight falls to half its peak. */
 const halfWidth = (highlight) => {
@@ -444,9 +441,8 @@ const halfWidth = (highlight) => {
   return low * 180 / Math.PI;
 };
 
-test('finding 3: the specular highlight of the material is the base\'s: its peak and its width at the shininess values 1, 16, 64 and 128, from the base\'s shader formula (HC3D:144-153) against the formula of Three.js r187 with the material\'s own parameters', () => {
+test('fix round 1, finding 1: the highlight of the material is the base\'s at the peak and, at the shininess values 1, 16, 64 and 128 and the angles 0, 30, 60 and 90 degrees off the view, never above it by more than the N.L factor and Blinn\'s lobe allow (base formula HC3D:144-153 against r187 with the material\'s own parameters)', () => {
   const { make } = setup();
-  const measured = [];
   for (const shininess of [1, 16, 64, 128]) {
     const appearance = new Appearance3D();
     appearance.setSpecularColor([0.5, 0.5, 0.5]);
@@ -454,12 +450,57 @@ test('finding 3: the specular highlight of the material is the base\'s: its peak
     const material = make(appearance).material;
     const base = (theta) => baseHighlight(theta, shininess, 0.5);
     const head = (theta) => threeHighlight(theta, material.shininess, material.specular.r);
-    const peakRatio = head(0) / base(0);
-    const widthRatio = halfWidth(head) / halfWidth(base);
-    measured.push([shininess, peakRatio.toFixed(4), widthRatio.toFixed(4)]);
-    assert.ok(Math.abs(peakRatio - 1) < 0.005, `the peak at shininess ${shininess}: ${peakRatio}`);
-    // the lobes are Phong's of the angle 2 b against Blinn's of the angle b: equal for a narrow highlight, and a little narrower at 1 (see the report)
-    assert.ok(Math.abs(widthRatio - 1) < (shininess === 1 ? 0.3 : 0.03), `the half-width at shininess ${shininess}: ${widthRatio}`);
+    assert.ok(Math.abs(head(0) / base(0) - 1) < 1e-9, `the peak at shininess ${shininess}: ${head(0)} against ${base(0)}`);
+    assert.ok(Math.abs(halfWidth(head) / halfWidth(base) - 1) < (shininess === 1 ? 0.3 : 0.03), `the half-width at shininess ${shininess}`);
+    for (const degrees of [30, 60, 90]) {
+      const theta = degrees * Math.PI / 180;
+      // never brighter than the base's peak (the white streaks of the first Task 4 pictures were 2 to 3 times it), and never above the base's value by more than 0.5 (the peak)
+      assert.ok(head(theta) <= base(0) + 1e-9, `${degrees} degrees at shininess ${shininess}: ${head(theta)} above the peak ${base(0)}`);
+      assert.ok(head(theta) - base(theta) < 0.5 * 0.5, `${degrees} degrees at shininess ${shininess}: ${head(theta)} against ${base(theta)}`);
+      // the normal on the half vector (the mirror case: the base's reflection is the view, so its highlight is its peak whatever the angle): Three.js's has the N.L factor
+      // cos(theta / 2) and nothing else, no Fresnel growth (it was 1.12 times the peak at 90 degrees for shininess 128 before the patch)
+      const mirror = Math.PI * Math.cos(theta / 2) * material.specular.r * 0.25 * (1 / Math.PI) * (material.shininess / 2 + 1);
+      assert.ok(Math.abs(mirror / base(0) - Math.cos(theta / 2)) < 1e-9, `the mirror case at ${degrees} degrees and shininess ${shininess}: ${mirror}`);
+    }
   }
-  assert.equal(measured.length, 4);
+});
+
+test('fix round 1, finding 1: the Phong materials draw Three.js\'s Blinn-Phong highlight without its Fresnel term: the shader patch finds its one line in the bsdfs chunk of r187, and the program cache key names the variant', () => {
+  const { make } = setup();
+  const line = 'vec3 F = F_Schlick( specularColor, 1.0, dotVH );';
+  const chunk = Three.ShaderChunk.bsdfs;
+  assert.equal(Three.REVISION, '187', 'the chunk text below is r187\'s: a new Three.js needs this patch looked at');
+  assert.equal(chunk.split(line).length - 1, 1, 'the line is in the chunk exactly once');
+  const appearance = new Appearance3D();
+  appearance.setSpecularColor([0.5, 0.5, 0.5]);
+  appearance.setShininess(20);
+  const material = make(appearance).material;
+  const shader = { fragmentShader: '#include <common>\n#include <bsdfs>\nvoid main() {}' };
+  material.onBeforeCompile(shader);
+  assert.ok(!shader.fragmentShader.includes('#include <bsdfs>'), 'the chunk is replaced');
+  assert.ok(shader.fragmentShader.includes('vec3 F = specularColor;'));
+  assert.ok(!shader.fragmentShader.includes(line));
+  assert.ok(shader.fragmentShader.includes('#include <common>'), 'the rest of the shader is as it was');
+  assert.equal(typeof material.customProgramCacheKey(), 'string');
+  assert.ok(material.customProgramCacheKey().length > 0);
+  // a shader without the include is a failure of the patch, not a silent white highlight
+  assert.throws(() => material.onBeforeCompile({ fragmentShader: 'void main() {}' }), /bsdfs/);
+});
+
+test('fix round 1, finding 1: a Three.js whose bsdfs chunk lacks the line, or has it twice, or a shader with no include, stops the patch with a message', () => {
+  const { make } = setup();
+  const appearance = new Appearance3D();
+  appearance.setSpecularColor([0.5, 0.5, 0.5]);
+  appearance.setShininess(20);
+  const material = make(appearance).material;
+  const chunk = Three.ShaderChunk.bsdfs;
+  const line = 'vec3 F = F_Schlick( specularColor, 1.0, dotVH );';
+  try {
+    Three.ShaderChunk.bsdfs = 'nothing';
+    assert.throws(() => material.onBeforeCompile({ fragmentShader: '#include <bsdfs>' }), /not the one line/);
+    Three.ShaderChunk.bsdfs = chunk + line;
+    assert.throws(() => material.onBeforeCompile({ fragmentShader: '#include <bsdfs>' }), /not the one line/);
+  } finally {
+    Three.ShaderChunk.bsdfs = chunk;
+  }
 });

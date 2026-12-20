@@ -18,6 +18,7 @@ declare namespace ThreeTypes {
     type MeshBasicMaterial = import("three").MeshBasicMaterial;
     type MeshLambertMaterial = import("three").MeshLambertMaterial;
     type MeshPhongMaterial = import("three").MeshPhongMaterial;
+    type ShaderMaterial = import("three").ShaderMaterial;
     type Object3D = import("three").Object3D;
     type PerspectiveCamera = import("three").PerspectiveCamera;
     type RenderItem = import("three").RenderItem;

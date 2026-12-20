@@ -547,7 +547,7 @@ test('the appearance listener: each property of HC3D:561-619 changes the mesh of
   };
   change(() => appearance.setAmbientColor([0.5, 0.5, 0.5]), () => {});
   change(() => appearance.setDiffuseColor([0.1, 0.2, 0.3]), (o) => near([o.material.color.r, o.material.color.g, o.material.color.b], [0.1, 0.2, 0.3]));
-  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [(0.9 * 4 / 61 - Math.pow(2, -5.55473 - 6.98316)) / (1 - Math.pow(2, -5.55473 - 6.98316))], 'specular for the shininess 30 of the appearance'));
+  change(() => appearance.setSpecularColor([0.9, 0.9, 0.9]), (o) => near([o.material.specular.r], [0.9 * 4 / 61], 'specular for the shininess 30 of the appearance'));
   change(() => appearance.setShininess(50), (o) => assert.equal(o.material.shininess, 200));
   change(() => appearance.setTransparency(0.5), (o) => assert.equal(o.material.opacity, 0.5));
   change(() => appearance.setIllumination(0), (o) => assert.ok(o.material instanceof Three.MeshBasicMaterial));

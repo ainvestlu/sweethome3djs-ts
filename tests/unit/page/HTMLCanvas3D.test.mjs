@@ -52,7 +52,13 @@ function recordingRenderer(page, record) {
     clearDepth() { record.push(['clearDepth']); },
     render(scene, camera) {
       const materials = [];
-      scene.traverse((o) => { if (o.isMesh || o.isLineSegments) materials.push({ type: o.material.type, color: o.material.color.getHex(page.Three.LinearSRGBColorSpace), side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible }); });
+      // what the real renderer does before it draws an object: the object's onBeforeRender (the pick sets its colour there), then the material is read
+      scene.traverse((o) => {
+        if (!(o.isMesh || o.isLineSegments)) return;
+        if (o.visible) o.onBeforeRender(renderer, scene, camera, o.geometry, o.material, null);
+        const colour = o.material.isShaderMaterial ? o.material.uniforms.color.value : o.material.color;
+        materials.push({ type: o.material.type, color: colour.getHex(page.Three.LinearSRGBColorSpace), side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible, material: o.material });
+      });
       record.push(['render', scene, Array.from(camera.projectionMatrix.elements), Array.from(camera.matrixWorld.elements), Array.from(camera.matrixWorldInverse.elements), materials]);
     },
     setRenderTarget(target) { record.push(['setRenderTarget', target]); },
@@ -183,6 +189,19 @@ test('the viewport follows the canvas\'s bounds, the canvas\'s own size when the
   assert.deepEqual(record, [['setSize', 320, 240, false]]);
   assert.equal(runFrames(), 0, 'a canvas with no size asks no frame');
   near(view.getVirtualWorldToImageTransform(page.mat4.create()), baseTransform(page, view, { viewportWidth: 320, viewportHeight: 240 }));
+});
+
+test('fix round 1, finding 2: a canvas whose bounds are fractional gets the size the browser gives the canvas, truncated, not the rounded one (HC3D:366-367, 1051): Three.js\'s setSize floors the canvas but rounds the viewport', () => {
+  const { canvas, record, page } = setup();
+  const view = new page.HTMLCanvas3D('view');
+  record.length = 0;
+  canvas.resize(400.6, 300.7);
+  view.updateViewportSize();
+  assert.deepEqual(record, [['setSize', 400, 300, false]]);
+  record.length = 0;
+  canvas.resize(401.5, 300.5);
+  view.updateViewportSize();
+  assert.deepEqual(record, [['setSize', 401, 300, false]]);
 });
 
 // --- Repaints and frames ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -501,8 +520,8 @@ test('a pick draws the visible pickable objects, each in the flat colour of its 
     assert.equal(material.transparent, false);
     assert.equal(material.visible, true);
   });
-  assert.equal(flat[0].type, 'MeshBasicMaterial');
-  assert.equal(flat[1].type, 'LineBasicMaterial', 'a line is picked as a line');
+  assert.equal(flat[0].type, 'ShaderMaterial');
+  assert.equal(flat[1].type, 'ShaderMaterial', 'a line is drawn with the same flat shader: the primitive is the geometry\'s');
   assert.equal(record[4][1], target);
   assert.deepEqual(record[4].slice(2), [0, 0, 1, 1]);
   assert.equal(record[5][1], null);
@@ -520,6 +539,55 @@ test('what is not pickable is not drawn by a pick, so the pick goes through it a
   // the objects are the six shapes in order: the third is not pickable, the sixth is invisible
   assert.deepEqual(flat.map((m) => m.shown), [true, true, false, true, true, false]);
   assert.deepEqual(meshes.map((m) => m.visible), [true, true, true, true, true, false], 'the unpickable one is shown again; the invisible one stays as it was');
+});
+
+test('fix round 1, finding 3: a pick over many objects makes no material per object (three flat ones at most, kept for the next pick, disposed at clear()) and walks the scene once, and the answers are the objects\'', () => {
+  const env = setup();
+  const kit = sceneKit(env.page);
+  const view = new env.page.HTMLCanvas3D('view');
+  env.runFrames();
+  const nodes = [];
+  for (let i = 0; i < 300; i++) {
+    const appearance = new kit.Appearance3D();
+    if (i % 3 === 1) appearance.setCullFace(env.page.Appearance3D.CULL_NONE);
+    nodes.push(kit.shape(appearance, i % 5 === 4 ? kit.lines() : kit.triangles()));
+  }
+  view.setScene(kit.branch(...nodes));
+  env.runTimers();
+  const made = [];
+  const patched = {};
+  for (const name of ['ShaderMaterial', 'MeshBasicMaterial', 'LineBasicMaterial']) {
+    const Original = env.page.Three[name];
+    patched[name] = class extends Original { constructor(...args) { super(...args); made.push(this); } };
+  }
+  env.page.Three = Object.assign(Object.create(null), env.page.Three, patched);
+  let disposals = 0;
+  env.last().pixel = [0, 1, 43, 255];
+  assert.equal(view.getClosestShapeAt(60, 60), nodes[299], 'the number 299 is the last object');
+  const afterFirst = made.length;
+  made.forEach((m) => m.addEventListener('dispose', () => { disposals++; }));
+  assert.ok(afterFirst >= 1 && afterFirst <= 3, `${afterFirst} materials made for 300 objects`);
+  env.last().pixel = [0, 0, 7, 255];
+  assert.equal(view.getClosestShapeAt(61, 61), nodes[7]);
+  assert.equal(made.length, afterFirst, 'the second pick makes none');
+  assert.equal(disposals, 0, 'and nothing is disposed between picks');
+  view.clear();
+  assert.equal(disposals, afterFirst, 'clear() disposes them');
+  // one traversal of the scene for the hiding, not one per object: the objects are visited a fixed number of times whatever their number
+  const visits = { count: 0 };
+  const scene = view.threeScene.scene;
+  const traverse = scene.traverse;
+  scene.traverse = function (callback) { return traverse.call(this, (o) => { visits.count++; callback(o); }); };
+  view.setScene(kit.branch(...nodes.slice(0, 5).map((n) => kit.shape(new kit.Appearance3D(), kit.triangles()))));
+  env.runTimers();
+  visits.count = 0;
+  view.getClosestShapeAt(60, 60);
+  const small = visits.count;
+  view.setScene(kit.branch(...nodes.slice(0, 5).concat(Array.from({ length: 95 }, () => kit.shape(new kit.Appearance3D(), kit.triangles())))));
+  env.runTimers();
+  visits.count = 0;
+  view.getClosestShapeAt(60, 60);
+  assert.ok(visits.count <= small * 25, `visits ${visits.count} against ${small} for 20 times the objects`);
 });
 
 test('the pick leaves the materials of the objects as they were, the target is disposed, nothing is kept between two picks, and white is nothing (HC3D:1542-1626)', () => {
@@ -729,6 +797,11 @@ test('clear() keeps the size of the viewport for the renderer it makes', () => {
   record.length = 0;
   view.clear();
   assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 300, 100, false]]);
+  canvas.resize(300.9, 100.9);
+  view.updateViewportSize();
+  record.length = 0;
+  view.clear();
+  assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 300, 100, false]], 'the truncated size, as updateViewportSize gives it');
 });
 
 test('isLoadingCompleted is the textures\' (HC3D:1412-1430): true with none, false while an image of the scene loads', () => {

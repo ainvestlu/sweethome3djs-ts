@@ -8350,16 +8350,16 @@
   },
   "sh3djs/src/three/HTMLCanvas3D.ts": {
     "lines": {
-      "covered": 516,
-      "total": 516
+      "covered": 547,
+      "total": 547
     },
     "branches": {
-      "covered": 104,
-      "total": 105
+      "covered": 108,
+      "total": 109
     },
     "functions": {
-      "covered": 29,
-      "total": 29
+      "covered": 31,
+      "total": 31
     },
     "setAside": {
       "branches": {
@@ -8383,16 +8383,16 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 325,
-      "total": 325
+      "covered": 346,
+      "total": 346
     },
     "branches": {
-      "covered": 97,
-      "total": 98
+      "covered": 102,
+      "total": 103
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 21,
+      "total": 21
     },
     "setAside": {
       "branches": {
