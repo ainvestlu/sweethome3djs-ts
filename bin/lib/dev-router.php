@@ -26,25 +26,38 @@ if ($deny) {
     return true;
 }
 
-// An encoded slash or backslash in the path (%2f, %5c, any case) is refused: php -S decodes it before it resolves "..", so it could climb out of a folder.
-$requestPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-if (preg_match('/%(2f|5c)/i', $requestPath) === 1 || strpos($requestPath, '\\') !== false) {
+// The path, as the router judges it: REQUEST_URI up to the first "?" (parse_url answers NULL for a path that starts with "//"), taken apart the way php -S does
+// before it runs a script: decoded once. An encoded slash or backslash (%2f, %5c, any case), a backslash, a path starting with "//", a second level of encoding
+// (a "%" left after the decoding) and a control character are refused: php -S decodes before it resolves "..", so none of them is a spelling to guess.
+$rawPath = (string) strstr(($_SERVER['REQUEST_URI'] ?? '/') . '?', '?', true);
+if (preg_match('/%(2f|5c)/i', $rawPath) === 1 || strpos($rawPath, '\\') !== false || strpos($rawPath, '//') === 0) {
     http_response_code(400);
     header('Content-Type: text/plain');
-    echo "400 dev-serve: encoded slash or backslash in the path\n";
+    echo "400 dev-serve: encoded slash, backslash or empty first segment in the path\n";
+    return true;
+}
+$decodedPath = rawurldecode($rawPath);
+if (strpos($decodedPath, '%') !== false || strpos($decodedPath, '\\') !== false || preg_match('/[\x00-\x1f\x7f]/', $decodedPath) === 1) {
+    http_response_code(400);
+    header('Content-Type: text/plain');
+    echo "400 dev-serve: encoded path refused (control character, backslash or a second level of encoding)\n";
     return true;
 }
 
 // The save scripts do what the page's own requests ask: writeData.php takes a POST (the page saves with one); deleteHome.php deletes on a GET,
 // so it also needs the header the page's delete request sets (DirectHomeRecorder.deleteHome), which a plain GET (an image, a texture, a link) never carries.
-$script = basename($requestPath);
+// The rule applies to every spelling that reaches the script: any segment of the decoded path (writeData.php/x runs writeData.php as PATH_INFO; "/./", "/../",
+// "//" and the case of the name change nothing) that is the script's name, whatever its case.
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if (($script === 'writeData.php' && $method !== 'POST')
-    || ($script === 'deleteHome.php' && ($method !== 'GET' || ($_SERVER['HTTP_X_DELETE_HOME'] ?? '') !== '1'))) {
-    http_response_code(405);
-    header('Content-Type: text/plain');
-    echo "405 dev-serve: that request is not the one the page makes to $script\n";
-    return true;
+foreach (explode('/', $decodedPath) as $segment) {
+    $writes = strcasecmp($segment, 'writeData.php') === 0;
+    $deletes = strcasecmp($segment, 'deleteHome.php') === 0;
+    if (($writes && $method !== 'POST') || ($deletes && ($method !== 'GET' || ($_SERVER['HTTP_X_DELETE_HOME'] ?? '') !== '1'))) {
+        http_response_code(405);
+        header('Content-Type: text/plain');
+        echo "405 dev-serve: that request is not the one the page makes to the save scripts\n";
+        return true;
+    }
 }
 
 // Dev-only Content-Security-Policy report collector (the policy's report-uri): a POST appends one small report to a bounded
@@ -86,16 +99,9 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/__csp-report') {
 $policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
     . "worker-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
     . "report-uri /__csp-report";
-$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$path = $decodedPath;
 $root = realpath($_SERVER['DOCUMENT_ROOT']);
-if (is_string($path) && $root !== false) {
-    $path = rawurldecode($path);
-    if (preg_match('/[\x00-\x1f\x7f]/', $path) === 1) {
-        http_response_code(400);
-        header('Content-Type: text/plain');
-        echo "400 dev-serve: control character in the path\n";
-        return true;
-    }
+if ($root !== false) {
     $real = realpath($root . $path);
     if ($real !== false && is_dir($real) && is_file($real . '/index.html')) {
         $real = realpath($real . '/index.html');

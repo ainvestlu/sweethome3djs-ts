@@ -1,5 +1,6 @@
 // Proof that the e2e guard sees a Content-Security-Policy violation: the page is served under the dev router's policy, and a
 // script of ours does what the policy forbids (an inline style, an inline script); the guard must report both.
+import http from 'node:http';
 import { expect, test } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { takeCspReports } from './support/reports';
@@ -154,4 +155,46 @@ test('the page\'s own requests still work: a POST saves through writeData.php an
   expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(200);
   expect((await request.get('/deleteHome.php?home=router-probe-ok', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
   expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(404);
+});
+
+test('no spelling of the save scripts\' paths gets past the router\'s rules: the victim file is never touched', async ({ request }, testInfo) => {
+  const base = new URL(String(testInfo.project.use.baseURL));
+  // a raw request: the path goes out exactly as written (a URL parser would read "//x" as a host and tidy "/./")
+  const raw = (method: string, path: string, headers: Record<string, string> = {}): Promise<number> => new Promise((resolve, reject) => {
+    const outgoing = http.request({ host: base.hostname, port: base.port, method, path, headers, setHost: true }, (answer) => {
+      answer.resume();
+      answer.on('end', () => resolve(answer.statusCode ?? 0));
+    });
+    outgoing.on('error', reject);
+    outgoing.end(method === 'GET' ? undefined : 'x');
+  });
+  const victim = 'router-victim.sh3x';
+  expect((await request.post(`/writeData.php?path=${victim}`, { data: 'keep me' })).status()).toBe(200);
+  const intact = async (): Promise<void> => {
+    const answer = await request.get(`/data/${victim}`);
+    expect(answer.status()).toBe(200);
+    expect(await answer.text()).toBe('keep me');
+  };
+  const spellings = [
+    '/%77riteData.php', '/%57riteData.php', '/writeData%2ephp', '/writeData%2Ephp', '//writeData.php', '//..%2fwriteData.php', '/./writeData.php',
+    '/writeData.php/x', '/writeData.php/', '/WriteData.php', '/WRITEDATA.PHP', '/lib/../writeData.php', '/lib/%2e%2e/writeData.php', '/writeData.php%00', '/writeData.php%2500',
+    '/%2577riteData.php', '/lib/resources/..%2fwriteData.php',
+  ];
+  for (const spelling of spellings) {
+    const refused = [400, 404, 405];
+    expect(refused, spelling).toContain(await raw('GET', `${spelling}?path=${victim}`));
+    expect(refused, `PUT ${spelling}`).toContain(await raw('PUT', `${spelling}?path=${victim}`));
+    await intact();
+  }
+  for (const spelling of spellings.map((spelling) => spelling.replace(/writeData/gi, 'deleteHome').replace(/%77riteData/g, '%64eleteHome').replace(/%57riteData/g, '%44eleteHome'))) {
+    const refused = [400, 404, 405];
+    expect(refused, spelling).toContain(await raw('GET', `${spelling}?home=router-victim`));
+    expect(refused, `POST ${spelling}`).toContain(await raw('POST', `${spelling}?home=router-victim`, { 'X-Delete-Home': '1' }));
+    await intact();
+  }
+  // the page's own requests, by their plain spellings: a POST saves, the header-GET deletes, the list answers
+  expect((await request.post(`/writeData.php?path=${victim}`, { data: 'keep me' })).status()).toBe(200);
+  expect((await request.get('/listHomes.php')).status()).toBe(200);
+  expect((await request.get('/deleteHome.php?home=router-victim', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
+  expect((await request.get(`/data/${victim}`)).status()).toBe(404);
 });
