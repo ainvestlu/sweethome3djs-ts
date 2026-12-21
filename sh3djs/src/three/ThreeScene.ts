@@ -21,8 +21,11 @@ class ThreeScene {
     private sharedBuffers: ThreeScene.Buffers[] = [];
     private meshes: Record<number, ThreeScene.MeshEntry> = {};
     private pickables: ThreeScene.MeshEntry[] = [];
+    private backgroundMeshes: ThreeScene.MeshEntry[] = [];
     private ambientLights: Light3D[] = [];
     private progress: ThreeScene.Progress | null = null;
+    private sceneLights = true;
+    private meshListener: ThreeScene.MeshListener | null = null;
     private readonly transform: Float32Array = new Float32Array(16);
 
     public constructor(materials: ThreeMaterials, repaint: () => void) {
@@ -59,6 +62,42 @@ class ThreeScene {
     }
 
     /**
+     * Returns the home item <code>object</code>, a mesh or a line segments object of this scene, belongs to (the user data of the nearest {@link Object3DBranch}
+     * above it: a wall, a room, a piece, the home for the ground; <code>null</code> for none), and the side of a wall it draws: 0 for the left side, 1 for the right side
+     * (the children of a <code>Wall3D</code> at even and odd places below 8), -1 for anything else (the lighting design, section 7), and whether it draws the ceiling
+     * of a room (the child <code>Room3D.CEILING_PART</code> of a <code>Room3D</code> that kept its ceiling: the pre-review fix (a) of the lighting plan's Task 3).
+     */
+    public ownerOf(object: ThreeTypes.Object3D): {item: object | null; wallSide: number; ceiling: boolean} {
+        const entry = this.meshes[object.id];
+        if (entry === undefined) {
+            throw new Error("Not an object of the scene");
+        }
+        let below: ThreeScene.Instance | null = null;
+        let current: ThreeScene.Instance | null = entry.instance;
+        while (current != null) {
+            const node = current.node;
+            if (node instanceof Object3DBranch) {
+                const item = node.getUserData();
+                let wallSide = -1;
+                let ceiling = false;
+                if (below != null) {
+                    const index = node.getChildren().indexOf(below.node);
+                    if (node instanceof Wall3D) {
+                        wallSide = index >= 0 && index < ThreeScene.WALL_SIDE_GROUPS ? index % 2 : -1;
+                    } else if (node instanceof Room3D) {
+                        // the ceiling part, when the constructor kept it (the floor, the ceiling and the selection shape)
+                        ceiling = index === Room3D.CEILING_PART && node.getChildren().length > 2;
+                    }
+                }
+                return {item: typeof item === "object" ? item : null, wallSide: wallSide, ceiling: ceiling};
+            }
+            below = current;
+            current = current.parent;
+        }
+        return {item: null, wallSide: -1, ceiling: false};
+    }
+
+    /**
      * Calls <code>visit</code> with each object of the scene (not of the background) that is visible and pickable, and its shape, in the order they were made.
      */
     public forEachPickable(visit: (object: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D) => void): void {
@@ -67,6 +106,36 @@ class ThreeScene {
                 visit(entry.mesh, entry.node);
             }
         }
+    }
+
+    /**
+     * Sets whether the directional and the ambient lights of the graph are built (they are by default). The home's 3D view lit by its {@link HomeLighting} has
+     * lights of its own and builds none of the graph's. Read when a root is set: call it before {@link #setRoot}.
+     */
+    public setSceneLights(used: boolean): void {
+        this.sceneLights = used;
+    }
+
+    /**
+     * Sets the listener told each mesh (or line segments object) this scene makes, with its shape and whether it is the background's, and each one it removes
+     * (ruling P-F7: the lighting tags and shades the meshes of models loaded after the scene was built). <code>null</code> tells nothing more.
+     */
+    public setMeshListener(listener: ThreeScene.MeshListener | null): void {
+        this.meshListener = listener;
+    }
+
+    /**
+     * Returns the meshes of the background that draw its sky: those of a shape of the background named {@link ThreeScene.SKY_NAME} (the upper half sphere of
+     * <code>HomeComponent3D</code>), which the realistic sky hides (ruling P-F5).
+     */
+    public getBackgroundSky(): (ThreeTypes.Mesh | ThreeTypes.LineSegments)[] {
+        const sky: (ThreeTypes.Mesh | ThreeTypes.LineSegments)[] = [];
+        for (const entry of this.backgroundMeshes) {
+            if (entry.node.getName() === ThreeScene.SKY_NAME) {
+                sky.push(entry.mesh);
+            }
+        }
+        return sky;
     }
 
     /**
@@ -122,7 +191,7 @@ class ThreeScene {
             this.buildShape(node, instance);
         } else if (node instanceof Background3D) {
             this.build(node.getGeometry(), instance, this.background, true);
-        } else if (node instanceof Light3D) {
+        } else if (node instanceof Light3D && this.sceneLights) {
             this.buildLight(node, instance);
         }
         return instance;
@@ -147,6 +216,9 @@ class ThreeScene {
                     group.matrix.fromArray(this.transform);
                     group.updateMatrixWorld(true);
                     this.orientAll(instance);
+                    if (this.meshListener != null) {
+                        this.meshListener.moved();
+                    }
                     this.repaint();
                 };
                 node.addPropertyChangeListener("TRANSFORM", listener);
@@ -308,13 +380,19 @@ class ThreeScene {
         mesh.frustumCulled = false;
         instance.parentObject.add(mesh);
         this.materials.bind(mesh);
-        const entry: ThreeScene.MeshEntry = {mesh: mesh, node: node, geometry: geometry, buffers: buffers, appearance: appearance, key: "", own: null};
+        const entry: ThreeScene.MeshEntry = {mesh: mesh, node: node, geometry: geometry, buffers: buffers, appearance: appearance, key: "", own: null,
+            background: instance.background, instance: instance};
         this.meshes[mesh.id] = entry;
         if (!instance.background) {
             this.pickables.push(entry);
+        } else {
+            this.backgroundMeshes.push(entry);
         }
         instance.meshes.push(entry);
         this.orient(entry, "CULL_FACE");
+        if (this.meshListener != null) {
+            this.meshListener.added(mesh, node, instance.background);
+        }
     }
 
     /**
@@ -349,16 +427,18 @@ class ThreeScene {
 
     private removeMesh(entry: ThreeScene.MeshEntry): void {
         const mesh = entry.mesh;
+        if (this.meshListener != null) {
+            this.meshListener.removed(mesh);
+        }
         mesh.removeFromParent();
         this.materials.release(mesh);
         if (entry.own != null) {
-            ThreeScene.disposeOwn(entry.own);
+            // the last mesh of its geometry: no other mesh draws with the position and normal attributes, which go with it
+            ThreeScene.disposeOwn(entry.own, entry.buffers.refs === 1);
         }
         delete this.meshes[mesh.id];
-        const index = this.pickables.indexOf(entry);
-        if (index >= 0) {
-            this.pickables.splice(index, 1);
-        }
+        const list = entry.background ? this.backgroundMeshes : this.pickables;
+        list.splice(list.indexOf(entry), 1);
         this.releaseBuffers(entry.buffers);
     }
 
@@ -384,7 +464,7 @@ class ThreeScene {
         }
         entry.key = key;
         if (entry.own != null) {
-            ThreeScene.disposeOwn(entry.own);
+            ThreeScene.disposeOwn(entry.own, false);
             entry.own = null;
         }
         const buffers = entry.buffers;
@@ -416,11 +496,15 @@ class ThreeScene {
 
     /**
      * Disposes the geometry that a mesh has of its own (one with generated texture coordinates). It holds the position and normal attributes that the other meshes of the
-     * same geometry draw with, and Three.js's renderer deletes every attribute a disposed geometry holds, so it lets them go first.
+     * same geometry draw with, and Three.js's renderer deletes every attribute a disposed geometry holds, so it lets them go first, unless it is the <code>last</code>
+     * mesh of that geometry: then they go with it, as no shared geometry may hold them (a geometry drawn only with generated coordinates, the textured ground, left
+     * them on the graphics card at each change and each closed home: the speed bench of the lighting plan's Task 6).
      */
-    private static disposeOwn(own: ThreeTypes.BufferGeometry): void {
-        own.deleteAttribute("position");
-        own.deleteAttribute("normal");
+    private static disposeOwn(own: ThreeTypes.BufferGeometry, last: boolean): void {
+        if (!last) {
+            own.deleteAttribute("position");
+            own.deleteAttribute("normal");
+        }
         own.dispose();
     }
 
@@ -672,7 +756,24 @@ namespace ThreeScene {
         appearance: Appearance3D;
         key: string;
         own: ThreeTypes.BufferGeometry | null;
+        /** Whether the mesh is in the background's scene. */
+        background: boolean;
+        /** The instance of the shape the mesh draws. */
+        instance: Instance;
     }
+
+    /** What is told each mesh the scene makes and removes (ruling P-F7), and each transformation of the scene that changes (a piece moved). */
+    export interface MeshListener {
+        added(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void;
+        removed(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void;
+        moved(): void;
+    }
+
+    /** The children of a <code>Wall3D</code> that draw its sides: the groups 0 to 7, the left side's at even places, the right side's at odd ones. */
+    export const WALL_SIDE_GROUPS = 8;
+
+    /** The name of the shape of the background that draws the sky (the upper half sphere <code>HomeComponent3D</code> makes). */
+    export const SKY_NAME = "sky";
 
     /** The data of an indexed geometry array, de-indexed once: shared by the meshes of the shapes that use it, released with the last. */
     export interface Buffers {

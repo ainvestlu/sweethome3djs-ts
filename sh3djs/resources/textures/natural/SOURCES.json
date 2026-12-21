@@ -1,0 +1,132 @@
+{
+  "description": "The natural ground textures of NaturalTexturesCatalog.json: Poly Haven originals (2k JPEG), resized once (colour maps 1024 px, normal (OpenGL convention) and roughness maps 512 px, JPEG quality 85)",
+  "creator": "Poly Haven",
+  "licence": "CC0 1.0 Universal (public domain dedication), https://polyhaven.com/license",
+  "textures": [
+    {
+      "id": "leafy_grass",
+      "source": "https://polyhaven.com/a/leafy_grass",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "grass.jpg",
+          "original": "leafy_grass_diff_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "1024x1024"
+        },
+        {
+          "file": "grass-normal.jpg",
+          "original": "leafy_grass_nor_gl_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        },
+        {
+          "file": "grass-roughness.jpg",
+          "original": "leafy_grass_rough_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "gravel_floor",
+      "source": "https://polyhaven.com/a/gravel_floor",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "gravel.jpg",
+          "original": "gravel_floor_diff_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "1024x1024"
+        },
+        {
+          "file": "gravel-normal.jpg",
+          "original": "gravel_floor_nor_gl_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        },
+        {
+          "file": "gravel-roughness.jpg",
+          "original": "gravel_floor_rough_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "dry_ground_01",
+      "source": "https://polyhaven.com/a/dry_ground_01",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "soil.jpg",
+          "original": "dry_ground_01_diff_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "1024x1024"
+        },
+        {
+          "file": "soil-normal.jpg",
+          "original": "dry_ground_01_nor_gl_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        },
+        {
+          "file": "soil-roughness.jpg",
+          "original": "dry_ground_01_rough_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "square_concrete_pavers",
+      "source": "https://polyhaven.com/a/square_concrete_pavers",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "paving.jpg",
+          "original": "square_concrete_pavers_diff_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "1024x1024"
+        },
+        {
+          "file": "paving-normal.jpg",
+          "original": "square_concrete_pavers_nor_gl_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        },
+        {
+          "file": "paving-roughness.jpg",
+          "original": "square_concrete_pavers_rough_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "wood_floor_deck",
+      "source": "https://polyhaven.com/a/wood_floor_deck",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "decking.jpg",
+          "original": "wood_floor_deck_diff_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "1024x1024"
+        },
+        {
+          "file": "decking-normal.jpg",
+          "original": "wood_floor_deck_nor_gl_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        },
+        {
+          "file": "decking-roughness.jpg",
+          "original": "wood_floor_deck_rough_2k.jpg",
+          "originalSize": "2048x2048",
+          "size": "512x512"
+        }
+      ]
+    }
+  ]
+}

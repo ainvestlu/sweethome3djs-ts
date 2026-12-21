@@ -1069,6 +1069,17 @@ label {
   }
 }
 
+/* The compass dialog's time zone (the lighting plan, T4-E): its cell may be narrower than the longest zone name, which the select cuts, so that the select stays
+   inside its card in a narrow window (final review A, M5) */
+.compass-dialog .label-input-grid > span:has(> select[name="time-zone-select"]) {
+  min-width: 0;
+}
+
+.compass-dialog select[name="time-zone-select"] {
+  box-sizing: border-box;
+  width: 100%;
+}
+
 .dialog-content .dialog-buttons {
   padding: 0.5em 1em 0.5em 1em;
   box-sizing: border-box;

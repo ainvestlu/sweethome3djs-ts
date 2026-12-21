@@ -20,6 +20,7 @@
 // the same values: the bridge never reads the browser's zone.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { loadCore } from '../support/core.mjs';
 import { testInZones as testInProcessZones } from '../support/process-zone.mjs';
 
@@ -179,4 +180,77 @@ testInZones('TimeZone reads times before 1970 (negative milliseconds since the E
   assert.equal(wall('Europe/Madrid', 1969, 11, 31, 23, 59, 0, 0), -3660000);
   assert.equal(wall('Europe/Madrid', 1969, 11, 31, 23, 59, 59, 999), -3600001);
   assert.equal(wall('Europe/Madrid', 1949, 6, 15, 12, 0, 0, 0), -645804000000); // the summer time of 1949: +02:00
+});
+
+// getRawOffset(date) and getDSTSavings(date), the two reads of Compass.computeSunLocation (Java's Compass.java:358-359 at bb90e71 reads
+// getTimeZone().getRawOffset() and get(Calendar.DST_OFFSET)). Java's getRawOffset() is the raw offset of the zone's last rule, whatever the date
+// (ZoneInfo.getRawOffset), so the bridge reads it in a far-future year (2100) as the smaller of the offsets on 1 January and 1 July (ruling P-F1); getDSTSavings(date)
+// is getOffset(date) - getRawOffset(date), so the two always add up to the offset the zone had then. The values of the first tests are those OpenJDK 21
+// gives (TimeZone.getRawOffset() and Calendar.get(DST_OFFSET)) for the instants named.
+const MADRID_SUMMER = Date.UTC(2026, 6, 1, 12);
+const MADRID_WINTER = Date.UTC(2026, 0, 15, 12);
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: Madrid is +1 h raw, +1 h saving in summer and none in winter', () => {
+  const madrid = TimeZone.getTimeZone('Europe/Madrid');
+  assert.deepEqual([madrid.getRawOffset(MADRID_SUMMER), madrid.getDSTSavings(MADRID_SUMMER)], [3600000, 3600000]);
+  assert.deepEqual([madrid.getRawOffset(MADRID_WINTER), madrid.getDSTSavings(MADRID_WINTER)], [3600000, 0]);
+});
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: Sydney in January is +10 h raw and +1 h saving (the southern summer)', () => {
+  const sydney = TimeZone.getTimeZone('Australia/Sydney');
+  assert.deepEqual([sydney.getRawOffset(MADRID_WINTER), sydney.getDSTSavings(MADRID_WINTER)], [36000000, 3600000]);
+  assert.deepEqual([sydney.getRawOffset(MADRID_SUMMER), sydney.getDSTSavings(MADRID_SUMMER)], [36000000, 0]);
+});
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: fractional and fixed zones, and the zone\'s last rule whatever the date', () => {
+  const kolkata = TimeZone.getTimeZone('Asia/Kolkata');
+  assert.deepEqual([kolkata.getRawOffset(MADRID_SUMMER), kolkata.getDSTSavings(MADRID_SUMMER)], [19800000, 0]);
+  const fixed = TimeZone.getTimeZone('GMT+02:30');
+  assert.deepEqual([fixed.getRawOffset(MADRID_SUMMER), fixed.getDSTSavings(MADRID_SUMMER)], [9000000, 0]);
+  assert.deepEqual([TimeZone.getTimeZone('UTC').getRawOffset(0), TimeZone.getTimeZone('UTC').getDSTSavings(0)], [0, 0]);
+  // Istanbul keeps +3 all year since 2016: raw +3 h, no saving (the raw offset of its last rule)
+  const istanbul = TimeZone.getTimeZone('Europe/Istanbul');
+  assert.deepEqual([istanbul.getRawOffset(MADRID_SUMMER), istanbul.getDSTSavings(MADRID_SUMMER)], [10800000, 0]);
+  // St. John's, -3:30 raw and +1 h in summer; the raw offset does not depend on the date asked, 1950 included
+  const johns = TimeZone.getTimeZone('America/St_Johns');
+  assert.deepEqual([johns.getRawOffset(MADRID_SUMMER), johns.getDSTSavings(MADRID_SUMMER)], [-12600000, 3600000]);
+  assert.equal(TimeZone.getTimeZone('Europe/Madrid').getRawOffset(Date.UTC(1950, 0, 1)), 3600000);
+  assert.equal(TimeZone.getTimeZone('Europe/Madrid').getDSTSavings(Date.UTC(1950, 6, 1)), 0); // Spain had no summer time in 1950
+});
+
+testInZones('TimeZone.getRawOffset plus getDSTSavings is the offset of the instant where the standard offset changed or the saving is no summer hour', () => {
+  // Java's DST_OFFSET differs there (the browser's zone data has no daylight saving flag); the offset does not. Printed by OpenJDK 21 (getRawOffset, DST_OFFSET,
+  // getOffset) at 12:00 UTC: Moscow 2014-11-15 10800000, 0, 10800000; Samoa 2011-12-31 46800000, 3600000, 50400000; Moscow 2011-06-01 10800000, 0, 14400000.
+  const cases = [
+    ['Europe/Moscow', 1416052800000, 10800000, 0, 10800000], // the 2014 return to +3 h: no negative saving
+    ['Pacific/Apia', 1325332800000, 46800000, 3600000, 50400000], // +14 h summer time, one hour, never 25 hours
+    ['Europe/Moscow', 1306929600000, 10800000, 3600000, 14400000], // +4 h all year since March 2011
+    ['Africa/Casablanca', 1906545600000, 3600000, 0, 3600000], // the browser's data (+1 h); OpenJDK 21's reads 0 on that day (docs/FORK.md, "The zone bridge")
+  ];
+  for (const [id, date, raw, saving, offset] of cases) {
+    const zone = TimeZone.getTimeZone(id);
+    assert.deepEqual([zone.getRawOffset(date), zone.getDSTSavings(date), zone.getOffset(date)], [raw, saving, offset], `${id} ${date}`);
+    assert.equal(zone.getRawOffset(date) + zone.getDSTSavings(date), zone.getOffset(date));
+  }
+  // Kathmandu in 1979 (+5:30 then, +5:45 since 1986): the last rule's raw offset and the saving that makes up the difference
+  const kathmandu = TimeZone.getTimeZone('Asia/Kathmandu');
+  assert.deepEqual([kathmandu.getRawOffset(288026790498), kathmandu.getDSTSavings(288026790498)], [20700000, -900000]);
+});
+
+testInZones('TimeZone.getAvailableIDs gives the 632 ids OpenJDK 21 knows, each a zone of its own id (java.util.TimeZone.getAvailableIDs; the lighting plan, T4-E)', () => {
+  // OpenJDK 21.0.13 printed TimeZone.getAvailableIDs().length (632) and the SHA-256 of the ids, sorted with Arrays.sort and joined by ","; Java's own order is not
+  // sorted (Arrays.equals with the sorted copy printed false), and the bridge gives the ids sorted: a caller sorts them anyway, as CompassPanel.java:265 does
+  const ids = Array.from(TimeZone.getAvailableIDs());
+  assert.equal(ids.length, 632);
+  assert.deepEqual(ids, [...ids].sort());
+  assert.equal(createHash('sha256').update(ids.join(','), 'utf8').digest('hex'), '6e9b0bed906bad599ef7987168fc9ab90ce81210408a2359cc44de9de9880c7f');
+  assert.equal(ids[0], 'ACT');
+  assert.equal(ids[ids.length - 1], 'Zulu');
+  // each id is a zone of its own id: getTimeZone keeps it, so none falls back to GMT (the id of an unknown one, and of an id the zone data lacks) but GMT itself
+  // (final review B, 3: the title said so, the test did not check it)
+  const fallen = ids.filter((id) => TimeZone.getTimeZone(id).getID() !== id);
+  assert.deepEqual(fallen, [], 'the ids whose zone is not of their own id');
+  // each call gives a copy
+  ids.length = 0;
+  assert.equal(TimeZone.getAvailableIDs().length, 632);
 });

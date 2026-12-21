@@ -75,7 +75,16 @@ JSViewFactory.prototype.createView3D = function(home, preferences, homeControlle
 }
 
 JSViewFactory.prototype.createHomeView = function(home, preferences, homeController) {
-  return new HomePane("home-pane", home, preferences, homeController);
+  var homePane = new HomePane("home-pane", home, preferences, homeController);
+  // The location panel of the 3D view's bar edits the compass as the compass dialog does: a new controller per change, posting to the home's undo support (T4-E)
+  var view3D = homeController.getHomeController3D().getView();
+  if (view3D != null && view3D.lightingBar != null) {
+    var viewFactory = this;
+    view3D.lightingBar.setCompassControllers(function() {
+        return new CompassController(home, preferences, viewFactory, homeController.getUndoableEditSupport());
+      });
+  }
+  return homePane;
 }
 
 /**
@@ -4521,6 +4530,32 @@ JSViewFactory.prototype.createCompassView = function(preferences, controller) {
       this.registerEventListener(northDirectionInput, "input", function(ev) {
           controller.setNorthDirectionInDegrees(northDirectionInput.getValue());
           updatePreview();
+        });
+
+      // The time zone, as desktop Sweet Home 3D's compass panel has it (CompassPanel.java:249-303): the zones LocationModel offers (the lighting plan, T4-E)
+      var timeZoneSelect = this.getElement("time-zone-select");
+      var updateTimeZones = function() {
+          var timeZone = controller.getTimeZone();
+          while (timeZoneSelect.firstChild != null) {
+            timeZoneSelect.removeChild(timeZoneSelect.firstChild);
+          }
+          var timeZoneIds = LocationModel.timeZoneIds(timeZone);
+          for (var i = 0; i < timeZoneIds.length; i++) {
+            var option = document.createElement("option");
+            option.value = timeZoneIds[i];
+            option.textContent = timeZoneIds[i];
+            option.selected = timeZoneIds[i] === timeZone;
+            timeZoneSelect.appendChild(option);
+          }
+        };
+      updateTimeZones();
+      this.registerPropertyChangeListener(controller, "TIME_ZONE", function(ev) {
+          if (timeZoneSelect.value !== controller.getTimeZone()) {
+            updateTimeZones();
+          }
+        });
+      this.registerEventListener(timeZoneSelect, "change", function(ev) {
+          controller.setTimeZone(timeZoneSelect.value);
         });
   
       var compassPreviewCanvas = this.getElement("compass-preview");

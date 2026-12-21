@@ -4,7 +4,7 @@
 // the same with the ground taken out of the picking (the answer a pick without a depth to lose gives).
 import { test, expect, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { openEditor, setCamera } from './support/scene-page';
+import { LOW, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 // Runs in the page: a grid of 10 x 10 rooms of 360 cm in cells of 400 cm, the 300 walls of the cells (their transparency makes them not pickable: the picks fall on the floors), seen from above.
 const BUILD_LARGE_HOME = `
@@ -44,7 +44,9 @@ const settle = (page: Page): Promise<unknown> => page.evaluate(() => new Promise
 
 test('over a large home seen from afar a pick finds the floor wherever the ground is not in front of it, as with the ground out of the picking (defect 848)', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(BUILD_LARGE_HOME);
   await setCamera(page, 'top', 2000, 4800, 4000, Math.PI, 0.9);
   await settle(page);
@@ -64,16 +66,22 @@ test('over a large home seen from afar a pick finds the floor wherever the groun
 });
 
 // The picture half of defect 848: Three.js's depth buffer left the ground in bands over the floors of the same home (14 800 pixels of this picture with a polygon
-// offset of 0 and 1 step, against 141 with the ground taken out: the horizon and the ground's own grey).
+// offset of 0 and 1 step, against 141 with the ground taken out: the horizon and the ground's own grey). Since the lighting (the lighting plan, Task 2) the ground is
+// hazed and the background's ground plane is not, so only the pixels of the floors are compared.
 const COUNT = `(async (a, b) => {
   const load = async (s) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(s), (c) => c.charCodeAt(0))], { type: 'image/png' })); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return g.getImageData(0, 0, i.width, i.height).data; };
   const x = await load(a), y = await load(b); let n = 0;
-  for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) n++;
+  // a pixel of a floor (red) without the ground that is not a floor's with it: the ground drawn over the floor. The lit ground and the background's ground plane
+  // differ by the haze (the lighting plan, Task 2), so the pixels of the ground, and those of the floors' edges, which mix the two, are not compared
+  const red = (d, i) => d[i] > 2 * d[i + 1] && d[i] > 2 * d[i + 2];
+  for (let i = 0; i < x.length; i += 4) if (red(y, i) && !red(x, i)) n++;
   return n; })`;
 
 test('over a large home seen from afar the picture shows no band of ground over the floors (defect 848)', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(BUILD_LARGE_HOME);
   await page.evaluate(`(() => { const home = window.application.getHomes()[0]; for (const room of home.getRooms()) room.setFloorColor(0xCC3333); for (const wall of home.getWalls().slice()) home.deleteWall(wall); })()`);
   await setCamera(page, 'top', 2000, 4800, 4000, Math.PI, 0.9);
@@ -88,6 +96,6 @@ test('over a large home seen from afar the picture shows no band of ground over 
   await grounds(false);
   const withoutGround = await shot();
   const differing = await page.evaluate<number>(`${COUNT}(${JSON.stringify(withGround)}, ${JSON.stringify(withoutGround)})`);
-  expect(differing, 'pixels where the ground shows over a floor (the horizon and the ground\'s grey: 141)').toBeLessThan(400);
+  expect(differing, 'pixels of a floor that the ground changes').toBeLessThan(400);
   await guards.expectClean();
 });

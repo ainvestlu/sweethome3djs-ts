@@ -123,6 +123,25 @@ HomeComponent3D.prototype.createComponent3D = function(canvasId, preferences, co
   this.updateViewPlatformTransform(this.home.getCamera(), false);
   // Add camera listeners to update later point of view from camera
   this.addCameraListeners();
+
+  // The lighting of the home: its real sun, moon and sky (docs/superpowers/specs/2026-12-21-lighting-design.md), its settings kept in the
+  // page's storage (none when the browser refuses it)
+  var storage = null;
+  try {
+    storage = window.localStorage;
+  } catch (ex) {
+    storage = null;
+  }
+  // The maps of a natural ground are found by catalogue id in the page's textures catalogue (ruling T5-D of the lighting plan)
+  this.lighting = new HomeLighting(this.home, storage, this.preferences != null ? this.preferences.getTexturesCatalog() : null);
+  this.lightingListener = function() {
+      component3D.canvas3D.repaint();
+    };
+  this.lighting.addChangeListener(this.lightingListener);
+  this.canvas3D.setLighting(this.lighting);
+  // The time and season bar over the view, with the light settings (the lighting design, section 9)
+  this.lightingBar = new LightingBar(this.home, this.lighting, this.canvas3D.getHTMLElement().parentElement,
+      preferences !== null ? preferences.getLanguage() : "en");
   
   this.canvas3D.setScene(this.createSceneTree(true, false));
   
@@ -455,6 +474,12 @@ HomeComponent3D.prototype.dispose = function() {
     this.preferences.removePropertyChangeListener("EDITING_IN_3D_VIEW_ENABLED", this.preferencesChangeListener);
     this.preferences.removePropertyChangeListener("UNIT", this.preferencesChangeListener);
     this.preferences.removePropertyChangeListener("DEFAULT_FONT_NAME", this.preferencesChangeListener);
+  }
+  // no lighting when the 3D view could not be made (no WebGL 2)
+  if (this.lighting != null) {
+    this.lightingBar.dispose();
+    this.lighting.removeChangeListener(this.lightingListener);
+    this.lighting.dispose();
   }
   this.canvas3D.clear();
 }
@@ -1885,6 +1910,8 @@ HomeComponent3D.prototype.createBackgroundNode = function(listenToHomeUpdates, w
   var skyBackgroundAppearance = new Appearance3D();
   var topHalfSphereGeometry = this.createHalfSphereGeometry(true);   
   var topHalfSphere = new Shape3D(topHalfSphereGeometry, skyBackgroundAppearance);
+  // the sky the realistic sky of the lighting hides
+  topHalfSphere.setName(ThreeScene.SKY_NAME);
   var backgroundGroup = new BranchGroup3D();
   backgroundGroup.addChild(topHalfSphere);
   backgroundGroup.addChild(new Shape3D(this.createHalfSphereGeometry(false)));

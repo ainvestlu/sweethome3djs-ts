@@ -1,0 +1,7 @@
+# The hedge's material: the leaves of Sweet Home 3D's box tree texture (textures/boxTree.jpg), matte.
+newmtl hedge
+Ka 0.2 0.2 0.2
+Kd 1 1 1
+Ks 0 0 0
+illum 1
+map_Kd hedge-leaves.jpg

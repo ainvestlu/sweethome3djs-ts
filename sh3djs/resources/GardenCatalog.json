@@ -1,0 +1,21 @@
+{
+  "id": "sweethome3djs-ts#Garden",
+  "name": "Garden",
+  "description": "Garden pieces made for sweethome3djs-ts",
+  "license": "GNU GPL",
+  "version": "1",
+  "id#1": "sweethome3djs-ts#hedge",
+  "name#1": "Hedge",
+  "category#1": "Shrubs and hedges",
+  "tags#1": "garden, hedge, box tree",
+  "icon#1": "lib/resources/garden/hedge.png",
+  "model#1": "lib/resources/garden/hedge.zip!/hedge.obj",
+  "width#1": "100",
+  "depth#1": "60",
+  "height#1": "120",
+  "movable#1": "true",
+  "doorOrWindow#1": "false",
+  "resizable#1": "true",
+  "creator#1": "sweethome3djs-ts",
+  "license#1": "GNU GPL"
+}

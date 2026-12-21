@@ -1,0 +1,20 @@
+Poly Haven assets
+=================
+
+The natural ground textures in sh3djs/resources/textures/natural/ (Grass, Gravel, Soil, Paving, Decking of
+sh3djs/resources/NaturalTexturesCatalog.json) are resized copies of Poly Haven textures:
+
+  leafy_grass             https://polyhaven.com/a/leafy_grass
+  gravel_floor            https://polyhaven.com/a/gravel_floor
+  dry_ground_01           https://polyhaven.com/a/dry_ground_01
+  square_concrete_pavers  https://polyhaven.com/a/square_concrete_pavers
+  wood_floor_deck         https://polyhaven.com/a/wood_floor_deck
+
+The original file names and sizes are listed in sh3djs/resources/textures/natural/SOURCES.json.
+
+The trees, shrubs and plants named in sh3djs/resources/vegetation-list.json are Poly Haven models too; they are not part of
+this repository (bin/lib/vegetation-catalog.mjs builds their catalogue into an asset folder, docs/INSTALL.md).
+
+Licence: every Poly Haven asset is published under CC0 1.0 Universal, a public domain dedication
+(https://polyhaven.com/license, https://creativecommons.org/publicdomain/zero/1.0/). No attribution is required;
+Poly Haven is credited as the creator in the catalogues.

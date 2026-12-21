@@ -30,6 +30,9 @@
  * Adapted from java.util.TimeZone, sun.util.calendar.ZoneInfo and java.util.GregorianCalendar.computeTime
  */
 class TimeZone {
+    /** The year whose 1 January and 1 July give the raw offset of a zone's last rule. */
+    private static readonly RULE_YEAR: number = 2100;
+
     private readonly id: string;
     /** The Intl.DateTimeFormat of the zone, or null for a fixed offset. */
     private readonly format: Intl.DateTimeFormat | null;
@@ -144,6 +147,22 @@ class TimeZone {
             return new TimeZone(id, format, 0);
         }
         return new TimeZone("GMT", null, 0);
+    }
+
+    /**
+     * Returns the ids Java knows (TimeZone.JAVA_IDS), a new array each call, sorted as Java's Arrays.sort sorts strings. Java's TimeZone.getAvailableIDs() gives the
+     * same ids in the order of its zone data; its callers sort them (CompassPanel.java:265), so the bridge gives them sorted.
+     * Adapted from java.util.TimeZone.getAvailableIDs() (OpenJDK 21)
+     */
+    public static getAvailableIDs(): string[] {
+        const ids: string[] = [];
+        for (const area in TimeZone.JAVA_IDS) {
+            for (const name of TimeZone.JAVA_IDS[area].split(" ")) {
+                ids.push(area + name);
+            }
+        }
+        // the default sort compares UTF-16 code units, as Java's String.compareTo
+        return ids.sort();
     }
 
     /** Returns the Intl.DateTimeFormat of the zone <code>id</code>, or null when Java does not know the id (TimeZone.JAVA_IDS) or the browser's zone data lacks it. */
@@ -282,6 +301,33 @@ class TimeZone {
         }
         const seconds = date - (((date % 1000) + 1000) % 1000);
         return TimeZone.getUTCTime(fields["year"], fields["month"] - 1, fields["day"], fields["hour"], fields["minute"], fields["second"], 0) - seconds;
+    }
+
+    /**
+     * Returns the raw offset of this zone from UTC in milliseconds, daylight saving not included, as Java's <code>getRawOffset()</code> does: the raw offset of the zone's
+     * last rule, whatever the date (the parameter <code>date</code> is kept for the callers' symmetry with {@link #getDSTSavings(number)} and is not read). The browser's
+     * zone data has no such field, so it is the smaller of the offsets on 1 January and 1 July of a far-future year (2100, after every change the data knows), where a zone
+     * is in its last rule: the standard time of both hemispheres (a daylight saving time only adds to the offset).
+     * Adapted from java.util.TimeZone.getRawOffset and sun.util.calendar.ZoneInfo.getRawOffset (OpenJDK 21)
+     */
+    public getRawOffset(date: number): number {
+        if (this.format == null) {
+            return this.fixedOffset;
+        }
+        const january = this.getOffset(Date.UTC(TimeZone.RULE_YEAR, 0, 1));
+        const july = this.getOffset(Date.UTC(TimeZone.RULE_YEAR, 6, 1));
+        return january < july ? january : july;
+    }
+
+    /**
+     * Returns the daylight saving of this zone at the given time in milliseconds since the Epoch: its offset then less {@link #getRawOffset(number)}, so that the raw
+     * offset and the saving always add up to the offset the zone had at that instant (<code>getOffset(date)</code>). Java's <code>Calendar.get(Calendar.DST_OFFSET)</code>
+     * is the offset less the raw offset of that time, which the browser's zone data does not give (it has no daylight saving flag): the two differ where the standard
+     * offset changed (Moscow in 2011 and 2014, Samoa in 2011) or the saving is not a summer hour, then the saving here also makes up for the difference of the raw offsets.
+     * Adapted from java.util.GregorianCalendar.computeFields (DST_OFFSET) and sun.util.calendar.ZoneInfo.getOffsets (OpenJDK 21)
+     */
+    public getDSTSavings(date: number): number {
+        return this.getOffset(date) - this.getRawOffset(date);
     }
 
     /**

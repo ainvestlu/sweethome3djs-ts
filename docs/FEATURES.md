@@ -3,7 +3,8 @@
 State of the fork after Step 1: Sweet Home 3D JS 7.5.2 built from source, served by the localhost-only harness
 (`bin/dev-serve`, `dev/`). Evidence is the browser suite `npm run e2e` (`tests/e2e/smoke.spec.ts` and `baseline.spec.ts`, 9 tests, Chromium, WebGL).
 Statuses: works / works with limits / fails. Updated 2026-12-21 for the file buttons of the server-mode page and the 3D drawing on Three.js
-(`docs/REFACTOR.md`, "The 3D drawing on Three.js"); the whole suite is 93 tests in 14 files (`docs/TESTING.md`, "The e2e suite").
+(`docs/REFACTOR.md`, "The 3D drawing on Three.js"); the whole suite is 118 tests in 20 files (`docs/TESTING.md`, "The e2e suite").
+The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lighting"; open questions for the owner are listed there, not decided here).
 
 ## Essential functions
 
@@ -22,6 +23,13 @@ Statuses: works / works with limits / fails. Updated 2026-12-21 for the file but
 | Open from computer (`.sh3d`, `.sh3x`) | works | `computer-files.spec.ts`: a file opens as an unsaved home that Save stores on the server; a file that is not a home, or names a content outside itself and the catalogue (the save scripts, another site), is refused with the editor's dialog before anything is fetched; `home-files.spec.ts`: the chooser opens first, then Save, Do not save or Cancel for a modified home |
 | Import texture | works | `computer-files.spec.ts`, `Import texture opens the wizard and adds the image to the textures catalogue` |
 | Export to CSV | works with limits | `computer-files.spec.ts`: the furniture list as UTF-8 text separated by tabs, its numbers in the user's formats, as desktop's export writes it; the row order and a few details differ (`docs/REFACTOR.md`, carried item 113) |
+| The 3D view lit by the real sun, moon and stars | works | `sky.spec.ts`, `lights.spec.ts`; the sun is Java's (`CompassSun.test.mjs`, from OpenJDK 21), the moon is the Almanac's low-precision series checked against Meeus's examples and the US Naval Observatory's phase instants (`Astronomy.test.mjs`). The place is the home's compass (latitude, longitude, time zone, north), the time is the camera's. A realistic sky (gradient, sun, moon with its phase, haze, stars that wheel through the night), or Plain colour (today's sky); a home's sky texture and light colour still work. Where the sun never sets or never rises, and at the poles, the sky stays continuous |
+| Time and season bar | works | `lighting-bar.spec.ts`: over the 3D view, bottom centre: a time slider (5-minute steps) and a date slider (day of the year) that move sun, sky, light and shadows live and set both cameras (not undoable, marks the home modified), a place button (latitude, longitude, time zone, undoable through the compass, saved in the home), and a settings menu. English, Spanish and French. New homes start at 12:00 today, at latitude 0, longitude 0, UTC |
+| Light settings: quality, tone mapping, sky | works with limits | the menu of the bar, kept in the browser (`localStorage`, `sweethome3d.lighting`): quality Auto, Low, Medium or High (Auto picks Low on a software renderer, else by cores and texture size, and steps down after a 12-frame probe); tone mapping Neutral or ACES; Realistic sky or Plain colour. Medium and High draw sun shadows (map 2048 and 4096) and lamps; Low draws none and has no lamps. Limits below |
+| Shadows | works with limits | `lights.spec.ts`, `shadow-region.spec.ts`: the sun's and the moon's shadow at Medium and High, as long as the sun's height gives (capped at 100 m), following every edit; furniture casts from both sides, cutout leaves cast. Not at Low. A window under an overhang shows the June and December shade the maths gives (measured in the final review) |
+| Lamps light their own room | works with limits | `lights.spec.ts`: a lamp with power lights the room under it and, through no wall, not the next one; doors and windows take every lamp; the nearest 4 lamps at Medium and 8 at High light (the 2 nearest cast shadows at High); a lamp on a hidden level does not light. Low shows the glow only. Open-plan rooms drawn as two rooms do not share their lamps |
+| Natural ground textures, grass for new homes | works | `garden.spec.ts`: five Poly Haven textures (Grass, Gravel, Soil, Paving, Decking) under "Ground" in the textures catalogue, with normal and roughness maps; a new home's ground is Grass, a home saved before keeps its ground |
+| Garden catalogue: a Hedge, and trees, shrubs and plants | works with limits | the Hedge is in the repository, in the furniture catalogue under "Shrubs and hedges". The trees, shrubs and plants (24 Poly Haven models) come from an asset folder outside the repository and appear only when `bin/dev-serve --assets <folder>` is given (`docs/INSTALL.md`); six of them are rows of several plants (`docs/REFACTOR.md`, "Lighting") |
 | Import furniture, furniture and texture libraries, Export to SVG and OBJ, Print to PDF, photos and video | fails (not offered) | the code behind them is an empty stub upstream; the page shows no button for them |
 
 ## Known limits
@@ -51,6 +59,13 @@ Statuses: works / works with limits / fails. Updated 2026-12-21 for the file but
   (counted with a Node script over the `license#N` keys; the key `license` without a number, which makes 101 keys, is the catalogue's own default entry and is not counted). Models
   may therefore be used under CC-BY (attribution required) or the GPL; before using the models in published output,
   decide how attribution is given or replace the models with our own.
+- **Lighting: Low, and what each quality leaves out.** Low (what Auto gives a software renderer) draws no shadows and no lamp light; its rooms in the virtual
+  visitor's view get no direct sun (the sun would shine through the walls), so they read flat and evenly lit, and window and door frames lose the sun even seen from
+  outside; a terrace or patio drawn as a room with no visible ceiling loses the sun there too (open question in `docs/REFACTOR.md`, "Lighting", "For the owner").
+  Frame times were measured on software renderers only: a frame at Low is 1.3 times the base's on llvmpipe (the budget), at Medium 1.4 to 1.7 times; on a real GPU they
+  are not measured. The look's numbers (the shadows' darkness and blue, the grass's sheen, the interior fill) are a first setting.
+- **Lighting: the sun is not Sweet Home 3D's in some zones.** For time zones with a fractional offset (India, Nepal, Newfoundland, Adelaide) and dates under another
+  standard offset, the sun is where it really was; Sweet Home 3D puts it 15 to 45 minutes off (defect 849).
 - **The core needs an ES2018 browser.** It compiles to ES5 but calls later built-ins (`Math.fround`, `Map`, `Intl.DateTimeFormat`'s
   `formatToParts`, a `\p{Nd}` regular expression, ...), listed in `docs/TYPING.md`, "Known limits of the declarations".
 - **Exceptions of the core are `Error`s.** The bridged exceptions (`IllegalArgumentError` and the other ten of `sh3djs/src/bridges/Errors.ts`) and the core's own

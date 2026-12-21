@@ -3,6 +3,7 @@
 // that must look the same or not, in one view that does not move, so no reference image is needed. The models are COLLADA boxes written here.
 import { test, expect, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
+import { hideLightingBar, LOW, plainGround, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const OUTWARDS = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]];
 
@@ -66,9 +67,13 @@ async function change(page: Page, script: string): Promise<Buffer> {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 632 });
+  await setLightingSettings(page, LOW);
+  await hideLightingBar(page);
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  await plainGround(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(`(() => {
     const home = window.application.getHomes()[0];
     // The controller's own state, not the preference: a preference is saved on the server for the specs that follow, the language with it

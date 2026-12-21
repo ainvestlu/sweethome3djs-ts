@@ -3,7 +3,7 @@
 // restored the picture is the one drawn before; a piece cut by the border of the picture is still picked at the pixels inside it.
 import { test, expect, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { BUILD_HOME, LOAD_ALL, nextFrames, openEditor, setCamera } from './support/scene-page';
+import { BUILD_HOME, LOAD_ALL, LOW, nextFrames, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const CANVAS = '#home-3D-view';
 
@@ -30,9 +30,15 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 632 });
 });
 
-test('a lost WebGL context answers no pick, and its restoration draws the same picture again', async ({ page }) => {
+test('a lost WebGL context answers no pick, and its restoration draws the same picture again, with no console warning (final review A, M3: the objects of the lost context were deleted on the new one)', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning') warnings.push(message.text());
+  });
+  await setLightingSettings(page, LOW);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);
@@ -51,12 +57,15 @@ test('a lost WebGL context answers no pick, and its restoration draws the same p
   const after = await page.locator(CANVAS).screenshot();
   expect(Buffer.compare(after, before), 'the restored view is the picture drawn before').toBe(0);
   expect(await page.evaluate(PICK_AT(100, 100)), 'the wall is picked again').toBe('Wall');
+  expect(warnings, 'console warnings').toEqual([]);
   await guards.expectClean();
 });
 
 test('a piece cut by the border of the picture is picked at its last pixel inside, and nothing outside it', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);

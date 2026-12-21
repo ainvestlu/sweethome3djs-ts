@@ -229,3 +229,121 @@ test('dispose() disposes every texture, leaves no listener on an image and no im
   assert.equal(repaints.count, 0);
   textures.dispose();
 });
+
+// --- Cutouts (the lighting plan, Task 2, step 2; the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, section 5.2, ruling L-R; ruling P-F24) -------
+
+/**
+ * A page whose document makes the 64 x 64 canvases the measure draws into: drawing an image gives the canvas the alpha values of `image.alphaAt(x, y)` (0 to 255) at each
+ * pixel of the copy; `drawThrows` stands for a canvas the browser refuses to read (an image of another origin), `noContext` for a canvas with no 2D context.
+ */
+function cutoutPage() {
+  const made = [];
+  const p = loadCore({
+    three: true,
+    prepare: (context) => {
+      context.document = {
+        createElement(name) {
+          assert.equal(name, 'canvas');
+          const canvas = {
+            width: 0, height: 0, drawn: [],
+            getContext(type) {
+              assert.equal(type, '2d');
+              if (canvas.noContext) return null;
+              return {
+                drawImage(image, x, y, width, height) { canvas.drawn.push([image, x, y, width, height]); if (image.drawThrows) throw new Error('SecurityError'); canvas.image = image; },
+                getImageData(x, y, width, height) {
+                  assert.deepEqual([x, y, width, height, canvas.width, canvas.height], [0, 0, 64, 64, 64, 64]);
+                  const data = new Uint8ClampedArray(width * height * 4);
+                  for (let i = 0; i < width * height; i++) data[i * 4 + 3] = canvas.image.alphaAt(i % width, Math.floor(i / width));
+                  return { data };
+                },
+              };
+            },
+          };
+          canvas.noContext = made.noContext === true;
+          made.push(canvas);
+          return canvas;
+        },
+      };
+    },
+  });
+  const textures = new p.ThreeTextures(() => {});
+  return { p, textures, made };
+}
+const alphaImage = (alphaAt, { transparent = true, width = 4 } = {}) => ({ ...fakeImage({ url: `u${Math.random()}`, width }), transparent, alphaAt });
+
+test('a cutout: an image marked transparent whose 64 x 64 copy has half its alpha values 0 and half 255; measured once for the image, whatever its textures', () => {
+  const { textures, made } = cutoutPage();
+  const image = alphaImage((x) => (x < 32 ? 0 : 255));
+  const texture = textures.acquire(image, undefined);
+  assert.equal(textures.isCutout(texture), true);
+  assert.equal(made.length, 1);
+  assert.deepEqual(made[0].drawn.map(([drawn, ...rest]) => [drawn === image, ...rest]), [[true, 0, 0, 64, 64]]);
+  const clone = textures.acquire(image, [2, 0, 0, 0, 2, 0, 0, 0, 1]);
+  assert.notEqual(clone, texture);
+  assert.equal(textures.isCutout(clone), true);
+  assert.equal(textures.isCutout(texture), true);
+  assert.equal(made.length, 1, 'measured once');
+});
+
+test('not a cutout: a gradient alpha, an opaque image (ruling P-F24: not marked transparent, so not measured), an image still loading, an unknown texture', () => {
+  const { textures, made } = cutoutPage();
+  const gradient = alphaImage((x) => x * 4);
+  assert.equal(textures.isCutout(textures.acquire(gradient, undefined)), false);
+  assert.equal(made.length, 1);
+  // an opaque image: every alpha 255, which is binary; the texture manager did not mark it transparent: not measured, not a cutout
+  const opaque = alphaImage(() => 255, { transparent: false });
+  assert.equal(textures.isCutout(textures.acquire(opaque, undefined)), false);
+  const unmarked = { ...fakeImage({ url: 'v', width: 4 }), alphaAt: () => 0 };
+  assert.equal(textures.isCutout(textures.acquire(unmarked, undefined)), false);
+  assert.equal(made.length, 1, 'the opaque images were not measured');
+  // loading: not measured until it is there
+  const loading = alphaImage((x) => (x < 32 ? 0 : 255), { width: 0 });
+  const later = textures.acquire(loading, undefined);
+  assert.equal(textures.isCutout(later), false);
+  assert.equal(made.length, 1);
+  loading.finish();
+  assert.equal(textures.isCutout(later), true);
+  assert.equal(made.length, 2);
+  const other = cutoutPage();
+  assert.equal(textures.isCutout(new other.p.Three.Texture()), false);
+});
+
+test('the 95 % threshold: alpha values below 0.1 or above 0.9 count; 95 % of them is a cutout, fewer is not', () => {
+  const { textures } = cutoutPage();
+  // 4096 pixels: 3892 binary is 95.02 %, 3891 is 94.99 %
+  const mostly = (binary, middle) => alphaImage((x, y) => (y * 64 + x < binary ? (x % 2 === 0 ? 25 : 230) : middle));
+  assert.equal(textures.isCutout(textures.acquire(mostly(3892, 128), undefined)), true);
+  assert.equal(textures.isCutout(textures.acquire(mostly(3891, 128), undefined)), false);
+  // 26 and 229 are not below 0.1 nor above 0.9
+  assert.equal(textures.isCutout(textures.acquire(mostly(0, 26), undefined)), false);
+  assert.equal(textures.isCutout(textures.acquire(mostly(0, 229), undefined)), false);
+});
+
+test('a copy the browser refuses to read (another origin) and a canvas with no 2D context are not cutouts', () => {
+  const { textures, made } = cutoutPage();
+  const tainted = { ...alphaImage(() => 0), drawThrows: true };
+  assert.equal(textures.isCutout(textures.acquire(tainted, undefined)), false);
+  made.noContext = true;
+  assert.equal(textures.isCutout(textures.acquire(alphaImage(() => 0), undefined)), false);
+  assert.equal(made.length, 2);
+});
+
+test('the lighting plan, Task 5 (S10, the natural ground\'s relief): a texture acquired as data (a normal or a roughness map) is linear, its own texture beside the sRGB one of the same image and transformation, released as any', () => {
+  const { p, textures } = setup();
+  const image = fakeImage({ url: 'normal.jpg', width: 4 });
+  const transform = [2, 0, 0, 0, 2, 0, 0, 0, 1];
+  const colour = textures.acquire(image, transform);
+  const data = textures.acquire(image, transform, true);
+  assert.notEqual(data, colour);
+  assert.equal(colour.colorSpace, p.Three.SRGBColorSpace);
+  assert.equal(data.colorSpace, p.Three.NoColorSpace);
+  assert.deepEqual([...data.matrix.elements], transform);
+  assert.equal(textures.acquire(image, transform, true), data, 'the same use again');
+  assert.equal(textures.acquire(image, transform, false), colour);
+  const gone = disposed(data);
+  textures.release(data);
+  textures.release(data);
+  assert.equal(gone.count, 1);
+  assert.equal(textures.acquire(image, transform), colour, 'the sRGB texture stays');
+});

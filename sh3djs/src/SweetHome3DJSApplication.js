@@ -785,10 +785,60 @@ SweetHome3DJSApplication.prototype.getUserPreferences = function() {
 
 SweetHome3DJSApplication.prototype.createHome = function() {
   var home = HomeApplication.prototype.createHome.call(this);
+  // A new home is at latitude 0, longitude 0, in UTC (the owner's request T4-E): the place is set in the bar's location panel. The core's Compass keeps Java's
+  // default (Greenwich), and a home opened from a file keeps its own compass
+  var compass = home.getCompass();
+  compass.setLatitude(0);
+  compass.setLongitude(0);
+  compass.setTimeZone("UTC");
+  // Its ground is the natural Grass texture (the lighting design, section 10, ruling L-O), found by its id in the textures catalogue (ruling P-F22): without it
+  // the ground keeps its colour. A home opened from a file keeps its own ground. In the server mode the page makes its first home before the preferences, and
+  // the catalogues with them, are read: that home gets the Grass when it is added to the catalogue, if its ground still has no texture and it is not modified
+  var texturesCatalog = this.getUserPreferences().getTexturesCatalog();
+  var grass = SweetHome3DJSApplication.findTexture(texturesCatalog, SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID);
+  if (grass !== null) {
+    home.getEnvironment().setGroundTexture(new HomeTexture(grass));
+  } else {
+    var grassListener = function(ev) {
+        var texture = ev.getItem();
+        if (ev.getType() == CollectionEvent.Type.ADD && texture.getId() === SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID) {
+          texturesCatalog.removeTexturesListener(grassListener);
+          if (home.getEnvironment().getGroundTexture() === null && !home.isModified()) {
+            home.getEnvironment().setGroundTexture(new HomeTexture(texture));
+          }
+        }
+      };
+    texturesCatalog.addTexturesListener(grassListener);
+  }
   if (this.configuration !== undefined && this.configuration.defaultHomeName !== undefined) {
     home.setName(this.configuration.defaultHomeName);
   }
   return home;
+}
+
+/**
+ * The catalogue id of the ground texture of a new home: the natural Grass of NaturalTexturesCatalog.json.
+ */
+SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID = "polyhaven#leafy_grass";
+
+/**
+ * Returns the texture of <code>catalog</code> whose id is <code>id</code>, or <code>null</code>.
+ * @param {TexturesCatalog} catalog
+ * @param {string} id
+ * @return {CatalogTexture}
+ * @private
+ */
+SweetHome3DJSApplication.findTexture = function(catalog, id) {
+  var categories = catalog.getCategories();
+  for (var i = 0; i < categories.length; i++) {
+    var textures = categories[i].getTextures();
+    for (var j = 0; j < textures.length; j++) {
+      if (textures[j].getId() === id) {
+        return textures[j];
+      }
+    }
+  }
+  return null;
 }
 
 /**
@@ -872,6 +922,9 @@ function AutoRecoveryManager(application) {
 
   this.autoSaveRecorder = new AutoRecoveryRecorder();
   this.recoveredHomeNames = [];
+  // The operations on the recovery store waiting for their turn (runInTurn)
+  this.waitingTasks = [];
+  this.taskRunning = false;
   var homeExtension1 = application.getUserPreferences().getLocalizedString("FileContentManager", "homeExtension");
   var homeExtension2 = application.getUserPreferences().getLocalizedString("FileContentManager", "homeExtension2");
   var homeModificationListener = function(ev) {
@@ -888,7 +941,7 @@ function AutoRecoveryManager(application) {
       }
     }; 
   var homeNameModificationListener = function(ev) {
-      manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(ev.getOldValue()), 1);
+      manager.forgetHomeName(ev.getOldValue());
       if (!ev.getSource().isRecovered()) {
         manager.deleteRecoveredHome(ev.getOldValue());
       }
@@ -897,86 +950,98 @@ function AutoRecoveryManager(application) {
   var homesListener = function(ev) {
       var home = ev.getItem();
       if (ev.getType() == CollectionEvent.Type.ADD) {
-        manager.autoSaveRecorder.getAvailableHomes({
-            availableHomes: function(homeNames) {
-              if (home.getName() != null) {
-                manager.recoveredHomeNames.push(home.getName());
-              }
-              var recoveredHome = false;
-              for (var i = 0; i < homeNames.length; i++) {
-                if (home.getName() != null 
-                    && this.homeNamesEqual(home.getName(), homeNames [i])) {
-                  if (application.configuration.silentAutoRecovery
-                      || confirm(application.getUserPreferences().getLocalizedString("SweetHome3DJSApplication", "confirmRecoverHome"))) {
-                    recoveredHome = true;
-                    manager.autoSaveRecorder.readHome(homeNames [i], {
-                        homeLoaded: function(replacingHome) {
-                          application.removeHomesListener(homesListener);
-                          application.getHomeController(home).close();
-                          var homeName = replacingHome.getName();
-                          replacingHome.setRecovered(true);
-                          replacingHome.addPropertyChangeListener("RECOVERED", function(ev) {
-                              if (!replacingHome.isRecovered()) {
-                                manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(replacingHome.getName()), 1);
-                                manager.deleteRecoveredHome(homeName);
-                                replacingHome.addPropertyChangeListener("MODIFIED", homeModificationListener);
-                              }
-                            });
-                          replacingHome.addPropertyChangeListener("NAME", homeNameModificationListener);
-                          application.addHome(replacingHome);
-                          application.addHomesListener(homesListener);
-                        },
-                        homeError: function(error) {
-                          var message = application.getUserPreferences().
-                              getLocalizedString("HomeController", "openError", home.getName()) + "\n" + error; 
-                          console.log(message);
-                          alert(message);
-                        },
-                      });
-                  } else {
-                    manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(home.getName()), 1);
-                    manager.deleteRecoveredHome(homeNames [i]);
-                  }
-                  break;
-                }
-              }
-              
-              if (!recoveredHome) {
-                home.addPropertyChangeListener("MODIFIED", homeModificationListener);
-                home.addPropertyChangeListener("NAME", homeNameModificationListener);
-                if (home.isModified()) {
-                  manager.saveRecoveredHomes();
-                  manager.restartTimer();
-                }
-              }
-            },
-            homesError: function(status, error) {
-              console.log("Couldn't retrieve homes from database : " + status + " " + error); 
-            },
-            homeNamesEqual: function(name1, name2) {
-              // If both names ends by a home extension
-              var name1Extension1Index = name1.indexOf(homeExtension1, name1.length - homeExtension1.length);
-              var name1Extension2Index = name1.indexOf(homeExtension2, name1.length - homeExtension2.length);
-              var name2Extension1Index = name2.indexOf(homeExtension1, name2.length - homeExtension1.length);
-              var name2Extension2Index = name2.indexOf(homeExtension2, name2.length - homeExtension2.length);
-              if ((name1Extension1Index > 0 || name1Extension2Index > 0)
-                  && (name2Extension1Index > 0 || name2Extension2Index > 0)) {
-                var name1WithoutExtension = name1Extension1Index > 0 
-                    ? name1.substring(0, name1Extension1Index)
-                    : name1.substring(0, name1Extension2Index);
-                var name2WithoutExtension = name2Extension1Index > 0 
-                    ? name2.substring(0, name2Extension1Index)
-                    : name2.substring(0, name2Extension2Index);
-                return name1WithoutExtension === name2WithoutExtension;
-              } else {
-                return name1 === name2;
-              }
+        // Listed in its turn, after the operations asked before it: a copy of the same name still being written, then deleted, is gone by then (defect 850)
+        manager.runInTurn(function(next) {
+            if (application.getHomes().indexOf(home) < 0) {
+              // Closed before its turn: nothing to recover or to save for it
+              next();
+              return;
             }
+            manager.autoSaveRecorder.getAvailableHomes({
+                availableHomes: function(homeNames) {
+                  if (home.getName() != null) {
+                    manager.recoveredHomeNames.push(home.getName());
+                  }
+                  var recoveredHome = false;
+                  for (var i = 0; i < homeNames.length; i++) {
+                    if (home.getName() != null 
+                        && this.homeNamesEqual(home.getName(), homeNames [i])) {
+                      if (application.configuration.silentAutoRecovery
+                          || confirm(application.getUserPreferences().getLocalizedString("SweetHome3DJSApplication", "confirmRecoverHome"))) {
+                        recoveredHome = true;
+                        manager.autoSaveRecorder.readHome(homeNames [i], {
+                            homeLoaded: function(replacingHome) {
+                              application.removeHomesListener(homesListener);
+                              application.getHomeController(home).close();
+                              var homeName = replacingHome.getName();
+                              replacingHome.setRecovered(true);
+                              replacingHome.addPropertyChangeListener("RECOVERED", function(ev) {
+                                  if (!replacingHome.isRecovered()) {
+                                    manager.forgetHomeName(replacingHome.getName());
+                                    manager.deleteRecoveredHome(homeName);
+                                    replacingHome.addPropertyChangeListener("MODIFIED", homeModificationListener);
+                                  }
+                                });
+                              replacingHome.addPropertyChangeListener("NAME", homeNameModificationListener);
+                              application.addHome(replacingHome);
+                              application.addHomesListener(homesListener);
+                              next();
+                            },
+                            homeError: function(error) {
+                              var message = application.getUserPreferences().
+                                  getLocalizedString("HomeController", "openError", home.getName()) + "\n" + error; 
+                              console.log(message);
+                              alert(message);
+                              next();
+                            },
+                          });
+                      } else {
+                        manager.forgetHomeName(home.getName());
+                        manager.deleteRecoveredHome(homeNames [i]);
+                      }
+                      break;
+                    }
+                  }
+              
+                  if (!recoveredHome) {
+                    home.addPropertyChangeListener("MODIFIED", homeModificationListener);
+                    home.addPropertyChangeListener("NAME", homeNameModificationListener);
+                    if (home.isModified()) {
+                      manager.saveRecoveredHomes();
+                      manager.restartTimer();
+                    }
+                    next();
+                  }
+                },
+                homesError: function(status, error) {
+                  console.log("Couldn't retrieve homes from database : " + status + " " + error); 
+                  next();
+                },
+                homeNamesEqual: function(name1, name2) {
+                  // If both names ends by a home extension
+                  var name1Extension1Index = name1.indexOf(homeExtension1, name1.length - homeExtension1.length);
+                  var name1Extension2Index = name1.indexOf(homeExtension2, name1.length - homeExtension2.length);
+                  var name2Extension1Index = name2.indexOf(homeExtension1, name2.length - homeExtension1.length);
+                  var name2Extension2Index = name2.indexOf(homeExtension2, name2.length - homeExtension2.length);
+                  if ((name1Extension1Index > 0 || name1Extension2Index > 0)
+                      && (name2Extension1Index > 0 || name2Extension2Index > 0)) {
+                    var name1WithoutExtension = name1Extension1Index > 0 
+                        ? name1.substring(0, name1Extension1Index)
+                        : name1.substring(0, name1Extension2Index);
+                    var name2WithoutExtension = name2Extension1Index > 0 
+                        ? name2.substring(0, name2Extension1Index)
+                        : name2.substring(0, name2Extension2Index);
+                    return name1WithoutExtension === name2WithoutExtension;
+                  } else {
+                    return name1 === name2;
+                  }
+                }
+              });
           });
       } else if (ev.getType() == CollectionEvent.Type.DELETE
                  && home.getName() != null) {
         if (manager.recoveredHomeNames.indexOf(home.getName()) >= 0) {
-          manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(home.getName()), 1);
+          manager.forgetHomeName(home.getName());
           manager.deleteRecoveredHome(home.getName());
         }
         home.removePropertyChangeListener("MODIFIED", homeModificationListener);
@@ -996,24 +1061,43 @@ function AutoRecoveryManager(application) {
  * @ignore
  */
 AutoRecoveryManager.prototype.saveRecoveredHomes = function() {
+  var manager = this;
   var homes = this.application.getHomes();
   for (var i = 0; i < homes.length; i++) {
-    var home = homes [i];
-    if (home.getName() != null) {
-      if (home.isModified()) {
-        this.autoSaveRecorder.writeHome(home, home.getName(), {
+    this.saveRecoveredHome(homes [i]);
+  }
+  this.lastAutoSaveTime = Math.max(this.lastAutoSaveTime, Date.now());
+}
+
+/**
+ * Saves <code>home</code> in auto recovery in its turn (runInTurn), if it is still open, named and modified then, under its name then; 
+ * an unmodified home has its copy deleted if it is not one of the recovered homes.
+ * @private
+ */
+AutoRecoveryManager.prototype.saveRecoveredHome = function(home) {
+  var manager = this;
+  this.runInTurn(function(next) {
+      var homeName = home.getName();
+      if (manager.application.getHomes().indexOf(home) < 0 
+          || homeName == null) {
+        next();
+      } else if (home.isModified()) {
+        manager.autoSaveRecorder.writeHome(home, homeName, {
             homeSaved: function(home) {
+              next();
             },
             homeError: function(status, error) {
               console.log("Couldn't save home for recovery : " + status + " " + error); 
+              next();
             }
           });
-      } else if (this.recoveredHomeNames.indexOf(home.getName()) < 0) {
-        this.deleteRecoveredHome(home.getName());
+      } else {
+        if (manager.recoveredHomeNames.indexOf(homeName) < 0) {
+          manager.deleteRecoveredHome(homeName);
+        }
+        next();
       }
-    }
-  }
-  this.lastAutoSaveTime = Math.max(this.lastAutoSaveTime, Date.now());
+    });
 }
 
 /**
@@ -1046,34 +1130,106 @@ AutoRecoveryManager.prototype.stopTimer = function() {
 }
 
 /**
- * Deletes the given home form auto recovery database.
+ * Deletes the given home form auto recovery database, in its turn (runInTurn): after a write of that home still under way, which would 
+ * otherwise store it again once deleted (defect 850).
  * @private
  */
 AutoRecoveryManager.prototype.deleteRecoveredHome = function(homeName) {
   var manager = this;
-  this.autoSaveRecorder.deleteHome(homeName, { 
-      homeDeleted: function() {
-        if (manager.recoveredHomeNames.length == 0) {
-          // Remove all data if no homes are left in Recovery database
-          // except if an opened home was previously recovered (saving it again will make its data necessary)
-          manager.autoSaveRecorder.getAvailableHomes({
-              availableHomes: function(homeNames) {
-                if (homeNames.length === 0) {
-                  var dummyRecorder = new DirectHomeRecorder({
-                      listHomesURL: manager.autoRecoveryDatabaseUrlBase + "?name=.*",
-                      deleteHomeURL: manager.autoRecoveryDatabaseUrlBase + "?name=%s"
-                    });
-                  dummyRecorder.getAvailableHomes({ 
-                      availableHomes: function(dataNames) {
-                        for (var i = 0; i < dataNames.length; i++) {
-                          dummyRecorder.deleteHome(dataNames [i], { homeDeleted: function() {} });
-                        }
-                      }
-                    });
-                }  
-              }
-            });
+  this.runInTurn(function(next) {
+      manager.autoSaveRecorder.deleteHome(homeName, { 
+          homeDeleted: function() {
+            if (manager.recoveredHomeNames.length == 0) {
+              // Remove all data if no homes are left in Recovery database
+              // except if an opened home was previously recovered (saving it again will make its data necessary)
+              manager.autoSaveRecorder.getAvailableHomes({
+                  availableHomes: function(homeNames) {
+                    if (homeNames.length === 0) {
+                      var dummyRecorder = new DirectHomeRecorder({
+                          listHomesURL: manager.autoRecoveryDatabaseUrlBase + "?name=.*",
+                          deleteHomeURL: manager.autoRecoveryDatabaseUrlBase + "?name=%s"
+                        });
+                      dummyRecorder.getAvailableHomes({ 
+                          availableHomes: function(dataNames) {
+                            // The turn ends once every data is deleted, so that no write after it loses its contents
+                            var left = dataNames.length;
+                            var dataDeleted = function() {
+                                if (--left === 0) {
+                                  next();
+                                }
+                              };
+                            if (left === 0) {
+                              next();
+                            }
+                            for (var i = 0; i < dataNames.length; i++) {
+                              dummyRecorder.deleteHome(dataNames [i], { homeDeleted: dataDeleted, homeError: dataDeleted });
+                            }
+                          },
+                          homesError: next
+                        });
+                    } else {
+                      next();
+                    }
+                  },
+                  homesError: next
+                });
+            } else {
+              next();
+            }
+          },
+          homeError: next
+        });
+    });
+}
+
+/**
+ * Runs <code>task</code> once the operations on the recovery database asked before it are over, one at a time, as Java's manager runs its saves and
+ * deletes on a single thread executor (AutoRecoveryManager.java:85-91). <code>task</code> is called with the function it calls once its operation is over.
+ * A write of a home is asynchronous (its contents, its zip and the home), so a delete or a listing of the homes that did not wait 
+ * for it would come before its end: a home deleted while it was written was stored again (defect 850).
+ * @param {function(function())} task
+ * @private
+ */
+AutoRecoveryManager.prototype.runInTurn = function(task) {
+  this.waitingTasks.push(task);
+  if (!this.taskRunning) {
+    this.runNextTask();
+  }
+}
+
+/**
+ * Runs the first waiting task, if any.
+ * @private
+ */
+AutoRecoveryManager.prototype.runNextTask = function() {
+  var manager = this;
+  var task = this.waitingTasks.shift();
+  this.taskRunning = task !== undefined;
+  if (task !== undefined) {
+    // A task ends once, and a task that throws ends too, so that the ones after it still run
+    var ended = false;
+    var next = function() {
+        if (!ended) {
+          ended = true;
+          manager.runNextTask();
         }
-      }
-    });      
+      };
+    try {
+      task(next);
+    } catch (ex) {
+      next();
+      throw ex;
+    }
+  }
+}
+
+/**
+ * Removes <code>homeName</code> from the names of the homes saved in recovery, if it is one of them.
+ * @private
+ */
+AutoRecoveryManager.prototype.forgetHomeName = function(homeName) {
+  var index = this.recoveredHomeNames.indexOf(homeName);
+  if (index >= 0) {
+    this.recoveredHomeNames.splice(index, 1);
+  }
 }

@@ -26,16 +26,17 @@ class ThreeTextures {
     }
 
     /**
-     * Returns the texture of <code>image</code> (the transformation is that of a texture, a 3 x 3 matrix in the column-major order of the page's matrices).
-     * Each call must be paired with a {@link #release(Texture)}.
+     * Returns the texture of <code>image</code> (the transformation is that of a texture, a 3 x 3 matrix in the column-major order of the page's matrices), in sRGB,
+     * or linear when <code>linear</code> is true (an image that holds data, not colours: the normal and roughness maps of the natural ground, the lighting design,
+     * section 10). Each call must be paired with a {@link #release(Texture)}.
      */
-    public acquire(image: Appearance3D.TextureImage, transform: ArrayLike<number> | undefined): ThreeTypes.Texture {
+    public acquire(image: Appearance3D.TextureImage, transform: ArrayLike<number> | undefined, linear = false): ThreeTypes.Texture {
         let entry = this.entryOf(image);
         if (entry == null) {
             entry = this.createEntry(image);
         }
         for (let i = 0; i < entry.uses.length; i++) {
-            if (ThreeTextures.sameTransform(entry.uses[i].transform, transform)) {
+            if (entry.uses[i].linear === linear && ThreeTextures.sameTransform(entry.uses[i].transform, transform)) {
                 entry.uses[i].count++;
                 return entry.uses[i].texture;
             }
@@ -49,7 +50,7 @@ class ThreeTextures {
         texture.minFilter = Three.LinearMipmapLinearFilter;
         texture.anisotropy = this.anisotropy();
         texture.flipY = true;
-        texture.colorSpace = Three.SRGBColorSpace;
+        texture.colorSpace = linear ? Three.NoColorSpace : Three.SRGBColorSpace;
         texture.matrixAutoUpdate = false;
         if (transform !== undefined) {
             texture.matrix.fromArray(transform);
@@ -63,7 +64,7 @@ class ThreeTextures {
             // A clone is marked to be uploaded, an image with no width cannot be: it is uploaded when it loads, if it does
             texture.version = 0;
         }
-        entry.uses.push({texture: texture, transform: transform === undefined ? null : Array.prototype.slice.call(transform), count: 1});
+        entry.uses.push({texture: texture, transform: transform === undefined ? null : Array.prototype.slice.call(transform), linear: linear, count: 1});
         return texture;
     }
 
@@ -112,6 +113,62 @@ class ThreeTextures {
     }
 
     /**
+     * Returns <code>true</code> if <code>texture</code> is a cutout (the lighting design, section 5.2; ruling L-R): its image, which the texture manager marked
+     * transparent, has a binary alpha, 95 % of its alpha values below 0.1 or above 0.9, measured once per image on a 64 x 64 copy of it. An image not marked
+     * transparent is not one (ruling P-F24: it is not measured), nor an image still loading (measured once it is there), nor one the page may not read back
+     * (a canvas the browser refuses to read).
+     */
+    public isCutout(texture: ThreeTypes.Texture): boolean {
+        for (const entry of this.entries) {
+            for (const use of entry.uses) {
+                if (use.texture === texture) {
+                    if (entry.loading || !("transparent" in entry.image && entry.image.transparent === true)) {
+                        return false;
+                    }
+                    if (entry.cutout == null) {
+                        entry.cutout = ThreeTextures.measureCutout(entry.image);
+                    }
+                    return entry.cutout;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The side of the copy of an image whose alpha values are measured. */
+    public static readonly CUTOUT_SIZE: number = 64;
+
+    /**
+     * Returns <code>true</code> if 95 % of the alpha values of a 64 x 64 copy of <code>image</code> are below 0.1 or above 0.9 (of 255: below 25.5 or above 229.5),
+     * <code>false</code> when the copy cannot be made or read.
+     */
+    private static measureCutout(image: Appearance3D.TextureImage): boolean {
+        const size = ThreeTextures.CUTOUT_SIZE;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const context = canvas.getContext("2d");
+        if (context == null) {
+            return false;
+        }
+        let alpha: Uint8ClampedArray;
+        try {
+            context.drawImage(image, 0, 0, size, size);
+            alpha = context.getImageData(0, 0, size, size).data;
+        } catch (ex) {
+            // an image of another origin taints the canvas, which then refuses to be read
+            return false;
+        }
+        let binary = 0;
+        for (let i = 3; i < alpha.length; i += 4) {
+            if (alpha[i] < 25.5 || alpha[i] > 229.5) {
+                binary++;
+            }
+        }
+        return binary >= 0.95 * size * size;
+    }
+
+    /**
      * Returns <code>true</code> if every image that textures show is ready to be drawn.
      */
     public isLoadingCompleted(): boolean {
@@ -143,7 +200,7 @@ class ThreeTextures {
     }
 
     private createEntry(image: Appearance3D.TextureImage): ThreeTextures.Entry {
-        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null};
+        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null, cutout: null};
         this.entries.push(entry);
         if (image.width === 0) {
             // The image is still loading (or has no source yet: ModelLoader gives the image to the appearance, then its source): its textures are uploaded once it is there
@@ -198,18 +255,21 @@ class ThreeTextures {
 }
 
 namespace ThreeTextures {
-    /** One use of an image with a transformation: its texture and how many times it was acquired. */
+    /** One use of an image with a transformation, in sRGB or linear: its texture and how many times it was acquired. */
     export interface Use {
         texture: ThreeTypes.Texture;
         transform: number[] | null;
+        linear: boolean;
         count: number;
     }
 
-    /** What the textures keep of an image: the textures made from it, and the listener that waits for it while it loads. */
+    /** What the textures keep of an image: the textures made from it, the listener that waits for it while it loads, and whether it is a cutout. */
     export interface Entry {
         image: Appearance3D.TextureImage;
         uses: Use[];
         loading: boolean;
         onload: (() => void) | null;
+        /** Whether the image is a cutout, once measured. */
+        cutout: boolean | null;
     }
 }

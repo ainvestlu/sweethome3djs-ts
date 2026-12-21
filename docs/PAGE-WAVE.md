@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit 6aeefc41f1c9 on 2026-12-21. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 537f7e07a866 on 2026-12-21. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -9,28 +9,28 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | file | script | functions | reached by e2e | % |
 | --- | --- | --- | --- | --- |
 | `ColorButton.js` | `sweethome3d.min.js` | 25 | 0 | 0 % |
-| `compiled bridges project` | `core.min.js` | 251 | 155 | 62 % |
+| `compiled bridges project` | `core.min.js` | 254 | 159 | 63 % |
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
-| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5552 | 2023 | 36 % |
+| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5560 | 2038 | 37 % |
 | `compiled recorder project` | `recorderworker.min.js` | 212 | 88 | 42 % |
-| `compiled three project` | `sweethome3d.min.js` | 147 | 117 | 80 % |
+| `compiled three project` | `sweethome3d.min.js` | 479 | 362 | 76 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
-| `compiled view project` | `sweethome3d.min.js` | 636 | 348 | 55 % |
+| `compiled view project` | `sweethome3d.min.js` | 636 | 350 | 55 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
 | `FurnitureCatalogListPanel.js` | `sweethome3d.min.js` | 38 | 12 | 32 % |
 | `FurnitureTablePanel.js` | `sweethome3d.min.js` | 43 | 18 | 42 % |
-| `HomeComponent3D.js` | `sweethome3d.min.js` | 156 | 64 | 41 % |
+| `HomeComponent3D.js` | `sweethome3d.min.js` | 157 | 67 | 43 % |
 | `HomePane.js` | `sweethome3d.min.js` | 168 | 63 | 38 % |
 | `IncrementalHomeRecorder.js` | `sweethome3d.min.js` | 41 | 0 | 0 % |
-| `JSViewFactory.js` | `sweethome3d.min.js` | 458 | 6 | 1 % |
+| `JSViewFactory.js` | `sweethome3d.min.js` | 462 | 6 | 1 % |
 | `ModelMaterialsComponent.js` | `sweethome3d.min.js` | 63 | 0 | 0 % |
 | `ModelPreviewComponent.js` | `sweethome3d.min.js` | 54 | 0 | 0 % |
 | `PlanComponent.js` | `sweethome3d.min.js` | 307 | 163 | 53 % |
-| `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 103 | 40 | 39 % |
+| `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 112 | 48 | 43 % |
 | `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
 | `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
 
-Page files (every row but the compiled project): 415 of 1677 functions reached (25 %). With the compiled project: 3305 of 8724 (38 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3582 of 9081 (39 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
@@ -40,7 +40,7 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | file | lines | functions (static) | branch points (static) | c8 lines | c8 branches | c8 functions |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ColorButton.js` | 378 | 25 | 40 | not run | not run | not run |
-| `ComputerFiles.ts` | 353 | 26 | 88 | in the coverage record | in the coverage record | in the coverage record |
+| `ComputerFiles.ts` | 379 | 28 | 95 | in the coverage record | in the coverage record | in the coverage record |
 | `ContentDigestManager.ts` | 279 | 26 | 50 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultFurnitureCatalog.ts` | 842 | 33 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultPatternTexture.ts` | 95 | 7 | 4 | in the coverage record | in the coverage record | in the coverage record |
@@ -49,10 +49,10 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `DirectHomeRecorder.ts` | 491 | 46 | 114 | in the coverage record | in the coverage record | in the coverage record |
 | `FurnitureCatalogListPanel.js` | 523 | 38 | 140 | not run | not run | not run |
 | `FurnitureTablePanel.js` | 710 | 43 | 143 | 184/710 (26 %) | 4/4 (100 %) | 1/21 (5 %) |
-| `HomeComponent3D.js` | 2949 | 156 | 728 | 526/2949 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
+| `HomeComponent3D.js` | 2976 | 157 | 735 | 526/2976 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
 | `HomePane.js` | 2898 | 168 | 551 | 736/2898 (25 %) | 1/1 (100 %) | 0/86 (0 %) |
 | `IncrementalHomeRecorder.js` | 744 | 41 | 213 | 249/744 (33 %) | 27/29 (93 %) | 1/19 (5 %) |
-| `JSViewFactory.js` | 5097 | 458 | 599 | not run | not run | not run |
+| `JSViewFactory.js` | 5132 | 462 | 606 | not run | not run | not run |
 | `LengthUnit.ts` | 897 | 73 | 124 | in the coverage record | in the coverage record | in the coverage record |
 | `ModelMaterialsComponent.js` | 809 | 63 | 161 | not run | not run | not run |
 | `ModelPreviewComponent.js` | 859 | 54 | 166 | 225/859 (26 %) | 4/5 (80 %) | 1/30 (3 %) |
@@ -60,12 +60,12 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `RecordedUserPreferences.ts` | 1007 | 69 | 199 | in the coverage record | in the coverage record | in the coverage record |
 | `ResourceBundleTools.ts` | 114 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
-| `SweetHome3DJSApplication.js` | 1083 | 103 | 197 | 292/1083 (27 %) | 8/15 (53 %) | 3/30 (10 %) |
+| `SweetHome3DJSApplication.js` | 1235 | 112 | 222 | 630/1235 (51 %) | 67/86 (78 %) | 28/55 (51 %) |
 | `TextureChoiceComponent.js` | 531 | 42 | 54 | not run | not run | not run |
 | `UserPreferences.ts` | 1056 | 105 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `toolkit.js` | 2455 | 179 | 465 | not run | not run | not run |
 
-Total, 25 files (19 without a c8 entry): 2093 functions and 6158 branch points (static); c8 of the files that ran: lines 2212/9243, branches 54/66 (82 %), functions 8/253 (3 %).
+Total, 25 files (19 without a c8 entry): 2109 functions and 6204 branch points (static); c8 of the files that ran: lines 2550/9422, branches 113/137 (82 %), functions 33/278 (12 %).
 
 
 ## Localised HTML (R3)
@@ -187,7 +187,7 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 
 | file | placeholders | distinct keys | keys whose base value holds tags | keys absent from the base file |
 | --- | --- | --- | --- | --- |
-| `dev/index.html` | 171 | 171 | 4 | 0 |
+| `dev/index.html` | 172 | 172 | 4 | 0 |
 | `sh3djs/src/HomePane.js` | 6 | 5 | 1 | 0 |
 | `sh3djs/src/JSViewFactory.js` | 41 | 41 | 3 | 0 |
 | `sh3djs/src/ModelMaterialsComponent.js` | 11 | 11 | 0 | 0 |
@@ -195,4 +195,4 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `sh3djs/src/TextureChoiceComponent.js` | 7 | 7 | 0 | 0 |
 | `sh3djs/src/toolkit.js` | 5 | 4 | 0 | 0 |
 
-Total: 243 placeholders, 241 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
+Total: 244 placeholders, 242 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.

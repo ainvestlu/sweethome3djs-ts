@@ -1,14 +1,16 @@
 // The 3D view on a high-DPI screen (the plan "The 3D drawing on Three.js", Task 6, step 2): in a second browser context with `deviceScaleFactor: 2`, the canvas has two device pixels
 // for a CSS pixel (800 x 600 for the 400 x 300 view), the picture is sharp (not a 400 x 300 picture enlarged: its 2 x 2 blocks are not all one colour, and it
 // is close to the ratio 1 picture once its blocks are averaged), a pick at CSS coordinates tells apart the two device pixels of one CSS pixel at the edge of a piece, and the ratio 1
-// picture is the recorded one (the step changes nothing at ratio 1).
+// picture is the recorded one (the step changes nothing at ratio 1). The lighting plan, Task 3: Medium draws the sun's shadows, which Low (the other picture specs) does not, so
+// the ratio 1 picture is recorded at Medium, fixtures/scene-pixels/built-aerial-medium.png (RENDER_UPDATE_SCENE_PIXELS=1 rewrites it).
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
+import { BUILD_HOME, LOAD_ALL, MEDIUM, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const PIXELS_DIR = path.join(__dirname, 'fixtures', 'scene-pixels');
+const UPDATE = process.env.RENDER_UPDATE_SCENE_PIXELS === '1';
 
 /** A page at the given ratio with the built home, its guards attached before it loads (a load-time error, 404 or CSP violation at that ratio is seen); its context is
  * added to <code>contexts</code> at once, for the test to close whatever happens. */
@@ -17,7 +19,10 @@ async function openBuilt(browser: Browser, baseURL: string | undefined, ratio: n
   contexts.push(context);
   const page = await context.newPage();
   const guards = await attachGuards(page, EN_404_PATHS);
+  // Medium (ruling P-F10): Low draws at a ratio of 1
+  await setLightingSettings(page, MEDIUM);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);
@@ -87,9 +92,14 @@ test('at a device pixel ratio of 2 the 3D view has two device pixels for a CSS p
       }
     }
     expect(total / (400 * 300 * 3), 'the mean difference, in levels, between the ratio 2 picture averaged by blocks and the ratio 1 picture').toBeLessThan(6);
-    // ratio 1 draws what was recorded
-    const recorded = fs.readFileSync(path.join(PIXELS_DIR, 'built-aerial.png'));
-    expect((await low.page.locator('#home-3D-view').screenshot()).equals(recorded), 'the ratio 1 picture is the recorded built-aerial.png').toBe(true);
+    // ratio 1 draws what was recorded (at Medium)
+    const file = path.join(PIXELS_DIR, 'built-aerial-medium.png');
+    const shot = await low.page.locator('#home-3D-view').screenshot();
+    if (UPDATE) {
+      fs.writeFileSync(file, shot);
+      test.info().annotations.push({ type: 'scene-pixels update', description: 'built-aerial-medium.png rewritten, not compared' });
+    }
+    expect(shot.equals(fs.readFileSync(file)), 'the ratio 1 picture is the recorded built-aerial-medium.png').toBe(true);
     // a pick at CSS coordinates: at ratio 1 the two half pixels of a CSS pixel always agree, at ratio 2 they differ at some edge of a piece
     expect((await low.page.evaluate<number[][]>(PICK_PAIRS)).length, 'ratio 1: no pixel is split').toBe(0);
     const split = await page.evaluate<number[][]>(PICK_PAIRS);

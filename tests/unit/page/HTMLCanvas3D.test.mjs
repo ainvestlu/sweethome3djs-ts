@@ -56,6 +56,7 @@ class FakeCanvas {
 function recordingRenderer(page, record) {
   const renderer = {
     autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
+    shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 } },
     setPixelRatio(ratio) { record.push(['setPixelRatio', ratio]); },
     setSize(width, height, updateStyle) { record.push(['setSize', width, height, updateStyle]); },
     // a colour is recorded as the sRGB values it was made from (the renderer converts it to the output's, which is sRGB)
@@ -68,8 +69,9 @@ function recordingRenderer(page, record) {
       scene.traverse((o) => {
         if (!(o.isMesh || o.isLineSegments)) return;
         if (o.visible) o.onBeforeRender(renderer, scene, camera, o.geometry, o.material, null);
-        const colour = o.material.isShaderMaterial ? o.material.uniforms.color.value : o.material.color;
-        materials.push({ type: o.material.type, color: colour.getHex(page.Three.LinearSRGBColorSpace), side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible, material: o.material, offset: o.material.polygonOffset ? [o.material.polygonOffsetFactor, o.material.polygonOffsetUnits] : null });
+        // the realistic sky's shader has no colour
+        const colour = o.material.isShaderMaterial ? (o.material.uniforms.color !== undefined ? o.material.uniforms.color.value : null) : o.material.color;
+        materials.push({ type: o.material.type, color: colour !== null ? colour.getHex(page.Three.LinearSRGBColorSpace) : null, side: o.material.side, transparent: o.material.transparent, visible: o.material.visible, shown: o.visible, material: o.material, offset: o.material.polygonOffset ? [o.material.polygonOffsetFactor, o.material.polygonOffsetUnits] : null });
       });
       record.push(['render', scene, Array.from(camera.projectionMatrix.elements), Array.from(camera.matrixWorld.elements), Array.from(camera.matrixWorldInverse.elements), materials]);
     },
@@ -224,7 +226,7 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, disposed: 0, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
       // what the state of Three.js makes: four textures and three frame buffers
       for (let i = 0; i < 4; i++) gl.createTexture();
       for (let i = 0; i < 3; i++) gl.createFramebuffer();
@@ -254,13 +256,37 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   assert.equal(live.size, 1, 'a second dispose of an already disposed renderer deletes nothing more');
 });
 
+test('Task 6 (the speed bench, 50 openings and closings): a renderer disposed deletes the programs it still holds, before Three.js\'s own dispose, which deletes none: those of materials nobody disposes (the depth material of the shadow maps, kept for the renderer\'s life) were left on the graphics card by each closed home and each clear()', () => {
+  const env = setup({ realFactory: true });
+  const { page } = env;
+  const order = [];
+  const program = (name) => ({ destroyed: 0, destroy() { this.destroyed++; order.push(name); } });
+  const renderers = [];
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () {
+      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
+        render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { order.push('dispose'); } };
+      renderers.push(renderer);
+      return renderer;
+    },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  const programs = renderers[0].info.programs.slice();
+  view.clear();
+  assert.deepEqual(programs.map((p) => p.destroyed), [1, 1]);
+  assert.deepEqual(order, ['depth', 'scene', 'dispose']);
+  assert.equal(renderers[0].info.programs.length, 0, 'the renderer\'s list emptied');
+  view.clear();
+  assert.deepEqual(programs.map((p) => p.destroyed), [1, 1], 'once');
+});
+
 test('final review A, I1: a renderer is made on a context whose pixel storage is put back to WebGL\'s defaults first, as Three.js\'s WebGLState.reset() sets it: the context of a canvas outlives its renderers, and a new renderer\'s empty 3D textures are refused while the last texture upload left it flipped or premultiplied', () => {
   const env = setup({ realFactory: true });
   const { page, canvas } = env;
   const gl = canvas.gl;
   const order = [];
   gl.pixelStorei = (name, value) => { order.push(['pixelStorei', name, value]); };
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
   const view = new page.HTMLCanvas3D('view');
   const expected = [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_COLORSPACE_CONVERSION_WEBGL', 'BROWSER_DEFAULT_WEBGL'], ['UNPACK_ALIGNMENT', 4],
     ['UNPACK_ROW_LENGTH', 0], ['UNPACK_IMAGE_HEIGHT', 0], ['UNPACK_SKIP_PIXELS', 0], ['UNPACK_SKIP_ROWS', 0], ['UNPACK_SKIP_IMAGES', 0], ['PACK_ALIGNMENT', 4], ['PACK_ROW_LENGTH', 0],
@@ -293,7 +319,7 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
+      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
       // what Three.js's state makes, at the constructor and again in its own listener of a restored context (WebGLRenderer.js:406, 1127-1139: initGLContext)
       const initState = () => { gl.createTexture(); gl.createTexture(); gl.createFramebuffer(); };
       initState();
@@ -317,6 +343,53 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   assert.equal(canvas.listeners.filter(([t]) => t === 'webglcontextrestored').length, 0, 'the renderer\'s listeners go with it');
 });
 
+test('final review A, M3: from the loss of the context to the renderer\'s dispose, an object made on the context before the loss is not deleted on the context given back (the browser warns "INVALID_OPERATION: delete: object does not belong to this context" for each, 93 on a restore of the owner\'s home), one made after it is; afterwards the delete functions are the context\'s own again', () => {
+  const env = setup({ realFactory: true });
+  const { page, canvas } = env;
+  const KINDS = ['Buffer', 'Framebuffer', 'Program', 'Renderbuffer', 'Shader', 'Texture', 'VertexArray'];
+  let generation = 1;
+  const deleted = [];
+  // a context whose functions are its class's, as a browser's are: an object of a lost context is not one of the context any more (isBuffer, ... answer false)
+  class Context {}
+  for (const kind of KINDS) {
+    Context.prototype['create' + kind] = function () { return { kind, generation }; };
+    Context.prototype['delete' + kind] = function (object) { assert.equal(this, gl); deleted.push(object); };
+    Context.prototype['is' + kind] = function (object) { assert.equal(this, gl); return object.kind === kind && object.generation === generation; };
+  }
+  const gl = Object.assign(new Context(), canvas.gl);
+  // one function the context holds as its own (a page's wrapper): it is put back, not deleted
+  const ownDeleteShader = function (object) { deleted.push(object); };
+  gl.deleteShader = ownDeleteShader;
+  canvas.gl = gl;
+  const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  const before = KINDS.map((kind) => gl['create' + kind]());
+  // before any loss the context's delete functions are untouched
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('delete')), ['deleteShader']);
+  gl.deleteTexture(before[5]);
+  assert.deepEqual(deleted, [before[5]]);
+  deleted.length = 0;
+  // lost, then given back: the objects of before belong to no context
+  fire('webglcontextlost');
+  generation++;
+  fire('webglcontextrestored');
+  const after = KINDS.map((kind) => gl['create' + kind]());
+  KINDS.forEach((kind, i) => gl['delete' + kind](before[i]));
+  assert.deepEqual(deleted, [], 'nothing of the lost context is deleted');
+  KINDS.forEach((kind, i) => gl['delete' + kind](after[i]));
+  gl.deleteBuffer(null);
+  assert.deepEqual(deleted, [...after, null], 'what was made after the restore is deleted, by the context\'s own functions (null passed on, as WebGL takes it)');
+  // a second loss guards once
+  fire('webglcontextlost');
+  view.clear();
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('delete')), ['deleteShader'], 'the class\'s functions are the context\'s again, no own property left');
+  assert.equal(gl.deleteShader, ownDeleteShader, 'the context\'s own function put back');
+  assert.equal(canvas.listeners.filter(([t]) => t === 'webglcontextlost').length, 0, 'the renderer\'s listener goes with it');
+});
+
 test('the renderer is made again when it throws: the context\'s functions are put back', () => {
   const { page, canvas } = setup({ realFactory: true });
   const gl = canvas.gl;
@@ -326,6 +399,7 @@ test('the renderer is made again when it throws: the context\'s functions are pu
   page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { throw new Error('no renderer'); } });
   assert.throws(() => new page.HTMLCanvas3D('view'), /no renderer/);
   assert.deepEqual([gl.createTexture, gl.createFramebuffer], originals);
+  assert.deepEqual(canvas.listeners.filter(([t]) => t === 'webglcontextlost' || t === 'webglcontextrestored'), [], 'no listener of the renderer left');
 });
 
 // --- The viewport --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1155,4 +1229,356 @@ test('a change of a node of the scene, or an image that finished loading, asks o
   image.finish();
   assert.equal(frames.length, 1, 'one frame when the image is there');
   assert.equal(view.isLoadingCompleted(), true);
+});
+
+// --- The lighting (the lighting plan, Task 2, step 4: setLighting, the sky pass, the ratio at Low, Auto's level, getRenderInfo; rulings P-F5, P-F7, P-F8, P-F9) ----------
+
+/** A lit view: a home at noon in Madrid, its lighting (settings `settings`, no storage), environment maps from a recording generator, a scene with a lit shape and a background whose upper half is named the sky. */
+function litView(options = {}) {
+  const env = setup(options);
+  const { page, canvas } = env;
+  canvas.gl.getExtension = (name) => (name === 'WEBGL_debug_renderer_info' && options.debugName !== undefined ? { UNMASKED_RENDERER_WEBGL: 'UNMASKED_RENDERER_WEBGL' } : null);
+  canvas.gl.RENDERER = 'RENDERER';
+  canvas.gl.MAX_TEXTURE_SIZE = 'MAX_TEXTURE_SIZE';
+  const parameters = { DEPTH_BITS: 24, UNMASKED_RENDERER_WEBGL: options.debugName, RENDERER: options.maskedName === undefined ? 'WebKit WebGL' : options.maskedName, MAX_TEXTURE_SIZE: options.maxTextureSize === undefined ? 16384 : options.maxTextureSize };
+  canvas.gl.getParameter = (name) => parameters[name];
+  page.navigator = { hardwareConcurrency: options.cores === undefined ? 4 : options.cores };
+  // a clock a second further at each reading: the environment map is never held back by its throttle (whose timer this page's setTimeout refuses)
+  let clock = 0;
+  page.HomeLighting.now = () => { clock += 1000; return clock; };
+  const generators = [];
+  page.ThreeSky.createGenerator = (renderer) => {
+    const generator = { renderer, made: 0, fromScene() { generator.made++; return { texture: new page.Three.Texture(), dispose() {} }; }, dispose() {} };
+    generators.push(generator);
+    return generator;
+  };
+  const home = new page.Home();
+  home.getCompass().setLatitude(Math.fround(40.4168 * Math.PI / 180));
+  home.getCompass().setLongitude(Math.fround(-3.7038 * Math.PI / 180));
+  home.getCompass().setTimeZone('Europe/Madrid');
+  home.getCamera().setTime(Date.UTC(2026, 5, 21, 12));
+  const lighting = new page.HomeLighting(home, options.storage === undefined ? null : options.storage);
+  if (options.settings !== undefined) lighting.applySettings(options.settings);
+  const kit = sceneKit(page);
+  const sky = kit.shape(new kit.Appearance3D(), kit.triangles());
+  sky.setName(page.ThreeScene.SKY_NAME);
+  const ground = kit.shape(new kit.Appearance3D(), kit.triangles());
+  const backgroundGroup = new kit.Group3D();
+  backgroundGroup.addChild(sky);
+  backgroundGroup.addChild(ground);
+  const scene = kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles()), new kit.DirectionalLight3D([1, 1, 1], [0, -1, 0]), new kit.Background3D(backgroundGroup));
+  const view = new page.HTMLCanvas3D('view');
+  return Object.assign(env, { view, lighting, home, generators, scene, sky, kit });
+}
+
+test('setLighting: physical materials, none of the graph\'s lights, the lighting configured on the view\'s scenes; a frame draws the realistic sky, then the background with its sky hidden (ruling P-F5), then the scene', () => {
+  const { page, view, lighting, scene, record, runFrames, runTimers, last } = litView();
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  record.length = 0;
+  runTimers();
+  const renders = record.filter((call) => call[0] === 'render');
+  assert.equal(renders.length, 3);
+  assert.equal(renders[0][1], lighting.getSkyScene());
+  const [, background, , , , backgroundMaterials] = renders[1];
+  assert.equal(background.children.some((o) => o.isDirectionalLight), true, 'the lighting\'s copy in the background');
+  assert.deepEqual(backgroundMaterials.map((m) => m.shown), [false, true], 'the background\'s sky hidden, its ground drawn');
+  assert.ok(backgroundMaterials[1].material instanceof page.Three.MeshStandardMaterial);
+  const sceneMaterials = renders[2][5];
+  assert.ok(sceneMaterials[0].material instanceof page.Three.MeshStandardMaterial, 'physical');
+  assert.equal(objectsOf(renders[2][1], (o) => o.isDirectionalLight).length, 1, 'the lighting\'s light alone');
+  assert.equal(last().toneMapping, page.Three.NeutralToneMapping);
+  close(last().toneMappingExposure, lighting.getExposure(), 'the exposure of the sky model');
+  assert.notEqual(renders[2][1].environment, null);
+  // after the frame the background's sky is shown again (a plain sky draws it)
+  record.length = 0;
+  lighting.applySettings({ quality: 'auto', toneMapping: 'neutral', sky: 'plain' });
+  view.repaint();
+  runFrames();
+  const plain = record.filter((call) => call[0] === 'render');
+  assert.equal(plain.length, 2, 'no sky pass');
+  assert.deepEqual(plain[0][5].map((m) => m.shown), [true, true]);
+});
+
+const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-9, `${message}: ${actual} != ${expected}`);
+
+test('the lighting asks the renderer before the frame clears the canvas, with the view\'s renderer and camera', () => {
+  const { view, lighting, scene, record, runFrames, runTimers, last } = litView();
+  const calls = [];
+  const beforeRender = lighting.beforeRender.bind(lighting);
+  lighting.beforeRender = (renderer, camera) => { calls.push([renderer, camera, record.length]); beforeRender(renderer, camera); };
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  record.length = 0;
+  calls.length = 0;
+  runTimers();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], last());
+  assert.equal(calls[0][1], view.camera);
+  assert.equal(calls[0][2], 0, 'before the clear');
+});
+
+test('S8: the pixel ratio is 1 at Low and the screen\'s (up to 2) at Medium and High, taken at the next frame when the quality changes', () => {
+  const { view, lighting, scene, record, runFrames, runTimers } = litView({ ratio: 2, settings: { quality: 'low', toneMapping: 'neutral', sky: 'realistic' } });
+  view.setLighting(lighting);
+  assert.deepEqual(record.filter((c) => c[0] === 'setPixelRatio').map((c) => c[1]), [2, 1], 'the screen\'s, then Low\'s');
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  record.length = 0;
+  lighting.applySettings({ quality: 'medium', toneMapping: 'neutral', sky: 'realistic' });
+  view.repaint();
+  runFrames();
+  assert.deepEqual(record.filter((c) => c[0] === 'setPixelRatio').map((c) => c[1]), [2]);
+  record.length = 0;
+  view.setLighting(null);
+  assert.deepEqual(record.filter((c) => c[0] === 'setPixelRatio').map((c) => c[1]), [], 'no lighting: the screen\'s, unchanged');
+});
+
+test('S8, ruling P-F7: setLighting tells the lighting the level of Auto of this graphics card: the unmasked renderer name, else the masked one, the cores and the largest texture', () => {
+  const cases = [
+    [{ debugName: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', cores: 16 }, 'low'],
+    [{ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 16384 }, 'high'],
+    [{ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 8192 }, 'medium'],
+    [{ maskedName: 'llvmpipe (LLVM 15.0.6, 256 bits)', cores: 8 }, 'low'],
+    [{ maskedName: 42, cores: 8, maxTextureSize: 'no' }, 'medium'],
+  ];
+  for (const [options, level] of cases) {
+    const { view, lighting } = litView(options);
+    view.setLighting(lighting);
+    assert.equal(lighting.getQuality(), level, JSON.stringify(options));
+  }
+  // no navigator: one core
+  const { page, view, lighting } = litView({ debugName: 'NVIDIA', maxTextureSize: 16384 });
+  delete page.navigator;
+  view.setLighting(lighting);
+  assert.equal(lighting.getQuality(), 'medium');
+});
+
+test('ruling P-F8: getRenderInfo gives the programs the renderer compiled, the shadow maps drawn again, the environment maps made and the textures it holds; without a lighting no map', () => {
+  const { view, lighting, scene, runFrames, runTimers, last } = litView();
+  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 0, shadowUpdates: 0, environmentMaps: 0, textures: 0 });
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  last().info.programs = [{}, {}, {}];
+  last().info.memory.textures = 7;
+  // Medium (Auto's level of this card) has shadow maps (Task 3): drawn at the first frame and again after the context came back
+  assert.equal(last().shadowMap.enabled, true);
+  lighting.contextRestored();
+  view.repaint();
+  runFrames();
+  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7 });
+});
+
+test('ruling P-F9: the browser giving the context back tells the lighting, which makes its environment map again at the next frame', () => {
+  const { canvas, view, lighting, scene, runFrames, runTimers, generators } = litView();
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  assert.equal(generators.length, 1);
+  let told = 0;
+  const contextRestored = lighting.contextRestored.bind(lighting);
+  lighting.contextRestored = () => { told++; contextRestored(); };
+  canvas.listeners.filter(([type]) => type === 'webglcontextrestored').forEach(([, l]) => l());
+  assert.equal(told, 1);
+  assert.equal(runFrames(), 1);
+  assert.equal(generators.length, 2, 'made again');
+});
+
+test('setLighting(null) and clear() give the view its own lighting back: materials of today, the graph\'s lights, the tone mapping at the view\'s exposure', () => {
+  const { page, view, lighting, scene, record, runFrames, runTimers, last, kit } = litView();
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  view.setLighting(null);
+  close(last().toneMappingExposure, 1.4, 'the view\'s exposure');
+  view.setScene(kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles()), new kit.DirectionalLight3D([1, 1, 1], [0, -1, 0])));
+  runFrames();
+  record.length = 0;
+  runTimers();
+  let renders = record.filter((call) => call[0] === 'render');
+  assert.ok(!(renders[1][5][0].material instanceof page.Three.MeshStandardMaterial), 'today\'s material');
+  assert.equal(objectsOf(renders[1][1], (o) => o.isDirectionalLight).length, 1, 'the graph\'s light alone: the lighting\'s taken out');
+  assert.equal(renders[1][1].fog, null);
+  // clear(): the same, for a lit view
+  view.setLighting(lighting);
+  lighting.dispose();
+  view.clear();
+  view.setScene(kit.branch(kit.shape(new kit.Appearance3D(), kit.triangles()), new kit.DirectionalLight3D([1, 1, 1], [0, -1, 0])));
+  runFrames();
+  record.length = 0;
+  runTimers();
+  renders = record.filter((call) => call[0] === 'render');
+  assert.equal(renders.length, 2, 'no sky pass');
+  assert.ok(!(renders[1][5][0].material instanceof page.Three.MeshStandardMaterial));
+  assert.equal(objectsOf(renders[1][1], (o) => o.isDirectionalLight).length, 1, 'the graph\'s light alone');
+  // another lighting takes the first one's place
+  const second = new page.HomeLighting(new page.Home(), null);
+  view.setLighting(lighting);
+  view.setLighting(second);
+  const lights = objectsOf(renders[1][1], (o) => o.isDirectionalLight);
+  assert.equal(lights.length, 2, 'the graph\'s light, built before, and the second lighting\'s');
+  assert.ok(lights.includes(second.sun) && !lights.includes(lighting.sun), 'the first one\'s taken out');
+});
+
+const objectsOf = (root, predicate) => { const found = []; root.traverse((o) => { if (predicate(o)) found.push(o); }); return found; };
+
+// --- Task 3 of the lighting plan: Auto measured by the frames (S8), the camera of the frame given to the lighting, no shadow maps without a lighting -------------------
+
+/** A storage that keeps strings, as localStorage does. */
+const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, map }; };
+
+/** Runs the frames and timers the view asks until it asks none (at most `limit` rounds); returns the frames run. */
+const settle = (env, limit = 100) => { let frames = 0; for (let i = 0; i < limit; i++) { const run = env.runFrames() + env.runTimers(); frames += run; if (run === 0) return frames; } throw new Error('the view never settles'); };
+
+test('S8: with Auto, from the first complete frame 12 frames are drawn in a row; a median interval above 34 ms steps the level down, measured once more: 40 ms frames from High give Medium then Low, kept for the renderer\'s name', () => {
+  const storage = keeping();
+  const env = litView({ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 16384, storage });
+  const { page, view, lighting, scene } = env;
+  const saved = page.HTMLCanvas3D.now;
+  let clock = 0;
+  page.HTMLCanvas3D.now = () => { clock += 40; return clock; };
+  try {
+    assert.equal(page.HTMLCanvas3D.PROBE_FRAMES, 12);
+    assert.equal(page.HTMLCanvas3D.PROBE_LIMIT, 34);
+    view.setLighting(lighting);
+    assert.equal(lighting.getQuality(), 'high', 'the card\'s level before the measure');
+    const levels = [];
+    lighting.addChangeListener(() => levels.push(lighting.getQuality()));
+    view.setScene(scene);
+    const frames = settle(env);
+    assert.deepEqual(levels.filter((level, i) => level !== levels[i - 1]), ['medium', 'low']);
+    assert.equal(lighting.getQuality(), 'low');
+    assert.ok(frames >= 2 * 13, `${frames} frames`);
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.NVIDIA GeForce RTX'), 'low');
+    // measured once: later frames are not measured
+    const before = clock;
+    view.repaint();
+    settle(env);
+    assert.equal(clock, before);
+  } finally {
+    page.HTMLCanvas3D.now = saved;
+  }
+});
+
+test('S8: 20 ms frames keep High (kept); a kept level is read before the measure, which is then not made; a quality chosen by hand is not measured', () => {
+  const storage = keeping();
+  const fast = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  const saved = fast.page.HTMLCanvas3D.now;
+  let clock = 0;
+  let readings = 0;
+  fast.page.HTMLCanvas3D.now = () => { readings++; clock += 20; return clock; };
+  try {
+    fast.view.setLighting(fast.lighting);
+    fast.view.setScene(fast.scene);
+    settle(fast);
+    assert.equal(fast.lighting.getQuality(), 'high');
+    assert.equal(readings, 13, 'one measure of 12 intervals');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'high');
+  } finally {
+    fast.page.HTMLCanvas3D.now = saved;
+  }
+  // a second page on the same card: the kept level, no measure
+  storage.map.set('sweethome3d.lighting.auto.GPU', 'medium');
+  const kept = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  readings = 0;
+  kept.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  kept.view.setLighting(kept.lighting);
+  assert.equal(kept.lighting.getQuality(), 'medium');
+  kept.view.setScene(kept.scene);
+  const keptFrames = settle(kept);
+  assert.ok(keptFrames <= 2, `the frames of the scene alone: ${keptFrames}`);
+  assert.equal(readings, 0);
+  // High chosen by hand: no measure
+  const chosen = litView({ debugName: 'Other', storage: keeping(), settings: { quality: 'high', toneMapping: 'neutral', sky: 'realistic' } });
+  readings = 0;
+  chosen.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  chosen.view.setLighting(chosen.lighting);
+  chosen.view.setScene(chosen.scene);
+  assert.equal(settle(chosen), keptFrames);
+  assert.equal(readings, 0);
+  // no scene, no measure
+  const empty = litView({ debugName: 'Other', storage: keeping() });
+  readings = 0;
+  empty.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  empty.view.setLighting(empty.lighting);
+  settle(empty);
+  assert.equal(readings, 0);
+});
+
+test('ruling T4-A (lighting plan, Task 4): Auto chosen again in the menu clears the level kept for this renderer and measures it again from the card\'s level (a wrong Low kept is recovered)', () => {
+  const storage = keeping();
+  storage.map.set('sweethome3d.lighting.auto.GPU', 'low');
+  const env = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  const { page, view, lighting, scene } = env;
+  const saved = page.HTMLCanvas3D.now;
+  let clock = 0;
+  let readings = 0;
+  page.HTMLCanvas3D.now = () => { readings++; clock += 20; return clock; };
+  try {
+    view.setLighting(lighting);
+    view.setScene(scene);
+    settle(env);
+    assert.equal(lighting.getQuality(), 'low', 'the level kept');
+    assert.equal(readings, 0, 'not measured');
+    lighting.applySettings({ quality: 'medium', toneMapping: 'neutral', sky: 'realistic' });
+    settle(env);
+    assert.equal(readings, 0, 'a manual quality is not measured');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'low', 'and keeps the level of Auto');
+    lighting.applySettings({ quality: 'auto', toneMapping: 'neutral', sky: 'realistic' });
+    view.repaint();
+    settle(env);
+    assert.equal(readings, 13, 'one measure of 12 intervals');
+    assert.equal(lighting.getQuality(), 'high', 'from the card\'s level, 20 ms frames keep it');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'high', 'the new level kept');
+  } finally {
+    page.HTMLCanvas3D.now = saved;
+  }
+});
+
+test('S8: the measure waits for the first complete frame: while textures load, frames are not measured', () => {
+  const env = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage: keeping() });
+  let readings = 0;
+  env.page.HTMLCanvas3D.now = () => { readings++; return readings * 50; };
+  let complete = false;
+  env.view.isLoadingCompleted = () => complete;
+  env.view.setLighting(env.lighting);
+  env.view.setScene(env.scene);
+  settle(env);
+  assert.equal(readings, 0, 'loading');
+  complete = true;
+  env.view.repaint();
+  settle(env);
+  assert.equal(readings, 26);
+  assert.equal(env.lighting.getQuality(), 'low');
+});
+
+test('lighting plan Task 3: the lighting is given the camera of the frame being drawn (the lamps nearest to it), not the one of the frame before; setLighting(null) turns the shadow maps off', () => {
+  const { view, lighting, scene, runFrames, runTimers, last } = litView();
+  const seen = [];
+  const beforeRender = lighting.beforeRender.bind(lighting);
+  lighting.beforeRender = (renderer, camera) => { seen.push(camera.matrixWorldInverse.elements.slice()); beforeRender(renderer, camera); };
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  const drawn = view.camera.matrixWorldInverse.elements.slice();
+  assert.deepEqual(seen[seen.length - 1], drawn);
+  // the view moves: the next frame's lighting has the new camera
+  const transform = view.viewPlatformTransform.slice();
+  transform[12] += 100;
+  view.viewPlatformTransform.set(transform);
+  view.repaint();
+  runFrames();
+  assert.deepEqual(seen[seen.length - 1], view.camera.matrixWorldInverse.elements.slice());
+  assert.notDeepEqual(seen[seen.length - 1], drawn);
+  assert.equal(last().shadowMap.enabled, true);
+  view.setLighting(null);
+  assert.equal(last().shadowMap.enabled, false);
 });

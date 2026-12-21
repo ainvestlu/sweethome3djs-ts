@@ -652,3 +652,627 @@ test('fix round 1, important 1: a CULL_NONE shape that changes between lit and u
   assert.equal(mesh.material.side, Three.FrontSide);
   assert.equal(mesh.material.side, materials.orientationOf(mesh).side);
 });
+
+// --- Physical materials (the lighting plan, Task 2, step 2; the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, section 5.2, cited S5.2, ruling L-A;
+// the name rules match whole words, ruling P-F19; the interior fill in the shader, ruling P-F6) ---------------------------------------------------------------------------------
+
+/** An appearance with a name, a transparency, colours and a shininess, as the tests of S5.2's table need them. */
+const surfaceOf = ({ name, transparency, specular, diffuse, shininess }) => {
+  const appearance = new Appearance3D(name);
+  if (transparency !== undefined) appearance.setTransparency(transparency);
+  if (specular !== undefined) appearance.setSpecularColor(specular);
+  if (diffuse !== undefined) appearance.setDiffuseColor(diffuse);
+  if (shininess !== undefined) appearance.setShininess(shininess);
+  return appearance;
+};
+const surface = (fields, ignoreShininess = false) => ({ ...ThreeMaterials.surface(surfaceOf(fields), ignoreShininess) });
+const GLASS = { roughness: 0.05, metalness: 0 };
+const METAL = { roughness: 0.3, metalness: 0.85 };
+const LACQUER = { roughness: 0.3, metalness: 0 };
+const LACQUER_BY_NUMBERS = { roughness: 0.35, metalness: 0 };
+const MATTE = { roughness: 0.85, metalness: 0 };
+
+test('S5.2, row 1: a transparency above 0 is glass (roughness 0.05, metalness 0), whatever the name and the numbers; 0 is not', () => {
+  assert.deepEqual(surface({ transparency: 0.5 }), GLASS);
+  assert.deepEqual(surface({ name: 'steel', transparency: 0.01 }), GLASS);
+  assert.deepEqual(surface({ transparency: 0.3, specular: [1, 1, 1], diffuse: [0.1, 0.1, 0.1], shininess: 128 }, true), GLASS);
+  assert.deepEqual(surface({ transparency: 0 }), MATTE);
+});
+
+test('S5.2, rows 2 to 4: the names, in English, French and Spanish, any case and with accents, as whole words (ruling P-F19)', () => {
+  for (const name of ['glass', 'Glass', 'GLASS', 'verre', 'Verre_clair', 'vidrio', 'mirror', 'Espejo', 'miroir', 'Window glass', 'glass-2']) {
+    assert.deepEqual(surface({ name }), GLASS, name);
+  }
+  for (const name of ['metal', 'Metallic', 'métal brossé', 'chrome', 'Chromed', 'chromé', 'steel', 'Stainless steel', 'inox', 'acier', 'Acier_inox', 'acero', 'alu', 'Aluminium',
+    'aluminum', 'gold', 'silver', 'brass', 'copper', 'iron', 'Cast iron']) {
+    assert.deepEqual(surface({ name }), METAL, name);
+  }
+  for (const name of ['varnish', 'lacquer', 'laque', 'barniz', 'gloss', 'polished', 'Polish', 'polished_wood', 'ceramic', 'porcelain', 'PORCELAIN']) {
+    assert.deepEqual(surface({ name }), LACQUER, name);
+  }
+  // the first rule that matches: glass before metal before lacquer
+  assert.deepEqual(surface({ name: 'steel glass' }), GLASS);
+  assert.deepEqual(surface({ name: 'polished steel' }), METAL);
+});
+
+test('ruling P-F19: a rule word inside another word does not match: "Environment" (iron), "plaque" (laque), "valve" (alu), "glossary", "goldfish", "Ironwood" are matte', () => {
+  for (const name of ['Environment', 'plaque', 'plaque de plâtre', 'valve', 'glossary', 'goldfish', 'Ironwood', 'Steelers', 'mirrors', 'aluminio']) {
+    // aluminio starts with alumin: a prefix of the metal rule
+    assert.deepEqual(surface({ name }), name === 'aluminio' ? METAL : MATTE, name);
+  }
+});
+
+test('S5.2, rows 5 to 7: metal by numbers (average specular >= 0.6, average diffuse < 0.5, shininess >= 60), lacquer by numbers (shininess >= 100, average specular >= 0.4), else matte', () => {
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], diffuse: [0.4, 0.4, 0.4], shininess: 60 }), METAL);
+  assert.deepEqual(surface({ specular: [0.9, 0.6, 0.3], diffuse: [0.2, 0.8, 0.4], shininess: 70 }), METAL, 'the averages: 0.6 and 0.4667');
+  assert.deepEqual(surface({ specular: [0.59, 0.59, 0.59], diffuse: [0.4, 0.4, 0.4], shininess: 60 }), MATTE);
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], diffuse: [0.5, 0.5, 0.5], shininess: 60 }), MATTE);
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], diffuse: [0.4, 0.4, 0.4], shininess: 59 }), MATTE);
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], shininess: 60 }), MATTE, 'no diffuse colour is white');
+  assert.deepEqual(surface({ specular: [0.4, 0.4, 0.4], diffuse: [0.9, 0.9, 0.9], shininess: 100 }), LACQUER_BY_NUMBERS);
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], diffuse: [0.4, 0.4, 0.4], shininess: 100 }), METAL, 'metal first');
+  assert.deepEqual(surface({ specular: [0.39, 0.39, 0.39], shininess: 128 }), MATTE);
+  assert.deepEqual(surface({ specular: [0.4, 0.4, 0.4], shininess: 99 }), MATTE);
+  assert.deepEqual(surface({ shininess: 128 }), MATTE, 'no specular colour');
+  assert.deepEqual(surface({ specular: [1, 1, 1] }), MATTE, 'no shininess');
+  assert.deepEqual(surface({}), MATTE);
+  assert.deepEqual(surface({ name: 'fabric', diffuse: [0.3, 0.2, 0.1] }), MATTE);
+});
+
+test('S5.2: ignoreShininess keeps only the transparency and the name rules', () => {
+  assert.deepEqual(surface({ specular: [0.6, 0.6, 0.6], diffuse: [0.4, 0.4, 0.4], shininess: 60 }, true), MATTE);
+  assert.deepEqual(surface({ specular: [0.4, 0.4, 0.4], shininess: 100 }, true), MATTE);
+  assert.deepEqual(surface({ name: 'chrome' }, true), METAL);
+  assert.deepEqual(surface({ name: 'ceramic' }, true), LACQUER);
+  assert.deepEqual(surface({ name: 'mirror' }, true), GLASS);
+  assert.deepEqual(surface({ transparency: 0.2 }, true), GLASS);
+});
+
+test('S5.2: in physical mode every lit material is a MeshStandardMaterial with the roughness and the metalness of its appearance (the specular colour and the shininess of today\'s Phong ignored), its colour as today, tone mapped; the unlit ones and the lines stay as today', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const chrome = surfaceOf({ name: 'chrome', diffuse: [0.8, 0.5, 0.2], specular: [1, 1, 1], shininess: 30 });
+  const mesh = make(chrome);
+  assert.ok(mesh.material instanceof Three.MeshStandardMaterial);
+  assert.equal(mesh.material.roughness, 0.3);
+  assert.equal(mesh.material.metalness, 0.85);
+  near(colour(mesh.material.color), [0.8, 0.5, 0.2], 'the diffuse colour, sRGB as today');
+  assert.equal(mesh.material.toneMapped, true);
+  assert.ok(materials.isLit(mesh));
+  const matte = make(new Appearance3D());
+  assert.ok(matte.material instanceof Three.MeshStandardMaterial);
+  assert.equal(matte.material.roughness, 0.85);
+  assert.equal(matte.material.metalness, 0);
+  const unlit = new Appearance3D();
+  unlit.setIllumination(0);
+  assert.ok(make(unlit).material instanceof Three.MeshBasicMaterial);
+  assert.ok(make(new Appearance3D(), trianglesWithoutNormals()).material instanceof Three.MeshBasicMaterial, 'no normals (the sky): not lit');
+  assert.ok(make(unlit, lines()).material instanceof Three.LineBasicMaterial);
+  // a lit line is lit by the same lights, with the constant normal of today
+  const lineMesh = make(new Appearance3D(), lines());
+  assert.ok(lineMesh.material instanceof Three.MeshStandardMaterial);
+  assert.ok(materials.isLit(lineMesh));
+  // the side of a lit shape drawn on both faces: one copy of each triangle per face, as the Phong and Lambert materials have it
+  const both = new Appearance3D();
+  both.setCullFace(CULL_NONE);
+  assert.deepEqual({ ...materials.orientationOf(make(both)) }, { side: Three.FrontSide, negated: false, doubled: true });
+});
+
+test('S5.2: a textured physical material keeps its map, in sRGB, with a white colour and no ambient term; the emissive colour is the ambient term of today\'s lit materials (none once the scene lights are not built)', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const appearance = new Appearance3D();
+  appearance.setTextureImage(image());
+  const mesh = make(appearance);
+  assert.ok(mesh.material instanceof Three.MeshStandardMaterial);
+  assert.ok(mesh.material.map instanceof Three.Texture);
+  assert.equal(mesh.material.map.colorSpace, Three.SRGBColorSpace);
+  near(colour(mesh.material.color), [1, 1, 1], 'white');
+  assert.deepEqual(linear(mesh.material.emissive), [0, 0, 0]);
+  materials.setAmbientLight([0.2, 0.2, 0.2]);
+  const ambient = new Appearance3D();
+  ambient.setAmbientColor([1, 1, 1]);
+  const lit = make(ambient);
+  near(colour(lit.material.emissive), [0.2, 0.2, 0.2], 'the ambient colour times the ambient light, as the Lambert material has it');
+});
+
+test('S5.2: the pool key holds the physical flag and the surface values: the same colours with other surfaces are two materials, the same surfaces one, and a material of each mode', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const a = make(surfaceOf({ name: 'oak', diffuse: [0.5, 0.4, 0.3] }));
+  const b = make(surfaceOf({ name: 'linen', diffuse: [0.5, 0.4, 0.3] }));
+  assert.equal(a.material, b.material, 'two matte surfaces of one colour share');
+  const c = make(surfaceOf({ name: 'steel', diffuse: [0.5, 0.4, 0.3] }));
+  assert.notEqual(c.material, a.material);
+  const d = make(surfaceOf({ name: 'lacquer', diffuse: [0.5, 0.4, 0.3] }));
+  assert.notEqual(d.material, a.material);
+  assert.notEqual(d.material, c.material);
+  const lambert = setup();
+  const e = lambert.make(surfaceOf({ name: 'oak', diffuse: [0.5, 0.4, 0.3] }));
+  assert.ok(e.material instanceof Three.MeshLambertMaterial);
+  // in one pool: physical, then not
+  materials.setPhysical(false);
+  assert.ok(a.material instanceof Three.MeshLambertMaterial);
+  assert.equal(a.material, b.material);
+  assert.equal(a.material, c.material, 'the surface values make no difference out of the physical mode');
+});
+
+/** The materials of a page whose document measures the cutouts as ThreeTextures.test.mjs's do: `alphaAt(x, y)` gives the alpha of the 64 x 64 copy. */
+function cutoutSetup() {
+  const page = loadCore({
+    three: true,
+    prepare: (context) => {
+      context.document = {
+        createElement: () => {
+          const canvas = { width: 0, height: 0 };
+          canvas.getContext = () => ({
+            drawImage(drawn) { canvas.image = drawn; },
+            getImageData(x, y, width, height) {
+              const data = new Uint8ClampedArray(width * height * 4);
+              for (let i = 0; i < width * height; i++) data[i * 4 + 3] = canvas.image.alphaAt(i % width, Math.floor(i / width));
+              return { data };
+            },
+          });
+          return canvas;
+        },
+      };
+    },
+  });
+  const textures = new page.ThreeTextures(() => {});
+  const materials = new page.ThreeMaterials(textures);
+  const make = (appearance) => {
+    const material = materials.create(appearance, new page.IndexedTriangleArray3D(VERTICES, [0, 1, 2], undefined, undefined, NORMALS, [0, 0, 0]));
+    const mesh = new page.Three.Mesh(new page.Three.BufferGeometry(), material);
+    materials.bind(mesh);
+    return mesh;
+  };
+  const textured = (alphaAt, transparency) => {
+    const appearance = new page.Appearance3D();
+    appearance.setTextureImage({ ...image(true), alphaAt });
+    if (transparency !== undefined) appearance.setTransparency(transparency);
+    return appearance;
+  };
+  return { page, materials, make, textured };
+}
+
+test('S5.2, ruling L-R: in physical mode a cutout texture (half its alpha 0, half 255) is drawn with alphaTest 0.5 and no blending; a gradient alpha stays blended; a cutout with a transparency stays blended; out of the physical mode nothing changes', () => {
+  const { materials, make, textured } = cutoutSetup();
+  materials.setPhysical(true);
+  const cutout = make(textured((x) => (x < 32 ? 0 : 255)));
+  assert.equal(cutout.material.alphaTest, 0.5);
+  assert.equal(cutout.material.transparent, false);
+  assert.equal(cutout.material.premultipliedAlpha, false);
+  const gradient = make(textured((x) => x * 4));
+  assert.equal(gradient.material.alphaTest, 0);
+  assert.equal(gradient.material.transparent, true);
+  assert.equal(gradient.material.premultipliedAlpha, true);
+  const glassy = make(textured((x) => (x < 32 ? 0 : 255), 0.5));
+  assert.equal(glassy.material.alphaTest, 0);
+  assert.equal(glassy.material.transparent, true);
+  materials.setPhysical(false);
+  assert.equal(cutout.material.alphaTest, 0);
+  assert.equal(cutout.material.transparent, true);
+});
+
+test('S5.2, ruling L-A: setPhysical(false) gives back exactly the materials of today (the model preview and the plan icons never take the physical mode)', () => {
+  const appearances = () => {
+    const list = [new Appearance3D(), surfaceOf({ name: 'chrome', diffuse: [0.8, 0.5, 0.2], specular: [1, 1, 1], shininess: 30 }), surfaceOf({ transparency: 0.4, diffuse: [0.2, 0.3, 0.4] })];
+    const textured = new Appearance3D();
+    textured.setTextureImage(image(false, 'same-url'));
+    list.push(textured);
+    const unlit = new Appearance3D();
+    unlit.setIllumination(0);
+    list.push(unlit);
+    const both = surfaceOf({ specular: [0.5, 0.5, 0.5], shininess: 20 });
+    both.setCullFace(CULL_NONE);
+    list.push(both);
+    return list;
+  };
+  const describe = (mesh) => {
+    const json = mesh.material.toJSON();
+    delete json.uuid;
+    if (json.map !== undefined) json.map = 'map';
+    delete json.textures;
+    delete json.images;
+    return JSON.stringify({ json, key: mesh.material.customProgramCacheKey(), type: mesh.material.type });
+  };
+  const today = setup();
+  const expected = appearances().map((a) => describe(today.make(a)));
+  const toggled = setup();
+  toggled.materials.setPhysical(true);
+  const meshes = appearances().map((a) => toggled.make(a));
+  assert.ok(meshes.every((m) => !(m.material instanceof Three.MeshPhongMaterial)));
+  toggled.materials.setPhysical(false);
+  assert.deepEqual(meshes.map(describe), expected);
+  // setting the same mode again changes nothing
+  const before = meshes.map((m) => m.material);
+  toggled.materials.setPhysical(false);
+  assert.deepEqual(meshes.map((m) => m.material), before);
+});
+
+test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6, grey of its luminance (pre-review fix (c) of Task 3), for a mesh with a room tag of 0 or more or "all" (-2, ruling T3-R5), 1 outdoors (-1); the tags (up to 4, ruling T3-R4) are a vec4 uniform of the material, -1 and none (-3) by default, and one program serves every tag', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const appearance = new Appearance3D();
+  const outdoors = make(appearance);
+  const indoors = make(appearance);
+  assert.equal(outdoors.material, indoors.material);
+  materials.setRoomTags(indoors, [3]);
+  assert.notEqual(indoors.material, outdoors.material, 'the tag is in the pool key');
+  const all = make(appearance);
+  materials.setRoomTags(all, [-2]);
+  const along = make(appearance);
+  materials.setRoomTags(along, [-1, 4, 7, 2, 9]);
+  // what Three.js does when it makes the program of a material (WebGLRenderer.js getProgram): onBeforeCompile with the shader of its class and the uniforms of its own
+  const compile = (material) => {
+    const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+    material.onBeforeCompile(shader, null);
+    return shader;
+  };
+  const outside = compile(outdoors.material);
+  const inside = compile(indoors.material);
+  const everywhere = compile(all.material);
+  assert.deepEqual([...outside.uniforms.roomTags.value], [-1, -3, -3, -3]);
+  assert.deepEqual([...inside.uniforms.roomTags.value], [3, -3, -3, -3]);
+  assert.deepEqual([...everywhere.uniforms.roomTags.value], [-2, -3, -3, -3]);
+  assert.deepEqual([...compile(along.material).uniforms.roomTags.value], [-1, 4, 7, 2], 'the first 4 (RoomTags gives the most found first)');
+  assert.equal(ThreeMaterials.NO_TAG, -3);
+  assert.equal(Three.REVISION, '187', 'the chunk names below are r187\'s: a new Three.js needs this patch looked at');
+  const patched = inside.fragmentShader;
+  assert.ok(patched.includes('uniform vec4 roomTags;'));
+  const maps = patched.indexOf('#include <lights_fragment_maps>');
+  const end = patched.indexOf('#include <lights_fragment_end>');
+  // the pre-review fix (c) of Task 3: indoors the light of the sky is made grey of its luminance (Rec. 709) before the fill
+  const scale = patched.indexOf('if ( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) {');
+  assert.ok(patched.includes('const vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );'));
+  assert.ok(patched.includes('iblIrradiance = vec3( dot( iblIrradiance, luma ) * 0.600 );'));
+  assert.ok(patched.includes('radiance = vec3( dot( radiance, luma ) * 0.600 );'));
+  assert.ok(maps >= 0 && scale > maps && end > scale, 'the scale is set after the light of the environment is gathered, before it is used');
+  assert.equal(patched.indexOf('uniform vec4 roomTags;'), patched.indexOf('#include <common>') + '#include <common>\n'.length, 'declared after the common chunk');
+  assert.equal(outdoors.material.customProgramCacheKey(), indoors.material.customProgramCacheKey());
+  assert.equal(outside.fragmentShader, inside.fragmentShader, 'the same program text for every tag');
+  // the tag of a mesh goes back to outdoors, and an unknown mesh changes nothing
+  materials.setRoomTags(indoors, [-1]);
+  assert.equal(indoors.material, outdoors.material);
+  materials.setRoomTags(new Three.Mesh(), [4]);
+  // a shader without the chunks the patch needs stops it with a message
+  assert.throws(() => outdoors.material.onBeforeCompile({ uniforms: {}, fragmentShader: '#include <common>\nvoid main() {}' }, null), /lights_fragment_maps/);
+  assert.throws(() => outdoors.material.onBeforeCompile({ uniforms: {}, fragmentShader: '#include <lights_fragment_maps>\nvoid main() {}' }, null), /common/);
+});
+
+// --- Task 3 of the lighting plan: the lamps' rooms (S7), the glow of a bulb (S6), the shadows of a mesh (S8), the haze, and the lit lines (Task 2's minor (a)) ----------
+
+/** What Three.js 0.187 does to a program's text after the includes (WebGLProgram.js 270-290): the loops between the unroll pragmas written out for each index. */
+const unrollLoops = (text) => text.replace(/#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g,
+  (match, start, end, snippet) => { let out = ''; for (let i = Number(start); i < Number(end); i++) out += snippet.replace(/\[\s*i\s*\]/g, `[ ${i} ]`).replace(/UNROLLED_LOOP_INDEX/g, i); return out; });
+
+test('ruling FW-11: setRoomTags takes whether the mesh is under a shown ceiling (a room\'s tag whose ceiling is visible): the material\'s own uniform roomCovered is 1 then, 0 by default and outdoors; a change of it alone gives the mesh another material of the same program', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const compile = (material) => {
+    const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+    material.onBeforeCompile(shader, null);
+    return shader.uniforms;
+  };
+  const terrace = make(new Appearance3D());
+  const indoors = make(new Appearance3D());
+  assert.equal(compile(terrace.material).roomCovered.value, 0, 'not covered until the lighting says so');
+  materials.setRoomTags(terrace, [3]);
+  materials.setRoomTags(indoors, [3], true);
+  assert.equal(compile(terrace.material).roomCovered.value, 0, 'a room\'s tag, not covered');
+  assert.equal(compile(indoors.material).roomCovered.value, 1);
+  assert.notEqual(terrace.material, indoors.material, 'two materials');
+  assert.equal(terrace.material.customProgramCacheKey(), indoors.material.customProgramCacheKey(), 'one program');
+  const before = indoors.material;
+  materials.setRoomTags(indoors, [3], true);
+  assert.equal(indoors.material, before, 'nothing changed: the same material');
+  materials.setRoomTags(indoors, [3], false);
+  assert.equal(indoors.material, terrace.material, 'the ceiling hidden: the terrace\'s material');
+});
+
+test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun); ruling FW-11: a room\'s tag only when its mesh is covered (roomCovered)', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const mesh = make(new Appearance3D());
+  materials.setRoomTags(mesh, [2, 5]);
+  const other = make(surfaceOf({ name: 'chrome' }));
+  const compile = (material) => {
+    const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+    material.onBeforeCompile(shader, null);
+    return shader;
+  };
+  const shader = compile(mesh.material);
+  const otherShader = compile(other.material);
+  assert.equal(shader.uniforms.lampRooms, otherShader.uniforms.lampRooms, 'one uniform for all');
+  assert.equal(shader.uniforms.lampRooms.value.length, 0, 'no slot until the lighting sets them');
+  const rooms = new Float32Array([2, -1, 5, 2]);
+  materials.setLampRooms(rooms);
+  assert.equal(shader.uniforms.lampRooms.value, rooms, 'the array itself: the lighting changes it in place at each frame');
+  const text = shader.fragmentShader;
+  assert.ok(!text.includes('#include <lights_fragment_begin>'), 'the chunk written in, patched');
+  assert.ok(text.includes('#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif'));
+  const line = 'directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );';
+  assert.ok(!line.includes('}'), 'no brace: Three.js unrolls the loop up to the first one');
+  assert.equal(text.split(line).length, 2, 'once');
+  assert.ok(text.indexOf(line) > text.indexOf('getPointLightInfo( pointLight, geometryPosition, directLight );'));
+  // written out by Three.js for 3 point lights: each slot its own index, after its own light's info
+  const unrolled = unrollLoops(text.replace(/NUM_POINT_LIGHTS/g, '3'));
+  for (let i = 0; i < 3; i++) {
+    const info = unrolled.indexOf(`pointLight = pointLights[ ${i} ];`);
+    const kept = unrolled.indexOf(`abs( roomTags - lampRooms[ ${i} ] )`);
+    assert.ok(info >= 0 && kept > info, `slot ${i}`);
+  }
+  assert.ok(!/lampRooms\[ i \]/.test(unrolled), 'every [ i ] written out');
+  // the spot and directional lights (the sun) are not touched
+  assert.equal(unrolled.split('lampRooms[').length - 1, 1 + 3, 'the declaration and the 3 point lights');
+  // ruling FW-2, amended by FW-11: in the loop over the directional lights, after getDirectionalLightInfo, the sun reaches a covered room's mesh (roomCovered 1) or -2 only
+  // while interiorSun is 1; any other mesh (outdoors, a room whose ceiling is hidden) always
+  assert.ok(text.includes('uniform float interiorSun;'));
+  assert.ok(text.includes('uniform float roomCovered;'));
+  const sunLine = 'directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || roomCovered > 0.5 ) );';
+  assert.ok(!sunLine.includes('}'), 'no brace');
+  assert.equal(text.split(sunLine).length, 2, 'once');
+  assert.ok(text.indexOf(sunLine) > text.indexOf('getDirectionalLightInfo( directionalLight, directLight );'));
+  const unrolledSun = unrollLoops(text.replace(/NUM_DIR_LIGHTS/g, '1'));
+  assert.ok(unrolledSun.indexOf(sunLine) > unrolledSun.indexOf('directionalLight = directionalLights[ 0 ];'), 'written out after the sun\'s own info');
+  assert.equal(shader.uniforms.interiorSun, otherShader.uniforms.interiorSun, 'one uniform for all');
+  assert.equal(shader.uniforms.interiorSun.value, 1, 'the sun lights the rooms until the lighting says otherwise');
+  materials.setInteriorSun(false);
+  assert.equal(shader.uniforms.interiorSun.value, 0);
+  materials.setInteriorSun(true);
+  assert.equal(shader.uniforms.interiorSun.value, 1);
+  // a Three.js whose chunk has not the one line stops the patch with a message
+  const chunk = Three.ShaderChunk.lights_fragment_begin;
+  try {
+    Three.ShaderChunk.lights_fragment_begin = 'void nothing() {}';
+    assert.throws(() => compile(mesh.material), /not the one line the lights are patched at: getPointLightInfo/);
+    Three.ShaderChunk.lights_fragment_begin = chunk.split('getDirectionalLightInfo( directionalLight, directLight );').join('');
+    assert.throws(() => compile(mesh.material), /not the one line the lights are patched at: getDirectionalLightInfo/);
+  } finally {
+    Three.ShaderChunk.lights_fragment_begin = chunk;
+  }
+  assert.throws(() => mesh.material.onBeforeCompile({ uniforms: {}, fragmentShader: '#include <common>\n#include <lights_fragment_maps>\nvoid main() {}' }, null), /lights_fragment_begin/);
+});
+
+test('S8: an opaque mesh casts and receives shadows, a cutout too; a transparent one neither; the ground (drawn with the depth bias) only receives; a line neither; getChanges counts the meshes whose material, visibility or shadows changed', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const opaque = make(new Appearance3D());
+  assert.equal(opaque.castShadow, true);
+  assert.equal(opaque.receiveShadow, true);
+  const glass = new Appearance3D();
+  glass.setTransparency(0.5);
+  const transparent = make(glass);
+  assert.equal(transparent.castShadow, false);
+  assert.equal(transparent.receiveShadow, false);
+  const groundMaterial = materials.create(new Appearance3D(), triangles(), true);
+  const ground = new Three.Mesh(new Three.BufferGeometry(), groundMaterial);
+  materials.bind(ground);
+  assert.equal(ground.castShadow, false);
+  assert.equal(ground.receiveShadow, true);
+  const line = make(new Appearance3D(), lines());
+  assert.equal(line.castShadow, false);
+  assert.equal(line.receiveShadow, false);
+  // a change of transparency: the mesh's shadows follow, and the change is counted
+  const changes = materials.getChanges();
+  const appearance = new Appearance3D();
+  const mesh = make(appearance);
+  assert.ok(materials.getChanges() > changes, 'a mesh bound');
+  let before = materials.getChanges();
+  appearance.setTransparency(0.5);
+  materials.update(mesh, 'TRANSPARENCY');
+  assert.equal(mesh.castShadow, false);
+  assert.ok(materials.getChanges() > before);
+  before = materials.getChanges();
+  appearance.setVisible(false);
+  materials.update(mesh, 'VISIBLE');
+  assert.equal(mesh.visible, false);
+  assert.ok(materials.getChanges() > before, 'hidden');
+  before = materials.getChanges();
+  materials.update(mesh, 'VISIBLE');
+  assert.equal(materials.getChanges(), before, 'nothing changed');
+});
+
+test('pre-review fix (a) of Task 3: setCasting(mesh, false) keeps an opaque mesh from casting (a ceiling in the aerial view); it still receives; true gives the cast back; each change counted, none when nothing changes; an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const ceiling = make(new Appearance3D());
+  assert.equal(ceiling.castShadow, true);
+  let before = materials.getChanges();
+  materials.setCasting(ceiling, false);
+  assert.equal(ceiling.castShadow, false);
+  assert.equal(ceiling.receiveShadow, true);
+  assert.ok(materials.getChanges() > before);
+  before = materials.getChanges();
+  materials.setCasting(ceiling, false);
+  assert.equal(materials.getChanges(), before, 'nothing changed');
+  materials.setCasting(ceiling, true);
+  assert.equal(ceiling.castShadow, true);
+  assert.ok(materials.getChanges() > before);
+  materials.setCasting(new Three.Mesh(), false);
+  // a transparent mesh allowed to cast still does not
+  const glass = new Appearance3D();
+  glass.setTransparency(0.5);
+  const pane = make(glass);
+  materials.setCasting(pane, true);
+  assert.equal(pane.castShadow, false);
+});
+
+test('S8: a cutout texture (alphaTest) casts its shadow', () => {
+  const { materials, make, textured } = cutoutSetup();
+  materials.setPhysical(true);
+  const leaves = make(textured((x) => (x < 2 ? 0 : 255)));
+  assert.equal(leaves.material.alphaTest, 0.5);
+  assert.equal(leaves.castShadow, true);
+  assert.equal(leaves.receiveShadow, true);
+});
+
+test('S6: setGlow gives a physical mesh the emissive colour and intensity of a bulb, in the pool key, and takes it back; a glowing mesh casts no shadow; an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const appearance = new Appearance3D();
+  const bulb = make(appearance);
+  const shade = make(appearance);
+  assert.equal(bulb.material, shade.material);
+  materials.setGlow(bulb, { color: [1, 0.5, 0.25], intensity: 1.2 });
+  assert.notEqual(bulb.material, shade.material, 'the glow is in the pool key');
+  assert.deepEqual(linear(bulb.material.emissive), [1, 0.5, 0.25]);
+  assert.equal(bulb.material.emissiveIntensity, 1.2);
+  assert.equal(bulb.castShadow, false);
+  assert.equal(bulb.receiveShadow, true);
+  const again = make(appearance);
+  materials.setGlow(again, { color: [1, 0.5, 0.25], intensity: 1.2 });
+  assert.equal(again.material, bulb.material, 'the same glow, one material');
+  const material = bulb.material;
+  materials.setGlow(bulb, { color: [1, 0.5, 0.25], intensity: 1.2 });
+  assert.equal(bulb.material, material, 'the same glow again changes nothing');
+  materials.setGlow(bulb, null);
+  assert.equal(bulb.material, shade.material);
+  assert.equal(bulb.castShadow, true);
+  materials.setGlow(new Three.Mesh(), { color: [1, 1, 1], intensity: 1 });
+});
+
+test('S5.1, Task 2\'s minor (a): in physical mode a lit line is tone mapped as the lit triangles are, and takes the haze; out of it a line is as today; the unlit and the sky take no haze', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const line = make(new Appearance3D(), lines());
+  assert.equal(line.material.toneMapped, true);
+  assert.equal(line.material.fog, true);
+  assert.equal(make(new Appearance3D()).material.fog, true);
+  const unlit = new Appearance3D();
+  unlit.setIllumination(0);
+  assert.equal(make(unlit).material.fog, false);
+  assert.equal(make(new Appearance3D(), trianglesWithoutNormals()).material.fog, false, 'the sky');
+  assert.equal(make(new Appearance3D(), trianglesWithoutNormals()).material.toneMapped, false);
+  materials.setPhysical(false);
+  assert.equal(make(new Appearance3D(), lines()).material.toneMapped, false, 'today\'s line');
+});
+
+// --- The lighting plan, Task 5: the relief of the natural ground (S10) -------------------------------------------------------------------------------------------------------
+
+/** A ground (made with the depth bias) textured with the loaded image of <url>, and the maps of the natural ground whose colour map is at <colour>. */
+function groundSetup() {
+  const { materials, textures } = setup();
+  const transform = [0.005, 0, 0, 0, 0.005, 0, 0, 0, 1];
+  const maps = (colour) => ({ color: colour, normal: image(false, 'grass-normal.jpg'), roughness: image(false, 'grass-roughness.jpg') });
+  const ground = (url, bias = true) => {
+    const appearance = new Appearance3D();
+    appearance.setTextureImage(image(false, url));
+    appearance.setTextureTransform(transform);
+    const material = materials.create(appearance, triangles(), bias);
+    const mesh = new Three.Mesh(new Three.BufferGeometry(), material);
+    materials.bind(mesh);
+    return { mesh, appearance };
+  };
+  return { materials, textures, transform, maps, ground };
+}
+
+test('S10: in physical mode the ground showing the colour map of the natural maps gets their normal map and roughness map (linear, with the colour map\'s transformation), and a roughness of 1 the map scales; without them neither', () => {
+  const { materials, transform, maps, ground } = groundSetup();
+  materials.setPhysical(true);
+  const { mesh } = ground('grass.jpg');
+  assert.equal(mesh.material.normalMap, null);
+  assert.equal(mesh.material.roughnessMap, null);
+  assert.equal(mesh.material.roughness, 0.85);
+  const grass = maps('grass.jpg');
+  const before = materials.getChanges();
+  materials.setGroundMaps(grass);
+  assert.ok(materials.getChanges() > before, 'the ground was given another material');
+  const material = mesh.material;
+  assert.equal(material.normalMap.image, grass.normal);
+  assert.equal(material.roughnessMap.image, grass.roughness);
+  assert.equal(material.normalMap.colorSpace, Three.NoColorSpace);
+  assert.equal(material.roughnessMap.colorSpace, Three.NoColorSpace);
+  assert.deepEqual([...material.normalMap.matrix.elements], transform);
+  assert.deepEqual([...material.roughnessMap.matrix.elements], transform);
+  assert.equal(material.roughness, 1);
+  assert.equal(material.map.image.url, 'grass.jpg');
+  // the same maps again change nothing
+  const changes = materials.getChanges();
+  materials.setGroundMaps(grass);
+  assert.equal(materials.getChanges(), changes);
+  assert.equal(mesh.material, material);
+  // taken away: the ground of today, its maps released
+  const normalGone = disposedCount(material.normalMap);
+  const roughnessGone = disposedCount(material.roughnessMap);
+  materials.setGroundMaps(null);
+  assert.equal(mesh.material.normalMap, null);
+  assert.equal(mesh.material.roughnessMap, null);
+  assert.equal(mesh.material.roughness, 0.85);
+  assert.equal(normalGone.count, 1);
+  assert.equal(roughnessGone.count, 1);
+});
+
+test('S10: the maps go only to the ground\'s own colour map: not to another image on the ground (a background image), not to a surface without the depth bias, not out of the physical mode, not before the colour map is there', () => {
+  const { materials, maps, ground } = groundSetup();
+  materials.setPhysical(true);
+  materials.setGroundMaps(maps('grass.jpg'));
+  const other = ground('background.png');
+  assert.equal(other.mesh.material.normalMap, null);
+  const wall = ground('grass.jpg', false);
+  assert.equal(wall.mesh.material.normalMap, null);
+  const own = ground('grass.jpg');
+  assert.notEqual(own.mesh.material.normalMap, null);
+  // shared by two grounds of the same values: one material, its maps released at the last use
+  const twin = ground('grass.jpg');
+  assert.equal(twin.mesh.material, own.mesh.material);
+  materials.release(twin.mesh);
+  const normalGone = disposedCount(own.mesh.material.normalMap);
+  materials.release(own.mesh);
+  assert.equal(normalGone.count, 1);
+  // a colour map still decoding: the ground shows its colour, no maps
+  const loading = new Appearance3D();
+  loading.setTextureImage({ url: 'grass.jpg#2', width: 0, height: 0, addEventListener() {}, removeEventListener() {} });
+  materials.setGroundMaps(maps('grass.jpg#2'));
+  const waiting = new Three.Mesh(new Three.BufferGeometry(), materials.create(loading, triangles(), true));
+  materials.bind(waiting);
+  assert.equal(waiting.material.normalMap, null);
+  // out of the physical mode (the model preview, the plan icons): Lambert's ground as today
+  materials.setGroundMaps(maps('grass.jpg'));
+  const plain = ground('grass.jpg');
+  assert.notEqual(plain.mesh.material.normalMap, null);
+  materials.setPhysical(false);
+  assert.equal(plain.mesh.material.type, 'MeshLambertMaterial');
+  assert.equal(plain.mesh.material.normalMap, null);
+});
+
+test('S10: a canvas texture on the ground (no url) never takes the maps', () => {
+  const { materials, maps } = groundSetup();
+  materials.setPhysical(true);
+  materials.setGroundMaps(maps('grass.jpg'));
+  const appearance = new Appearance3D();
+  appearance.setTextureImage({ width: 4, height: 4, addEventListener() {}, removeEventListener() {} });
+  const mesh = new Three.Mesh(new Three.BufferGeometry(), materials.create(appearance, triangles(), true));
+  materials.bind(mesh);
+  assert.equal(mesh.material.normalMap, null);
+});
+
+test('ruling T5-C of the lighting plan: setFurniture(mesh, true) gives the physical material of a piece of furniture both sides in the shadow maps (shadowSide DoubleSide: a one-sided leaf casts), its drawn side unchanged; a wall or room mesh keeps Three.js\'s default (null); false takes it back; each change counted, none when nothing changes; an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const leaf = make(new Appearance3D());
+  const wall = make(new Appearance3D());
+  assert.equal(leaf.material.shadowSide, null);
+  assert.equal(wall.material.shadowSide, null);
+  const side = leaf.material.side;
+  let before = materials.getChanges();
+  materials.setFurniture(leaf, true);
+  assert.equal(leaf.material.shadowSide, Three.DoubleSide);
+  assert.equal(leaf.material.side, side, 'the drawn side is the same');
+  assert.notEqual(leaf.material, wall.material, 'a pooled material of its own');
+  assert.equal(wall.material.shadowSide, null, 'the wall keeps the default');
+  assert.equal(leaf.castShadow, true);
+  assert.ok(materials.getChanges() > before);
+  before = materials.getChanges();
+  materials.setFurniture(leaf, true);
+  assert.equal(materials.getChanges(), before, 'nothing changed');
+  materials.setFurniture(leaf, false);
+  assert.equal(leaf.material.shadowSide, null);
+  assert.equal(leaf.material, wall.material);
+  assert.ok(materials.getChanges() > before);
+  materials.setFurniture(new Three.Mesh(), true);
+  // out of the physical mode (no shadows) a piece's material is today's
+  materials.setFurniture(leaf, true);
+  materials.setPhysical(false);
+  assert.equal(leaf.material.shadowSide, null);
+});

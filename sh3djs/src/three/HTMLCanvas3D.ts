@@ -63,6 +63,11 @@ class HTMLCanvas3D {
     /** The picture of the last pick (the number of the object drawn at each pixel), kept, as the base keeps its own, until the view changes: a mouse that moves over a view that does not change draws once. */
     private pickImage: HTMLCanvas3D.PickImage | null = null;
     private viewInverse: Float32Array = mat4.create();
+    private lighting: HomeLighting | null = null;
+    /** The measure of Auto's level by the frames' intervals (section 8), while one is to be made. */
+    private probe: HTMLCanvas3D.Probe | null = null;
+    /** True when the measure asks the next frame at once: asked after the frame drawn, as a repaint during a frame is that frame's. */
+    private probeFrame = false;
 
     public constructor(canvasId: string | HTMLCanvasElement, offscreen?: boolean) {
         this.offscreen = offscreen === true;
@@ -168,7 +173,7 @@ class HTMLCanvas3D {
             width = this.canvas.width;
             height = this.canvas.height;
         }
-        const ratio = visible ? HTMLCanvas3D.screenRatio() : 1;
+        const ratio = visible ? this.screenRatio() : 1;
         this.shown = visible;
         if (this.viewportWidth !== width || this.viewportHeight !== height || this.pixelRatio !== ratio) {
             const ratioChanged = this.pixelRatio !== ratio;
@@ -186,6 +191,118 @@ class HTMLCanvas3D {
                 this.repaint();
             }
         }
+    }
+
+    /**
+     * Lights the view with <code>lighting</code> (the home's sun, moon and sky; call it before {@link #setScene}): the materials become physical, the graph's own
+     * lights are not built, the level of Auto is the one of this graphics card (section 8 of the lighting design), the background pass draws the realistic sky when
+     * the lighting uses it, and the pixel ratio is 1 at Low. <code>null</code> gives the view its own lighting back.
+     */
+    public setLighting(lighting: HomeLighting | null): void {
+        if (this.lighting != null && this.lighting !== lighting) {
+            this.lighting.release();
+        }
+        this.lighting = lighting;
+        this.materials.setPhysical(lighting != null);
+        this.threeScene.setSceneLights(lighting == null);
+        this.probe = null;
+        if (lighting != null) {
+            lighting.configure(this.renderer, this.threeScene, this.materials);
+            const name = this.rendererName();
+            const kept = lighting.readAutoLevel(name);
+            if (kept != null) {
+                lighting.setAutoLevel(kept);
+            } else {
+                this.measureAgain(lighting, name);
+            }
+        } else {
+            this.configure(this.renderer);
+            // no shadow maps without the lighting, which asked them
+            this.renderer.shadowMap.enabled = false;
+        }
+        this.updateViewportSize();
+        this.repaint();
+    }
+
+    /**
+     * Returns what the renderer did (a test reading, ruling P-F8): the programs it compiled, the shadow maps drawn again and the environment maps made by the
+     * lighting, and the textures it holds.
+     */
+    public getRenderInfo(): HTMLCanvas3D.RenderInfo {
+        const info = this.renderer.info;
+        return {
+            programs: info.programs != null ? info.programs.length : 0,
+            shadowUpdates: this.lighting != null ? this.lighting.getShadowUpdates() : 0,
+            environmentMaps: this.lighting != null ? this.lighting.getEnvironmentMaps() : 0,
+            textures: info.memory.textures
+        };
+    }
+
+    /** Starts a measure of Auto's level for the renderer named <code>rendererName</code>, from the card's level (section 8). */
+    private measureAgain(lighting: HomeLighting, rendererName: string): void {
+        lighting.setAutoLevel(this.autoLevel(rendererName));
+        this.probe = {rendererName: rendererName, times: [], runs: 0};
+    }
+
+    /** Draws the next frame of the measure of Auto's level, when the frame just drawn asked it. */
+    private afterFrame(): void {
+        if (this.probeFrame) {
+            this.probeFrame = false;
+            this.repaint();
+        }
+    }
+
+    /** Returns the name of the renderer of the graphics card: its unmasked name (<code>WEBGL_debug_renderer_info</code>), else its masked one. */
+    private rendererName(): string {
+        const gl = this.gl;
+        const debug = gl.getExtension("WEBGL_debug_renderer_info");
+        const name: unknown = debug != null ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        return typeof name === "string" ? name : "";
+    }
+
+    /**
+     * Returns the level of Auto for this graphics card before it is measured (section 8): the renderer's name, the processor's cores and the largest texture.
+     */
+    private autoLevel(rendererName: string): LightingSettings.Level {
+        const gl = this.gl;
+        const maxTextureSize: unknown = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        const cores = typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 1;
+        return LightingSettings.autoLevel(rendererName, cores, typeof maxTextureSize === "number" ? maxTextureSize : 0);
+    }
+
+    /**
+     * Measures Auto's level after a frame (section 8): from the end of the home's first complete frame (a scene, its textures loaded), {@link HTMLCanvas3D.PROBE_FRAMES}
+     * frames are drawn in a row; when the median of their intervals is above {@link HTMLCanvas3D.PROBE_LIMIT} ms the level steps down one, and is measured once more.
+     * The level found is kept for this renderer's name in the lighting's storage, which is read before the measure next time. A quality chosen by hand is not measured.
+     */
+    private measure(): void {
+        const probe = this.probe;
+        const lighting = this.lighting;
+        if (probe == null || lighting == null || lighting.getSettings().quality !== "auto" || this.scene == null
+                || (probe.times.length === 0 && !this.isLoadingCompleted())) {
+            return;
+        }
+        probe.times.push(HTMLCanvas3D.now());
+        if (probe.times.length <= HTMLCanvas3D.PROBE_FRAMES) {
+            this.probeFrame = true;
+            return;
+        }
+        const intervals = probe.times.slice(1).map((time: number, i: number): number => time - probe.times[i]).sort((a: number, b: number): number => a - b);
+        const middle = intervals.length / 2;
+        const median = (intervals[middle - 1] + intervals[middle]) / 2;
+        probe.runs++;
+        probe.times = [];
+        let level = lighting.getQuality();
+        if (median > HTMLCanvas3D.PROBE_LIMIT && level !== "low") {
+            level = level === "high" ? "medium" : "low";
+            lighting.setAutoLevel(level);
+            if (probe.runs < HTMLCanvas3D.PROBE_RUNS) {
+                this.probeFrame = true;
+                return;
+            }
+        }
+        lighting.writeAutoLevel(probe.rendererName, level);
+        this.probe = null;
     }
 
     /**
@@ -209,6 +326,7 @@ class HTMLCanvas3D {
                     onprogression(ModelLoader.BINDING_MODEL, "", 1);
                 }
                 this.drawScene();
+                this.afterFrame();
             }, 0);
         }
     }
@@ -232,6 +350,7 @@ class HTMLCanvas3D {
                     if (this.canvasNeededRepaint) {
                         this.drawScene();
                         this.canvasNeededRepaint = false;
+                        this.afterFrame();
                     }
                 });
             }
@@ -294,7 +413,15 @@ class HTMLCanvas3D {
      * so that the component and its canvas stay usable (a new scene can be set; so can a new component on the same canvas).
      */
     public clear(): void {
+        this.probe = null;
         this.threeScene.dispose();
+        if (this.lighting != null) {
+            // the lighting goes with the home: the view, usable again, has its own
+            this.lighting.release();
+            this.lighting = null;
+            this.materials.setPhysical(false);
+            this.threeScene.setSceneLights(true);
+        }
         this.textures.dispose();
         for (const side of Object.keys(this.flats)) {
             this.flats[side].dispose();
@@ -477,6 +604,9 @@ class HTMLCanvas3D {
      * Asks for a frame when the browser gives the graphics context back after losing it: Three.js builds its buffers and textures again by itself.
      */
     private readonly restored = (): void => {
+        if (this.lighting != null) {
+            this.lighting.contextRestored();
+        }
         this.repaint();
     };
 
@@ -521,10 +651,10 @@ class HTMLCanvas3D {
     }
 
     /**
-     * Returns the device pixels the screen has for a CSS pixel, up to 2 (a canvas of a phone's 3 would cost more than it shows).
+     * Returns the device pixels the screen has for a CSS pixel, up to 2 (a canvas of a phone's 3 would cost more than it shows), and 1 at the lighting's Low quality.
      */
-    private static screenRatio(): number {
-        return Math.min(2, window.devicePixelRatio);
+    private screenRatio(): number {
+        return this.lighting != null && this.lighting.getQuality() === "low" ? 1 : Math.min(2, window.devicePixelRatio);
     }
 
     /**
@@ -589,12 +719,25 @@ class HTMLCanvas3D {
             // a frame asked for before a clear(), and nothing to show since: the canvas was blanked then
             return;
         }
-        if (this.shown && HTMLCanvas3D.screenRatio() !== this.pixelRatio) {
+        if (this.shown && this.screenRatio() !== this.pixelRatio) {
             // the window is on another screen: the canvas is made again at its ratio before the frame clears it
             this.updateViewportSize();
         }
-        this.clearCanvas(this.renderer);
         const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
+        if (this.lighting != null) {
+            // first: the environment map it may make changes the renderer's target and clear colour; the camera is the scene's of this frame (the lamps nearest to it)
+            if (viewInverse != null) {
+                this.setCamera(this.getVirtualWorldToImageTransform(mat4.create()), this.viewPlatformTransform, viewInverse);
+            }
+            if (this.lighting.takeMeasureRequest()) {
+                // Auto chosen again (ruling T4-A): the level kept for this card is forgotten and measured again
+                const name = this.rendererName();
+                this.lighting.clearAutoLevel(name);
+                this.measureAgain(this.lighting, name);
+            }
+            this.lighting.beforeRender(this.renderer, this.camera);
+        }
+        this.clearCanvas(this.renderer);
         if (this.scene != null && viewInverse != null) {
             this.viewInverse = viewInverse;
             this.zOrders = {};
@@ -614,13 +757,28 @@ class HTMLCanvas3D {
             const backgroundInverse = mat4.invert(mat4.create(), backgroundTransform);
             if (backgroundInverse != null) {
                 this.setCamera(projection, backgroundTransform, backgroundInverse);
-                this.renderer.render(this.threeScene.background, this.camera);
+                if (this.lighting != null && this.lighting.usesSkyScene()) {
+                    // the realistic sky, then the background with its own sky hidden: its ground stays (ruling P-F5)
+                    this.renderer.render(this.lighting.getSkyScene(), this.camera);
+                    const sky = this.threeScene.getBackgroundSky();
+                    const shown = sky.map((mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): boolean => mesh.visible);
+                    for (const mesh of sky) {
+                        mesh.visible = false;
+                    }
+                    this.renderer.render(this.threeScene.background, this.camera);
+                    sky.forEach((mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, i: number): void => {
+                        mesh.visible = shown[i];
+                    });
+                } else {
+                    this.renderer.render(this.threeScene.background, this.camera);
+                }
             }
             // Reset depth buffer to draw the scene above background
             this.renderer.clearDepth();
             this.setCamera(this.getVirtualWorldToImageTransform(projection), this.viewPlatformTransform, viewInverse);
             this.renderer.render(this.threeScene.scene, this.camera);
         }
+        this.measure();
     }
 }
 
@@ -632,6 +790,8 @@ namespace HTMLCanvas3D {
         toneMapping: number;
         toneMappingExposure: number;
         capabilities: {getMaxAnisotropy(): number};
+        shadowMap: {enabled: boolean; autoUpdate: boolean; needsUpdate: boolean};
+        info: {programs: unknown[] | null; memory: {textures: number}};
         setPixelRatio(ratio: number): void;
         setSize(width: number, height: number, updateStyle?: boolean): void;
         setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
@@ -643,6 +803,29 @@ namespace HTMLCanvas3D {
         setOpaqueSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
         setTransparentSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
         dispose(): void;
+    }
+
+    /** The measure of Auto's level: the renderer's name it is kept under, the times of the frames measured so far, the measures made. */
+    export interface Probe {
+        rendererName: string;
+        times: number[];
+        runs: number;
+    }
+
+    /** The frames drawn in a row after the first complete one to measure Auto's level, the median interval (ms) above which it steps down, the measures at most (section 8). */
+    export const PROBE_FRAMES = 12;
+    export const PROBE_LIMIT = 34;
+    export const PROBE_RUNS = 2;
+
+    /** The clock of the measure (ms): a seam for the tests. */
+    export let now = (): number => Date.now();
+
+    /** What the renderer did (ruling P-F8). */
+    export interface RenderInfo {
+        programs: number;
+        shadowUpdates: number;
+        environmentMaps: number;
+        textures: number;
     }
 
     /** The picture of a pick: the colour of each pixel (4 bytes, the first row is the bottom of the canvas), and the shapes the colours number. */
@@ -670,12 +853,20 @@ namespace HTMLCanvas3D {
      * - a renderer makes, when it is made and again when the browser gives a lost context back, the empty textures and the frame buffers of its state, and its
      *   <code>dispose()</code> does not delete them: each view and each icon would leave them behind. They are noted as they are made (the context's functions are
      *   wrapped only meanwhile, then put back as they were: a function of the context's class is not left as an own property), and deleted by the renderer's
-     *   <code>dispose()</code>; those of a lost context are gone with it and are dropped, not deleted.
+     *   <code>dispose()</code>; those of a lost context are gone with it and are dropped, not deleted;
+     * - once the context is lost, the objects Three.js made on it before (the buffers of a geometry, the textures and frame buffers of a target, the programs) are
+     *   still held by the scene and by Three.js's managers of before the loss, which delete them when they are disposed after the context was given back (the sky
+     *   made again, a model loaded meanwhile): the context's delete functions are guarded from the loss to the renderer's <code>dispose()</code>, and an object of the
+     *   lost context is not deleted on the new one (the warnings "INVALID_OPERATION: delete: object does not belong to this context", final review A, M3).
      */
     export let createRenderer: (canvas: HTMLCanvasElement, context: WebGL2RenderingContext) => Renderer =
         (canvas: HTMLCanvasElement, context: WebGL2RenderingContext): Renderer => {
             resetPixelStorage(context);
             const state = new StateObjects(context);
+            const deletes = new LostObjects(context);
+            // the context is lost: from now on, what was made on it is deleted with it
+            const lost = (): void => deletes.guard();
+            canvas.addEventListener("webglcontextlost", lost);
             // the browser gives a lost context back: this listener runs before Three.js's own (made by its constructor, below), which makes the state again
             const restoring = (): void => {
                 state.drop();
@@ -687,6 +878,7 @@ namespace HTMLCanvas3D {
             try {
                 renderer = new Three.WebGLRenderer({canvas: canvas, context: context});
             } catch (ex) {
+                canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);
                 throw ex;
             } finally {
@@ -697,9 +889,20 @@ namespace HTMLCanvas3D {
             canvas.addEventListener("webglcontextrestored", restored);
             const dispose = renderer.dispose;
             renderer.dispose = (): void => {
+                canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);
                 canvas.removeEventListener("webglcontextrestored", restored);
+                // Three.js's dispose deletes no program: those of the materials nobody disposes (the shadow maps' depth material, kept for the renderer's life)
+                // would stay on the context, one more for each closed home and each clear() (the speed bench of the lighting plan's Task 6)
+                const programs = renderer.info.programs;
+                if (programs != null) {
+                    for (const program of programs.splice(0)) {
+                        program.destroy();
+                    }
+                }
                 dispose.call(renderer);
+                // the state's objects are deleted by the context's own functions (a frame buffer never bound is not one that the guard knows)
+                deletes.unguard();
                 state.delete();
             };
             return renderer;
@@ -720,6 +923,91 @@ namespace HTMLCanvas3D {
         context.pixelStorei(context.PACK_ROW_LENGTH, 0);
         context.pixelStorei(context.PACK_SKIP_PIXELS, 0);
         context.pixelStorei(context.PACK_SKIP_ROWS, 0);
+    }
+
+    /** The delete functions of a context that {@link LostObjects} guards. */
+    interface DeleteFunctions {
+        deleteBuffer?: (buffer: WebGLBuffer | null) => void;
+        deleteFramebuffer?: (frameBuffer: WebGLFramebuffer | null) => void;
+        deleteProgram?: (program: WebGLProgram | null) => void;
+        deleteRenderbuffer?: (renderBuffer: WebGLRenderbuffer | null) => void;
+        deleteShader?: (shader: WebGLShader | null) => void;
+        deleteTexture?: (texture: WebGLTexture | null) => void;
+        deleteVertexArray?: (vertexArray: WebGLVertexArrayObject | null) => void;
+    }
+
+    const DELETE_FUNCTIONS: (keyof DeleteFunctions)[] = ["deleteBuffer", "deleteFramebuffer", "deleteProgram", "deleteRenderbuffer", "deleteShader", "deleteTexture",
+        "deleteVertexArray"];
+
+    /**
+     * Returns a delete function that deletes only an object of the context as it is now: <code>is</code>, the context's query of that kind (<code>isBuffer</code>, ...),
+     * answers false for an object of a context that was lost, which the context would refuse with a warning. (It answers false too for an object of the context never
+     * bound, which Three.js does not make: such an object holds no memory.)
+     */
+    function guardedDelete<T>(context: WebGL2RenderingContext, remove: (object: T | null) => void, is: (object: T | null) => boolean): (object: T | null) => void {
+        return (object: T | null): void => {
+            if (object == null || is.call(context, object)) {
+                remove.call(context, object);
+            }
+        };
+    }
+
+    /**
+     * The delete functions of a context, guarded from the loss of the context ({@link #guard}) to the renderer's dispose ({@link #unguard}): an object made before the
+     * loss is not deleted on the context given back.
+     */
+    class LostObjects {
+        private readonly context: WebGL2RenderingContext;
+        /** The context's own functions that the guards replaced (a function of the context's class is not one: it comes back when the guard is deleted). */
+        private readonly own: DeleteFunctions = {};
+        private guarding = false;
+
+        public constructor(context: WebGL2RenderingContext) {
+            this.context = context;
+        }
+
+        public guard(): void {
+            if (!this.guarding) {
+                this.guarding = true;
+                const context = this.context;
+                this.replace("deleteBuffer", guardedDelete(context, context.deleteBuffer, context.isBuffer));
+                this.replace("deleteFramebuffer", guardedDelete(context, context.deleteFramebuffer, context.isFramebuffer));
+                this.replace("deleteProgram", guardedDelete(context, context.deleteProgram, context.isProgram));
+                this.replace("deleteRenderbuffer", guardedDelete(context, context.deleteRenderbuffer, context.isRenderbuffer));
+                this.replace("deleteShader", guardedDelete(context, context.deleteShader, context.isShader));
+                this.replace("deleteTexture", guardedDelete(context, context.deleteTexture, context.isTexture));
+                this.replace("deleteVertexArray", guardedDelete(context, context.deleteVertexArray, context.isVertexArray));
+            }
+        }
+
+        /** Puts the context's delete functions back as they were: its own ones, or those of its class. */
+        public unguard(): void {
+            if (this.guarding) {
+                this.guarding = false;
+                for (const name of DELETE_FUNCTIONS) {
+                    this.restore(name);
+                }
+            }
+        }
+
+        private replace<K extends keyof DeleteFunctions>(name: K, guarded: DeleteFunctions[K]): void {
+            // the context seen as an object whose delete functions may be deleted: deleted, the class's own come back
+            const functions: DeleteFunctions = this.context;
+            if (Object.prototype.hasOwnProperty.call(functions, name)) {
+                this.own[name] = functions[name];
+            }
+            functions[name] = guarded;
+        }
+
+        private restore<K extends keyof DeleteFunctions>(name: K): void {
+            const functions: DeleteFunctions = this.context;
+            if (Object.prototype.hasOwnProperty.call(this.own, name)) {
+                functions[name] = this.own[name];
+                delete this.own[name];
+            } else {
+                delete functions[name];
+            }
+        }
     }
 
     /** The textures and the frame buffers a renderer's state makes on a context, noted while they are watched. */
