@@ -8,7 +8,7 @@
 // - a built home (5 walls with a coloured side and a textured side, a door and a window cut in them, a room with a textured floor and a ceiling,
 //   a sofa, a polyline, a dimension line and a label, the default ground);
 // - one piece of the default catalogue, mirrored, rotated and resized;
-// - a second built home (plan 6, Task 1, recorded before the 3D drawing moves to Three.js) for what is drawn through glass: a window in the
+// - a second built home (the plan "The 3D drawing on Three.js", Task 1, recorded before the 3D drawing moves to Three.js) for what is drawn through glass: a window in the
 //   front wall, a mirrored window and a glass door in the back wall on one line of sight (x = 300), a sofa behind the mirrored window, a selected dimension line, a polyline and a label.
 // The page is drawn only after every model and texture of the home reported that it was loaded (the page script `loadAll` waits for the
 // callbacks of ModelManager and TextureManager, no timer), then two animation frames are awaited so that the canvas holds the new frame.

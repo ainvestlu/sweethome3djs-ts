@@ -22,7 +22,7 @@
 //          scene3d.js
 //          SweetHome3D.js
 //          HomeController3D.js
-//          HTMLCanvas3D.js
+//          three.min.js and three/HTMLCanvas3D.ts (the 3D drawing on Three.js; HTMLCanvas3D.js is gone)
 
 /**
  * Creates a 3D component that displays <code>home</code> walls, rooms and furniture.

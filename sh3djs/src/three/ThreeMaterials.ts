@@ -357,8 +357,9 @@ namespace ThreeMaterials {
     }
 
     /**
-     * The depth bias of a surface drawn at the bottom of the home (the ground), in the picture: one depth step, which keeps it behind the floors where the depth
-     * buffer cannot tell them apart and changes no pixel of the pictures recorded from the base (more would: the ground and the walls meet along the seams of the floors).
+     * The depth bias of a surface drawn at the bottom of the home (the ground), in the picture: a factor and a unit of 1, which keeps it behind the floors where the
+     * depth buffer cannot tell them apart (the base's 16-bit depth let bands of ground cover the floors of a large home seen from afar). It changed seven of the
+     * pictures recorded from the base, re-recorded under defect 848 (Task 5, step 1, fix round 1); more would move the seams where the ground and the walls meet.
      * The picks use <code>PICK_BIAS_FACTOR</code> and <code>PICK_BIAS_UNITS</code>, which no picture shows (defect 848).
      */
     export const DEPTH_BIAS_FACTOR = 1;

@@ -1,5 +1,5 @@
 // Playwright suite of the editor on the localhost harness (bin/dev-serve). Chromium only, one worker per process, no retries. `npm run e2e` (bin/lib/run-e2e.mjs)
-// starts E2E_SHARDS of these processes at once, each running its share of the spec files (`--shard`) on its own dev server (RENDER_E2E_PORT) and run directory
+// starts E2E_SHARDS of these processes at once, each given its share of the spec files by name (a list of files, not `--shard`) on its own dev server (RENDER_E2E_PORT) and run directory
 // (RENDER_E2E_SHARD); a bare `playwright test` is one process on the first port.
 // Playwright 1.63.0 finds the installed Chromium 1243 in ~/.cache/ms-playwright: never run `npx playwright install`.
 import { defineConfig } from '@playwright/test';

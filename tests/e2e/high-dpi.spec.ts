@@ -5,20 +5,24 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { attachGuards, EN_404_PATHS } from './support/guards';
+import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
 
 const PIXELS_DIR = path.join(__dirname, 'fixtures', 'scene-pixels');
 
-async function openBuilt(browser: Browser, baseURL: string | undefined, ratio: number): Promise<{ context: BrowserContext; page: Page }> {
+/** A page at the given ratio with the built home, its guards attached before it loads (a load-time error, 404 or CSP violation at that ratio is seen); its context is
+ * added to <code>contexts</code> at once, for the test to close whatever happens. */
+async function openBuilt(browser: Browser, baseURL: string | undefined, ratio: number, contexts: BrowserContext[]): Promise<{ page: Page; guards: Guards }> {
   const context = await browser.newContext({ baseURL, deviceScaleFactor: ratio, viewport: { width: 700, height: 632 }, locale: 'en-US' });
+  contexts.push(context);
   const page = await context.newPage();
+  const guards = await attachGuards(page, EN_404_PATHS);
   await openEditor(page);
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);
   await setCamera(page, 'top', 300, 560, 800, Math.PI, 1.1);
-  return { context, page };
+  return { page, guards };
 }
 
 /** In the page: the pixels of a PNG (base64), as rows of [r, g, b], and its size. */
@@ -52,49 +56,54 @@ const PICK_PAIRS = `(() => {
 })()`;
 
 test('at a device pixel ratio of 2 the 3D view has two device pixels for a CSS pixel, a sharp picture, and a pick that tells apart the two pixels of one CSS pixel at an edge', async ({ browser, baseURL }) => {
-  const { context, page } = await openBuilt(browser, baseURL, 2);
-  const guards = await attachGuards(page, EN_404_PATHS);
-  expect(await page.evaluate(() => { const c = document.getElementById('home-3D-view'); return [c instanceof HTMLCanvasElement ? c.width : -1, c instanceof HTMLCanvasElement ? c.height : -1, devicePixelRatio]; })).toEqual([800, 600, 2]);
-  const picture = await decode(page, await page.locator('#home-3D-view').screenshot());
-  expect([picture.width, picture.height]).toEqual([800, 600]);
-  // sharp: an enlarged 400 x 300 picture has every 2 x 2 block of one colour; a picture drawn at 800 x 600 has many that are not
-  const at = (x: number, y: number, k: number): number => picture.data[(y * picture.width + x) * 4 + k];
-  let blocks = 0;
-  let mixed = 0;
-  for (let y = 0; y < 600; y += 2) {
-    for (let x = 0; x < 800; x += 2) {
-      blocks++;
-      if ([0, 1, 2].some((k) => at(x, y, k) !== at(x + 1, y, k) || at(x, y, k) !== at(x, y + 1, k) || at(x, y, k) !== at(x + 1, y + 1, k))) mixed++;
-    }
-  }
-  expect(mixed / blocks, 'the share of 2 x 2 blocks that are not one colour').toBeGreaterThan(0.05);
-  // the same view at ratio 1, averaged by blocks, is close to it
-  const low = await openBuilt(browser, baseURL, 1);
-  const small = await decode(low.page, await low.page.locator('#home-3D-view').screenshot());
-  expect([small.width, small.height]).toEqual([400, 300]);
-  let total = 0;
-  for (let y = 0; y < 300; y++) {
-    for (let x = 0; x < 400; x++) {
-      for (let k = 0; k < 3; k++) {
-        const mean = (at(2 * x, 2 * y, k) + at(2 * x + 1, 2 * y, k) + at(2 * x, 2 * y + 1, k) + at(2 * x + 1, 2 * y + 1, k)) / 4;
-        total += Math.abs(mean - small.data[(y * 400 + x) * 4 + k]);
+  const contexts: BrowserContext[] = [];
+  try {
+    const { page, guards } = await openBuilt(browser, baseURL, 2, contexts);
+    expect(await page.evaluate(() => { const c = document.getElementById('home-3D-view'); return [c instanceof HTMLCanvasElement ? c.width : -1, c instanceof HTMLCanvasElement ? c.height : -1, devicePixelRatio]; })).toEqual([800, 600, 2]);
+    const picture = await decode(page, await page.locator('#home-3D-view').screenshot());
+    expect([picture.width, picture.height]).toEqual([800, 600]);
+    // sharp: an enlarged 400 x 300 picture has every 2 x 2 block of one colour; a picture drawn at 800 x 600 has many that are not
+    const at = (x: number, y: number, k: number): number => picture.data[(y * picture.width + x) * 4 + k];
+    let blocks = 0;
+    let mixed = 0;
+    for (let y = 0; y < 600; y += 2) {
+      for (let x = 0; x < 800; x += 2) {
+        blocks++;
+        if ([0, 1, 2].some((k) => at(x, y, k) !== at(x + 1, y, k) || at(x, y, k) !== at(x, y + 1, k) || at(x, y, k) !== at(x + 1, y + 1, k))) mixed++;
       }
     }
+    expect(mixed / blocks, 'the share of 2 x 2 blocks that are not one colour').toBeGreaterThan(0.05);
+    // the same view at ratio 1, averaged by blocks, is close to it
+    const low = await openBuilt(browser, baseURL, 1, contexts);
+    const small = await decode(low.page, await low.page.locator('#home-3D-view').screenshot());
+    expect([small.width, small.height]).toEqual([400, 300]);
+    let total = 0;
+    for (let y = 0; y < 300; y++) {
+      for (let x = 0; x < 400; x++) {
+        for (let k = 0; k < 3; k++) {
+          const mean = (at(2 * x, 2 * y, k) + at(2 * x + 1, 2 * y, k) + at(2 * x, 2 * y + 1, k) + at(2 * x + 1, 2 * y + 1, k)) / 4;
+          total += Math.abs(mean - small.data[(y * 400 + x) * 4 + k]);
+        }
+      }
+    }
+    expect(total / (400 * 300 * 3), 'the mean difference, in levels, between the ratio 2 picture averaged by blocks and the ratio 1 picture').toBeLessThan(6);
+    // ratio 1 draws what was recorded
+    const recorded = fs.readFileSync(path.join(PIXELS_DIR, 'built-aerial.png'));
+    expect((await low.page.locator('#home-3D-view').screenshot()).equals(recorded), 'the ratio 1 picture is the recorded built-aerial.png').toBe(true);
+    // a pick at CSS coordinates: at ratio 1 the two half pixels of a CSS pixel always agree, at ratio 2 they differ at some edge of a piece
+    expect((await low.page.evaluate<number[][]>(PICK_PAIRS)).length, 'ratio 1: no pixel is split').toBe(0);
+    const split = await page.evaluate<number[][]>(PICK_PAIRS);
+    expect(split.length, 'ratio 2: edges between two items are told within a CSS pixel').toBeGreaterThan(0);
+    // and the picture agrees: at the first such edge the two device pixels have not the same colour
+    const [column, y] = split[0];
+    const row = Math.floor(y * 2);
+    const same = [0, 1, 2].every((k) => at(column * 2, row, k) === at(column * 2 + 1, row, k));
+    expect(same, 'the device pixels of the split CSS pixel differ in the picture').toBe(false);
+    await guards.expectClean();
+    await low.guards.expectClean();
+  } finally {
+    for (const context of contexts) {
+      await context.close();
+    }
   }
-  expect(total / (400 * 300 * 3), 'the mean difference, in levels, between the ratio 2 picture averaged by blocks and the ratio 1 picture').toBeLessThan(6);
-  // ratio 1 draws what was recorded
-  const recorded = fs.readFileSync(path.join(PIXELS_DIR, 'built-aerial.png'));
-  expect((await low.page.locator('#home-3D-view').screenshot()).equals(recorded), 'the ratio 1 picture is the recorded built-aerial.png').toBe(true);
-  // a pick at CSS coordinates: at ratio 1 the two half pixels of a CSS pixel always agree, at ratio 2 they differ at some edge of a piece
-  expect((await low.page.evaluate<number[][]>(PICK_PAIRS)).length, 'ratio 1: no pixel is split').toBe(0);
-  const split = await page.evaluate<number[][]>(PICK_PAIRS);
-  expect(split.length, 'ratio 2: edges between two items are told within a CSS pixel').toBeGreaterThan(0);
-  // and the picture agrees: at the first such edge the two device pixels have not the same colour
-  const [column, y] = split[0];
-  const row = Math.floor(y * 2);
-  const same = [0, 1, 2].every((k) => at(column * 2, row, k) === at(column * 2 + 1, row, k));
-  expect(same, 'the device pixels of the split CSS pixel differ in the picture').toBe(false);
-  await guards.expectClean();
-  await low.context.close();
-  await context.close();
 });

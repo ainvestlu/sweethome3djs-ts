@@ -35,7 +35,9 @@
 # It then refuses any old Java-style bridge name in code (bin/lib/bridge-names.mjs --check --family all on the copy: `Float`, `JavaString`, `IllegalArgumentException`, ... are
 # `Floats`, `Strings`, `IllegalArgumentError`, ..., page-code wave plan 3).
 # It then checks that the built bundles of bin/lib/ascii-check.mjs (core, zip, recorderworker, graphics2d and triangulator) hold only ASCII bytes.
-# The real working tree is never modified. Exit 0: identical. Exit 1: the differing files are listed by name.
+# The real working tree is never modified, except by --write-record, which copies the record it wrote into the working tree as soon as it is
+# written, before the later checks: a run that fails after that point still leaves the new record behind (restore it with
+# `git checkout tests/unit/core/coverage.json` if the commit is not made). Exit 0: identical. Exit 1: the differing files are listed by name.
 #
 # Usage: bin/check-build [--write-record [--allow-drop]]
 set -euo pipefail
