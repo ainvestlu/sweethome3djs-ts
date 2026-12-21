@@ -50,6 +50,8 @@ class HomeLighting {
     private environmentMaps = 0;
     private shadowsDirty = true;
     private shadowUpdates = 0;
+    /** The part of the sun's shadow map a change reached, drawn again alone (fix round 1 of the lighting plan's Task 6). */
+    private readonly shadowRegion = new ShadowRegion();
     private disposed = false;
     /** True when Auto was chosen again after a manual quality: the view measures Auto again ({@link #takeMeasureRequest}). */
     private measureRequested = false;
@@ -226,6 +228,11 @@ class HomeLighting {
         return this.shadowUpdates;
     }
 
+    /** Returns the number of times a part of the sun's shadow map alone was drawn again (a test reading; ShadowRegion). */
+    public getShadowParts(): number {
+        return this.shadowRegion.getParts();
+    }
+
     /** Adds a listener told when the lighting needs a frame. */
     public addChangeListener(listener: () => void): void {
         this.changeListeners.push(listener);
@@ -345,6 +352,8 @@ class HomeLighting {
         if (this.shadowsDirty) {
             this.shadowsDirty = false;
             if (renderer.shadowMap.enabled) {
+                // the sun's map is drawn again where a caster changed, the same pixels as all of it (ShadowRegion); a lamp's casting at High all of it
+                this.shadowRegion.prepare(this.sun, this.meshes);
                 renderer.shadowMap.needsUpdate = true;
                 this.shadowUpdates++;
             }
@@ -358,6 +367,7 @@ class HomeLighting {
         this.sky.forget();
         this.environment = null;
         this.environmentRenderer = null;
+        this.shadowRegion.forget();
         this.shadowsDirty = true;
     }
 

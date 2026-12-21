@@ -781,7 +781,7 @@ test('S5.1 (amended, the ruling on review Important 1): the exposure at the four
 
 // --- Task 3 of the lighting plan: the light slots, the lamps' rooms and glow, the shadows, the quality, the background's haze (S6, S7, S8; rulings P-F6, P-F9, P-F23) -----
 
-const { HomeLight, CatalogLight, LightSource, Room, Wall, Object3DBranch, TransformGroup3D, RoomTags, LampBudget } = page;
+const { HomeLight, CatalogLight, LightSource, Room, Wall, Object3DBranch, TransformGroup3D, RoomTags, LampBudget, ShadowRegion } = page;
 const MEDIUM = { quality: 'medium', toneMapping: 'neutral', sky: 'realistic' };
 const HIGH = { quality: 'high', toneMapping: 'neutral', sky: 'realistic' };
 const LOW = { quality: 'low', toneMapping: 'neutral', sky: 'realistic' };
@@ -1080,6 +1080,35 @@ test('S8, ruling P-F9: the shadow maps are drawn again after a change of the sce
     assert.equal(kit.slots()[0].castShadow, true);
     closeAll(kit.slots()[0].position.toArray(), [600, 80, 200], 'the lamps lit again', 1e-3);
     assert.ok(kit.slots()[0].intensity > 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('Task 6 fix round 1 (the speed bench, an edit at Medium): a moved shape asks the part of the sun\'s map it covered and covers, the same pixels as all of it (ShadowRegion); a lost context asks all of it', () => {
+  const kit = lampKit(MEDIUM);
+  try {
+    const { renderer, lighting } = kit;
+    kit.render();
+    const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    // what Three.js's shadow pass does when it draws the map
+    const drawn = () => { if (sun.shadow.map === null) sun.shadow.map = new Three.WebGLRenderTarget(2048, 2048); sun.shadow.needsUpdate = false; renderer.shadowMap.needsUpdate = false; };
+    assert.equal(sun.shadow.needsUpdate, true, 'the first frame: all of it');
+    drawn();
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true);
+    assert.equal(lighting.getShadowParts(), 1, 'a part of the map');
+    assert.equal(sun.shadow.map.scissorTest, true);
+    const moved = kit.meshOf(kit.moving.getChild(0));
+    assert.ok(moved.layers.isEnabled(ShadowRegion.LAYER), 'the moved shape is drawn');
+    drawn();
+    lighting.contextRestored();
+    kit.render();
+    assert.equal(lighting.getShadowParts(), 1, 'all of it');
+    assert.equal(sun.shadow.map.scissorTest, false);
+    assert.ok(!moved.layers.isEnabled(ShadowRegion.LAYER));
   } finally {
     kit.lighting.dispose();
     kit.restore();
