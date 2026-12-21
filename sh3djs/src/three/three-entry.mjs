@@ -8,7 +8,7 @@ export {
   Group, Mesh, LineSegments, Scene,
   PerspectiveCamera,
   LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, MeshStandardMaterial,
-  FogExp2, PMREMGenerator, PCFShadowMap,
+  FogExp2, PMREMGenerator, PCFShadowMap, CubeCamera, WebGLCubeRenderTarget, HalfFloatType,
   Texture, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, LinearSRGBColorSpace, SRGBColorSpace, NeutralToneMapping, ACESFilmicToneMapping,
   FrontSide, BackSide, DoubleSide,
   ShaderChunk, ShaderMaterial,

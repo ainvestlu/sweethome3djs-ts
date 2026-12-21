@@ -9,6 +9,7 @@ declare namespace ThreeTypes {
     type BufferAttribute = import("three").BufferAttribute;
     type BufferGeometry = import("three").BufferGeometry;
     type Color = import("three").Color;
+    type CubeCamera = import("three").CubeCamera;
     type Group = import("three").Group;
     type AmbientLight = import("three").AmbientLight;
     type DirectionalLight = import("three").DirectionalLight;
@@ -32,4 +33,5 @@ declare namespace ThreeTypes {
     type Texture = import("three").Texture;
     type WebGLRenderer = import("three").WebGLRenderer;
     type WebGLRenderTarget = import("three").WebGLRenderTarget;
+    type WebGLCubeRenderTarget = import("three").WebGLCubeRenderTarget;
 }

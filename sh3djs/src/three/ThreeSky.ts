@@ -10,6 +10,11 @@
  * The sky: a scene of one sphere around the background pass's camera, whose shader draws the sky the sky model gives (the colours of the table, the Neutral tone
  * mapping undone, divided by the exposure, so that the tone mapping shows them as the table has them), and the environment map made from a second scene of the same
  * gradient over the ground, with no sun: the light of the sky, whose radiance is the table's colours as they are, times the white balance.
+ *
+ * The environment map is Three.js's PMREM of that scene, made without filtering the scene again for each sky (the speed bench of the lighting plan's Task 6: about
+ * 0.5 s a map on a software renderer, so a drag of the time made each frame that long). The scene's radiance is a sum of three fixed weights of the direction (the
+ * horizon's, the zenith's, the ground's) times the colours of the sky, and the PMREM is linear, a weighted mean of the scene: the PMREM of the three weights, one in
+ * each channel (the basis), is made once per renderer, and each map is a pass over the levels of its own target that adds the basis's channels times the colours.
  */
 class ThreeSky {
     /** The sky's scene, drawn by the background pass before the background when the home has no sky texture. */
@@ -19,9 +24,15 @@ class ThreeSky {
     private readonly environmentScene: ThreeTypes.Scene;
     private readonly environmentMesh: ThreeTypes.Mesh;
     private readonly environmentMaterial: ThreeTypes.ShaderMaterial;
+    /** The material of the pass that makes a map from the basis: the colours of the sky and of the ground, the basis and the level drawn. */
+    private readonly combineMaterial: ThreeTypes.ShaderMaterial;
+    private readonly combineMesh: ThreeTypes.Mesh;
     private generator: ThreeSky.Generator | null = null;
     private generatorRenderer: HTMLCanvas3D.Renderer | null = null;
-    private environment: ThreeSky.Target | null = null;
+    /** The PMREM of the weights of the horizon, the zenith and the ground (red, green, blue), and the size it was asked at. */
+    private basis: ThreeSky.Target | null = null;
+    private basisSize = 0;
+    private environment: ThreeSky.Output | null = null;
 
     public constructor() {
         this.skyMaterial = new Three.ShaderMaterial({
@@ -51,11 +62,12 @@ class ThreeSky {
         this.skyMesh.frustumCulled = false;
         this.scene = new Three.Scene();
         this.scene.add(this.skyMesh);
+        // the shader of the sky light with the colours of the basis: the weight of the horizon in red, the zenith's in green, the ground's in blue
         this.environmentMaterial = new Three.ShaderMaterial({
             uniforms: {
-                zenith: {value: new Three.Vector3()},
-                horizon: {value: new Three.Vector3()},
-                ground: {value: new Three.Vector3()},
+                zenith: {value: new Three.Vector3(0, 1, 0)},
+                horizon: {value: new Three.Vector3(1, 0, 0)},
+                ground: {value: new Three.Vector3(0, 0, 1)},
                 balance: {value: new Three.Vector3(1, 1, 1)}
             },
             vertexShader: ThreeSky.VERTEX_SHADER,
@@ -67,6 +79,23 @@ class ThreeSky {
         this.environmentMesh.frustumCulled = false;
         this.environmentScene = new Three.Scene();
         this.environmentScene.add(this.environmentMesh);
+        this.combineMaterial = new Three.ShaderMaterial({
+            uniforms: {
+                basis: {value: null},
+                level: {value: 0},
+                zenith: {value: new Three.Vector3()},
+                horizon: {value: new Three.Vector3()},
+                ground: {value: new Three.Vector3()},
+                balance: {value: new Three.Vector3(1, 1, 1)}
+            },
+            vertexShader: ThreeSky.VERTEX_SHADER,
+            fragmentShader: ThreeSky.COMBINE_SHADER,
+            side: Three.DoubleSide,
+            depthTest: false,
+            depthWrite: false
+        });
+        this.combineMesh = new Three.Mesh(this.environmentMesh.geometry, this.combineMaterial);
+        this.combineMesh.frustumCulled = false;
     }
 
     /**
@@ -91,7 +120,7 @@ class ThreeSky {
         ThreeSky.set(uniforms.north.value, Astronomy.direction(0, 0, northDirection));
         ThreeSky.set(uniforms.east.value, Astronomy.direction(0, Math.PI / 2, northDirection));
         uniforms.exposure.value = state.exposure;
-        const environment = this.environmentMaterial.uniforms;
+        const environment = this.combineMaterial.uniforms;
         ThreeSky.set(environment.zenith.value, state.zenith);
         ThreeSky.set(environment.horizon.value, state.horizon);
         ThreeSky.set(environment.balance.value, state.whiteBalance);
@@ -107,36 +136,59 @@ class ThreeSky {
 
     /**
      * Makes the environment map of the sky set by the last {@link #update}, over a ground of radiance <code>groundColor</code> (linear RGB), drawn by
-     * <code>renderer</code> into a map of <code>size</code> (Three.js's <code>PMREMGenerator.fromScene</code>), and returns its texture. The previous map is disposed.
+     * <code>renderer</code> at <code>size</code>, and returns its texture: the basis, Three.js's <code>PMREMGenerator.fromScene</code> of the weights, made the first
+     * time for a renderer and a size, then every level of the map drawn from it. The map is the same texture at each call for a renderer and a size, drawn again.
      */
     public makeEnvironment(renderer: HTMLCanvas3D.Renderer, groundColor: number[], size: number): ThreeTypes.Texture {
-        if (this.generator == null || this.generatorRenderer !== renderer) {
+        let generator = this.generator;
+        if (generator == null || this.generatorRenderer !== renderer) {
             this.forget();
-            this.generator = ThreeSky.createGenerator(renderer);
+            generator = ThreeSky.createGenerator(renderer);
+            this.generator = generator;
             this.generatorRenderer = renderer;
         }
-        ThreeSky.set(this.environmentMaterial.uniforms.ground.value, groundColor);
-        const made = this.generator.fromScene(this.environmentScene, 0, ThreeSky.NEAR, ThreeSky.FAR, {size: size});
-        if (this.environment != null) {
-            this.environment.dispose();
+        let basis = this.basis;
+        let environment = this.environment;
+        if (basis == null || environment == null || this.basisSize !== size) {
+            this.release();
+            basis = generator.fromScene(this.environmentScene, 0, ThreeSky.NEAR, ThreeSky.FAR, {size: size});
+            environment = ThreeSky.createOutput(basis);
+            this.basis = basis;
+            this.basisSize = size;
+            this.environment = environment;
         }
-        this.environment = made;
-        return made.texture;
+        const uniforms = this.combineMaterial.uniforms;
+        ThreeSky.set(uniforms.ground.value, groundColor);
+        uniforms.basis.value = basis.texture;
+        for (let level = 0; level < environment.levels; level++) {
+            uniforms.level.value = level;
+            environment.draw(renderer, level, this.combineMesh);
+        }
+        return environment.texture;
     }
 
     /**
-     * Disposes the environment map and the generator that made it: the graphics context they were made on was lost, or the renderer goes. The next
-     * {@link #makeEnvironment} makes both again.
+     * Disposes the environment map, its basis and the generator that made them: the graphics context they were made on was lost, or the renderer goes. The next
+     * {@link #makeEnvironment} makes them again.
      */
     public forget(): void {
-        if (this.environment != null) {
-            this.environment.dispose();
-            this.environment = null;
-        }
+        this.release();
         if (this.generator != null) {
             this.generator.dispose();
             this.generator = null;
             this.generatorRenderer = null;
+        }
+    }
+
+    /** Disposes the environment map and its basis. */
+    private release(): void {
+        if (this.environment != null) {
+            this.environment.dispose();
+            this.environment = null;
+        }
+        if (this.basis != null) {
+            this.basis.dispose();
+            this.basis = null;
         }
     }
 
@@ -148,6 +200,7 @@ class ThreeSky {
         this.skyMaterial.dispose();
         this.skyMesh.geometry.dispose();
         this.environmentMaterial.dispose();
+        this.combineMaterial.dispose();
         this.environmentMesh.geometry.dispose();
     }
 
@@ -315,6 +368,17 @@ class ThreeSky {
             + "}\n";
     }
 
+    /**
+     * The pass that makes a level of the map from the basis: the basis's weights in the direction of the texel, at the same level (the texel's centre: its value), times
+     * the colours of the horizon, the zenith and the ground, times the white balance (the scene's radiance, {@link ThreeSky.environmentShader}, is that sum).
+     */
+    private static readonly COMBINE_SHADER: string = "uniform samplerCube basis;\nuniform float level;\n"
+        + "uniform vec3 zenith;\nuniform vec3 horizon;\nuniform vec3 ground;\nuniform vec3 balance;\nvarying vec3 vDirection;\n"
+        + "void main() {\n"
+        + "  vec3 w = textureLod(basis, normalize(vDirection), level).rgb;\n"
+        + "  gl_FragColor = vec4((horizon * w.r + zenith * w.g + ground * w.b) * balance, 1.0);\n"
+        + "}\n";
+
     private static readonly VERTEX_SHADER: string = "varying vec3 vDirection;\n"
         + "void main() {\n"
         + "  vDirection = position;\n"
@@ -381,11 +445,56 @@ namespace ThreeSky {
         dispose(): void;
     }
 
-    /** An environment map: the render target that holds it. */
+    /** A PMREM: the render target that holds it, the size of its faces, its texture whose mipmaps are its levels. */
     export interface Target {
         texture: ThreeTypes.Texture;
+        width: number;
         dispose(): void;
     }
+
+    /** The environment map: its texture, its number of levels, the pass that draws a level of it (the mesh of the combining material), its disposal. */
+    export interface Output {
+        texture: ThreeTypes.Texture;
+        levels: number;
+        draw(renderer: HTMLCanvas3D.Renderer, level: number, mesh: ThreeTypes.Mesh): void;
+        dispose(): void;
+    }
+
+    /**
+     * Makes the environment map that the basis <code>basis</code> is drawn into: a render target of the PMREM's layout (as <code>PMREMGenerator</code> allocates its
+     * own, Three.js 0.187: a cube of the basis's size, half floats, linear colours, its levels listed as mipmaps from the size down, no mipmaps made), each level drawn
+     * by a cube camera of the sky's planes.
+     */
+    export let createOutput = (basis: Target): Output => {
+        const size = basis.width;
+        const target = new Three.WebGLCubeRenderTarget(size, {minFilter: Three.LinearMipmapLinearFilter, generateMipmaps: false, type: Three.HalfFloatType,
+            colorSpace: Three.LinearSRGBColorSpace, depthBuffer: false});
+        const levels: {data: Uint8Array; width: number; height: number}[] = [];
+        for (let level = 0; level < basis.texture.mipmaps.length; level++) {
+            levels.push({data: new Uint8Array(0), width: size >> level, height: size >> level});
+        }
+        target.texture.mipmaps = levels;
+        target.texture.name = "PMREM";
+        target.texture.isPMREMTexture = true;
+        const camera = new Three.CubeCamera(NEAR, FAR, target);
+        return {
+            texture: target.texture,
+            levels: levels.length,
+            draw: (renderer: HTMLCanvas3D.Renderer, level: number, mesh: ThreeTypes.Mesh): void => {
+                if (!(renderer instanceof Three.WebGLRenderer)) {
+                    throw new Error("The environment map needs a WebGLRenderer");
+                }
+                // the renderer draws into the target's viewport, not scaled to the level (as PMREMGenerator._renderCube does)
+                camera.activeMipmapLevel = level;
+                target.viewport.set(0, 0, size >> level, size >> level);
+                camera.update(renderer, mesh);
+                target.viewport.set(0, 0, size, size);
+            },
+            dispose: (): void => {
+                target.dispose();
+            }
+        };
+    };
 
     /** Makes the generator of a renderer, which must be Three.js's: a seam for the tests, which have no WebGL. */
     export let createGenerator = (renderer: HTMLCanvas3D.Renderer): Generator => {

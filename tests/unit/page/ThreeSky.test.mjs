@@ -23,18 +23,24 @@ const skyMaterial = (sky) => { let material = null; sky.scene.traverse((o) => { 
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-6, `${message}: ${actual} != ${expected}`);
 const closeAll = (actual, expected, message) => { assert.equal(actual.length, expected.length, message); actual.forEach((v, i) => close(v, expected[i], message)); };
 
-/** A generator of environment maps that records what it is asked: each `fromScene` gives a new target whose disposal is counted. */
+/**
+ * A generator of environment maps that records what it is asked: each `fromScene` gives a new PMREM of 256 with 6 levels whose disposal is counted; and the maps made
+ * from them (`ThreeSky.createOutput`), each recording its levels drawn with the combining material's uniforms at the time of the draw.
+ */
 function recordingGenerators() {
   const made = [];
+  const outputs = [];
+  const uniformsOf = (material) => Object.fromEntries(Object.entries(material.uniforms).map(([k, u]) => [k, u.value && u.value.isVector3 ? vector(u.value) : u.value]));
   const create = (renderer) => {
     const generator = { renderer, calls: [], disposed: 0, targets: [],
       fromScene(scene, sigma, near, far, options) {
         const meshes = [];
         scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
         // what the shader of the scene shows at the time of the call: its uniforms' values
-        const uniforms = meshes.map((m) => Object.fromEntries(Object.entries(m.material.uniforms).map(([k, u]) => [k, u.value && u.value.isVector3 ? vector(u.value) : u.value])));
-        generator.calls.push({ scene, sigma, near, far, options: { ...options }, meshes, uniforms });
-        const target = { texture: new page.Three.Texture(), disposed: 0, dispose() { this.disposed++; } };
+        generator.calls.push({ scene, sigma, near, far, options: { ...options }, meshes, uniforms: meshes.map((m) => uniformsOf(m.material)) });
+        const texture = new page.Three.Texture();
+        texture.mipmaps = [256, 128, 64, 32, 16, 8].map((size) => ({ width: size, height: size }));
+        const target = { texture, width: 256, disposed: 0, dispose() { this.disposed++; } };
         generator.targets.push(target);
         return target;
       },
@@ -42,7 +48,14 @@ function recordingGenerators() {
     made.push(generator);
     return generator;
   };
-  return { made, create };
+  const createOutput = (basis) => {
+    const output = { basis, texture: new page.Three.Texture(), levels: basis.texture.mipmaps.length, draws: [], disposed: 0,
+      draw(renderer, level, mesh) { output.draws.push({ renderer, level, mesh, uniforms: uniformsOf(mesh.material) }); },
+      dispose() { this.disposed++; } };
+    outputs.push(output);
+    return output;
+  };
+  return { made, create, outputs, createOutput };
 }
 
 test('S5.1: the sky scene holds one mesh, drawn with a ShaderMaterial that is tone mapped and writes no depth, on both of its faces, never culled', () => {
@@ -135,10 +148,11 @@ test('S4.3: about 2 500 stars: the cells of the cube grid of the celestial spher
   assert.ok(stars > 2400 && stars < 2600, `${stars} stars`);
 });
 
-test('S5.1, the sky light: makeEnvironment calls PMREMGenerator.fromScene once on a scene of the gradient and the ground half (no sun disc), returns its texture, and disposes the previous one', () => {
+test('S5.1, the sky light, made fast (Task 6, the speed bench): the PMREM of the weights of the horizon, the zenith and the ground (the basis, PMREMGenerator.fromScene of the gradient over the ground with those colours) is made once per renderer and size; each map draws every level of one target from it with the sky\'s colours; the previous ones are disposed', () => {
   const generators = recordingGenerators();
-  const original = ThreeSky.createGenerator;
+  const original = [ThreeSky.createGenerator, ThreeSky.createOutput];
   ThreeSky.createGenerator = generators.create;
+  ThreeSky.createOutput = generators.createOutput;
   try {
     const sky = new ThreeSky();
     const renderer = { name: 'renderer' };
@@ -150,7 +164,6 @@ test('S5.1, the sky light: makeEnvironment calls PMREMGenerator.fromScene once o
     assert.equal(generator.renderer, renderer);
     assert.equal(generator.calls.length, 1);
     const call = generator.calls[0];
-    assert.equal(first, generator.targets[0].texture);
     assert.notEqual(call.scene, sky.scene, 'not the sky that is shown');
     assert.equal(call.meshes.length, 1);
     assert.deepEqual(call.options, { size: 128 });
@@ -160,52 +173,135 @@ test('S5.1, the sky light: makeEnvironment calls PMREMGenerator.fromScene once o
     assert.ok(material instanceof page.Three.ShaderMaterial);
     for (const name of ['sunDirection', 'moonDirection', 'stars', 'sunHalo']) assert.equal(material.uniforms[name], undefined, name);
     assert.ok(!material.fragmentShader.includes('SUN_RADIUS'));
-    closeAll(call.uniforms[0].zenith, state.zenith, 'zenith');
-    closeAll(call.uniforms[0].horizon, state.horizon, 'horizon');
-    closeAll(call.uniforms[0].ground, [0.1, 0.2, 0.05], 'ground');
-    // the sky light's radiance is the table's colour as it is: no exposure
-    assert.equal(call.uniforms[0].exposure, undefined, 'no exposure');
-    assert.equal(material.uniforms.exposure, undefined);
     assert.ok(material.fragmentShader.includes('(d.y >= 0.0 ? gradient(d) : ground) * balance'), 'the gradient as it is over the ground, times the white balance');
-    closeAll(call.uniforms[0].balance, state.whiteBalance, 'the white balance (S5.1 amended)');
+    // the basis: that shader with the horizon red, the zenith green, the ground blue and no balance, so each channel is one colour's weight in each direction
+    assert.deepEqual(call.uniforms[0], { zenith: [0, 1, 0], horizon: [1, 0, 0], ground: [0, 0, 1], balance: [1, 1, 1] });
+    // the sky light's radiance is the table's colour as it is: no exposure
+    assert.equal(material.uniforms.exposure, undefined);
     // the sphere is inside the cube camera's planes
     const position = call.meshes[0].geometry.getAttribute('position');
     const r = Math.hypot(position.getX(0), position.getY(0), position.getZ(0));
     assert.ok(r > call.near && r < call.far);
-    // again: the same generator, a new texture, the previous one disposed
-    const second = sky.makeEnvironment(renderer, [0.1, 0.2, 0.05], 256);
-    assert.equal(generators.made.length, 1);
-    assert.notEqual(second, first);
-    assert.equal(generator.targets[0].disposed, 1);
-    assert.equal(generator.targets[1].disposed, 0);
+    // the map: made from that basis, every level drawn with the colours of the sky and the ground, the white balance, the basis and the level
+    assert.equal(generators.outputs.length, 1);
+    const output = generators.outputs[0];
+    assert.equal(output.basis, generator.targets[0]);
+    assert.equal(first, output.texture);
+    assert.deepEqual(output.draws.map((d) => d.level), [0, 1, 2, 3, 4, 5]);
+    for (const draw of output.draws) {
+      assert.equal(draw.renderer, renderer);
+      assert.equal(draw.uniforms.basis, generator.targets[0].texture);
+      assert.equal(draw.uniforms.level, draw.level);
+      closeAll(draw.uniforms.zenith, state.zenith, 'zenith');
+      closeAll(draw.uniforms.horizon, state.horizon, 'horizon');
+      closeAll(draw.uniforms.ground, [0.1, 0.2, 0.05], 'ground');
+      closeAll(draw.uniforms.balance, state.whiteBalance, 'the white balance (S5.1 amended)');
+      assert.equal(draw.mesh.material.depthTest, false);
+      assert.equal(draw.mesh.geometry, call.meshes[0].geometry, 'the same sphere');
+    }
+    // the map's shader: the basis's weights at the texel's level, times the colours
+    assert.ok(output.draws[0].mesh.material.fragmentShader.includes('textureLod(basis, normalize(vDirection), level)'));
+    assert.ok(output.draws[0].mesh.material.fragmentShader.includes('(horizon * w.r + zenith * w.g + ground * w.b) * balance'));
+    // another sky, the same renderer and size: no basis made again, the same map drawn again with the new colours
+    const evening = SkyModel.at(3);
+    sky.update(evening, sunAt(3, 290), moonAt(-10, 0, 0.5), 0, 0, 0);
+    const second = sky.makeEnvironment(renderer, [0.3, 0.2, 0.1], 128);
+    assert.equal(second, first);
+    assert.equal(generator.calls.length, 1, 'the basis is made once');
+    assert.equal(generators.outputs.length, 1);
+    assert.equal(output.draws.length, 12);
+    closeAll(output.draws[11].uniforms.zenith, evening.zenith, 'the evening zenith');
+    closeAll(output.draws[11].uniforms.ground, [0.3, 0.2, 0.1], 'the new ground');
+    assert.equal(output.disposed, 0);
+    // another size: a new basis and a new map, the old ones disposed
+    const third = sky.makeEnvironment(renderer, [0.1, 0.2, 0.05], 256);
+    assert.notEqual(third, first);
+    assert.equal(generator.calls.length, 2);
     assert.deepEqual(generator.calls[1].options, { size: 256 });
-    // another renderer (the view's renderer made again): a new generator, the old one disposed
+    assert.equal(generator.targets[0].disposed, 1);
+    assert.equal(output.disposed, 1);
+    assert.equal(generators.outputs[1].basis, generator.targets[1]);
+    // another renderer (the view's renderer made again): a new generator, basis and map, the old ones disposed
     const other = { name: 'other' };
     sky.makeEnvironment(other, [0, 0, 0], 256);
     assert.equal(generators.made.length, 2);
     assert.equal(generator.disposed, 1);
     assert.equal(generator.targets[1].disposed, 1);
-    // dispose: the last target, the generator, the materials and the geometries
-    const disposedMaterials = [];
-    sky.scene.traverse((o) => { if (o.isMesh) { o.material.addEventListener('dispose', () => disposedMaterials.push('sky')); o.geometry.addEventListener('dispose', () => disposedMaterials.push('sky geometry')); } });
-    material.addEventListener('dispose', () => disposedMaterials.push('environment'));
-    call.meshes[0].geometry.addEventListener('dispose', () => disposedMaterials.push('environment geometry'));
+    assert.equal(generators.outputs[1].disposed, 1);
+    assert.equal(generators.outputs[2].draws[0].renderer, other);
+    // dispose: the last basis and map, the generator, the materials and the geometries
+    const disposed = [];
+    sky.scene.traverse((o) => { if (o.isMesh) { o.material.addEventListener('dispose', () => disposed.push('sky')); o.geometry.addEventListener('dispose', () => disposed.push('sky geometry')); } });
+    material.addEventListener('dispose', () => disposed.push('environment'));
+    output.draws[0].mesh.material.addEventListener('dispose', () => disposed.push('map'));
+    call.meshes[0].geometry.addEventListener('dispose', () => disposed.push('environment geometry'));
     sky.dispose();
     assert.equal(generators.made[1].disposed, 1);
     assert.equal(generators.made[1].targets[0].disposed, 1);
-    assert.deepEqual(disposedMaterials.sort(), ['environment', 'environment geometry', 'sky', 'sky geometry']);
+    assert.equal(generators.outputs[2].disposed, 1);
+    assert.deepEqual(disposed.sort(), ['environment', 'environment geometry', 'map', 'sky', 'sky geometry']);
     sky.dispose();
     assert.equal(generators.made[1].disposed, 1, 'once');
-    // forget(): the environment of a lost context goes (it is made again on the next call), with its generator
-    const third = new ThreeSky();
-    third.makeEnvironment(renderer, [0, 0, 0], 256);
-    third.forget();
+    // forget(): the map and the basis of a lost context go (made again on the next call), with their generator
+    const fourth = new ThreeSky();
+    fourth.makeEnvironment(renderer, [0, 0, 0], 256);
+    fourth.forget();
     assert.equal(generators.made[2].disposed, 1);
     assert.equal(generators.made[2].targets[0].disposed, 1);
-    third.makeEnvironment(renderer, [0, 0, 0], 256);
+    assert.equal(generators.outputs[3].disposed, 1);
+    fourth.makeEnvironment(renderer, [0, 0, 0], 256);
     assert.equal(generators.made.length, 4);
+    assert.equal(generators.made[3].calls.length, 1);
+    assert.equal(generators.outputs.length, 5);
   } finally {
-    ThreeSky.createGenerator = original;
+    [ThreeSky.createGenerator, ThreeSky.createOutput] = original;
+  }
+});
+
+test('Task 6: the map of a basis is a cube render target of the PMREM\'s layout (half floats, linear, its levels as mipmaps, none made), each level drawn by a cube camera into the level\'s own viewport; a renderer that is not Three.js\'s is refused', () => {
+  const texture = new page.Three.Texture();
+  texture.mipmaps = [256, 128, 64, 32, 16, 8].map((size) => ({ width: size, height: size }));
+  const output = ThreeSky.createOutput({ texture, width: 256, dispose() {} });
+  const T = page.Three;
+  assert.equal(output.levels, 6);
+  assert.equal(output.texture.isPMREMTexture, true);
+  assert.equal(output.texture.name, 'PMREM');
+  assert.deepEqual(Array.from(output.texture.mipmaps, (m) => [m.width, m.height]), [[256, 256], [128, 128], [64, 64], [32, 32], [16, 16], [8, 8]]);
+  assert.equal(output.texture.type, T.HalfFloatType);
+  assert.equal(output.texture.colorSpace, T.LinearSRGBColorSpace);
+  assert.equal(output.texture.minFilter, T.LinearMipmapLinearFilter);
+  assert.equal(output.texture.generateMipmaps, false);
+  assert.ok(output.texture.isCubeTexture, 'a cube');
+  // a renderer as the cube camera asks it, recording each face drawn: its target, face, level and the viewport then
+  const saved = page.Three;
+  class FakeRenderer {
+    constructor() { this.drawn = []; this.target = null; this.face = 0; this.level = 0; this.coordinateSystem = 2000 /* Three.js's WebGLCoordinateSystem */; this.xr = { enabled: false }; this.autoClear = true; this.isWebGLRenderer = true;
+      this.state = { buffers: { depth: { getReversed: () => false } } }; }
+    getRenderTarget() { return this.target; }
+    getActiveCubeFace() { return this.face; }
+    getActiveMipmapLevel() { return this.level; }
+    setRenderTarget(target, face, level) { this.target = target; this.face = face; this.level = level; }
+    render(scene, camera) { this.drawn.push({ scene, face: this.face, level: this.level, viewport: [...this.target.viewport.toArray()], camera }); }
+  }
+  page.Three = Object.assign(Object.create(null), saved, { WebGLRenderer: FakeRenderer });
+  try {
+    const renderer = new FakeRenderer();
+    const mesh = new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial());
+    output.draw(renderer, 2, mesh);
+    assert.deepEqual(renderer.drawn.map((d) => [d.face, d.level, d.scene === mesh]), [0, 1, 2, 3, 4, 5].map((face) => [face, 2, true]));
+    assert.deepEqual(renderer.drawn[0].viewport, [0, 0, 64, 64], 'the level\'s size');
+    const target = renderer.drawn[0].camera.parent.renderTarget;
+    assert.equal(target.texture, output.texture);
+    assert.deepEqual([...target.viewport.toArray()], [0, 0, 256, 256], 'given back after');
+    assert.deepEqual([renderer.drawn[0].camera.near, renderer.drawn[0].camera.far], [ThreeSky.NEAR, ThreeSky.FAR]);
+    assert.equal(renderer.target, null, 'the renderer\'s own target given back');
+    assert.throws(() => output.draw({}, 0, mesh), /WebGLRenderer/);
+    let disposed = 0;
+    target.addEventListener('dispose', () => disposed++);
+    output.dispose();
+    assert.equal(disposed, 1);
+  } finally {
+    page.Three = saved;
   }
 });
 
