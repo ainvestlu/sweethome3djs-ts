@@ -1919,8 +1919,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 145,
-      "total": 146
+      "covered": 147,
+      "total": 148
     },
     "functions": {
       "covered": 29,
@@ -8449,16 +8449,16 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 695,
-      "total": 695
+      "covered": 721,
+      "total": 721
     },
     "branches": {
-      "covered": 155,
-      "total": 156
+      "covered": 165,
+      "total": 166
     },
     "functions": {
-      "covered": 44,
-      "total": 44
+      "covered": 45,
+      "total": 45
     },
     "setAside": {
       "branches": {
@@ -8548,16 +8548,16 @@
   },
   "sh3djs/src/three/RoomTags.ts": {
     "lines": {
-      "covered": 134,
-      "total": 134
+      "covered": 165,
+      "total": 165
     },
     "branches": {
-      "covered": 39,
-      "total": 39
+      "covered": 53,
+      "total": 53
     },
     "functions": {
-      "covered": 7,
-      "total": 7
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -8581,16 +8581,16 @@
   },
   "sh3djs/src/three/SkyModel.ts": {
     "lines": {
-      "covered": 187,
-      "total": 187
+      "covered": 196,
+      "total": 196
     },
     "branches": {
-      "covered": 20,
-      "total": 20
+      "covered": 21,
+      "total": 21
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -8614,16 +8614,16 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 617,
-      "total": 617
+      "covered": 636,
+      "total": 636
     },
     "branches": {
-      "covered": 196,
-      "total": 197
+      "covered": 201,
+      "total": 202
     },
     "functions": {
-      "covered": 34,
-      "total": 34
+      "covered": 35,
+      "total": 35
     },
     "setAside": {
       "branches": {
@@ -8647,12 +8647,12 @@
   },
   "sh3djs/src/three/ThreeScene.ts": {
     "lines": {
-      "covered": 788,
-      "total": 788
+      "covered": 795,
+      "total": 795
     },
     "branches": {
-      "covered": 245,
-      "total": 246
+      "covered": 246,
+      "total": 247
     },
     "functions": {
       "covered": 42,
@@ -9113,8 +9113,8 @@
       "total": 439
     },
     "branches": {
-      "covered": 115,
-      "total": 116
+      "covered": 114,
+      "total": 115
     },
     "functions": {
       "covered": 19,

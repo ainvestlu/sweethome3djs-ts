@@ -64,9 +64,10 @@ class ThreeScene {
     /**
      * Returns the home item <code>object</code>, a mesh or a line segments object of this scene, belongs to (the user data of the nearest {@link Object3DBranch}
      * above it: a wall, a room, a piece, the home for the ground; <code>null</code> for none), and the side of a wall it draws: 0 for the left side, 1 for the right side
-     * (the children of a <code>Wall3D</code> at even and odd places below 8), -1 for anything else (the lighting design, section 7).
+     * (the children of a <code>Wall3D</code> at even and odd places below 8), -1 for anything else (the lighting design, section 7), and whether it draws the ceiling
+     * of a room (the child <code>Room3D.CEILING_PART</code> of a <code>Room3D</code> that kept its ceiling: the pre-review fix (a) of the lighting plan's Task 3).
      */
-    public ownerOf(object: ThreeTypes.Object3D): {item: object | null; wallSide: number} {
+    public ownerOf(object: ThreeTypes.Object3D): {item: object | null; wallSide: number; ceiling: boolean} {
         const entry = this.meshes[object.id];
         if (entry === undefined) {
             throw new Error("Not an object of the scene");
@@ -78,16 +79,22 @@ class ThreeScene {
             if (node instanceof Object3DBranch) {
                 const item = node.getUserData();
                 let wallSide = -1;
-                if (node instanceof Wall3D && below != null) {
+                let ceiling = false;
+                if (below != null) {
                     const index = node.getChildren().indexOf(below.node);
-                    wallSide = index >= 0 && index < ThreeScene.WALL_SIDE_GROUPS ? index % 2 : -1;
+                    if (node instanceof Wall3D) {
+                        wallSide = index >= 0 && index < ThreeScene.WALL_SIDE_GROUPS ? index % 2 : -1;
+                    } else if (node instanceof Room3D) {
+                        // the ceiling part, when the constructor kept it (the floor, the ceiling and the selection shape)
+                        ceiling = index === Room3D.CEILING_PART && node.getChildren().length > 2;
+                    }
                 }
-                return {item: typeof item === "object" ? item : null, wallSide: wallSide};
+                return {item: typeof item === "object" ? item : null, wallSide: wallSide, ceiling: ceiling};
             }
             below = current;
             current = current.parent;
         }
-        return {item: null, wallSide: -1};
+        return {item: null, wallSide: -1, ceiling: false};
     }
 
     /**

@@ -890,7 +890,7 @@ test('S5.2, ruling L-A: setPhysical(false) gives back exactly the materials of t
   assert.deepEqual(meshes.map((m) => m.material), before);
 });
 
-test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6 for a room tag of 0 or more, 1 for outdoors (-1) and for "all" (-2); the tag is a uniform of the material, -1 by default, and one program serves every tag', () => {
+test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6 for a room tag of 0 or more, 1 for outdoors (-1) and for "all" (-2); the tag is a uniform of the material, -1 by default, and one program serves every tag; indoors that light is first made grey of its luminance (pre-review fix (c) of Task 3)', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const appearance = new Appearance3D();
@@ -918,10 +918,12 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
   assert.ok(patched.includes('uniform float roomTag;'));
   const maps = patched.indexOf('#include <lights_fragment_maps>');
   const end = patched.indexOf('#include <lights_fragment_end>');
-  const scale = patched.indexOf('float indirectScale = roomTag > -0.5 ? 0.600 : 1.0;');
+  // the pre-review fix (c) of Task 3: indoors the light of the sky is made grey of its luminance (Rec. 709) before the fill
+  const scale = patched.indexOf('if ( roomTag > -0.5 ) {');
+  assert.ok(patched.includes('const vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );'));
+  assert.ok(patched.includes('iblIrradiance = vec3( dot( iblIrradiance, luma ) * 0.600 );'));
+  assert.ok(patched.includes('radiance = vec3( dot( radiance, luma ) * 0.600 );'));
   assert.ok(maps >= 0 && scale > maps && end > scale, 'the scale is set after the light of the environment is gathered, before it is used');
-  assert.ok(patched.includes('iblIrradiance *= indirectScale;'));
-  assert.ok(patched.includes('radiance *= indirectScale;'));
   assert.equal(patched.indexOf('uniform float roomTag;'), patched.indexOf('#include <common>') + '#include <common>\n'.length, 'declared after the common chunk');
   assert.equal(outdoors.material.customProgramCacheKey(), indoors.material.customProgramCacheKey());
   assert.equal(outside.fragmentShader, inside.fragmentShader, 'the same program text for every tag');
@@ -1022,6 +1024,31 @@ test('S8: an opaque mesh casts and receives shadows, a cutout too; a transparent
   before = materials.getChanges();
   materials.update(mesh, 'VISIBLE');
   assert.equal(materials.getChanges(), before, 'nothing changed');
+});
+
+test('pre-review fix (a) of Task 3: setCasting(mesh, false) keeps an opaque mesh from casting (a ceiling in the aerial view); it still receives; true gives the cast back; each change counted, none when nothing changes; an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const ceiling = make(new Appearance3D());
+  assert.equal(ceiling.castShadow, true);
+  let before = materials.getChanges();
+  materials.setCasting(ceiling, false);
+  assert.equal(ceiling.castShadow, false);
+  assert.equal(ceiling.receiveShadow, true);
+  assert.ok(materials.getChanges() > before);
+  before = materials.getChanges();
+  materials.setCasting(ceiling, false);
+  assert.equal(materials.getChanges(), before, 'nothing changed');
+  materials.setCasting(ceiling, true);
+  assert.equal(ceiling.castShadow, true);
+  assert.ok(materials.getChanges() > before);
+  materials.setCasting(new Three.Mesh(), false);
+  // a transparent mesh allowed to cast still does not
+  const glass = new Appearance3D();
+  glass.setTransparency(0.5);
+  const pane = make(glass);
+  materials.setCasting(pane, true);
+  assert.equal(pane.castShadow, false);
 });
 
 test('S8: a cutout texture (alphaTest) casts its shadow', () => {

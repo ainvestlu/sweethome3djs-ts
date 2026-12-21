@@ -1114,3 +1114,85 @@ test('S8: the level Auto measured is kept per renderer name under sweethome3d.li
     kit.restore();
   }
 });
+
+// The pre-review fix of Task 3 (the controller's rulings on the dark noon interiors): (a) in the aerial view the ceilings cast no shadow; (b) while the sun casts shadows,
+// the virtual visitor's eye in a room whose ceiling shows takes SkyModel.indoorExposure (the neutral fill, (c), is the shader's: ThreeMaterials.test.mjs).
+const { Room3D } = page;
+
+/** The lamp kit with A's Room3D (its floor and ceiling) in the scene, at noon on 21 December in Madrid, the visitor in A at (200, 200), 170 cm. */
+function roomKit(settings = MEDIUM) {
+  const kit = lampKit(settings);
+  const noon = wall(2026, 12, 21, 11);
+  kit.home.getTopCamera().setTime(noon);
+  kit.home.getObserverCamera().setTime(noon);
+  const room3D = new Room3D(kit.roomA, kit.home, null, false, false);
+  kit.threeScene.setRoot(branch(kit.floor, room3D));
+  const observer = kit.home.getObserverCamera();
+  observer.setX(200);
+  observer.setY(200);
+  observer.setZ(170);
+  const meshesOf = (part) => objects(kit.threeScene.scene, (o) => o.isMesh && kit.threeScene.getNode(o) === room3D.getChild(part));
+  return Object.assign(kit, { room3D, observer, meshesOf });
+}
+
+test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts no shadow, its floor does; the virtual visitor\'s view gives the ceiling its shadow back; each switch draws the shadow maps again', () => {
+  const kit = roomKit();
+  try {
+    assert.equal(kit.home.getCamera(), kit.home.getTopCamera(), 'the aerial view first');
+    kit.render();
+    const ceilings = kit.meshesOf(Room3D.CEILING_PART);
+    const floors = kit.meshesOf(Room3D.FLOOR_PART);
+    assert.ok(ceilings.length > 0 && floors.length > 0);
+    assert.ok(ceilings.every((m) => !m.castShadow && m.receiveShadow), 'the ceiling receives, never casts');
+    assert.ok(floors.every((m) => m.castShadow));
+    const updates = kit.lighting.getShadowUpdates();
+    kit.home.setCamera(kit.home.getObserverCamera());
+    kit.render();
+    assert.ok(ceilings.every((m) => m.castShadow), 'the visitor\'s ceilings cast');
+    assert.equal(kit.lighting.getShadowUpdates(), updates + 1);
+    kit.render();
+    assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'nothing else changed');
+    kit.home.setCamera(kit.home.getTopCamera());
+    kit.render();
+    assert.ok(ceilings.every((m) => !m.castShadow));
+    assert.equal(kit.lighting.getShadowUpdates(), updates + 2);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('pre-review fix (b) of Task 3: at Medium and High the virtual visitor in a room whose ceiling shows sees at SkyModel.indoorExposure; outside the room, under a hidden ceiling, from the aerial view or at Low at SkyModel.exposureAt', () => {
+  for (const settings of [MEDIUM, HIGH, LOW]) {
+    const kit = roomKit(settings);
+    try {
+      kit.home.setCamera(kit.observer);
+      kit.render();
+      const look = lookOf(kit.home);
+      assert.ok(look.elevation > 15 && look.elevation < 30, `a winter noon: ${look.elevation}`);
+      const indoors = settings === LOW ? look.state.exposure : SkyModel.indoorExposure();
+      close(kit.renderer.toneMappingExposure, indoors, `in A at ${settings.quality}`);
+      close(kit.lighting.getExposure(), indoors, 'getExposure');
+      if (settings === LOW) continue;
+      assert.ok(SkyModel.indoorExposure() > 1.5 * look.state.exposure, 'the eye opens');
+      kit.roomA.setCeilingVisible(false);
+      kit.render();
+      close(kit.renderer.toneMappingExposure, look.state.exposure, 'no ceiling');
+      kit.roomA.setCeilingVisible(true);
+      kit.observer.setX(1000);
+      kit.render();
+      close(kit.renderer.toneMappingExposure, look.state.exposure, 'outdoors');
+      kit.observer.setX(200);
+      kit.render();
+      close(kit.renderer.toneMappingExposure, SkyModel.indoorExposure(), 'in A again');
+      kit.home.setCamera(kit.home.getTopCamera());
+      kit.home.getTopCamera().setX(200);
+      kit.home.getTopCamera().setY(200);
+      kit.render();
+      close(kit.renderer.toneMappingExposure, look.state.exposure, 'the aerial view above A');
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+});

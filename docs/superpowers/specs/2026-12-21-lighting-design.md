@@ -116,6 +116,11 @@ intensities are Three.js's (a white surface facing a light of intensity π shows
   3D view showed it at every hour, in every season (Greenwich at noon on 21 December, the default new home, as at noon in June: about
   3.9 and 1.2). Under 10° (the table's first key of daylight: a blue horizon, the day's halo) the exposure keeps its value at 10°, so
   dusk and the night darken by the light alone.
+  **Indoors** (amended by Task 3's pre-review fix, the controller's rulings on the dark noon interiors): while the sun casts shadows
+  (Medium and High), the virtual visitor standing in a room whose ceiling shows (the room under the eye's x, y on the last shown level
+  at or under its height) sees at `SkyModel.indoorExposure()`, the exposure of 10°, at every hour: a room's light, the sky's at the
+  interior fill, is under the light outdoors at 10° at every elevation of the table, and the lamps keep their night sizing. At Low,
+  outdoors and in the aerial view the exposure is the one above.
 - **White balance** (the same ruling: the ground within 10 levels of 164 in each of red, green and blue): every light (the sun, the
   moon, the night floor, the environment map) is multiplied, per channel, by luminance(H) / H at max(e, 10°): the low winter sun's
   ground is grey, not blue from the sky's share; under 10° it keeps its value, so the evening's colours show.
@@ -129,7 +134,8 @@ intensities are Three.js's (a white surface facing a light of intensity π shows
   environment intensity. It replaces Weatherglass's hemisphere light (same job, one mechanism). It is made again when the sun or the moon
   moves, at most every 150 ms during a drag and once at its end; the old one is disposed.
 - **Interior fill:** surfaces inside a room (section 7) take the environment at 0.6 × (`INTERIOR_FILL`), so daylight rooms are dimmer
-  than outside but never black. A night floor: an `AmbientLight` of colour #8090b0 at π × the table's ambient fill.
+  than outside but never black; the environment's light there is made grey of its luminance first (Rec. 709; Task 3's pre-review fix):
+  light bounced indoors is neutral, not the sky's blue. A night floor: an `AmbientLight` of colour #8090b0 at π × the table's ambient fill.
 - **Haze:** `FogExp2` with the horizon radiance as colour and the table's density (100 m: 4 %, 500 m: 63 % at noon). Not on the sky.
 - **Sky** (ruling L-G): a setting "sky" with two modes, kept with the other lighting settings (§8). **Realistic sky** (the default):
   when the home has no sky texture, a shader on the background's upper half sphere draws the gradient
@@ -190,7 +196,7 @@ light only to meshes of the same tag. Tags are numbers given to rooms the first 
 | Mesh of | Tag |
 |---|---|
 | a room's floor or ceiling | that room |
-| a wall side (left = child 0 of `Wall3D`, right = child 1) | the room at the level of the wall containing the point 2 cm outside the middle of that side; none → outdoors |
+| a wall side (left = child 0 of `Wall3D`, right = child 1) | the room at the level of the wall containing the point 2, else 10, else 30 cm outside the middle of that side (the first found wins; Task 3's pre-review fix: hand-drawn rooms stop short of their walls); none → outdoors |
 | a door or window | "all" (lit by every lamp) |
 | any other piece | the room containing its centre at its level; none → outdoors |
 | the ground, anything else | outdoors |
@@ -215,7 +221,8 @@ round). A smaller map at Low would need a cube render of our own.
 
 - The sun's shadow camera is fitted to the home: the bounding sphere (centre c, radius r) of the walls, rooms and furniture of viewable
   levels plus 100 cm, placed at c + direction × (r + 100), orthographic ±r, near 1, far 2r + 200; bias -0.0005, normal bias 1.5. Opaque
-  walls, rooms and pieces cast and receive; the ground receives; transparent surfaces neither cast nor receive; cutouts cast.
+  walls, rooms and pieces cast and receive (in the aerial view a room's ceiling, which that view does not show, does not cast: Task 3's
+  pre-review fix); the ground receives; transparent surfaces neither cast nor receive; cutouts cast.
 - Shadow maps are drawn only when the scene or the light changes (`shadowMap.autoUpdate = false`), never for a camera move alone.
 - **Auto** (the default): a software renderer (the unmasked renderer string contains SwiftShader, llvmpipe, Software or Microsoft
   Basic Render) starts Low; 8 or more cores and a maximum texture size of 16384 or more start High; anything else Medium. After the

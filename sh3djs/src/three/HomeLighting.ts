@@ -29,6 +29,8 @@ class HomeLighting {
     private materials: ThreeMaterials | null = null;
     private meshes: Record<number, ThreeTypes.Mesh | ThreeTypes.LineSegments> = {};
     private tagsDirty = true;
+    /** Whether the tags were last given for the aerial view, whose ceilings cast no shadow (the pre-review fix (a) of the lighting plan's Task 3). */
+    private aerial: boolean | null = null;
     private lampsKey = "";
     private slots: ThreeTypes.PointLight[] = [];
     private lampRooms: Float32Array = new Float32Array(0);
@@ -145,9 +147,25 @@ class HomeLighting {
         return this.sky.scene;
     }
 
-    /** Returns the exposure of the tone mapping now. */
+    /**
+     * Returns the exposure of the tone mapping now: while the sun casts shadows (Medium and High), the virtual visitor's eye in a room whose ceiling shows adapts to the
+     * room's light (<code>SkyModel.indoorExposure</code>, the pre-review fix (b) of the lighting plan's Task 3); else the sky model's at the sun's elevation.
+     */
     public getExposure(): number {
-        return this.current().state.exposure;
+        return this.isIndoors() ? SkyModel.indoorExposure() : this.current().state.exposure;
+    }
+
+    /**
+     * Returns true when the shadows are drawn and the home's camera is the virtual visitor standing in a room whose ceiling shows (the room under its eye,
+     * {@link RoomTags.Tagger#roomAt}).
+     */
+    private isIndoors(): boolean {
+        const camera = this.home.getCamera();
+        if (this.getQuality() === "low" || camera !== this.home.getObserverCamera()) {
+            return false;
+        }
+        const room = this.tagger.roomAt(camera.getX(), camera.getY(), camera.getZ());
+        return room != null && room.isCeilingVisible();
     }
 
     /** Returns the number of environment maps made (a test reading, through <code>HTMLCanvas3D.getRenderInfo</code>). */
@@ -203,7 +221,7 @@ class HomeLighting {
         materials.setLampRooms(this.lampRooms);
         materials.setPhysical(true);
         threeScene.setSceneLights(false);
-        this.setRendererLook(renderer, this.current().state);
+        this.setRendererLook(renderer);
     }
 
     /**
@@ -214,7 +232,13 @@ class HomeLighting {
     public beforeRender(renderer: HTMLCanvas3D.Renderer, camera: ThreeTypes.PerspectiveCamera): void {
         const look = this.current();
         const state = look.state;
-        this.setRendererLook(renderer, state);
+        this.setRendererLook(renderer);
+        const aerial = this.home.getCamera() === this.home.getTopCamera();
+        if (aerial !== this.aerial) {
+            // the ceilings cast again or no more: the tags and the shadows are given again
+            this.aerial = aerial;
+            this.tagsDirty = true;
+        }
         const level = this.getQuality();
         if (level !== this.level && this.threeScene != null) {
             this.applyLevel(level);
@@ -401,6 +425,8 @@ class HomeLighting {
             const mesh = this.meshes[Number(id)];
             const owner = threeScene.ownerOf(mesh);
             materials.setRoomTag(mesh, this.tagger.tagOfItem(owner.item, owner.wallSide));
+            // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
+            materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
             let glow: ThreeMaterials.Glow | null = null;
             const item = owner.item;
             if (item instanceof HomeLight && item.getPower() > 0 && mesh instanceof Three.Mesh) {
@@ -562,9 +588,9 @@ class HomeLighting {
         }
     }
 
-    private setRendererLook(renderer: HTMLCanvas3D.Renderer, state: SkyModel.State): void {
+    private setRendererLook(renderer: HTMLCanvas3D.Renderer): void {
         renderer.toneMapping = this.settings.toneMapping === "aces" ? Three.ACESFilmicToneMapping : Three.NeutralToneMapping;
-        renderer.toneMappingExposure = state.exposure;
+        renderer.toneMappingExposure = this.getExposure();
         // the shadow maps are drawn when this lighting asks them (section 8), none at Low
         renderer.shadowMap.enabled = this.getQuality() !== "low";
         renderer.shadowMap.autoUpdate = false;

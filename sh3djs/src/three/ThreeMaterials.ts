@@ -50,7 +50,7 @@ class ThreeMaterials {
     public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false, toneMapping = true): ThreeMaterials.Surface {
         const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, ThreeMaterials.OUTDOORS);
         this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
-            tag: ThreeMaterials.OUTDOORS, glow: null});
+            tag: ThreeMaterials.OUTDOORS, glow: null, casting: true});
         return made.shared.material;
     }
 
@@ -146,6 +146,18 @@ class ThreeMaterials {
      */
     public setLampRooms(tags: Float32Array): void {
         this.lampRooms.value = tags;
+    }
+
+    /**
+     * Sets whether <code>mesh</code> may cast shadows (the pre-review fix (a): a ceiling in the aerial view does not); it casts when its material lets it too. A mesh
+     * the materials do not know changes nothing.
+     */
+    public setCasting(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, casting: boolean): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined && entry.casting !== casting) {
+            entry.casting = casting;
+            this.assign(entry);
+        }
     }
 
     /**
@@ -362,8 +374,9 @@ class ThreeMaterials {
     /**
      * Gives a physical material its room tag (the uniform <code>roomTag</code>), the interior fill (ruling P-F6) and the lamps of its room (section 7):
      * - after the chunk that gathers the light of the environment map (<code>lights_fragment_maps</code>), its irradiance and its radiance are scaled by
-     *   <code>SkyModel.INTERIOR_FILL</code> when the tag is a room's (0 or more), by 1 outdoors (-1) and for the doors and windows (-2, ruling P-F20). Three.js gives every
-     *   material of this class the environment's intensity of the scene (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750), so the fill is applied in the
+     *   <code>SkyModel.INTERIOR_FILL</code> when the tag is a room's (0 or more), after both are made grey of their own luminance (Rec. 709: the light of the sky bounced
+     *   indoors is neutral, not the sky's blue; the pre-review fix (c) of the lighting plan's Task 3), and left as they are outdoors (-1) and for the doors and
+     *   windows (-2, ruling P-F20). Three.js gives every material of this class the environment's intensity of the scene (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750), so the fill is applied in the
      *   shader;
      * - in the loop over the point lights (<code>lights_fragment_begin</code>), after <code>getPointLightInfo</code>, the light of slot i is kept only when the slot's
      *   room (the shared uniform <code>lampRooms</code>, {@link #setLampRooms}) is the tag, or the tag is -2.
@@ -388,7 +401,7 @@ class ThreeMaterials {
                 .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK
                     + "\nuniform float roomTag;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
                 .split(ThreeMaterials.MAPS_CHUNK).join(ThreeMaterials.MAPS_CHUNK
-                    + "\nfloat indirectScale = roomTag > -0.5 ? " + SkyModel.INTERIOR_FILL.toFixed(3) + " : 1.0;\niblIrradiance *= indirectScale;\nradiance *= indirectScale;")
+                    + ThreeMaterials.INTERIOR_FILL_LINES)
                 .split(ThreeMaterials.LIGHTS_CHUNK).join(loop.join(ThreeMaterials.POINT_LIGHT_LINE + "\n\t\t" + ThreeMaterials.LAMP_ROOM_LINE));
         };
         material.customProgramCacheKey = (): string => "standard-room-tag";
@@ -400,6 +413,10 @@ class ThreeMaterials {
     private static readonly LIGHTS_CHUNK = "#include <lights_fragment_begin>";
     private static readonly POINT_LIGHT_LINE = "getPointLightInfo( pointLight, geometryPosition, directLight );";
     /** The line after it: the light of a slot reaches its own room's tag and the doors and windows (-2) only. */
+    /** The interior fill (ruling P-F6), neutral (the pre-review fix (c)): a room's light of the sky, grey of its luminance, at {@link SkyModel.INTERIOR_FILL}. */
+    private static readonly INTERIOR_FILL_LINES = "\nif ( roomTag > -0.5 ) {\n\tconst vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );\n"
+        + "\tiblIrradiance = vec3( dot( iblIrradiance, luma ) * " + SkyModel.INTERIOR_FILL.toFixed(3) + " );\n"
+        + "\tradiance = vec3( dot( radiance, luma ) * " + SkyModel.INTERIOR_FILL.toFixed(3) + " );\n}";
     private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTag == -2.0 || abs( lampRooms[ i ] - roomTag ) < 0.5 );";
 
     private instantiate(kind: ThreeMaterials.Kind, tag: number): ThreeMaterials.Surface {
@@ -428,7 +445,7 @@ class ThreeMaterials {
             const material = made.shared.material;
             const opaque = !material.transparent && mesh instanceof Three.Mesh;
             const visible = entry.appearance.isVisible();
-            const castShadow = opaque && !entry.depthBias && entry.glow == null;
+            const castShadow = opaque && !entry.depthBias && entry.glow == null && entry.casting;
             if (mesh.visible !== visible || mesh.castShadow !== castShadow || mesh.receiveShadow !== opaque || made.shared !== entry.shared) {
                 this.changes++;
             }
@@ -613,5 +630,7 @@ namespace ThreeMaterials {
         tag: number;
         /** The glow of the mesh (section 6), <code>null</code> for none. */
         glow: Glow | null;
+        /** Whether the mesh may cast shadows ({@link ThreeMaterials#setCasting}). */
+        casting: boolean;
     }
 }

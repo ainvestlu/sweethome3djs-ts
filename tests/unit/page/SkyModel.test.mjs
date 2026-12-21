@@ -150,3 +150,26 @@ test('S5.1: the constants of the light: interior fill 0.6 (ruling L-I), the moon
   close(SkyModel.linear(1), 1, 'white');
   close(SkyModel.linear(0.04), 0.04 / 12.92, 'the linear part of the transfer');
 });
+
+// The pre-review fix of the lighting plan's Task 3 (the controller's rulings on the dark noon interiors): inside a room whose ceiling shows, while the sun casts shadows,
+// the virtual visitor's eye takes the exposure of 10 degrees at every hour (the lamps' night sizing, the ruling on the lamps' power).
+/** The sky's part of the light of a horizontal surface (S5.1 amended, without the sun and the night floor). */
+function skyLight(e) {
+  const k = KEYS.findIndex((key, i) => i === KEYS.length - 2 || e <= KEYS[i + 1]);
+  const f = Math.max(0, Math.min(1, (e - KEYS[k]) / (KEYS[k + 1] - KEYS[k])));
+  const value = (name) => TABLE[name][k] + (TABLE[name][k + 1] - TABLE[name][k]) * f;
+  return Y([0, 1, 2].map((c) => value('environmentIntensity') * ((2 / 2.6) * mixed('zenith', k, f)[c] + (0.6 / 2.6) * mixed('horizon', k, f)[c])));
+}
+
+test('pre-review fix (b): the indoor exposure is the exposure of 10 degrees, the key over the light outdoors there; the light of a room (the sky\'s at the interior fill 0.6) is under it at every elevation, so the eye opens no further', () => {
+  close(SkyModel.indoorExposure(), KEY / horizontal(10), 'the key over the light at 10 degrees');
+  close(SkyModel.indoorExposure(), SkyModel.exposureAt(10), 'exposureAt(10)');
+  for (const e of [10, 15.1, 19.1, 26.1, 42.5, 57.3, 72, 90]) {
+    assert.ok(0.6 * skyLight(e) < horizontal(10), `a room's light at ${e} degrees (${0.6 * skyLight(e)}) under the light outdoors at 10 degrees (${horizontal(10)})`);
+    assert.ok(SkyModel.indoorExposure() >= SkyModel.exposureAt(e), `never darker than outdoors at ${e} degrees`);
+  }
+  // the opening at a winter noon (19.1 degrees, Madrid, 21 December 12:00) and a summer one (72 degrees)
+  close(SkyModel.indoorExposure() / SkyModel.exposureAt(19.1), horizontal(19.1) / horizontal(10), 'winter noon');
+  assert.ok(SkyModel.indoorExposure() / SkyModel.exposureAt(72) > 4, 'summer noon');
+  for (const e of [3, -4, -18]) close(SkyModel.indoorExposure(), SkyModel.exposureAt(e), `the night at ${e} degrees: as outdoors`);
+});

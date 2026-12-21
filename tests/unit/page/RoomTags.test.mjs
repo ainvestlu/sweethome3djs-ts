@@ -60,7 +60,7 @@ function homeOf() {
 test('S7: OUTDOORS is -1 and ALL is -2; rooms are numbered from 0 in the order they are first seen', () => {
   assert.equal(RoomTags.OUTDOORS, -1);
   assert.equal(RoomTags.ALL, -2);
-  assert.equal(RoomTags.WALL_SIDE_OFFSET, 2);
+  assert.deepEqual([...RoomTags.WALL_SIDE_OFFSETS], [2, 10, 30], 'the probes outside a wall side, in their order (the pre-review fix of Task 3 amended S7\'s single 2 cm)');
   const h = homeOf();
   const tagger = new RoomTags.Tagger(h.home);
   assert.equal(tagger.tagOfItem(h.b, -1), 0);
@@ -193,7 +193,77 @@ test('S7: the meshes of a home in a ThreeScene: A\'s floor and ceiling, W\'s sid
   for (const [side, tag] of wall) {
     assert.equal(tag, side === 0 ? B : side === 1 ? A : RoomTags.OUTDOORS, JSON.stringify(wall));
   }
+  // the pre-review fix (a): ownerOf tells the room's ceiling (the child Room3D.CEILING_PART of a Room3D that kept it) from its floor; nothing else is a ceiling
+  const parts = [];
+  threeScene.scene.traverse((o) => {
+    if (o.isMesh || o.isLineSegments) {
+      const owner = threeScene.ownerOf(o);
+      const node = threeScene.getNode(o);
+      parts.push([owner.item === h.a ? room3D.getChildren().indexOf(node) : -1, owner.ceiling]);
+    }
+  });
+  assert.equal(Room3D.CEILING_PART, 1);
+  assert.ok(parts.some(([index, ceiling]) => index === 1 && ceiling) && parts.some(([index, ceiling]) => index === 0 && !ceiling), JSON.stringify(parts));
+  assert.ok(parts.every(([index, ceiling]) => ceiling === (index === 1)), JSON.stringify(parts));
+  // a Room3D made without its ceiling part (ignoreCeilingPart, as the plan's icons): its second child is the selection shape, no ceiling
+  const roofless = new Room3D(h.a, h.home, null, true, false);
+  const other = new ThreeScene(new ThreeMaterials(textures), () => {});
+  other.setRoot(roofless);
+  other.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) assert.equal(other.ownerOf(o).ceiling, false); });
+  other.dispose();
   const ground = tagsOf(ground3D);
   assert.ok(ground.length >= 1 && ground.every(([side, tag]) => side === -1 && tag === RoomTags.OUTDOORS));
   threeScene.dispose();
+});
+
+test('pre-review fix (b) of Task 3: roomAt gives the room under (x, y) at the level a height stands on (the last shown level whose elevation is at most the height): the virtual visitor\'s eye at 170 cm in A is in A, at 420 cm in C; outside, below every level, or on a hidden level, none; a home without levels takes its rooms of no level', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  assert.equal(tagger.roomAt(200, 200, 170), h.a);
+  assert.equal(tagger.roomAt(600, 200, 0), h.b);
+  assert.equal(tagger.roomAt(200, 200, 420), h.c);
+  assert.equal(tagger.roomAt(-50, 200, 170), null, 'C is on the level above');
+  assert.equal(tagger.roomAt(1000, 1000, 170), null);
+  assert.equal(tagger.roomAt(200, 200, -10), null, 'under the first level');
+  h.level2.setViewable(false);
+  assert.equal(tagger.roomAt(200, 200, 420), h.a, 'a hidden level is not stood on');
+  // the tags of tagOfPoint are the rooms of roomAt's level
+  assert.equal(tagger.tagOfPoint(200, 200, h.level1), tagger.tagOfItem(h.a, -1));
+  const plain = new Home();
+  const room = new Room([[0, 0], [100, 0], [100, 100], [0, 100]]);
+  plain.addRoom(room);
+  const plainTagger = new RoomTags.Tagger(plain);
+  assert.equal(plainTagger.roomAt(50, 50, 170), room);
+  assert.equal(plainTagger.roomAt(50, 50, -50), room, 'no level: any height');
+});
+
+test('pre-review fix of Task 3 (S7 amended): a wall side\'s room is found by the points 2, 10 and 30 cm outside its middle, in that order, the first inside a room of the wall\'s level winning: a hand-drawn room 5 or 20 cm short of the side still takes it; 40 cm short it is outdoors', () => {
+  for (const [gap, inside] of [[0, true], [5, true], [20, true], [29, true], [40, false]]) {
+    const home = new Home();
+    const level = new Level('1', 0, 12, 250);
+    home.addLevel(level);
+    const wall = new Wall(0, 0, 0, 400, 10, 250);
+    home.addWall(wall);
+    wall.setLevel(level);
+    // the wall's left side (x = 5) faces x > 0 (a wall from (0, 0) to (0, 400): Wall.getPoints, as W of the home of step 1): the room starts `gap` cm further
+    const room = new Room([[5 + gap, 0], [400, 0], [400, 400], [5 + gap, 400]]);
+    home.addRoom(room);
+    room.setLevel(level);
+    const tagger = new RoomTags.Tagger(home);
+    assert.equal(tagger.tagOfItem(wall, 0), inside ? tagger.tagOfItem(room, -1) : RoomTags.OUTDOORS, `a room ${gap} cm short`);
+    assert.equal(tagger.tagOfItem(wall, 1), RoomTags.OUTDOORS, 'the other side');
+  }
+  // the nearest probe wins: a room from 10 to 20 cm (the 10 cm point) and another from 25 cm (the 30 cm point): the near one
+  const home = new Home();
+  const wall = new Wall(0, 0, 0, 400, 10, 250);
+  home.addWall(wall);
+  const near = new Room([[10, 0], [20, 0], [20, 400], [10, 400]]);
+  const far = new Room([[25, 0], [400, 0], [400, 400], [25, 400]]);
+  home.addRoom(far);
+  home.addRoom(near);
+  const tagger = new RoomTags.Tagger(home);
+  assert.equal(tagger.tagOfItem(wall, 0), tagger.tagOfItem(near, -1));
+  // the points: 2, 10 and 30 cm outside the left side's middle (5, 200)
+  assert.deepEqual([...RoomTags.outsideSide(wall, 0, 30)], [35, 200]);
+  assert.deepEqual([...RoomTags.outsideSide(wall, 0)], [7, 200], 'the first offset by default');
 });

@@ -16,8 +16,11 @@ namespace RoomTags {
     export const OUTDOORS = -1;
     /** The tag of the doors and windows: lit by every lamp (a lamp never has it). */
     export const ALL = -2;
-    /** How far outside the middle of a wall side the point that finds its room is (cm). */
-    export const WALL_SIDE_OFFSET = 2;
+    /**
+     * How far outside the middle of a wall side the points that find its room are (cm), in the order they are tried: the first inside a room of the wall's level wins,
+     * so that a hand-drawn room that stops short of its walls still takes them (the pre-review fix of the lighting plan's Task 3 amended section 7's single 2 cm).
+     */
+    export const WALL_SIDE_OFFSETS: readonly number[] = [2, 10, 30];
 
     /**
      * Gives the room tags of the items of a home. The tags of the walls and the pieces are kept until {@link #invalidate} (the rooms, the walls, the levels or the
@@ -44,8 +47,11 @@ namespace RoomTags {
                 const key = "w" + wallSide + item.getId();
                 let tag = this.kept[key];
                 if (tag === undefined) {
-                    const point = RoomTags.outsideSide(item, wallSide);
-                    tag = this.tagOfPoint(point[0], point[1], item.getLevel());
+                    tag = OUTDOORS;
+                    for (let i = 0; i < WALL_SIDE_OFFSETS.length && tag === OUTDOORS; i++) {
+                        const point = RoomTags.outsideSide(item, wallSide, WALL_SIDE_OFFSETS[i]);
+                        tag = this.tagOfPoint(point[0], point[1], item.getLevel());
+                    }
                     this.kept[key] = tag;
                 }
                 return tag;
@@ -68,13 +74,38 @@ namespace RoomTags {
          * or {@link RoomTags.OUTDOORS}.
          */
         public tagOfPoint(x: number, y: number, level: Level | null): number {
+            const found = this.roomOfPoint(x, y, level);
+            return found != null ? this.numberOf(found) : OUTDOORS;
+        }
+
+        /**
+         * Returns the room under the point (<code>x</code>, <code>y</code>) at the level the height <code>z</code> stands on (the pre-review fix (b) of the lighting
+         * plan's Task 3: the room the virtual visitor's eye is in): the last viewable and visible level of the home whose elevation is at most <code>z</code>, none under
+         * the first; in a home without levels, its rooms at any height.
+         */
+        public roomAt(x: number, y: number, z: number): Room | null {
+            const levels = this.home.getLevels();
+            if (levels.length === 0) {
+                return this.roomOfPoint(x, y, null);
+            }
+            let standing: Level | null = null;
+            for (const level of levels) {
+                if (level.getElevation() <= z && level.isViewableAndVisible()) {
+                    standing = level;
+                }
+            }
+            return standing != null ? this.roomOfPoint(x, y, standing) : null;
+        }
+
+        /** The last room of the home at <code>level</code> containing the point (the one drawn last, on top). */
+        private roomOfPoint(x: number, y: number, level: Level | null): Room | null {
             let found: Room | null = null;
             for (const room of this.home.getRooms()) {
                 if (room.isAtLevel(level) && room.containsPoint(x, y, 0)) {
                     found = room;
                 }
             }
-            return found != null ? this.numberOf(found) : OUTDOORS;
+            return found;
         }
 
         /** Forgets the tags of the walls and the pieces: the rooms, the walls, the levels or the furniture changed. The rooms keep their numbers. */
@@ -94,11 +125,11 @@ namespace RoomTags {
     }
 
     /**
-     * Returns the point {@link WALL_SIDE_OFFSET} cm outside the middle of a side of <code>wall</code> (0 the left one, its points from the first to the middle one, 1 the
+     * Returns the point <code>offset</code> cm (by default the first of {@link WALL_SIDE_OFFSETS}) outside the middle of a side of <code>wall</code> (0 the left one, its points from the first to the middle one, 1 the
      * right one): halfway along the side's outline, moved across the line from the wall's start to its end, to the left for the left side, to the right for the right
      * side (the middle of an arc's side is where the arc's normal is across that line).
      */
-    export function outsideSide(wall: Wall, wallSide: number): number[] {
+    export function outsideSide(wall: Wall, wallSide: number, offset: number = WALL_SIDE_OFFSETS[0]): number[] {
         const points = wall.getPoints();
         const half = Math.floor(points.length / 2);
         const side = wallSide === 0 ? points.slice(0, half) : points.slice(half);
@@ -111,7 +142,7 @@ namespace RoomTags {
         }
         // the left side of a wall from (0, 0) to (1, 0) is at y < 0 (Wall.getPoints)
         const sign = wallSide === 0 ? 1 : -1;
-        return [middle[0] + sign * dy / length * WALL_SIDE_OFFSET, middle[1] - sign * dx / length * WALL_SIDE_OFFSET];
+        return [middle[0] + sign * dy / length * offset, middle[1] - sign * dx / length * offset];
     }
 
     /** Returns the point halfway along the outline <code>points</code>. */

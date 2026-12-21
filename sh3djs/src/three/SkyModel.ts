@@ -152,6 +152,15 @@ namespace SkyModel {
         return key / horizontalLight(Math.max(EXPOSURE_FROM, sunElevationDegrees));
     }
 
+    /**
+     * Returns the exposure of the virtual visitor's eye inside a room whose ceiling shows, while the sun casts shadows (the pre-review fix (b) of the lighting plan's
+     * Task 3): the exposure of {@link EXPOSURE_FROM} degrees at every hour, the highest {@link exposureAt} gives, so that the lamps keep their night sizing. The light
+     * a room takes from the sky at the interior fill is under the light outdoors at that elevation at every hour of the table, so the eye opens to it and no further.
+     */
+    export function indoorExposure(): number {
+        return exposureAt(EXPOSURE_FROM);
+    }
+
     /** The values of the table at a sun elevation, the exposure (0) and the white balance (none) aside. */
     function table(sunElevationDegrees: number): State {
         const e = Math.max(KEYS[0], Math.min(KEYS[KEYS.length - 1], sunElevationDegrees));
