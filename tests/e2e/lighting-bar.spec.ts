@@ -300,3 +300,25 @@ test('T4-E: the place on the bar opens with one click the latitude, longitude an
   await expect(pin).toBeVisible();
   await guards.expectClean();
 });
+
+test('final review A, M5: at a 1024 × 700 window the compass dialog\'s time zone select stays inside its card and the dialog, the longest zone name included', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await open(page);
+  await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0]).getPlanController().modifyCompass());
+  const dialog = page.locator('.dialog-container.visible:not(.closing)');
+  const select = dialog.locator('[name="time-zone-select"]');
+  await expect(select).toBeVisible();
+  // the longest zone chosen: its name is the one that widened the select
+  const longest = await select.evaluate((element) => [...(element as HTMLSelectElement).options].map((option) => option.value).reduce((a, b) => (b.length > a.length ? b : a)));
+  await select.selectOption(longest);
+  for (const [name, outer] of [['its card', select.locator('xpath=ancestor::div[contains(@class, "card")][1]')], ['the dialog', dialog.locator('.dialog-content').first()]] as const) {
+    const inner = await select.boundingBox();
+    const box = await outer.boundingBox();
+    if (inner === null || box === null) throw new Error(`${name} is not shown`);
+    expect(inner.x, `the select starts inside ${name}`).toBeGreaterThanOrEqual(box.x);
+    expect(inner.x + inner.width, `the select ends inside ${name}`).toBeLessThanOrEqual(box.x + box.width);
+  }
+  await dialog.locator('.dialog-cancel-button').click();
+  await guards.expectClean();
+});
