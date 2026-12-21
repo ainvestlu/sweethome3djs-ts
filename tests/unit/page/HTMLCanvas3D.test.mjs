@@ -226,7 +226,7 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, disposed: 0, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
       // what the state of Three.js makes: four textures and three frame buffers
       for (let i = 0; i < 4; i++) gl.createTexture();
       for (let i = 0; i < 3; i++) gl.createFramebuffer();
@@ -256,13 +256,37 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   assert.equal(live.size, 1, 'a second dispose of an already disposed renderer deletes nothing more');
 });
 
+test('Task 6 (the speed bench, 50 openings and closings): a renderer disposed deletes the programs it still holds, before Three.js\'s own dispose, which deletes none: those of materials nobody disposes (the depth material of the shadow maps, kept for the renderer\'s life) were left on the graphics card by each closed home and each clear()', () => {
+  const env = setup({ realFactory: true });
+  const { page } = env;
+  const order = [];
+  const program = (name) => ({ destroyed: 0, destroy() { this.destroyed++; order.push(name); } });
+  const renderers = [];
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () {
+      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
+        render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { order.push('dispose'); } };
+      renderers.push(renderer);
+      return renderer;
+    },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  const programs = renderers[0].info.programs.slice();
+  view.clear();
+  assert.deepEqual(programs.map((p) => p.destroyed), [1, 1]);
+  assert.deepEqual(order, ['depth', 'scene', 'dispose']);
+  assert.equal(renderers[0].info.programs.length, 0, 'the renderer\'s list emptied');
+  view.clear();
+  assert.deepEqual(programs.map((p) => p.destroyed), [1, 1], 'once');
+});
+
 test('final review A, I1: a renderer is made on a context whose pixel storage is put back to WebGL\'s defaults first, as Three.js\'s WebGLState.reset() sets it: the context of a canvas outlives its renderers, and a new renderer\'s empty 3D textures are refused while the last texture upload left it flipped or premultiplied', () => {
   const env = setup({ realFactory: true });
   const { page, canvas } = env;
   const gl = canvas.gl;
   const order = [];
   gl.pixelStorei = (name, value) => { order.push(['pixelStorei', name, value]); };
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
   const view = new page.HTMLCanvas3D('view');
   const expected = [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_COLORSPACE_CONVERSION_WEBGL', 'BROWSER_DEFAULT_WEBGL'], ['UNPACK_ALIGNMENT', 4],
     ['UNPACK_ROW_LENGTH', 0], ['UNPACK_IMAGE_HEIGHT', 0], ['UNPACK_SKIP_PIXELS', 0], ['UNPACK_SKIP_ROWS', 0], ['UNPACK_SKIP_IMAGES', 0], ['PACK_ALIGNMENT', 4], ['PACK_ROW_LENGTH', 0],
@@ -295,7 +319,7 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
+      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
       // what Three.js's state makes, at the constructor and again in its own listener of a restored context (WebGLRenderer.js:406, 1127-1139: initGLContext)
       const initState = () => { gl.createTexture(); gl.createTexture(); gl.createFramebuffer(); };
       initState();

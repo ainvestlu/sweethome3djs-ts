@@ -882,6 +882,14 @@ namespace HTMLCanvas3D {
             renderer.dispose = (): void => {
                 canvas.removeEventListener("webglcontextrestored", restoring);
                 canvas.removeEventListener("webglcontextrestored", restored);
+                // Three.js's dispose deletes no program: those of the materials nobody disposes (the shadow maps' depth material, kept for the renderer's life)
+                // would stay on the context, one more for each closed home and each clear() (the speed bench of the lighting plan's Task 6)
+                const programs = renderer.info.programs;
+                if (programs != null) {
+                    for (const program of programs.splice(0)) {
+                        program.destroy();
+                    }
+                }
                 dispose.call(renderer);
                 state.delete();
             };
