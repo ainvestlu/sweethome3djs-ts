@@ -23,22 +23,19 @@
   // Returns a JSON array containing available homes without their extension
   $dataDir = "data";
   
-  echo "[";
+  // (modified 2026-12-21: the names are written by json_encode, so a name with a backslash or a quote no longer breaks the whole list)
+  $homes = array();
   
   if (is_dir($dataDir)) {
     $handler = opendir($dataDir);
-    $i = 0;
     while ($file = readdir($handler)) {
       if (!is_dir($file) && str_ends_with($file, '.sh3x')) {
-        if ($i++ > 0) {
-          echo ",";
-        }
-        echo "\"".substr($file, 0, -5)."\"";
+        $homes[] = substr($file, 0, -5);
       }  
     }
     closedir($handler);
   }
   
-  echo "]";
+  echo json_encode($homes, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
   
 ?>

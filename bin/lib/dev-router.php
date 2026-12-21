@@ -29,15 +29,22 @@ if ($deny) {
 // The path, as the router judges it: REQUEST_URI up to the first "?" (parse_url answers NULL for a path that starts with "//"), taken apart the way php -S does
 // before it runs a script: decoded once. An encoded slash or backslash (%2f, %5c, any case), a backslash, a path starting with "//", a second level of encoding
 // (a "%" left after the decoding) and a control character are refused: php -S decodes before it resolves "..", so none of them is a spelling to guess.
+// One exception, for the page's own requests: a server home is read as data/<encodeURIComponent(name)>.sh3x (DirectHomeRecorder), and a name may hold a "%" or a
+// backslash ("50% casa" is data/50%25%20casa.sh3x), so a path that is one .sh3x file of data/ keeps them (a file php -S serves as it is and never runs: no "/" in its
+// name, no "." or ".." between backslashes, no control character). A script's name never ends with .sh3x, so the rules of the save scripts below miss no spelling.
 $rawPath = (string) strstr(($_SERVER['REQUEST_URI'] ?? '/') . '?', '?', true);
-if (preg_match('/%(2f|5c)/i', $rawPath) === 1 || strpos($rawPath, '\\') !== false || strpos($rawPath, '//') === 0) {
+$decodedPath = rawurldecode($rawPath);
+$homeFile = preg_match('#^/data/([^/]+)\.sh3x$#i', $decodedPath, $homeMatch) === 1
+    && count(array_intersect(explode('\\', $homeMatch[1] . '.sh3x'), ['', '.', '..'])) === 0;
+if (preg_match('/%2f/i', $rawPath) === 1 || strpos($rawPath, '//') === 0
+        || (!$homeFile && (preg_match('/%5c/i', $rawPath) === 1 || strpos($rawPath, '\\') !== false))) {
     http_response_code(400);
     header('Content-Type: text/plain');
     echo "400 dev-serve: encoded slash, backslash or empty first segment in the path\n";
     return true;
 }
-$decodedPath = rawurldecode($rawPath);
-if (strpos($decodedPath, '%') !== false || strpos($decodedPath, '\\') !== false || preg_match('/[\x00-\x1f\x7f]/', $decodedPath) === 1) {
+if (preg_match('/[\x00-\x1f\x7f]/', $decodedPath) === 1
+        || (!$homeFile && (strpos($decodedPath, '%') !== false || strpos($decodedPath, '\\') !== false))) {
     http_response_code(400);
     header('Content-Type: text/plain');
     echo "400 dev-serve: encoded path refused (control character, backslash or a second level of encoding)\n";

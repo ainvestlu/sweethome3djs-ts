@@ -1,5 +1,6 @@
 // What the final review of the Three.js drawing found in the flows that replace the home on the page (New, Open, Open from computer), on the server-mode page
-// (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1). The tests share one page and run in order.
+// (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1), server homes whose names hold a "%" or a
+// backslash save, list, open and delete as at the base (A, I2 = B, I3). The tests share one page and run in order.
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,6 +24,8 @@ const DATA_DIR = path.join(RUN_DIR, 'data');
 const FIXTURE_BYTES = fixtureBytes(path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x'));
 const TEXTURE = fs.readFileSync(path.join(__dirname, 'fixtures', 'texture.png'));
 const TEXTURED_NAME = 'Con texturas ñ';
+const PERCENT_NAME = '50% casa';
+const BACKSLASH_NAME = 'casa\\uno ñ';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -124,6 +127,11 @@ async function openServerHome(name: string): Promise<void> {
   await expectNoDialog();
 }
 
+/** The listed server homes. */
+async function listedHomes(): Promise<string[]> {
+  return (await (await page.request.get('/listHomes.php')).json()) as string[];
+}
+
 test('final review A, I1: after a textured home is drawn, New home, Open and Open from computer log no WebGL warning (a new renderer starts from WebGL\'s pixel storage)', async () => {
   await markHome();
   await chooseFromComputer(homeFile('textured.sh3d'));
@@ -172,4 +180,45 @@ test('final review A, I1: after a textured home is drawn, New home, Open and Ope
   await expect.poll(homeIsMarked).toBe(false);
   await frames();
   expect(webglMessages, 'WebGL warnings after Open from computer').toEqual([]);
+});
+
+test('final review A, I2: server homes named with a "%" and with a backslash are saved, listed, opened and deleted, as at the base', async () => {
+  // Save as stores the page's home under each name
+  const walls = await page.evaluate(() => application.getHomes()[0].getWalls().length);
+  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
+    promptAnswers.push(name);
+    await page.locator('#toolbar-button-SAVE_AS').click();
+    await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`))).toBe(true);
+    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(name);
+    await expectNoDialog();
+  }
+  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
+    expect(await listedHomes()).toContain(name);
+    // the page's own request, data/<encodeURIComponent(name)>.sh3x, is served
+    const answer = await page.request.get(`/data/${encodeURIComponent(name)}.sh3x`);
+    expect(answer.status(), name).toBe(200);
+    await page.locator('#toolbar-button-NEW_HOME').click();
+    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).not.toBe(name);
+    await openServerHome(name);
+    expect(await page.evaluate(() => application.getHomes()[0].getWalls().length), name).toBe(walls);
+  }
+  // Delete from the Open dialog (a home other than the one open)
+  await page.locator('#toolbar-button-NEW_HOME').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
+  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
+    await page.locator('#toolbar-button-OPEN').click();
+    const dialog = openDialog('.open-dialog');
+    await dialog.locator('.home-list .item', { hasText: name }).click();
+    await dialog.locator('.dialog-buttons button', { hasText: 'Delete' }).click();
+    await page.locator('.dialog-container.visible:not(.closing):not(.open-dialog) .dialog-ok-button').click();
+    await expect(dialog.locator('.home-list .item', { hasText: name })).toHaveCount(0);
+    await dialog.locator('.dialog-cancel-button').click();
+    await expectNoDialog();
+    expect(fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`)), name).toBe(false);
+    expect(await listedHomes()).not.toContain(name);
+  }
+  // A path that only looks like a home file stays refused
+  for (const spelling of ['/data/..%5c..%5cwriteData.php', '/data/x%5c..%5cy.sh3x', '/data/%5cx.sh3x', '/data/a%2fb.sh3x', '/data/x%00.sh3x', '/lib/50%25.js']) {
+    expect((await page.request.get(spelling)).status(), spelling).toBe(400);
+  }
 });
