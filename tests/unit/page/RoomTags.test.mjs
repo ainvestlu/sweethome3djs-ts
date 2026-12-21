@@ -314,3 +314,71 @@ test('fix round 1 (ruling T3-R4, S7 amended): a wall side carries up to 4 room t
   fiveTagger.invalidate();
   assert.deepEqual([...fiveTagger.tagsOfItem(long, 1)], [tags[4]], 'the last room, now over the whole wall, is in front of the others');
 });
+
+test('Task 6 (the speed bench, a piece drag): invalidate keeps the tags of every wall side and piece whose own place, level and rooms did not change, and finds them again only for what did: a moved piece, a moved wall, a changed room or level', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  const C = tagger.tagOfItem(h.c, -1);
+  // every call of Room.containsPoint is counted: a tag found again asks the rooms, a kept one does not
+  let asked = 0;
+  const containsPoint = Room.prototype.containsPoint;
+  Room.prototype.containsPoint = function (...args) { asked++; return containsPoint.apply(this, args); };
+  const items = [h.w, h.o, h.window, h.sofa, h.chair, h.lampB, h.lampOut, h.lampUp];
+  const all = () => items.flatMap((item) => [0, 1, -1].flatMap((side) => [...tagger.tagsOfItem(item, side)]));
+  try {
+    const first = all();
+    assert.ok(asked > 100, `the first time every side is sampled (${asked} calls)`);
+    tagger.invalidate();
+    asked = 0;
+    assert.deepEqual(all(), first, 'nothing changed: the same tags');
+    assert.equal(asked, 0, 'nothing changed: no room asked');
+    // a piece moved: its tag alone is found again (its level's two rooms asked once), the walls' are kept
+    h.sofa.setX(600);
+    tagger.invalidate();
+    asked = 0;
+    assert.equal(tagger.tagOfItem(h.sofa, -1), B, 'the moved sofa is in B');
+    assert.equal(asked, 2, 'A and B asked for the sofa alone');
+    asked = 0;
+    all();
+    assert.equal(asked, 0, 'the walls and the other pieces kept');
+    // a piece taken to another level: its tag found again there
+    h.chair.setX(200);
+    h.chair.setY(200);
+    h.chair.setLevel(h.level2);
+    tagger.invalidate();
+    assert.equal(tagger.tagOfItem(h.chair, -1), C, 'the chair on level 2 is in C');
+    // a wall moved into A: its sides found again, O's kept
+    h.w.setXStart(300);
+    h.w.setXEnd(300);
+    tagger.invalidate();
+    asked = 0;
+    assert.equal(tagger.tagOfItem(h.w, 0), A);
+    assert.equal(tagger.tagOfItem(h.w, 1), A);
+    assert.ok(asked > 0, 'the moved wall sampled again');
+    asked = 0;
+    tagger.tagsOfItem(h.o, 0);
+    tagger.tagsOfItem(h.o, 1);
+    assert.equal(asked, 0, 'O kept');
+    // a room changed: everything found again (B now covers the sofa no more)
+    h.b.setPoints([[400, 0], [500, 0], [500, 400], [400, 400]]);
+    tagger.invalidate();
+    asked = 0;
+    assert.equal(tagger.tagOfItem(h.sofa, -1), RoomTags.OUTDOORS, 'B shrunk away from the sofa');
+    assert.ok(asked > 0);
+    asked = 0;
+    tagger.tagsOfItem(h.o, 1);
+    assert.ok(asked > 0, 'a changed room samples the walls again');
+    // a level changed: level 1 raised to level 2's elevation, level 2 first in its order there; C is then a room of level 1's (Room.isAtLevel), and O's outer side,
+    // which C reaches beyond, faces C
+    assert.deepEqual([...tagger.tagsOfItem(h.o, 1)], [RoomTags.OUTDOORS]);
+    h.level2.setElevationIndex(0);
+    h.level1.setElevationIndex(1);
+    h.level1.setElevation(250);
+    tagger.invalidate();
+    assert.deepEqual([...tagger.tagsOfItem(h.o, 1)], [C], 'C now at level 1\'s elevation, before it');
+  } finally {
+    Room.prototype.containsPoint = containsPoint;
+  }
+});

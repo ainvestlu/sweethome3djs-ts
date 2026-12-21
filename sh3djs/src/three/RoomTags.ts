@@ -29,17 +29,24 @@ namespace RoomTags {
 
     /**
      * Gives the room tags of the items of a home. The tags of the walls and the pieces are kept until {@link #invalidate} (the rooms, the walls, the levels or the
-     * furniture changed); the rooms keep their numbers.
+     * furniture changed), which forgets only those whose own outline or place, level or rooms changed (the speed bench of the lighting plan's Task 6: a piece dragged
+     * sampled every wall side again at each frame); the rooms keep their numbers.
      */
     export class Tagger {
         private readonly home: Home;
         private readonly numbers: Record<string, number> = {};
         private count = 0;
-        private kept: Record<string, number> = {};
-        private keptSides: Record<string, number[]> = {};
+        private kept: Record<string, Kept> = {};
+        private keptSides: Record<string, Kept> = {};
+        /**
+         * The rooms of the home when the tags kept were found: each with its outline and its level, in their order ({@link roomsKeyOf}), read at the construction
+         * and at each {@link #invalidate}, so that a room changed in between forgets every tag at the next one.
+         */
+        private roomsKey: string;
 
         public constructor(home: Home) {
             this.home = home;
+            this.roomsKey = roomsKeyOf(home);
         }
 
         /**
@@ -55,12 +62,12 @@ namespace RoomTags {
                 return ALL;
             } else if (item instanceof HomePieceOfFurniture) {
                 const key = "p" + item.getId();
-                let tag = this.kept[key];
-                if (tag === undefined) {
-                    tag = this.tagOfPoint(item.getX(), item.getY(), item.getLevel());
-                    this.kept[key] = tag;
+                let kept = this.kept[key];
+                if (kept === undefined) {
+                    kept = {item: item, key: pieceKeyOf(item), tags: [this.tagOfPoint(item.getX(), item.getY(), item.getLevel())]};
+                    this.kept[key] = kept;
                 }
-                return tag;
+                return kept.tags[0];
             }
             return OUTDOORS;
         }
@@ -117,16 +124,37 @@ namespace RoomTags {
             return found;
         }
 
-        /** Forgets the tags of the walls and the pieces: the rooms, the walls, the levels or the furniture changed. The rooms keep their numbers. */
+        /**
+         * Forgets the tags of the walls and the pieces that may have changed: all of them when a room was added, removed, reordered or changed its outline or its
+         * level, or a level of a room changed its elevation or its order; else those of each wall side whose wall's outline or level changed, and of each piece whose
+         * place or level changed. The rooms keep their numbers.
+         */
         public invalidate(): void {
-            this.kept = {};
-            this.keptSides = {};
+            const roomsKey = roomsKeyOf(this.home);
+            if (roomsKey !== this.roomsKey) {
+                this.roomsKey = roomsKey;
+                this.kept = {};
+                this.keptSides = {};
+            } else {
+                Tagger.forgetChanged(this.kept);
+                Tagger.forgetChanged(this.keptSides);
+            }
         }
 
-        /** The tags of a wall side, kept until {@link #invalidate}. */
+        /** Removes from <code>kept</code> the tags of every item whose key ({@link keyOf}) is no more the one they were found with. */
+        private static forgetChanged(kept: Record<string, Kept>): void {
+            for (const key of Object.keys(kept)) {
+                if (keyOf(kept[key].item) !== kept[key].key) {
+                    delete kept[key];
+                }
+            }
+        }
+
+        /** The tags of a wall side, kept until {@link #invalidate} forgets them. */
         private tagsOfSide(wall: Wall, wallSide: number): number[] {
             const key = "w" + wallSide + wall.getId();
-            let tags = this.keptSides[key];
+            const kept = this.keptSides[key];
+            let tags = kept !== undefined ? kept.tags : undefined;
             if (tags === undefined) {
                 const probes = WALL_SIDE_OFFSETS.map((offset: number): number[][] => samplesOf(wall, wallSide, offset));
                 const counts: Record<string, number> = {};
@@ -148,7 +176,7 @@ namespace RoomTags {
                 const order = found.map((tag: number, index: number): number[] => [tag, index]);
                 order.sort((a: number[], b: number[]): number => counts[b[0]] - counts[a[0]] || a[1] - b[1]);
                 tags = order.length > 0 ? order.slice(0, WALL_TAGS).map((entry: number[]): number => entry[0]) : [OUTDOORS];
-                this.keptSides[key] = tags;
+                this.keptSides[key] = {item: wall, key: wallKeyOf(wall), tags: tags};
             }
             return tags;
         }
@@ -162,6 +190,41 @@ namespace RoomTags {
             }
             return tag;
         }
+    }
+
+    /** The tags kept for an item (a wall, for both of its sides, or a piece) and the key of what they were found with ({@link keyOf}). */
+    export interface Kept {
+        item: Wall | HomePieceOfFurniture;
+        key: string;
+        tags: number[];
+    }
+
+    /** Returns the key of what the tags of a level's items depend on in it: its id, its elevation and its elevation index (<code>Room.isAtLevel</code>). */
+    function levelKeyOf(level: Level | null): string {
+        return level != null ? level.getId() + "@" + level.getElevation() + "#" + level.getElevationIndex() : "-";
+    }
+
+    function pointsKeyOf(points: number[][]): string {
+        return points.map((point: number[]): string => point[0] + "," + point[1]).join(" ");
+    }
+
+    /** Returns the key of the rooms of <code>home</code>: each one's id, outline and level, in the home's order (the last room containing a point wins). */
+    export function roomsKeyOf(home: Home): string {
+        return home.getRooms().map((room: Room): string => room.getId() + "|" + levelKeyOf(room.getLevel()) + "|" + pointsKeyOf(room.getPoints())).join(";");
+    }
+
+    /** Returns the key of what the tags of a wall's sides depend on but the rooms: its outline (joins and arc included) and its level. */
+    export function wallKeyOf(wall: Wall): string {
+        return levelKeyOf(wall.getLevel()) + "|" + pointsKeyOf(wall.getPoints());
+    }
+
+    /** Returns the key of what the tag of a piece depends on but the rooms: its centre and its level. */
+    export function pieceKeyOf(piece: HomePieceOfFurniture): string {
+        return levelKeyOf(piece.getLevel()) + "|" + piece.getX() + "," + piece.getY();
+    }
+
+    function keyOf(item: Wall | HomePieceOfFurniture): string {
+        return item instanceof Wall ? wallKeyOf(item) : pieceKeyOf(item);
     }
 
     /**

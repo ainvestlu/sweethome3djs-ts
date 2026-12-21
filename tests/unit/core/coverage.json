@@ -434,8 +434,8 @@
       "total": 101
     },
     "branches": {
-      "covered": 32,
-      "total": 32
+      "covered": 31,
+      "total": 31
     },
     "functions": {
       "covered": 5,
@@ -8713,16 +8713,16 @@
   },
   "sh3djs/src/three/RoomTags.ts": {
     "lines": {
-      "covered": 212,
-      "total": 212
+      "covered": 275,
+      "total": 275
     },
     "branches": {
-      "covered": 65,
-      "total": 65
+      "covered": 84,
+      "total": 84
     },
     "functions": {
-      "covered": 10,
-      "total": 10
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
