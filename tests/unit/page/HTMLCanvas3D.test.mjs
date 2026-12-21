@@ -343,6 +343,53 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   assert.equal(canvas.listeners.filter(([t]) => t === 'webglcontextrestored').length, 0, 'the renderer\'s listeners go with it');
 });
 
+test('final review A, M3: from the loss of the context to the renderer\'s dispose, an object made on the context before the loss is not deleted on the context given back (the browser warns "INVALID_OPERATION: delete: object does not belong to this context" for each, 93 on a restore of the owner\'s home), one made after it is; afterwards the delete functions are the context\'s own again', () => {
+  const env = setup({ realFactory: true });
+  const { page, canvas } = env;
+  const KINDS = ['Buffer', 'Framebuffer', 'Program', 'Renderbuffer', 'Shader', 'Texture', 'VertexArray'];
+  let generation = 1;
+  const deleted = [];
+  // a context whose functions are its class's, as a browser's are: an object of a lost context is not one of the context any more (isBuffer, ... answer false)
+  class Context {}
+  for (const kind of KINDS) {
+    Context.prototype['create' + kind] = function () { return { kind, generation }; };
+    Context.prototype['delete' + kind] = function (object) { assert.equal(this, gl); deleted.push(object); };
+    Context.prototype['is' + kind] = function (object) { assert.equal(this, gl); return object.kind === kind && object.generation === generation; };
+  }
+  const gl = Object.assign(new Context(), canvas.gl);
+  // one function the context holds as its own (a page's wrapper): it is put back, not deleted
+  const ownDeleteShader = function (object) { deleted.push(object); };
+  gl.deleteShader = ownDeleteShader;
+  canvas.gl = gl;
+  const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  const before = KINDS.map((kind) => gl['create' + kind]());
+  // before any loss the context's delete functions are untouched
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('delete')), ['deleteShader']);
+  gl.deleteTexture(before[5]);
+  assert.deepEqual(deleted, [before[5]]);
+  deleted.length = 0;
+  // lost, then given back: the objects of before belong to no context
+  fire('webglcontextlost');
+  generation++;
+  fire('webglcontextrestored');
+  const after = KINDS.map((kind) => gl['create' + kind]());
+  KINDS.forEach((kind, i) => gl['delete' + kind](before[i]));
+  assert.deepEqual(deleted, [], 'nothing of the lost context is deleted');
+  KINDS.forEach((kind, i) => gl['delete' + kind](after[i]));
+  gl.deleteBuffer(null);
+  assert.deepEqual(deleted, [...after, null], 'what was made after the restore is deleted, by the context\'s own functions (null passed on, as WebGL takes it)');
+  // a second loss guards once
+  fire('webglcontextlost');
+  view.clear();
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('delete')), ['deleteShader'], 'the class\'s functions are the context\'s again, no own property left');
+  assert.equal(gl.deleteShader, ownDeleteShader, 'the context\'s own function put back');
+  assert.equal(canvas.listeners.filter(([t]) => t === 'webglcontextlost').length, 0, 'the renderer\'s listener goes with it');
+});
+
 test('the renderer is made again when it throws: the context\'s functions are put back', () => {
   const { page, canvas } = setup({ realFactory: true });
   const gl = canvas.gl;
@@ -352,6 +399,7 @@ test('the renderer is made again when it throws: the context\'s functions are pu
   page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { throw new Error('no renderer'); } });
   assert.throws(() => new page.HTMLCanvas3D('view'), /no renderer/);
   assert.deepEqual([gl.createTexture, gl.createFramebuffer], originals);
+  assert.deepEqual(canvas.listeners.filter(([t]) => t === 'webglcontextlost' || t === 'webglcontextrestored'), [], 'no listener of the renderer left');
 });
 
 // --- The viewport --------------------------------------------------------------------------------------------------------------------------------------------------------------

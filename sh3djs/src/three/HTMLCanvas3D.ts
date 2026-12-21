@@ -853,12 +853,20 @@ namespace HTMLCanvas3D {
      * - a renderer makes, when it is made and again when the browser gives a lost context back, the empty textures and the frame buffers of its state, and its
      *   <code>dispose()</code> does not delete them: each view and each icon would leave them behind. They are noted as they are made (the context's functions are
      *   wrapped only meanwhile, then put back as they were: a function of the context's class is not left as an own property), and deleted by the renderer's
-     *   <code>dispose()</code>; those of a lost context are gone with it and are dropped, not deleted.
+     *   <code>dispose()</code>; those of a lost context are gone with it and are dropped, not deleted;
+     * - once the context is lost, the objects Three.js made on it before (the buffers of a geometry, the textures and frame buffers of a target, the programs) are
+     *   still held by the scene and by Three.js's managers of before the loss, which delete them when they are disposed after the context was given back (the sky
+     *   made again, a model loaded meanwhile): the context's delete functions are guarded from the loss to the renderer's <code>dispose()</code>, and an object of the
+     *   lost context is not deleted on the new one (the warnings "INVALID_OPERATION: delete: object does not belong to this context", final review A, M3).
      */
     export let createRenderer: (canvas: HTMLCanvasElement, context: WebGL2RenderingContext) => Renderer =
         (canvas: HTMLCanvasElement, context: WebGL2RenderingContext): Renderer => {
             resetPixelStorage(context);
             const state = new StateObjects(context);
+            const deletes = new LostObjects(context);
+            // the context is lost: from now on, what was made on it is deleted with it
+            const lost = (): void => deletes.guard();
+            canvas.addEventListener("webglcontextlost", lost);
             // the browser gives a lost context back: this listener runs before Three.js's own (made by its constructor, below), which makes the state again
             const restoring = (): void => {
                 state.drop();
@@ -870,6 +878,7 @@ namespace HTMLCanvas3D {
             try {
                 renderer = new Three.WebGLRenderer({canvas: canvas, context: context});
             } catch (ex) {
+                canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);
                 throw ex;
             } finally {
@@ -880,6 +889,7 @@ namespace HTMLCanvas3D {
             canvas.addEventListener("webglcontextrestored", restored);
             const dispose = renderer.dispose;
             renderer.dispose = (): void => {
+                canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);
                 canvas.removeEventListener("webglcontextrestored", restored);
                 // Three.js's dispose deletes no program: those of the materials nobody disposes (the shadow maps' depth material, kept for the renderer's life)
@@ -891,6 +901,8 @@ namespace HTMLCanvas3D {
                     }
                 }
                 dispose.call(renderer);
+                // the state's objects are deleted by the context's own functions (a frame buffer never bound is not one that the guard knows)
+                deletes.unguard();
                 state.delete();
             };
             return renderer;
@@ -911,6 +923,91 @@ namespace HTMLCanvas3D {
         context.pixelStorei(context.PACK_ROW_LENGTH, 0);
         context.pixelStorei(context.PACK_SKIP_PIXELS, 0);
         context.pixelStorei(context.PACK_SKIP_ROWS, 0);
+    }
+
+    /** The delete functions of a context that {@link LostObjects} guards. */
+    interface DeleteFunctions {
+        deleteBuffer?: (buffer: WebGLBuffer | null) => void;
+        deleteFramebuffer?: (frameBuffer: WebGLFramebuffer | null) => void;
+        deleteProgram?: (program: WebGLProgram | null) => void;
+        deleteRenderbuffer?: (renderBuffer: WebGLRenderbuffer | null) => void;
+        deleteShader?: (shader: WebGLShader | null) => void;
+        deleteTexture?: (texture: WebGLTexture | null) => void;
+        deleteVertexArray?: (vertexArray: WebGLVertexArrayObject | null) => void;
+    }
+
+    const DELETE_FUNCTIONS: (keyof DeleteFunctions)[] = ["deleteBuffer", "deleteFramebuffer", "deleteProgram", "deleteRenderbuffer", "deleteShader", "deleteTexture",
+        "deleteVertexArray"];
+
+    /**
+     * Returns a delete function that deletes only an object of the context as it is now: <code>is</code>, the context's query of that kind (<code>isBuffer</code>, ...),
+     * answers false for an object of a context that was lost, which the context would refuse with a warning. (It answers false too for an object of the context never
+     * bound, which Three.js does not make: such an object holds no memory.)
+     */
+    function guardedDelete<T>(context: WebGL2RenderingContext, remove: (object: T | null) => void, is: (object: T | null) => boolean): (object: T | null) => void {
+        return (object: T | null): void => {
+            if (object == null || is.call(context, object)) {
+                remove.call(context, object);
+            }
+        };
+    }
+
+    /**
+     * The delete functions of a context, guarded from the loss of the context ({@link #guard}) to the renderer's dispose ({@link #unguard}): an object made before the
+     * loss is not deleted on the context given back.
+     */
+    class LostObjects {
+        private readonly context: WebGL2RenderingContext;
+        /** The context's own functions that the guards replaced (a function of the context's class is not one: it comes back when the guard is deleted). */
+        private readonly own: DeleteFunctions = {};
+        private guarding = false;
+
+        public constructor(context: WebGL2RenderingContext) {
+            this.context = context;
+        }
+
+        public guard(): void {
+            if (!this.guarding) {
+                this.guarding = true;
+                const context = this.context;
+                this.replace("deleteBuffer", guardedDelete(context, context.deleteBuffer, context.isBuffer));
+                this.replace("deleteFramebuffer", guardedDelete(context, context.deleteFramebuffer, context.isFramebuffer));
+                this.replace("deleteProgram", guardedDelete(context, context.deleteProgram, context.isProgram));
+                this.replace("deleteRenderbuffer", guardedDelete(context, context.deleteRenderbuffer, context.isRenderbuffer));
+                this.replace("deleteShader", guardedDelete(context, context.deleteShader, context.isShader));
+                this.replace("deleteTexture", guardedDelete(context, context.deleteTexture, context.isTexture));
+                this.replace("deleteVertexArray", guardedDelete(context, context.deleteVertexArray, context.isVertexArray));
+            }
+        }
+
+        /** Puts the context's delete functions back as they were: its own ones, or those of its class. */
+        public unguard(): void {
+            if (this.guarding) {
+                this.guarding = false;
+                for (const name of DELETE_FUNCTIONS) {
+                    this.restore(name);
+                }
+            }
+        }
+
+        private replace<K extends keyof DeleteFunctions>(name: K, guarded: DeleteFunctions[K]): void {
+            // the context seen as an object whose delete functions may be deleted: deleted, the class's own come back
+            const functions: DeleteFunctions = this.context;
+            if (Object.prototype.hasOwnProperty.call(functions, name)) {
+                this.own[name] = functions[name];
+            }
+            functions[name] = guarded;
+        }
+
+        private restore<K extends keyof DeleteFunctions>(name: K): void {
+            const functions: DeleteFunctions = this.context;
+            if (Object.prototype.hasOwnProperty.call(this.own, name)) {
+                functions[name] = this.own[name];
+                delete this.own[name];
+            } else {
+                delete functions[name];
+            }
+        }
     }
 
     /** The textures and the frame buffers a renderer's state makes on a context, noted while they are watched. */

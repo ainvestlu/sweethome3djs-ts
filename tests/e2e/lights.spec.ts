@@ -236,8 +236,12 @@ test('(d) Medium, those 10 lamps, 20 camera places along the row: the programs a
   await guards.expectClean();
 });
 
-test('(e) High, 21:30, a lamp: the context lost and given back draws the same picture (within 2 levels on 99.5 % of the pixels): the shadows and the lamps are back (ruling P-F9)', async ({ page }) => {
+test('(e) High, 21:30, a lamp: the context lost and given back draws the same picture (within 2 levels on 99.5 % of the pixels): the shadows and the lamps are back (ruling P-F9), with no console warning (final review A, M3: the objects of the lost context were deleted on the new one)', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
+  const warnings: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'warning') warnings.push(message.text());
+  });
   await setLightingSettings(page, HIGH);
   await openEditor(page);
   await setSkyClock(page, '2026-06-21T21:30');
@@ -263,5 +267,6 @@ test('(e) High, 21:30, a lamp: the context lost and given back draws the same pi
   expect(differing / pixels, `${differing} of ${pixels} pixels differ by more than 2 levels`).toBeLessThanOrEqual(0.005);
   // the lamp's light is in both
   expect(patch(after, await pixelOf(page, 230, 0, 200)), 'the floor lit by the lamp').toBeGreaterThan(0.4);
+  expect(warnings, 'console warnings').toEqual([]);
   await guards.expectClean();
 });
