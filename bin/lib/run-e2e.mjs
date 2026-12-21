@@ -21,11 +21,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const E2E_FIRST_PORT = 8320;
 export const E2E_SHARDS = 4;
 
-// What a spec file takes, in seconds on a quiet machine (measured 2026-12-20), only to share the files out evenly; a file that is not here counts as DEFAULT_SECONDS.
+// What a spec file takes, in seconds on a quiet machine (measured 2026-12-20; high-dpi.spec.ts 2026-12-21), only to share the files out evenly; a file that is not here counts as DEFAULT_SECONDS.
 // A wrong figure makes the run less even, never wrong.
 export const SPEC_SECONDS = {
   'smoke.spec.ts': 17, 'scene-pixels.spec.ts': 12, 'scene-picking.spec.ts': 12, 'scene-context.spec.ts': 6, 'scene-repaint.spec.ts': 6, 'model-canvases.spec.ts': 5,
-  'pick-ground.spec.ts': 4, 'back-faces.spec.ts': 3, 'baseline.spec.ts': 3, 'csp-guard.spec.ts': 3, 'stub-fidelity.spec.ts': 1,
+  'high-dpi.spec.ts': 14, 'pick-ground.spec.ts': 4, 'back-faces.spec.ts': 3, 'baseline.spec.ts': 3, 'csp-guard.spec.ts': 3, 'stub-fidelity.spec.ts': 1,
 };
 const DEFAULT_SECONDS = 5;
 
