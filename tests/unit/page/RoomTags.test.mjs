@@ -154,6 +154,25 @@ test('S7: the tags are kept until invalidate; they are the same after it when no
   assert.equal(B, 1);
 });
 
+test('ruling FW-11: isCovered tells whether tags hold a room whose ceiling shows (RoomTags.isCovered, the visitor\'s indoors of HomeLighting): A\'s tag with its ceiling shown, not hidden; outdoors, all and no tag never; a room of a tag found before a hidden ceiling follows its room', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  assert.equal(RoomTags.isCovered(h.a), true, 'a new room shows its ceiling');
+  assert.equal(tagger.isCovered([A]), true);
+  assert.equal(tagger.isCovered([RoomTags.OUTDOORS]), false);
+  assert.equal(tagger.isCovered([RoomTags.ALL]), false, 'a door or window is no room: settled by the shader as before (ruling FW-9)');
+  assert.equal(tagger.isCovered([]), false);
+  assert.equal(tagger.isCovered([99]), false, 'a number no room has');
+  h.a.setCeilingVisible(false);
+  assert.equal(RoomTags.isCovered(h.a), false);
+  assert.equal(tagger.isCovered([A]), false, 'read now, no invalidate needed');
+  assert.equal(tagger.isCovered([RoomTags.OUTDOORS, A, B]), true, 'B is covered: a wall side along a terrace and a covered room keeps the covered rule');
+  h.b.setCeilingVisible(false);
+  assert.equal(tagger.isCovered([RoomTags.OUTDOORS, A, B]), false);
+});
+
 test('S7 (fix round 1, ruling T3-R4): the points outside a wall side: a wall of no length gives one finite point; along an arc wall each point is out of its side across the arc\'s outline, the outer side\'s beyond the circle, the inner side\'s within it', () => {
   const wall = new Wall(100, 100, 100, 100, 10, 250);
   const points = RoomTags.samplesOf(wall, 0, 2);

@@ -946,7 +946,31 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
 const unrollLoops = (text) => text.replace(/#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g,
   (match, start, end, snippet) => { let out = ''; for (let i = Number(start); i < Number(end); i++) out += snippet.replace(/\[\s*i\s*\]/g, `[ ${i} ]`).replace(/UNROLLED_LOOP_INDEX/g, i); return out; });
 
-test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun)', () => {
+test('ruling FW-11: setRoomTags takes whether the mesh is under a shown ceiling (a room\'s tag whose ceiling is visible): the material\'s own uniform roomCovered is 1 then, 0 by default and outdoors; a change of it alone gives the mesh another material of the same program', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const compile = (material) => {
+    const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+    material.onBeforeCompile(shader, null);
+    return shader.uniforms;
+  };
+  const terrace = make(new Appearance3D());
+  const indoors = make(new Appearance3D());
+  assert.equal(compile(terrace.material).roomCovered.value, 0, 'not covered until the lighting says so');
+  materials.setRoomTags(terrace, [3]);
+  materials.setRoomTags(indoors, [3], true);
+  assert.equal(compile(terrace.material).roomCovered.value, 0, 'a room\'s tag, not covered');
+  assert.equal(compile(indoors.material).roomCovered.value, 1);
+  assert.notEqual(terrace.material, indoors.material, 'two materials');
+  assert.equal(terrace.material.customProgramCacheKey(), indoors.material.customProgramCacheKey(), 'one program');
+  const before = indoors.material;
+  materials.setRoomTags(indoors, [3], true);
+  assert.equal(indoors.material, before, 'nothing changed: the same material');
+  materials.setRoomTags(indoors, [3], false);
+  assert.equal(indoors.material, terrace.material, 'the ceiling hidden: the terrace\'s material');
+});
+
+test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun); ruling FW-11: a room\'s tag only when its mesh is covered (roomCovered)', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const mesh = make(new Appearance3D());
@@ -981,9 +1005,11 @@ test('S7: a lamp lights its own room: in the loop over the point lights, after g
   assert.ok(!/lampRooms\[ i \]/.test(unrolled), 'every [ i ] written out');
   // the spot and directional lights (the sun) are not touched
   assert.equal(unrolled.split('lampRooms[').length - 1, 1 + 3, 'the declaration and the 3 point lights');
-  // ruling FW-2: in the loop over the directional lights, after getDirectionalLightInfo, the sun reaches a room's tag or -2 only while interiorSun is 1; outdoors always
+  // ruling FW-2, amended by FW-11: in the loop over the directional lights, after getDirectionalLightInfo, the sun reaches a covered room's mesh (roomCovered 1) or -2 only
+  // while interiorSun is 1; any other mesh (outdoors, a room whose ceiling is hidden) always
   assert.ok(text.includes('uniform float interiorSun;'));
-  const sunLine = 'directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );';
+  assert.ok(text.includes('uniform float roomCovered;'));
+  const sunLine = 'directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || roomCovered > 0.5 ) );';
   assert.ok(!sunLine.includes('}'), 'no brace');
   assert.equal(text.split(sunLine).length, 2, 'once');
   assert.ok(text.indexOf(sunLine) > text.indexOf('getDirectionalLightInfo( directionalLight, directLight );'));

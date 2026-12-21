@@ -39,7 +39,8 @@ const rendererOf = () => ({ toneMapping: 0, toneMappingExposure: 1, outputColorS
  * bases) and recording maps (ThreeSky.createOutput), each map made listed in `maps` (the renderer, the ground colour, the size, the texture, the mesh it was drawn with);
  * a clock and timers run by hand.
  */
-function setup({ place = MADRID, time = wall(2026, 6, 21, 12), settings, north = 0 } = {}) {
+/** `prepare(home)`: what the home holds before its lighting is made (a home opened from a file). */
+function setup({ place = MADRID, time = wall(2026, 6, 21, 12), settings, north = 0, prepare = () => {} } = {}) {
   const home = new Home();
   const compass = home.getCompass();
   compass.setLatitude(Math.fround(place.latitude * RADIANS));
@@ -74,6 +75,7 @@ function setup({ place = MADRID, time = wall(2026, 6, 21, 12), settings, north =
   HomeLighting.now = () => clock.now;
   HomeLighting.schedule = (callback, delay) => { clock.timers.push({ callback, delay }); return clock.timers.length; };
   HomeLighting.cancel = (handle) => { clock.timers[handle - 1].cancelled = true; };
+  prepare(home);
   const storage = storageOf(settings);
   const lighting = new HomeLighting(home, storage);
   const textures = new ThreeTextures(() => {});
@@ -1473,6 +1475,72 @@ test('ruling FW-2 (final review A, I2): at Low, which has no shadow map, the sun
       kit.lighting.dispose();
       kit.restore();
     }
+  }
+});
+
+test('ruling FW-11 (re-review of the fix wave): at Low the visitor\'s sun is kept off only the meshes of a room whose ceiling shows (roomCovered 1): a room with its ceiling hidden (a terrace) keeps it (0); its ceiling hidden, shown again, a room added over it with no ceiling and deleted give the meshes their flag at the next frame', () => {
+  const kit = roomKit(LOW);
+  try {
+    kit.home.setCamera(kit.observer);
+    kit.render();
+    const floor = () => compiled(kit.meshesOf(Room3D.FLOOR_PART)[0].material);
+    assert.equal(floor().interiorSun.value, 0, 'Low, the visitor\'s view');
+    assert.equal(floor().roomCovered.value, 1, 'A\'s ceiling shows');
+    kit.roomA.setCeilingVisible(false);
+    kit.render();
+    assert.equal(floor().roomCovered.value, 0, 'A\'s ceiling hidden: a terrace, in the sun');
+    kit.roomA.setCeilingVisible(true);
+    kit.render();
+    assert.equal(floor().roomCovered.value, 1, 'shown again');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+  const lamps = lampKit(LOW);
+  try {
+    lamps.render();
+    const foot = () => compiled(lamps.meshOf(lamps.footA).material).roomCovered.value;
+    assert.equal(foot(), 1, 'the foot of lamp a, in A');
+    const terrace = new Room(pageArray(page, [[100, 100], [300, 100], [300, 300], [100, 300]].map((p) => pageArray(page, p))));
+    terrace.setCeilingVisible(false);
+    lamps.home.addRoom(terrace);
+    lamps.render();
+    assert.equal(foot(), 0, 'on the terrace added over A');
+    lamps.home.deleteRoom(terrace);
+    lamps.render();
+    assert.equal(foot(), 1, 'the terrace deleted: in A again');
+  } finally {
+    lamps.lighting.dispose();
+    lamps.restore();
+  }
+});
+
+test('ruling FW-11: a home that holds its rooms before its lighting is made (a home opened from a file) has their ceilings listened to: hidden, the floor is no more covered; another change of the room gives no flag again; dispose lets them go', () => {
+  const room = new Room(pageArray(page, [[0, 0], [400, 0], [400, 400], [0, 400]].map((p) => pageArray(page, p))));
+  const kit = setup({ settings: LOW, prepare: (home) => home.addRoom(room) });
+  try {
+    kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    const room3D = new Room3D(room, kit.home, null, false, false);
+    kit.threeScene.setRoot(branch(room3D));
+    const observer = kit.home.getObserverCamera();
+    observer.setX(200);
+    observer.setY(200);
+    observer.setZ(170);
+    kit.home.setCamera(observer);
+    const render = () => kit.lighting.beforeRender(kit.renderer, kit.camera);
+    const floor = () => compiled(objects(kit.threeScene.scene, (o) => o.isMesh && kit.threeScene.getNode(o) === room3D.getChild(Room3D.FLOOR_PART))[0].material).roomCovered.value;
+    render();
+    assert.equal(floor(), 1);
+    room.setCeilingVisible(false);
+    render();
+    assert.equal(floor(), 0, 'heard although the room was there first');
+    const material = objects(kit.threeScene.scene, (o) => o.isMesh && kit.threeScene.getNode(o) === room3D.getChild(Room3D.FLOOR_PART))[0].material;
+    room.setName('Terrace');
+    render();
+    assert.equal(objects(kit.threeScene.scene, (o) => o.isMesh && kit.threeScene.getNode(o) === room3D.getChild(Room3D.FLOOR_PART))[0].material, material, 'the name changes nothing');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
   }
 });
 

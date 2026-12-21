@@ -78,6 +78,21 @@ class HomeLighting {
         }
         this.sceneChanged();
     };
+    /** A room's ceiling shown or hidden: the meshes of its tag are covered or no more (ruling FW-11); their tags stay. */
+    private readonly roomListener = (ev: PropertyChangeEvent): void => {
+        if (ev.getPropertyName() === "CEILING_VISIBLE") {
+            this.tagsDirty = true;
+        }
+    };
+    /** A room added or deleted: its ceiling is listened to, or no more, and the tags are given again. */
+    private readonly roomsListener = (ev: CollectionEvent<Room>): void => {
+        if (ev.getType() === CollectionEvent.Type.ADD) {
+            ev.getItem().addPropertyChangeListener(this.roomListener);
+        } else {
+            ev.getItem().removePropertyChangeListener(this.roomListener);
+        }
+        this.tagsDirty = true;
+    };
     /** A piece added to the home or to a group, or deleted: the lamps it holds are listened to, or no more. */
     private readonly furnitureListener = (ev: CollectionEvent<HomePieceOfFurniture>): void => {
         this.listenToLamps(ev.getItem(), ev.getType() === CollectionEvent.Type.ADD);
@@ -122,6 +137,10 @@ class HomeLighting {
         home.addLevelsListener(this.levelsListener);
         for (const level of home.getLevels()) {
             level.addPropertyChangeListener(this.levelListener);
+        }
+        home.addRoomsListener(this.roomsListener);
+        for (const room of home.getRooms()) {
+            room.addPropertyChangeListener(this.roomListener);
         }
         home.addFurnitureListener(this.furnitureListener);
         for (const piece of home.getFurniture()) {
@@ -229,7 +248,8 @@ class HomeLighting {
     }
 
     /**
-     * Returns true when the home's camera is the virtual visitor standing in a room whose ceiling shows (the room under its eye, {@link RoomTags.Tagger#roomAt}).
+     * Returns true when the home's camera is the virtual visitor standing in a room whose ceiling shows (the room under its eye, {@link RoomTags.Tagger#roomAt};
+     * {@link RoomTags.isCovered}, which also tells which meshes Low keeps the sun off, ruling FW-11).
      */
     private isIndoors(): boolean {
         const camera = this.home.getCamera();
@@ -237,7 +257,7 @@ class HomeLighting {
             return false;
         }
         const room = this.tagger.roomAt(camera.getX(), camera.getY(), camera.getZ());
-        return room != null && room.isCeilingVisible();
+        return room != null && RoomTags.isCovered(room);
     }
 
     /** Returns the number of environment maps made (a test reading, through <code>HTMLCanvas3D.getRenderInfo</code>). */
@@ -321,8 +341,8 @@ class HomeLighting {
             this.applyLevel(level);
         }
         if (this.materials != null) {
-            // Low has no shadow map: seen by the virtual visitor, the rooms' surfaces keep the interior fill alone, or the sun would shine through the walls
-            // (ruling FW-2); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as Medium's shadows do
+            // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
+            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as Medium's shadows do
             this.materials.setInteriorSun(level !== "low" || aerial);
         }
         let direction = look.toSun;
@@ -518,7 +538,9 @@ class HomeLighting {
         for (const id of Object.keys(this.meshes)) {
             const mesh = this.meshes[Number(id)];
             const owner = threeScene.ownerOf(mesh);
-            materials.setRoomTags(mesh, this.tagger.tagsOfItem(owner.item, owner.wallSide));
+            const tags = this.tagger.tagsOfItem(owner.item, owner.wallSide);
+            // under a shown ceiling: at Low the visitor's sun is kept off it (ruling FW-11)
+            materials.setRoomTags(mesh, tags, this.tagger.isCovered(tags));
             // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
             materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
             // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
@@ -683,6 +705,10 @@ class HomeLighting {
             this.home.removeLevelsListener(this.levelsListener);
             for (const level of this.home.getLevels()) {
                 level.removePropertyChangeListener(this.levelListener);
+            }
+            this.home.removeRoomsListener(this.roomsListener);
+            for (const room of this.home.getRooms()) {
+                room.removePropertyChangeListener(this.roomListener);
             }
             this.home.removeFurnitureListener(this.furnitureListener);
             for (const piece of this.home.getFurniture()) {

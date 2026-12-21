@@ -232,12 +232,17 @@ round). A smaller map at Low would need a cube render of our own.
   The projection changes with the sun, and a new projection draws the whole map (ShadowRegion). Opaque
   walls, rooms and pieces cast and receive (in the aerial view a room's ceiling, which that view does not show, does not cast: Task 3's
   pre-review fix); the ground receives; transparent surfaces neither cast nor receive; cutouts cast.
-- **Low's rooms get no sun** (ruling FW-2, final review A, I2): Low has no shadow map, so the sun would shine through the walls. At Low,
-  in the virtual visitor's view, the surfaces tagged with a room (a tag of 0 or more) or with "all" (-2, doors and windows) get no direct
-  light of the sun or the moon, only the interior fill (and the lamps, of which Low has none); the surfaces tagged outdoors (-1) keep the
-  sun. The shader's line, after `getDirectionalLightInfo`, has no brace (Three.js's unroll): `directLight.color *= float( interiorSun >
-  0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );`, the uniform `interiorSun` shared by the physical
-  materials, set at each frame: 1 at Medium and High and in the aerial view, 0 at Low in the visitor's view. The aerial view keeps the
+- **Low's covered rooms get no sun** (ruling FW-2, final review A, I2, narrowed by FW-11): Low has no shadow map, so the sun would shine
+  through the walls. At Low, in the virtual visitor's view, the surfaces tagged with a covered room (a room whose ceiling shows, the same
+  test as the visitor's indoors in 5.1: `RoomTags.isCovered`) or with "all" (-2, doors and windows) get no direct light of the sun or the
+  moon, only the interior fill (and the lamps, of which Low has none); the surfaces tagged outdoors (-1) or only with rooms whose ceiling
+  is hidden (a terrace, a patio, a garden drawn as a room), their furniture and the wall sides facing them, keep the sun. A mesh is
+  covered when one of its tags is a covered room (`RoomTags.Tagger#isCovered`): its material's own uniform `roomCovered` is 1 (a part of
+  the material's pool key; the program is the same). The lighting gives the flags again with the tags, after a room's ceiling is shown
+  or hidden and after a room is added or deleted. The shader's line, after `getDirectionalLightInfo`, has no brace (Three.js's unroll):
+  `directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || roomCovered > 0.5 ) );`, the uniform `interiorSun` shared by
+  the physical materials, set at each frame: 1 at Medium and High and in the aerial view, 0 at Low in the visitor's view. (Before FW-11
+  every room's tag lost the sun: a terrace's floor at Low fell to 0.184 against 0.921 at Medium; it is 0.921 now, the base's 0.945.) The aerial view keeps the
   sun in the rooms at Low: it draws no ceiling, so the sun comes in from above (Medium's shadows show it too), and without it the rooms
   seen from above fell to 22 % of the base's floor (0.086 against 0.384), against the 55 % target. Cost: no sun patch through a window
   at Low in the visitor's view (it needs a shadow map anyway); from above at Low the sun still lights the inner faces of the walls

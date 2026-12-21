@@ -35,6 +35,8 @@ namespace RoomTags {
     export class Tagger {
         private readonly home: Home;
         private readonly numbers: Record<string, number> = {};
+        /** The room of each number given ({@link #numberOf}). */
+        private readonly rooms: Record<number, Room> = {};
         private count = 0;
         private kept: Record<string, Kept> = {};
         private keptSides: Record<string, Kept> = {};
@@ -181,15 +183,33 @@ namespace RoomTags {
             return tags;
         }
 
+        /**
+         * Returns true when one of <code>tags</code> is the number of a room that covers what is in it ({@link isCovered}), read now: a ceiling shown or hidden needs
+         * no {@link #invalidate}. Outdoors, {@link ALL} and a number no room has are not covered (ruling FW-11).
+         */
+        public isCovered(tags: number[]): boolean {
+            return tags.some((tag: number): boolean => this.rooms[tag] !== undefined && isCovered(this.rooms[tag]));
+        }
+
         private numberOf(room: Room): number {
             const id = room.getId();
             let tag = this.numbers[id];
             if (tag === undefined) {
                 tag = this.count++;
                 this.numbers[id] = tag;
+                this.rooms[tag] = room;
             }
             return tag;
         }
+    }
+
+    /**
+     * Returns true when <code>room</code> covers what is in it: its ceiling shows. The virtual visitor in such a room is indoors (<code>HomeLighting</code>, the
+     * indoor exposure), and at Low its meshes get no sun, which Low's lack of shadows would let through the walls (ruling FW-2, narrowed by FW-11 to these rooms: a
+     * room with its ceiling hidden, a terrace or a patio, keeps the sun).
+     */
+    export function isCovered(room: Room): boolean {
+        return room.isCeilingVisible();
     }
 
     /** The tags kept for an item (a wall, for both of its sides, or a piece) and the key of what they were found with ({@link keyOf}). */

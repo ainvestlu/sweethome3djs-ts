@@ -120,6 +120,31 @@ test('(a) noon, Medium: the ground 100 cm on the far side of a 300 cm high wall 
   await guards.expectClean();
 });
 
+test('ruling FW-11: noon, a room with its ceiling hidden (a terrace) and the same room with its ceiling shown, seen by the virtual visitor: at Low the floor is within 10 % of Medium\'s, sunlit without a ceiling (Low draws no shadow, so its sun is only kept off covered rooms) and sun-free under one (Medium\'s ceiling shadows it)', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  const floors: Record<string, Record<string, number>> = { hidden: {}, shown: {} };
+  for (const settings of [MEDIUM, LOW]) {
+    await setLightingSettings(page, settings);
+    await openEditor(page);
+    await setSkyClock(page, '2026-06-21T12:00');
+    await build(page, 'walls([[0, 0], [400, 0], [400, 400], [0, 400]], 250); room([[0, 0], [400, 0], [400, 400], [0, 400]]).setCeilingVisible(false);');
+    // from the south side of the room, looking north and down at its middle, which the noon sun reaches over the south wall
+    await setCamera(page, 'observer', 200, 360, 170, Math.PI, 0.6);
+    for (const ceiling of ['hidden', 'shown']) {
+      // the ceiling shown in the same page: the lighting hears the change (ruling FW-11)
+      await page.evaluate(`window.application.getHomes()[0].getRooms()[0].setCeilingVisible(${ceiling === 'shown'})`);
+      await settle(page);
+      floors[ceiling][settings.quality] = patch(await picture(page), await pixelOf(page, 200, 0, 200));
+    }
+  }
+  const text = JSON.stringify(floors);
+  expect(floors.hidden.medium, `the sunlit floor is bright ${text}`).toBeGreaterThan(0.3);
+  for (const ceiling of ['hidden', 'shown']) {
+    expect(Math.abs(floors[ceiling].low - floors[ceiling].medium) / floors[ceiling].medium, `ceiling ${ceiling}: Low against Medium ${text}`).toBeLessThanOrEqual(0.1);
+  }
+  await guards.expectClean();
+});
+
 /** Rooms A (0..400 x 0..400) and B (400..800 x 0..400) with their ceilings, walls 250 cm high around them and between them, a lamp of `power` at A's centre, 150 cm up. */
 const TWO_ROOMS = (power: number): string => `
   walls([[0, 0], [800, 0], [800, 400], [0, 400]], 250);

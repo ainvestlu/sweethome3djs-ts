@@ -56,9 +56,9 @@ class ThreeMaterials {
      */
     public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false, toneMapping = true): ThreeMaterials.Surface {
         const tags = ThreeMaterials.tagsOf([ThreeMaterials.OUTDOORS]);
-        const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, tags);
+        const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, tags, false);
         this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
-            tags: tags, glow: null, casting: true, furniture: false});
+            tags: tags, covered: false, glow: null, casting: true, furniture: false});
         return made.shared.material;
     }
 
@@ -154,13 +154,16 @@ class ThreeMaterials {
     /**
      * Sets the room tags of <code>mesh</code> (the lighting design, section 7: a room's number, 0 or more, <code>-1</code> outdoors, <code>-2</code> lit by every lamp;
      * a wall side has up to 4 rooms, ruling T3-R4, and only the first 4 count): the light of the sky reaches a physical material with a room's tag or <code>-2</code>
-     * at the interior fill (ruling P-F6, T3-R5), and a lamp lights it when its room is one of the tags. A mesh the materials do not know changes nothing.
+     * at the interior fill (ruling P-F6, T3-R5), and a lamp lights it when its room is one of the tags. <code>covered</code>: one of the tags is a room whose ceiling
+     * shows (<code>RoomTags.Tagger#isCovered</code>), which keeps the sun off the mesh while {@link #setInteriorSun} says so (ruling FW-11). A mesh the materials do
+     * not know changes nothing.
      */
-    public setRoomTags(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, tags: number[]): void {
+    public setRoomTags(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, tags: number[], covered = false): void {
         const entry = this.entryOf(mesh);
         const kept = ThreeMaterials.tagsOf(tags);
-        if (entry !== undefined && entry.tags.join(",") !== kept.join(",")) {
+        if (entry !== undefined && (entry.tags.join(",") !== kept.join(",") || entry.covered !== covered)) {
             entry.tags = kept;
+            entry.covered = covered;
             this.assign(entry);
         }
     }
@@ -184,10 +187,10 @@ class ThreeMaterials {
     }
 
     /**
-     * Sets whether the sun lights the physical materials of a room's tag (0 or more) and those of {@link RoomTags.ALL} (doors and windows): true while the sun casts
-     * shadows (Medium and High) and in the aerial view, which draws no ceiling; false at Low in the virtual visitor's view, Low having no shadow map, so that the sun
-     * does not shine through the walls (ruling FW-2 of the lighting plan's final review, amending section 8): those surfaces keep the interior fill and the lamps,
-     * the outdoor ones the sun.
+     * Sets whether the sun lights the physical materials of a covered room ({@link #setRoomTags}: a room whose ceiling shows) and those of {@link RoomTags.ALL} (doors
+     * and windows): true while the sun casts shadows (Medium and High) and in the aerial view, which draws no ceiling; false at Low in the virtual visitor's view, Low
+     * having no shadow map, so that the sun does not shine through the walls (ruling FW-2 of the lighting plan's final review, amending section 8, narrowed by FW-11 to
+     * the covered rooms): those surfaces keep the interior fill and the lamps, the outdoor ones and those of a room with its ceiling hidden the sun.
      */
     public setInteriorSun(on: boolean): void {
         this.interiorSun.value = on ? 1 : 0;
@@ -442,12 +445,15 @@ class ThreeMaterials {
      *   so the fill is applied in the shader;
      * - in the loop over the point lights (<code>lights_fragment_begin</code>), after <code>getPointLightInfo</code>, the light of slot i is kept only when the slot's
      *   room (the shared uniform <code>lampRooms</code>, {@link #setLampRooms}) is one of the tags (ruling T3-R4), or the first tag is -2;
-     * - in the loop over the directional lights (the sun or the moon), after <code>getDirectionalLightInfo</code>, the light is kept for a room's tag or -2 only while
-     *   the shared uniform <code>interiorSun</code> is 1 ({@link #setInteriorSun}, ruling FW-2: none at Low); outdoors (-1) always. No brace in either line.
+     * - in the loop over the directional lights (the sun or the moon), after <code>getDirectionalLightInfo</code>, the light is kept for a covered mesh (the uniform
+     *   <code>roomCovered</code>, 1 when <code>covered</code>: under a shown ceiling, ruling FW-11) or -2 only while the shared uniform <code>interiorSun</code> is 1
+     *   ({@link #setInteriorSun}, ruling FW-2: none at Low in the visitor's view); any other mesh (outdoors, a room with its ceiling hidden) always. No brace in either
+     *   line.
      * Every tag has the same program (the tags are uniforms); a Three.js whose shader lacks the chunks, or whose loop has not the one line, stops here.
      */
-    private withRoomTag(material: ThreeTypes.MeshStandardMaterial, tags: number[]): ThreeTypes.MeshStandardMaterial {
+    private withRoomTag(material: ThreeTypes.MeshStandardMaterial, tags: number[], covered: boolean): ThreeTypes.MeshStandardMaterial {
         const roomTags = {value: new Float32Array(tags)};
+        const roomCovered = {value: covered ? 1 : 0};
         const lampRooms = this.lampRooms;
         const interiorSun = this.interiorSun;
         material.onBeforeCompile = (shader: ThreeMaterials.ShaderSource): void => {
@@ -467,9 +473,10 @@ class ThreeMaterials {
             shader.uniforms.roomTags = roomTags;
             shader.uniforms.lampRooms = lampRooms;
             shader.uniforms.interiorSun = interiorSun;
+            shader.uniforms.roomCovered = roomCovered;
             shader.fragmentShader = shader.fragmentShader
                 .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK
-                    + "\nuniform vec4 roomTags;\nuniform float interiorSun;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
+                    + "\nuniform vec4 roomTags;\nuniform float interiorSun;\nuniform float roomCovered;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
                 .split(ThreeMaterials.MAPS_CHUNK).join(ThreeMaterials.MAPS_CHUNK
                     + ThreeMaterials.INTERIOR_FILL_LINES)
                 .split(ThreeMaterials.LIGHTS_CHUNK).join(loops);
@@ -493,15 +500,15 @@ class ThreeMaterials {
     private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );";
     private static readonly DIRECTIONAL_LIGHT_LINE = "getDirectionalLightInfo( directionalLight, directLight );";
     /**
-     * The line after it: the sun (or the moon) reaches the meshes of a room and the doors and windows only while <code>interiorSun</code> is 1 (ruling FW-2), the
-     * outdoor ones always; no brace (Three.js's unroll).
+     * The line after it: the sun (or the moon) reaches the meshes under a shown ceiling (<code>roomCovered</code>, ruling FW-11) and the doors and windows only while
+     * <code>interiorSun</code> is 1 (ruling FW-2), the others (outdoors, a room with its ceiling hidden) always; no brace (Three.js's unroll).
      */
-    private static readonly INTERIOR_SUN_LINE = "directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );";
+    private static readonly INTERIOR_SUN_LINE = "directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || roomCovered > 0.5 ) );";
 
-    private instantiate(kind: ThreeMaterials.Kind, tags: number[]): ThreeMaterials.Surface {
+    private instantiate(kind: ThreeMaterials.Kind, tags: number[], covered: boolean): ThreeMaterials.Surface {
         switch (kind) {
             case "standard":
-                return this.withRoomTag(new Three.MeshStandardMaterial(), tags);
+                return this.withRoomTag(new Three.MeshStandardMaterial(), tags, covered);
             case "phong":
                 return ThreeMaterials.withoutFresnel(new Three.MeshPhongMaterial());
             case "lambert":
@@ -516,7 +523,7 @@ class ThreeMaterials {
     /** Gives the entry the pooled material of the values its appearance, its mesh and the ambient light have now. */
     private assign(entry: ThreeMaterials.Entry): void {
         const mesh = entry.mesh;
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.glow, entry.furniture);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.covered, entry.glow, entry.furniture);
         entry.kind = made.kind;
         if (mesh != null) {
             // the shadows (section 8): an opaque mesh casts and receives them, a cutout too, a transparent one neither; the ground (the mesh drawn with a depth bias) and a
@@ -550,7 +557,7 @@ class ThreeMaterials {
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
     private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null,
-            tags: number[], glow: ThreeMaterials.Glow | null = null, furniture = false): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+            tags: number[], covered: boolean, glow: ThreeMaterials.Glow | null = null, furniture = false): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
         const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
@@ -589,11 +596,11 @@ class ThreeMaterials {
         // the sky (it has no normals); in the physical mode a lit line is tone mapped as the triangles are, since it is lit by the same lights at the same exposure
         const toneMapped = lit && (geometry instanceof IndexedTriangleArray3D || (this.physical && toneMapping));
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
-            physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), ThreeMaterials.glowKey(glow),
+            physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), covered, ThreeMaterials.glowKey(glow),
                 relief.map((map: ThreeTypes.Texture): number => map.id).join(","), furniture] : "physical:false"].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
-            const material = this.instantiate(kind, tags);
+            const material = this.instantiate(kind, tags, covered);
             material.color.setRGB(color[0], color[1], color[2], Three.SRGBColorSpace);
             if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial || material instanceof Three.MeshStandardMaterial) {
                 // the ambient light is a light of the model: its colour is converted, as the material's, before they are multiplied
@@ -729,6 +736,8 @@ namespace ThreeMaterials {
         mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
         /** The 4 room tags of the mesh (section 7, ruling T3-R4), <code>OUTDOORS</code> and <code>NO_TAG</code> until they are set. */
         tags: number[];
+        /** Whether one of the tags is a room whose ceiling shows (ruling FW-11), false until the tags are set. */
+        covered: boolean;
         /** The glow of the mesh (section 6), <code>null</code> for none. */
         glow: Glow | null;
         /** Whether the mesh may cast shadows ({@link ThreeMaterials#setCasting}). */
