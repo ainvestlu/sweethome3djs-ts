@@ -158,6 +158,9 @@ export interface Place {
 
 /** The place the pictures are taken at (the lighting design, section 12). */
 export const MADRID: Place = { latitude: 40.4168, longitude: -3.7038, timeZone: 'Europe/Madrid', northDirection: 0 };
+/** The default compass of a new home (Compass's constructor: 51.466667 N, 0, UTC), and London (review Important 1 of the lighting plan, Task 2). */
+export const GREENWICH: Place = { latitude: 51.466667, longitude: 0, timeZone: 'UTC', northDirection: 0 };
+export const LONDON: Place = { latitude: 51.5074, longitude: -0.1278, timeZone: 'Europe/London', northDirection: 0 };
 
 /** The lighting settings of the bar's menu (LightingSettings.Values). */
 export interface LightingValues {

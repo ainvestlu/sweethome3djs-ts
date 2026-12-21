@@ -97,21 +97,35 @@ Every value of the look is a function of the sun's elevation e (degrees), linear
 | horizon (sRGB) | #060a18 | #1a2240 | #6a4a5e | #e08a52 | #f2b27a | #cfe0f2 | #bcd6f2 | #b4d0f0 |
 | sun colour (sRGB) | #ff6a20 | #ff6a20 | #ff6a20 | #ff8a3c | #ffb070 | #ffe0b8 | #fff1dc | #fff6ea |
 | sun intensity | 0 | 0 | 0 | 0.3 | 1.2 | 2.2 | 2.9 | 3.1 |
-| exposure | 1.9 | 1.8 | 1.6 | 1.35 | 1.2 | 1.1 | 1.0 | 1.0 |
 | environment intensity | 0.5 | 0.45 | 0.4 | 0.35 | 0.35 | 0.35 | 0.35 | 0.35 |
 | ground brightness | 0.02 | 0.03 | 0.06 | 0.15 | 0.3 | 0.45 | 0.55 | 0.6 |
 | ambient fill (albedo) | 0.03 | 0.03 | 0.02 | 0.01 | 0 | 0 | 0 | 0 |
 | haze density (1/cm) | 1.5e-5 | 1.5e-5 | 2.5e-5 | 3e-5 | 3e-5 | 2.5e-5 | 2e-5 | 2e-5 |
 
-Colours interpolate in linear RGB. The sky's radiance is linear(colour) / exposure, so that after exposure and tone mapping the sky
-shows the table's colour (Neutral leaves colours below 0.8 as they are). Sun and moon intensities are Three.js's (a white surface facing
-a light of intensity π shows white at exposure 1).
+Colours interpolate in linear RGB. The drawn sky's radiance is N⁻¹(linear(colour)) / exposure, where N⁻¹ undoes Three.js 0.187's Neutral
+tone mapping, so that after exposure and tone mapping the sky shows the table's colour. Neutral does not leave small values as they are: it
+subtracts 0.04 from every channel when the smallest is at least 0.08 (x - 6.25 x² below), and compresses from a peak of 0.76; N⁻¹ undoes
+both (the sun's halo is added after it, undone it would leave Neutral's gamut). With ACES Filmic the colours are not undone. Sun and moon
+intensities are Three.js's (a white surface facing a light of intensity π shows white at exposure 1).
+
+- **Exposure** (amended by Task 2's fix round, the controller's ruling on review Important 1; the table's former exposure row, 1.9 at
+  -18° to 1.0 by day, is gone). H(e), the light a horizontal surface facing the sky takes per unit of albedo before the exposure, in
+  the materials' units: sun intensity × max(0, sin e) / π × the sun's colour, plus environment intensity × (2/2.6 × zenith + 0.6/2.6 ×
+  horizon) (the gradient weighted by the cosine over the upper half, its exponent 0.6), plus ambient fill × #8090b0. The exposure is
+  K / luminance(H(max(e, 10°))), with K = (linear(0xA4) + 0.04) / linear(0xA8): a sunlit ground #a8a8a8 shows #a4a4a4, as the base's
+  3D view showed it at every hour, in every season (Greenwich at noon on 21 December, the default new home, as at noon in June: about
+  3.9 and 1.2). Under 10° (the table's first key of daylight: a blue horizon, the day's halo) the exposure keeps its value at 10°, so
+  dusk and the night darken by the light alone.
+- **White balance** (the same ruling: the ground within 10 levels of 164 in each of red, green and blue): every light (the sun, the
+  moon, the night floor, the environment map) is multiplied, per channel, by luminance(H) / H at max(e, 10°): the low winter sun's
+  ground is grey, not blue from the sky's share; under 10° it keeps its value, so the evening's colours show.
 
 - **The directional light** (ruling L-H): one Three.js `DirectionalLight`, the sun while e ≥ -4°, else the moon while it is above the
   horizon (colour #9fb4e6, intensity 0.3 · k · clamp(sin(moon elevation) / sin 10°, 0, 1)), else off. Both colours are multiplied by the
   home's light colour divided by 0xD0 per channel (Java's default 0xD0D0D0 gives 1; ruling L-N).
 - **Sky light** (ruling L-I): an environment map made by Three's `PMREMGenerator.fromScene` from a small sky scene (the upper half the
-  gradient, the lower half the home's ground colour × ground brightness, no sun disc: the directional light carries it), at the table's
+  gradient, its radiance the table's linear colours as they are, the lower half the home's ground colour × ground brightness, both times
+  the white balance, no sun disc: the directional light carries it), at the table's
   environment intensity. It replaces Weatherglass's hemisphere light (same job, one mechanism). It is made again when the sun or the moon
   moves, at most every 150 ms during a drag and once at its end; the old one is disposed.
 - **Interior fill:** surfaces inside a room (section 7) take the environment at 0.6 × (`INTERIOR_FILL`), so daylight rooms are dimmer
@@ -126,7 +140,7 @@ a light of intensity π shows white at exposure 1).
   **Plain colour**: today's sky, unchanged: the user's sky colour (3D view settings), or the sky texture when the home has one,
   drawn exactly as now. In both modes the light (sun, moon, environment, haze, exposure, shadows, lamps) comes from the model; the
   realistic sky's look is the table above, the plain sky's colour is the user's.
-- **Tone mapping:** Neutral by default, ACES Filmic as an option; the exposure from the table.
+- **Tone mapping:** Neutral by default, ACES Filmic as an option; the exposure keyed to H (above).
 - **Glow** (ruling L-B): the sun's and moon's halos in the sky, and the lamps' bulbs emissive (section 6). No post-processing chain.
 
 ### 5.2 Materials (ruling L-A)
@@ -187,8 +201,11 @@ or furniture positions, at most once per frame. Open-plan rooms drawn as two roo
 | Sun/moon shadow | none | map 2048, PCF radius 1 | map 4096, PCF radius 3 |
 | Lamp slots | 0 | 4 | 8 |
 | Lamp shadows | none | none | 2 nearest |
-| Environment map | 128 | 256 | 256 |
+| Environment map | 128 (drawn at 256) | 256 | 256 |
 | Pixel ratio | 1 | min(2, device) | min(2, device) |
+
+Three.js 0.187's `PMREMGenerator` makes no map under 256 (`MIN_SIZE`): Low's 128 is asked and drawn at 256, like Medium's (Task 2's fix
+round). A smaller map at Low would need a cube render of our own.
 
 - The sun's shadow camera is fitted to the home: the bounding sphere (centre c, radius r) of the walls, rooms and furniture of viewable
   levels plus 100 cm, placed at c + direction × (r + 100), orthographic ±r, near 1, far 2r + 200; bias -0.0005, normal bias 1.5. Opaque

@@ -2,7 +2,8 @@
 // the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 "Sky" (cited S5.1: the gradient from the horizon to the zenith with an exponent
 // 0.6 on the height, a haze band of 3 degrees, the sun disc of 0.5 degrees and radiance 40 / exposure with a halo 12 degrees wide, of strength 0.25 by day and 0.6 below
 // 6 degrees, the moon disc of 0.6 degrees lit as a sphere, radiance 1.2, with a faint halo; the sky light: an environment map made by PMREMGenerator.fromScene from the
-// gradient and the ground half, no sun disc) and section 4.3 (S4.3: about 2 500 stars hashed on a cube grid, turned by the sidereal angle around the pole, dimmed within
+// gradient and the ground half, no sun disc; as the fix round of Task 2 amended it: the sky's radiance the table's colour with Three.js's Neutral undone, divided by the
+// exposure, the sky light's radiance the table's colour as it is) and section 4.3 (S4.3: about 2 500 stars hashed on a cube grid, turned by the sidereal angle around the pole, dimmed within
 // 15 degrees of the moon by its illuminated fraction). What the GPU draws with the shader is the e2e suite's (tests/e2e/sky.spec.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -105,6 +106,8 @@ test('S5.1 (ruling P-F23): the halos: the sun\'s 12 degrees wide, strength 0.25 
   assert.equal(ThreeSky.SUN_RADIANCE, 40);
   assert.equal(ThreeSky.MOON_RADIANCE, 1.2);
   assert.ok(ThreeSky.MOON_HALO_STRENGTH > 0 && ThreeSky.MOON_HALO_STRENGTH < ThreeSky.DAY_HALO, 'the moon\'s halo is fainter than the sun\'s');
+  // the moon's halo is shown as the sky is: its strength divided by the exposure (0.15, what 0.08 showed at the night's former exposure 1.9); its disc is not
+  assert.equal(ThreeSky.MOON_HALO_STRENGTH, 0.15);
   close(ThreeSky.haloStrength(30), 0.25, 'day');
   close(ThreeSky.haloStrength(10), 0.25, '10 degrees');
   close(ThreeSky.haloStrength(8), (0.25 + 0.6) / 2, '8 degrees');
@@ -160,7 +163,11 @@ test('S5.1, the sky light: makeEnvironment calls PMREMGenerator.fromScene once o
     closeAll(call.uniforms[0].zenith, state.zenith, 'zenith');
     closeAll(call.uniforms[0].horizon, state.horizon, 'horizon');
     closeAll(call.uniforms[0].ground, [0.1, 0.2, 0.05], 'ground');
-    close(call.uniforms[0].exposure, state.exposure, 'exposure');
+    // the sky light's radiance is the table's colour as it is: no exposure
+    assert.equal(call.uniforms[0].exposure, undefined, 'no exposure');
+    assert.equal(material.uniforms.exposure, undefined);
+    assert.ok(material.fragmentShader.includes('(d.y >= 0.0 ? gradient(d) : ground) * balance'), 'the gradient as it is over the ground, times the white balance');
+    closeAll(call.uniforms[0].balance, state.whiteBalance, 'the white balance (S5.1 amended)');
     // the sphere is inside the cube camera's planes
     const position = call.meshes[0].geometry.getAttribute('position');
     const r = Math.hypot(position.getX(0), position.getY(0), position.getZ(0));
@@ -216,4 +223,36 @@ test('the generator of a real renderer is Three.js\'s PMREMGenerator; anything e
   } finally {
     page.Three = saved;
   }
+});
+
+test('S5.1 (amended): the sky shown with Neutral undone: setNeutral sets the uniform, the shader undoes Three.js 0.187\'s Neutral tone mapping (its offset and its compression) before dividing by the exposure', () => {
+  const sky = new ThreeSky();
+  const material = skyMaterial(sky);
+  assert.equal(material.uniforms.neutral.value, 1, 'Neutral by default');
+  sky.setNeutral(false);
+  assert.equal(material.uniforms.neutral.value, 0, 'ACES: left as it is');
+  sky.setNeutral(true);
+  assert.equal(material.uniforms.neutral.value, 1);
+  const shader = material.fragmentShader;
+  assert.ok(shader.includes('vec3 unNeutral(vec3 t)'));
+  // the gradient's colours undone, the sun's halo added after
+  assert.ok(shader.includes('vec3 sky = mix(table, unNeutral(table), neutral);'));
+  assert.ok(shader.indexOf('vec3 sky = mix(table, unNeutral(table), neutral);') < shader.indexOf('sky += sunColor * (sunHalo'));
+  assert.ok(shader.includes('vec3 radiance = sky / exposure;'));
+  assert.ok(shader.includes('MOON_HALO_STRENGTH * moonIlluminated * moonUp * exp(-moonAngle / MOON_HALO_WIDTH) / exposure'), 'the moon\'s halo shown as the sky');
+  assert.ok(shader.includes('vec3(MOON_RADIANCE * max(dot(normal, sunDirection), 0.0))'), 'the moon\'s disc not divided');
+  // the constants are Three.js's own (tonemapping_pars_fragment): the compression from 0.8 - 0.04, the desaturation 0.15, the offset 0.04 or x - 6.25 x x under 0.08
+  const neutral = page.Three.ShaderChunk.tonemapping_pars_fragment;
+  assert.ok(neutral.includes('const float StartCompression = 0.8 - 0.04;'));
+  assert.ok(neutral.includes('const float Desaturation = 0.15;'));
+  assert.ok(neutral.includes('float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;'));
+  assert.equal(page.Three.REVISION, '187');
+  for (const [name, value] of [['NEUTRAL_START', 0.76], ['NEUTRAL_DESATURATION', 0.15], ['NEUTRAL_TOP', 0.99]]) {
+    close(ThreeSky[name], value, name);
+    const match = new RegExp(`#define ${name} ([0-9.e-]+)`).exec(shader);
+    assert.ok(match !== null, `${name} is defined`);
+    close(Number(match[1]), value, name);
+  }
+  assert.ok(shader.includes('float x = m >= 0.04 ? m + 0.04 : sqrt(m / 6.25);'), 'the offset undone');
+  assert.ok(shader.includes('float before = d * d / (1.0 - shown) - d + NEUTRAL_START;'), 'the peak before the compression');
 });

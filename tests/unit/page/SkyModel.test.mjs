@@ -1,6 +1,8 @@
 // SkyModel (sh3djs/src/three/SkyModel.ts: the look of the home's 3D view as a function of the sun's elevation; the lighting plan, Task 2, step 1), against the
 // lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md: the table of section 5.1 (cited S5.1), the stars of section 4.3 (S4.3: none at -6 degrees,
-// all at -12) and the moon's light of section 5.1 (0.3 k clamp(sin e / sin 10 degrees, 0, 1)).
+// all at -12), the moon's light of section 5.1 (0.3 k clamp(sin e / sin 10 degrees, 0, 1)) and the exposure keyed to the light of a horizontal surface (section 5.1 as
+// the fix round of Task 2 amended it, the controller's ruling on review Important 1: a sunlit ground #a8a8a8 shows the base's #a4a4a4; from 10 degrees down the
+// exposure keeps its value).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
@@ -16,14 +18,13 @@ const TABLE = {
   horizon: ['#060a18', '#1a2240', '#6a4a5e', '#e08a52', '#f2b27a', '#cfe0f2', '#bcd6f2', '#b4d0f0'],
   sunColor: ['#ff6a20', '#ff6a20', '#ff6a20', '#ff8a3c', '#ffb070', '#ffe0b8', '#fff1dc', '#fff6ea'],
   sunIntensity: [0, 0, 0, 0.3, 1.2, 2.2, 2.9, 3.1],
-  exposure: [1.9, 1.8, 1.6, 1.35, 1.2, 1.1, 1.0, 1.0],
   environmentIntensity: [0.5, 0.45, 0.4, 0.35, 0.35, 0.35, 0.35, 0.35],
   groundBrightness: [0.02, 0.03, 0.06, 0.15, 0.3, 0.45, 0.55, 0.6],
   ambientFill: [0.03, 0.03, 0.02, 0.01, 0, 0, 0, 0],
   hazeDensity: [1.5e-5, 1.5e-5, 2.5e-5, 3e-5, 3e-5, 2.5e-5, 2e-5, 2e-5],
 };
 const COLOURS = ['zenith', 'horizon', 'sunColor'];
-const NUMBERS = ['sunIntensity', 'exposure', 'environmentIntensity', 'groundBrightness', 'ambientFill', 'hazeDensity'];
+const NUMBERS = ['sunIntensity', 'environmentIntensity', 'groundBrightness', 'ambientFill', 'hazeDensity'];
 /** The sRGB transfer function (IEC 61966-2-1), linear from a part 0 to 1. */
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
 const linearOf = (hex) => [1, 3, 5].map((at) => toLinear(parseInt(hex.substr(at, 2), 16) / 255));
@@ -48,12 +49,77 @@ test('S5.1: between two keys each value is linear in the elevation (at -3 degree
   close(high.sunIntensity, (2.9 + 3.1) / 2, 'half way from 25 to 60');
 });
 
-test('S5.1: clamped outside the keys: -30 degrees is the -18 key, 80 degrees the 60 key (the stars aside, S4.3)', () => {
+test('S5.1: clamped outside the keys: -30 degrees is the -18 key, 80 degrees the 60 key (the stars aside, S4.3; the exposure and the white balance follow the sine of the sun\'s elevation)', () => {
   const low = plain(SkyModel.at(-30));
   const first = plain(SkyModel.at(-18));
   assert.deepEqual(low, first);
-  assert.deepEqual(plain(SkyModel.at(80)), plain(SkyModel.at(60)));
-  assert.deepEqual(plain(SkyModel.at(90)), plain(SkyModel.at(60)));
+  const without = (state) => { const copy = plain(state); delete copy.exposure; delete copy.whiteBalance; return copy; };
+  assert.deepEqual(without(SkyModel.at(80)), without(SkyModel.at(60)));
+  assert.deepEqual(without(SkyModel.at(90)), without(SkyModel.at(60)));
+  assert.ok(SkyModel.at(90).exposure < SkyModel.at(60).exposure, 'a higher sun lights the ground more');
+});
+
+// S5.1 (amended): the light a horizontal surface facing the sky takes, per unit of albedo, in Three.js's units: the sun's intensity times sin e over PI times the
+// luminance of its colour; the sky's, the environment's intensity times the gradient weighted by the cosine over the upper half (the zenith's share 2 / 2.6 with the
+// gradient's exponent 0.6); the night floor's, the fill times the luminance of #8090b0.
+const Y = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+const mixed = (name, k, f) => linearOf(TABLE[name][k]).map((v, c) => v + (linearOf(TABLE[name][k + 1])[c] - v) * f);
+function horizontalRgb(e) {
+  const k = KEYS.findIndex((key, i) => i === KEYS.length - 2 || e <= KEYS[i + 1]);
+  const f = Math.max(0, Math.min(1, (e - KEYS[k]) / (KEYS[k + 1] - KEYS[k])));
+  const value = (name) => TABLE[name][k] + (TABLE[name][k + 1] - TABLE[name][k]) * f;
+  const sun = value('sunIntensity') * Math.max(0, Math.sin(e * RADIANS)) / Math.PI;
+  return [0, 1, 2].map((c) => sun * mixed('sunColor', k, f)[c] + value('environmentIntensity') * ((2 / 2.6) * mixed('zenith', k, f)[c] + (0.6 / 2.6) * mixed('horizon', k, f)[c])
+    + value('ambientFill') * linearOf('#8090b0')[c]);
+}
+const horizontal = (e) => Y(horizontalRgb(e));
+/** The key: the base's ground #a4a4a4 for #a8a8a8, before Neutral's offset of 0.04 (Three.js 0.187, tonemapping_pars_fragment). */
+const KEY = (toLinear(0xa4 / 255) + 0.04) / toLinear(0xa8 / 255);
+/** What Neutral draws (Three.js 0.187, NeutralToneMapping) of a grey under its compression, in sRGB levels. */
+const shown = (v) => { const x = v < 0.08 ? v - 6.25 * v * v : 0.04; const l = v - x; return 255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055); };
+
+test('S5.1 (amended): the light of a horizontal surface, the sun\'s, the sky\'s and the night floor\'s, at the keys and between them', () => {
+  for (const e of [-18, -4, -1, 0, 3, 10, 15.1, 25, 42.5, 60]) close(SkyModel.horizontalLight(e), horizontal(e), `at ${e} degrees`);
+  close(SkyModel.horizontalLight(90), horizontal(60) + 3.1 * (1 - Math.sin(60 * RADIANS)) / Math.PI * Y(linearOf('#fff6ea')), 'the sun at the zenith: the 60 key, its sine 1');
+  assert.equal(SkyModel.EXPOSURE_FROM, 10);
+  assert.equal(SkyModel.GRADIENT_EXPONENT, 0.6);
+  close(SkyModel.luminance([1, 1, 1]), 1, 'white');
+  for (const e of [-18, 0, 15.1, 60]) {
+    const rgb = SkyModel.horizontalColor(e);
+    horizontalRgb(e).forEach((v, c) => close(rgb[c], v, `the colour at ${e} degrees, part ${c}`));
+  }
+});
+
+test('S5.1 (amended): the white balance makes the light of a horizontal surface grey of its own luminance; under 10 degrees it keeps its value there', () => {
+  for (const e of [10, 15.1, 24, 57.3]) {
+    const balance = SkyModel.whiteBalanceAt(e);
+    const light = horizontalRgb(e);
+    light.forEach((v, c) => close(v * balance[c], horizontal(e), `balanced at ${e} degrees, part ${c}`));
+    assert.deepEqual([...SkyModel.at(e).whiteBalance], [...balance]);
+  }
+  // the low winter sun's light is bluer than its luminance (the sky's share): its blue lowered
+  assert.ok(SkyModel.whiteBalanceAt(15.1)[2] < 0.85, `${SkyModel.whiteBalanceAt(15.1)}`);
+  for (const e of [9, 3, -4, -18]) assert.deepEqual([...SkyModel.whiteBalanceAt(e)], [...SkyModel.whiteBalanceAt(10)], `at ${e} degrees`);
+});
+
+test('S5.1 (amended): the exposure is the key over the light of a horizontal surface, so that a sunlit ground #a8a8a8 shows #a4a4a4 (164) at every sun height from 10 degrees', () => {
+  for (const e of [10, 15.1, 22.4, 25, 57.3, 61.6, 75]) {
+    close(SkyModel.exposureAt(e), KEY / horizontal(e), `at ${e} degrees`);
+    close(SkyModel.at(e).exposure, SkyModel.exposureAt(e), `at(${e})`);
+    // the ground #a8a8a8 under that light, through Neutral: 164
+    close(shown(toLinear(0xa8 / 255) * horizontal(e) * SkyModel.exposureAt(e)), 164, `the ground at ${e} degrees`, 1e-6);
+  }
+  // a low winter sun gets a larger exposure than a high summer one
+  assert.ok(SkyModel.exposureAt(15.1) > 3 * SkyModel.exposureAt(60));
+});
+
+test('S5.1 (amended): under 10 degrees the exposure keeps its value there, so dusk (the sun at 3 degrees) and the night darken', () => {
+  const at10 = SkyModel.exposureAt(10);
+  for (const e of [9, 3, 0, -4, -12, -30]) close(SkyModel.exposureAt(e), at10, `at ${e} degrees`);
+  const ground = (e) => shown(toLinear(0xa8 / 255) * horizontal(e) * at10);
+  assert.ok(ground(3) < 140, `dusk: ${ground(3)}`);
+  assert.ok(ground(0) < ground(3) && ground(-4) < ground(0) && ground(-18) < ground(-4), 'darker and darker');
+  assert.ok(ground(-18) < 10, `the night: ${ground(-18)}`);
 });
 
 test('S4.3 (ruling P-F23): the stars show from a sun elevation of -6 degrees (none) to -12 (all), linear between, clamped', () => {

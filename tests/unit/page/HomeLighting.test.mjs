@@ -1,7 +1,8 @@
 // HomeLighting (sh3djs/src/three/HomeLighting.ts: the lighting of one home's 3D view; the lighting plan, Task 2, steps 4 and 5), against the lighting design,
 // docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 (cited S5.1: the directional light is the sun while its elevation is at least -4 degrees, else the
 // moon while it is up, else off, its colour times the home's light colour / 0xD0; the sky light, an environment map made again at most every 150 ms and once at the end;
-// the night floor, an ambient light #8090b0 at PI times the fill; the haze, FogExp2 of the horizon's colour; the tone mapping, Neutral or ACES, at the table's exposure;
+// the night floor, an ambient light #8090b0 at PI times the fill; the haze, FogExp2 of the horizon's colour; the tone mapping, Neutral or ACES, at the sky model's
+// exposure (amended by the fix round of Task 2: keyed to the light of a horizontal surface, so that a sunlit ground #a8a8a8 shows the base's 164);
 // the two sky modes), section 8 (S8: the environment map's size per quality, 128 at Low, 256 at Medium and High; Auto) and section 4.2 (the moon), and the
 // controller's rulings P-F5 (the background scene gets a copy of the light and the environment), P-F7 (the interface), P-F9 (a restored context).
 import test from 'node:test';
@@ -114,6 +115,9 @@ test('S5.1, ruling P-F7: configure makes the materials physical, builds none of 
     aces.lighting.configure(aces.renderer, aces.threeScene, aces.materials);
     assert.equal(aces.renderer.toneMapping, Three.ACESFilmicToneMapping);
     assert.equal(aces.lighting.getToneMapping(), 'aces');
+    // the sky undoes Neutral only under Neutral (S5.1 amended)
+    assert.equal(objects(aces.lighting.getSkyScene(), (o) => o.isMesh)[0].material.uniforms.neutral.value, 0);
+    assert.equal(objects(lighting.getSkyScene(), (o) => o.isMesh)[0].material.uniforms.neutral.value, 1);
     aces.lighting.dispose();
   } finally {
     kit.lighting.dispose();
@@ -133,10 +137,11 @@ test('S5.1: beforeRender at noon in Madrid: the light toward the sun with the su
     for (const scene of [threeScene.scene, threeScene.background]) {
       const [light] = objects(scene, (o) => o.isDirectionalLight);
       closeAll(toward(light), look.sun, 'toward the sun', 1e-5);
-      closeAll(rgb(light.color), look.state.sunColor, 'the sun\'s colour (light colour 0xD0D0D0: unchanged)');
+      // the sun's colour times the white balance (S5.1 amended), the light colour 0xD0D0D0 leaving it unchanged
+      closeAll(rgb(light.color), look.state.sunColor.map((v, c) => v * look.state.whiteBalance[c]), 'the sun\'s colour (light colour 0xD0D0D0: unchanged)');
       close(light.intensity, look.state.sunIntensity, 'intensity');
       const [fill] = objects(scene, (o) => o.isAmbientLight);
-      closeAll(rgb(fill.color), SkyModel.linearColor(SkyModel.AMBIENT_COLOR), 'the night floor\'s colour');
+      closeAll(rgb(fill.color), SkyModel.linearColor(SkyModel.AMBIENT_COLOR).map((v, c) => v * look.state.whiteBalance[c]), 'the night floor\'s colour');
       close(fill.intensity, Math.PI * look.state.ambientFill, 'the night floor');
       close(scene.environmentIntensity, look.state.environmentIntensity, 'environment intensity');
     }
@@ -166,10 +171,10 @@ test('S4.2, S5.1: at Madrid 2026-06-28 01:00 the light is the moon (elevation 18
     lighting.beforeRender(renderer, kit.camera);
     const [light] = objects(threeScene.scene, (o) => o.isDirectionalLight);
     closeAll(toward(light), look.moon.direction, 'toward the moon', 1e-5);
-    closeAll(rgb(light.color), SkyModel.linearColor(SkyModel.MOON_COLOR), 'the moon\'s colour');
+    closeAll(rgb(light.color), SkyModel.linearColor(SkyModel.MOON_COLOR).map((v, c) => v * SkyModel.whiteBalanceAt(10)[c]), 'the moon\'s colour, balanced as at 10 degrees');
     close(light.intensity, SkyModel.moonLight(look.moon.elevation, look.moon.illuminated), 'the moon\'s light');
     assert.ok(light.intensity > 0.2);
-    close(renderer.toneMappingExposure, 1.9, 'the night\'s exposure');
+    close(renderer.toneMappingExposure, SkyModel.exposureAt(10), 'the night\'s exposure: the one at 10 degrees (S5.1 amended)');
     const sky = objects(lighting.getSkyScene(), (o) => o.isMesh)[0];
     close(sky.material.uniforms.stars.value, 1, 'the stars');
     close(sky.material.uniforms.moonIlluminated.value, look.moon.illuminated, 'the moon\'s phase');
@@ -558,7 +563,7 @@ test('S5.1, ruling L-N (Review Focus 2): the light colour 0x806040 scales the su
       kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
       kit.lighting.beforeRender(kit.renderer, kit.camera);
       const look = lookOf(kit.home);
-      const base = look.elevation >= -4 ? look.state.sunColor : SkyModel.linearColor(SkyModel.MOON_COLOR);
+      const base = (look.elevation >= -4 ? look.state.sunColor : SkyModel.linearColor(SkyModel.MOON_COLOR)).map((v, c) => v * look.state.whiteBalance[c]);
       for (const scene of [kit.threeScene.scene, kit.threeScene.background]) {
         const [light] = objects(scene, (o) => o.isDirectionalLight);
         closeAll(rgb(light.color), [base[0] * 0x80 / 0xD0, base[1] * 0x60 / 0xD0, base[2] * 0x40 / 0xD0], 'scaled');
@@ -648,4 +653,54 @@ test('the seams: the clock is Date.now, a timer is setTimeout and cancelled by c
   const handle = HomeLighting.schedule(() => { ran++; }, 1);
   HomeLighting.cancel(handle);
   return new Promise((resolve) => setTimeout(() => { assert.equal(ran, 0); resolve(); }, 20));
+});
+
+// The controller's ruling on review Important 1 (the fix round of Task 2): the ground #a8a8a8 of a new home, under the default light colour #d0d0d0, shows within 10
+// levels of the base's 164 in daylight. The four cases of the review: Greenwich (the default compass: 51.466667 N, 0, UTC) 2026-12-21 12:00, Madrid 2026-12-21 12:00,
+// Madrid 2026-06-21 12:00, London 2026-06-21 13:00 (BST); then dusk (the sun at 3 degrees) and the night, which darken.
+const GREENWICH = { latitude: 51.466667, longitude: 0, zone: 'UTC' };
+const LONDON = { latitude: 51.5074, longitude: -0.1278, zone: 'Europe/London' };
+/** What Neutral (Three.js 0.187) draws of a grey v under its compression, in sRGB levels. */
+const neutralLevel = (v) => { const x = v < 0.08 ? v - 6.25 * v * v : 0.04; const l = v - x; return 255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055); };
+
+test('S5.1 (amended, the ruling on review Important 1): the exposure at the four daylight cases makes the ground #a8a8a8 show 164 within 10 levels; dusk and the night darken', () => {
+  const albedo = SkyModel.linear(0xa8 / 255);
+  const cases = [[GREENWICH, wall(2026, 12, 21, 12), 14, 16], [MADRID, wall(2026, 12, 21, 12), 20, 27], [MADRID, wall(2026, 6, 21, 12), 55, 62], [LONDON, wall(2026, 6, 21, 13), 58, 64]];
+  for (const [place, time, low, high] of cases) {
+    const kit = setup({ place, time });
+    try {
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      kit.lighting.beforeRender(kit.renderer, kit.camera);
+      const { elevation } = lookOf(kit.home);
+      assert.ok(elevation > low && elevation < high, `${place.zone} sun ${elevation}`);
+      close(kit.renderer.toneMappingExposure, SkyModel.exposureAt(elevation), 'the exposure of the sun\'s elevation');
+      // each of red, green and blue: the light of a horizontal surface times the white balance of the sun now, the light colour #d0d0d0 leaving it as it is
+      const balance = SkyModel.at(elevation).whiteBalance;
+      const light = SkyModel.horizontalColor(elevation);
+      for (let c = 0; c < 3; c++) {
+        const level = neutralLevel(albedo * light[c] * balance[c] * kit.renderer.toneMappingExposure);
+        assert.ok(Math.abs(level - 164) <= 10, `${place.zone} ${elevation}, part ${c}: ${level}`);
+      }
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+  // dusk: the sun at 3 degrees (Madrid, 2026-06-21 21:24 CEST); the night: 2026-06-28 01:00. The exposure is the one at 10 degrees, the ground darker
+  const atTen = SkyModel.exposureAt(10);
+  for (const [time, low, high, darkest] of [[wall(2026, 6, 21, 21, 24), 2, 4, 140], [wall(2026, 6, 28, 1), -40, -20, 10]]) {
+    const kit = setup({ time });
+    try {
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      kit.lighting.beforeRender(kit.renderer, kit.camera);
+      const { elevation } = lookOf(kit.home);
+      assert.ok(elevation > low && elevation < high, `sun ${elevation}`);
+      close(kit.renderer.toneMappingExposure, atTen, 'the exposure kept from 10 degrees');
+      const level = neutralLevel(albedo * SkyModel.horizontalLight(elevation) * atTen);
+      assert.ok(level < darkest, `the ground at ${elevation}: ${level}`);
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
 });

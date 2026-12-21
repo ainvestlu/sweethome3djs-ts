@@ -8449,12 +8449,12 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 374,
-      "total": 374
+      "covered": 380,
+      "total": 380
     },
     "branches": {
-      "covered": 69,
-      "total": 70
+      "covered": 70,
+      "total": 71
     },
     "functions": {
       "covered": 31,
@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/three/SkyModel.ts": {
     "lines": {
-      "covered": 118,
-      "total": 118
+      "covered": 187,
+      "total": 187
     },
     "branches": {
-      "covered": 12,
-      "total": 12
+      "covered": 20,
+      "total": 20
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
@@ -8614,16 +8614,16 @@
   },
   "sh3djs/src/three/ThreeSky.ts": {
     "lines": {
-      "covered": 359,
-      "total": 359
+      "covered": 397,
+      "total": 397
     },
     "branches": {
-      "covered": 27,
-      "total": 28
+      "covered": 30,
+      "total": 31
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

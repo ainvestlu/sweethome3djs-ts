@@ -7,8 +7,9 @@
  */
 
 /**
- * The sky: a scene of one sphere around the background pass's camera, whose shader draws the sky the sky model gives (the colours of the table divided by the exposure,
- * so that the tone mapping shows them as the table has them), and the environment map made from a second scene of the same gradient over the ground, with no sun.
+ * The sky: a scene of one sphere around the background pass's camera, whose shader draws the sky the sky model gives (the colours of the table, the Neutral tone
+ * mapping undone, divided by the exposure, so that the tone mapping shows them as the table has them), and the environment map made from a second scene of the same
+ * gradient over the ground, with no sun: the light of the sky, whose radiance is the table's colours as they are, times the white balance.
  */
 class ThreeSky {
     /** The sky's scene, drawn by the background pass before the background when the home has no sky texture. */
@@ -38,7 +39,8 @@ class ThreeSky {
                 latitude: {value: 0},
                 north: {value: new Three.Vector3(0, 0, -1)},
                 east: {value: new Three.Vector3(1, 0, 0)},
-                exposure: {value: 1}
+                exposure: {value: 1},
+                neutral: {value: 1}
             },
             vertexShader: ThreeSky.VERTEX_SHADER,
             fragmentShader: ThreeSky.skyShader(),
@@ -54,7 +56,7 @@ class ThreeSky {
                 zenith: {value: new Three.Vector3()},
                 horizon: {value: new Three.Vector3()},
                 ground: {value: new Three.Vector3()},
-                exposure: {value: 1}
+                balance: {value: new Three.Vector3(1, 1, 1)}
             },
             vertexShader: ThreeSky.VERTEX_SHADER,
             fragmentShader: ThreeSky.environmentShader(),
@@ -92,7 +94,15 @@ class ThreeSky {
         const environment = this.environmentMaterial.uniforms;
         ThreeSky.set(environment.zenith.value, state.zenith);
         ThreeSky.set(environment.horizon.value, state.horizon);
-        environment.exposure.value = state.exposure;
+        ThreeSky.set(environment.balance.value, state.whiteBalance);
+    }
+
+    /**
+     * Tells the sky the tone mapping that draws it: Three.js's Neutral (<code>neutral</code> true), whose offset and compression the sky's shader undoes so that the
+     * sky shows the table's colours, or ACES Filmic, which it leaves as it is.
+     */
+    public setNeutral(neutral: boolean): void {
+        this.skyMaterial.uniforms.neutral.value = neutral ? 1 : 0;
     }
 
     /**
@@ -184,7 +194,8 @@ class ThreeSky {
         return [["SUN_RADIUS", ThreeSky.SUN_RADIUS], ["SUN_RADIANCE", ThreeSky.SUN_RADIANCE], ["SUN_HALO_WIDTH", ThreeSky.SUN_HALO_WIDTH],
             ["MOON_RADIUS", ThreeSky.MOON_RADIUS], ["MOON_RADIANCE", ThreeSky.MOON_RADIANCE], ["MOON_HALO_WIDTH", ThreeSky.MOON_HALO_WIDTH],
             ["MOON_HALO_STRENGTH", ThreeSky.MOON_HALO_STRENGTH], ["MOON_DIMMING", ThreeSky.MOON_DIMMING], ["STAR_GRID", ThreeSky.STAR_GRID],
-            ["STAR_PROBABILITY", ThreeSky.STAR_PROBABILITY], ["STAR_RADIUS", ThreeSky.STAR_RADIUS], ["STAR_MINIMUM", ThreeSky.STAR_MINIMUM]]
+            ["STAR_PROBABILITY", ThreeSky.STAR_PROBABILITY], ["STAR_RADIUS", ThreeSky.STAR_RADIUS], ["STAR_MINIMUM", ThreeSky.STAR_MINIMUM],
+            ["NEUTRAL_START", ThreeSky.NEUTRAL_START], ["NEUTRAL_TOP", ThreeSky.NEUTRAL_TOP], ["NEUTRAL_DESATURATION", ThreeSky.NEUTRAL_DESATURATION]]
             .map((define: (string | number)[]): string => "#define " + define[0] + " " + ThreeSky.float(Number(define[1])) + "\n").join("")
             + "#define MOON_COLOR vec3(" + linearMoon + ")\n";
     }
@@ -193,7 +204,7 @@ class ThreeSky {
     private static gradient(): string {
         return "#define HAZE_BAND " + ThreeSky.float(ThreeSky.HAZE_BAND) + "\n"
             + "#define GRADIENT_EXPONENT " + ThreeSky.float(ThreeSky.GRADIENT_EXPONENT) + "\n"
-            + "uniform vec3 zenith;\nuniform vec3 horizon;\nuniform float exposure;\nvarying vec3 vDirection;\n"
+            + "uniform vec3 zenith;\nuniform vec3 horizon;\nvarying vec3 vDirection;\n"
             + "vec3 gradient(vec3 d) {\n"
             + "  float band = sin(HAZE_BAND);\n"
             + "  float height = clamp((d.y - band) / (1.0 - band), 0.0, 1.0);\n"
@@ -203,6 +214,24 @@ class ThreeSky {
 
     private static skyShader(): string {
         return ThreeSky.defines() + ThreeSky.gradient()
+            + "uniform float exposure;\nuniform float neutral;\n"
+            // the radiance that Three.js's Neutral tone mapping (tonemapping_pars_fragment, Three.js 0.187) draws as the colour t: its compression above
+            // NEUTRAL_START undone (the peak before it, then the desaturation), then its offset (0.04, or x - 6.25 x x under 0.08)
+            + "vec3 unNeutral(vec3 t) {\n"
+            + "  vec3 c = max(t, vec3(0.0));\n"
+            + "  float peak = max(c.r, max(c.g, c.b));\n"
+            + "  if (peak >= NEUTRAL_START) {\n"
+            + "    float shown = min(peak, NEUTRAL_TOP);\n"
+            + "    c *= shown / peak;\n"
+            + "    float d = 1.0 - NEUTRAL_START;\n"
+            + "    float before = d * d / (1.0 - shown) - d + NEUTRAL_START;\n"
+            + "    float g = 1.0 - 1.0 / (NEUTRAL_DESATURATION * (before - shown) + 1.0);\n"
+            + "    c = max((c - g * shown) / (1.0 - g), vec3(0.0)) * (before / shown);\n"
+            + "  }\n"
+            + "  float m = min(c.r, min(c.g, c.b));\n"
+            + "  float x = m >= 0.04 ? m + 0.04 : sqrt(m / 6.25);\n"
+            + "  return c + (x < 0.08 ? x - 6.25 * x * x : 0.04);\n"
+            + "}\n"
             + "uniform vec3 sunColor;\nuniform vec3 sunDirection;\nuniform float sunVisible;\nuniform float sunHalo;\n"
             + "uniform vec3 moonDirection;\nuniform float moonIlluminated;\nuniform float stars;\nuniform float siderealAngle;\nuniform float latitude;\n"
             + "uniform vec3 north;\nuniform vec3 east;\n"
@@ -243,7 +272,9 @@ class ThreeSky {
             + "}\n"
             + "void main() {\n"
             + "  vec3 d = normalize(vDirection);\n"
-            + "  vec3 sky = gradient(d);\n"
+            // the table's colours with Neutral undone; the sun's halo, a glow over them, is not (undone, a colour past Neutral's white would turn pink)
+            + "  vec3 table = gradient(d);\n"
+            + "  vec3 sky = mix(table, unNeutral(table), neutral);\n"
             + "  float sunChord = length(d - sunDirection);\n"
             + "  float sunAngle = 2.0 * asin(min(sunChord * 0.5, 1.0));\n"
             + "  sky += sunColor * (sunHalo * sunVisible * exp(-sunAngle / SUN_HALO_WIDTH));\n"
@@ -251,7 +282,7 @@ class ThreeSky {
             + "  float moonUp = step(0.0, moonDirection.y);\n"
             + "  float moonChord = length(d - moonDirection);\n"
             + "  float moonAngle = 2.0 * asin(min(moonChord * 0.5, 1.0));\n"
-            + "  radiance += MOON_COLOR * (MOON_HALO_STRENGTH * moonIlluminated * moonUp * exp(-moonAngle / MOON_HALO_WIDTH));\n"
+            + "  radiance += MOON_COLOR * (MOON_HALO_STRENGTH * moonIlluminated * moonUp * exp(-moonAngle / MOON_HALO_WIDTH) / exposure);\n"
             + "  if (d.y > 0.0) {\n"
             + "    vec3 behind = radiance;\n"
             + "    if (stars > 0.0) {\n"
@@ -277,10 +308,10 @@ class ThreeSky {
 
     private static environmentShader(): string {
         return ThreeSky.gradient()
-            + "uniform vec3 ground;\n"
+            + "uniform vec3 ground;\nuniform vec3 balance;\n"
             + "void main() {\n"
             + "  vec3 d = normalize(vDirection);\n"
-            + "  gl_FragColor = vec4(d.y >= 0.0 ? gradient(d) / exposure : ground, 1.0);\n"
+            + "  gl_FragColor = vec4((d.y >= 0.0 ? gradient(d) : ground) * balance, 1.0);\n"
             + "}\n";
     }
 
@@ -301,8 +332,8 @@ namespace ThreeSky {
     export const NEAR = 0.1;
     export const FAR = 100;
 
-    /** The gradient: the exponent on the height, and the band at the horizon that has the horizon's colour (section 5.1). */
-    export const GRADIENT_EXPONENT = 0.6;
+    /** The gradient: the exponent on the height (the sky model's), and the band at the horizon that has the horizon's colour (section 5.1). */
+    export const GRADIENT_EXPONENT = SkyModel.GRADIENT_EXPONENT;
     export const HAZE_BAND = 3 * TO_RADIANS;
     /** The sun's disc: its drawn radius and its radiance before the exposure divides it (section 5.1). */
     export const SUN_RADIUS = 0.5 * TO_RADIANS;
@@ -316,11 +347,18 @@ namespace ThreeSky {
     export const DAY_HALO_FROM = 10;
     /** The sun elevation (degrees) from which the sun shows, as its light (section 5.1). */
     export const SUN_SHOWN_FROM = -4;
-    /** The moon's disc: its drawn radius and its radiance (section 5.1); its faint halo (ruling of Task 2). */
+    /**
+     * The moon's disc: its drawn radius and its radiance, not divided by the exposure (section 5.1); its faint halo, a colour shown as the sky's, divided by the
+     * exposure (ruling of Task 2; its fix round: 0.15 shown, what the halo of 0.08 showed at the night's former exposure, 1.9).
+     */
     export const MOON_RADIUS = 0.6 * TO_RADIANS;
     export const MOON_RADIANCE = 1.2;
     export const MOON_HALO_WIDTH = 4 * TO_RADIANS;
-    export const MOON_HALO_STRENGTH = 0.08;
+    export const MOON_HALO_STRENGTH = 0.15;
+    /** Three.js 0.187's Neutral tone mapping: where its compression starts, the top of a colour the sky's shader undoes (just under white), its desaturation. */
+    export const NEUTRAL_START = 0.76;
+    export const NEUTRAL_TOP = 0.99;
+    export const NEUTRAL_DESATURATION = 0.15;
     /** The angle around the moon within which it dims the stars (section 4.3). */
     export const MOON_DIMMING = 15 * TO_RADIANS;
     /** The stars (section 4.3): a cube grid of STAR_GRID x STAR_GRID cells a face, a star in a part of them (about 2 500 in all), their drawn radius and the light of the faintest. */

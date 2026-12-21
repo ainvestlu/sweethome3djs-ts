@@ -471,8 +471,11 @@ HomeComponent3D.prototype.dispose = function() {
     this.preferences.removePropertyChangeListener("UNIT", this.preferencesChangeListener);
     this.preferences.removePropertyChangeListener("DEFAULT_FONT_NAME", this.preferencesChangeListener);
   }
-  this.lighting.removeChangeListener(this.lightingListener);
-  this.lighting.dispose();
+  // no lighting when the 3D view could not be made (no WebGL 2)
+  if (this.lighting != null) {
+    this.lighting.removeChangeListener(this.lightingListener);
+    this.lighting.dispose();
+  }
   this.canvas3D.clear();
 }
 

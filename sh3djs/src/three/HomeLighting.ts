@@ -56,8 +56,6 @@ class HomeLighting {
         this.storage = storage;
         this.settings = LightingSettings.read(storage);
         this.look = this.lookNow(HomeLighting.keyOf(home));
-        HomeLighting.setColor(this.fill.color, SkyModel.linearColor(SkyModel.AMBIENT_COLOR));
-        this.backgroundFill.color.copy(this.fill.color);
         home.addPropertyChangeListener("CAMERA", this.changed);
         for (const camera of [home.getTopCamera(), home.getObserverCamera()]) {
             camera.addPropertyChangeListener("TIME", this.changed);
@@ -190,17 +188,21 @@ class HomeLighting {
         }
         const lightColor = this.home.getEnvironment().getLightColor();
         const scale = [(lightColor >> 16) & 0xFF, (lightColor >> 8) & 0xFF, lightColor & 0xFF];
+        const balance = state.whiteBalance;
         for (const light of [this.sun, this.backgroundSun]) {
             light.position.set(direction[0], direction[1], direction[2]);
-            light.color.setRGB(color[0] * scale[0] / HomeLighting.LIGHT_COLOR_UNIT, color[1] * scale[1] / HomeLighting.LIGHT_COLOR_UNIT,
-                color[2] * scale[2] / HomeLighting.LIGHT_COLOR_UNIT);
+            light.color.setRGB(color[0] * balance[0] * scale[0] / HomeLighting.LIGHT_COLOR_UNIT, color[1] * balance[1] * scale[1] / HomeLighting.LIGHT_COLOR_UNIT,
+                color[2] * balance[2] * scale[2] / HomeLighting.LIGHT_COLOR_UNIT);
             light.intensity = intensity;
             // the scenes' world matrices are updated by hand (ThreeScene): the light's own
             light.updateMatrixWorld(true);
             light.target.updateMatrixWorld(true);
         }
-        this.fill.intensity = Math.PI * state.ambientFill;
-        this.backgroundFill.intensity = this.fill.intensity;
+        const ambient = SkyModel.linearColor(SkyModel.AMBIENT_COLOR);
+        for (const fill of [this.fill, this.backgroundFill]) {
+            fill.color.setRGB(ambient[0] * balance[0], ambient[1] * balance[1], ambient[2] * balance[2]);
+            fill.intensity = Math.PI * state.ambientFill;
+        }
         // the haze is applied after the tone mapping, in the output's colours: the horizon's own colour
         HomeLighting.setColor(this.fog.color, state.horizon);
         this.fog.density = state.hazeDensity;
@@ -278,6 +280,7 @@ class HomeLighting {
     private setRendererLook(renderer: HTMLCanvas3D.Renderer, state: SkyModel.State): void {
         renderer.toneMapping = this.settings.toneMapping === "aces" ? Three.ACESFilmicToneMapping : Three.NeutralToneMapping;
         renderer.toneMappingExposure = state.exposure;
+        this.sky.setNeutral(this.settings.toneMapping !== "aces");
     }
 
     /**
@@ -348,7 +351,10 @@ namespace HomeLighting {
     export const SUN_LIGHT_FROM = -4;
     /** The channel value of the home's light colour that leaves the light as it is (Java's default 0xD0D0D0, ruling L-N). */
     export const LIGHT_COLOR_UNIT = 0xD0;
-    /** The environment map's size at each quality (section 8). */
+    /**
+     * The environment map's size asked at each quality (section 8). Three.js 0.187's <code>PMREMGenerator</code> makes no map under 256 (its MIN_SIZE): Low's
+     * 128 is drawn at 256, as Medium's.
+     */
     export const ENVIRONMENT_SIZE: Readonly<Record<LightingSettings.Level, number>> = {low: 128, medium: 256, high: 256};
     /** The time (ms) at least between two environment maps (section 5.1). */
     export const ENVIRONMENT_THROTTLE = 150;
