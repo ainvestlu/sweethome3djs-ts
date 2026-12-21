@@ -195,7 +195,14 @@ test('Task 6 fix round 1: all of the map is drawn when the light or its shadow c
   kit.light.shadow.mapSize.set(500, 500);
   assert.equal(kit.prepare(), 'all', 'another width');
   kit.drawn();
+  mesh.position.x = 15;
+  mesh.updateMatrixWorld(true);
+  assert.equal(kit.prepare(), 'part');
+  assert.ok(mesh.layers.isEnabled(LAYER));
   kit.region.forget();
+  assert.ok(!mesh.layers.isEnabled(LAYER), 'forgotten: the casters of the last part let go (fix round 1, the 50 openings and closings)');
+  assert.equal(kit.region.casters, null, 'and what the map held');
+  kit.drawn();
   assert.equal(kit.prepare(), 'all', 'forgotten');
   kit.drawn();
   kit.light.shadow.mapSize.set(1000, 1000);

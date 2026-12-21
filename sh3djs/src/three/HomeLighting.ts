@@ -643,6 +643,7 @@ class HomeLighting {
             this.slots = [];
             this.level = null;
             this.meshes = {};
+            this.shadowRegion.forget();
             this.materials = null;
             threeScene.scene.fog = null;
             threeScene.background.fog = null;

@@ -8449,8 +8449,8 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 790,
-      "total": 790
+      "covered": 791,
+      "total": 791
     },
     "branches": {
       "covered": 181,
@@ -8746,12 +8746,12 @@
   },
   "sh3djs/src/three/ShadowRegion.ts": {
     "lines": {
-      "covered": 346,
-      "total": 346
+      "covered": 354,
+      "total": 354
     },
     "branches": {
-      "covered": 134,
-      "total": 135
+      "covered": 135,
+      "total": 136
     },
     "functions": {
       "covered": 15,

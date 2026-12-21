@@ -1109,6 +1109,13 @@ test('Task 6 fix round 1 (the speed bench, an edit at Medium): a moved shape ask
     assert.equal(lighting.getShadowParts(), 1, 'all of it');
     assert.equal(sun.shadow.map.scissorTest, false);
     assert.ok(!moved.layers.isEnabled(ShadowRegion.LAYER));
+    drawn();
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 20, 0, 0, 1]);
+    kit.render();
+    assert.ok(moved.layers.isEnabled(ShadowRegion.LAYER));
+    lighting.release();
+    assert.ok(!moved.layers.isEnabled(ShadowRegion.LAYER), 'released: the region lets go of the scene\'s meshes, as the lighting does (a closed home kept them)');
+    assert.equal(lighting.shadowRegion.casters, null);
   } finally {
     kit.lighting.dispose();
     kit.restore();

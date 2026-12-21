@@ -25,9 +25,17 @@ class ShadowRegion {
     private flagged: (ThreeTypes.Mesh | ThreeTypes.LineSegments)[] = [];
     private parts = 0;
 
-    /** Forgets what the map holds (its graphics context was lost): the next drawing draws all of it. */
+    /**
+     * Forgets what the map holds (its graphics context was lost, or the lighting let go of its scene): the next drawing draws all of it; the meshes of the last
+     * drawing of a part lose their layer, and none is kept (a closed home's view is kept by the page, and its lighting with it).
+     */
     public forget(): void {
         this.casters = null;
+        this.map = null;
+        for (const mesh of this.flagged) {
+            mesh.layers.disable(ShadowRegion.LAYER);
+        }
+        this.flagged = [];
     }
 
     /** Returns the number of drawings of a part of the map (a test reading, through <code>HomeLighting.getShadowParts</code>). */
