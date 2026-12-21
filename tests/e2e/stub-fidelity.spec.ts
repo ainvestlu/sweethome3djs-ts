@@ -52,10 +52,14 @@ for (const fidelityCase of fidelity.CASES) {
     const blocked = fidelityCase.cspBlocked;
     if (blocked !== undefined) {
       // the page's Content-Security-Policy refuses the request, which the browser answers as it answers an unreachable server (a network error): the
-      // reports of that URL are the case's own, so they are taken out of the guard's list (and must be there)
-      guards.cspViolations.push(...await takeCspReports());
-      const own = guards.cspViolations.filter((violation) => violation.includes(blocked));
-      expect(own.length, 'the Content-Security-Policy refused the request').toBeGreaterThan(0);
+      // reports of that URL are the case's own, so they are taken out of the guard's list (and must be there). There are two: the page's listener sees the violation at
+      // once, and the browser posts its report to the router's collector (report-uri) on its own time, which under load came after the check and failed the guard
+      // (`report connect-src blocked ...`): both are waited for
+      await expect.poll(async () => {
+        guards.cspViolations.push(...await takeCspReports());
+        const own = guards.cspViolations.filter((violation) => violation.includes(blocked));
+        return [own.some((violation) => !violation.startsWith('report ')), own.some((violation) => violation.startsWith('report '))];
+      }, 'the Content-Security-Policy refused the request: [seen by the page, reported to the collector]').toEqual([true, true]);
       guards.cspViolations.splice(0, guards.cspViolations.length, ...guards.cspViolations.filter((violation) => !violation.includes(blocked)));
       // and the console error the browser writes for it
       const consoleOwn = guards.consoleErrors.filter((text) => text.includes(blocked));
