@@ -62,7 +62,7 @@ test('Task 6 fix round 1: the first drawing draws all of the map; the light no l
   assert.equal(kit.region.getParts(), 0);
 });
 
-test('Task 6 fix round 1: a caster moved draws the rectangle its square covered and covers, from the sphere around its points, 2 pixels around; only the casters that reach it, seen by the shadow camera alone; the next drawing puts it all back', () => {
+test('Task 6 fix round 1: a caster moved draws the rectangle its square covered and covers, from its box (fix round 2), 2 pixels around; only the casters that reach it, seen by the shadow camera alone; the next drawing puts it all back', () => {
   const kit = sunKit();
   const moved = square(kit, 100, 100);
   const near = square(kit, 130, 100);
@@ -73,8 +73,8 @@ test('Task 6 fix round 1: a caster moved draws the rectangle its square covered 
   moved.updateMatrixWorld(true);
   assert.equal(kit.prepare(), 'part');
   const map = kit.light.shadow.map;
-  // the sphere around a 10 x 10 square: centre (105, 105) then (125, 105), radius 7.07: x 597.9 to 632.1, y 597.9 to 612.1, floored and ceiled, 2 pixels more
-  assert.deepEqual(scissor(map), [595, 595, 40, 20]);
+  // a 10 x 10 square from (100, 100), then from (120, 100): x 600 to 630, y 600 to 610, 2 pixels more
+  assert.deepEqual(scissor(map), [598, 598, 34, 14]);
   assert.equal(map.scissorTest, true);
   assert.equal(kit.light.shadow.needsUpdate, true);
   assert.ok(moved.layers.isEnabled(LAYER) && near.layers.isEnabled(LAYER), 'the casters in the rectangle');
@@ -87,6 +87,33 @@ test('Task 6 fix round 1: a caster moved draws the rectangle its square covered 
   assert.equal(map.scissorTest, false);
   assert.ok(!moved.layers.isEnabled(LAYER) && !near.layers.isEnabled(LAYER));
   assert.equal(kit.light.shadow.camera.layers.mask, 1);
+});
+
+test('Task 6 fix round 2 (re-review I-1): a caster under a sheared world matrix, a node turned inside a piece resized without its proportions, gets a rectangle that holds every pixel it draws', () => {
+  const kit = sunKit();
+  // a 20 x 20 x 0.2 panel turned 45 degrees about the light's axis, under a parent scaled 4 times in x (2 times in a second case): its corners reach
+  // x = +-56.6 (+-28.3), more than the longest column of its world matrix times the sphere around it gives (+-41.2, +-22.4)
+  for (const [scale, reach] of [[4, 4 * 20 * Math.SQRT1_2], [2, 2 * 20 * Math.SQRT1_2]]) {
+    const parent = new Three.Group();
+    parent.scale.set(scale, 1, 1);
+    const panel = square(kit, -10, -10, 20);
+    panel.geometry.setAttribute('position', new Three.BufferAttribute(new Float32Array([-10, -10, -0.1, 10, -10, -0.1, 10, 10, 0.1, -10, 10, 0.1]), 3));
+    panel.rotation.z = Math.PI / 4;
+    parent.add(panel);
+    parent.updateMatrixWorld(true);
+    kit.prepare();
+    kit.drawn();
+    panel.material.needsUpdate = true;
+    assert.equal(kit.prepare(), 'part', `x ${scale}`);
+    const [x, y, w, h] = scissor(kit.light.shadow.map);
+    assert.ok(x <= 500 - reach && x + w >= 500 + reach, `x ${scale}: the points span ${(500 - reach).toFixed(1)} to ${(500 + reach).toFixed(1)}, the rectangle ${x} to ${x + w}`);
+    assert.ok(y <= 500 - 20 * Math.SQRT1_2 && y + h >= 500 + 20 * Math.SQRT1_2, `x ${scale}: in y, ${y} to ${y + h}`);
+    // exact for the panel's box: its half width along x is the sum of the turned and scaled half sizes, 2 pixels more
+    assert.equal(x, Math.floor(500 - reach) - 2, `x ${scale}: no wider than the box`);
+    delete kit.meshes[panel.id];
+    kit.prepare();
+    kit.drawn();
+  }
 });
 
 test('Task 6 fix round 1: what a caster\'s depth depends on: its world matrix, its points, its texture coordinates, its index, its draw range, its material, the material\'s version, sides, cutout and visibility, its textures; hidden, by itself or a parent, or casting no more', () => {
@@ -151,8 +178,8 @@ test('Task 6 fix round 1: a caster made again with the same points (new arrays),
   delete kit.meshes[other.id];
   const larger = square(kit, 100, 100, 11, material);
   assert.equal(kit.prepare(), 'part', 'other points');
-  // the old square's rectangle, 595 to 615, and the larger one's, centre 105.5, radius 7.78: 597.7 to 613.3, so 595 to 616
-  assert.deepEqual(scissor(kit.light.shadow.map), [595, 595, 21, 21]);
+  // the old square's rectangle, 600 to 610, and the larger one's, 600 to 611, 2 pixels more
+  assert.deepEqual(scissor(kit.light.shadow.map), [598, 598, 15, 15]);
   kit.drawn();
   const extra = square(kit, 150, 150, 10, material);
   assert.equal(kit.prepare(), 'part', 'one more');

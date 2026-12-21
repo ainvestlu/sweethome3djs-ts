@@ -41,7 +41,7 @@ async function partAndAll(page: Page): Promise<{ part: { map: number; picture: n
   return { part, all };
 }
 
-test('Task 6 fix round 1: a moved sofa and a lower wall draw a part of the sun\'s shadow map at Medium; the map and the picture are those of all of it drawn again', async ({ page }) => {
+test('Task 6 fix rounds 1 and 2: a moved sofa, a lower wall and a moved sheared sofa draw a part of the sun\'s shadow map at Medium; the map and the picture are those of all of it drawn again', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await setLightingSettings(page, MEDIUM);
   await openEditor(page);
@@ -65,5 +65,22 @@ test('Task 6 fix round 1: a moved sofa and a lower wall draw a part of the sun\'
   expect(wall.part.map, 'the map').toBe(wall.all.map);
   expect(wall.part.picture, 'the picture').toBe(wall.all.picture);
   expect(wall.part.map, 'the wall changed the map').not.toBe(sofa.part.map);
+  // fix round 2 (re-review I-1): the sofa's model turned 45 degrees about the vertical, the sofa made twice as wide and 0.4 times as deep, in the middle of the
+  // home: its size scale over the turned model shears its meshes' world matrices; moved, its rectangle must hold every pixel it draws, before and after
+  await page.evaluate(`(() => {
+    const sofa = window.application.getHomes()[0].getFurniture().find((p) => p.getName() === 'Sofa');
+    const c = Math.cos(45 * Math.PI / 180), s = Math.sin(45 * Math.PI / 180);
+    sofa.setModelRotation([[c, 0, s], [0, 1, 0], [-s, 0, c]]);
+    sofa.setX(300); sofa.setY(200); sofa.setAngle(0);
+    sofa.setWidth(sofa.getWidth() * 2); sofa.setDepth(sofa.getDepth() * 0.4);
+  })()`);
+  await expect.poll(() => page.evaluate(`${VIEW}.canvas3D.isLoadingCompleted()`)).toBe(true);
+  await partAndAll(page);
+  const parts = await page.evaluate<number>(PARTS);
+  await page.evaluate(`(() => { const sofa = window.application.getHomes()[0].getFurniture().find((p) => p.getName() === 'Sofa'); sofa.setX(sofa.getX() + 10); sofa.setY(sofa.getY() + 10); })()`);
+  const sheared = await partAndAll(page);
+  expect(await page.evaluate<number>(PARTS), 'the sheared sofa drew a part of the map').toBe(parts + 1);
+  expect(sheared.part.map, 'the map').toBe(sheared.all.map);
+  expect(sheared.part.picture, 'the picture').toBe(sheared.all.picture);
   await guards.expectClean();
 });

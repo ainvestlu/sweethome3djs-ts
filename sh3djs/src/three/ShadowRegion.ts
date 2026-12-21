@@ -196,32 +196,46 @@ class ShadowRegion {
     }
 
     /**
-     * Returns the rectangle <code>[x0, y0, x1, y1]</code> of the map (pixels, from its bottom left corner, as the scissor counts them) that the sphere around the
-     * caster's bounds covers, with a margin of {@link ShadowRegion.MARGIN} pixels: the shadow matrix of a directional light maps the world to the map's coordinates from
-     * 0 to 1 without perspective, so a sphere's half width along x is its radius times the length of the matrix's row of x. <code>null</code>: a caster that draws
-     * nothing.
+     * Returns the rectangle <code>[x0, y0, x1, y1]</code> of the map (pixels, from its bottom left corner, as the scissor counts them) that the caster's box (the bounds
+     * of its points) covers, with a margin of {@link ShadowRegion.MARGIN} pixels; <code>null</code>: a caster that draws nothing. The shadow matrix of a directional
+     * light maps the world to the map's coordinates from 0 to 1 without perspective, so the map's u (and v) of a point of the caster is affine in its local point:
+     * u = a . p + b, with a the row of u times the caster's world matrix. Over the box of centre c and half sizes h it spans a . c + b +- the sum of |a_i| h_i, exactly,
+     * whatever the world matrix: turned, scaled unevenly, or both, which shears (a node turned inside a piece resized without its proportions; fix round 2 of the
+     * lighting plan's Task 6, re-review I-1: the sphere around the box times the matrix's longest column missed the corners of a sheared one).
      */
     private static rectOf(caster: ShadowRegion.Caster, matrix: number[], width: number, height: number): number[] | null {
         const bounds = caster.bounds;
         if (bounds == null) {
             return null;
         }
-        const m = caster.matrix;
-        const cx = (bounds[0] + bounds[3]) / 2;
-        const cy = (bounds[1] + bounds[4]) / 2;
-        const cz = (bounds[2] + bounds[5]) / 2;
-        const scale = Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10]));
-        const radius = Math.sqrt((bounds[3] - bounds[0]) * (bounds[3] - bounds[0]) + (bounds[4] - bounds[1]) * (bounds[4] - bounds[1])
-            + (bounds[5] - bounds[2]) * (bounds[5] - bounds[2])) / 2 * scale;
-        const wx = m[0] * cx + m[4] * cy + m[8] * cz + m[12];
-        const wy = m[1] * cx + m[5] * cy + m[9] * cz + m[13];
-        const wz = m[2] * cx + m[6] * cy + m[10] * cz + m[14];
-        const u = matrix[0] * wx + matrix[4] * wy + matrix[8] * wz + matrix[12];
-        const v = matrix[1] * wx + matrix[5] * wy + matrix[9] * wz + matrix[13];
-        const halfU = radius * Math.sqrt(matrix[0] * matrix[0] + matrix[4] * matrix[4] + matrix[8] * matrix[8]);
-        const halfV = radius * Math.sqrt(matrix[1] * matrix[1] + matrix[5] * matrix[5] + matrix[9] * matrix[9]);
-        return [Math.floor((u - halfU) * width) - ShadowRegion.MARGIN, Math.floor((v - halfV) * height) - ShadowRegion.MARGIN,
-            Math.ceil((u + halfU) * width) + ShadowRegion.MARGIN, Math.ceil((v + halfV) * height) + ShadowRegion.MARGIN];
+        const center = [(bounds[0] + bounds[3]) / 2, (bounds[1] + bounds[4]) / 2, (bounds[2] + bounds[5]) / 2];
+        const half = [(bounds[3] - bounds[0]) / 2, (bounds[4] - bounds[1]) / 2, (bounds[5] - bounds[2]) / 2];
+        const u = ShadowRegion.span(matrix, 0, caster.matrix, center, half);
+        const v = ShadowRegion.span(matrix, 1, caster.matrix, center, half);
+        return [Math.floor(u[0] * width) - ShadowRegion.MARGIN, Math.floor(v[0] * height) - ShadowRegion.MARGIN,
+            Math.ceil(u[1] * width) + ShadowRegion.MARGIN, Math.ceil(v[1] * height) + ShadowRegion.MARGIN];
+    }
+
+    /**
+     * Returns the least and the greatest value of the row <code>row</code> of the shadow matrix <code>shadow</code> (column-major) over the box of centre
+     * <code>center</code> and half sizes <code>half</code> of a caster whose world matrix is <code>world</code> (column-major).
+     */
+    private static span(shadow: number[], row: number, world: number[], center: number[], half: number[]): number[] {
+        // the row of the shadow matrix times the world matrix: the coefficients of the local x, y and z, and the constant
+        const coefficients = [0, 0, 0, 0];
+        for (let column = 0; column < 4; column++) {
+            for (let k = 0; k < 3; k++) {
+                coefficients[column] += shadow[row + 4 * k] * world[k + 4 * column];
+            }
+        }
+        coefficients[3] += shadow[row + 12];
+        let middle = coefficients[3];
+        let extent = 0;
+        for (let k = 0; k < 3; k++) {
+            middle += coefficients[k] * center[k];
+            extent += Math.abs(coefficients[k]) * half[k];
+        }
+        return [middle - extent, middle + extent];
     }
 
     /**

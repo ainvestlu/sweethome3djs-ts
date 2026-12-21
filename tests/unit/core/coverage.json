@@ -8746,16 +8746,16 @@
   },
   "sh3djs/src/three/ShadowRegion.ts": {
     "lines": {
-      "covered": 354,
-      "total": 354
+      "covered": 368,
+      "total": 368
     },
     "branches": {
-      "covered": 135,
-      "total": 136
+      "covered": 139,
+      "total": 140
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 16,
+      "total": 16
     },
     "setAside": {
       "branches": {
