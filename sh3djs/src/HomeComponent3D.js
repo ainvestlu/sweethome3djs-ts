@@ -132,7 +132,8 @@ HomeComponent3D.prototype.createComponent3D = function(canvasId, preferences, co
   } catch (ex) {
     storage = null;
   }
-  this.lighting = new HomeLighting(this.home, storage);
+  // The maps of a natural ground are found by catalogue id in the page's textures catalogue (ruling T5-D of the lighting plan)
+  this.lighting = new HomeLighting(this.home, storage, this.preferences != null ? this.preferences.getTexturesCatalog() : null);
   this.lightingListener = function() {
       component3D.canvas3D.repaint();
     };

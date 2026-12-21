@@ -8449,12 +8449,12 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 779,
-      "total": 779
+      "covered": 780,
+      "total": 780
     },
     "branches": {
-      "covered": 179,
-      "total": 180
+      "covered": 180,
+      "total": 181
     },
     "functions": {
       "covered": 49,
@@ -8680,16 +8680,16 @@
   },
   "sh3djs/src/three/NaturalGround.ts": {
     "lines": {
-      "covered": 119,
-      "total": 119
+      "covered": 145,
+      "total": 145
     },
     "branches": {
-      "covered": 28,
-      "total": 29
+      "covered": 41,
+      "total": 42
     },
     "functions": {
-      "covered": 7,
-      "total": 7
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {

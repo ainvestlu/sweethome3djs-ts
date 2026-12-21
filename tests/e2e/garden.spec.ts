@@ -68,9 +68,10 @@ const GROUND_MATERIALS = `(async () => {
 })()`;
 
 /** The materials of the ground's meshes whose colour map's URL ends with `suffix`: each "kind,normal map,roughness map" once. */
-async function groundKinds(page: Page, suffix: string): Promise<string[]> {
+async function groundKinds(page: Page, suffix: string | RegExp): Promise<string[]> {
   const found = await page.evaluate<{ url: string; normal: boolean; roughness: boolean; kind: string }[]>(GROUND_MATERIALS);
-  return [...new Set(found.filter((m) => m.url.endsWith(suffix)).map((m) => [m.kind, m.normal, m.roughness].join()))];
+  return [...new Set(found.filter((m) => (typeof suffix === 'string' ? m.url.endsWith(suffix) : suffix.test(m.url)))
+    .map((m) => [m.kind, m.normal, m.roughness].join()))];
 }
 
 test('S10: the textures dialog lists the five natural textures under "Ground", each with its icon; a new home\'s ground is Grass, with its normal and roughness maps, and the old catalogue\'s Grass has neither', async ({ page }) => {
@@ -146,6 +147,24 @@ test('S10: the Hedge is in the furniture catalogue under "Shrubs and hedges"; ad
   await page.evaluate(() => { const piece = Reflect.get(window, 'hedge'); piece.setWidth(piece.getWidth() * 2); });
   const large = await greenCount(page);
   expect(large, `twice as wide: more green than ${small}`).toBeGreaterThan(small * 1.5);
+  await guards.expectClean();
+});
+
+test('ruling T5-D: a home with Grass saved to a file (with its contents) and opened again keeps its ground\'s normal and roughness maps, found by catalogue id', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await open(page, false);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const file = test.info().outputPath('grass.sh3d');
+  await download.saveAs(file);
+  await page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; Reflect.set(window, 'savedHome', home); home.setModified(false); });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click()]);
+  await chooser.setFiles(file);
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0] !== Reflect.get(window, 'savedHome'))).toBe(true);
+  expect(await groundId(page)).toBe('polyhaven#leafy_grass');
+  // its colour map is now an entry of the file's zip; the maps come from the shipped natural folder
+  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().getGroundTexture().getImage().getURL()))
+    .toMatch(/^jar:/);
+  await expect.poll(() => groundKinds(page, /^jar:/)).toEqual(['MeshStandardMaterial,true,true']);
   await guards.expectClean();
 });
 

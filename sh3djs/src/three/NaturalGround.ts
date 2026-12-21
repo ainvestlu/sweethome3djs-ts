@@ -2,7 +2,8 @@
  * NaturalGround.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the relief of the natural ground textures, their normal and roughness maps (the lighting design,
- * docs/superpowers/specs/2026-12-21-lighting-design.md, section 10, ruling L-P; the controller's ruling P-F22 of the lighting plan).
+ * docs/superpowers/specs/2026-12-21-lighting-design.md, section 10, ruling L-P; the controller's rulings P-F22 and T5-D of the lighting plan: the maps are found by
+ * catalogue id, in the folder of that id's colour map in the loaded textures catalogue).
  */
 
 /**
@@ -13,13 +14,20 @@
 class NaturalGround {
     /** The maps of each colour map asked for, by its URL. */
     private records: Record<string, NaturalGround.Loading> = {};
+    /** The loaded textures catalogue, where the maps of an id are found ({@link NaturalGround.urlsOf}); <code>null</code> for none. */
+    private readonly catalog: TexturesCatalog | null;
+
+    /** Makes the maps of the grounds of a view; <code>catalog</code> is the page's textures catalogue (ruling T5-D). */
+    public constructor(catalog: TexturesCatalog | null = null) {
+        this.catalog = catalog;
+    }
 
     /**
      * Returns the maps of the ground shown with <code>texture</code>: <code>null</code> when it is not a natural texture, while its maps load, or when one of them
      * could not be loaded. The first call for a colour map starts loading its two maps, and <code>loaded</code> is told once both are there.
      */
     public mapsOf(texture: HomeTexture | null, loaded: () => void): NaturalGround.Maps | null {
-        const urls = NaturalGround.urlsOf(texture);
+        const urls = NaturalGround.urlsOf(texture, this.catalog);
         if (urls == null) {
             return null;
         }
@@ -48,19 +56,37 @@ class NaturalGround {
     }
 
     /**
-     * Returns the URLs of the colour map of <code>texture</code> and of its normal and roughness maps, the file names of {@link NaturalGround.NATURAL_GROUND} resolved
-     * against the colour map's own URL (its folder, or a zip's folder), or <code>null</code> when the texture is not a natural one or its image has no URL.
+     * Returns the URLs of the colour map of <code>texture</code> and of its normal and roughness maps, or <code>null</code> when the texture is not a natural one or its
+     * image has no URL. The maps are found by catalogue id (ruling T5-D, amending P-F22): the file names of {@link NaturalGround.NATURAL_GROUND} are resolved against
+     * the folder of the colour map of the same id in <code>catalog</code> (the shipped <code>lib/resources/textures/natural/</code>), so that a home saved with its
+     * contents, whose colour map is an entry of its own zip, keeps its relief; only when the catalogue does not hold the id (or there is none) against the folder of
+     * the texture's own image.
      */
-    public static urlsOf(texture: HomeTexture | null): NaturalGround.Urls | null {
+    public static urlsOf(texture: HomeTexture | null, catalog: TexturesCatalog | null = null): NaturalGround.Urls | null {
         const id = texture != null ? texture.getCatalogId() : null;
         const files = id != null && Object.prototype.hasOwnProperty.call(NaturalGround.NATURAL_GROUND, id) ? NaturalGround.NATURAL_GROUND[id] : null;
         const image = texture != null ? texture.getImage() : null;
-        if (files == null || !(image instanceof URLContent)) {
+        if (id == null || files == null || !(image instanceof URLContent)) {
             return null;
         }
         const color = image.getURL();
-        const folder = color.substring(0, color.lastIndexOf("/") + 1);
+        const shipped = catalog != null ? NaturalGround.catalogImageOf(catalog, id) : null;
+        const base = shipped != null ? shipped : color;
+        const folder = base.substring(0, base.lastIndexOf("/") + 1);
         return {color: color, normal: folder + files.normal, roughness: folder + files.roughness};
+    }
+
+    /** Returns the URL of the image of the texture of <code>catalog</code> whose id is <code>id</code>, or <code>null</code> when none has it or its image has no URL. */
+    private static catalogImageOf(catalog: TexturesCatalog, id: string): string | null {
+        for (const category of catalog.getCategories()) {
+            for (const texture of category.getTextures()) {
+                const image = texture.getImage();
+                if (texture.getId() === id && image instanceof URLContent) {
+                    return image.getURL();
+                }
+            }
+        }
+        return null;
     }
 }
 

@@ -1403,3 +1403,24 @@ test('ruling T5-C of the lighting plan: the meshes of a piece of furniture cast 
     kit.restore();
   }
 });
+
+test('ruling T5-D: a lighting made with the textures catalogue finds the maps of a ground read from a home\'s zip in the catalogue\'s folder', () => {
+  const kit = setup();
+  const { NaturalGround, TexturesCatalog, TexturesCategory } = page;
+  const saved = NaturalGround.load;
+  const calls = [];
+  NaturalGround.load = (url) => { calls.push(url); };
+  try {
+    const catalog = new TexturesCatalog();
+    catalog.add(new TexturesCategory('Ground'), new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('http://x/lib/natural/grass.jpg'), 200, 200, 'Poly Haven'));
+    const lighting = new HomeLighting(kit.home, null, catalog);
+    lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('jar:http://x/data/Home.sh3x!/3'), 200, 200, 'Poly Haven')));
+    lighting.beforeRender(kit.renderer, kit.camera);
+    assert.deepEqual(calls, ['http://x/lib/natural/grass-normal.jpg', 'http://x/lib/natural/grass-roughness.jpg']);
+    lighting.dispose();
+  } finally {
+    NaturalGround.load = saved;
+    kit.restore();
+  }
+});

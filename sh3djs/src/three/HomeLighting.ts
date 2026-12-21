@@ -26,8 +26,8 @@ class HomeLighting {
     private readonly fog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
     private readonly backgroundFog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
     private readonly tagger: RoomTags.Tagger;
-    /** The relief of a natural ground (section 10): its normal and roughness maps, loaded once. */
-    private readonly ground: NaturalGround = new NaturalGround();
+    /** The relief of a natural ground (section 10): its normal and roughness maps, loaded once, found by catalogue id (ruling T5-D). */
+    private readonly ground: NaturalGround;
     private materials: ThreeMaterials | null = null;
     private meshes: Record<number, ThreeTypes.Mesh | ThreeTypes.LineSegments> = {};
     private tagsDirty = true;
@@ -91,10 +91,11 @@ class HomeLighting {
 
     /**
      * Makes the lighting of <code>home</code>, whose settings are kept in <code>storage</code> (the page's <code>localStorage</code>; <code>null</code>: kept in this
-     * lighting alone).
+     * lighting alone); the maps of a natural ground are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D).
      */
-    public constructor(home: Home, storage: Storage | null) {
+    public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null) {
         this.home = home;
+        this.ground = new NaturalGround(texturesCatalog);
         this.storage = storage;
         this.tagger = new RoomTags.Tagger(home);
         this.settings = LightingSettings.read(storage);
