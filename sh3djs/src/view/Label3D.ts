@@ -63,6 +63,13 @@ class Label3D extends Object3DBranch {
     }
 
     /**
+     * Returns <code>false</code>: the colour of a polyline or a label is shown as the user chose it (Task 6 of the plan "The 3D drawing on Three.js").
+     */
+    public override isToneMapped(): boolean {
+        return false;
+    }
+
+    /**
      * Updates this branch from the label.
      */
     public update(): void {

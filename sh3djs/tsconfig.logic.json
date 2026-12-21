@@ -199,6 +199,7 @@
     "src/DefaultUserPreferences.ts",
     "src/RecordedUserPreferences.ts",
     "src/core/model/HomeRecorder.ts",
-    "src/DirectHomeRecorder.ts"
+    "src/DirectHomeRecorder.ts",
+    "src/ComputerFiles.ts"
   ]
 }

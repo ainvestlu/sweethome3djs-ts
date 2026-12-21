@@ -79,7 +79,6 @@ function toPage(page, bytes) {
 /** A page of the editor (a home with contents is read and saved through the digests of its contents, asynchronously) */
 function newPage() {
   const page = loadCore({
-    application: ['HTMLCanvas3D.js'],
     stubs: ['crypto'],
     prepare: (context) => {
       context.XMLHttpRequest = class extends FakeRequest {

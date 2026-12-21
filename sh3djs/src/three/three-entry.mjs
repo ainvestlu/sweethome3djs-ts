@@ -1,0 +1,15 @@
+// The Three.js classes the 3D drawing uses (basic mode: no shadows, no addon), bundled by bin/lib/build-three.mjs into dist/lib/three.min.js, which
+// defines the one page global `Three`.
+export {
+  REVISION,
+  AmbientLight, DirectionalLight, PointLight,
+  BufferAttribute, BufferGeometry,
+  Color, Vector3,
+  Group, Mesh, LineSegments, Scene,
+  PerspectiveCamera,
+  LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial,
+  Texture, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, LinearSRGBColorSpace, SRGBColorSpace, NeutralToneMapping,
+  FrontSide, BackSide, DoubleSide,
+  ShaderChunk, ShaderMaterial,
+  WebGLRenderer, WebGLRenderTarget,
+} from 'three';

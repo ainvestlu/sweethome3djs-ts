@@ -9,12 +9,28 @@ it can be refactored with a safety net. This page: running them, adding a suite,
     npm test        # compiles the core with source maps, runs every tests/unit/**/*.test.mjs under c8, then checks the record
 
 `npm test` sets `TZ=UTC` and `LANG=LC_ALL=C.UTF-8` for the whole run (the tests are deterministic: no network, no real clock). It
-runs `npm run test:suites` (the harness compile, then `c8 node --test`, which also writes the titles of the passed tests to
-`.coverage/test-names.json`), then `node bin/lib/coverage-record.mjs --check`, then the record check of the signature audit
+runs `npm run test:suites` (`bin/lib/run-suites.mjs`: the harness compile, then two `node --test` runs at once, below, which also write the
+titles of the passed tests, merged into `.coverage/test-names.json`), then `node bin/lib/coverage-record.mjs --check`, then the record check of the signature audit
 (`node bin/lib/java-signatures.mjs --check-record`, below).
+
+**Two runs, because V8's coverage is slow.** Collecting coverage slows a test that parses Java or spawns the tools several times over (`java-signatures.test.mjs`
+took 87 s under c8 and 15 s without), and `.c8rc.json` measures only the compiled logic project. So `run-suites.mjs` runs the *tool suites*, the
+`tests/unit/*.test.mjs` directly in `tests/unit/` (the gate tools of `bin/lib/` on scratch trees: none runs the compiled core), without c8, and every suite in a folder
+(`core/`, `page/`, `support/`: they run the compiled core) under c8. A suite that comes to run the compiled core goes in a folder: if it stayed in `tests/unit/`
+its coverage would be missing and the record check would name the file (`run-suites.test.mjs` also checks that no tool suite imports the loaders). The record is exact, and
+V8 elides a block counted as often as the function holding it, so **what the record counts depends on which test file (process) runs which test**: moving or
+splitting a test file can move a file's branch total by one (the uncovered counts stay) and needs `bin/check-build --write-record` in the same commit (`--allow-drop` when a
+covered count falls with its total).
+
+**Slow suites are cut into shards**, test files that run on several cores: the 93-model catalogue tests (`ModelCorpusCatalogue<n>`, `OBJLoaderCatalogue<n>`, four each:
+`tests/unit/support/catalogue-shards.mjs`), the per-model ModelManager tests (`ModelManagerModels<n>`, three: `modelmanager-shards.mjs`) and the two long GeometryInfo3D normal tests
+(`NormalGeneration<n>`, four: `normal-generation.mjs`). The shards run the same cases against the same fixtures as the one test did (each takes the models, meshes or fans whose
+position leaves its number when divided by the shard count; the generators run through all of them, so every case sees the same random numbers), and the guard test of the
+whole suite (`ModelCorpus.test.mjs`, `OBJLoader.test.mjs`, `ModelManager.test.mjs`, `NormalGeneration.test.mjs`) fails when a shard file is missing. A timing assertion in a unit test counts CPU time
+(`process.cpuUsage()`), not the wall clock: the suites share the cores.
 c8 12.0.0 (exact pin) writes the text table, `.coverage/coverage-summary.json` and `.coverage/coverage-final.json` (the per-item report the
 set-aside checker reads; all git-ignored; `npm run test:suites` deletes `.coverage/` first, so the record check can only read this run's reports); the core compiled for the tests
-is in `.test-build/` (git-ignored). `bin/check-build` runs `npm test` on its copy of the tracked files too.
+is in `.test-build/` (git-ignored). `bin/check-build` runs the suites, and the record checks `npm test` ends with, on its copy of the tracked files too, once (below).
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
 pre-core scripts of `dev/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
@@ -355,9 +371,50 @@ with `localStorage` and schedules with `setTimeout`: `loadCore({ stubs: ['XMLHtt
 the minimal stubs of `browser-stubs.mjs` (the XHR answers from `sh3djs/resources/` under the folder `ZIPTools.getScriptFolder()` gives
 without a document, and records the URLs; the timers are recorded and never run).
 
+## The gates of a commit
+
+From the repo root, in this order (`npm ci` once):
+
+    bin/build                                     # after a change in sh3djs/src, dev/ or the resources: rewrites sh3djs/dist (commit it with the sources)
+    npm run audit:signatures                      # after a core edit: the signature inventory check below compares it
+    bin/check-build                               # ONE OF these two lines: everything but the browser, ONE unit run, on a copy of the tracked files
+    bin/check-build --write-record [--allow-drop] # OR, in a commit that changes tests, the same run writing tests/unit/core/coverage.json instead of comparing it
+    npm run e2e                                   # the browser suite, four processes on ports 8320-8323
+
+`bin/check-build` runs, on the copy: the typing ratchet, the strict list (`--check`, and `--history` against the repository), the `java.*` and bridge-name
+scans, the signature inventory (`--check`), the unit suites **once**, the exact coverage record (or its write), the record check of the signature inventory (twice: with the
+copy's run, then against the history of the allowlist), the build with the comparison of `sh3djs/dist`, `node --check` and the ASCII check of the bundles. Before this change a commit ran the
+suites three times (`npm test`, `npm run coverage:record`, and `npm test` again inside `bin/check-build`). `npm test` stays the quick loop while working, and fails on any difference from the record.
+`--write-record` only writes the record when the run passed, refuses a drop in coverage without `--allow-drop`, and copies the file into the working tree. It adds nothing to what the
+gate checks: the commit then holds the record the run measured, and the checks after it read that record.
+
+**Measured 2026-12-21** on this machine (8 cores), the whole commit cycle (`bin/build`, `bin/check-build`, `npm run e2e`): before, about 9 min 30 s (`npm test` 2 min 25 s, `npm run coverage:record` as long, `bin/build` 16 s,
+`bin/check-build` 3 min 9 s, `npm run e2e` 1 min 14 s; the machine's load average was about 3); after, about 3 min 15 s (`bin/build` 16 s, `bin/check-build` 2 min 31 s, `npm run e2e` 28 s; the load average was 7 to 11, another job
+was using the cores, so the "after" figures are the long side). The unit run alone: `npm test` 2 min 25 s before, 93 s after under that load.
+
+**The Java bookkeeping stays in every commit: none of it costs 30 s.** Each check that polices the finished conversion, timed on this tree: the signature inventory
+`java-signatures.mjs --check` 6 s (it reads the Java from the git history), `--check-record` 1.5 s (and again with `--git`, 1.7 s), `java-names.mjs --check --family all` 2.3 s, the
+JUnit sha256 pins in `bin/check-build` under 0.1 s, the set-aside classification of the coverage record (it reads the Java shapes from the history, `RENDER_JAVA_GIT`) 1.1 s, and for comparison
+`bridge-names.mjs` 4.4 s, `strict-check.mjs --check` 12 s, `--history` 0.7 s, `count-any.mjs --check` 1.5 s. If one of them ever passes 30 s it moves to a once-per-plan command, `npm run gates:plan`
+(not needed today, so not added); the Java-recorded fixture tests themselves are unit tests and stay in `npm test`.
+
+## The speed bench
+
+The speed bench (the timing and memory comparison of the 3D drawing against a base build, as the drawing plan's Task 5 and 6 reports run it, and `bin/lib/measure-page.mjs`'s measurements) is not a
+gate of a commit or of a task: it runs once at the end of a plan, or in a task that is about speed. It needs a quiet machine and several runs of each build, and is far longer than a commit's gates.
+
 ## The e2e suite
 
-`npm run e2e` runs the Playwright suite against `bin/dev-serve` on port 8295 (`tests/e2e/support/constants.ts`): 53 tests in 4 files (`smoke.spec.ts` 21, `baseline.spec.ts` 3, `csp-guard.spec.ts` 7, `stub-fidelity.spec.ts` 22: the browser stubs of the unit suites checked in Chromium, P3b-F). Every page runs under the dev router's Content-Security-Policy, and `attachGuards` (`tests/e2e/support/guards.ts`) fails a test on a page error, an unexpected dialog or 404, a console error or any policy violation, read from the page's listener and from the router's report collector (`/__csp-report`, `support/reports.ts`); a report left by an earlier test fails the test that finds it, and `tests/e2e/global-teardown.ts` reads the collector once more after the last test. `csp-guard.spec.ts` proves the guard sees an inline style, an inline script and a violation inside a worker, and pins the served policy and the router's 404 and 400 answers.
+`npm run e2e` (`bin/lib/run-e2e.mjs`) runs the Playwright suite in four processes at the same time: each takes a share of the spec files (longest first, to the process with the least time so far; `SPEC_SECONDS` of the runner holds the times it shares by), and has its own `bin/dev-serve` on port 8320, 8321, 8322 or 8323 (`E2E_FIRST_PORT`, `tests/e2e/support/constants.ts`; the four are checked free before anything starts, and a server already running is never reused) and its own run directory (`/tmp/render-dev-e2e-<n>`, wiped at the start), results (`tests/e2e/.artifacts/results-<n>/`) and report (`report-<n>/`). Every spec file runs once, in one process, its tests one after the other as before; nothing is retried or skipped. Nothing is shared between the processes but the machine, so no spec needs a serial group. A saved home is bound to the host it was saved on: the bb90e71 fixture holds `http://127.0.0.1:8295/...` URLs, so the specs that open it copy it into `data/` with its port written again (`support/home-fixture.ts`; the fixture file is not changed), and `computer-files.spec.ts` opens such a copy from the computer and points its crafted homes at its own process's origin. With arguments (`npm run e2e -- tests/e2e/smoke.spec.ts -g undo`, `--headed`) nothing is split: one `playwright test` runs on port 8320. The suite at the close of the Three.js drawing (2026-12-21): 93 tests in 14 files, about 40 s: `smoke.spec.ts` 21, `stub-fidelity.spec.ts` 22 (the browser stubs of the unit suites checked in Chromium, P3b-F), `csp-guard.spec.ts` 11, `computer-files.spec.ts` 11 and `home-files.spec.ts` 6 (the file buttons, the crafted home files, the server homes with a `%` or a backslash in their names, the question Open from computer asks, an opened file's URL kept for the session so Recent textures still work, no WebGL warning when the home is replaced), `baseline.spec.ts` 3, and the 3D drawing's: `scene-pixels.spec.ts` 4 and `model-canvases.spec.ts` 2 (pictures of the 3D view, the model preview and the plan icons, compared byte for byte with `tests/e2e/fixtures/scene-pixels/` and `model-canvases/`), `scene-picking.spec.ts` 4 (20 x 15 grids of picks in the aerial and visitor views, after a resize and through glass, and real clicks), `scene-context.spec.ts` 2 (a lost and restored WebGL context gives back the picture byte for byte; picks at the border), `scene-repaint.spec.ts` 2, `pick-ground.spec.ts` 2 (defect 848), `back-faces.spec.ts` 2 and `high-dpi.spec.ts` 1 (a second context at a device pixel ratio of 2). The pictures were recorded from the base before the drawing changed (the plan's Task 1), then recorded again three times, each after a comparison area by area with the pictures before it: at the switch to Three.js (Task 4: defect 847's normals, textures no longer enlarged to a power of two, the highlights), for defect 848 (seven pictures, Task 5) and for the owner's look (Task 6: sRGB colours, tone mapping, filtering; 19 pictures, then 3 for the polylines and labels); the picks' JSON did not change after Task 4. `RENDER_UPDATE_SCENE_PIXELS=1`, `RENDER_UPDATE_SCENE_PICKING=1` and `RENDER_UPDATE_MODEL_CANVASES=1` record them again; a picture is recorded again only in a commit that says why. Mutation check of the final review: with the `webglcontextrestored` listener of `HTMLCanvas3D` removed, `scene-context.spec.ts` fails ("the restored view is the picture drawn before"). A new spec file goes in `SPEC_SECONDS` of `bin/lib/run-e2e.mjs` with its time (a file missing from the table counts 5 s; `tests/unit/run-e2e.test.mjs` fails on a name of the table that is no spec file, and checks that the shares stay within 8 s of each other). Every page runs under the dev router's Content-Security-Policy, and `attachGuards` (`tests/e2e/support/guards.ts`) fails a test on a page error, an unexpected dialog or 404, a console error or any policy violation, read from the page's listener and from the router's report collector (`/__csp-report`, `support/reports.ts`); a report left by an earlier test fails the test that finds it, and `tests/e2e/global-teardown.ts` reads the collector once more after the last test. `csp-guard.spec.ts` proves the guard sees an inline style, an inline script and a violation inside a worker, and pins the served policy and the router's 404 and 400 answers.
+
+## The 3D drawing's unit suites (Three.js)
+
+`tests/unit/page/ThreeTextures.test.mjs`, `ThreeMaterials.test.mjs`, `ThreeScene.test.mjs` and `HTMLCanvas3D.test.mjs` run the four classes of the `three` project
+on the page's harness with `loadCore({ three: true })` (the committed `sh3djs/dist/lib/three.min.js`) and a WebGL context and renderer made by hand where a
+browser is needed. Their oracle is the base's own drawing, kept as `tests/unit/fixtures/BaseHTMLCanvas3D.js` (the deleted `HTMLCanvas3D.js` at 841d2e0e,
+renamed `BaseHTMLCanvas3D`): its shader formula for the highlights, its projection matrices, its normal transform run with a recording context (defect 847),
+its listener removal (defect 845), each cited by line. Expected values that are no answer of the base (the colour conversions, the tone mapping flags) come
+from Three.js's documented formulas. `three-script.test.mjs` checks the built script (its header, its globals, its exports).
 
 ## The coverage record
 

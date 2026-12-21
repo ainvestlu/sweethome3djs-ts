@@ -11,8 +11,9 @@ esbuild and fills `sh3djs/dist/lib/` with the minified scripts and the resources
 |---|---|---|
 | Node.js + npm | Node 24.16.0, npm 11.13.0 | tsc, esbuild, `bin/lib/build-dist.mjs`, Playwright |
 | PHP CLI | 8.4 | only for `npm run dev` (upstream's PHP scripts, localhost only), not for the build |
+| A browser with WebGL 2 | Chromium 1243 for the e2e suite (installed with Playwright 1.63.0) | the 3D view, the model preview and the plan icons are drawn by Three.js on WebGL 2: without it the 3D view's constructor throws `"No WebGL"` and the plan shows no 3D view (`PlanComponent.WEBGL_AVAILABLE` asks for `webgl2`; ruling T3-D) |
 
-Then, once, in the repo root: `npm ci` (esbuild 0.25.12, typescript 5.9.3 and @playwright/test 1.63.0, exact pins).
+Then, once, in the repo root: `npm ci` (esbuild 0.25.12, typescript 5.9.3, @playwright/test 1.63.0, three 0.187.0 and @types/three 0.187.0, exact pins).
 
 No JDK, no Ant and no download: the build needs nothing beyond `node_modules/`.
 
@@ -23,26 +24,30 @@ No JDK, no Ant and no download: the build needs nothing beyond `node_modules/`.
     npm ci          # once
     npm run build   # = bin/build
 
-Time on this machine: about 4 s. If a build fails half way, restore the committed output with `git checkout -- sh3djs/dist`.
+Time on this machine: about 16 s (2026-12-21). If a build fails half way, restore the committed output with `git checkout -- sh3djs/dist`.
 
 What it does:
 
 1. `node bin/lib/compile-projects.mjs <scratch>`: each project of the table `PROJECTS` of `bin/lib/core-files.mjs`, in order: the bridges project (`sh3djs/tsconfig.bridges.json`, into `Bridges.js`), the zip library (`sh3djs/tsconfig.zip.json`, into `Zip.js`), the recorder project (`sh3djs/tsconfig.recorder.json`, into `Recorder.js`), then the logic project (`sh3djs/tsconfig.logic.json`: the core,
-   then the converted page files, in the order the config lists its files; into `SweetHome3D.js`), global scripts, no modules. The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
+   then the converted page files, in the order the config lists its files; into `SweetHome3D.js`), then the other projects of the table, the last one
+   `three` (`sh3djs/tsconfig.three.json`, the 3D drawing on Three.js, after the view project), global scripts, no modules. The scratch folder is `$TMPDIR/render-build.XXXXXX` (default `/tmp`), deleted on exit;
    nothing is written in the repo. `types: []` in the config keeps tsc from reading a `node_modules/@types` folder above the
    checkout (the core is a set of global browser scripts: Node's types must not leak into it).
 2. `bin/lib/build-dist.mjs`: first checks the load order of every script `dev/index.html` loads, in the page's order (a global read while a script loads must be defined by an earlier part, `bin/lib/load-order.mjs`; a script the page loads that the build does not know stops it), then concatenates and minifies with esbuild, each file preceded by the licence header of its sources, into
-   `dist/lib/`; copies the files at the top of `sh3djs/lib/` (`sweethome3djs.css`, images; no third-party script is left; a
-   folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
+   `dist/lib/`; builds `dist/lib/three.min.js` with `bin/lib/build-three.mjs` (esbuild bundles `sh3djs/src/three/three-entry.mjs`, the classes of the
+   npm package `three` 0.187.0 the drawing uses, as one script defining the global `Three`, with the package's MIT notice as its header: the only
+   third-party script, built from `node_modules/`, never vendored; `docs/FORK.md`, "Sources"); copies the files at the top of `sh3djs/lib/`
+   (`sweethome3djs.css`, images; no third-party script is kept there; a folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
 `sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`,
-`zip.min.js` (the zip library alone, which the recorder's web worker imports too), `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `sweethome3d.min.js`),
+`zip.min.js` (the zip library alone, which the recorder's web worker imports too), `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `three.min.js`, which the page loads right before `sweethome3d.min.js`, and `sweethome3d.min.js`),
 `sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
-`licenses/`. No PHP and no HTML.
+`licenses/` (upstream's and, since the Three.js drawing, `licenses/three/LICENSE`). No PHP and no HTML.
 
 `sh3djs/resources/` holds committed sources (frozen catalogue and translation JSON, models, textures): no build regenerates them. No vendored
-library is left: every library is our own TypeScript (`docs/FORK.md` "Our own libraries").
+library is left: every library is our own TypeScript (`docs/FORK.md` "Our own libraries"), but Three.js, which the build bundles from its exact npm
+package.
 
 ## bin/check-build and bin/dev-serve
 
@@ -55,5 +60,8 @@ listing the differing files. It runs the typing ratchet on the copy (`docs/TYPIN
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
 (wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
 deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts. The router serves every HTML page itself, under a strict Content-Security-Policy (`default-src 'self'`, no inline script or style; the e2e guard fails on any violation), answers 404 for a path that is no file and 400 for a control character in the path, serves `dev/main.js` and `dev/editor.css` (the editor starts from the JSON configuration in `index.html`) and collects the policy's `/__csp-report` reports in a private directory (`RENDER_DEV_REPORTS`, made by `bin/dev-serve`); still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.
+
+`npm run e2e` (`bin/lib/run-e2e.mjs`) starts its own four `bin/dev-serve` on ports 8320, 8321, 8322 and 8323, which must be free (it checks them first and never
+reuses a running server); with arguments it runs one process on 8320 (`docs/TESTING.md`, "The e2e suite").
 
 `bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.

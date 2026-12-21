@@ -440,11 +440,11 @@ DirectRecordingHomeController.prototype.save = function(postSaveTask) {
 DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
   var preferences = this.application.getUserPreferences();
   var message = preferences.getLocalizedString("AppletContentManager", "showSaveDialog.message");
-  var homeName = prompt(message, this.home.getName() != null 
-      && (this.application.configuration === undefined 
-          || this.home.getName() !== this.application.configuration.defaultHomeName) 
-      ? this.home.getName() 
-      : undefined);
+  var homeName = prompt(message, this.home.getName() != null
+      && (this.application.configuration === undefined
+          || this.home.getName() !== this.application.configuration.defaultHomeName)
+      ? this.home.getName()
+      : this.home.suggestedName); // the name of the file the home was opened from, if any
  
   if (homeName != null && homeName.length > 0) {
     var controller = this;
@@ -490,6 +490,133 @@ DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
       this.save(postSaveTask);    
     };  
   }
+}
+
+/**
+ * Opens a home file chosen on the user's computer (.sh3d or .sh3x), after saving and closing the current home if the user wants.
+ * The file chooser opens first, inside the user's click (a browser shows it only while the click's activation lasts, which a save
+ * that went to the server first would have outlived); once a file is chosen, a modified home asks Save / Do not save / Cancel, and
+ * Cancel keeps the current home and drops the file. The opened home is not a server home yet: it has no name and is modified, so
+ * Save asks for the name to store it under on the server (the file's name is suggested) and closing or opening another home asks
+ * first. The URL of the file lives until the page closes: a texture of the file kept in Recent textures (and a later home using it) reads its image
+ * from that URL, so nothing here can tell when it is unused (carried, docs/REFACTOR.md).
+ */
+DirectRecordingHomeController.prototype.openFromComputer = function() {
+  var controller = this;
+  var preferences = this.application.getUserPreferences();
+  var readFile = function(file) {
+      var openingTaskDialog = new JSDialog(preferences,
+          preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
+          preferences.getLocalizedString("HomeController", "openMessage"), { size: "small" });
+      openingTaskDialog.findElement(".dialog-cancel-button").style.display = "none";
+      openingTaskDialog.displayView();
+      var homeName = ComputerFiles.homeNameFromFile(file.name);
+      var fileURL = URL.createObjectURL(file);
+      setTimeout(function() {
+          controller.application.getComputerFileRecorder().readHome(fileURL, {
+              homeLoaded: function(home) {
+                // fileURL is never revoked here, not even when this home closes: its models and images are read from that file when they are used and
+                // saved, and a texture of it kept in Recent textures (jar:blob:<fileURL>!/N, session-wide preferences) is used by later homes
+                // Not a server home: no name (a new home's), a suggestion for Save, and unsaved
+                home.setName(controller.application.configuration.defaultHomeName);
+                home.suggestedName = homeName;
+                controller.close();
+                openingTaskDialog.close();
+                var application = controller.application;
+                application.addHome(home);
+                home.setModified(true);
+              },
+              homeError: function(error) {
+                // The home never opened: no texture or model of it was handed to anything that outlives it
+                URL.revokeObjectURL(fileURL);
+                openingTaskDialog.close();
+                console.log(error);
+                // The file name and the error come from the file: escaped, as the dialog puts its message in the page as HTML
+                new JSDialog(preferences,
+                    preferences.getLocalizedString("HomePane", "error.title"),
+                    preferences.getLocalizedString("HomeController", "openError", ComputerFiles.escapeHtml(file.name))
+                        + "<br>" + ComputerFiles.escapeHtml(String(error)),
+                    { size: "small" }).displayView();
+              }
+            });
+        }, 100);
+    };
+  ComputerFiles.chooseFile(ComputerFiles.HOME_EXTENSIONS.join(","), function(file) {
+      var home = controller.home;
+      if (home.isModified() || home.isRecovered()) {
+        // Cancel calls nothing: the current home stays and the file is dropped
+        controller.getView().confirmSave(controller.application.configuration === undefined || home.getName() !== controller.application.configuration.defaultHomeName ? home.getName() : null,
+            function(save) {
+              if (save) {
+                controller.save(function() {
+                    readFile(file);
+                  });
+              } else {
+                readFile(file);
+              }
+            });
+      } else {
+        readFile(file);
+      }
+    });
+}
+
+/**
+ * Downloads the home managed by this controller as a .sh3d file: a zip with Home.xml and every content the home uses (models,
+ * textures, icons, background images), which Sweet Home 3D desktop opens. It neither changes the server's copy nor the home's name or modified state.
+ */
+DirectRecordingHomeController.prototype.saveToComputer = function() {
+  var controller = this;
+  var preferences = this.application.getUserPreferences();
+  var recorder = this.application.getComputerFileRecorder();
+  var fileName = ComputerFiles.homeFileName(this.home.getName(), this.application.configuration.defaultHomeName, this.home.suggestedName);
+  var savingTaskDialog = new JSDialog(preferences,
+      preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
+      preferences.getLocalizedString("HomeController", "saveMessage"),
+      {
+        size: "small",
+        disposer: function(dialog) {
+          if (dialog.writingOperation !== undefined) {
+            dialog.writingOperation.abort();
+          }
+        }
+      });
+  savingTaskDialog.findElement(".dialog-cancel-button").textContent =
+      ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
+  savingTaskDialog.displayView();
+  setTimeout(function() {
+      savingTaskDialog.writingOperation = recorder.writeHome(controller.home, fileName, {
+          homeSaved: function(home, blob) {
+            delete savingTaskDialog.writingOperation;
+            savingTaskDialog.close();
+            ComputerFiles.download(blob, fileName);
+          },
+          homeError: function(status, error) {
+            delete savingTaskDialog.writingOperation;
+            savingTaskDialog.close();
+            console.log(status + " " + error);
+            new JSDialog(preferences,
+                preferences.getLocalizedString("HomePane", "error.title"),
+                preferences.getLocalizedString("HomeController", "saveError", ComputerFiles.escapeHtml(fileName),
+                    ComputerFiles.escapeHtml(String(status)) + "<br>" + ComputerFiles.escapeHtml(String(error))),
+                { size: "small" }).displayView();
+          }
+        });
+    }, 200); // A little delay so that savingTaskDialog is displayed at once
+}
+
+/**
+ * Downloads the furniture list of the home as a CSV file, written as Sweet Home 3D desktop's furniture export writes it: fields
+ * separated by tabs, lengths, prices and percentages in the formats of the user's unit and language (ComputerFiles.furnitureCsv).
+ */
+DirectRecordingHomeController.prototype.exportToCSV = function() {
+  var preferences = this.application.getUserPreferences();
+  var csv = ComputerFiles.furnitureCsv(this.home, function(columnName) {
+      return ResourceAction.getLocalizedLabelText(preferences, "FurnitureTable", ComputerFiles.COLUMN_TITLES[columnName]);
+    }, preferences.getLengthUnit(), preferences.getCurrency());
+  var homeName = ComputerFiles.homeNameFromFile(ComputerFiles.homeFileName(this.home.getName(),
+      this.application.configuration.defaultHomeName, this.home.suggestedName));
+  ComputerFiles.download(new Blob([csv], { type: "text/csv;charset=utf-8" }), homeName + ".csv");
 }
 
 /**
@@ -625,6 +752,24 @@ SweetHome3DJSApplication.prototype.getHomeRecorder = function() {
           : new DirectHomeRecorder(this.configuration));
   }
   return this.homeRecorder;
+}
+
+/**
+ * Returns the recorder of the files exchanged with the user's computer (Open from computer, Save to computer), whatever the
+ * recorder of the application is: it reads a home from a file's URL and writes a home with all its contents in one zip.
+ * @return {ComputerFileRecorder}
+ */
+SweetHome3DJSApplication.prototype.getComputerFileRecorder = function() {
+  if (!this.computerFileRecorder) {
+    // Reads only homes whose contents are inside the file or in the page's own catalogue resources (ComputerFileHomeXMLHandler)
+    this.computerFileRecorder = new ComputerFileRecorder({
+        writeHomeWithWorker: true,
+        compressionLevel: this.configuration !== undefined && this.configuration.compressionLevel !== undefined
+            ? this.configuration.compressionLevel : 5,
+        includeAllContent: true
+      }, new URL("lib/resources/", document.baseURI).href);
+  }
+  return this.computerFileRecorder;
 }
 
 SweetHome3DJSApplication.prototype.getUserPreferences = function() {

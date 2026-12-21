@@ -13,6 +13,18 @@ Imported on 2026-11-20 (commit 2, "import: ... verbatim", is the byte-identical 
 Both sha256 (and md5/sha1) values equal those SourceForge publishes on the folder listing pages
 (`.../files/SweetHome3DJS-source/` and `.../files/SweetHome3D-source/SweetHome3D-7.5-src/`).
 
+**Three.js** (since 2026-12-17, the plan "The 3D drawing on Three.js"; `docs/REFACTOR.md`, "The 3D drawing on Three.js"): the one third-party library the
+page loads, an exact npm devDependency, never vendored in the tree. Version 0.187.0 (`three` and its declarations `@types/three`, both exact pins),
+from https://registry.npmjs.org/three/-/three-0.187.0.tgz, npm integrity
+`sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==` (`package-lock.json`). Licence: MIT, "Copyright
+(c) 2010-2026 three.js authors"; the package's `LICENSE` is copied byte for byte to `licenses/three/LICENSE` (sha256
+`8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc`), which the build copies to `dist/licenses/three/LICENSE`, and its text is the
+header of the built script. `bin/lib/build-three.mjs` builds `dist/lib/three.min.js` from `sh3djs/src/three/three-entry.mjs` (the classes the drawing
+uses, no add-on of `three/addons`) with esbuild 0.25.12 (one IIFE, `--global-name=Three`, minified, ASCII): 545 177 bytes, sha256
+`bfc5fd4aed89ba5ae772045f94ae4caf91e6650bbf680300f58c5d8937bcb758` at the close of that plan; the bytes depend only on the two pinned versions. The page
+loads it right before `sweethome3d.min.js`. It defines two globals: `Three`, and `__THREE__` (`"187"`, which Three.js sets on `window` when it is
+imported). Its declarations are not compiled at the ES5 library level, so the project that uses them, `three`, has `skipLibCheck` (ruling T3-E).
+
 ## Layout
 
 This section is the layout at import. Since 2026-11-22 (below) the Java core `sh3d/`, Ant's `sh3djs/build.xml` and JSweet's `sh3djs/tools/` are
@@ -67,6 +79,14 @@ Deleted from the tree by the Java removal (git history keeps them; list from `gi
   before the upstream header); nothing else changed. They are served only by `bin/dev-serve` on 127.0.0.1. The
   `bin/lib/dev-router.php` guards it against cross-site requests and DNS rebinding; run it only while needed. The
   `sourceArchive` entries for the old folder were removed from `sh3djs/build.xml`.
+- Since 2026-12-21 (the plan "The 3D drawing on Three.js", Task 8 and the final review's fix wave), because a home file opened from the computer could
+  name the save scripts: the router judges the path as `php -S` runs it (`REQUEST_URI` up to the `?`, decoded once) and answers 400 to an encoded slash
+  or backslash, a backslash, a path starting with `//`, a `%` left after the decoding and a control character, except in one `.sh3x` file of `data/`
+  (a server home is read as `data/<encodeURIComponent(name)>.sh3x`, and a name may hold a `%` or a backslash); `writeData.php` answers only a POST and
+  `deleteHome.php` only a GET carrying the header `X-Delete-Home: 1`, under any spelling of their names (405 otherwise). The page's delete request
+  (`DirectHomeRecorder.deleteHome`) sets that header. `dev/listHomes.php` (modified 2026-12-21) writes its list with `json_encode`: upstream wrote each
+  name between quotes as it is, so one name with a backslash or a quote made the whole list invalid JSON and the Open dialog failed for every home,
+  at the base too. `dev/index.html` loads `lib/three.min.js` and gives the home pane's toolbar the class `computer-files` (the file buttons).
 
 - `bin/build` stages JSweet's Java inputs one file per directory in sorted order (`jsweet-input` property in `sh3djs/build.xml`),
   so the generated bundle is the same whatever filesystem it is built on; `lib/generated/SweetHome3D.js` and
@@ -1082,6 +1102,10 @@ the 15 counted are, in order:
 | 842 | P5-T9 (page effect: an OBJ file written with decimal commas was refused by P5-T3, drawn with every such number at 0 since P5-T5b, and cut to its integer part at the base): `10,5` is 10.5, in a vertex, a normal, a texture coordinate and a material library line. Any other number that `Float.parseFloat` refuses reads the number in front of its first bad character again, as the base did (`3x` is 3, `1.#QNAN0` is 1, `1,000,5` is 1; base OBJLoader.js, `parseNumber`), and 0 only when there is none | `git log --grep "P5-T9, defects 840-842"` |
 | 843 | P5-T9 (page effect: a colour, a texture or a hidden state given to a piece whose COLLADA model has no material never showed, and the same model mirrored was drawn inside out; measured in Chromium: the picture after `setColor` is the one before it, at the base and at 74b3c40c): a shape with no appearance got one once its model was in the scene (base HomePieceOfFurniture3D.js:433-438), and the canvas, which had prepared the shape with the default appearance, listened to none. The shapes that have no appearance now get theirs before the model joins the scene: the colour, the texture and the hidden state show, a mirrored model of that kind, which was drawn inside out (its near faces missing), is right now, and its back faces show when the piece asks for them | `git log --grep "P5-T9, defects 839 and 843"` |
 | 844 | P5-T9 (page effect, for a model with a transform group of such a name): the test of a deformable group was written three times, two of them wrong. `HomePieceOfFurniture3D` looked for the first suffix of the name (base HomePieceOfFurniture3D.js:328-329), so a group named `x_transformation_y_transformation`, deformable for the model manager since 793, was turned or moved by a transformation of the piece and did not go back when the piece lost it. `ModelPreviewComponent.js:703` took any group whose name has one letter less than the suffix (14), since the last place of a suffix that is not there, -1, was then the expected one: the preview removed the transformation such a group has in its file. Both now call `ModelManager.isDeformableGroup` | `git log --grep "P5-T9, defect 844"` |
+| 845 | T3-T3 (page effect: a home closed, or a piece removed, left its nodes and appearances listened to, and so held the whole 3D scene alive; measured on a scene of a group that can extend, a writable transform, a writable shape and its appearance: after `removeNodeListeners` the group still had its children listener, the transform group its transform listener, the shape its geometry listener, and the appearance its listener, only the light's colour listener went): `HTMLCanvas3D.removeNodeListeners` looks for the property `canvas3D` in the listeners (base HTMLCanvas3D.js:902-923), and only the colour listener of a light (base :631-644) has it; the children, transform, geometry and appearance listeners (:487-500, :467-480, :527-559, :561-619) never did, and the appearance's listeners were looked for on the nodes, not on the appearance. The new scene keeps what it added to each node and removes it with the objects of that node, and `dispose()` removes all | `git log --grep "T3-T3, defect 845"` |
+| 846 | T3-T3 (withdrawn in the fix round 1 of Task 3, nothing renumbered): the claim was that an image with no source kept `isLoadingCompleted()` false for ever, and that this was a base fault; no page path leaves an image with no source (`ModelLoader` gives the image to the appearance, then sets its `src` at once, or removes the texture), and the base waits for such an image's `load` as the new textures do. Kept: the textures wait for an image whose width is 0 whatever its source, so a `src` set later is uploaded when it loads | none |
+| 847 | T3-T3 (page effect: the lit normals of every piece of furniture that is not scaled equally along its three axes, which is nearly every resized piece: a model is normalised, then scaled to the width, depth and height of its piece, `HomePieceOfFurniture3D.ts:216-219`; measured by running the base's own `drawGeometry` with a recording gl, the `normalTransform` uniform for a scale of 2, 1, 1 is `diag(2, 1, 1)` at base, the normal (1, 1, 0) is lit as (0.894, 0.447, 0) where Java 3D lights it as (0.447, 0.894, 0)): the base lit a normal with the 3 x 3 of the model-view matrix itself, `mat3.fromMat4` (base HTMLCanvas3D.js:1247-1251), which is right for a turn and an equal scale only; Java 3D, and Three.js's own normal matrix, use the inverse transpose. The new scene uses Three.js's, with no code of ours | `git log --grep "T3-T3, defect 847"` |
+| 848 | T3-T5 (page effect, in the pick of the 3D view over a large home: over a floor the pick answered nothing, in bands of the picture; measured in Chromium with `tests/e2e/pick-ground.spec.ts`, 100 rooms of 360 cm in cells of 400 cm, walls at transparency 0.5, an aerial camera at 2000, 4800, 4000: at base some points over floors answered nothing, where Java 3D's ray, which takes the closest pickable geometry, answers the room): the base drew its picking picture into a power-of-two target with a 16-bit depth buffer (base HTMLCanvas3D.js:1542-1626), under the clip distances of a 24-bit one (`HomeComponent3D.js` front distance times 500 000 for the back one), so the ground, 0.2 cm under the floors and drawn first, had the depth of the floor in bands, and won there. The picture shown had no such bands at the base. The new pick draws a picture of the canvas's size with a 24-bit depth buffer, and draws the ground (and the plan image on it) with a polygon offset of 2 and 4 depth steps, which keeps it behind the floors (without it the new pick had bands too: Three.js's own depth buffer is not finer than 24 bits, and the ground's large triangles slope steeply). The picture shown has the same polygon offset on the ground, a factor of 1 and 1 depth step (without it the new picture showed the bands as well, over a large home seen from afar; with it the ground of that home no longer differs from the picture with the ground taken out by more than the 130 to 141 pixels of the horizon). The offset changes seven recorded pictures, re-recorded in this commit: `built-aerial` (119 pixels), `built-visitor` (133), `built-visitor-window` (83), `lines-and-label` (163), `mirrored-transparent` (210), `fixture-aerial` (38) and `fixture-visitor` (162), all anti-aliased pixels along the seams where a floor meets a wall or the edge of the hole the ground has under it, by 7 to 17 levels on average (24 at most, 51 in one visitor picture); in the base the ground, which Java 3D never shows in front of a floor or a wall, leaked into those pixels (the ground's grey, 211, mixed in), and now they show the floor or the wall more; in the first five pictures every changed pixel moved away from the ground's grey (measured against the base's own picture), and the two fixture pictures, whose ground has another colour, move by 13 levels at most. The other recorded pictures are unchanged. | `git log --grep "T3-T5, defect 848"` |
 
 Step 1d continues the numbering from 16 (plans 1 and 2 counted their own fixes, each up to a cap of 15: plan 1 used 16-30, plan 2 used
 31-45 and stopped at its cap after its Task 8, ruling P2-C of `docs/REFACTOR.md`; plan 3 numbers from 46 with no cap, the user's answer
@@ -8850,6 +8874,82 @@ and 68.8 ms at head. The differences kept, with their classes, are P5-T8-1 to P5
 840 (the background image of the ground) uses the request of 837, whose code is now one method of `Object3DBranch`, `requestTexture`, for its three users; both cases are in `LateTexture.test.mjs`, with a texture manager that holds its answers, and fail at 74b3c40c. 841 (a polyline of fewer than two points) is in `Polyline3D.test.mjs`. 842 (decimal commas) is in `OBJLoader.test.mjs`; the parse of a number that has no comma is the one it was, and an OBJ file of 300 000 vertices loads in the time it did (the median of eight loads, three runs each: 1090, 1077 and 1113 ms at 74b3c40c, 1127, 1095 and 1106 ms now; the same file with decimal commas, 7.1 s at 74b3c40c, an exception caught for each number, takes 1.6 s). 779 (the shininess of a material that sets none) reads 0 again.
 
 844 (one test of a deformable group) is in `HomePieceOfFurniture3D.test.mjs`, for the piece, the preview component and the model manager together. The wave also names the stages that need each mask of the comparison with Java (P5-T9-7), adds a test for each change of the code that no test saw (the texture transform of a cloned appearance, the transparency of a model's image, the case of the entry of a model, the linear colours of 3DS, the double-sided profiles and the names of the shapes of COLLADA, a `clear()` while a model loads, the number of requests of a wall side, the rebuild of a side whose models all failed), and removes what nothing used: the step constants of `Node3D` (`ModelLoader` has them), `Appearance3D.getEmissiveColor` and `getBackFaceNormalFlip`.
+
+### The Three.js scene graph (2026-12-20, "The 3D drawing on Three.js", Task 3; defects 845 to 847, 846 withdrawn)
+
+The classes `ThreeTextures`, `ThreeMaterials` and `ThreeScene` (`sh3djs/src/three/`, the `three` project) turn the scene graph of `scene3d.ts` into Three.js objects; nothing draws with them yet (`HTMLCanvas3D.js` still draws). Their tests cite the base, `HTMLCanvas3D.js` at 841d2e0e, by line.
+
+845 (the listeners of a removed node) is in `ThreeScene.test.mjs`: after a child with a writable transform, a writable shape, a light, a link and a shared group is removed, no node has a listener of the scene's and the appearance has lost every one it was given; `dispose()` does the same for the whole scene and leaves no geometry, material or texture alive (every geometry and texture is disposed once, over twelve openings and closings). The base's own `removeNodeListeners` runs in a test on the same scene and leaves four listeners.
+
+846 was withdrawn (see its row): `ThreeTextures.test.mjs` tests that an image with no source yet is waited for and uploaded when its `src` is set and it loads.
+
+847 (the normal transform) is in `ThreeScene.test.mjs`: the base's `drawGeometry` is run with a gl that records the matrices it is given, and its `normalTransform` is compared with the inverse transpose computed by hand (Java 3D's), and with the normal matrix Three.js computes for a mesh of the scene.
+
+### The 3D drawing on Three.js (2026-12-20, "The 3D drawing on Three.js", Task 4; no defect numbered)
+
+`HTMLCanvas3D.js` is deleted; `sh3djs/src/three/HTMLCanvas3D.ts` is the global `HTMLCanvas3D`, drawn by Three.js on WebGL 2 with the same public methods the page calls (`getDepthBits`, `get/setViewPlatformTransform`, `updateViewportSize`, `setScene`, `getScene`, `repaint`, `getVirtualWorldToImageTransform`, `isLoadingCompleted`, `getImage`, `clear`, `setProjectionPolicy`, `getClosestShapeAt` and the setters). Without a WebGL 2 context the constructor throws `"No WebGL"`, and `PlanComponent.js` asks for `webgl2` alone. Dropped, no caller: `getCanvas`, `getFramesPerSecond`, `setIgnoreShininess`.
+
+The base file is kept as the test oracle `tests/unit/fixtures/BaseHTMLCanvas3D.js` (renamed `BaseHTMLCanvas3D`); the tests of 845 and 847 and the projection matrices of `HTMLCanvas3D.test.mjs` read it. The scene is drawn in two passes as the base did (background with its planes 0.001 and 1, depth cleared, scene), opaque objects in the order of the scene and transparent ones from the farthest to the closest by the centre of their shape's bounds. A pick draws the pickable objects in a flat colour of their number into a one pixel target cropped from the scene's projection by hand (Three's `setViewOffset` cannot hold the base's orthographic matrix), with one flat shader material per side kept between picks (the colour of an object's number is set just before it is drawn); what is not pickable (the panes of glass) is hidden during the pick, so a pick goes through it as in the base.
+
+`scene-context.spec.ts` loses and restores the WebGL context (the picture comes back byte for byte) and picks at the border of the picture. The pictures of `scene-pixels` and `model-canvases` and the answers of `scene-picking` were compared with the base's before they were re-recorded: the task report lists every area. What changed on purpose is defect 847's normal transform (pieces scaled unevenly are lit as Java 3D lights them) and the texture handling (textures are no longer enlarged to a power of two: sharper, not different). The specular highlight is Three's Blinn-Phong, patched at one line: the Fresnel term of its `bsdfs` chunk is taken out (`F = specularColor`), because it added a white term that grew with the angle between the view and the light, and the first pictures of this task had white streaks where the base had tan highlights (fix round 1). The peak of a highlight is the base's (specular colour times its peak, whatever the shininess), and the highlights are not the base's elsewhere: they differ in three measured ways (specular 0.5, base against Three, in the report): (a) Three's N.L factor, which the base had not, makes a highlight dimmer where the light is far from the normal (with the normal on the half vector between light and view, `cos(theta / 2)` of the base's: .97, .87, .71 at 30, 60, 90 degrees) and removes it on a face turned from the light, where the base still drew one; (b) Three's Blinn lobe (with shininess 4 s) is never narrower than the base's Phong lobe, since `cos(a)^4 >= cos(2a)`, so with the light on the normal and the view off it Three's highlight is above the base's: shininess 1 at 60 degrees .250 against .281, at 90 degrees 0 against .125 (a highlight where the base had none), shininess 16 at 30 degrees .050 against .054; at the usual angles under 20 degrees the two agree within 2 %; (c) as a result highlights moved, appeared and vanished in the pictures: most are dimmer than the base's, and a few small ones at grazing edges are brighter (per picture, pixels more than 32 levels from the base's: `preview-plain` 52 brighter and 61 dimmer, `piece-aerial` 57 and 1928, `piece-visitor` 150 and 361, `icon-transparent` 63 and 1; the other pictures have at most 3 brighter). The earlier statements that the highlight was "matched" and "never brighter" were wrong.
+
+### The pick over a large home (2026-12-20, "The 3D drawing on Three.js", Task 5; defect 848)
+
+Its row holds the account. The base's picking picture had a 16-bit depth buffer under the clip distances of a 24-bit one, so over a large home seen from
+afar the ground, 0.2 cm under the floors, won the pick in bands where Java 3D's ray answers the room; the new pick draws the ground with a polygon offset
+of 2 and 4 depth steps, and the picture shown with 1 and 1, which the new drawing needed too (Three.js's depth is not finer than 24 bits). Test:
+`tests/e2e/pick-ground.spec.ts` (the pick and the picture of 100 rooms seen from afar; both fail on the base's `sh3djs/dist`). The other changes of Task 5
+(the pick draws the canvas once and keeps the picture until the view changes, as the base does; a renderer deletes the textures and frame buffers Three.js
+makes for its state; materials pooled by value) change no answer and no picture.
+
+### The look of the 3D view (2026-12-20, "The 3D drawing on Three.js", Task 6; no defect: the owner's decision)
+
+The owner relaxed ruling T3-A ("the look stays today's") on 2026-12-20 for four changes, a modification of upstream's drawing: every texture is
+filtered with trilinear mipmaps and anisotropic filtering (up to 16, as the renderer allows); a canvas shown on the page draws at the screen's device pixel
+ratio, capped at 2 (the plan icons and `getImage` keep the pixel size they ask for), its CSS-pixel maths unchanged; colours are managed: the model's
+colours, the lights and the textures are read as sRGB and the picture is written as sRGB, through Three.js's Neutral tone mapping at an exposure of 1.4 (a
+white wall facing the default light keeps its brightness within a few levels); and polylines and labels are drawn unlit and not tone mapped, in the colour
+the user chose (`Object3DBranch.isToneMapped()`, false for `Polyline3D` and `Label3D`). The sky and the clear colour stay exact; the ground is a lit surface,
+as in Java, and is tone mapped like the others. The pick's flat colours are not touched. All the recorded pictures of `scene-pixels` and `model-canvases`
+were recorded again (19, then 3 after the polylines' fix); the picks did not change. Test: `tests/e2e/high-dpi.spec.ts` (an 800 x 600 canvas for the 400 x
+300 view at ratio 2, a sharp picture close to the ratio 1 picture once averaged, a pick that tells the two device pixels of a CSS pixel apart; the ratio 1
+picture is the recorded one) and the unit suites of the four classes. What the user sees at once: a darker start view (the empty editor's ground is mid
+grey, 164, where the base drew 211), floors in the picked colour (the base brightened them), a deeper blue for a dark sofa.
+
+### The file buttons (2026-12-21, "The 3D drawing on Three.js", Task 8; no defect: a new feature of the server-mode page)
+
+The server-mode page (`dev/index.html`, `DirectRecordingHomeController`) gains a group of four buttons after New, Open, Save and Save as. Upstream's
+server-mode page could only save to and open from the server (`docs/FEATURES.md`).
+- **Open from computer** (`HomePane.js`: the action `OPEN_FROM_COMPUTER`, declared when the controller has `openFromComputer`; `SweetHome3DJSApplication.js`):
+  the click opens the browser's file chooser at once (`.sh3d`, `.sh3x`); once a file is picked, a modified home asks Save, Do not save or Cancel (Cancel
+  keeps the home and drops the file), then the file is read as a home with the reader of `ComputerFiles.ts`. A content the file names must be an entry of the
+  file itself or a URL under the page's `lib/resources/`, as the browser will really fetch it (dot segments and their encoded forms resolved, a `!/` of a
+  `jar:` URL followed): another origin, a backslash, an encoded slash, backslash, percent sign or semicolon, and a plain `;` (a `..;` segment some servers read
+  as `..`) are refused with an error dialog before anything is fetched. The home opens unnamed and modified, with the file's name kept as the name Save
+  suggests; the file's blob URL lives until the page closes (a texture of the file kept in Recent textures reads its image from it).
+- **Save to computer** (`SAVE_TO_COMPUTER`): downloads the home as a `.sh3d` file holding `Home.xml` and every content it uses (`includeAllContent`), which
+  desktop Sweet Home 3D reads (`DefaultHomeInputStream.java:266-305` at bb90e71; not run in the desktop application); it never touches the server copy.
+- **Import texture** (`IMPORT_TEXTURE`, upstream's wizard) and **Export to CSV** (`EXPORT_TO_CSV`, an empty stub upstream): the CSV is written as
+  `FurnitureTable.exportToCSV` (bb90e71, `FurnitureTable.java:1004-1105`) writes it: the visible columns, fields separated by tabs, lengths in the format
+  of the user's unit (a metric unit or decimal feet; decimal inches for the other inch and foot units), prices in the currency format, the tax percentage in Java's percent format; it differs in the
+  points of `docs/REFACTOR.md`'s carried item 113.
+- `ComputerFiles.ts` (strict TypeScript, in the logic project, on the strict list) holds the reader, the chooser and the CSV; the six `localization*.json`
+  files of `en`, `de`, `es`, `fr`, `it` and `pt` gain the names, tooltips and icons of the two new actions; `DirectHomeRecorder` sends `X-Delete-Home: 1`
+  with a delete ("Dev harness" above).
+- Left out, because the code behind them is an empty stub upstream: Import furniture (the wizard's view is `null`), the furniture and texture library
+  imports, Export to SVG and to OBJ, Print to PDF, Create photo(s) and Create video.
+Tests: `tests/e2e/computer-files.spec.ts` (the buttons, the round trip byte for byte with textures and a background image, the crafted files that point
+at the save scripts, another origin or out of the catalogue, the CSV), `tests/e2e/home-files.spec.ts` (each answer of the question, the revoked URLs, the
+server homes named with a `%` and a backslash, no WebGL warning when the home is replaced) and `tests/unit/page/ComputerFiles.test.mjs`.
+
+### The final review's fix wave (2026-12-21, "The 3D drawing on Three.js"; no defect numbered)
+
+What the two final reviews found was in this plan's own code, not in the base, except the list of server homes (`dev/listHomes.php`, "Dev harness"): a
+renderer made again on a canvas's context now starts from WebGL's default pixel storage (New and Open after a textured home logged two WebGL warnings
+each), and the state Three.js makes again after a lost context is deleted with its renderer; the dev router opens a server home named with a `%` or a
+backslash again (a regression of Task 8 against the base); the reader refuses a `;` in a content's path; Open from computer opens the chooser inside the
+click; the opened file's URL is revoked with its home; the CSV follows desktop's. Each has its test (`home-files.spec.ts`, the unit suites of
+`HTMLCanvas3D` and `ComputerFiles`), shown failing on the code before its fix.
 
 ## Our own libraries (2026-12-12, libraries wave plan 1)
 

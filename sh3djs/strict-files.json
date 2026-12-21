@@ -1,4 +1,5 @@
 [
+  "sh3djs/src/ComputerFiles.ts",
   "sh3djs/src/ContentDigestManager.ts",
   "sh3djs/src/DefaultFurnitureCatalog.ts",
   "sh3djs/src/DefaultPatternTexture.ts",
@@ -252,6 +253,10 @@
   "sh3djs/src/recorder/StorageURLs.ts",
   "sh3djs/src/recorder/URLContent.ts",
   "sh3djs/src/recorder/ZIPTools.ts",
+  "sh3djs/src/three/HTMLCanvas3D.ts",
+  "sh3djs/src/three/ThreeMaterials.ts",
+  "sh3djs/src/three/ThreeScene.ts",
+  "sh3djs/src/three/ThreeTextures.ts",
   "sh3djs/src/triangulator/Triangulator.ts",
   "sh3djs/src/view/DAELoader.ts",
   "sh3djs/src/view/DimensionLine3D.ts",

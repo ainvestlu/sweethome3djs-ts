@@ -204,6 +204,10 @@ function asyncRequestClass(context) {
       this.mime = mime;
     }
 
+    setRequestHeader(name, value) {
+      (this.headers ??= {})[name] = value;
+    }
+
     addEventListener(type, listener) {
       (this.listeners[type] ??= []).push(listener);
     }

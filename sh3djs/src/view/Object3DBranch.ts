@@ -58,6 +58,15 @@ class Object3DBranch extends BranchGroup3D {
         return this.userPreferences;
     }
 
+    /**
+     * Returns <code>true</code> if the 3D drawing may tone map the shapes of this branch (the lit shapes of a home are). A branch that draws what the user
+     * colours as an annotation (a polyline, a label) says <code>false</code>: its colour is shown as it was chosen.
+     * Ours (Task 6 of the plan "The 3D drawing on Three.js"): the base had no tone mapping.
+     */
+    public isToneMapped(): boolean {
+        return true;
+    }
+
     /** The request of the texture each appearance waits for: the last one asked for, whose image is the one the appearance gets. */
     private static readonly textureRequests = new WeakMap<Appearance3D, object>();
 

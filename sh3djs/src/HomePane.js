@@ -476,6 +476,15 @@ HomePane.prototype.createActions = function(home, preferences, controller) {
     this.createAction(ActionType.EXPORT_TO_OBJ, preferences, controller, "exportToOBJ");
   }
 
+  if (typeof controller.openFromComputer === "function") {
+    // Actions of this page only (not Sweet Home 3D's): files that go to and come from the user's computer
+    var computerFileActions = ["OPEN_FROM_COMPUTER", "openFromComputer", "SAVE_TO_COMPUTER", "saveToComputer"];
+    for (var i = 0; i < computerFileActions.length; i += 2) {
+      this.getActionMap()[computerFileActions[i]] = new ResourceAction(preferences, HomePane, computerFileActions[i], true,
+          controller, computerFileActions[i + 1]);
+    }
+  }
+
   this.createAction(ActionType.HELP, preferences, controller, "help");
   this.createAction(ActionType.ABOUT, preferences, controller, "about");
 
@@ -1120,10 +1129,18 @@ HomePane.prototype.createToolBar = function(home, preferences, controller) {
     fileButton = true;
   } 
   if (fileButton) {
-    this.addSeparator(toolBar); 
+    this.addSeparator(toolBar);
   }
-   
-  this.addToggleActionToToolBar(HomeView.ActionType.VIEW_FROM_TOP, toolBar); 
+  if (toolBar.classList.contains("computer-files") && this.getAction("OPEN_FROM_COMPUTER") != null) {
+    // The files that go to and come from the user's computer, in their own group
+    this.addActionToToolBar("OPEN_FROM_COMPUTER", toolBar);
+    this.addActionToToolBar("SAVE_TO_COMPUTER", toolBar);
+    this.addActionToToolBar(HomeView.ActionType.IMPORT_TEXTURE, toolBar);
+    this.addActionToToolBar(HomeView.ActionType.EXPORT_TO_CSV, toolBar);
+    this.addSeparator(toolBar);
+  }
+
+  this.addToggleActionToToolBar(HomeView.ActionType.VIEW_FROM_TOP, toolBar);
   this.addToggleActionToToolBar(HomeView.ActionType.VIEW_FROM_OBSERVER, toolBar);
   this.addSeparator(toolBar);
 

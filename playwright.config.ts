@@ -1,4 +1,6 @@
-// Playwright smoke of the editor on the localhost harness (bin/dev-serve). Chromium only, one worker, no retries.
+// Playwright suite of the editor on the localhost harness (bin/dev-serve). Chromium only, one worker per process, no retries. `npm run e2e` (bin/lib/run-e2e.mjs)
+// starts E2E_SHARDS of these processes at once, each given its share of the spec files by name (a list of files, not `--shard`) on its own dev server (RENDER_E2E_PORT) and run directory
+// (RENDER_E2E_SHARD); a bare `playwright test` is one process on the first port.
 // Playwright 1.63.0 finds the installed Chromium 1243 in ~/.cache/ms-playwright: never run `npx playwright install`.
 import { defineConfig } from '@playwright/test';
 import os from 'node:os';
@@ -6,15 +8,18 @@ import path from 'node:path';
 import { DEV_PORT } from './tests/e2e/support/constants';
 
 const PORT = DEV_PORT;
+// the shard's number, when the run is one of several processes: its own run, result and report directories, so that they never meet
+const SHARD = process.env.RENDER_E2E_SHARD;
+const SUFFIX = SHARD === undefined || SHARD === '' ? '' : `-${SHARD}`;
 // The harness's run dir, wiped by bin/dev-serve at start (so every run begins with an empty data/); its name must start with
 // "render-dev". Its own name, so a developer's RENDER_DEV_DIR is never touched. The spec reads it to check data/.
-const RUN_DIR = path.join(os.tmpdir(), 'render-dev-e2e');
+const RUN_DIR = path.join(os.tmpdir(), `render-dev-e2e${SUFFIX}`);
 process.env.RENDER_E2E_RUN_DIR = RUN_DIR;
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  outputDir: 'tests/e2e/.artifacts/results',
-  reporter: [['list'], ['html', { outputFolder: 'tests/e2e/.artifacts/report', open: 'never' }]],
+  outputDir: `tests/e2e/.artifacts/results${SUFFIX}`,
+  reporter: [['list'], ['html', { outputFolder: `tests/e2e/.artifacts/report${SUFFIX}`, open: 'never' }]],
   globalTeardown: './tests/e2e/global-teardown.ts',
   retries: 0,
   workers: 1,

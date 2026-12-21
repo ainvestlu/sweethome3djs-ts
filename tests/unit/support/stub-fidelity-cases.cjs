@@ -67,7 +67,7 @@ const CASES = [
       };
     },
     expected: {
-      sources: ['/lib/core.min.js', '/lib/zip.min.js', '/lib/triangulator.min.js', '/lib/graphics2d.min.js', '/lib/recorderworker.min.js', '/lib/sweethome3d.min.js', '', '/main.js'],
+      sources: ['/lib/core.min.js', '/lib/zip.min.js', '/lib/triangulator.min.js', '/lib/graphics2d.min.js', '/lib/recorderworker.min.js', '/lib/three.min.js', '/lib/sweethome3d.min.js', '', '/main.js'],
       folder: '/lib/', zipFolder: '/lib/', mainFolder: '/', regExpFolder: '/lib/', noScriptFolder: '/lib/',
       sameHostOtherScheme: '<origin>/lib/a.png', otherHost: 'https://elsewhere.test/a.png', sameScheme: '<origin>/b.png',
     },

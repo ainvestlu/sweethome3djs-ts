@@ -70,7 +70,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'bin/lib'), { recursive: true });
     mkdirSync(join(tmp, 'sh3djs'));
     mkdirSync(join(tmp, 'out'));
-    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs', 'global-names.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
+    for (const f of ['build-dist.mjs', 'load-order.mjs', 'core-files.mjs', 'global-names.mjs', 'build-three.mjs']) copyFileSync(join(root, 'bin/lib', f), join(tmp, 'bin/lib', f));
     for (const l of ['node_modules', 'licenses']) symlinkSync(join(root, l), join(tmp, l));
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
@@ -111,6 +111,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     writeFileSync(join(tmp, 'compiled/Graphics2D.js'), 'var g2d = 1;\n');
     writeFileSync(join(tmp, 'compiled/Triangulator.js'), 'var tri = 1;\n');
     writeFileSync(join(tmp, 'compiled/View.js'), 'var viewed = 1;\n');
+    writeFileSync(join(tmp, 'compiled/Three.js'), 'var threed = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });
@@ -262,10 +263,10 @@ test('pageScripts lists the src of every script of a page in its order, and skip
   assert.deepEqual(pageScripts('<p>no scripts</p>'), []);
 });
 
-test('the real page loads the six bundles and main.js, in that order, the zip library right after core.min.js (the chain itself is judged by the build)', () => {
+test('the real page loads the six bundles, three.min.js and main.js, in that order, the zip library right after core.min.js (the chain itself is judged by the build)', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
   assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
-    'lib/core.min.js', 'lib/zip.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/sweethome3d.min.js', 'main.js']);
+    'lib/core.min.js', 'lib/zip.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/three.min.js', 'lib/sweethome3d.min.js', 'main.js']);
 });
 
 test('transpiledParts makes each file of a project a part named by its path, so that a file reading at load what a later file defines is found naming both (carry item 78)', () => {
@@ -302,7 +303,8 @@ test('listedOrderProblems: a file with a reference directive or an import is wri
 test('no emitted bundle of sh3djs/dist starts a script body with "use strict" (P1-C: tsc is told alwaysStrict false, the bridges project\'s strict included)', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const dist = join(root, 'sh3djs/dist/lib');
-  const bundles = readdirSync(dist).filter((f) => f.endsWith('.min.js'));
+  // three.min.js is not ours: esbuild bundles the library's own modules into one IIFE under a directive of its own, which strictens that script alone
+  const bundles = readdirSync(dist).filter((f) => f.endsWith('.min.js') && f !== 'three.min.js');
   assert.ok(bundles.includes('core.min.js'));
   for (const f of bundles) {
     const body = readFileSync(join(dist, f), 'utf8').replace(/^(\/\*[^]*?\*\/\s*)+/, '');

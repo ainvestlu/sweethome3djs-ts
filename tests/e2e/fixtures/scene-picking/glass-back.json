@@ -1,0 +1,23 @@
+{
+  "step": 20,
+  "origin": [10,10],
+  "columns": 20,
+  "rows": 15,
+  "picks": [
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["room",0],["room",0],["room",0],["room",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["room",0],["room",0],["room",0],["room",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["wall",0],["wall",0],["wall",0],["wall",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["piece",0],["piece",0],["piece",0],["piece",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["wall",0],null,null,["wall",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["wall",0],null,null,["wall",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["piece",1],["piece",1],["piece",1],["piece",1],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["piece",1],["piece",1],["piece",1],["piece",1],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["piece",1],["piece",1],["piece",1],["piece",1],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["room",0],["room",0],["room",0],["room",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["room",0],["room",0],["room",0],["room",0],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["door-or-window",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]]
+  ]
+}

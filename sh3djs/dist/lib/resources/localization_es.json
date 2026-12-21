@@ -1747,5 +1747,11 @@
   "VideoPanel.timeLabel.mnemonic": "H",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Móvil",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Opaco"
+  "Home3DAttributesPanel.opaqueLabel.text": "Opaco",
+  "HomePane.OPEN_FROM_COMPUTER.Name": "Abrir desde el ordenador...",
+  "HomePane.OPEN_FROM_COMPUTER.ShortDescription": "Abrir un archivo de documento de este ordenador (.sh3d, .sh3x)",
+  "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
+  "HomePane.SAVE_TO_COMPUTER.Name": "Guardar en el ordenador",
+  "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Descargar el documento como archivo .sh3d con todo su contenido",
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
 }

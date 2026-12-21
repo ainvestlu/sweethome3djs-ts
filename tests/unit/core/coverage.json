@@ -1,4 +1,37 @@
 {
+  "sh3djs/src/ComputerFiles.ts": {
+    "lines": {
+      "covered": 379,
+      "total": 379
+    },
+    "branches": {
+      "covered": 120,
+      "total": 121
+    },
+    "functions": {
+      "covered": 23,
+      "total": 23
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ContentDigestManager.ts": {
     "lines": {
       "covered": 279,
@@ -166,8 +199,8 @@
   },
   "sh3djs/src/DirectHomeRecorder.ts": {
     "lines": {
-      "covered": 489,
-      "total": 489
+      "covered": 491,
+      "total": 491
     },
     "branches": {
       "covered": 138,
@@ -599,8 +632,8 @@
       "total": 90
     },
     "branches": {
-      "covered": 18,
-      "total": 19
+      "covered": 20,
+      "total": 21
     },
     "functions": {
       "covered": 5,
@@ -1523,8 +1556,8 @@
       "total": 1892
     },
     "branches": {
-      "covered": 506,
-      "total": 507
+      "covered": 507,
+      "total": 508
     },
     "functions": {
       "covered": 60,
@@ -1787,8 +1820,8 @@
       "total": 271
     },
     "branches": {
-      "covered": 73,
-      "total": 73
+      "covered": 74,
+      "total": 74
     },
     "functions": {
       "covered": 20,
@@ -3998,8 +4031,8 @@
       "total": 159
     },
     "branches": {
-      "covered": 74,
-      "total": 74
+      "covered": 75,
+      "total": 75
     },
     "functions": {
       "covered": 8,
@@ -5252,8 +5285,8 @@
       "total": 874
     },
     "branches": {
-      "covered": 242,
-      "total": 243
+      "covered": 243,
+      "total": 244
     },
     "functions": {
       "covered": 62,
@@ -8348,6 +8381,138 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/three/HTMLCanvas3D.ts": {
+    "lines": {
+      "covered": 792,
+      "total": 792
+    },
+    "branches": {
+      "covered": 160,
+      "total": 161
+    },
+    "functions": {
+      "covered": 49,
+      "total": 49
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeMaterials.ts": {
+    "lines": {
+      "covered": 388,
+      "total": 388
+    },
+    "branches": {
+      "covered": 118,
+      "total": 119
+    },
+    "functions": {
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeScene.ts": {
+    "lines": {
+      "covered": 699,
+      "total": 699
+    },
+    "branches": {
+      "covered": 214,
+      "total": 214
+    },
+    "functions": {
+      "covered": 38,
+      "total": 38
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeTextures.ts": {
+    "lines": {
+      "covered": 215,
+      "total": 215
+    },
+    "branches": {
+      "covered": 64,
+      "total": 64
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/triangulator/Triangulator.ts": {
     "lines": {
       "covered": 1693,
@@ -8387,8 +8552,8 @@
       "total": 1227
     },
     "branches": {
-      "covered": 497,
-      "total": 498
+      "covered": 498,
+      "total": 499
     },
     "functions": {
       "covered": 42,
@@ -8548,16 +8713,16 @@
   },
   "sh3djs/src/view/Label3D.ts": {
     "lines": {
-      "covered": 263,
-      "total": 263
+      "covered": 270,
+      "total": 270
     },
     "branches": {
-      "covered": 64,
-      "total": 65
+      "covered": 65,
+      "total": 66
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {
@@ -8585,8 +8750,8 @@
       "total": 1250
     },
     "branches": {
-      "covered": 323,
-      "total": 324
+      "covered": 322,
+      "total": 323
     },
     "functions": {
       "covered": 52,
@@ -8684,8 +8849,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 224,
-      "total": 225
+      "covered": 225,
+      "total": 226
     },
     "functions": {
       "covered": 37,
@@ -8713,16 +8878,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 430,
-      "total": 430
+      "covered": 439,
+      "total": 439
     },
     "branches": {
-      "covered": 113,
-      "total": 114
+      "covered": 114,
+      "total": 115
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -8746,16 +8911,16 @@
   },
   "sh3djs/src/view/Polyline3D.ts": {
     "lines": {
-      "covered": 200,
-      "total": 200
+      "covered": 207,
+      "total": 207
     },
     "branches": {
-      "covered": 35,
-      "total": 36
+      "covered": 36,
+      "total": 37
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {
@@ -8915,8 +9080,8 @@
       "total": 1688
     },
     "branches": {
-      "covered": 365,
-      "total": 370
+      "covered": 370,
+      "total": 375
     },
     "functions": {
       "covered": 137,

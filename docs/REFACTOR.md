@@ -3289,12 +3289,206 @@ Plan: `docs/superpowers/plans/2026-12-15-page-code-wave-plan-5.md`. It converts 
   No slowdown over 10 %. The wall and room edits of the close are fast because the view did not redraw them (defect 838); with the redraw tried on a copy (one run, and the fix wave's own is the same one call) they took 446 and 367 ms against the base's 515 and 394, so the edits stay faster than at the base. Loading the 93 catalogue models took 688 ms at the base and 645 ms at the close, their floor areas 418 and 243 ms. Memory, heap after a forced collection, base then close: at the start 20.05 and 20.19 MB; after 52 deletes and undos of everything 22.94 and 22.74 MB; after 50 rounds of edits 23.21 and 23.06 MB; after 2 and 52 openings and closings of a home 28.58 / 96.38 and 28.52 / 96.40 MB. The scene nodes, scene listeners and drawn geometries are the same at both; the model manager keeps 15 finished observer entries at the base and none at the close. The leak of each opening and closing of a home is at both commits alike: carry item 108.
 - **P5-T9-11, the drawing of the 3D view moves to Three.js (WebGL 2); `HTMLCanvas3D.js` is replaced, not converted (the owner's decision, 2026-12-17).** It is done in a plan of its own after plan 5. `HTMLCanvas3D.js` (1 626 lines) is the only file of the plan's scope that stays JavaScript; the scene graph, the builders and the loaders that plan 5 converted keep their names and members. Item 16 goes with that file's plan. Cost if wrong: the file is converted instead, as plan 5's P5-B first ruled.
 
+## The 3D drawing on Three.js
+
+Plan: `docs/superpowers/plans/2026-12-17-three-drawing.md` (Tasks 1 to 5; Tasks 6, 7 and 8 were added by the owner on 2026-12-20 and 2026-12-21 and are
+recorded here only). It replaces the drawing of the editor's three 3D canvases (the home's 3D view, the model preview of the furniture dialog, the
+top-view icons of the plan), `HTMLCanvas3D.js` (1 626 lines of WebGL 1 JavaScript), by Three.js 0.187.0 on WebGL 2, behind a strict TypeScript
+`HTMLCanvas3D` with the same public methods (ruling P5-T9-11: the owner's decision of 2026-12-17). Base: `main` at 32901aa5 (plan 5's close); the plan's
+commit 841d2e0e; 30 commits, from 8eecf5c3 to the docs commit e2952ebe (and this correction after it). Inherited rulings: those of plan 5 and the waves before it. The plan's rulings, each with its
+cost if wrong, are in the plan's "Rulings made before the start": T3-A (the look stays today's; relaxed by the owner for Task 6, below), T3-B (Three.js's
+own materials, no copied shader), T3-C (the global keeps its name `HTMLCanvas3D` and its public methods), T3-D (WebGL 2 is required), T3-E (`skipLibCheck`
+in the `three` project only) and T3-F (defects numbered from 845; the page is never worse than before: a difference is a numbered fix, kept as it was, or
+listed "For the owner").
+
+**The account.**
+- **Task 1, the pictures and answers of today's drawing** (8eecf5c3, 60eeb318; tests only). `tests/e2e/support/scene-page.ts` holds the scene helpers
+  (`setCamera` waits for the view's 75 ms camera animation, so a picture or a pick is never read mid-move); `scene-pixels.spec.ts` gains a glass home
+  (three panes in line, a French window, a mirrored window with a sofa behind it, a selected dimension line, a polyline, a label);
+  `scene-picking.spec.ts` records a 20 x 15 grid of picks in the aerial and visitor views (and after a resize, and through the glass) and clicks a wall, a
+  room, a piece and a window; `model-canvases.spec.ts` records the model preview and the plan icon of a plain, a textured and a transparent piece. All
+  recorded from the base before anything changed.
+- **Task 2, Three.js in the build** (ebf32518). `three` 0.187.0 (exact devDependency), `sh3djs/src/three/three-entry.mjs` (the classes the drawing
+  uses, no add-on), `bin/lib/build-three.mjs` (esbuild bundles the entry as one script defining the global `Three`, with the MIT notice of the
+  package's `LICENSE` as its header), `licenses/three/LICENSE`, `dev/index.html` loads `lib/three.min.js` before `lib/sweethome3d.min.js`.
+- **Task 3, the scene graph as Three.js objects** (129acaeb to e964870d). `ThreeTextures`, `ThreeMaterials` and `ThreeScene` in the eighth project of
+  `PROJECTS`, `three` (`sh3djs/tsconfig.three.json`, compiled into `sweethome3d.min.js` after the view project; `@types/three` 0.187.0); every listener
+  the scene adds has its remover (defect 845); the normal transform is Java 3D's inverse transpose (defect 847); 846 withdrawn.
+- **Task 4, `HTMLCanvas3D` on Three.js** (3d32270d to 8cdc7bf8). `sh3djs/src/three/HTMLCanvas3D.ts`; `HTMLCanvas3D.js` deleted (kept as the test oracle
+  `tests/unit/fixtures/BaseHTMLCanvas3D.js`); `PlanComponent.WEBGL_AVAILABLE` asks for `webgl2`; `scene-context.spec.ts` (a lost and restored context);
+  every picture re-recorded after a comparison with the base's (the reports' tables; `docs/FORK.md`, "The 3D drawing on Three.js").
+- **Task 5, speed, memory, review, documents** (f906081c to 14865028, then this fix wave and this section). The pick keeps its picture (T3-T5-5); a
+  renderer deletes the state objects Three.js leaves; materials pooled by value with copy on write (T3-T5-1); defect 848 (the ground hid floors from the
+  pick, and in the picture of a large home seen from afar; `pick-ground.spec.ts`).
+- **Task 6, sharper textures, high-DPI and managed colour** (24ff01d1, ca7a4792; the owner's decision of 2026-12-20, which relaxes T3-A): trilinear
+  mipmaps and anisotropic filtering (up to 16), the device pixel ratio (capped at 2), sRGB colours in and out with Three's Neutral tone mapping at an
+  exposure of 1.4; polylines and labels drawn in the colour the user chose (unlit, not tone mapped). 19 pictures re-recorded as the owner's look
+  decision (T3-T6-3); `high-dpi.spec.ts`.
+- **Task 7, faster gates** (5d8f269d, 6d40d93d, 20625db8): one unit run per commit (`bin/check-build`, `--write-record`), the slow suites cut into
+  shards, `npm run e2e` on four processes (ports 8320-8323) shared out by `SPEC_SECONDS` (`docs/TESTING.md`, "The gates of a commit" and "The e2e suite").
+  A commit's gates went from about 9 min 30 s to about 3 min 15 s.
+- **Task 8, the file buttons** (4ce8f604 to 8f8c3e2d): Open from computer, Save to computer (a `.sh3d` holding every content), Import texture and
+  Export to CSV (a stub at the base) on the toolbar of the server-mode page (`docs/FORK.md`, "The file buttons"). Left out, because the code behind them
+  is an empty stub upstream: Import furniture (the wizard's view is `null`), the furniture and texture library imports, Export to SVG and to OBJ, Print
+  to PDF, Create photo(s) and Create video.
+- **The merge of Tasks 7 and 8** (cherry-picked onto this branch, then 8f8c3e2d). Commits 4ce8f604, dfd538a2, 880b36e6 and 3ee23305 each fail
+  `npm run e2e` alone: `computer-files.spec.ts` was written for the old single server on port 8295, which the four-process runner of Task 7 no longer
+  starts; 8f8c3e2d moves it to its process's port.
+- **The final review and its fix wave** (2026-12-21; reviewer A in the browser, reviewer B on the code and records; then bb695dc4 to this commit):
+  New and Open after a textured home logged WebGL warnings (a renderer made again on a context Three.js had left with `UNPACK_FLIP_Y_WEBGL` set: the
+  pixel storage is now reset first, and the state Three.js makes again after a lost context is noted and deleted with the renderer); server homes named
+  with a `%` or a backslash could no longer be opened (the dev router's round-3 rules; a regression against the base, fixed, and `dev/listHomes.php`
+  now writes valid JSON for any name, which the base did not); a content path with a `;` is refused by the reader; Open from computer opens the chooser
+  inside the click and asks about a modified home after a file is picked; the opened file's URL lives for the page's session (the first fix revoked it with its home, which broke a Recent texture of the file: final fix 2, N1); Export to CSV follows
+  desktop's furniture export (tabs, the user's formats); the stale comments and the high-DPI spec's guards. Tests: `home-files.spec.ts` (each of them
+  fails on the code before its fix) and the unit suites of `HTMLCanvas3D` and `ComputerFiles`.
+
+**Rulings.**
+- **Preflight (the plan's tasks read against each other).** `getClosestSelectableItemAt` reads an undeclared `component3D` (`HomeComponent3D.js:1803`)
+  and throws, so Task 1's picking grid uses `getClosestItemAt(clientX, clientY)`, the method the mouse uses; the broken method is carried (item 109).
+  Cost if wrong: one method untested. The project of the new drawing (`tsconfig.three.json`, the `PROJECTS` row, the declaration file and `@types/three`)
+  came with Task 3's first file, Task 2 made `three.min.js`, its licence and its gates. Cost if wrong: none. Task 2's entry exports the classes of the
+  basic mode, no add-on; Task 3 may extend it. Cost if wrong: Task 3 adds names.
+- **The plan's bookkeeping.** Defect tags are `(T3-T<task>, defect N)` and task rulings `T3-T<task>-<n>`; a defect's `docs/FORK.md` section and row are
+  written in the commit that fixes it; the task rulings stayed in the task reports until this section. Cost if wrong: a rename in later messages, rows
+  moved.
+- **T3-T3-1, the light's intensity.** The directional light's intensity is pi, to match the base's unattenuated diffuse term. Cost if wrong: one
+  constant.
+- **T3-T3-2, premultiplied alpha.** Textures are uploaded straight and the materials premultiply (`premultipliedAlpha`), where the base premultiplied at
+  upload (`HTMLCanvas3D.js:1009`): the same weighting; mip filtering at transparent edges differs slightly. Cost if wrong: a texture edge.
+- **T3-T3-3 and T3-T3-4 (withdrawn).** The Blinn-Phong highlight was replaced by matched parameters (below), and a texture still decoding draws the
+  diffuse colour as the base did, not black.
+- **The specular term (Task 3 review).** Three's materials reach the base's highlight by parameters only (the specular colour scaled, the shininess
+  mapped), checked against the base's shader formula (`HTMLCanvas3D.js:131-152`) at several shininess values; T3-B stands. Cost if wrong: two constants.
+- **T3-T3-5, two-sided lit shapes.** A lit shape with no face culling is drawn from a doubled geometry (the second copy reversed), so each side is lit
+  one-sidedly as the base lit it; unlit ones use `DoubleSide`. Cost if wrong: twice the memory for those shapes.
+- **T3-T3-6, mirrored pieces.** The front side is `(cull === BACK) !== mirrored`, since Three flips the winding of a mirrored object and the base did
+  not; normals are negated where a back side would be lit otherwise. Cost if wrong: an inside-out mirrored piece.
+- **T3-T3-7 became defect 847 (Task 3 review).** The normal transform is Java 3D's inverse transpose where the base used the 3 x 3 of the model-view
+  matrix; a test runs the base's own `drawGeometry` with a recording context. Cost if wrong: one defect row.
+- **Lines keep the base's lighting (Task 3 review).** A lit line is lit with the constant normal (1, 1, 1) of `HTMLCanvas3D.js:93-94` unless its
+  illumination is 0. Cost if wrong: one material choice. (Task 6 then draws polylines and labels unlit, in the user's colour.)
+- **T3-T3-8, background geometry at identity.** The background's shapes are attached without their parents' transforms; none has one in the editor.
+  Cost if wrong: a transformed background shape drawn untransformed.
+- **T3-T3-9, mismatched indices.** Normals or texture coordinates whose index count differs from the vertices' count as absent, where the base threw.
+  Cost if wrong: none (the base failed).
+- **T3-T3-10, fully transparent shapes.** A shape of transparency 1 is not drawn (`material.visible = false`) and stays pickable, as at the base;
+  `frustumCulled` is off. Cost if wrong: one flag.
+- **The transparent order (Task 4 brief).** Transparent objects are drawn from the farthest to the nearest by the centre of their shape's bounds, the
+  base's order, not Three's (the object's origin, at which walls and rooms tie). Cost if wrong: one sort function.
+- **T3-T4-1, dropped methods.** `getCanvas`, `getFramesPerSecond` and `setIgnoreShininess` have no caller and are gone. Cost if wrong: a one-line method.
+- **T3-T4-2, the pick's projection.** The pick crops the projection matrix by hand: `camera.setViewOffset` recomputes from the field of view and cannot
+  hold the base's parallel projection. Cost if wrong: parallel-projection picks off.
+- **T3-T4-3, WebGL 2 for the plan too.** `PlanComponent.WEBGL_AVAILABLE` asks for `webgl2` only (T3-D). Cost if wrong: a WebGL 1 browser shows the plan
+  without the 3D view, as one without WebGL did.
+- **T3-T4-4 (superseded by T3-T5-5).** A pick drew into a new 1 x 1 target per call.
+- **T3-T4-5, null comparisons.** `== null` in the new files, as the strict check asks.
+- **T3-T4-6, the pick's material.** The pick draws with one flat `ShaderMaterial` per side (its colour uniform is not colour managed). Cost if wrong:
+  none while the pick stays exact.
+- **T3-T4-7, the highlight without Fresnel (Task 4 review).** Our Phong materials patch one line of Three's `bsdfs` chunk (`F = specularColor`, no
+  Fresnel term) through `onBeforeCompile` and `customProgramCacheKey`; a test pins the chunk's text of 0.187.0. Three's Fresnel term had made white
+  streaks the base never drew. T3-A (today's look) wins over a strict reading of T3-B; a one-line patch is not a copied shader. Cost if wrong: one patch,
+  which the lighting plan's look work replaces.
+- **T3-T5-1, the JavaScript part of a frame.** The JavaScript of an aerial frame (+98 % on SwiftShader, +13 % on llvmpipe) and of a visitor frame (+55 %
+  on llvmpipe) fell under the 10 % rule; fixed by materials pooled by value with copy on write (the plan's named cure). Cost if wrong: 2 to 3 hours of a
+  materials redesign the lighting plan may rework.
+- **T3-T5-2, the pick against Java.** The pick's differences were classified against Java's `HomeComponent3D` at bb90e71: defect 848 (the ground beat
+  the floors in the base's 16-bit pick depth); 3 opaque edge points of 1 152 (27 symmetric samples) kept as the new drawing's, nearer Java's ray. Cost if
+  wrong: a pick that differs from the base unnoticed.
+- **T3-T5-3, SwiftShader's aerial JavaScript (for the owner).** On SwiftShader the aerial frame's JavaScript stays +42 % to +58 % (34 to 54 ms over 20
+  frames, about 1 ms a frame): the base's SwiftShader figure is below its own llvmpipe figure for the same code, so it measures the base's waits on the
+  GPU process, not its JavaScript; on llvmpipe every row is within 10 %, and every SwiftShader frame and open row is within 10 %. Cost if wrong: about
+  15 ms more JavaScript per frame for the aerial view of a 10 000-object home on a machine without a GPU.
+- **T3-T5-4, SwiftShader's GPU-process memory (for the owner).** +14 % GPU-process RSS after 52 openings and closings (spread under 1 %; llvmpipe -2 %),
+  with every GL object count flat per cycle (the base leaks a program and two shaders per cycle, the new drawing nothing): explained as SwiftShader's
+  per-context cost, unproven. Cost if wrong: a real per-cycle growth on GPU-less machines left unexplained.
+- **T3-T5-5, the pick keeps its picture (overrides Task 4 Step 2's "one draw per click, nothing kept").** The base keeps its picking picture until the
+  next repaint; drawing one per mouse move cost 144 ms against 0.004. The picture is invalidated by a repaint, `setScene`, `clear` and a canvas resize.
+  Cost if wrong: a stale pick wherever an invalidation is missed.
+- **T3-T6-1, the tone mapping.** Three's Neutral (Khronos PBR Neutral), the exposure set so a white wall facing the default light keeps today's
+  brightness within a few levels: an editor's colours stay what the user picked, and Neutral shifts hue least; ACES or AgX are the lighting plan's choice.
+  Cost if wrong: a retune in the lighting plan.
+- **T3-T6-2, the device pixel ratio.** Capped at 2; the plan icons and `getImage` keep the pixel size they ask for. Cost if wrong: a slightly softer
+  picture on 3x screens.
+- **T3-T6-3, the pictures under Task 6.** They change as the owner's look decision, not as numbered defects; each re-recorded picture is listed in the
+  task's report; the pick's flat colours stay exact (no tone mapping, no colour conversion). Cost if wrong: none to behaviour.
+- **The ground is lit, not exact (Task 6 review, I2).** The brief listed the ground with the colours kept exact; `Ground3D` is a lit shape in Java and
+  was lit at the base (0x669933 drew 128, 192, 64 there), so it is tone mapped like the other surfaces and the horizon plane matches it; the sky and the
+  clear colour stay exact. Cost if wrong: exempting the ground and the horizon from tone mapping, a few lines.
+- **SwiftShader's room edit (Task 6 review, I3, closed by a rule stated before the measurement).** 12 alternating pairs on an idle machine: "edit a
+  room" median 1.124 of the base's, over 10 % in 6 of 12 pairs where the rule asked 8 of 10; a wall edit 1.09, a piece 0.96, frames 1.00; llvmpipe
+  -26 %. Within noise by that rule; the lean (about 25 ms a room edit on software rendering) is re-measured in the lighting plan's speed bench. Cost if
+  wrong: about 25 ms per room edit without a GPU.
+- **Task 7 in its own worktree, cherry-picked.** The owner wanted the faster gates first while Task 6 was in its gates; the two touch different files.
+  Cost if wrong: a conflict solved by hand (there was none). The Java-recorded fixture tests stay in every commit; a bookkeeping check moves to a
+  once-per-plan command only if it costs over 30 s a commit (none does, `docs/TESTING.md`). Cost if wrong: a few seconds per commit.
+- **Task 8 in its own worktree, cherry-picked**, `sh3djs/dist` rebuilt on this branch. Cost if wrong: a conflict on the generated script, solved by a
+  build.
+- **Open from computer: the chooser first (final review B, I2).** The click opens the file chooser at once; the question about a modified home (Save,
+  Do not save, Cancel) comes after a file is picked, so the chooser always opens inside the click's user activation, in every browser. Fixed by design,
+  not by a browser test: Playwright opens a chooser even with no activation, so `home-files.spec.ts` proves the order, and a headed manual check proves
+  the activation. Cost if wrong: one question order the owner may not like.
+- **The CSV follows desktop's export (final review).** Fields separated by tabs, lengths in the format of the user's unit, prices in the currency
+  format, the tax percentage as Java's percent format (`FurnitureTable.java:1004-1105`, `:1995-2024`, `:2137-2156` at bb90e71): the fork pins behaviour to
+  Java, and a tab file opens in columns in every locale (a comma file opened in one column in a Spanish spreadsheet). Cost if wrong: a one-line separator
+  change.
+
+**Figures** (the close: this commit; base 32901aa5). `npm test` 5 532 to TESTS_FIGURE tests, 0 failing, 0 skipped; coverage record 271 to 276 files,
+every one at 100 % and on the strict list (the five new files `ThreeTextures`, `ThreeMaterials`, `ThreeScene`, `HTMLCanvas3D` and `ComputerFiles`, each
+with its one emitted ES5 branch apart); `npm run e2e` 60 tests in 9 files to 93 tests in 14 files (four processes, about 40 s); `sh3djs/dist` 507 files and
+8 738 629 bytes to 509 files and 9 295 354 bytes (`three.min.js`, 545 177 bytes, and `licenses/three/LICENSE` added); page `.js` files 14 to 13 (25 798
+lines; `HTMLCanvas3D.js` deleted, `ComputerFiles.ts` added as TypeScript); typing debt 0 `any`; the names gates 0; the commit cycle about 9 min 30 s to
+about 3 min 15 s (Task 7).
+
+The speed and the memory of the page, the home of P5-T9-10 (300 walls, 100 rooms, 500 pieces), base against the drawing after Task 5's materials round
+(d5b841b9; Task 5's fix round re-measured the rows it could move, T3-T5-3), medians of three runs, Chromium without a GPU (this machine has none):
+
+| | SwiftShader base | new | change | llvmpipe base | new | change |
+|---|---|---|---|---|---|---|
+| open and draw everything | 22 701 ms | 24 083 ms | +6.1 % | 13 249 ms | 12 863 ms | -2.9 % |
+| frame, 100 moves, visitor | 534.2 ms | 516.2 ms | -3.4 % | 320.3 ms | 314.2 ms | -1.9 % |
+| of which JavaScript | 213.9 ms | 48.7 ms | -77.2 % | 55.0 ms | 53.7 ms | -2.3 % |
+| frame, 20 moves, aerial | 1 046 ms | 1 106 ms | +5.7 % | 1 136 ms | 1 187 ms | +4.5 % |
+| of which JavaScript | 34.1 ms | 48.6 ms | +42 % (T3-T5-3) | 72.9 ms | 54.1 ms | -25.8 % |
+| move a piece | 309 ms | 194 ms | -37 % | 157 ms | 120 ms | -24 % |
+| edit a wall | 320 ms | 165 ms | -48 % | 178 ms | 128 ms | -28 % |
+| edit a room | 325 ms | 161 ms | -50 % | 145 ms | 88 ms | -39 % |
+| walls' transparency | 684 ms | 737 ms | +7.8 % | 664 ms | 470 ms | -29 % |
+| pick, first at a camera | 3 637 ms | 2 761 ms | -24 % | 185 ms | 165 ms | -11 % |
+| pick, each of the next 49 | 0.004 ms | 0.004 ms | 0 | 0.004 ms | 0.006 ms | timer resolution |
+| heap per open and close | 1.43 MB | 1.34 MB | -6.1 % | 1.43 MB | 1.34 MB | -6.1 % |
+| listeners, DOM nodes per open and close | 73, 203 | 73, 203 | 0 | 73, 203 | 73, 203 | 0 |
+| GL programs left per open and close | 1 | 0 | | 1 | 0 | |
+
+The heap at the start is 1.2 MB larger (the Three.js script parsed and instantiated); after 52 openings and closings it is 3.2 % lower. After Task 6
+(24ff01d1, the same harness against 841d2e0e; 3 runs on SwiftShader, 7 on llvmpipe): open and draw +9.0 % and +6.3 %, the frames within 5 %, the edits
+and the picks below the base, but for two SwiftShader rows: the walls' transparency +19.8 % (669.7 to 802.1 ms; +15 % already at 14865028 in the same
+runs, +7.8 % and +9.0 % in Task 5's; llvmpipe -26.7 %) and the GPU-process RSS +15.1 % after 52 cycles (T3-T5-4). No review ruled the first: it is on the
+owner's list below and in the lighting plan's speed bench.
+
+**For the owner** (each with both behaviours and a recommendation in the task reports; nothing here blocks the merge):
+- The highlights: the peak is the base's, the rest is Three's Blinn-Phong weighted by N.L: dimmer where the light is off the normal (0.97, 0.87, 0.71 of
+  the base's at 30, 60, 90 degrees, none on a face turned from the light, which the base lit), wider and brighter at grazing view; in the pictures some
+  highlights moved, vanished or appeared, and none is white any more. Recommendation: keep; the base's look is a specular term of our own in the shader
+  patch (about ten lines), which T3-B would have to be relaxed for.
+- The depth test is Three's less-or-equal, the base's less; Java 3D's default is less-or-equal too. No coplanar artefact in the pictures. Leave it.
+- The look after Task 6, which the owner accepted on 2026-12-20: the empty editor's 3D view is mid grey (164) where the base was light grey (211);
+  floors show the picked colour (0xB08050 draws 172, 120, 59 where the base drew 221, 161, 100); wall tops keep their side colour where the base
+  saturated to white; a dark sofa is a deeper blue; other light faces are 13 to 33 levels brighter. On a high-DPI screen the one-pixel lines (dimension
+  lines and their ticks) are half as thick as at the base (WebGL lines have no width: the lighting plan can draw them as thin quads).
+- SwiftShader: the aerial frame's JavaScript (T3-T5-3), the GPU-process memory (T3-T5-4), the room edit's lean (Task 6) and the walls' transparency
+  (+19.8 % after Task 6, not ruled; llvmpipe -26.7 %) are re-measured in the lighting plan's speed bench.
+- The pick at the exact edge of a thin shape can differ from the base by a grid point (the new pick samples the canvas pixel, the base a stretched
+  power-of-two buffer).
+
+**Carried** (in "Next: carried from the viewcontroller wave"): item 16 closed; item 108 measured again; new items 109 to 121.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
 at the end of the io wave (2026-12-01), of viewcontroller plans 1, 2, 3 and 4 (2026-12-03, 2026-12-03, 2026-12-04 and 2026-12-07; no further plan follows, so the list names none) and of the audit pass (2026-12-08): items 1-11 (`io/` and the
 controllers), 14, 20-24, 27, 30-32, 36-38, 41, 42, 44, 46-59, 62, 64, 68-71, 75 and 76 are closed or resolved (the audit pass closed 21, 42, 53, 57, 68 and 70, each starting with its *Closed in the audit pass* note), items 26-31, 33-35 and 37-39 came from plan 1's tasks, 40-41 are plan 1's too, 42 came from its final review (ruling V1-FR-1),
-43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close, 69-70 from its final review and 71-76 from plan 4's tasks, 77-80 from the final review of the page-code wave's plan 1, 81 from plan 2's close, 82-88 from plan 3's tasks and final review, 89-93 from plan 3b's tasks, 94-98 from plan 4's tasks and final review, 99-102 and 104-105 from plan 5's Tasks 2 to 5b and 106-108 from its final review and fix wave (103 was added and closed within Task 5, ruling P5-T5-12, and is not in the list). Item numbers
+43-49 are from plan 2's tasks, 50-59 from their deferred minors and plan 2's final review, 60-63 from plan 3's Tasks 6 and 7, 64-68 from its close, 69-70 from its final review and 71-76 from plan 4's tasks, 77-80 from the final review of the page-code wave's plan 1, 81 from plan 2's close, 82-88 from plan 3's tasks and final review, 89-93 from plan 3b's tasks, 94-98 from plan 4's tasks and final review, 99-102 and 104-105 from plan 5's Tasks 2 to 5b and 106-108 from its final review and fix wave (103 was added and closed within Task 5, ruling P5-T5-12, and is not in the list), 109-121 from the Three.js drawing (2026-12-21: its preflight, tasks, final review and fix wave; item 16 closed by it, item 108 measured again). Item numbers
 are kept, since the other documents cite them; the line numbers of an open item are those of the tree at the wave's close (2026-12-07) unless the item says otherwise, so
 search for the text; a closed item keeps the lines of the plan that closed it (items 10, 11, 41 and 46 cite plan 2's and plan 3's lines, which later waves moved). No file is left (`npm run refactor:status`: 111 of 111 at stage 3): plan 4 took `PlanController` (19140 lines, 727 `any`) with items 6's 22 arrows, 10, 11, 24, 38,
 41's three namespaces, 46's `PlanController` lines, 48, 59, 62, 64, 69, 71 and 75, and narrowed 42. Every controller, with its model floats, is done, and the audit pass ("The audit pass" above) closed the core's own items. What stays carried: page code (items 12, 13's `IncrementalHomeRecorder` line, 15, 16, 18, 19, 25, 28, 29, 33, 34, 40, 60, 65, 74, 95-98 and 99-102 and 104-108; 43, 61, 72 and 73 were closed by plan 3, 13 (but for that line), 17, 26, 39 and 45 by plan 4; plan 5 closed no numbered item, and item 16 stays with `HTMLCanvas3D.js`, which its own plan replaces), which waits for the page-code wave and Steps 2 and 3, the vendored libraries
@@ -3370,7 +3564,7 @@ follows ruling V1-FR-2.
     The same `setSupportedLanguages` compares `this.supportedLanguages != supportedLanguages` by identity too: item 45.
 15. The photo and video actions of `HomeController` (`createPhoto`, `createVideo`, `createPhotos`) and the photo and video views of
     `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29).
-16. `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
+16. *Closed by the Three.js drawing, Task 4: `HTMLCanvas3D.js` is gone (`ThreeScene` removes every listener it added, defect 845).* `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
     (`:631-644`), added for a name and so listed as a `PropertyChangeListenerProxy`; with defect 106's bridge the fix is one call,
     `getPropertyChangeListeners("COLOR")`, or reading `getListener().canvas3D` of each proxy (batch-4 item 40).
 17. *Closed in plan 4, Task 3: defects 668 and 669 (`DefaultFurnitureCatalog.ts`).* `DefaultFurnitureCatalog.js`: its `PropertyKey` has no `MODEL_FLAGS` (Java's `modelFlags`, `DefaultFurnitureCatalog.java:320`,
@@ -3759,7 +3953,61 @@ dialogs are stubs: item 15)
 105. *(Page-code wave, plan 5, Task 5b; ruling P5-T5b-9.)* A local `<instance_controller>` (a url that starts with `#`) pushes a group on `DAELoader`'s stack of the parent groups and nothing pops it (the end tag pops only for `<instance_geometry>`), as at the base (`DAELoader.js:321-335`, `:485`). Page effect, measured: the node that follows a node holding such a controller is built as a child of it, not as its sibling, so it inherits the first node's transform (a COLLADA model whose skinned mesh is followed by another node is drawn displaced) and every later pop is one group short. The fix is a pop in the end tag for the controller, with a test for its Java twin (`DAELoader.java` is not read here, so whether Java does the same is not measured) and the `dae-controller` case's scene checked; out of scope for task 5b (the owner asked for the instance_geometry only).
 106. *(Page-code wave, plan 5, Task 9; defect 841.)* A polyline of fewer than two points, which only a home file made elsewhere can hold, stops the drawing of the plan: `PlanComponent.paintPolylines` (JavaScript) reads the second point of its path (`TypeError: Cannot read properties of null (reading '1')`, at the base too). The 3D view draws nothing for it since defect 841; the plan should do the same.
 107. *(Page-code wave, plan 5, Task 9; found by its final review.)* `HomeComponent3D.updateBackgroundColorAndTexture` (JavaScript) sets the texture of the sky and of the ground at the horizon whenever it arrives, as the builders did before defects 837 and 840: a texture that arrives after a colour or another texture was chosen replaces it until the next update. The base does the same. `Object3DBranch.requestTexture` is the fix, once the file is TypeScript.
-108. *(Page-code wave, plan 5, Task 9; found by its final review.)* Each opening and closing of a home keeps about 1.36 MB and 179 listeners of the preferences (from 568 to 9 518 after 50 of them, and the DOM listeners from 3 371 to 26 171), at the base and after plan 5 alike. Which views keep them was not traced.
+108. *(Page-code wave, plan 5, Task 9; found by its final review. Measured again by the Three.js drawing, Task 5, on the home of P5-T9-10: the heap kept per opening and closing is 1.34 MB with the new drawing against 1.43 MB at the base, and the listeners and DOM nodes kept per cycle are the base's, 73 and 203; still open.)* Each opening and closing of a home keeps about 1.36 MB and 179 listeners of the preferences (from 568 to 9 518 after 50 of them, and the DOM listeners from 3 371 to 26 171), at the base and after plan 5 alike. Which views keep them was not traced.
+109. *(The 3D drawing on Three.js, preflight ruling.)* `HomeComponent3D.getClosestSelectableItemAt` reads an undeclared `component3D` (`HomeComponent3D.js:1803`) and throws, at the base and now; the e2e picks use `getClosestItemAt`. Fix it when `HomeComponent3D.js` is converted.
+110. *(The 3D drawing on Three.js, Tasks 3 and 4.)* An image that fails to decode (an `error` event, no `load`) never counts as loaded: `HTMLCanvas3D.isLoadingCompleted()` stays false, at the base and now. Treat `error` as an ended load when a page path shows it (`getImage` of a model preview waits for it).
+111. *(The 3D drawing on Three.js, Task 8.)* A server home (`data/`) is read without the reader's content check that a file from the computer gets (`ComputerFiles.ts`, `isInsideCatalogue`): harmless while the server is the localhost harness, needed by Step 2's host.
+112. *(Task 8; final review A, M1.)* Open from computer refuses a home saved by the server of another origin (the bb90e71 fixture's `http://127.0.0.1:8295/lib/resources/...` links) with "The file refers to a content outside itself: <url>": map another origin's `/lib/resources/<path>` onto this page's catalogue, or say that the file was saved by another copy of the editor. Files made by Save to computer are self-contained.
+113. *(Task 8 and the final review's fix wave.)* Export to CSV follows `FurnitureTable.exportToCSV` (bb90e71) but for: the rows are in the order of `home.getFurniture()`, not the table's sort; the colour column is `#RRGGBB` where Java's `Integer.toHexString(color).substring(2)` drops the digits of a colour whose alpha is 0; the file starts with a byte order mark and ends its lines with CRLF; a field holding a tab, a quote or a line break is quoted (Java writes it as is, which breaks the row); a text cell starting with `=`, `+`, `-`, `@`, a tab or a CR gets a `'` (formula neutralisation).
+114. *(Task 8 review, minors 5 and 6.)* The tooltips and names of Open from computer and Save to computer exist in `localization.json` and the `de`, `es`, `fr`, `it` and `pt` files only (the 16 others fall back to English); the file name Save suggests after Open from computer is an expando property `suggestedName` on the `Home`, not typed and lost on a copy.
+115. *(Task 8 review, minor 4; final review A.)* `computer-files.spec.ts` removes the `data/` files it adds but does not restore a `data/userPreferences.json` that Import texture changed (harmless while the spec has its process to itself); its round trip leaves out level images and light sources (checked by hand in the final review: they come back), and its server Save checks that `data/<name>.sh3x` exists, not its entries.
+116. *(Final review A, a lead of the owner's check.)* Adding a text label in the plan gives 7 `style-src-attr` violations from `PlanComponent.js`'s tooltip (`innerHTML` with a `style` attribute), at the base too; `csp-guard.spec.ts` adds no label. For `PlanComponent.js`'s own plan.
+117. *(Task 6; final review A, M2.)* At a device pixel ratio of 2 the 3D canvas's backing store is 768 rows for a 383 CSS pixel box (the base had 384 for 383 at ratio 1): one row in 383 resampled. Size the backing store from `getBoundingClientRect()` times the ratio, rounded once.
+118. *(The Three.js drawing: the test and build minors of Tasks 1 to 3, each harmless today.)*
+     - `tests/e2e/support/scene-page.ts:2` says the helpers moved "unchanged", but `setCamera` changed (it waits for the camera animation).
+     - `scene-page.ts` exports `nextFrames`, which no spec uses.
+     - `scene-pixels.spec.ts`'s header says "Three homes:" over four bullets and that "two animation frames are awaited".
+     - `scene-pixels.spec.ts`'s mirrored-transparent comment says "what is behind it", where through that pane only the floor shows (the sofa behind is `transparent-back.png`); its header's "a sofa behind the mirrored window" holds only from the back.
+     - `model-canvases.spec.ts`'s icon relies on `createIcon`'s 5 s wall-clock fallback (comment it), and the spec reads the preview's `previewedPiece`.
+     - `scene-picking.spec.ts` sets `found` inside a `forEach`; a `for` loop is clearer.
+     - `three.min.js` also defines `window.__THREE__ = "187"` (Three's import side effect): the page has two new globals, `Three` and `__THREE__`, and the bare-context test of `three-script.test.mjs` hides the second (add `var window = globalThis` and assert both).
+     - `load-order.test.mjs` skips `three.min.js` in the "no bundle starts with use strict" test: assert its exact prologue instead.
+     - `bin/lib/build-three.mjs` prints esbuild's warnings without failing (as `minify()` does).
+     - `three-script.test.mjs:25` adds `REVISION` twice to a set.
+     - `ThreeScene.arrayOf` copies the arrays even when they are neither negated nor doubled (the CPU copies are held twice).
+     - `ThreeMaterials.update` releases before it acquires: the same image set again is disposed and uploaded again.
+     - `ThreeScene.test.mjs`'s "an event of each kind" is an expression that fires no event, and no test counts the materials disposed.
+     - The mirror lights set only `matrixWorld` (`ThreeScene.ts`): copy it into `matrix` too.
+     - `ThreeMaterials.orientation` is a public static test seam, and a `create()` never followed by `bind` or `release` leaves its entry behind.
+     - `@types/three` brings six transitive development packages.
+     - `ThreeScene`'s tests were written after the code, not first.
+     - `docs/FORK.md`'s row 846 (withdrawn) says "none" in its search column, where `git log --grep 'defect 846'` finds 129acaeb and aaa009b3.
+     - `ThreeMaterials.test.mjs`'s `expectedSpecular` and the appearance check of `ThreeScene.test.mjs` restate the TypeScript formula (the independent proof is the highlight test).
+119. *(The Three.js drawing: the minors of Tasks 4 to 6.)*
+     - `icon-transparent.png`'s right leg is 40 to 50 levels brighter than the base's, labelled "edge" in Task 4's table (likely defect 847 and the highlights).
+     - `docs/FORK.md` says of the textures "sharper, not different", where 22.78 % of `icon-textured.png`'s pixels are more than 8 levels off.
+     - `HTMLCanvas3D.backgroundColor()` reads an `rgba(...)` CSS colour right where the base's parse (`HTMLCanvas3D.js:1057`, `substring(4)`) gave a red of NaN; unreachable today (the page sets `rgb`).
+     - `HTMLCanvas3D.createRenderer` is an exported, writable test seam on the production global: say so in its comment.
+     - `HTMLCanvas3D.test.mjs`'s "walks the scene once" counts the traversal's callbacks only (the old quadratic `indexOf` would pass), the highlight test's `head - base < 0.25` cannot fail once `head <= 0.5` and its "mirror" assertion restates `specularOf`, and the cache-key test checks only that the key is not empty.
+     - The pick's 2/4 ground bias can lose to a surface flush with or just under the ground at grazing angles, and no test has a surface below the ground with the picture's 1/1 offset (a box from -20 to +20 cm and one at -5 cm, far visitor and aerial).
+     - `ThreeMaterials.bind` matches the waiting entry by the material's identity: equal pooled values could cross-bind if `create` and `bind` ever stop being back to back.
+     - Missing tests: one texture shown by two pooled materials released one at a time; the old shared material's disposal in the ambient-light test; defect 848's unit test builds its material by hand.
+     - The pick allocates a canvas-sized `Uint8Array` (4 to 16 MB) for each new picture: reuse it when the size is unchanged.
+     - `pick-ground.spec.ts` says 0.5 cm where the rest says 0.2, and its `underGround` is misnamed; `HTMLCanvas3D.test.mjs` has trailing white space.
+     - `high-dpi.spec.ts`'s "sharp" check (over 5 % of 2 x 2 blocks not one colour) would also pass a 400 x 300 backing enlarged by the compositor: the proof is the 800 x 600 backing check and the averaged comparison; its message says more.
+     - `three-entry.mjs` still exports `NoColorSpace` (unused) and `LinearSRGBColorSpace` (tests only).
+     - Several ambient lights are summed in sRGB and converted once (`ThreeScene.ts`, `ThreeMaterials.ts`); the default home has one.
+     - The exposure pin holds for the measured wall; other light faces are 13 to 33 levels brighter and a dark sofa crushes (16, 13, 55 to 1, 0, 63): the owner accepted the look.
+     - After a change of device pixel ratio, `drawScene` from `setScene`'s timer asks for one extra frame.
+     - No pixel test of a mid-colour polyline (0, 170, 0 now draws as 0, 170, 0; 14865028 drew 0, 213, 0).
+     - The task reports (not in the repository) hold wrong wordings the reviews named (picture table labels, "never brighter", the pick rows, the memory rows); nothing tracked depends on them.
+120. *(Task 7 review, minors 6 to 8, and its re-review.)*
+     - The shard guards (`ModelCorpus.test.mjs`, `OBJLoader.test.mjs`, `ModelManager.test.mjs`, `NormalGeneration.test.mjs`) match `registerXShard(n);` anywhere in a file, so a commented-out call passes: anchor the pattern to a line.
+     - The inflate timing test of `zip-read.test.mjs` now counts CPU time (`process.cpuUsage()`), not the wall clock: a changed assertion, no looser in what it guards (`docs/TESTING.md`).
+     - Since the record depends on which file runs which test, a move or split of a test file can need `--allow-drop`; have the record's check say when a fall of a covered count comes with the same fall of its total (the uncovered count unchanged), so a real drop stands out.
+     - `bin/lib/measure-page.mjs:9`'s usage comment has an unclosed parenthesis, and its port guard test checks the source text only.
+121. *(Final review A, M5; ruling of the fix wave.)* Open from computer opens the file chooser inside the click on a modified home in every browser by design (the question comes after the file is picked); no Playwright spec can prove the user activation (Playwright opens a chooser without one): check it once by hand in a headed Firefox or Safari, which expire the activation sooner than Chromium.
+122. *(Final fix 2, N1 and the re-review's out-of-scope observations.)* An opened file's blob URL lives until the page closes; free it when nothing (Recent textures, open homes) references it. Also: after a context loss and restore every home switch logs `INVALID_OPERATION` for `delete` and `deleteVertexArray` (at the base too); `dev/listHomes.php` is served as `text/html` without a Content-Security-Policy or `JSON_HEX_TAG` (dev only, at the base too); `isInsideCatalogue` accepts `..%00`, `..%09`, `..%20`, `....`, the overlong `%c0%ae` and fullwidth dots (none reaches a script on the dev router): Step 2's host allows only the catalogue's file-name characters in each segment.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

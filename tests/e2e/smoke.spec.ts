@@ -191,7 +191,7 @@ test('editor loads', async () => {
   await expect(page.locator('#home-3D-view')).toBeVisible();
   const webgl = await page.evaluate(() => {
     const canvas = document.getElementById('home-3D-view');
-    return canvas instanceof HTMLCanvasElement && canvas.getContext('webgl') !== null;
+    return canvas instanceof HTMLCanvasElement && canvas.getContext('webgl2') !== null;
   });
   expect(webgl).toBe(true);
 });

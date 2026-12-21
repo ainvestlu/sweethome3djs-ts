@@ -1,0 +1,23 @@
+{
+  "step": 20,
+  "origin": [10,10],
+  "columns": 20,
+  "rows": 15,
+  "picks": [
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["piece",0],["piece",0],["piece",0],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["wall",2],["wall",2],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",2],["wall",2],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["wall",2],["wall",4],["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],null,null,["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],null,["wall",4]],
+    [["wall",1],["wall",1],["wall",1],["wall",1],["wall",1],null,null,null,null,["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],["piece",0],null,null],
+    [["wall",1],["wall",1],["wall",1],["wall",1],null,null,null,null,null,null,null,null,null,["piece",0],["piece",0],["piece",0],["piece",0],null,null,null],
+    [["wall",1],["wall",1],["wall",1],["wall",1],null,null,null,null,null,null,null,null,null,null,null,null,["piece",0],null,null,null],
+    [["wall",1],["wall",1],["wall",1],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+  ]
+}

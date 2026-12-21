@@ -19,7 +19,7 @@
  */
 
 // Requires scene3d.js
-//          HTMLCanvas3D.js
+//          three.min.js and three/HTMLCanvas3D.ts (the 3D drawing on Three.js; HTMLCanvas3D.js is gone)
 
 /**
  * Creates a model preview component.

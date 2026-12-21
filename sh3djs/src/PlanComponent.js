@@ -429,12 +429,9 @@ PlanComponent.initStatics = function() {
 
   PlanComponent.WEBGL_AVAILABLE = true;
   var canvas = document.createElement("canvas");
-  var gl = canvas.getContext("webgl");
-  if (!gl) {
-    gl = canvas.getContext("experimental-webgl");
-    if (!gl) {
-      PlanComponent.WEBGL_AVAILABLE = false;
-    }
+  // HTMLCanvas3D draws with WebGL 2 only
+  if (!canvas.getContext("webgl2")) {
+    PlanComponent.WEBGL_AVAILABLE = false;
   }
   
   PlanComponent.LONG_TOUCH_DELAY = 200; // ms

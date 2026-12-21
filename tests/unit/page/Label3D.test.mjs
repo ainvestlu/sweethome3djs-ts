@@ -150,3 +150,8 @@ test('the text is drawn from the last line up, each line aligned, filled with th
   assert.deepEqual(translations.slice(1, 3), [[0, 0], [-0, -50]]);
   assert.deepEqual(translations[3], [30, 0]);
 });
+
+test('Task 6 fix round 1 (I1): a label is drawn in the colour the user chose, so its branch says its shapes are not tone mapped', () => {
+  const page = loadScenePage(APPLICATION);
+  assert.equal(labelOn(page)().isToneMapped(), false);
+});
