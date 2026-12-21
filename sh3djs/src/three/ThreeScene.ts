@@ -433,7 +433,8 @@ class ThreeScene {
         mesh.removeFromParent();
         this.materials.release(mesh);
         if (entry.own != null) {
-            ThreeScene.disposeOwn(entry.own);
+            // the last mesh of its geometry: no other mesh draws with the position and normal attributes, which go with it
+            ThreeScene.disposeOwn(entry.own, entry.buffers.refs === 1);
         }
         delete this.meshes[mesh.id];
         const list = entry.background ? this.backgroundMeshes : this.pickables;
@@ -463,7 +464,7 @@ class ThreeScene {
         }
         entry.key = key;
         if (entry.own != null) {
-            ThreeScene.disposeOwn(entry.own);
+            ThreeScene.disposeOwn(entry.own, false);
             entry.own = null;
         }
         const buffers = entry.buffers;
@@ -495,11 +496,15 @@ class ThreeScene {
 
     /**
      * Disposes the geometry that a mesh has of its own (one with generated texture coordinates). It holds the position and normal attributes that the other meshes of the
-     * same geometry draw with, and Three.js's renderer deletes every attribute a disposed geometry holds, so it lets them go first.
+     * same geometry draw with, and Three.js's renderer deletes every attribute a disposed geometry holds, so it lets them go first, unless it is the <code>last</code>
+     * mesh of that geometry: then they go with it, as no shared geometry may hold them (a geometry drawn only with generated coordinates, the textured ground, left
+     * them on the graphics card at each change and each closed home: the speed bench of the lighting plan's Task 6).
      */
-    private static disposeOwn(own: ThreeTypes.BufferGeometry): void {
-        own.deleteAttribute("position");
-        own.deleteAttribute("normal");
+    private static disposeOwn(own: ThreeTypes.BufferGeometry, last: boolean): void {
+        if (!last) {
+            own.deleteAttribute("position");
+            own.deleteAttribute("normal");
+        }
         own.dispose();
     }
 

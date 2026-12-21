@@ -8812,12 +8812,12 @@
   },
   "sh3djs/src/three/ThreeScene.ts": {
     "lines": {
-      "covered": 795,
-      "total": 795
+      "covered": 800,
+      "total": 800
     },
     "branches": {
-      "covered": 246,
-      "total": 247
+      "covered": 247,
+      "total": 248
     },
     "functions": {
       "covered": 42,

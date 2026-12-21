@@ -706,6 +706,40 @@ test('finding 1: a mesh with generated texture coordinates has its own geometry,
   }
 });
 
+test('Task 6 (the speed bench, 50 openings and closings): a geometry drawn only by meshes with generated texture coordinates (the textured ground) leaves none of its buffers when its last mesh goes, by a removal or by the end of the scene', () => {
+  for (const end of ['removal', 'dispose']) {
+    const { threeScene } = setup();
+    const common = triangles();
+    const textured = new Appearance3D();
+    textured.setTextureImage(picture());
+    textured.setTextureCoordinatesGeneration({ planeS: [1, 0, 0, 0], planeT: [0, 1, 0, 0] });
+    const group = new Group3D();
+    group.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);
+    const first = shape(textured, common);
+    const second = shape(textured, common);
+    group.addChild(first);
+    group.addChild(second);
+    threeScene.setRoot(branch(group));
+    const [a, b] = meshesOf(threeScene.scene);
+    const drawn = [...new Set([...Object.values(a.geometry.attributes), ...Object.values(b.geometry.attributes)])];
+    assert.equal(drawn.length, 4, 'one position, one normal, two uv');
+    // the first goes: the buffers the second draws with stay
+    group.removeChild(first);
+    for (const attribute of Object.values(b.geometry.attributes)) {
+      assert.equal(removedAttributes.has(attribute), false, `${end}: a buffer the second draws with`);
+    }
+    // the last goes: every buffer with it
+    if (end === 'removal') {
+      group.removeChild(second);
+    } else {
+      threeScene.dispose();
+    }
+    for (const attribute of drawn) {
+      assert.equal(removedAttributes.has(attribute), true, `${end}: a buffer left on the graphics card`);
+    }
+  }
+});
+
 test('finding 6: a line is lit as the base lit it (HC3D:778-780: a line\'s normalBuffer is undefined, not null) with the normal (1, 1, 1) of the shader (HC3D:91-103, 1254-1256), unless its illumination is below 1; the flip and the cull face change nothing for it', () => {
   const { threeScene } = setup();
   const flipped = new Appearance3D();
