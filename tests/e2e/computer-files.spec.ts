@@ -6,7 +6,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { crc32, deflateSync, inflateRawSync } from 'node:zlib';
+import { DEV_PORT } from './support/constants';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { fixtureBytes } from './support/home-fixture';
 
 interface PageHome {
   getName(): string | null;
@@ -28,7 +30,14 @@ if (RUN_DIR === undefined || RUN_DIR === '') {
   throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
 }
 const DATA_DIR = path.join(RUN_DIR, 'data');
-const FIXTURE_HOME = path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x');
+const FIXTURE_SOURCE = path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x');
+// The bb90e71 home holds absolute URLs of the port it was saved on (8295): the file the tests open is a copy, under the same name, with this run's port written
+// again (support/home-fixture.ts; the fixture file is not changed), written into the download folder by beforeAll
+const FIXTURE_HOME_BYTES = fixtureBytes(FIXTURE_SOURCE);
+let FIXTURE_HOME: string;
+// The origin of this run's dev server (each e2e process has its own port, support/constants.ts), and the same port on another host
+const ORIGIN = `http://127.0.0.1:${DEV_PORT}`;
+const OTHER_HOST = `http://127.0.0.2:${DEV_PORT}`;
 const FIXTURE_NAME = 'Casa Fixture ñ';
 const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
 const SERVER_NAME = 'Casa del ordenador ñ';
@@ -50,6 +59,9 @@ let dataBefore: Set<string>;
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
   downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'render-computer-files-'));
+  FIXTURE_HOME = path.join(downloadDir, 'fixture', path.basename(FIXTURE_SOURCE));
+  fs.mkdirSync(path.dirname(FIXTURE_HOME));
+  fs.writeFileSync(FIXTURE_HOME, FIXTURE_HOME_BYTES);
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -390,22 +402,22 @@ function pngOf(size: number, [r, g, b]: [number, number, number]): Buffer {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
 }
 
-const FIXTURE_XML = zipEntries(fs.readFileSync(FIXTURE_HOME)).get('Home.xml')?.toString('utf8') ?? '';
+const FIXTURE_XML = zipEntries(FIXTURE_HOME_BYTES).get('Home.xml')?.toString('utf8') ?? '';
 
 test('a crafted file whose contents point at the dev scripts, another site or out of the catalogue is refused before anything is fetched', async () => {
   const victim = path.join(DATA_DIR, 'Victim.sh3x');
   fs.writeFileSync(victim, 'keep me');
   const hostile = [
-    'http://127.0.0.1:8295/writeData.php?path=../../victim-target',
-    'http://127.0.0.1:8295/deleteHome.php?home=Victim',
-    'http://127.0.0.2:8295/lib/resources/models/bath.png',
-    'http://127.0.0.1:8295/lib/resources/../../writeData.php?path=Victim.sh3x',
+    `${ORIGIN}/writeData.php?path=../../victim-target`,
+    `${ORIGIN}/deleteHome.php?home=Victim`,
+    `${OTHER_HOST}/lib/resources/models/bath.png`,
+    `${ORIGIN}/lib/resources/../../writeData.php?path=Victim.sh3x`,
     // a "!/" in a URL that is not a jar: one cut nothing: the browser fetches the whole URL and resolves the dot segments after it
-    'http://127.0.0.1:8295/lib/resources/x!/../../writeData.php?path=Victim.sh3x',
-    'http://127.0.0.1:8295/lib/resources/x!/../../deleteHome.php?home=Victim',
+    `${ORIGIN}/lib/resources/x!/../../writeData.php?path=Victim.sh3x`,
+    `${ORIGIN}/lib/resources/x!/../../deleteHome.php?home=Victim`,
     // an encoded slash: php -S decodes it before it resolves the dot segments
-    'http://127.0.0.1:8295/lib/resources/..%2f..%2fwriteData.php?path=Victim.sh3x',
-    'http://127.0.0.1:8295/lib/resources/..%2F..%2FdeleteHome.php?home=Victim',
+    `${ORIGIN}/lib/resources/..%2f..%2fwriteData.php?path=Victim.sh3x`,
+    `${ORIGIN}/lib/resources/..%2F..%2FdeleteHome.php?home=Victim`,
   ];
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
