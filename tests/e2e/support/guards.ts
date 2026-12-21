@@ -10,6 +10,11 @@ export const EN_404_PATHS: readonly string[] = [
   '/lib/resources/DefaultFurnitureCatalog_en.json',
   '/lib/resources/DefaultTexturesCatalog_en_US.json',
   '/lib/resources/DefaultTexturesCatalog_en.json',
+  // the garden catalogue and the natural ground textures (the lighting plan, Task 5) have no English variant either
+  '/lib/resources/GardenCatalog_en_US.json',
+  '/lib/resources/GardenCatalog_en.json',
+  '/lib/resources/NaturalTexturesCatalog_en_US.json',
+  '/lib/resources/NaturalTexturesCatalog_en.json',
   '/data/userPreferences.json',
 ];
 const EXPECTED_404_CONSOLE_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';

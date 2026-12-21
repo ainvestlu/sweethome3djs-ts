@@ -1347,3 +1347,47 @@ test('fix round 1 (review item 3): the sun\'s shadow fit follows the levels with
     kit.restore();
   }
 });
+
+test('the lighting plan, Task 5 (S10): each frame gives the materials the relief of the home\'s ground: the maps of a natural ground once loaded (a frame asked then), none for another ground', () => {
+  const kit = setup();
+  const { NaturalGround } = page;
+  const saved = NaturalGround.load;
+  const calls = [];
+  NaturalGround.load = (url, done) => { calls.push({ url, done }); };
+  const given = [];
+  const setGroundMaps = kit.materials.setGroundMaps.bind(kit.materials);
+  kit.materials.setGroundMaps = (maps) => { given.push(maps); setGroundMaps(maps); };
+  try {
+    kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    assert.deepEqual(given, [null], 'no ground texture: no maps');
+    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('http://x/natural/grass.jpg'), 200, 200, 'Poly Haven')));
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    assert.equal(given[1], null, 'not loaded yet');
+    assert.deepEqual(calls.map((c) => c.url), ['http://x/natural/grass-normal.jpg', 'http://x/natural/grass-roughness.jpg']);
+    const told = kit.told.count;
+    calls[0].done({ url: 'http://x/natural/grass-normal.jpg', width: 512, height: 512 });
+    calls[1].done({ url: 'http://x/natural/grass-roughness.jpg', width: 512, height: 512 });
+    assert.equal(kit.told.count, told + 1, 'a frame is asked once the maps are there');
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    assert.equal(given[2].color, 'http://x/natural/grass.jpg');
+    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('eTeks#grass', 'Grass', new URLContent('http://x/grass.jpg'), 100, 100, 'eTeks')));
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    assert.equal(given[3], null, 'the old catalogue\'s Grass has no relief');
+  } finally {
+    NaturalGround.load = saved;
+    kit.restore();
+  }
+});
+
+test('the lighting plan, Task 5: a change of the ground texture asks a frame, as the other environment properties the lighting reads', () => {
+  const kit = setup();
+  try {
+    const told = kit.told.count;
+    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('x', 'X', new URLContent('http://x/x.jpg'), 100, 100, 'X')));
+    assert.equal(kit.told.count, told + 1);
+    assert.ok(HomeLighting.ENVIRONMENT_PROPERTIES.includes('GROUND_TEXTURE'));
+  } finally {
+    kit.restore();
+  }
+});

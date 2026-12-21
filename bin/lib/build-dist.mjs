@@ -13,12 +13,15 @@
 // same esbuild 0.25.12 minification and the same licence headers, so dist/lib/ keeps the same bytes:
 // - dist/lib/<name>.min.js: the licence header of its sources (the first lines of a source file, its own name replaced by
 //   "<name>.min.js  version 7.5.2", as Ant's headfilter + replacestring did), then the esbuild output;
-// - dist/lib/: the files at the top of sh3djs/lib/, and resources/ = sh3djs/resources/;
+// - dist/lib/: the files at the top of sh3djs/lib/, and resources/ = sh3djs/resources/, except that each model of resources/garden/ (an OBJ file, the
+//   material library it names and the images that library names) is shipped as one zip archive, <name>.zip, as the catalogues load a model
+//   (`<name>.zip!/<name>.obj`; the lighting plan, Task 5);
 // - dist/licenses/: a copy of licenses/ (the upstream licence files).
 // Every file is read and written as bytes (Buffer), never re-decoded. Ant's <concat encoding="UTF-8"> decoded and re-encoded
 // each input, which leaves valid UTF-8 unchanged: every input that is concatenated is checked to be valid UTF-8, so these
 // bytes are what Ant wrote.
 import { spawnSync } from 'node:child_process';
+import { crc32 } from 'node:zlib';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +182,65 @@ function copyTree(from, to) {
   }
 }
 
+// A zip archive of <entries> ({name, data}), each stored (no compression: the bytes of a run are the same on every machine), dated 1980-01-01 00:00
+function storedZip(entries) {
+  const locals = [];
+  const central = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const fileName = Buffer.from(name, 'utf8');
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(10, 4);
+    header.writeUInt16LE(0x0800, 6);
+    header.writeUInt16LE(0, 8);
+    header.writeUInt16LE(0, 10);
+    header.writeUInt16LE(0x21, 12);
+    header.writeUInt32LE(crc32(data), 14);
+    header.writeUInt32LE(data.length, 18);
+    header.writeUInt32LE(data.length, 22);
+    header.writeUInt16LE(fileName.length, 26);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(20, 4);
+    entry.writeUInt16LE(10, 6);
+    header.copy(entry, 8, 6, 30);
+    entry.writeUInt32LE(offset, 42);
+    locals.push(header, fileName, data);
+    central.push(entry, fileName);
+    offset += header.length + fileName.length + data.length;
+  }
+  const directory = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, directory, end]);
+}
+
+// Each OBJ file of <from> (the models made in the repository, resources/garden/) becomes <to>/<name>.zip: the OBJ, the material libraries its `mtllib` lines name
+// and the images those name (`map_*` lines), in that order; those files are not shipped apart. Any file it names that is missing stops the build.
+function zipModels(from, to) {
+  const objs = fs.readdirSync(from).filter((name) => name.endsWith('.obj')).sort();
+  for (const obj of objs) {
+    const names = [obj];
+    const named = (file, keyword) => fs.readFileSync(path.join(from, file), 'utf8').split(/\r?\n/)
+      .filter((line) => line.trim().split(/\s+/)[0].startsWith(keyword)).map((line) => line.trim().split(/\s+/).slice(1).join(' '));
+    for (const library of named(obj, 'mtllib')) {
+      names.push(library);
+      names.push(...named(library, 'map_').filter((image) => !names.includes(image)));
+    }
+    const entries = names.map((name) => {
+      if (!fs.existsSync(path.join(from, name))) fail(`${path.relative(ROOT, path.join(from, obj))} names ${name}, which is missing`);
+      return { name, data: fs.readFileSync(path.join(from, name)) };
+    });
+    for (const name of names) fs.rmSync(path.join(to, name));
+    fs.writeFileSync(path.join(to, obj.replace(/\.obj$/, '.zip')), storedZip(entries));
+  }
+}
+
 if (!fs.existsSync(scratch) || fs.readdirSync(scratch).length !== 0) {
   fail(`${scratch} must be an existing empty directory`);
 }
@@ -284,6 +346,7 @@ for (const entry of fs.readdirSync(libDir, { withFileTypes: true }).sort((a, b) 
   }
 }
 copyTree(path.join(SH3DJS, 'resources'), path.join(stageLib, 'resources'));
+zipModels(path.join(SH3DJS, 'resources', 'garden'), path.join(stageLib, 'resources', 'garden'));
 copyTree(path.join(ROOT, 'licenses'), path.join(stage, 'licenses'));
 
 // Replace sh3djs/dist only once everything was built

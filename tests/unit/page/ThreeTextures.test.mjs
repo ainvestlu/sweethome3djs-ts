@@ -328,3 +328,22 @@ test('a copy the browser refuses to read (another origin) and a canvas with no 2
   assert.equal(textures.isCutout(textures.acquire(alphaImage(() => 0), undefined)), false);
   assert.equal(made.length, 2);
 });
+
+test('the lighting plan, Task 5 (S10, the natural ground\'s relief): a texture acquired as data (a normal or a roughness map) is linear, its own texture beside the sRGB one of the same image and transformation, released as any', () => {
+  const { p, textures } = setup();
+  const image = fakeImage({ url: 'normal.jpg', width: 4 });
+  const transform = [2, 0, 0, 0, 2, 0, 0, 0, 1];
+  const colour = textures.acquire(image, transform);
+  const data = textures.acquire(image, transform, true);
+  assert.notEqual(data, colour);
+  assert.equal(colour.colorSpace, p.Three.SRGBColorSpace);
+  assert.equal(data.colorSpace, p.Three.NoColorSpace);
+  assert.deepEqual([...data.matrix.elements], transform);
+  assert.equal(textures.acquire(image, transform, true), data, 'the same use again');
+  assert.equal(textures.acquire(image, transform, false), colour);
+  const gone = disposed(data);
+  textures.release(data);
+  textures.release(data);
+  assert.equal(gone.count, 1);
+  assert.equal(textures.acquire(image, transform), colour, 'the sRGB texture stays');
+});

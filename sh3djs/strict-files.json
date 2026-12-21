@@ -262,6 +262,7 @@
   "sh3djs/src/three/LightingSettings.ts",
   "sh3djs/src/three/LocationModel.ts",
   "sh3djs/src/three/LocationPanel.ts",
+  "sh3djs/src/three/NaturalGround.ts",
   "sh3djs/src/three/RoomTags.ts",
   "sh3djs/src/three/SkyModel.ts",
   "sh3djs/src/three/ThreeMaterials.ts",

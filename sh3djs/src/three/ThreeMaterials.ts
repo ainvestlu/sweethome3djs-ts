@@ -25,6 +25,8 @@ class ThreeMaterials {
     /** The room tag of the lamp of each light slot (section 7), shared by every physical material: the uniform <code>lampRooms</code>. */
     private readonly lampRooms: {value: Float32Array} = {value: new Float32Array(0)};
     private changes = 0;
+    /** The normal and roughness maps of the natural ground the home shows ({@link #setGroundMaps}), <code>null</code> for none. */
+    private groundMaps: NaturalGround.Maps | null = null;
 
     public constructor(textures: ThreeTextures) {
         this.textures = textures;
@@ -124,6 +126,22 @@ class ThreeMaterials {
             this.physical = physical;
             for (const entry of this.all()) {
                 this.assign(entry);
+            }
+        }
+    }
+
+    /**
+     * Sets the relief of the ground (the lighting design, section 10): <code>maps</code>, the normal and roughness maps of the natural texture the ground shows, go to
+     * the physical material of a surface drawn with the depth bias (the ground) whose texture is the image of <code>maps.color</code>, once that image is there;
+     * <code>null</code> takes them away.
+     */
+    public setGroundMaps(maps: NaturalGround.Maps | null): void {
+        if (maps !== this.groundMaps) {
+            this.groundMaps = maps;
+            for (const entry of this.all()) {
+                if (entry.depthBias) {
+                    this.assign(entry);
+                }
             }
         }
     }
@@ -334,6 +352,9 @@ class ThreeMaterials {
             if (shared.texture != null) {
                 this.textures.release(shared.texture);
             }
+            for (const map of shared.relief) {
+                this.textures.release(map);
+            }
         }
     }
 
@@ -513,6 +534,11 @@ class ThreeMaterials {
         const transparent = !cutout && (alpha !== 1 || (image != null && "transparent" in image && image.transparent === true));
         // the roughness, the metalness and the room tag of a physical material
         const physical = kind === "standard" ? ThreeMaterials.surface(appearance, this.ignoreShininess) : null;
+        // the natural ground's normal and roughness maps (section 10), on the ground's physical material once its colour map is there, with the colour map's transformation
+        const ground = this.groundMaps;
+        const relief = physical != null && depthBias && shown != null && ground != null && image != null && "url" in image && image.url === ground.color
+            ? [this.textures.acquire(ground.normal, appearance.getTextureTransform(), true), this.textures.acquire(ground.roughness, appearance.getTextureTransform(), true)]
+            : [];
         // the side of the class the mesh gets now, not of the one it had (orientationOf reads the entry's kind, which is set after this)
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
             ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
@@ -521,7 +547,8 @@ class ThreeMaterials {
         // the sky (it has no normals); in the physical mode a lit line is tone mapped as the triangles are, since it is lit by the same lights at the same exposure
         const toneMapped = lit && (geometry instanceof IndexedTriangleArray3D || (this.physical && toneMapping));
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
-            physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), ThreeMaterials.glowKey(glow)] : "physical:false"].join("|");
+            physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), ThreeMaterials.glowKey(glow),
+                relief.map((map: ThreeTypes.Texture): number => map.id).join(",")] : "physical:false"].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
             const material = this.instantiate(kind, tags);
@@ -540,6 +567,12 @@ class ThreeMaterials {
                 material.roughness = physical.roughness;
                 material.metalness = physical.metalness;
                 material.alphaTest = cutout ? ThreeMaterials.CUTOUT_ALPHA_TEST : 0;
+                if (relief.length > 0) {
+                    // the roughness map gives the roughness: Three.js multiplies the two
+                    material.normalMap = relief[0];
+                    material.roughnessMap = relief[1];
+                    material.roughness = 1;
+                }
                 if (glow != null) {
                     material.emissive.setRGB(glow.color[0], glow.color[1], glow.color[2]);
                     material.emissiveIntensity = glow.intensity;
@@ -560,11 +593,16 @@ class ThreeMaterials {
                 material.polygonOffsetFactor = ThreeMaterials.DEPTH_BIAS_FACTOR;
                 material.polygonOffsetUnits = ThreeMaterials.DEPTH_BIAS_UNITS;
             }
-            shared = {key: key, material: material, texture: texture, uses: 0};
+            shared = {key: key, material: material, texture: texture, relief: relief, uses: 0};
             this.pool[key] = shared;
-        } else if (texture != null) {
-            // The pooled material already holds the texture
-            this.textures.release(texture);
+        } else {
+            // The pooled material already holds the texture and the maps
+            if (texture != null) {
+                this.textures.release(texture);
+            }
+            for (const map of relief) {
+                this.textures.release(map);
+            }
         }
         shared.uses++;
         return {kind: kind, shared: shared};
@@ -627,11 +665,12 @@ namespace ThreeMaterials {
     export const PICK_BIAS_FACTOR = 2;
     export const PICK_BIAS_UNITS = 4;
 
-    /** A pooled material: the values it was made for (its key), its texture, and how many meshes show it. */
+    /** A pooled material: the values it was made for (its key), its texture, the natural ground's maps it holds, and how many meshes show it. */
     export interface Shared {
         key: string;
         material: Surface;
         texture: ThreeTypes.Texture | null;
+        relief: ThreeTypes.Texture[];
         uses: number;
     }
 

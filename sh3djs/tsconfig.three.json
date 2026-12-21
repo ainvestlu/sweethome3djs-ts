@@ -32,6 +32,7 @@
     "src/three/ThreeMaterials.ts",
     "src/three/ThreeScene.ts",
     "src/three/ThreeSky.ts",
+    "src/three/NaturalGround.ts",
     "src/three/HomeLighting.ts",
     "src/three/HTMLCanvas3D.ts",
     "src/three/LightingBarModel.ts",

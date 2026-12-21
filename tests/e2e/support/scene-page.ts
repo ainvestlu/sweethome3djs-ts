@@ -152,12 +152,21 @@ export async function hideLightingBar(page: Page): Promise<void> {
   });
 }
 
-/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}). */
+/**
+ * Gives the page's home the ground of a new home before the lighting plan's Task 5: the default ground colour, no texture (ruling P-F12: the pictures keep the ground
+ * they were recorded with; a new home's grass is tested by tests/e2e/garden.spec.ts alone).
+ */
+export async function plainGround(page: Page): Promise<void> {
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().setGroundTexture(null));
+}
+
+/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}) and the ground plain ({@link plainGround}). */
 export async function openEditor(page: Page): Promise<void> {
   await hideLightingBar(page);
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  await plainGround(page);
 }
 
 

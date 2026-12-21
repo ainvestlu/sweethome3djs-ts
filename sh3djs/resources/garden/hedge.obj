@@ -1,0 +1,71 @@
+# Hedge: a box 100 x 60 x 120 cm whose top is rounded over the depth by a half circle of 4 segments; texture coordinates of 1 per metre.
+# Made for sweethome3djs-ts (GPL v2 or later); the texture hedge-leaves.jpg is a copy of Sweet Home 3D's textures/boxTree.jpg.
+mtllib hedge.mtl
+o hedge
+v -50 0 -30
+v -50 90 -30
+v -50 111.2132 -21.2132
+v -50 120 0
+v -50 111.2132 21.2132
+v -50 90 30
+v -50 0 30
+v 50 0 -30
+v 50 90 -30
+v 50 111.2132 -21.2132
+v 50 120 0
+v 50 111.2132 21.2132
+v 50 90 30
+v 50 0 30
+vt 0 0
+vt 0 0.9
+vt 0 1.1296
+vt 0 1.3592
+vt 0 1.5888
+vt 0 1.8184
+vt 0 2.7184
+vt 1 0
+vt 1 0.9
+vt 1 1.1296
+vt 1 1.3592
+vt 1 1.5888
+vt 1 1.8184
+vt 1 2.7184
+vt 0 0
+vt 1 0
+vt 1 0.6
+vt 0 0.6
+vt 0 0
+vt 0 0.9
+vt 0.0879 1.1121
+vt 0.3 1.2
+vt 0.5121 1.1121
+vt 0.6 0.9
+vt 0.6 0
+vt 0 0
+vt 0 0.9
+vt 0.0879 1.1121
+vt 0.3 1.2
+vt 0.5121 1.1121
+vt 0.6 0.9
+vt 0.6 0
+vn 0 0 -1
+vn 0 0 -1
+vn 0 0.7071 -0.7071
+vn 0 1 0
+vn 0 0.7071 0.7071
+vn 0 0 1
+vn 0 0 1
+vn 0 -1 0
+vn -1 0 0
+vn 1 0 0
+usemtl hedge
+s off
+f 1/1/1 2/2/2 9/9/2 8/8/1
+f 2/2/2 3/3/3 10/10/3 9/9/2
+f 3/3/3 4/4/4 11/11/4 10/10/3
+f 4/4/4 5/5/5 12/12/5 11/11/4
+f 5/5/5 6/6/6 13/13/6 12/12/5
+f 6/6/6 7/7/7 14/14/7 13/13/6
+f 1/15/8 8/16/8 14/17/8 7/18/8
+f 7/25/9 6/24/9 5/23/9 4/22/9 3/21/9 2/20/9 1/19/9
+f 8/26/10 9/27/10 10/28/10 11/29/10 12/30/10 13/31/10 14/32/10

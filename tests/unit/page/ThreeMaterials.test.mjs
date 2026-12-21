@@ -1105,3 +1105,102 @@ test('S5.1, Task 2\'s minor (a): in physical mode a lit line is tone mapped as t
   materials.setPhysical(false);
   assert.equal(make(new Appearance3D(), lines()).material.toneMapped, false, 'today\'s line');
 });
+
+// --- The lighting plan, Task 5: the relief of the natural ground (S10) -------------------------------------------------------------------------------------------------------
+
+/** A ground (made with the depth bias) textured with the loaded image of <url>, and the maps of the natural ground whose colour map is at <colour>. */
+function groundSetup() {
+  const { materials, textures } = setup();
+  const transform = [0.005, 0, 0, 0, 0.005, 0, 0, 0, 1];
+  const maps = (colour) => ({ color: colour, normal: image(false, 'grass-normal.jpg'), roughness: image(false, 'grass-roughness.jpg') });
+  const ground = (url, bias = true) => {
+    const appearance = new Appearance3D();
+    appearance.setTextureImage(image(false, url));
+    appearance.setTextureTransform(transform);
+    const material = materials.create(appearance, triangles(), bias);
+    const mesh = new Three.Mesh(new Three.BufferGeometry(), material);
+    materials.bind(mesh);
+    return { mesh, appearance };
+  };
+  return { materials, textures, transform, maps, ground };
+}
+
+test('S10: in physical mode the ground showing the colour map of the natural maps gets their normal map and roughness map (linear, with the colour map\'s transformation), and a roughness of 1 the map scales; without them neither', () => {
+  const { materials, transform, maps, ground } = groundSetup();
+  materials.setPhysical(true);
+  const { mesh } = ground('grass.jpg');
+  assert.equal(mesh.material.normalMap, null);
+  assert.equal(mesh.material.roughnessMap, null);
+  assert.equal(mesh.material.roughness, 0.85);
+  const grass = maps('grass.jpg');
+  const before = materials.getChanges();
+  materials.setGroundMaps(grass);
+  assert.ok(materials.getChanges() > before, 'the ground was given another material');
+  const material = mesh.material;
+  assert.equal(material.normalMap.image, grass.normal);
+  assert.equal(material.roughnessMap.image, grass.roughness);
+  assert.equal(material.normalMap.colorSpace, Three.NoColorSpace);
+  assert.equal(material.roughnessMap.colorSpace, Three.NoColorSpace);
+  assert.deepEqual([...material.normalMap.matrix.elements], transform);
+  assert.deepEqual([...material.roughnessMap.matrix.elements], transform);
+  assert.equal(material.roughness, 1);
+  assert.equal(material.map.image.url, 'grass.jpg');
+  // the same maps again change nothing
+  const changes = materials.getChanges();
+  materials.setGroundMaps(grass);
+  assert.equal(materials.getChanges(), changes);
+  assert.equal(mesh.material, material);
+  // taken away: the ground of today, its maps released
+  const normalGone = disposedCount(material.normalMap);
+  const roughnessGone = disposedCount(material.roughnessMap);
+  materials.setGroundMaps(null);
+  assert.equal(mesh.material.normalMap, null);
+  assert.equal(mesh.material.roughnessMap, null);
+  assert.equal(mesh.material.roughness, 0.85);
+  assert.equal(normalGone.count, 1);
+  assert.equal(roughnessGone.count, 1);
+});
+
+test('S10: the maps go only to the ground\'s own colour map: not to another image on the ground (a background image), not to a surface without the depth bias, not out of the physical mode, not before the colour map is there', () => {
+  const { materials, maps, ground } = groundSetup();
+  materials.setPhysical(true);
+  materials.setGroundMaps(maps('grass.jpg'));
+  const other = ground('background.png');
+  assert.equal(other.mesh.material.normalMap, null);
+  const wall = ground('grass.jpg', false);
+  assert.equal(wall.mesh.material.normalMap, null);
+  const own = ground('grass.jpg');
+  assert.notEqual(own.mesh.material.normalMap, null);
+  // shared by two grounds of the same values: one material, its maps released at the last use
+  const twin = ground('grass.jpg');
+  assert.equal(twin.mesh.material, own.mesh.material);
+  materials.release(twin.mesh);
+  const normalGone = disposedCount(own.mesh.material.normalMap);
+  materials.release(own.mesh);
+  assert.equal(normalGone.count, 1);
+  // a colour map still decoding: the ground shows its colour, no maps
+  const loading = new Appearance3D();
+  loading.setTextureImage({ url: 'grass.jpg#2', width: 0, height: 0, addEventListener() {}, removeEventListener() {} });
+  materials.setGroundMaps(maps('grass.jpg#2'));
+  const waiting = new Three.Mesh(new Three.BufferGeometry(), materials.create(loading, triangles(), true));
+  materials.bind(waiting);
+  assert.equal(waiting.material.normalMap, null);
+  // out of the physical mode (the model preview, the plan icons): Lambert's ground as today
+  materials.setGroundMaps(maps('grass.jpg'));
+  const plain = ground('grass.jpg');
+  assert.notEqual(plain.mesh.material.normalMap, null);
+  materials.setPhysical(false);
+  assert.equal(plain.mesh.material.type, 'MeshLambertMaterial');
+  assert.equal(plain.mesh.material.normalMap, null);
+});
+
+test('S10: a canvas texture on the ground (no url) never takes the maps', () => {
+  const { materials, maps } = groundSetup();
+  materials.setPhysical(true);
+  materials.setGroundMaps(maps('grass.jpg'));
+  const appearance = new Appearance3D();
+  appearance.setTextureImage({ width: 4, height: 4, addEventListener() {}, removeEventListener() {} });
+  const mesh = new Three.Mesh(new Three.BufferGeometry(), materials.create(appearance, triangles(), true));
+  materials.bind(mesh);
+  assert.equal(mesh.material.normalMap, null);
+});

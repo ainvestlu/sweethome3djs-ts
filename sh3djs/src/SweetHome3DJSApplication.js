@@ -791,10 +791,54 @@ SweetHome3DJSApplication.prototype.createHome = function() {
   compass.setLatitude(0);
   compass.setLongitude(0);
   compass.setTimeZone("UTC");
+  // Its ground is the natural Grass texture (the lighting design, section 10, ruling L-O), found by its id in the textures catalogue (ruling P-F22): without it
+  // the ground keeps its colour. A home opened from a file keeps its own ground. In the server mode the page makes its first home before the preferences, and
+  // the catalogues with them, are read: that home gets the Grass when it is added to the catalogue, if its ground still has no texture and it is not modified
+  var texturesCatalog = this.getUserPreferences().getTexturesCatalog();
+  var grass = SweetHome3DJSApplication.findTexture(texturesCatalog, SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID);
+  if (grass !== null) {
+    home.getEnvironment().setGroundTexture(new HomeTexture(grass));
+  } else {
+    var grassListener = function(ev) {
+        var texture = ev.getItem();
+        if (ev.getType() == CollectionEvent.Type.ADD && texture.getId() === SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID) {
+          texturesCatalog.removeTexturesListener(grassListener);
+          if (home.getEnvironment().getGroundTexture() === null && !home.isModified()) {
+            home.getEnvironment().setGroundTexture(new HomeTexture(texture));
+          }
+        }
+      };
+    texturesCatalog.addTexturesListener(grassListener);
+  }
   if (this.configuration !== undefined && this.configuration.defaultHomeName !== undefined) {
     home.setName(this.configuration.defaultHomeName);
   }
   return home;
+}
+
+/**
+ * The catalogue id of the ground texture of a new home: the natural Grass of NaturalTexturesCatalog.json.
+ */
+SweetHome3DJSApplication.NEW_HOME_GROUND_TEXTURE_ID = "polyhaven#leafy_grass";
+
+/**
+ * Returns the texture of <code>catalog</code> whose id is <code>id</code>, or <code>null</code>.
+ * @param {TexturesCatalog} catalog
+ * @param {string} id
+ * @return {CatalogTexture}
+ * @private
+ */
+SweetHome3DJSApplication.findTexture = function(catalog, id) {
+  var categories = catalog.getCategories();
+  for (var i = 0; i < categories.length; i++) {
+    var textures = categories[i].getTextures();
+    for (var j = 0; j < textures.length; j++) {
+      if (textures[j].getId() === id) {
+        return textures[j];
+      }
+    }
+  }
+  return null;
 }
 
 /**

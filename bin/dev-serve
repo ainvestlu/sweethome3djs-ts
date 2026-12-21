@@ -5,19 +5,24 @@
 # to $RUN/data/. The PHP scripts have no authentication and allow path traversal: they are for localhost only (docs/FORK.md);
 # bin/lib/dev-router.php refuses cross-site requests and foreign Host headers. Run it only while needed.
 #
-# Usage: bin/dev-serve [--port N] [--keep]
-#   --port N   port (default 8295)
-#   --keep     keep $RUN/data (saved homes) from the previous run; without it $RUN is wiped first
+# Usage: bin/dev-serve [--port N] [--keep] [--assets DIR]
+#   --port N        port (default 8295)
+#   --keep          keep $RUN/data (saved homes) from the previous run; without it $RUN is wiped first
+#   --assets DIR    an asset folder built by bin/lib/vegetation-catalog.mjs (docs/INSTALL.md): DIR/vegetation is served as assets/vegetation
+#                   (hard links when it can, else a copy) and the page registers its catalogue (bin/lib/dev-config.mjs); without it nothing of
+#                   it is served or asked for
 # Environment: RENDER_DEV_DIR = $RUN (default ${TMPDIR:-/tmp}/render-dev); its name must start with "render-dev".
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PORT=8295
 KEEP=0
+ASSETS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --port) [ $# -ge 2 ] || { echo "dev-serve: --port needs a value" >&2; exit 2; }; PORT="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --assets) [ $# -ge 2 ] || { echo "dev-serve: --assets needs a folder" >&2; exit 2; }; ASSETS="$2"; shift 2 ;;
     -h|--help) sed -n '2,/^set -/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "dev-serve: unknown argument '$1' (see --help)" >&2; exit 2 ;;
   esac
@@ -35,6 +40,10 @@ case "$(basename "$RUN")" in
   *) echo "dev-serve: refusing $RUN: its name must start with 'render-dev' (it is wiped)" >&2; exit 1 ;;
 esac
 [ "$(basename "$RUN")" != "$RUN" ] || { echo "dev-serve: RENDER_DEV_DIR must be a path, not a bare name" >&2; exit 1; }
+if [ -n "$ASSETS" ] && [ ! -f "$ASSETS/vegetation/VegetationCatalog.json" ]; then
+  echo "dev-serve: $ASSETS/vegetation/VegetationCatalog.json is missing: build it with node bin/lib/vegetation-catalog.mjs --out $ASSETS" >&2
+  exit 2
+fi
 if [ ! -d "$ROOT/sh3djs/dist/lib" ]; then
   echo "dev-serve: sh3djs/dist/lib is missing: run bin/build (or git checkout sh3djs/dist)" >&2
   exit 1
@@ -56,6 +65,11 @@ fi
 cp -r "$ROOT"/dev/. "$RUN"/
 cp -r "$ROOT"/sh3djs/dist/. "$RUN"/
 mkdir -p "$RUN/data"
+if [ -n "$ASSETS" ]; then
+  mkdir -p "$RUN/assets"
+  cp -al "$ASSETS/vegetation" "$RUN/assets/vegetation" 2> /dev/null || { rm -rf "$RUN/assets/vegetation"; cp -r "$ASSETS/vegetation" "$RUN/assets/vegetation"; }
+  node "$ROOT/bin/lib/dev-config.mjs" "$RUN/index.html" assets/vegetation/VegetationCatalog.json
+fi
 
 echo "dev-serve: http://127.0.0.1:$PORT/  (serving $RUN, localhost only; Ctrl-C to stop)"
 cd "$RUN"

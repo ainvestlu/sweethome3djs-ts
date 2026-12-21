@@ -65,3 +65,28 @@ deleting anything. The PHP in `dev/` has no authentication: never expose it (`do
 reuses a running server); with arguments it runs one process on 8320 (`docs/TESTING.md`, "The e2e suite").
 
 `bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.
+
+## Garden models: the asset folder and `--assets`
+
+The build ships the garden that fits in the repository (the lighting design, `docs/superpowers/specs/2026-12-21-lighting-design.md`,
+section 10): the five natural ground textures of `sh3djs/resources/NaturalTexturesCatalog.json` (Poly Haven, CC0; their sources in
+`sh3djs/resources/textures/natural/SOURCES.json` and `licenses/polyhaven/README`), which a new home gets as its ground (Grass), and the
+Hedge of `sh3djs/resources/GardenCatalog.json` (zipped by `bin/lib/build-dist.mjs` into `dist/lib/resources/garden/hedge.zip`). The dev page
+always lists both catalogues.
+
+The trees, shrubs and plants are too large for the repository (tens of megabytes): they come from an **asset folder** kept outside it,
+whose `catalogue/` holds a furniture catalogue of Poly Haven models converted for the editor (`PolyHavenCatalog.json`, `models/<id>.zip`,
+`icons/<id>.png`; made by a converter that is not part of this repository). Its path is a parameter, never written into a tracked file.
+
+    node bin/lib/vegetation-catalog.mjs --catalogue <asset folder>/catalogue --out <asset folder>
+    bin/dev-serve --assets <asset folder>
+
+`bin/lib/vegetation-catalog.mjs` keeps the pieces that `sh3djs/resources/vegetation-list.json` lists (24 ids, under "Trees", "Shrubs and
+hedges" and "Plants"; `--list <file>` reads another list), and writes `<out>/vegetation/`: `VegetationCatalog.json` (the ids kept, the
+category of the list, models at `assets/vegetation/models/<id>.zip!/model.obj`, icons at `assets/vegetation/icons/<id>.png`) and the copied
+files. It replaces that folder at each run and leaves the rest of `<out>` alone. It exits 1, writing nothing, when a listed id is not in the
+catalogue or its model or icon is missing (naming it), and 2 on a bad argument.
+
+`bin/dev-serve --assets <dir>` copies `<dir>/vegetation` into the run directory's `assets/vegetation` (hard links when it can) and adds
+`"furnitureCatalogs": ["assets/vegetation/VegetationCatalog.json"]` to the editor configuration of its `index.html` (`bin/lib/dev-config.mjs`);
+`dev/main.js` loads those catalogues after the default and garden ones. Without `<dir>/vegetation/VegetationCatalog.json` it exits 2.

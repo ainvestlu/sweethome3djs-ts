@@ -26,6 +26,8 @@ class HomeLighting {
     private readonly fog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
     private readonly backgroundFog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
     private readonly tagger: RoomTags.Tagger;
+    /** The relief of a natural ground (section 10): its normal and roughness maps, loaded once. */
+    private readonly ground: NaturalGround = new NaturalGround();
     private materials: ThreeMaterials | null = null;
     private meshes: Record<number, ThreeTypes.Mesh | ThreeTypes.LineSegments> = {};
     private tagsDirty = true;
@@ -322,6 +324,10 @@ class HomeLighting {
         // scene, so that its haze meets the scene's ground's at the far edge of the ground
         HomeLighting.setColor(this.backgroundFog.color, state.horizon);
         this.backgroundFog.density = state.hazeDensity * Math.max(0, this.home.getCamera().getZ()) / HomeLighting.BACKGROUND_GROUND_DEPTH;
+        if (materials != null) {
+            // the natural ground's relief (section 10): its maps once loaded, which ask a frame then
+            materials.setGroundMaps(this.ground.mapsOf(this.home.getEnvironment().getGroundTexture(), this.changed));
+        }
         this.updateLamps(camera, scale);
         if (materials != null && materials.getChanges() !== this.materialChanges) {
             // a mesh shown or hidden, made transparent or opaque, or given a texture with holes (here too, the changes of this frame's tags and glow counted)
@@ -721,7 +727,9 @@ namespace HomeLighting {
     /** The compass's properties that move the sun, the moon and the stars. */
     export const COMPASS_PROPERTIES: readonly string[] = ["LATITUDE", "LONGITUDE", "TIME_ZONE", "NORTH_DIRECTION"];
     /** The home environment's properties the lighting reads. */
-    export const ENVIRONMENT_PROPERTIES: readonly string[] = ["LIGHT_COLOR", "SKY_TEXTURE", "GROUND_COLOR"];
+    export const ENVIRONMENT_PROPERTIES: readonly string[] = ["LIGHT_COLOR", "SKY_TEXTURE", "GROUND_COLOR", "GROUND_TEXTURE"];
+    /** The natural ground textures and their maps (section 10, {@link NaturalGround.NATURAL_GROUND}). */
+    export const NATURAL_GROUND: Readonly<Record<string, NaturalGround.Files>> = NaturalGround.NATURAL_GROUND;
     /** The levels' properties that change what the sun's shadow is fitted to and the rooms the observer is in (fix round 1 of Task 3, review item 3). */
     export const LEVEL_PROPERTIES: readonly string[] = ["VISIBLE", "VIEWABLE", "ELEVATION", "ELEVATION_INDEX", "HEIGHT"];
 

@@ -26,16 +26,17 @@ class ThreeTextures {
     }
 
     /**
-     * Returns the texture of <code>image</code> (the transformation is that of a texture, a 3 x 3 matrix in the column-major order of the page's matrices).
-     * Each call must be paired with a {@link #release(Texture)}.
+     * Returns the texture of <code>image</code> (the transformation is that of a texture, a 3 x 3 matrix in the column-major order of the page's matrices), in sRGB,
+     * or linear when <code>linear</code> is true (an image that holds data, not colours: the normal and roughness maps of the natural ground, the lighting design,
+     * section 10). Each call must be paired with a {@link #release(Texture)}.
      */
-    public acquire(image: Appearance3D.TextureImage, transform: ArrayLike<number> | undefined): ThreeTypes.Texture {
+    public acquire(image: Appearance3D.TextureImage, transform: ArrayLike<number> | undefined, linear = false): ThreeTypes.Texture {
         let entry = this.entryOf(image);
         if (entry == null) {
             entry = this.createEntry(image);
         }
         for (let i = 0; i < entry.uses.length; i++) {
-            if (ThreeTextures.sameTransform(entry.uses[i].transform, transform)) {
+            if (entry.uses[i].linear === linear && ThreeTextures.sameTransform(entry.uses[i].transform, transform)) {
                 entry.uses[i].count++;
                 return entry.uses[i].texture;
             }
@@ -49,7 +50,7 @@ class ThreeTextures {
         texture.minFilter = Three.LinearMipmapLinearFilter;
         texture.anisotropy = this.anisotropy();
         texture.flipY = true;
-        texture.colorSpace = Three.SRGBColorSpace;
+        texture.colorSpace = linear ? Three.NoColorSpace : Three.SRGBColorSpace;
         texture.matrixAutoUpdate = false;
         if (transform !== undefined) {
             texture.matrix.fromArray(transform);
@@ -63,7 +64,7 @@ class ThreeTextures {
             // A clone is marked to be uploaded, an image with no width cannot be: it is uploaded when it loads, if it does
             texture.version = 0;
         }
-        entry.uses.push({texture: texture, transform: transform === undefined ? null : Array.prototype.slice.call(transform), count: 1});
+        entry.uses.push({texture: texture, transform: transform === undefined ? null : Array.prototype.slice.call(transform), linear: linear, count: 1});
         return texture;
     }
 
@@ -254,10 +255,11 @@ class ThreeTextures {
 }
 
 namespace ThreeTextures {
-    /** One use of an image with a transformation: its texture and how many times it was acquired. */
+    /** One use of an image with a transformation, in sRGB or linear: its texture and how many times it was acquired. */
     export interface Use {
         texture: ThreeTypes.Texture;
         transform: number[] | null;
+        linear: boolean;
         count: number;
     }
 
