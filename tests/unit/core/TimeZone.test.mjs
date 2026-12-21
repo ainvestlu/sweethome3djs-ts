@@ -246,6 +246,10 @@ testInZones('TimeZone.getAvailableIDs gives the 632 ids OpenJDK 21 knows, each a
   assert.equal(createHash('sha256').update(ids.join(','), 'utf8').digest('hex'), '6e9b0bed906bad599ef7987168fc9ab90ce81210408a2359cc44de9de9880c7f');
   assert.equal(ids[0], 'ACT');
   assert.equal(ids[ids.length - 1], 'Zulu');
+  // each id is a zone of its own id: getTimeZone keeps it, so none falls back to GMT (the id of an unknown one, and of an id the zone data lacks) but GMT itself
+  // (final review B, 3: the title said so, the test did not check it)
+  const fallen = ids.filter((id) => TimeZone.getTimeZone(id).getID() !== id);
+  assert.deepEqual(fallen, [], 'the ids whose zone is not of their own id');
   // each call gives a copy
   ids.length = 0;
   assert.equal(TimeZone.getAvailableIDs().length, 632);
