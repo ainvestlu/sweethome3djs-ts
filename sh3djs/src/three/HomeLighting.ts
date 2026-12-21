@@ -39,6 +39,9 @@ class HomeLighting {
     private level: LightingSettings.Level | null = null;
     private materialChanges = -1;
     private fit: HomeLighting.Fit | null = null;
+    /** The fit and the far plane the sun's shadow camera was last stretched to ({@link #stretch}). */
+    private stretchedFit: HomeLighting.Fit | null = null;
+    private stretchedFar = NaN;
     private look: HomeLighting.Look;
     private threeScene: ThreeScene | null = null;
     private changeListeners: (() => void)[] = [];
@@ -310,6 +313,7 @@ class HomeLighting {
             this.fit = null;
         }
         const fit = this.fitOf();
+        this.stretch(fit, direction);
         this.sun.position.set(fit.center[0] + direction[0] * fit.distance, fit.center[1] + direction[1] * fit.distance, fit.center[2] + direction[2] * fit.distance);
         this.sun.target.position.set(fit.center[0], fit.center[1], fit.center[2]);
         this.backgroundSun.position.set(direction[0], direction[1], direction[2]);
@@ -420,7 +424,6 @@ class HomeLighting {
             }
             shadow.mapSize.set(sunShadow.size, sunShadow.size);
             shadow.radius = sunShadow.radius;
-            shadow.bias = HomeLighting.SUN_SHADOW_BIAS;
             shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS;
         }
         this.level = level;
@@ -581,18 +584,52 @@ class HomeLighting {
             const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
             const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
                 + HomeLighting.SHADOW_MARGIN;
-            fit = {center: center, radius: radius, distance: radius + HomeLighting.SHADOW_MARGIN};
+            fit = {center: center, radius: radius, distance: radius + HomeLighting.SHADOW_MARGIN, footprint: empty ? null : [lower[0], lower[2], upper[0], upper[2]],
+                top: empty ? 0 : Math.max(0, upper[1])};
             const camera = this.sun.shadow.camera;
             camera.left = -radius;
             camera.right = radius;
             camera.top = radius;
             camera.bottom = -radius;
             camera.near = HomeLighting.SUN_SHADOW_NEAR;
-            camera.far = 2 * radius + 2 * HomeLighting.SHADOW_MARGIN;
-            camera.updateProjectionMatrix();
             this.fit = fit;
         }
         return fit;
+    }
+
+    /**
+     * Stretches the sun's shadow camera of <code>fit</code> along the sun's horizontal direction (ruling FW-1 of the lighting plan's final review, amending section 8):
+     * a caster's top at <code>fit.top</code> above the ground casts a shadow that ends top / tan(elevation) past its foot, away from the light at <code>direction</code>,
+     * at most {@link HomeLighting.SHADOW_REACH} cm. Such a shadow's end lies on the light's ray through the caster's top, so the map's width and height, which hold the
+     * home, hold it too: only the far plane moves, to the farthest ground point a corner of the home's footprint reaches that way (plus the margin), never closer than the
+     * home's sphere asks (r + the margin past the centre). The bias, a share of the depth from near to far, is scaled so that it stays the same length in the scene as
+     * the unstretched camera's (the map's texels are unchanged): no new acne and no new gap under the casters. The projection is computed again only for another fit or
+     * another far plane (a new projection draws all of the map: ShadowRegion compares the shadow's matrix).
+     */
+    private stretch(fit: HomeLighting.Fit, direction: number[]): void {
+        const horizontal = Math.sqrt(direction[0] * direction[0] + direction[2] * direction[2]);
+        const reach = direction[1] * HomeLighting.SHADOW_REACH > fit.top * horizontal ? fit.top * horizontal / direction[1] : HomeLighting.SHADOW_REACH;
+        let beyond = fit.radius;
+        const footprint = fit.footprint;
+        if (footprint != null) {
+            for (const x of [footprint[0], footprint[2]]) {
+                for (const z of [footprint[1], footprint[3]]) {
+                    // the depth past the centre of the ground point the shadow of the caster above (x, 0, z) ends at
+                    const depth = (fit.center[0] - x) * direction[0] + fit.center[1] * direction[1] + (fit.center[2] - z) * direction[2] + reach * horizontal;
+                    beyond = Math.max(beyond, depth);
+                }
+            }
+        }
+        const far = fit.distance + beyond + HomeLighting.SHADOW_MARGIN;
+        if (fit !== this.stretchedFit || far !== this.stretchedFar) {
+            this.stretchedFit = fit;
+            this.stretchedFar = far;
+            const camera = this.sun.shadow.camera;
+            camera.far = far;
+            camera.updateProjectionMatrix();
+            const unstretched = 2 * fit.radius + 2 * HomeLighting.SHADOW_MARGIN;
+            this.sun.shadow.bias = HomeLighting.SUN_SHADOW_BIAS * (unstretched - HomeLighting.SUN_SHADOW_NEAR) / (far - HomeLighting.SUN_SHADOW_NEAR);
+        }
     }
 
     /**
@@ -760,6 +797,11 @@ namespace HomeLighting {
     export const SUN_SHADOW_NEAR = 1;
     /** What the sun's shadow camera takes around the home (cm, section 8). */
     export const SHADOW_MARGIN = 100;
+    /**
+     * The longest shadow on the ground past a caster's foot that the sun's shadow camera reaches (cm; ruling FW-1, section 8): 100 m, a 2.5 m wall's shadow down to an
+     * elevation of 1.4 degrees, a 10 m home's to 5.7 degrees. The map's size and texels do not depend on it: only the depth range, whose bias is kept the same length.
+     */
+    export const SHADOW_REACH = 10000;
     /** The distance (cm) within which a mesh of a lamp is its bulb: it glows and casts no shadow (section 6). */
     export const GLOW_DISTANCE = 15;
     /** The glow of a bulb: this times the lamp's power (section 6). */
@@ -767,11 +809,16 @@ namespace HomeLighting {
     /** The depth of the background's ground plane under its camera (<code>HomeComponent3D.createBackgroundNode</code>: y = -0.01). */
     export const BACKGROUND_GROUND_DEPTH = 0.01;
 
-    /** The sun's shadow fitted to the home: the centre of its sphere, the radius of the shadow camera, the light's distance from the centre. */
+    /**
+     * The sun's shadow fitted to the home: the centre of its sphere, the radius of the shadow camera, the light's distance from the centre, the footprint of the casters'
+     * bounds on the ground ([min x, min z, max x, max z], <code>null</code> for an empty home) and the height of their top above the ground (0 at least).
+     */
     export interface Fit {
         center: number[];
         radius: number;
         distance: number;
+        footprint: number[] | null;
+        top: number;
     }
 
     /** The sun, the moon and the sky model's look of the home at a camera's time and a compass (the key). */

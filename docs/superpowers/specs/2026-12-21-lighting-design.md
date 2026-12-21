@@ -222,7 +222,13 @@ Three.js 0.187's `PMREMGenerator` makes no map under 256 (`MIN_SIZE`): Low's 128
 round). A smaller map at Low would need a cube render of our own.
 
 - The sun's shadow camera is fitted to the home: the bounding sphere (centre c, radius r) of the walls, rooms and furniture of viewable
-  levels plus 100 cm, placed at c + direction × (r + 100), orthographic ±r, near 1, far 2r + 200; bias -0.0005, normal bias 1.5. Opaque
+  levels plus 100 cm, placed at c + direction × (r + 100), orthographic ±r, near 1; bias -0.0005, normal bias 1.5. **Amended by ruling
+  FW-1** (final review A, I1: a December noon shadow cut 3.7 m past the wall instead of 8.2 m): the box is stretched along the sun's
+  horizontal direction, away from the sun, by L = (top of the casters above the ground) / tan(elevation), capped at 100 m
+  (`HomeLighting.SHADOW_REACH`; a sun at or under the horizon takes the cap). A shadow's end lies on the light's ray through the top that
+  casts it, so ±r (the map's texels) already holds it: only the far plane moves, to the farthest ground point L past a corner of the
+  casters' footprint, plus 100, never under 2r + 200. The bias is kept the same length in the scene: -0.0005 × (2r + 199) / (far − 1).
+  The projection changes with the sun, and a new projection draws the whole map (ShadowRegion). Opaque
   walls, rooms and pieces cast and receive (in the aerial view a room's ceiling, which that view does not show, does not cast: Task 3's
   pre-review fix); the ground receives; transparent surfaces neither cast nor receive; cutouts cast.
 - Shadow maps are drawn only when the scene or the light changes (`shadowMap.autoUpdate = false`), never for a camera move alone.

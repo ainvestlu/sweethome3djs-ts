@@ -873,7 +873,10 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
       assert.equal(objects(kit.threeScene.background, (o) => o.isDirectionalLight)[0].castShadow, false, 'the background\'s light casts nothing');
       if (settings === MEDIUM) {
         assert.ok(slots.every((light) => !light.castShadow));
-        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius, sun.shadow.bias, sun.shadow.normalBias], [2048, 2048, 1, -0.0005, 1.5]);
+        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius, sun.shadow.normalBias], [2048, 2048, 1, 1.5]);
+        // the bias -0.0005 of the unstretched depth 2r + 200 - near, the same length over the stretched one (ruling FW-1)
+        const shadowCamera = sun.shadow.camera;
+        close(sun.shadow.bias * (shadowCamera.far - 1), -0.0005 * (2 * shadowCamera.right + 200 - 1), 'the bias\'s length in the scene', 1e-9);
       }
       if (settings === HIGH) {
         assert.deepEqual(slots.map((light) => light.castShadow), [true, true, false, false, false, false, false, false]);
@@ -890,7 +893,7 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
   }
 });
 
-test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the walls, the rooms and the furniture of the shown levels, its radius plus 100; the light at the centre plus the direction toward the sun times (r + 100); -r..r, near 1, far 2r + 200', () => {
+test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the walls, the rooms and the furniture of the shown levels, its radius plus 100; the light at the centre plus the direction toward the sun times (r + 100); -r..r, near 1, far stretched (ruling FW-1) to the ground the shadows reach past the footprint\'s corners, plus 100, at least 2r + 200', () => {
   const kit = setup({ settings: MEDIUM });
   try {
     const { home, lighting, renderer, threeScene } = kit;
@@ -902,9 +905,16 @@ test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the 
     // the wall: x 0..400, y 0..250, z -5..5
     const r = Math.sqrt(400 * 400 + 250 * 250 + 10 * 10) / 2 + 100;
     const camera = sun.shadow.camera;
-    closeAll([camera.left, camera.right, camera.top, camera.bottom, camera.near, camera.far], [-r, r, r, -r, 1, 2 * r + 200], 'the shadow camera', 1e-3);
-    closeAll(sun.target.position.toArray(), [200, 125, 0], 'the target, the centre', 1e-3);
     const sunDirection = lookOf(home).sun;
+    // Madrid at noon in June: the sun about 73 degrees high, south; the wall's top 250 cm up casts 250 / tan(e) past its foot, the corners of its footprint
+    // (0..400 by -5..5) at y 0, the depth of the farthest such ground point past the centre (200, 125, 0)
+    const horizontal = Math.hypot(sunDirection[0], sunDirection[2]);
+    const reach = 250 * horizontal / sunDirection[1];
+    const depths = [[0, -5], [0, 5], [400, -5], [400, 5]].map(([x, z]) => (200 - x) * sunDirection[0] + 125 * sunDirection[1] + (0 - z) * sunDirection[2] + reach * horizontal);
+    const stretched = r + 100 + Math.max(r, ...depths) + 100;
+    closeAll([camera.left, camera.right, camera.top, camera.bottom, camera.near, camera.far], [-r, r, r, -r, 1, stretched], 'the shadow camera', 1e-3);
+    assert.ok(camera.far >= 2 * r + 200);
+    closeAll(sun.target.position.toArray(), [200, 125, 0], 'the target, the centre', 1e-3);
     const expected = [0, 1, 2].map((i) => [200, 125, 0][i] + sunDirection[i] * (r + 100));
     closeAll(sun.position.toArray(), expected, 'the light out of the home toward the sun', 1e-2);
     closeAll(toward(sun), sunDirection, 'its direction is the sun\'s', 1e-5);
@@ -947,6 +957,71 @@ test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the 
     assert.equal(emptySun.shadow.camera.right, 100);
     empty.lighting.dispose();
     empty.restore();
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('ruling FW-1 (final review A, I1): the sun\'s shadow reaches the ground as far as the sun\'s height gives, up to 100 m: A\'s 600 x 400 room of 250 cm walls in Luxembourg on 21 December at 12:35 shades the ground 8.2 m north of its north wall; a sun under 1.43 degrees or under the horizon is capped; the map\'s width and its bias\'s length are kept, and a moved sun stretches the camera again', () => {
+  const LUXEMBOURG = { latitude: 49.61, longitude: 6.13, zone: 'Europe/Luxembourg' };
+  const kit = setup({ settings: MEDIUM, place: LUXEMBOURG, time: wall(2026, 12, 21, 12, 35) });
+  try {
+    const { home, lighting, renderer, threeScene } = kit;
+    const corners = [[0, 0], [600, 0], [600, 400], [0, 400]];
+    corners.forEach((p, i) => home.addWall(new Wall(p[0], p[1], corners[(i + 1) % 4][0], corners[(i + 1) % 4][1], 10, 250)));
+    lighting.configure(renderer, threeScene, kit.materials);
+    threeScene.setRoot(branch(shapeOf()));
+    lighting.beforeRender(renderer, kit.camera);
+    const sun = objects(threeScene.scene, (o) => o.isDirectionalLight)[0];
+    const camera = sun.shadow.camera;
+    const look = lookOf(home);
+    close(look.elevation, 16.95, 'the sun\'s elevation', 0.05);
+    // the shadow's end: 250 / tan(16.95 degrees) = 820 cm past the north wall's outer face (y -5), along the sun's horizontal direction away from it
+    const horizontal = Math.hypot(look.sun[0], look.sun[2]);
+    const length = 250 / Math.tan(look.elevation * RADIANS);
+    close(length, 820, 'the shadow\'s length', 1);
+    const end = new Three.Vector3(300 - look.sun[0] / horizontal * length, 0, -5 - look.sun[2] / horizontal * length);
+    sun.updateMatrixWorld(true);
+    sun.target.updateMatrixWorld(true);
+    sun.shadow.updateMatrices(sun);
+    const inMap = end.clone().applyMatrix4(sun.shadow.matrix);
+    for (const value of [inMap.x, inMap.y, inMap.z]) {
+      assert.ok(value > 0 && value < 1, `the shadow's end is in the map: ${inMap.toArray()}`);
+    }
+    // the base's far plane, 2r + 200, cut it at 3.7 m
+    const r = Math.sqrt(610 * 610 + 410 * 410 + 250 * 250) / 2 + 100;
+    close(camera.right, r, 'the map\'s width is the sphere\'s', 1e-3);
+    const depthOf = (point) => new Three.Vector3().setFromMatrixPosition(sun.matrixWorld).sub(point).dot(new Three.Vector3(...look.sun));
+    assert.ok(depthOf(end) > 2 * r + 200 && depthOf(end) < camera.far, `${depthOf(end)} past the base's ${2 * r + 200}, within ${camera.far}`);
+    close(sun.shadow.bias * (camera.far - 1), -0.0005 * (2 * r + 200 - 1), 'the bias\'s length', 1e-9);
+    // the sun moves: the camera is stretched again (its projection with it), and a sun below the horizon reaches the cap
+    const before = camera.far;
+    const projection = camera.projectionMatrix.elements.slice();
+    const cappedFar = (sunNow) => {
+      const flat = Math.hypot(sunNow[0], sunNow[2]);
+      const depths = [[-5, -5], [-5, 405], [605, -5], [605, 405]].map(([x, z]) => (300 - x) * sunNow[0] + 125 * sunNow[1] + (200 - z) * sunNow[2]
+        + HomeLighting.SHADOW_REACH * flat);
+      return r + 100 + Math.max(r, ...depths) + 100;
+    };
+    assert.equal(HomeLighting.SHADOW_REACH, 10000);
+    // 16:25, the sun under 1.43 degrees: a 250 cm wall's shadow is longer than 100 m, capped; 16:45, the sun under the horizon (its light on to -4 degrees): capped
+    for (const [minutes, low, high] of [[25, 0, 1.43], [45, -4, 0]]) {
+      home.getTopCamera().setTime(wall(2026, 12, 21, 16, minutes));
+      home.getObserverCamera().setTime(wall(2026, 12, 21, 16, minutes));
+      lighting.beforeRender(renderer, kit.camera);
+      const now = lookOf(home);
+      assert.ok(now.elevation > low && now.elevation < high, `16:${minutes}: ${now.elevation}`);
+      close(camera.far, cappedFar(now.sun), `16:${minutes}: the capped far plane`, 1e-3);
+      assert.notDeepEqual(camera.projectionMatrix.elements.slice(), projection);
+    }
+    assert.ok(camera.far > before);
+    // the same frame again changes nothing
+    const projected = camera.projectionMatrix.elements.slice();
+    const bias = sun.shadow.bias;
+    lighting.beforeRender(renderer, kit.camera);
+    assert.deepEqual(camera.projectionMatrix.elements.slice(), projected);
+    assert.equal(sun.shadow.bias, bias);
   } finally {
     kit.lighting.dispose();
     kit.restore();
