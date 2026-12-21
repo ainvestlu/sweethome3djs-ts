@@ -64,6 +64,10 @@ class HTMLCanvas3D {
     private pickImage: HTMLCanvas3D.PickImage | null = null;
     private viewInverse: Float32Array = mat4.create();
     private lighting: HomeLighting | null = null;
+    /** The measure of Auto's level by the frames' intervals (section 8), while one is to be made. */
+    private probe: HTMLCanvas3D.Probe | null = null;
+    /** True when the measure asks the next frame at once: asked after the frame drawn, as a repaint during a frame is that frame's. */
+    private probeFrame = false;
 
     public constructor(canvasId: string | HTMLCanvasElement, offscreen?: boolean) {
         this.offscreen = offscreen === true;
@@ -201,11 +205,19 @@ class HTMLCanvas3D {
         this.lighting = lighting;
         this.materials.setPhysical(lighting != null);
         this.threeScene.setSceneLights(lighting == null);
+        this.probe = null;
         if (lighting != null) {
             lighting.configure(this.renderer, this.threeScene, this.materials);
-            lighting.setAutoLevel(this.autoLevel());
+            const name = this.rendererName();
+            const kept = lighting.readAutoLevel(name);
+            lighting.setAutoLevel(kept != null ? kept : this.autoLevel(name));
+            if (kept == null) {
+                this.probe = {rendererName: name, times: [], runs: 0};
+            }
         } else {
             this.configure(this.renderer);
+            // no shadow maps without the lighting, which asked them
+            this.renderer.shadowMap.enabled = false;
         }
         this.updateViewportSize();
         this.repaint();
@@ -225,16 +237,65 @@ class HTMLCanvas3D {
         };
     }
 
-    /**
-     * Returns the level of Auto for this graphics card (section 8): the renderer's unmasked name (else its masked one), the processor's cores and the largest texture.
-     */
-    private autoLevel(): LightingSettings.Level {
+    /** Draws the next frame of the measure of Auto's level, when the frame just drawn asked it. */
+    private afterFrame(): void {
+        if (this.probeFrame) {
+            this.probeFrame = false;
+            this.repaint();
+        }
+    }
+
+    /** Returns the name of the renderer of the graphics card: its unmasked name (<code>WEBGL_debug_renderer_info</code>), else its masked one. */
+    private rendererName(): string {
         const gl = this.gl;
         const debug = gl.getExtension("WEBGL_debug_renderer_info");
         const name: unknown = debug != null ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        return typeof name === "string" ? name : "";
+    }
+
+    /**
+     * Returns the level of Auto for this graphics card before it is measured (section 8): the renderer's name, the processor's cores and the largest texture.
+     */
+    private autoLevel(rendererName: string): LightingSettings.Level {
+        const gl = this.gl;
         const maxTextureSize: unknown = gl.getParameter(gl.MAX_TEXTURE_SIZE);
         const cores = typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 1;
-        return LightingSettings.autoLevel(typeof name === "string" ? name : "", cores, typeof maxTextureSize === "number" ? maxTextureSize : 0);
+        return LightingSettings.autoLevel(rendererName, cores, typeof maxTextureSize === "number" ? maxTextureSize : 0);
+    }
+
+    /**
+     * Measures Auto's level after a frame (section 8): from the end of the home's first complete frame (a scene, its textures loaded), {@link HTMLCanvas3D.PROBE_FRAMES}
+     * frames are drawn in a row; when the median of their intervals is above {@link HTMLCanvas3D.PROBE_LIMIT} ms the level steps down one, and is measured once more.
+     * The level found is kept for this renderer's name in the lighting's storage, which is read before the measure next time. A quality chosen by hand is not measured.
+     */
+    private measure(): void {
+        const probe = this.probe;
+        const lighting = this.lighting;
+        if (probe == null || lighting == null || lighting.getSettings().quality !== "auto" || this.scene == null
+                || (probe.times.length === 0 && !this.isLoadingCompleted())) {
+            return;
+        }
+        probe.times.push(HTMLCanvas3D.now());
+        if (probe.times.length <= HTMLCanvas3D.PROBE_FRAMES) {
+            this.probeFrame = true;
+            return;
+        }
+        const intervals = probe.times.slice(1).map((time: number, i: number): number => time - probe.times[i]).sort((a: number, b: number): number => a - b);
+        const middle = intervals.length / 2;
+        const median = (intervals[middle - 1] + intervals[middle]) / 2;
+        probe.runs++;
+        probe.times = [];
+        let level = lighting.getQuality();
+        if (median > HTMLCanvas3D.PROBE_LIMIT && level !== "low") {
+            level = level === "high" ? "medium" : "low";
+            lighting.setAutoLevel(level);
+            if (probe.runs < HTMLCanvas3D.PROBE_RUNS) {
+                this.probeFrame = true;
+                return;
+            }
+        }
+        lighting.writeAutoLevel(probe.rendererName, level);
+        this.probe = null;
     }
 
     /**
@@ -258,6 +319,7 @@ class HTMLCanvas3D {
                     onprogression(ModelLoader.BINDING_MODEL, "", 1);
                 }
                 this.drawScene();
+                this.afterFrame();
             }, 0);
         }
     }
@@ -281,6 +343,7 @@ class HTMLCanvas3D {
                     if (this.canvasNeededRepaint) {
                         this.drawScene();
                         this.canvasNeededRepaint = false;
+                        this.afterFrame();
                     }
                 });
             }
@@ -343,6 +406,7 @@ class HTMLCanvas3D {
      * so that the component and its canvas stay usable (a new scene can be set; so can a new component on the same canvas).
      */
     public clear(): void {
+        this.probe = null;
         this.threeScene.dispose();
         if (this.lighting != null) {
             // the lighting goes with the home: the view, usable again, has its own
@@ -652,12 +716,15 @@ class HTMLCanvas3D {
             // the window is on another screen: the canvas is made again at its ratio before the frame clears it
             this.updateViewportSize();
         }
+        const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
         if (this.lighting != null) {
-            // first: the environment map it may make changes the renderer's target and clear colour
+            // first: the environment map it may make changes the renderer's target and clear colour; the camera is the scene's of this frame (the lamps nearest to it)
+            if (viewInverse != null) {
+                this.setCamera(this.getVirtualWorldToImageTransform(mat4.create()), this.viewPlatformTransform, viewInverse);
+            }
             this.lighting.beforeRender(this.renderer, this.camera);
         }
         this.clearCanvas(this.renderer);
-        const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
         if (this.scene != null && viewInverse != null) {
             this.viewInverse = viewInverse;
             this.zOrders = {};
@@ -698,6 +765,7 @@ class HTMLCanvas3D {
             this.setCamera(this.getVirtualWorldToImageTransform(projection), this.viewPlatformTransform, viewInverse);
             this.renderer.render(this.threeScene.scene, this.camera);
         }
+        this.measure();
     }
 }
 
@@ -723,6 +791,21 @@ namespace HTMLCanvas3D {
         setTransparentSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
         dispose(): void;
     }
+
+    /** The measure of Auto's level: the renderer's name it is kept under, the times of the frames measured so far, the measures made. */
+    export interface Probe {
+        rendererName: string;
+        times: number[];
+        runs: number;
+    }
+
+    /** The frames drawn in a row after the first complete one to measure Auto's level, the median interval (ms) above which it steps down, the measures at most (section 8). */
+    export const PROBE_FRAMES = 12;
+    export const PROBE_LIMIT = 34;
+    export const PROBE_RUNS = 2;
+
+    /** The clock of the measure (ms): a seam for the tests. */
+    export let now = (): number => Date.now();
 
     /** What the renderer did (ruling P-F8). */
     export interface RenderInfo {

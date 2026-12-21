@@ -67,6 +67,33 @@ namespace LightingSettings {
         return cores >= 8 && maxTextureSize >= 16384 ? "high" : "medium";
     }
 
+    /** The prefix of the local storage key under which the level Auto measured for a renderer is kept, followed by the renderer's name (section 8). */
+    export const AUTO_KEY = "sweethome3d.lighting.auto.";
+
+    /** Returns the level Auto measured for the renderer named <code>rendererName</code> kept in <code>storage</code>, or <code>null</code> (none, or unreadable). */
+    export function readAuto(storage: Storage | null, rendererName: string): Level | null {
+        let kept: string | null = null;
+        if (storage != null) {
+            try {
+                kept = storage.getItem(AUTO_KEY + rendererName);
+            } catch (ex) {
+                kept = null;
+            }
+        }
+        return kept === "low" || kept === "medium" || kept === "high" ? kept : null;
+    }
+
+    /** Keeps in <code>storage</code> the level Auto measured for the renderer named <code>rendererName</code>; a storage that refuses it keeps nothing. */
+    export function writeAuto(storage: Storage | null, rendererName: string, level: Level): void {
+        if (storage != null) {
+            try {
+                storage.setItem(AUTO_KEY + rendererName, level);
+            } catch (ex) {
+                // the measure is made again at the next page
+            }
+        }
+    }
+
     /** The parts of the names of the renderers that draw without a graphics card. */
     export const SOFTWARE_RENDERERS: readonly string[] = ["SwiftShader", "llvmpipe", "Software", "Microsoft Basic Render"];
 

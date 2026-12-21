@@ -1,0 +1,199 @@
+// RoomTags (sh3djs/src/three/RoomTags.ts: the room tag of a mesh's owner and of a lamp; the lighting plan, Task 3, step 1), against the lighting design,
+// docs/superpowers/specs/2026-12-21-lighting-design.md, section 7 (cited S7: a room's floor or ceiling has the room's tag; a wall side the room, at the wall's level, containing
+// the point 2 cm outside the middle of that side, outdoors when none; a door or window "all"; any other piece the room containing its centre at its level; the ground and
+// anything else outdoors; a lamp the room containing its (x, y) at its level; outdoors -1, all -2; tags given to rooms the first time they are seen, never reused) and the
+// plan's Review Focus 5 (a room on another level does not tag a wall side; a lamp above a room of the level below does not light it).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCore, pageArray } from '../support/core.mjs';
+
+const page = loadCore({ three: true, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob'] });
+const { RoomTags, Home, Room, Wall, Level, HomePieceOfFurniture, HomeDoorOrWindow, HomeLight, HomeFurnitureGroup, CatalogPieceOfFurniture, CatalogDoorOrWindow, CatalogLight,
+  Room3D, Wall3D, Ground3D, ThreeScene, ThreeMaterials, ThreeTextures, Group3D, Label, Label3D } = page;
+
+/** A piece of the kind 'piece', 'door' or 'light', 100 × 60 × 80 cm, at (x, y) on `level`. */
+function pieceOf(kind, x, y, level = null) {
+  let piece;
+  if (kind === 'door') {
+    piece = new HomeDoorOrWindow(new CatalogDoorOrWindow('Window', null, null, 100, 20, 120, 0, true, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false));
+  } else if (kind === 'light') {
+    piece = new HomeLight(new CatalogLight(null, 'Lamp', null, null, null, null, null, null, null, null, 30, 30, 60, 0, false, true, pageArray(page, []), null, null, false, null, null,
+      true, true, true, true, null, null, null));
+  } else {
+    piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Sofa', null, null, null, null, null, null, null, null, 100, 60, 80, 0, false, true, null, null, false, null, null,
+      true, true, true, true, null, null, null, null));
+  }
+  piece.setX(x);
+  piece.setY(y);
+  if (level !== null) {
+    piece.setLevel(level);
+  }
+  return piece;
+}
+
+/**
+ * The home of step 1: on level 1, rooms A (0..400 × 0..400) and B (400..800 × 0..400) sharing the wall W (x = 400, from y = 0 to 400), an outer wall O (x = 0), a window in W, a
+ * sofa in A, a chair outside both, a lamp in B, a lamp outside; on level 2, 250 cm up, a room C above A and reaching 100 cm further west, and a lamp above A.
+ */
+function homeOf() {
+  const home = new Home();
+  const level1 = new Level('1', 0, 12, 250);
+  const level2 = new Level('2', 250, 12, 250);
+  home.addLevel(level1);
+  home.addLevel(level2);
+  // the level after the add, which gives the item the selected level
+  const add = (item, level, adder) => { home[adder](item); item.setLevel(level); return item; };
+  const a = add(new Room([[0, 0], [400, 0], [400, 400], [0, 400]]), level1, 'addRoom');
+  const b = add(new Room([[400, 0], [800, 0], [800, 400], [400, 400]]), level1, 'addRoom');
+  const c = add(new Room([[-100, 0], [400, 0], [400, 400], [-100, 400]]), level2, 'addRoom');
+  const w = add(new Wall(400, 0, 400, 400, 10, 250), level1, 'addWall');
+  const o = add(new Wall(0, 0, 0, 400, 10, 250), level1, 'addWall');
+  const window = add(pieceOf('door', 400, 200), level1, 'addPieceOfFurniture');
+  const sofa = add(pieceOf('piece', 200, 200), level1, 'addPieceOfFurniture');
+  const chair = add(pieceOf('piece', 1000, 1000), level1, 'addPieceOfFurniture');
+  const lampB = add(pieceOf('light', 600, 200), level1, 'addPieceOfFurniture');
+  const lampOut = add(pieceOf('light', 600, 900), level1, 'addPieceOfFurniture');
+  const lampUp = add(pieceOf('light', 200, 200), level2, 'addPieceOfFurniture');
+  return { home, level1, level2, a, b, c, w, o, window, sofa, chair, lampB, lampOut, lampUp };
+}
+
+test('S7: OUTDOORS is -1 and ALL is -2; rooms are numbered from 0 in the order they are first seen', () => {
+  assert.equal(RoomTags.OUTDOORS, -1);
+  assert.equal(RoomTags.ALL, -2);
+  assert.equal(RoomTags.WALL_SIDE_OFFSET, 2);
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  assert.equal(tagger.tagOfItem(h.b, -1), 0);
+  assert.equal(tagger.tagOfItem(h.a, -1), 1);
+  assert.equal(tagger.tagOfItem(h.b, 0), 0, 'a room\'s tag whatever the side');
+});
+
+test('S7, Review Focus 5: the wall sides, the window, the pieces and the lamps of the home of step 1', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  const C = tagger.tagOfItem(h.c, -1);
+  assert.deepEqual([A, B, C], [0, 1, 2]);
+  // W goes from (400, 0) to (400, 400): its left side is at x = 405 (a wall's left side is on the left of its direction in the plan, Wall.getPoints), facing B
+  assert.deepEqual([...RoomTags.outsideSide(h.w, 0)], [407, 200]);
+  assert.deepEqual([...RoomTags.outsideSide(h.w, 1)], [393, 200]);
+  assert.equal(tagger.tagOfItem(h.w, 0), B, 'W\'s side facing B');
+  assert.equal(tagger.tagOfItem(h.w, 1), A, 'W\'s side facing A');
+  assert.equal(tagger.tagOfItem(h.w, -1), RoomTags.OUTDOORS, 'not a side (the selection outline)');
+  // O's left side faces A; its right side, at x = -7, faces nothing on level 1: C above it, on level 2, does not tag it (Review Focus 5)
+  assert.equal(tagger.tagOfItem(h.o, 0), A);
+  assert.equal(tagger.tagOfItem(h.o, 1), RoomTags.OUTDOORS, 'a wall side facing nothing');
+  assert.equal(tagger.tagOfItem(h.window, -1), RoomTags.ALL);
+  assert.equal(tagger.tagOfItem(h.sofa, -1), A);
+  assert.equal(tagger.tagOfItem(h.chair, -1), RoomTags.OUTDOORS);
+  assert.equal(tagger.tagOfItem(h.lampB, -1), B);
+  assert.equal(tagger.tagOfItem(h.lampOut, -1), RoomTags.OUTDOORS);
+  // a lamp above a room of the level below does not light it: its tag is C's
+  assert.equal(tagger.tagOfItem(h.lampUp, -1), C);
+  assert.equal(tagger.tagOfItem(h.home, -1), RoomTags.OUTDOORS, 'the ground\'s owner, the home');
+  assert.equal(tagger.tagOfItem(null, -1), RoomTags.OUTDOORS);
+  assert.equal(tagger.tagOfItem(new Label('a', 0, 0), -1), RoomTags.OUTDOORS);
+  // C's tag never appears on level 1: every point of a grid over the home, and every item of level 1
+  for (let x = -200; x <= 900; x += 25) {
+    for (let y = -100; y <= 500; y += 25) {
+      assert.notEqual(tagger.tagOfPoint(x, y, h.level1), C, `(${x}, ${y})`);
+    }
+  }
+  for (const item of [h.a, h.b, h.w, h.o, h.window, h.sofa, h.chair, h.lampB, h.lampOut]) {
+    for (const side of [-1, 0, 1]) {
+      assert.notEqual(tagger.tagOfItem(item, side), C);
+    }
+  }
+  // a point of two rooms is in the last one
+  const inner = new Room([[100, 100], [300, 100], [300, 300], [100, 300]]);
+  h.home.addRoom(inner);
+  inner.setLevel(h.level1);
+  assert.equal(tagger.tagOfPoint(200, 200, h.level1), 3);
+  // a point with no level is in the rooms of no level
+  const plain = new Home();
+  const room = new Room([[0, 0], [100, 0], [100, 100], [0, 100]]);
+  plain.addRoom(room);
+  const plainTagger = new RoomTags.Tagger(plain);
+  assert.equal(plainTagger.tagOfPoint(50, 50, null), 0);
+  assert.equal(plainTagger.tagOfPoint(50, 50, h.level1), RoomTags.OUTDOORS);
+});
+
+test('S7: the tags are kept until invalidate; they are the same after it when nothing moved, and a moved sofa takes B\'s tag after it; the rooms keep their numbers', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  const before = [h.w, h.o, h.window, h.sofa, h.chair, h.lampB, h.lampOut].flatMap((item) => [0, 1, -1].map((side) => tagger.tagOfItem(item, side)));
+  tagger.invalidate();
+  const after = [h.w, h.o, h.window, h.sofa, h.chair, h.lampB, h.lampOut].flatMap((item) => [0, 1, -1].map((side) => tagger.tagOfItem(item, side)));
+  assert.deepEqual(after, before);
+  h.sofa.setX(600);
+  assert.equal(tagger.tagOfItem(h.sofa, -1), A, 'kept until invalidate');
+  h.w.setXStart(300);
+  h.w.setXEnd(300);
+  assert.equal(tagger.tagOfItem(h.w, 1), A, 'kept until invalidate');
+  tagger.invalidate();
+  assert.equal(tagger.tagOfItem(h.sofa, -1), B);
+  assert.equal(tagger.tagOfItem(h.w, 0), A, 'the wall moved into A: both sides face A');
+  assert.equal(tagger.tagOfItem(h.w, 1), A);
+  // a room removed and another added: the new one takes a new number
+  h.home.deleteRoom(h.b);
+  const d = new Room([[400, 0], [800, 0], [800, 400], [400, 400]]);
+  h.home.addRoom(d);
+  d.setLevel(h.level1);
+  tagger.invalidate();
+  assert.equal(tagger.tagOfItem(h.sofa, -1), 2, 'never B\'s number again');
+  assert.equal(tagger.tagOfItem(h.a, -1), A);
+  assert.equal(B, 1);
+});
+
+test('S7: the point outside a wall side: a wall of no length gives the middle of its side; an arc wall the middle of its arc', () => {
+  const wall = new Wall(100, 100, 100, 100, 10, 250);
+  const point = RoomTags.outsideSide(wall, 0);
+  assert.ok(point.every(Number.isFinite), `${point}`);
+  // a half circle from (0, 0) to (200, 0) bulging to y > 0 or y < 0: the middle of each side is on the arc's axis x = 100, 2 cm out of the side
+  const arc = new Wall(0, 0, 200, 0, 10, 250);
+  arc.setArcExtent(Math.PI);
+  const left = RoomTags.outsideSide(arc, 0);
+  const right = RoomTags.outsideSide(arc, 1);
+  assert.ok(Math.abs(left[0] - 100) < 1 && Math.abs(right[0] - 100) < 1, `${left} ${right}`);
+  assert.ok(Math.abs(Math.abs(left[1] - right[1]) - 14) < 0.5, `the two points 10 + 2 × 2 cm apart: ${left} ${right}`);
+});
+
+test('S7: the meshes of a home in a ThreeScene: A\'s floor and ceiling, W\'s sides, the ground; ownerOf gives the item and the side', () => {
+  const h = homeOf();
+  const tagger = new RoomTags.Tagger(h.home);
+  const textures = new ThreeTextures(() => {});
+  const threeScene = new ThreeScene(new ThreeMaterials(textures), () => {});
+  const root = new Group3D();
+  const room3D = new Room3D(h.a, h.home, null, false, false);
+  const wall3D = new Wall3D(h.w, h.home, null, false);
+  const ground3D = new Ground3D(h.home, -1000, -1000, 2000, 2000, false);
+  const label3D = new Label3D(new Label('text', 0, 0), h.home, null, false);
+  [room3D, wall3D, ground3D, label3D].forEach((node) => root.addChild(node));
+  threeScene.setRoot(root);
+  const tagsOf = (branch) => {
+    const tags = [];
+    threeScene.scene.traverse((o) => {
+      if (o.isMesh || o.isLineSegments) {
+        const owner = threeScene.ownerOf(o);
+        if (owner.item === branch.getUserData()) tags.push([owner.wallSide, tagger.tagOfItem(owner.item, owner.wallSide)]);
+      }
+    });
+    return tags;
+  };
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  const room = tagsOf(room3D);
+  assert.ok(room.length >= 2, 'a floor and a ceiling');
+  assert.ok(room.every(([side, tag]) => side === -1 && tag === A), JSON.stringify(room));
+  const wall = tagsOf(wall3D);
+  assert.ok(wall.some(([side]) => side === 0) && wall.some(([side]) => side === 1), JSON.stringify(wall));
+  for (const [side, tag] of wall) {
+    assert.equal(tag, side === 0 ? B : side === 1 ? A : RoomTags.OUTDOORS, JSON.stringify(wall));
+  }
+  const ground = tagsOf(ground3D);
+  assert.ok(ground.length >= 1 && ground.every(([side, tag]) => side === -1 && tag === RoomTags.OUTDOORS));
+  threeScene.dispose();
+});

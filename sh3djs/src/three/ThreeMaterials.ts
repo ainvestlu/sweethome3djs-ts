@@ -22,6 +22,9 @@ class ThreeMaterials {
     private pool: Record<string, ThreeMaterials.Shared> = {};
     private entries: Record<number, ThreeMaterials.Entry> = {};
     private unbound: ThreeMaterials.Entry[] = [];
+    /** The room tag of the lamp of each light slot (section 7), shared by every physical material: the uniform <code>lampRooms</code>. */
+    private readonly lampRooms: {value: Float32Array} = {value: new Float32Array(0)};
+    private changes = 0;
 
     public constructor(textures: ThreeTextures) {
         this.textures = textures;
@@ -47,7 +50,7 @@ class ThreeMaterials {
     public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false, toneMapping = true): ThreeMaterials.Surface {
         const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, ThreeMaterials.OUTDOORS);
         this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
-            tag: ThreeMaterials.OUTDOORS});
+            tag: ThreeMaterials.OUTDOORS, glow: null});
         return made.shared.material;
     }
 
@@ -134,6 +137,39 @@ class ThreeMaterials {
             entry.tag = tag;
             this.assign(entry);
         }
+    }
+
+    /**
+     * Sets the room tags of the lamps of the light slots, in the order of Three.js's point lights (the lighting's slots: the shadow casting ones first, as Three.js sorts
+     * them): a lamp lights the physical materials of its own tag and those of {@link RoomTags.ALL} only (section 7). The array is the uniform's: changed in place by the
+     * caller, it is read at each frame.
+     */
+    public setLampRooms(tags: Float32Array): void {
+        this.lampRooms.value = tags;
+    }
+
+    /**
+     * Makes the physical material of <code>mesh</code> glow (section 6: the bulb of a lamp): its emissive colour <code>glow.color</code> (linear) at the intensity
+     * <code>glow.intensity</code>; <code>null</code> takes the glow away. A glowing mesh casts no shadow. A mesh the materials do not know changes nothing.
+     */
+    public setGlow(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, glow: ThreeMaterials.Glow | null): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined && ThreeMaterials.glowKey(entry.glow) !== ThreeMaterials.glowKey(glow)) {
+            entry.glow = glow != null ? {color: glow.color.slice(0, 3), intensity: glow.intensity} : null;
+            this.assign(entry);
+        }
+    }
+
+    /**
+     * Returns the number of times a mesh got another material, was shown or hidden, or cast or received shadows differently: the shadow maps of the lighting are drawn again
+     * when it changed.
+     */
+    public getChanges(): number {
+        return this.changes;
+    }
+
+    private static glowKey(glow: ThreeMaterials.Glow | null): string {
+        return glow != null ? glow.color.join(",") + "*" + glow.intensity : "";
     }
 
     /**
@@ -324,25 +360,36 @@ class ThreeMaterials {
     private static readonly FRESNEL_LINE = "vec3 F = F_Schlick( specularColor, 1.0, dotVH );";
 
     /**
-     * Gives a physical material its room tag (the uniform <code>roomTag</code>) and the interior fill (ruling P-F6): after the chunk that gathers the light of the
-     * environment map (<code>lights_fragment_maps</code>), its irradiance and its radiance are scaled by <code>SkyModel.INTERIOR_FILL</code> when the tag is a room's (0 or
-     * more), by 1 outdoors (-1) and for the doors and windows (-2). Three.js gives every material of this class the environment's intensity of the scene
-     * (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750), so the fill is applied in the shader. Every tag has the same program (the tag is a uniform);
-     * a Three.js whose shader lacks the chunks stops here.
+     * Gives a physical material its room tag (the uniform <code>roomTag</code>), the interior fill (ruling P-F6) and the lamps of its room (section 7):
+     * - after the chunk that gathers the light of the environment map (<code>lights_fragment_maps</code>), its irradiance and its radiance are scaled by
+     *   <code>SkyModel.INTERIOR_FILL</code> when the tag is a room's (0 or more), by 1 outdoors (-1) and for the doors and windows (-2, ruling P-F20). Three.js gives every
+     *   material of this class the environment's intensity of the scene (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750), so the fill is applied in the
+     *   shader;
+     * - in the loop over the point lights (<code>lights_fragment_begin</code>), after <code>getPointLightInfo</code>, the light of slot i is kept only when the slot's
+     *   room (the shared uniform <code>lampRooms</code>, {@link #setLampRooms}) is the tag, or the tag is -2.
+     * Every tag has the same program (the tags are uniforms); a Three.js whose shader lacks the chunks, or whose loop has not the one line, stops here.
      */
-    private static withRoomTag(material: ThreeTypes.MeshStandardMaterial, tag: number): ThreeTypes.MeshStandardMaterial {
+    private withRoomTag(material: ThreeTypes.MeshStandardMaterial, tag: number): ThreeTypes.MeshStandardMaterial {
         const roomTag = {value: tag};
+        const lampRooms = this.lampRooms;
         material.onBeforeCompile = (shader: ThreeMaterials.ShaderSource): void => {
-            for (const chunk of [ThreeMaterials.COMMON_CHUNK, ThreeMaterials.MAPS_CHUNK]) {
+            for (const chunk of [ThreeMaterials.COMMON_CHUNK, ThreeMaterials.MAPS_CHUNK, ThreeMaterials.LIGHTS_CHUNK]) {
                 if (shader.fragmentShader.indexOf(chunk) < 0) {
                     throw new Error("The physical shader has no " + chunk + " to patch");
                 }
             }
+            const loop = Three.ShaderChunk.lights_fragment_begin.split(ThreeMaterials.POINT_LIGHT_LINE);
+            if (loop.length !== 2) {
+                throw new Error("Three.js's lights_fragment_begin chunk has not the one line the lamps' rooms are patched at: " + ThreeMaterials.POINT_LIGHT_LINE);
+            }
             shader.uniforms.roomTag = roomTag;
+            shader.uniforms.lampRooms = lampRooms;
             shader.fragmentShader = shader.fragmentShader
-                .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK + "\nuniform float roomTag;")
+                .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK
+                    + "\nuniform float roomTag;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
                 .split(ThreeMaterials.MAPS_CHUNK).join(ThreeMaterials.MAPS_CHUNK
-                    + "\nfloat indirectScale = roomTag > -0.5 ? " + SkyModel.INTERIOR_FILL.toFixed(3) + " : 1.0;\niblIrradiance *= indirectScale;\nradiance *= indirectScale;");
+                    + "\nfloat indirectScale = roomTag > -0.5 ? " + SkyModel.INTERIOR_FILL.toFixed(3) + " : 1.0;\niblIrradiance *= indirectScale;\nradiance *= indirectScale;")
+                .split(ThreeMaterials.LIGHTS_CHUNK).join(loop.join(ThreeMaterials.POINT_LIGHT_LINE + "\n\t\t" + ThreeMaterials.LAMP_ROOM_LINE));
         };
         material.customProgramCacheKey = (): string => "standard-room-tag";
         return material;
@@ -350,11 +397,15 @@ class ThreeMaterials {
 
     private static readonly COMMON_CHUNK = "#include <common>";
     private static readonly MAPS_CHUNK = "#include <lights_fragment_maps>";
+    private static readonly LIGHTS_CHUNK = "#include <lights_fragment_begin>";
+    private static readonly POINT_LIGHT_LINE = "getPointLightInfo( pointLight, geometryPosition, directLight );";
+    /** The line after it: the light of a slot reaches its own room's tag and the doors and windows (-2) only. */
+    private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTag == -2.0 || abs( lampRooms[ i ] - roomTag ) < 0.5 );";
 
-    private static instantiate(kind: ThreeMaterials.Kind, tag: number): ThreeMaterials.Surface {
+    private instantiate(kind: ThreeMaterials.Kind, tag: number): ThreeMaterials.Surface {
         switch (kind) {
             case "standard":
-                return ThreeMaterials.withRoomTag(new Three.MeshStandardMaterial(), tag);
+                return this.withRoomTag(new Three.MeshStandardMaterial(), tag);
             case "phong":
                 return ThreeMaterials.withoutFresnel(new Three.MeshPhongMaterial());
             case "lambert":
@@ -369,11 +420,22 @@ class ThreeMaterials {
     /** Gives the entry the pooled material of the values its appearance, its mesh and the ambient light have now. */
     private assign(entry: ThreeMaterials.Entry): void {
         const mesh = entry.mesh;
-        if (mesh != null) {
-            mesh.visible = entry.appearance.isVisible();
-        }
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tag);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tag, entry.glow);
         entry.kind = made.kind;
+        if (mesh != null) {
+            // the shadows (section 8): an opaque mesh casts and receives them, a cutout too, a transparent one neither; the ground (the mesh drawn with a depth bias) and a
+            // glowing bulb do not cast; a line neither casts nor receives
+            const material = made.shared.material;
+            const opaque = !material.transparent && mesh instanceof Three.Mesh;
+            const visible = entry.appearance.isVisible();
+            const castShadow = opaque && !entry.depthBias && entry.glow == null;
+            if (mesh.visible !== visible || mesh.castShadow !== castShadow || mesh.receiveShadow !== opaque || made.shared !== entry.shared) {
+                this.changes++;
+            }
+            mesh.visible = visible;
+            mesh.castShadow = castShadow;
+            mesh.receiveShadow = opaque;
+        }
         if (made.shared === entry.shared) {
             made.shared.uses--;
             return;
@@ -392,7 +454,7 @@ class ThreeMaterials {
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
     private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null,
-            tag: number): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+            tag: number, glow: ThreeMaterials.Glow | null = null): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
         const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
@@ -422,13 +484,14 @@ class ThreeMaterials {
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
             ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
             : Three.FrontSide;
-        // only a lit triangle is tone mapped (a shape that is not to be is unlit, kindOf): a line shows its colour as it is (the base lit it with a constant normal), and so does the sky (it has no normals)
-        const toneMapped = lit && geometry instanceof IndexedTriangleArray3D;
+        // only a lit triangle is tone mapped (a shape that is not to be is unlit, kindOf): a line shows its colour as it is (the base lit it with a constant normal), and so does
+        // the sky (it has no normals); in the physical mode a lit line is tone mapped as the triangles are, since it is lit by the same lights at the same exposure
+        const toneMapped = lit && (geometry instanceof IndexedTriangleArray3D || (this.physical && toneMapping));
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
-            physical != null ? [physical.roughness, physical.metalness, cutout, tag] : "physical:false"].join("|");
+            physical != null ? [physical.roughness, physical.metalness, cutout, tag, ThreeMaterials.glowKey(glow)] : "physical:false"].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
-            const material = ThreeMaterials.instantiate(kind, tag);
+            const material = this.instantiate(kind, tag);
             material.color.setRGB(color[0], color[1], color[2], Three.SRGBColorSpace);
             if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial || material instanceof Three.MeshStandardMaterial) {
                 // the ambient light is a light of the model: its colour is converted, as the material's, before they are multiplied
@@ -444,8 +507,14 @@ class ThreeMaterials {
                 material.roughness = physical.roughness;
                 material.metalness = physical.metalness;
                 material.alphaTest = cutout ? ThreeMaterials.CUTOUT_ALPHA_TEST : 0;
+                if (glow != null) {
+                    material.emissive.setRGB(glow.color[0], glow.color[1], glow.color[2]);
+                    material.emissiveIntensity = glow.intensity;
+                }
             }
             material.toneMapped = toneMapped;
+            // the haze is on what is lit (section 5.1): not on the sky, nor on what is shown as the user chose it
+            material.fog = lit;
             material.map = shown;
             material.transparent = transparent;
             material.premultipliedAlpha = transparent;
@@ -496,6 +565,12 @@ namespace ThreeMaterials {
     /** The room tag of a mesh that is in no room (the lighting design, section 7). */
     export const OUTDOORS = -1;
 
+    /** The glow of a lamp's bulb: an emissive colour (linear) and its intensity (section 6). */
+    export interface Glow {
+        color: number[];
+        intensity: number;
+    }
+
     /** The alpha under which a cutout's texel is not drawn. */
     export const CUTOUT_ALPHA_TEST = 0.5;
 
@@ -536,5 +611,7 @@ namespace ThreeMaterials {
         mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
         /** The room tag of the mesh (section 7), <code>OUTDOORS</code> until it is set. */
         tag: number;
+        /** The glow of the mesh (section 6), <code>null</code> for none. */
+        glow: Glow | null;
     }
 }

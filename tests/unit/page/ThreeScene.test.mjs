@@ -853,7 +853,7 @@ test('setSceneLights(false): the directional and the ambient lights of the graph
 test('ruling P-F7: the mesh listener is told each mesh made (with its shape and whether it is the background\'s) and each mesh removed, until it is set to null', () => {
   const { threeScene } = setup();
   const told = [];
-  threeScene.setMeshListener({ added: (mesh, node, background) => told.push(['added', mesh, node, background]), removed: (mesh) => told.push(['removed', mesh]) });
+  threeScene.setMeshListener({ added: (mesh, node, background) => told.push(['added', mesh, node, background]), removed: (mesh) => told.push(['removed', mesh]), moved: () => told.push(['moved']) });
   const ground = shape(new Appearance3D(), triangles(), lines());
   const sky = shape(new Appearance3D(), triangles());
   const backgroundGroup = new Group3D();
@@ -879,6 +879,62 @@ test('ruling P-F7: the mesh listener is told each mesh made (with its shape and 
   told.length = 0;
   threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
   assert.deepEqual(told, []);
+});
+
+test('lighting plan Task 3: the mesh listener is told when a transform moves meshes (the room tags and the shadows follow)', () => {
+  const { threeScene } = setup();
+  const told = [];
+  threeScene.setMeshListener({ added: () => {}, removed: () => {}, moved: () => told.push('moved') });
+  const moving = new TransformGroup3D();
+  moving.setCapability(TransformGroup3D.ALLOW_TRANSFORM_WRITE);
+  moving.addChild(shape(new Appearance3D(), triangles()));
+  threeScene.setRoot(branch(moving));
+  assert.deepEqual(told, []);
+  moving.setTransform(translation(1, 2, 3));
+  assert.deepEqual(told, ['moved']);
+  moving.setTransform(translation(1, 2, 3));
+  assert.deepEqual(told, ['moved'], 'the same transform: no change');
+  threeScene.dispose();
+});
+
+test('lighting plan Task 3, S7: ownerOf gives the item of the first Object3DBranch above a mesh and, under a Wall3D, the side of its group (0 left at even places 0 to 6, 1 right at odd ones, -1 else); no branch gives null; an object not of the scene throws', () => {
+  const { threeScene } = setup();
+  const { Object3DBranch, Wall3D, Wall } = page;
+  const item = { name: 'piece' };
+  const piece = new Object3DBranch(item);
+  const inner = new Group3D();
+  inner.addChild(shape(new Appearance3D(), triangles()));
+  piece.addChild(inner);
+  const wall = new Wall(0, 0, 100, 0, 10, 250);
+  const wall3D = new Wall3D(wall, new Home(), null, false);
+  const loose = shape(new Appearance3D(), triangles());
+  threeScene.setRoot(branch(piece, wall3D, loose));
+  const owners = new Map();
+  threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) owners.set(o, threeScene.ownerOf(o)); });
+  const ofShape = (node) => [...owners].filter(([mesh]) => threeScene.getNode(mesh) === node).map(([, owner]) => owner);
+  assert.equal(ofShape(inner.getChild(0))[0].item, item);
+  assert.equal(ofShape(inner.getChild(0))[0].wallSide, -1);
+  assert.equal(ofShape(loose)[0].item, null);
+  const nameless = new Object3DBranch('not an item');
+  const under = shape(new Appearance3D(), triangles());
+  nameless.addChild(under);
+  threeScene.setRoot(branch(piece, wall3D, loose, nameless));
+  owners.clear();
+  threeScene.scene.traverse((o) => { if (o.isMesh || o.isLineSegments) owners.set(o, threeScene.ownerOf(o)); });
+  assert.equal(ofShape(under)[0].item, null, 'a branch whose data is not an item');
+  const sides = [...owners].filter(([, owner]) => owner.item === wall).map(([mesh, owner]) => {
+    let node = threeScene.getNode(mesh);
+    while (node.getParent() !== wall3D) node = node.getParent();
+    const index = wall3D.getChildren().indexOf(node);
+    return [index, owner.wallSide];
+  });
+  assert.ok(sides.length >= 2, JSON.stringify(sides));
+  for (const [index, side] of sides) {
+    assert.equal(side, index < ThreeScene.WALL_SIDE_GROUPS ? index % 2 : -1, `group ${index}`);
+  }
+  assert.ok(sides.some(([, side]) => side === 0) && sides.some(([, side]) => side === 1));
+  assert.throws(() => threeScene.ownerOf(new Three.Mesh()), /Not an object of the scene/);
+  threeScene.dispose();
 });
 
 test('ruling P-F5: the background\'s sky is the mesh of the background shape named ThreeScene.SKY_NAME (the upper half sphere HomeComponent3D names so); none in the scene counts', () => {

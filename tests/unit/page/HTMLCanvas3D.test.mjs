@@ -1185,7 +1185,7 @@ function litView(options = {}) {
   home.getCompass().setLongitude(Math.fround(-3.7038 * Math.PI / 180));
   home.getCompass().setTimeZone('Europe/Madrid');
   home.getCamera().setTime(Date.UTC(2026, 5, 21, 12));
-  const lighting = new page.HomeLighting(home, null);
+  const lighting = new page.HomeLighting(home, options.storage === undefined ? null : options.storage);
   if (options.settings !== undefined) lighting.applySettings(options.settings);
   const kit = sceneKit(page);
   const sky = kit.shape(new kit.Appearance3D(), kit.triangles());
@@ -1294,11 +1294,12 @@ test('ruling P-F8: getRenderInfo gives the programs the renderer compiled, the s
   runTimers();
   last().info.programs = [{}, {}, {}];
   last().info.memory.textures = 7;
-  last().shadowMap.enabled = true;
+  // Medium (Auto's level of this card) has shadow maps (Task 3): drawn at the first frame and again after the context came back
+  assert.equal(last().shadowMap.enabled, true);
   lighting.contextRestored();
   view.repaint();
   runFrames();
-  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 3, shadowUpdates: 1, environmentMaps: 2, textures: 7 });
+  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7 });
 });
 
 test('ruling P-F9: the browser giving the context back tells the lighting, which makes its environment map again at the next frame', () => {
@@ -1355,3 +1356,127 @@ test('setLighting(null) and clear() give the view its own lighting back: materia
 });
 
 const objectsOf = (root, predicate) => { const found = []; root.traverse((o) => { if (predicate(o)) found.push(o); }); return found; };
+
+// --- Task 3 of the lighting plan: Auto measured by the frames (S8), the camera of the frame given to the lighting, no shadow maps without a lighting -------------------
+
+/** A storage that keeps strings, as localStorage does. */
+const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, map }; };
+
+/** Runs the frames and timers the view asks until it asks none (at most `limit` rounds); returns the frames run. */
+const settle = (env, limit = 100) => { let frames = 0; for (let i = 0; i < limit; i++) { const run = env.runFrames() + env.runTimers(); frames += run; if (run === 0) return frames; } throw new Error('the view never settles'); };
+
+test('S8: with Auto, from the first complete frame 12 frames are drawn in a row; a median interval above 34 ms steps the level down, measured once more: 40 ms frames from High give Medium then Low, kept for the renderer\'s name', () => {
+  const storage = keeping();
+  const env = litView({ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 16384, storage });
+  const { page, view, lighting, scene } = env;
+  const saved = page.HTMLCanvas3D.now;
+  let clock = 0;
+  page.HTMLCanvas3D.now = () => { clock += 40; return clock; };
+  try {
+    assert.equal(page.HTMLCanvas3D.PROBE_FRAMES, 12);
+    assert.equal(page.HTMLCanvas3D.PROBE_LIMIT, 34);
+    view.setLighting(lighting);
+    assert.equal(lighting.getQuality(), 'high', 'the card\'s level before the measure');
+    const levels = [];
+    lighting.addChangeListener(() => levels.push(lighting.getQuality()));
+    view.setScene(scene);
+    const frames = settle(env);
+    assert.deepEqual(levels.filter((level, i) => level !== levels[i - 1]), ['medium', 'low']);
+    assert.equal(lighting.getQuality(), 'low');
+    assert.ok(frames >= 2 * 13, `${frames} frames`);
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.NVIDIA GeForce RTX'), 'low');
+    // measured once: later frames are not measured
+    const before = clock;
+    view.repaint();
+    settle(env);
+    assert.equal(clock, before);
+  } finally {
+    page.HTMLCanvas3D.now = saved;
+  }
+});
+
+test('S8: 20 ms frames keep High (kept); a kept level is read before the measure, which is then not made; a quality chosen by hand is not measured', () => {
+  const storage = keeping();
+  const fast = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  const saved = fast.page.HTMLCanvas3D.now;
+  let clock = 0;
+  let readings = 0;
+  fast.page.HTMLCanvas3D.now = () => { readings++; clock += 20; return clock; };
+  try {
+    fast.view.setLighting(fast.lighting);
+    fast.view.setScene(fast.scene);
+    settle(fast);
+    assert.equal(fast.lighting.getQuality(), 'high');
+    assert.equal(readings, 13, 'one measure of 12 intervals');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'high');
+  } finally {
+    fast.page.HTMLCanvas3D.now = saved;
+  }
+  // a second page on the same card: the kept level, no measure
+  storage.map.set('sweethome3d.lighting.auto.GPU', 'medium');
+  const kept = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  readings = 0;
+  kept.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  kept.view.setLighting(kept.lighting);
+  assert.equal(kept.lighting.getQuality(), 'medium');
+  kept.view.setScene(kept.scene);
+  const keptFrames = settle(kept);
+  assert.ok(keptFrames <= 2, `the frames of the scene alone: ${keptFrames}`);
+  assert.equal(readings, 0);
+  // High chosen by hand: no measure
+  const chosen = litView({ debugName: 'Other', storage: keeping(), settings: { quality: 'high', toneMapping: 'neutral', sky: 'realistic' } });
+  readings = 0;
+  chosen.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  chosen.view.setLighting(chosen.lighting);
+  chosen.view.setScene(chosen.scene);
+  assert.equal(settle(chosen), keptFrames);
+  assert.equal(readings, 0);
+  // no scene, no measure
+  const empty = litView({ debugName: 'Other', storage: keeping() });
+  readings = 0;
+  empty.page.HTMLCanvas3D.now = () => { readings++; return 0; };
+  empty.view.setLighting(empty.lighting);
+  settle(empty);
+  assert.equal(readings, 0);
+});
+
+test('S8: the measure waits for the first complete frame: while textures load, frames are not measured', () => {
+  const env = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage: keeping() });
+  let readings = 0;
+  env.page.HTMLCanvas3D.now = () => { readings++; return readings * 50; };
+  let complete = false;
+  env.view.isLoadingCompleted = () => complete;
+  env.view.setLighting(env.lighting);
+  env.view.setScene(env.scene);
+  settle(env);
+  assert.equal(readings, 0, 'loading');
+  complete = true;
+  env.view.repaint();
+  settle(env);
+  assert.equal(readings, 26);
+  assert.equal(env.lighting.getQuality(), 'low');
+});
+
+test('lighting plan Task 3: the lighting is given the camera of the frame being drawn (the lamps nearest to it), not the one of the frame before; setLighting(null) turns the shadow maps off', () => {
+  const { view, lighting, scene, runFrames, runTimers, last } = litView();
+  const seen = [];
+  const beforeRender = lighting.beforeRender.bind(lighting);
+  lighting.beforeRender = (renderer, camera) => { seen.push(camera.matrixWorldInverse.elements.slice()); beforeRender(renderer, camera); };
+  view.setLighting(lighting);
+  view.setScene(scene);
+  runFrames();
+  runTimers();
+  const drawn = view.camera.matrixWorldInverse.elements.slice();
+  assert.deepEqual(seen[seen.length - 1], drawn);
+  // the view moves: the next frame's lighting has the new camera
+  const transform = view.viewPlatformTransform.slice();
+  transform[12] += 100;
+  view.viewPlatformTransform.set(transform);
+  view.repaint();
+  runFrames();
+  assert.deepEqual(seen[seen.length - 1], view.camera.matrixWorldInverse.elements.slice());
+  assert.notDeepEqual(seen[seen.length - 1], drawn);
+  assert.equal(last().shadowMap.enabled, true);
+  view.setLighting(null);
+  assert.equal(last().shadowMap.enabled, false);
+});

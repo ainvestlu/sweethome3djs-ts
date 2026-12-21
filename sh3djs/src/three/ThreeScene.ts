@@ -62,6 +62,35 @@ class ThreeScene {
     }
 
     /**
+     * Returns the home item <code>object</code>, a mesh or a line segments object of this scene, belongs to (the user data of the nearest {@link Object3DBranch}
+     * above it: a wall, a room, a piece, the home for the ground; <code>null</code> for none), and the side of a wall it draws: 0 for the left side, 1 for the right side
+     * (the children of a <code>Wall3D</code> at even and odd places below 8), -1 for anything else (the lighting design, section 7).
+     */
+    public ownerOf(object: ThreeTypes.Object3D): {item: object | null; wallSide: number} {
+        const entry = this.meshes[object.id];
+        if (entry === undefined) {
+            throw new Error("Not an object of the scene");
+        }
+        let below: ThreeScene.Instance | null = null;
+        let current: ThreeScene.Instance | null = entry.instance;
+        while (current != null) {
+            const node = current.node;
+            if (node instanceof Object3DBranch) {
+                const item = node.getUserData();
+                let wallSide = -1;
+                if (node instanceof Wall3D && below != null) {
+                    const index = node.getChildren().indexOf(below.node);
+                    wallSide = index >= 0 && index < ThreeScene.WALL_SIDE_GROUPS ? index % 2 : -1;
+                }
+                return {item: typeof item === "object" ? item : null, wallSide: wallSide};
+            }
+            below = current;
+            current = current.parent;
+        }
+        return {item: null, wallSide: -1};
+    }
+
+    /**
      * Calls <code>visit</code> with each object of the scene (not of the background) that is visible and pickable, and its shape, in the order they were made.
      */
     public forEachPickable(visit: (object: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D) => void): void {
@@ -180,6 +209,9 @@ class ThreeScene {
                     group.matrix.fromArray(this.transform);
                     group.updateMatrixWorld(true);
                     this.orientAll(instance);
+                    if (this.meshListener != null) {
+                        this.meshListener.moved();
+                    }
                     this.repaint();
                 };
                 node.addPropertyChangeListener("TRANSFORM", listener);
@@ -342,7 +374,7 @@ class ThreeScene {
         instance.parentObject.add(mesh);
         this.materials.bind(mesh);
         const entry: ThreeScene.MeshEntry = {mesh: mesh, node: node, geometry: geometry, buffers: buffers, appearance: appearance, key: "", own: null,
-            background: instance.background};
+            background: instance.background, instance: instance};
         this.meshes[mesh.id] = entry;
         if (!instance.background) {
             this.pickables.push(entry);
@@ -714,13 +746,19 @@ namespace ThreeScene {
         own: ThreeTypes.BufferGeometry | null;
         /** Whether the mesh is in the background's scene. */
         background: boolean;
+        /** The instance of the shape the mesh draws. */
+        instance: Instance;
     }
 
-    /** What is told each mesh the scene makes and removes (ruling P-F7). */
+    /** What is told each mesh the scene makes and removes (ruling P-F7), and each transformation of the scene that changes (a piece moved). */
     export interface MeshListener {
         added(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void;
         removed(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void;
+        moved(): void;
     }
+
+    /** The children of a <code>Wall3D</code> that draw its sides: the groups 0 to 7, the left side's at even places, the right side's at odd ones. */
+    export const WALL_SIDE_GROUPS = 8;
 
     /** The name of the shape of the background that draws the sky (the upper half sphere <code>HomeComponent3D</code> makes). */
     export const SKY_NAME = "sky";

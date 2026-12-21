@@ -7,7 +7,7 @@
 // controller's rulings P-F5 (the background scene gets a copy of the light and the environment), P-F7 (the interface), P-F9 (a restored context).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../support/core.mjs';
+import { loadCore, pageArray } from '../support/core.mjs';
 
 // the seams' own test runs Node's timers
 const page = loadCore({ three: true, prepare: (context) => { context.setTimeout = setTimeout; context.clearTimeout = clearTimeout; } });
@@ -101,7 +101,9 @@ test('S5.1, ruling P-F7: configure makes the materials physical, builds none of 
     assert.equal(objects(threeScene.background, (o) => o.isAmbientLight).length, 1);
     assert.notEqual(objects(threeScene.background, (o) => o.isDirectionalLight)[0], directional[0], 'a copy');
     assert.ok(threeScene.scene.fog instanceof Three.FogExp2);
-    assert.equal(threeScene.background.fog, null, 'no haze on the sky');
+    // the background's own haze, for its ground plane (Task 3, Task 2's minor (b)); the sky has no normals, its material takes no haze
+    assert.ok(threeScene.background.fog instanceof Three.FogExp2);
+    assert.notEqual(threeScene.background.fog, threeScene.scene.fog);
     const mesh = objects(threeScene.scene, (o) => o.isMesh)[0];
     assert.ok(mesh.material instanceof Three.MeshStandardMaterial, 'physical');
     // the environment: made by the first frame, on both scenes
@@ -379,9 +381,10 @@ test('ruling P-F9: a restored context makes the environment map again (a new gen
   const kit = setup();
   try {
     const { lighting, renderer, generators, threeScene } = kit;
-    renderer.shadowMap.enabled = true;
     lighting.configure(renderer, threeScene, kit.materials);
     lighting.beforeRender(renderer, kit.camera);
+    assert.equal(renderer.shadowMap.enabled, true, 'Medium (Auto until told) has shadow maps (Task 3)');
+    assert.equal(renderer.shadowMap.autoUpdate, false, 'drawn when the lighting asks');
     assert.equal(renderer.shadowMap.needsUpdate, true, 'the first frame');
     assert.equal(lighting.getShadowUpdates(), 1);
     renderer.shadowMap.needsUpdate = false;
@@ -411,11 +414,12 @@ test('ruling P-F9: a restored context makes the environment map again (a new gen
     kit.home.getTopCamera().setTime(wall(2026, 6, 21, 16));
     lighting.beforeRender(renderer, kit.camera);
     assert.equal(renderer.shadowMap.needsUpdate, true, 'the light moved');
-    // without shadow maps nothing is counted
-    renderer.shadowMap.enabled = false;
+    // without shadow maps (Low, Task 3) nothing is counted
+    lighting.applySettings({ quality: 'low', toneMapping: 'neutral', sky: 'realistic' });
     renderer.shadowMap.needsUpdate = false;
     lighting.contextRestored();
     lighting.beforeRender(renderer, kit.camera);
+    assert.equal(renderer.shadowMap.enabled, false);
     assert.equal(renderer.shadowMap.needsUpdate, false);
     assert.equal(lighting.getShadowUpdates(), 5);
   } finally {
@@ -702,5 +706,411 @@ test('S5.1 (amended, the ruling on review Important 1): the exposure at the four
       kit.lighting.dispose();
       kit.restore();
     }
+  }
+});
+
+// --- Task 3 of the lighting plan: the light slots, the lamps' rooms and glow, the shadows, the quality, the background's haze (S6, S7, S8; rulings P-F6, P-F9, P-F23) -----
+
+const { HomeLight, CatalogLight, LightSource, Room, Wall, Object3DBranch, TransformGroup3D, RoomTags, LampBudget } = page;
+const MEDIUM = { quality: 'medium', toneMapping: 'neutral', sky: 'realistic' };
+const HIGH = { quality: 'high', toneMapping: 'neutral', sky: 'realistic' };
+const LOW = { quality: 'low', toneMapping: 'neutral', sky: 'realistic' };
+
+/** A lamp 100 × 50 × 80 cm at (x, y), power `power`, one white source at its top centre: its light at (x, 80, y) in the scene. */
+function lampAt(x, y, power = 0.5) {
+  const light = new HomeLight(new CatalogLight(null, 'Lamp', null, null, null, null, null, null, null, null, 100, 50, 80, 0, false, true, pageArray(page, []), null, null, false, null,
+    null, true, true, true, true, null, null, null));
+  light.setLightSources(pageArray(page, [new LightSource(0.5, 0.5, 1, 0xFFFFFF)]));
+  light.setX(x);
+  light.setY(y);
+  light.setPower(power);
+  return light;
+}
+
+/** A shape of one triangle around the scene point (x, y, z), `size` cm wide, of the appearance `appearance`. */
+const shapeAround = ([x, y, z], size = 4, appearance = new Appearance3D()) => {
+  const shape = new Shape3D(null, appearance);
+  shape.addGeometry(new IndexedTriangleArray3D([[x - size, y, z], [x + size, y, z], [x, y + size, z]], [0, 1, 2], undefined, undefined, [[0, 0, 1]], [0, 0, 0]));
+  return shape;
+};
+
+/** The program Three.js makes of a material: its uniforms after onBeforeCompile (WebGLRenderer.js getProgram). */
+const compiled = (material) => {
+  const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+  material.onBeforeCompile(shader, null);
+  return shader.uniforms;
+};
+
+/**
+ * A home of rooms A (0..400 × 0..400) and B (400..800 × 0..400), a wall between them, lamp a in A at (200, 200) and lamp b in B at (600, 200); the scene: A's floor, the
+ * lamp a's bulb (at its source, 80 cm up) and its foot (on the floor), the lamp b's bulb, a piece of a group moved by a transform; a camera at (200, 150, 300) looking toward -z.
+ */
+function lampKit(settings = MEDIUM) {
+  const kit = setup({ settings, time: wall(2026, 12, 21, 1) });
+  const { home, threeScene } = kit;
+  const roomA = new Room(pageArray(page, [[0, 0], [400, 0], [400, 400], [0, 400]].map((p) => pageArray(page, p))));
+  const roomB = new Room(pageArray(page, [[400, 0], [800, 0], [800, 400], [400, 400]].map((p) => pageArray(page, p))));
+  home.addRoom(roomA);
+  home.addRoom(roomB);
+  const between = new Wall(400, 0, 400, 400, 10, 250);
+  home.addWall(between);
+  const a = lampAt(200, 200);
+  const b = lampAt(600, 200);
+  home.addPieceOfFurniture(a);
+  home.addPieceOfFurniture(b);
+  const floor = new Object3DBranch(roomA);
+  floor.addChild(shapeAround([200, 0, 200], 50));
+  const lampA = new Object3DBranch(a);
+  const bulbA = shapeAround([200, 78, 200]);
+  const footA = shapeAround([200, 2, 200]);
+  lampA.addChild(bulbA);
+  lampA.addChild(footA);
+  const lampB = new Object3DBranch(b);
+  const bulbB = shapeAround([600, 78, 200]);
+  lampB.addChild(bulbB);
+  const moving = new TransformGroup3D();
+  moving.setCapability(TransformGroup3D.ALLOW_TRANSFORM_WRITE);
+  const movingBranch = new Object3DBranch(roomB);
+  movingBranch.addChild(moving);
+  moving.addChild(shapeAround([500, 0, 100]));
+  kit.lighting.configure(kit.renderer, threeScene, kit.materials);
+  threeScene.setRoot(branch(floor, lampA, lampB, movingBranch));
+  const camera = kit.camera;
+  camera.position.set(200, 150, 300);
+  camera.updateMatrixWorld(true);
+  const meshOf = (shape) => objects(threeScene.scene, (o) => o.isMesh && threeScene.getNode(o) === shape)[0];
+  const slots = () => objects(threeScene.scene, (o) => o.isPointLight);
+  const render = () => kit.lighting.beforeRender(kit.renderer, camera);
+  return Object.assign(kit, { roomA, roomB, between, a, b, floor, bulbA, footA, bulbB, moving, camera, meshOf, slots, render });
+}
+
+test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias 1.5; High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
+  for (const [settings, count] of [[LOW, 0], [MEDIUM, 4], [HIGH, 8]]) {
+    const kit = lampKit(settings);
+    try {
+      kit.render();
+      const slots = kit.slots();
+      assert.equal(slots.length, count, settings.quality);
+      assert.equal(LampBudget.SLOTS[settings.quality], count);
+      for (const light of slots) {
+        assert.equal(light.decay, 2);
+        assert.equal(light.distance, 0);
+      }
+      const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+      assert.equal(kit.renderer.shadowMap.enabled, settings !== LOW);
+      assert.equal(kit.renderer.shadowMap.autoUpdate, false);
+      assert.equal(sun.castShadow, settings !== LOW);
+      assert.equal(objects(kit.threeScene.background, (o) => o.isDirectionalLight)[0].castShadow, false, 'the background\'s light casts nothing');
+      if (settings === MEDIUM) {
+        assert.ok(slots.every((light) => !light.castShadow));
+        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius, sun.shadow.bias, sun.shadow.normalBias], [2048, 2048, 1, -0.0005, 1.5]);
+      }
+      if (settings === HIGH) {
+        assert.deepEqual(slots.map((light) => light.castShadow), [true, true, false, false, false, false, false, false]);
+        for (const light of slots.slice(0, 2)) {
+          const shadow = light.shadow;
+          assert.deepEqual([shadow.mapSize.x, shadow.mapSize.y, shadow.camera.near, shadow.camera.far, shadow.bias, shadow.normalBias, shadow.radius], [512, 512, 5, 1000, -0.002, 2, 2]);
+        }
+        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.radius], [4096, 3]);
+      }
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+});
+
+test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the walls, the rooms and the furniture of the shown levels, its radius plus 100; the light at the centre plus the direction toward the sun times (r + 100); -r..r, near 1, far 2r + 200', () => {
+  const kit = setup({ settings: MEDIUM });
+  try {
+    const { home, lighting, renderer, threeScene } = kit;
+    home.addWall(new Wall(0, 0, 400, 0, 10, 250));
+    lighting.configure(renderer, threeScene, kit.materials);
+    threeScene.setRoot(branch(shapeOf()));
+    lighting.beforeRender(renderer, kit.camera);
+    const sun = objects(threeScene.scene, (o) => o.isDirectionalLight)[0];
+    // the wall: x 0..400, y 0..250, z -5..5
+    const r = Math.sqrt(400 * 400 + 250 * 250 + 10 * 10) / 2 + 100;
+    const camera = sun.shadow.camera;
+    closeAll([camera.left, camera.right, camera.top, camera.bottom, camera.near, camera.far], [-r, r, r, -r, 1, 2 * r + 200], 'the shadow camera', 1e-3);
+    closeAll(sun.target.position.toArray(), [200, 125, 0], 'the target, the centre', 1e-3);
+    const sunDirection = lookOf(home).sun;
+    const expected = [0, 1, 2].map((i) => [200, 125, 0][i] + sunDirection[i] * (r + 100));
+    closeAll(sun.position.toArray(), expected, 'the light out of the home toward the sun', 1e-2);
+    closeAll(toward(sun), sunDirection, 'its direction is the sun\'s', 1e-5);
+    // a wall with no height of its own (the home's, 250 by default) and a higher end, on a level 300 cm up; a room and a piece on a hidden level count for nothing
+    const { Level } = page;
+    const upper = new Level('2', 300, 12, 250);
+    const hidden = new Level('3', 600, 12, 250);
+    const levelled = setup({ settings: MEDIUM });
+    levelled.home.addLevel(upper);
+    levelled.home.addLevel(hidden);
+    const sloped = new Wall(0, 0, 400, 0, 10, null);
+    levelled.home.addWall(sloped);
+    sloped.setLevel(upper);
+    sloped.setHeightAtEnd(Math.fround(400));
+    const flat = new Wall(0, 0, 400, 0, 10, 250);
+    levelled.home.addWall(flat);
+    flat.setLevel(upper);
+    flat.setHeight(null);
+    sloped.setHeight(null);
+    assert.equal(flat.getHeight(), null);
+    const far = new Room(pageArray(page, [[5000, 5000], [5100, 5000], [5100, 5100]].map((p) => pageArray(page, p))));
+    levelled.home.addRoom(far);
+    far.setLevel(hidden);
+    const farLamp = lampAt(-5000, -5000);
+    levelled.home.addPieceOfFurniture(farLamp);
+    farLamp.setLevel(hidden);
+    hidden.setViewable(false);
+    levelled.lighting.configure(levelled.renderer, levelled.threeScene, levelled.materials);
+    levelled.lighting.beforeRender(levelled.renderer, levelled.camera);
+    const levelledSun = objects(levelled.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    // x 0..400, y 300..700 (the higher end), z -5..5
+    closeAll(levelledSun.target.position.toArray(), [200, 500, 0], 'the hidden level left out, the upper one\'s elevation and the walls\' heights in', 1e-3);
+    levelled.lighting.dispose();
+    levelled.restore();
+    // an empty home: the sphere of radius 100 around the origin
+    const empty = setup({ settings: MEDIUM });
+    empty.lighting.configure(empty.renderer, empty.threeScene, empty.materials);
+    empty.lighting.beforeRender(empty.renderer, empty.camera);
+    const emptySun = objects(empty.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    assert.equal(emptySun.shadow.camera.right, 100);
+    empty.lighting.dispose();
+    empty.restore();
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose picks (the nearest first), their places, colours, intensities and rooms; the rooms are the lampRooms uniform of the physical materials, a mesh\'s tag the roomTag uniform after a frame; an unused slot is dark', () => {
+  const kit = lampKit();
+  try {
+    kit.render();
+    const slots = kit.slots();
+    closeAll(slots[0].position.toArray(), [200, 80, 200], 'a, the nearest', 1e-3);
+    closeAll(slots[1].position.toArray(), [600, 80, 200], 'b', 1e-3);
+    close(slots[0].intensity, LampBudget.LAMP_INTENSITY * 0.25 * LampBudget.POWER_SCALE, 'the intensity', 1e-3);
+    closeAll(rgb(slots[0].color), [1, 1, 1], 'white at the light colour 0xD0D0D0', 1e-6);
+    assert.equal(slots[2].intensity, 0);
+    assert.equal(slots[3].intensity, 0);
+    // the rooms: a mesh of the floor of A and the lamp a share a tag, b has B's
+    const floorUniforms = compiled(kit.meshOf(kit.floor.getChild(0)).material);
+    const rooms = floorUniforms.lampRooms.value;
+    assert.equal(rooms.length, 4);
+    assert.equal(rooms[0], floorUniforms.roomTag.value, 'the lamp a lights A\'s floor');
+    assert.notEqual(rooms[1], rooms[0]);
+    assert.ok(rooms[0] >= 0 && rooms[1] >= 0);
+    assert.deepEqual([rooms[2], rooms[3]], [RoomTags.OUTDOORS, RoomTags.OUTDOORS]);
+    // the camera moves near b: b first
+    kit.camera.position.set(600, 150, 300);
+    kit.camera.updateMatrixWorld(true);
+    kit.render();
+    closeAll(slots[0].position.toArray(), [600, 80, 200], 'b, now the nearest', 1e-3);
+    assert.equal(floorUniforms.lampRooms.value[1], floorUniforms.roomTag.value, 'the rooms follow the slots');
+    // a lamp switched off leaves its slot dark; the light colour tints the lamps
+    kit.b.setPower(0);
+    kit.home.getEnvironment().setLightColor(0x6868D0);
+    kit.render();
+    closeAll(slots[0].position.toArray(), [200, 80, 200], 'a alone', 1e-3);
+    closeAll(rgb(slots[0].color), [0.5, 0.5, 1], 'tinted', 1e-6);
+    assert.equal(slots[1].intensity, 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S6: a mesh of a lit lamp within 15 cm of its source glows (the source\'s colour, 2 × the power) and casts no shadow; its other meshes do not; a mesh of a named light-source material glows the same; a lamp switched off does not glow', () => {
+  const kit = lampKit();
+  try {
+    kit.render();
+    const bulb = kit.meshOf(kit.bulbA);
+    const foot = kit.meshOf(kit.footA);
+    closeAll(rgb(bulb.material.emissive), [1, 1, 1], 'the bulb', 1e-6);
+    assert.equal(bulb.material.emissiveIntensity, 2 * 0.5);
+    assert.equal(bulb.castShadow, false);
+    assert.equal(foot.material.emissiveIntensity, 1, 'the foot: no glow (Three.js\'s default intensity)');
+    closeAll(rgb(foot.material.emissive), [0, 0, 0], 'the foot', 1e-6);
+    assert.equal(foot.castShadow, true);
+    // the lamp b switched off: its bulb goes dark at the next frame
+    assert.equal(kit.meshOf(kit.bulbB).material.emissiveIntensity, 1);
+    kit.b.setPower(0);
+    kit.render();
+    closeAll(rgb(kit.meshOf(kit.bulbB).material.emissive), [0, 0, 0], 'b off', 1e-6);
+    // a named light-source material, far from the source
+    kit.a.setLightSourceMaterialNames(pageArray(page, ['glass']));
+    const named = new Appearance3D();
+    named.setName('glass');
+    const shade = shapeAround([200, 20, 200], 4, named);
+    const extra = new Object3DBranch(kit.a);
+    extra.addChild(shade);
+    kit.threeScene.setRoot(branch(kit.floor, extra));
+    kit.render();
+    closeAll(rgb(kit.meshOf(shade).material.emissive), [1, 1, 1], 'the named material', 1e-6);
+    // a shape with no appearance far from the source does not glow
+    const bare = new Shape3D(null, null);
+    bare.addGeometry(new IndexedTriangleArray3D([[150, 0, 150], [154, 0, 150], [150, 4, 150]], [0, 1, 2], undefined, undefined, [[0, 0, 1]], [0, 0, 0]));
+    const bareBranch = new Object3DBranch(kit.a);
+    bareBranch.addChild(bare);
+    kit.threeScene.setRoot(branch(kit.floor, extra, bareBranch));
+    kit.render();
+    closeAll(rgb(kit.meshOf(bare).material.emissive), [0, 0, 0], 'no appearance, no glow', 1e-6);
+    closeAll(rgb(kit.meshOf(shade).material.emissive), [1, 1, 1], 'the named material still', 1e-6);
+    // a source-less light of named materials glows white
+    kit.a.setLightSources(pageArray(page, []));
+    kit.a.setPower(0.4);
+    kit.render();
+    closeAll(rgb(kit.meshOf(shade).material.emissive), [1, 1, 1], 'white', 1e-6);
+    assert.equal(kit.meshOf(shade).material.emissiveIntensity, 2 * Math.fround(0.4));
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S8, ruling P-F9: the shadow maps are drawn again after a change of the scene, a moved shape, a material change or a casting lamp that moves, never after a camera move; after a lost context the slots and the shadows are there again', () => {
+  const kit = lampKit(HIGH);
+  try {
+    const { renderer, lighting } = kit;
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true, 'the first frame');
+    const count = lighting.getShadowUpdates();
+    renderer.shadowMap.needsUpdate = false;
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, false, 'nothing changed');
+    // a camera move that keeps the order of the lamps
+    kit.camera.position.set(210, 150, 310);
+    kit.camera.updateMatrixWorld(true);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, false, 'a camera move');
+    assert.equal(lighting.getShadowUpdates(), count);
+    // a camera move that swaps the casting slots: the lamps the cube maps follow move
+    kit.camera.position.set(600, 150, 300);
+    kit.camera.updateMatrixWorld(true);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true, 'the casting lamps changed place');
+    renderer.shadowMap.needsUpdate = false;
+    // a moved shape
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true, 'a shape moved');
+    renderer.shadowMap.needsUpdate = false;
+    // a material change (a mesh hidden)
+    const appearance = kit.floor.getChild(0).getAppearance();
+    appearance.setVisible(false);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true, 'a mesh hidden');
+    renderer.shadowMap.needsUpdate = false;
+    // the context lost and given back: the slots, their shadows and the sun's are there, drawn again
+    lighting.contextRestored();
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true);
+    assert.equal(kit.slots().length, 8);
+    assert.equal(kit.slots()[0].castShadow, true);
+    closeAll(kit.slots()[0].position.toArray(), [600, 80, 200], 'the lamps lit again', 1e-3);
+    assert.ok(kit.slots()[0].intensity > 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S7: a moved piece takes the room it is moved into at the next frame (the tags computed again after a change of the scene)', () => {
+  const kit = lampKit();
+  try {
+    kit.render();
+    const moved = kit.meshOf(kit.moving.getChild(0));
+    // the moving shape's item is the room B
+    const before = compiled(moved.material).roomTag.value;
+    assert.equal(before, compiled(kit.meshOf(kit.bulbB).material).lampRooms.value[1], 'B, b\'s room');
+    // the lamp a moved into B: its slot's room is B's after the scene's next change
+    kit.a.setX(700);
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1]);
+    kit.render();
+    const rooms = compiled(moved.material).lampRooms.value;
+    assert.equal(rooms[0], rooms[1], 'both lamps in B');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S5.1, Task 2\'s minor (b): the background has its own haze, of the horizon\'s colour, its density the scene\'s times the camera\'s height over the 0.01 its ground plane lies under its camera', () => {
+  const kit = setup({ settings: MEDIUM });
+  try {
+    const { lighting, renderer, threeScene, home } = kit;
+    lighting.configure(renderer, threeScene, kit.materials);
+    home.getCamera().setZ(170);
+    lighting.beforeRender(renderer, kit.camera);
+    const fog = threeScene.background.fog;
+    close(fog.density, threeScene.scene.fog.density * 170 / 0.01, 'the density');
+    closeAll(rgb(fog.color), rgb(threeScene.scene.fog.color), 'the colour');
+    home.getCamera().setZ(-5);
+    lighting.beforeRender(renderer, kit.camera);
+    assert.equal(fog.density, 0, 'a camera under the ground: none');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('S8: a quality changed at run time sets the slots again (the old ones disposed) and the shadows; dispose takes the slots and the background\'s haze out', () => {
+  const kit = lampKit(MEDIUM);
+  try {
+    kit.render();
+    const medium = kit.slots();
+    let disposed = 0;
+    medium.forEach((light) => light.addEventListener('dispose', () => { disposed++; }));
+    // a sun's map drawn at Medium's size is let go when High asks another size (Three.js makes it again)
+    const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    let mapDisposed = 0;
+    sun.shadow.map = { dispose() { mapDisposed++; } };
+    kit.lighting.applySettings(HIGH);
+    kit.render();
+    assert.equal(disposed, 4);
+    assert.equal(mapDisposed, 1);
+    assert.equal(sun.shadow.map, null);
+    const kept = { dispose() { mapDisposed++; } };
+    sun.shadow.map = kept;
+    kit.lighting.applySettings({ ...HIGH, toneMapping: 'aces' });
+    kit.lighting.applySettings(HIGH);
+    kit.render();
+    assert.equal(sun.shadow.map, kept, 'the same size keeps it');
+    assert.equal(kit.slots().length, 8);
+    kit.lighting.applySettings(LOW);
+    kit.render();
+    assert.equal(kit.slots().length, 0);
+    assert.equal(kit.renderer.shadowMap.enabled, false);
+    kit.lighting.applySettings(MEDIUM);
+    kit.render();
+    assert.equal(kit.slots().length, 4);
+    kit.lighting.dispose();
+    assert.equal(kit.slots().length, 0);
+    assert.equal(kit.threeScene.background.fog, null);
+  } finally {
+    kit.restore();
+  }
+});
+
+test('S8: the level Auto measured is kept per renderer name under sweethome3d.lighting.auto.<name>; nothing kept reads null; a storage that throws keeps nothing and reads null', () => {
+  const kit = setup();
+  try {
+    assert.equal(kit.lighting.readAutoLevel('GPU X'), null);
+    kit.lighting.writeAutoLevel('GPU X', 'low');
+    assert.equal(kit.storage.map.get('sweethome3d.lighting.auto.GPU X'), 'low');
+    assert.equal(kit.lighting.readAutoLevel('GPU X'), 'low');
+    assert.equal(kit.lighting.readAutoLevel('GPU Y'), null);
+    kit.storage.map.set('sweethome3d.lighting.auto.GPU Y', 'ultra');
+    assert.equal(kit.lighting.readAutoLevel('GPU Y'), null, 'not a level');
+    assert.equal(LightingSettings.AUTO_KEY, 'sweethome3d.lighting.auto.');
+    const throwing = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('full'); } };
+    assert.equal(LightingSettings.readAuto(throwing, 'GPU X'), null);
+    LightingSettings.writeAuto(throwing, 'GPU X', 'high');
+    assert.equal(LightingSettings.readAuto(null, 'GPU X'), null);
+    LightingSettings.writeAuto(null, 'GPU X', 'high');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
   }
 });

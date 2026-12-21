@@ -1,14 +1,17 @@
 /*
  * HomeLighting.ts
  *
- * Written for sweethome3djs-ts (docs/FORK.md): the lighting of one home's 3D view, the real sun, moon and sky of its compass at its camera's time (the lighting
- * design, docs/superpowers/specs/2026-12-21-lighting-design.md, section 5.1 and section 8; the controller's rulings P-F5, P-F7 and P-F9 of the lighting plan).
+ * Written for sweethome3djs-ts (docs/FORK.md): the lighting of one home's 3D view, the real sun, moon and sky of its compass at its camera's time, its lamps and its
+ * shadows (the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, sections 5.1, 6, 7 and 8; the controller's rulings P-F5, P-F7 and P-F9 of the
+ * lighting plan).
  */
 
 /**
  * The lighting of a home's 3D view: one directional light (the sun, else the moon, else off), the night floor, the sky light (an environment map made from the sky),
- * the haze and the exposure, all from the sky model at the sun's elevation; the realistic sky drawn behind the background; the lighting settings. It listens to the
- * home (the cameras' time, the current camera, the compass, the light and ground colours, the sky texture) and tells its change listeners when a frame is needed.
+ * the haze and the exposure, all from the sky model at the sun's elevation; the realistic sky drawn behind the background; the lamps in the light slots of the quality,
+ * each lighting its own room (the room tags of the meshes); the shadows of the sun or the moon and of the nearest lamps, drawn again only when the scene or a light
+ * changes; the lighting settings. It listens to the home (the cameras' time, the current camera, the compass, the light and ground colours, the sky texture) and tells
+ * its change listeners when a frame is needed.
  */
 class HomeLighting {
     private readonly home: Home;
@@ -21,6 +24,17 @@ class HomeLighting {
     private readonly fill: ThreeTypes.AmbientLight = new Three.AmbientLight();
     private readonly backgroundFill: ThreeTypes.AmbientLight = new Three.AmbientLight();
     private readonly fog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
+    private readonly backgroundFog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
+    private readonly tagger: RoomTags.Tagger;
+    private materials: ThreeMaterials | null = null;
+    private meshes: Record<number, ThreeTypes.Mesh | ThreeTypes.LineSegments> = {};
+    private tagsDirty = true;
+    private lampsKey = "";
+    private slots: ThreeTypes.PointLight[] = [];
+    private lampRooms: Float32Array = new Float32Array(0);
+    private level: LightingSettings.Level | null = null;
+    private materialChanges = -1;
+    private fit: HomeLighting.Fit | null = null;
     private look: HomeLighting.Look;
     private threeScene: ThreeScene | null = null;
     private changeListeners: (() => void)[] = [];
@@ -39,11 +53,18 @@ class HomeLighting {
         }
     };
     private readonly meshListener: ThreeScene.MeshListener = {
-        added: (): void => {
-            this.shadowsDirty = true;
+        added: (mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void => {
+            if (!background) {
+                this.meshes[mesh.id] = mesh;
+            }
+            this.sceneChanged();
         },
-        removed: (): void => {
-            this.shadowsDirty = true;
+        removed: (mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void => {
+            delete this.meshes[mesh.id];
+            this.sceneChanged();
+        },
+        moved: (): void => {
+            this.sceneChanged();
         }
     };
 
@@ -54,6 +75,7 @@ class HomeLighting {
     public constructor(home: Home, storage: Storage | null) {
         this.home = home;
         this.storage = storage;
+        this.tagger = new RoomTags.Tagger(home);
         this.settings = LightingSettings.read(storage);
         this.look = this.lookNow(HomeLighting.keyOf(home));
         home.addPropertyChangeListener("CAMERA", this.changed);
@@ -101,6 +123,16 @@ class HomeLighting {
             this.autoLevel = level;
             this.changed();
         }
+    }
+
+    /** Returns the level Auto kept for the renderer named <code>rendererName</code> in the storage (section 8), or <code>null</code> when none was kept. */
+    public readAutoLevel(rendererName: string): LightingSettings.Level | null {
+        return LightingSettings.readAuto(this.storage, rendererName);
+    }
+
+    /** Keeps in the storage the level Auto measured for the renderer named <code>rendererName</code> (section 8). */
+    public writeAutoLevel(rendererName: string, level: LightingSettings.Level): void {
+        LightingSettings.writeAuto(this.storage, rendererName, level);
     }
 
     /** Returns true when the background pass draws the realistic sky ({@link #getSkyScene}): the sky setting is realistic and the home has no sky texture. */
@@ -151,8 +183,9 @@ class HomeLighting {
 
     /**
      * Lights the scene <code>threeScene</code> of a view drawn by <code>renderer</code> with <code>materials</code> (ruling P-F7): the materials become physical,
-     * the graph's own lights are not built, the light, the night floor and the haze are added to the scene, a copy of the light and of the night floor to the
-     * background (ruling P-F5), and this lighting is told the meshes made and removed. Call it before the scene's root is set. A scene configured before is let go.
+     * the graph's own lights are not built, the light, the night floor and the haze are added to the scene, a copy of the light and of the night floor and the haze of
+     * the background's ground to the background (ruling P-F5), and this lighting is told the meshes made and removed. Call it before the scene's root is set. A scene
+     * configured before is let go. The light slots are added by the next frame.
      */
     public configure(renderer: HTMLCanvas3D.Renderer, threeScene: ThreeScene, materials: ThreeMaterials): void {
         if (this.threeScene !== threeScene) {
@@ -161,23 +194,31 @@ class HomeLighting {
             threeScene.scene.add(this.sun, this.fill);
             threeScene.background.add(this.backgroundSun, this.backgroundFill);
             threeScene.scene.fog = this.fog;
+            threeScene.background.fog = this.backgroundFog;
             threeScene.setMeshListener(this.meshListener);
             this.environmentRenderer = null;
-            this.shadowsDirty = true;
+            this.sceneChanged();
         }
+        this.materials = materials;
+        materials.setLampRooms(this.lampRooms);
         materials.setPhysical(true);
         threeScene.setSceneLights(false);
         this.setRendererLook(renderer, this.current().state);
     }
 
     /**
-     * Sets, before a frame drawn by <code>renderer</code> with <code>camera</code>, the light, the night floor, the haze, the environment, the exposure and the tone
-     * mapping of the home's sun and moon now, and the realistic sky.
+     * Sets, before a frame drawn by <code>renderer</code> with <code>camera</code> (the scene's camera of the frame), the light, the night floor, the haze, the
+     * environment, the exposure and the tone mapping of the home's sun and moon now, the realistic sky, the light slots of the quality with the lamps nearest to the
+     * camera, the room tags and the glow of the meshes after a change of the scene, and asks the shadow maps again when the scene or a light changed.
      */
     public beforeRender(renderer: HTMLCanvas3D.Renderer, camera: ThreeTypes.PerspectiveCamera): void {
         const look = this.current();
         const state = look.state;
         this.setRendererLook(renderer, state);
+        const level = this.getQuality();
+        if (level !== this.level && this.threeScene != null) {
+            this.applyLevel(level);
+        }
         let direction = look.toSun;
         let color = state.sunColor;
         let intensity = state.sunIntensity;
@@ -187,12 +228,16 @@ class HomeLighting {
             intensity = SkyModel.moonLight(look.moon.elevation, look.moon.illuminated);
         }
         const lightColor = this.home.getEnvironment().getLightColor();
-        const scale = [(lightColor >> 16) & 0xFF, (lightColor >> 8) & 0xFF, lightColor & 0xFF];
+        const scale = [((lightColor >> 16) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT, ((lightColor >> 8) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT,
+            (lightColor & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT];
         const balance = state.whiteBalance;
+        // the scene's light is placed out of the home it shadows, toward the light (section 8); the background's has the direction alone
+        const fit = this.fitOf();
+        this.sun.position.set(fit.center[0] + direction[0] * fit.distance, fit.center[1] + direction[1] * fit.distance, fit.center[2] + direction[2] * fit.distance);
+        this.sun.target.position.set(fit.center[0], fit.center[1], fit.center[2]);
+        this.backgroundSun.position.set(direction[0], direction[1], direction[2]);
         for (const light of [this.sun, this.backgroundSun]) {
-            light.position.set(direction[0], direction[1], direction[2]);
-            light.color.setRGB(color[0] * balance[0] * scale[0] / HomeLighting.LIGHT_COLOR_UNIT, color[1] * balance[1] * scale[1] / HomeLighting.LIGHT_COLOR_UNIT,
-                color[2] * balance[2] * scale[2] / HomeLighting.LIGHT_COLOR_UNIT);
+            light.color.setRGB(color[0] * balance[0] * scale[0], color[1] * balance[1] * scale[1], color[2] * balance[2] * scale[2]);
             light.intensity = intensity;
             // the scenes' world matrices are updated by hand (ThreeScene): the light's own
             light.updateMatrixWorld(true);
@@ -206,6 +251,17 @@ class HomeLighting {
         // the haze is applied after the tone mapping, in the output's colours: the horizon's own colour
         HomeLighting.setColor(this.fog.color, state.horizon);
         this.fog.density = state.hazeDensity;
+        // the background's ground plane, 0.01 under its camera, stands for the ground under the camera's eye: a point of it at a depth d is at d × eye / 0.01 in the
+        // scene, so that its haze meets the scene's ground's at the far edge of the ground
+        HomeLighting.setColor(this.backgroundFog.color, state.horizon);
+        this.backgroundFog.density = state.hazeDensity * Math.max(0, this.home.getCamera().getZ()) / HomeLighting.BACKGROUND_GROUND_DEPTH;
+        this.updateLamps(camera, scale);
+        const materials = this.materials;
+        if (materials != null && materials.getChanges() !== this.materialChanges) {
+            // a mesh shown or hidden, made transparent or opaque, or given a texture with holes
+            this.materialChanges = materials.getChanges();
+            this.shadowsDirty = true;
+        }
         this.updateEnvironment(renderer, state);
         if (this.threeScene != null) {
             for (const scene of [this.threeScene.scene, this.threeScene.background]) {
@@ -230,6 +286,226 @@ class HomeLighting {
         this.environment = null;
         this.environmentRenderer = null;
         this.shadowsDirty = true;
+    }
+
+    /** Takes a change of the scene's meshes or transformations: the room tags, the glow and the fit of the sun's shadow are computed again, the shadow maps drawn again. */
+    private sceneChanged(): void {
+        this.tagsDirty = true;
+        this.shadowsDirty = true;
+        this.fit = null;
+    }
+
+    /**
+     * Sets the light slots and the shadows of <code>level</code> (section 8): no slot and no shadow at Low; 4 slots and the sun's shadow map of 2048 with a PCF radius of 1
+     * at Medium; 8 slots, the first {@link HomeLighting.LAMP_SHADOWS} casting cube shadow maps, and the sun's map of 4096 with a radius of 3 at High.
+     */
+    private applyLevel(level: LightingSettings.Level): void {
+        for (const light of this.slots) {
+            light.removeFromParent();
+            light.dispose();
+        }
+        this.slots = [];
+        const count = LampBudget.SLOTS[level];
+        for (let i = 0; i < count; i++) {
+            const light = new Three.PointLight(0xFFFFFF, 0, 0, HomeLighting.LAMP_DECAY);
+            if (level === "high" && i < HomeLighting.LAMP_SHADOWS) {
+                const shadow = HomeLighting.LAMP_SHADOW;
+                light.castShadow = true;
+                light.shadow.mapSize.set(shadow.size, shadow.size);
+                light.shadow.camera.near = shadow.near;
+                light.shadow.camera.far = shadow.far;
+                light.shadow.bias = shadow.bias;
+                light.shadow.normalBias = shadow.normalBias;
+                light.shadow.radius = shadow.radius;
+            }
+            this.slots.push(light);
+            if (this.threeScene != null) {
+                this.threeScene.scene.add(light);
+            }
+        }
+        this.lampRooms = new Float32Array(count).fill(RoomTags.OUTDOORS);
+        if (this.materials != null) {
+            this.materials.setLampRooms(this.lampRooms);
+        }
+        const sunShadow = level !== "low" ? HomeLighting.SUN_SHADOW[level] : null;
+        this.sun.castShadow = sunShadow != null;
+        if (sunShadow != null) {
+            const shadow = this.sun.shadow;
+            if (shadow.map != null && shadow.mapSize.x !== sunShadow.size) {
+                shadow.map.dispose();
+                shadow.map = null;
+            }
+            shadow.mapSize.set(sunShadow.size, sunShadow.size);
+            shadow.radius = sunShadow.radius;
+            shadow.bias = HomeLighting.SUN_SHADOW_BIAS;
+            shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS;
+        }
+        this.level = level;
+        this.lampsKey = "";
+        this.shadowsDirty = true;
+    }
+
+    /**
+     * Gives the light slots the lamps {@link LampBudget.choose} picks for <code>camera</code> (their places, colours, intensities and rooms, an unused slot at intensity 0),
+     * after the room tags and the glow of the meshes were computed again when the scene or the lamps changed. A shadow casting slot that moves asks the shadow maps again.
+     */
+    private updateLamps(camera: ThreeTypes.PerspectiveCamera, scale: number[]): void {
+        if (this.threeScene == null) {
+            return;
+        }
+        const lightColor = this.home.getEnvironment().getLightColor();
+        let lamps = LampBudget.lampsOf(this.home, lightColor, this.tagger);
+        // a lamp switched on or off, or of another power: its bulb glows otherwise
+        const key = lamps.map((lamp: LampBudget.Lamp): string => lamp.light.getId() + ":" + lamp.light.getPower()).join(",");
+        if (key !== this.lampsKey) {
+            this.lampsKey = key;
+            this.tagsDirty = true;
+        }
+        if (this.updateTags(scale)) {
+            lamps = LampBudget.lampsOf(this.home, lightColor, this.tagger);
+        }
+        const chosen = LampBudget.choose(lamps, this.slots.length, camera);
+        chosen.forEach((lamp: LampBudget.Lamp | null, i: number): void => {
+            const light = this.slots[i];
+            if (lamp != null) {
+                const position = lamp.position;
+                if (light.castShadow && (light.position.x !== position[0] || light.position.y !== position[1] || light.position.z !== position[2])) {
+                    this.shadowsDirty = true;
+                }
+                light.position.set(position[0], position[1], position[2]);
+                light.color.setRGB(lamp.color[0], lamp.color[1], lamp.color[2]);
+                light.intensity = lamp.intensity;
+                this.lampRooms[i] = lamp.tag;
+            } else {
+                light.intensity = 0;
+                this.lampRooms[i] = RoomTags.OUTDOORS;
+            }
+            light.updateMatrixWorld(true);
+        });
+    }
+
+    /**
+     * Gives every mesh of the scene the tag of its item (section 7) and the glow of a lamp's bulb (section 6), when the scene or the lamps changed since the last time.
+     * Returns true when it did.
+     */
+    private updateTags(scale: number[]): boolean {
+        const threeScene = this.threeScene;
+        const materials = this.materials;
+        if (!this.tagsDirty || threeScene == null || materials == null) {
+            return false;
+        }
+        this.tagsDirty = false;
+        this.tagger.invalidate();
+        const sources: Record<string, number[][]> = {};
+        for (const id of Object.keys(this.meshes)) {
+            const mesh = this.meshes[Number(id)];
+            const owner = threeScene.ownerOf(mesh);
+            materials.setRoomTag(mesh, this.tagger.tagOfItem(owner.item, owner.wallSide));
+            let glow: ThreeMaterials.Glow | null = null;
+            const item = owner.item;
+            if (item instanceof HomeLight && item.getPower() > 0 && mesh instanceof Three.Mesh) {
+                let points = sources[item.getId()];
+                if (points === undefined) {
+                    points = LampBudget.sourcePoints(item);
+                    sources[item.getId()] = points;
+                }
+                glow = this.glowOf(item, mesh, points, threeScene.getNode(mesh), scale);
+            }
+            materials.setGlow(mesh, glow);
+        }
+        return true;
+    }
+
+    /**
+     * Returns the glow of a mesh of the lamp <code>light</code> (section 6): the colour of the first source its bounds come within {@link HomeLighting.GLOW_DISTANCE} cm
+     * of, or the sources' mean (white without one) for a mesh of a named light-source material, at {@link HomeLighting.GLOW_INTENSITY} × the power; else none.
+     */
+    private glowOf(light: HomeLight, mesh: ThreeTypes.Mesh, points: number[][], node: Shape3D, scale: number[]): ThreeMaterials.Glow | null {
+        const intensity = HomeLighting.GLOW_INTENSITY * light.getPower();
+        const sources = light.getLightSources();
+        const glowing = (color: number[]): ThreeMaterials.Glow => ({color: [color[0] * scale[0], color[1] * scale[1], color[2] * scale[2]], intensity: intensity});
+        if (points.length > 0) {
+            const bounds = node.getBounds();
+            const lower = new Float32Array(3);
+            const upper = new Float32Array(3);
+            bounds.getLower(lower);
+            bounds.getUpper(upper);
+            const box = new Three.Box3(new Three.Vector3(lower[0], lower[1], lower[2]), new Three.Vector3(upper[0], upper[1], upper[2])).applyMatrix4(mesh.matrixWorld);
+            for (let i = 0; i < points.length; i++) {
+                if (box.distanceToPoint(new Three.Vector3(points[i][0], points[i][1], points[i][2])) <= HomeLighting.GLOW_DISTANCE) {
+                    return glowing(SkyModel.linearColor(sources[i].getColor()));
+                }
+            }
+        }
+        const appearance = node.getAppearance();
+        const name = appearance != null ? appearance.getName() : undefined;
+        if (name !== undefined && light.getLightSourceMaterialNames().indexOf(name) >= 0) {
+            const mean = [0, 0, 0];
+            for (const source of sources) {
+                const color = SkyModel.linearColor(source.getColor());
+                for (let i = 0; i < 3; i++) {
+                    mean[i] += color[i] / sources.length;
+                }
+            }
+            return glowing(sources.length > 0 ? mean : [1, 1, 1]);
+        }
+        return null;
+    }
+
+    /**
+     * Returns the fit of the sun's shadow to the home (section 8), computed again after a change of the scene: the sphere around the bounds of the walls, the rooms and
+     * the visible furniture of the viewable and visible levels, its radius plus {@link HomeLighting.SHADOW_MARGIN}; the light at that radius plus the margin from the
+     * centre, its orthographic camera from -r to r, near 1, far 2r + 2 × the margin.
+     */
+    private fitOf(): HomeLighting.Fit {
+        let fit = this.fit;
+        if (fit == null) {
+            const lower = [Infinity, Infinity, Infinity];
+            const upper = [-Infinity, -Infinity, -Infinity];
+            const add = (points: number[][], bottom: number, top: number): void => {
+                for (const point of points) {
+                    for (const [i, value] of [[0, point[0]], [1, bottom], [1, top], [2, point[1]]]) {
+                        lower[i] = Math.min(lower[i], value);
+                        upper[i] = Math.max(upper[i], value);
+                    }
+                }
+            };
+            const shown = (level: Level | null): boolean => level == null || level.isViewableAndVisible();
+            const elevationOf = (level: Level | null): number => level != null ? level.getElevation() : 0;
+            for (const wall of this.home.getWalls()) {
+                if (shown(wall.getLevel())) {
+                    const height = wall.getHeight();
+                    const heightAtEnd = wall.getHeightAtEnd();
+                    const top = Math.max(height != null ? height : this.home.getWallHeight(), heightAtEnd != null ? heightAtEnd : 0);
+                    add(wall.getPoints(), elevationOf(wall.getLevel()), elevationOf(wall.getLevel()) + top);
+                }
+            }
+            for (const room of this.home.getRooms()) {
+                if (shown(room.getLevel())) {
+                    add(room.getPoints(), elevationOf(room.getLevel()), elevationOf(room.getLevel()));
+                }
+            }
+            for (const piece of this.home.getFurniture()) {
+                if (piece.isVisible() && shown(piece.getLevel())) {
+                    add(piece.getPoints(), piece.getGroundElevation(), piece.getGroundElevation() + piece.getHeightInPlan());
+                }
+            }
+            const empty = lower[0] > upper[0];
+            const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
+            const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
+                + HomeLighting.SHADOW_MARGIN;
+            fit = {center: center, radius: radius, distance: radius + HomeLighting.SHADOW_MARGIN};
+            const camera = this.sun.shadow.camera;
+            camera.left = -radius;
+            camera.right = radius;
+            camera.top = radius;
+            camera.bottom = -radius;
+            camera.near = HomeLighting.SUN_SHADOW_NEAR;
+            camera.far = 2 * radius + 2 * HomeLighting.SHADOW_MARGIN;
+            camera.updateProjectionMatrix();
+            this.fit = fit;
+        }
+        return fit;
     }
 
     /**
@@ -269,7 +545,16 @@ class HomeLighting {
             this.fill.removeFromParent();
             this.backgroundSun.removeFromParent();
             this.backgroundFill.removeFromParent();
+            for (const light of this.slots) {
+                light.removeFromParent();
+                light.dispose();
+            }
+            this.slots = [];
+            this.level = null;
+            this.meshes = {};
+            this.materials = null;
             threeScene.scene.fog = null;
+            threeScene.background.fog = null;
             threeScene.scene.environment = null;
             threeScene.background.environment = null;
             threeScene.setMeshListener(null);
@@ -280,6 +565,9 @@ class HomeLighting {
     private setRendererLook(renderer: HTMLCanvas3D.Renderer, state: SkyModel.State): void {
         renderer.toneMapping = this.settings.toneMapping === "aces" ? Three.ACESFilmicToneMapping : Three.NeutralToneMapping;
         renderer.toneMappingExposure = state.exposure;
+        // the shadow maps are drawn when this lighting asks them (section 8), none at Low
+        renderer.shadowMap.enabled = this.getQuality() !== "low";
+        renderer.shadowMap.autoUpdate = false;
         this.sky.setNeutral(this.settings.toneMapping !== "aces");
     }
 
@@ -362,6 +650,33 @@ namespace HomeLighting {
     export const COMPASS_PROPERTIES: readonly string[] = ["LATITUDE", "LONGITUDE", "TIME_ZONE", "NORTH_DIRECTION"];
     /** The home environment's properties the lighting reads. */
     export const ENVIRONMENT_PROPERTIES: readonly string[] = ["LIGHT_COLOR", "SKY_TEXTURE", "GROUND_COLOR"];
+
+    /** The slots whose lamps cast shadows at High: the nearest ones (section 6). */
+    export const LAMP_SHADOWS = 2;
+    /** The shadows of a lamp (section 6): a cube map of 512, near 5 cm, far 1000 cm, bias -0.002, normal bias 2, PCF radius 2. */
+    export const LAMP_SHADOW = {size: 512, near: 5, far: 1000, bias: -0.002, normalBias: 2, radius: 2};
+    /** How a lamp's light falls with the distance: physically, with no cut-off distance (section 6). */
+    export const LAMP_DECAY = 2;
+    /** The sun's (or the moon's) shadow map at Medium and High (section 8). */
+    export const SUN_SHADOW: Readonly<Record<"medium" | "high", {size: number; radius: number}>> = {medium: {size: 2048, radius: 1}, high: {size: 4096, radius: 3}};
+    export const SUN_SHADOW_BIAS = -0.0005;
+    export const SUN_SHADOW_NORMAL_BIAS = 1.5;
+    export const SUN_SHADOW_NEAR = 1;
+    /** What the sun's shadow camera takes around the home (cm, section 8). */
+    export const SHADOW_MARGIN = 100;
+    /** The distance (cm) within which a mesh of a lamp is its bulb: it glows and casts no shadow (section 6). */
+    export const GLOW_DISTANCE = 15;
+    /** The glow of a bulb: this times the lamp's power (section 6). */
+    export const GLOW_INTENSITY = 2;
+    /** The depth of the background's ground plane under its camera (<code>HomeComponent3D.createBackgroundNode</code>: y = -0.01). */
+    export const BACKGROUND_GROUND_DEPTH = 0.01;
+
+    /** The sun's shadow fitted to the home: the centre of its sphere, the radius of the shadow camera, the light's distance from the centre. */
+    export interface Fit {
+        center: number[];
+        radius: number;
+        distance: number;
+    }
 
     /** The sun, the moon and the sky model's look of the home at a camera's time and a compass (the key). */
     export interface Look {

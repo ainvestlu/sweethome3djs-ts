@@ -26,6 +26,8 @@
     "src/three/Astronomy.ts",
     "src/three/SkyModel.ts",
     "src/three/LightingSettings.ts",
+    "src/three/RoomTags.ts",
+    "src/three/LampBudget.ts",
     "src/three/ThreeTextures.ts",
     "src/three/ThreeMaterials.ts",
     "src/three/ThreeScene.ts",

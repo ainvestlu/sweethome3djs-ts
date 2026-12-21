@@ -25,6 +25,7 @@ declare namespace ThreeTypes {
     type ShaderMaterial = import("three").ShaderMaterial;
     type Object3D = import("three").Object3D;
     type PerspectiveCamera = import("three").PerspectiveCamera;
+    type PointLight = import("three").PointLight;
     type RenderItem = import("three").RenderItem;
     type Scene = import("three").Scene;
     type Side = import("three").Side;
