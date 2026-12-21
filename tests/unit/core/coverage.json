@@ -1,4 +1,37 @@
 {
+  "sh3djs/src/ComputerFiles.ts": {
+    "lines": {
+      "covered": 287,
+      "total": 287
+    },
+    "branches": {
+      "covered": 94,
+      "total": 95
+    },
+    "functions": {
+      "covered": 17,
+      "total": 17
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ContentDigestManager.ts": {
     "lines": {
       "covered": 279,
@@ -1523,8 +1556,8 @@
       "total": 1892
     },
     "branches": {
-      "covered": 506,
-      "total": 507
+      "covered": 507,
+      "total": 508
     },
     "functions": {
       "covered": 60,
@@ -5252,8 +5285,8 @@
       "total": 874
     },
     "branches": {
-      "covered": 242,
-      "total": 243
+      "covered": 243,
+      "total": 244
     },
     "functions": {
       "covered": 62,

@@ -5,7 +5,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { crc32, deflateSync, inflateRawSync } from 'node:zlib';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 
 interface PageHome {
@@ -305,15 +305,201 @@ test('Export to CSV downloads the furniture list as UTF-8 CSV', async () => {
   expect(row[header.indexOf('Width')]).toBe('60');
 });
 
-test('Open from computer refuses a file that is not a home, with the editor\'s error message', async () => {
+test('Open from computer refuses a file that is not a home, with a dialog of the editor (no browser alert)', async () => {
   const notAHome = path.join(downloadDir, 'not-a-home.sh3d');
   fs.writeFileSync(notAHome, 'this is not a zip file');
-  alertsExpected = true;
   await openFromComputer(notAHome);
-  await expect.poll(() => alerts.length).toBe(1);
-  alertsExpected = false;
-  expect(alerts[0]).toContain('not-a-home.sh3d');
+  const dialog = openDialog();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.dialog-body')).toContainText('not-a-home.sh3d');
+  await dialog.locator('.dialog-cancel-button').click();
+  await expectNoDialog();
   // The home being edited is still there
   expect(await page.evaluate(() => application.getHomes()[0].getName())).toBe(SERVER_NAME);
+});
+
+test('the error message shows a hostile file name as text, not as HTML', async () => {
+  const hostile = path.join(downloadDir, '<b id="injected">x<b>.sh3d');
+  fs.writeFileSync(hostile, 'this is not a zip file');
+  await openFromComputer(hostile);
+  const dialog = openDialog();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.dialog-body')).toContainText('<b id="injected">x<b>.sh3d');
+  await expect(page.locator('#injected')).toHaveCount(0);
+  await dialog.locator('.dialog-cancel-button').click();
   await expectNoDialog();
+});
+
+/** A zip with stored entries (what a Sweet Home 3D file needs: Home.xml and the contents it names). */
+function makeZip(entries: { name: string; data: Buffer }[]): Buffer {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nameBytes = Buffer.from(name, 'utf8');
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(20, 4);
+    header.writeUInt16LE(0x0800, 6);
+    header.writeUInt32LE(crc32(data), 14);
+    header.writeUInt32LE(data.length, 18);
+    header.writeUInt32LE(data.length, 22);
+    header.writeUInt16LE(nameBytes.length, 26);
+    const local = Buffer.concat([header, nameBytes, data]);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(0x0800, 8);
+    central.writeUInt32LE(crc32(data), 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBytes.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(Buffer.concat([central, nameBytes]));
+    locals.push(local);
+    offset += local.length;
+  }
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, directory, end]);
+}
+
+/** A small PNG (a flat colour), to tell two images apart byte for byte. */
+function pngOf(size: number, [r, g, b]: [number, number, number]): Buffer {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([length, body, crc]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(size, 0);
+  header.writeUInt32BE(size, 4);
+  header.writeUInt8(8, 8);
+  header.writeUInt8(2, 9);
+  const row = Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: size }, () => [r, g, b]).flat())]);
+  const raw = Buffer.concat(Array.from({ length: size }, () => row));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
+
+const FIXTURE_XML = zipEntries(fs.readFileSync(FIXTURE_HOME)).get('Home.xml')?.toString('utf8') ?? '';
+
+test('a crafted file whose contents point at the dev scripts, another site or out of the catalogue is refused before anything is fetched', async () => {
+  const victim = path.join(DATA_DIR, 'Victim.sh3x');
+  fs.writeFileSync(victim, 'keep me');
+  const hostile = [
+    'http://127.0.0.1:8295/writeData.php?path=../../victim-target',
+    'http://127.0.0.1:8295/deleteHome.php?home=Victim',
+    'http://127.0.0.2:8295/lib/resources/models/bath.png',
+    'http://127.0.0.1:8295/lib/resources/../../writeData.php?path=Victim.sh3x',
+  ];
+  const requests: string[] = [];
+  page.on('request', (request) => requests.push(request.url()));
+  try {
+    for (const [index, url] of hostile.entries()) {
+      for (const asModel of [false, true]) {
+        const xml = FIXTURE_XML
+          .replace(/ icon='[^']*'/, asModel ? ' icon=\'icon.png\'' : ` icon='${url}'`)
+          .replace(/ model='[^']*'/, asModel ? ` model='jar:${url}!/bath.obj'` : ' model=\'model.obj\'');
+        const file = path.join(downloadDir, `crafted-${index}-${asModel ? 'model' : 'icon'}.sh3d`);
+        fs.writeFileSync(file, makeZip([
+          { name: 'Home.xml', data: Buffer.from(xml) }, { name: 'icon.png', data: pngOf(4, [1, 2, 3]) }, { name: 'model.obj', data: Buffer.from('v 0 0 0\n') },
+        ]));
+        await openFromComputer(file);
+        const dialog = openDialog();
+        await expect(dialog).toBeVisible();
+        await expect(dialog.locator('.dialog-body')).toContainText('outside itself');
+        await dialog.locator('.dialog-cancel-button').click();
+        await expectNoDialog();
+      }
+    }
+    // Let anything the page would have fetched go out, then look at what it asked for
+    await page.waitForTimeout(500);
+  } finally {
+    page.removeAllListeners('request');
+  }
+  expect(requests.filter((url) => /writeData|deleteHome|127\.0\.0\.2|victim/.test(url)), 'requests to the scripts or another site').toEqual([]);
+  expect(fs.readFileSync(victim, 'utf8')).toBe('keep me');
+  expect(fs.existsSync(path.join(DATA_DIR, '..', 'victim-target'))).toBe(false);
+  expect(await page.evaluate(() => [application.getHomes().length, application.getHomes()[0].getName()])).toEqual([1, SERVER_NAME]);
+  fs.rmSync(victim);
+});
+
+test('textures and a background image go inside the file and come out byte for byte after open, save and reopen', async () => {
+  const texture = fs.readFileSync(TEXTURE_FIXTURE);
+  const background = pngOf(8, [200, 30, 60]);
+  // A home with an imported floor texture, a wall texture and a background image (the fixture holds none)
+  await page.evaluate(() => Reflect.set(window, 'previousHome', application.getHomes()[0]));
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    // The home before it is unmodified (the crafted files were refused): no question first
+    page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click(),
+  ]);
+  await fileChooser.setFiles(FIXTURE_HOME);
+  // The new home replaces the previous one (both have four walls: tell them apart by identity)
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0] !== Reflect.get(window, 'previousHome') && application.getHomes()[0].getWalls().length)).toBe(4);
+  await page.evaluate(({ textureBytes, backgroundBytes }) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
+    const image = (bytes: number[]): unknown => construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+    const home = application.getHomes()[0] as unknown as {
+      getRooms(): { setFloorTexture(texture: unknown): void }[];
+      getWalls(): { setLeftSideTexture(texture: unknown): void }[];
+      setBackgroundImage(image: unknown): void;
+    };
+    const roomTexture = construct('HomeTexture', construct('CatalogTexture', 'Roble', image(textureBytes), 20, 20));
+    const wallTexture = construct('HomeTexture', construct('CatalogTexture', 'Muro', image(textureBytes), 20, 20));
+    home.getRooms()[0].setFloorTexture(roomTexture);
+    home.getWalls()[0].setLeftSideTexture(wallTexture);
+    home.setBackgroundImage(construct('BackgroundImage', image(backgroundBytes), 100, 0, 0, 100, 0, 0, 0));
+  }, { textureBytes: [...texture], backgroundBytes: [...background] });
+
+  const save = async (name: string): Promise<Map<string, Buffer>> => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+    return zipEntries(await saveDownload(download, name));
+  };
+  const imageEntries = (entries: Map<string, Buffer>, wanted: Buffer): string[] => [...entries].filter(([, data]) => data.equals(wanted)).map(([name]) => name);
+  const first = await save('textures-1.sh3d');
+  // Each image is inside the file, referenced by Home.xml through a relative entry
+  const firstXml = (first.get('Home.xml') ?? Buffer.alloc(0)).toString('utf8');
+  expect(imageEntries(first, texture), 'the texture inside the first download').toHaveLength(1);
+  expect(imageEntries(first, background), 'the background image inside the first download').toHaveLength(1);
+  expect(firstXml).toMatch(/<backgroundImage [^>]*image='[^'/:]+'/);
+  expect(firstXml).toMatch(/<texture attribute='floorTexture'[^>]* image='[^'/:]+'/);
+  expect(firstXml).toMatch(/<texture attribute='leftSideTexture'[^>]* image='[^'/:]+'/);
+  expect(firstXml).not.toContain('blob:');
+
+  // Reopen it, save again: the same images, byte for byte, and the home still names them
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    (async () => {
+      await page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click();
+      const confirm = openDialog();
+      await expect(confirm).toBeVisible();
+      await confirm.locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
+    })(),
+  ]);
+  await chooser.setFiles(path.join(downloadDir, 'textures-1.sh3d'));
+  await expect.poll(() => page.evaluate(() => {
+    const home = application.getHomes()[0];
+    const room = home.getRooms()[0] as unknown as { getFloorTexture(): PageTexture | null };
+    const texture = room.getFloorTexture();
+    return texture === null ? null : texture.getName();
+  })).toBe('Roble');
+  const second = await save('textures-2.sh3d');
+  expect(imageEntries(second, texture), 'the texture inside the second download').toHaveLength(1);
+  expect(imageEntries(second, background), 'the background image inside the second download').toHaveLength(1);
+  // The third generation reads the second without loss either
+  const secondXml = (second.get('Home.xml') ?? Buffer.alloc(0)).toString('utf8');
+  expect(secondXml).toMatch(/<backgroundImage [^>]*image='[^'/:]+'/);
+  expect(secondXml).toMatch(/<texture attribute='leftSideTexture'[^>]* name='Muro'/);
+  expect(secondXml).not.toContain('blob:');
 });

@@ -39,7 +39,7 @@ const APPLICATION_SOURCES = [
   'PlanComponent.js', 'HomePane.js',
   'FurnitureCatalogListPanel.js',
   'FurnitureTablePanel.js', 'toolkit.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
-  'JSViewFactory.js', 'IncrementalHomeRecorder.js', 'ComputerFiles.js', 'SweetHome3DJSApplication.js',
+  'JSViewFactory.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js',
 ];
 // The scripts the home recorder's web worker runs, in order: recorderworker.min.js is its script (`new Worker(url)`, HomeZipWorker.ts), which imports the zip library
 // before anything else: a context of its own, without core.min.js

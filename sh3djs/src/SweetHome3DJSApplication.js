@@ -504,7 +504,7 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
       var openingTaskDialog = new JSDialog(preferences,
           preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
           preferences.getLocalizedString("HomeController", "openMessage"), { size: "small" });
-      openingTaskDialog.findElement(".dialog-cancel-button").style = "display: none";
+      openingTaskDialog.findElement(".dialog-cancel-button").style.display = "none";
       openingTaskDialog.displayView();
       var homeName = ComputerFiles.homeNameFromFile(file.name);
       var fileURL = URL.createObjectURL(file);
@@ -524,7 +524,12 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
                 URL.revokeObjectURL(fileURL);
                 openingTaskDialog.close();
                 console.log(error);
-                alert(preferences.getLocalizedString("HomeController", "openError", file.name) + "\n" + error);
+                // The file name and the error come from the file: escaped, as the dialog puts its message in the page as HTML
+                new JSDialog(preferences,
+                    preferences.getLocalizedString("HomePane", "error.title"),
+                    preferences.getLocalizedString("HomeController", "openError", ComputerFiles.escapeHtml(file.name))
+                        + "<br>" + ComputerFiles.escapeHtml(String(error)),
+                    { size: "small" }).displayView();
               }
             });
         }, 100);
@@ -567,7 +572,7 @@ DirectRecordingHomeController.prototype.saveToComputer = function() {
           }
         }
       });
-  savingTaskDialog.findElement(".dialog-cancel-button").innerHTML =
+  savingTaskDialog.findElement(".dialog-cancel-button").textContent =
       ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
   savingTaskDialog.displayView();
   setTimeout(function() {
@@ -583,7 +588,8 @@ DirectRecordingHomeController.prototype.saveToComputer = function() {
             console.log(status + " " + error);
             new JSDialog(preferences,
                 preferences.getLocalizedString("HomePane", "error.title"),
-                preferences.getLocalizedString("HomeController", "saveError", fileName, status + "<br>" + error),
+                preferences.getLocalizedString("HomeController", "saveError", ComputerFiles.escapeHtml(fileName),
+                    ComputerFiles.escapeHtml(String(status)) + "<br>" + ComputerFiles.escapeHtml(String(error))),
                 { size: "small" }).displayView();
           }
         });
@@ -741,16 +747,17 @@ SweetHome3DJSApplication.prototype.getHomeRecorder = function() {
 /**
  * Returns the recorder of the files exchanged with the user's computer (Open from computer, Save to computer), whatever the
  * recorder of the application is: it reads a home from a file's URL and writes a home with all its contents in one zip.
- * @return {HomeRecorder}
+ * @return {ComputerFileRecorder}
  */
 SweetHome3DJSApplication.prototype.getComputerFileRecorder = function() {
   if (!this.computerFileRecorder) {
-    this.computerFileRecorder = new HomeRecorder({
+    // Reads only homes whose contents are inside the file or in the page's own catalogue resources (ComputerFileHomeXMLHandler)
+    this.computerFileRecorder = new ComputerFileRecorder({
         writeHomeWithWorker: true,
         compressionLevel: this.configuration !== undefined && this.configuration.compressionLevel !== undefined
             ? this.configuration.compressionLevel : 5,
         includeAllContent: true
-      });
+      }, new URL("lib/resources/", document.baseURI).href);
   }
   return this.computerFileRecorder;
 }
