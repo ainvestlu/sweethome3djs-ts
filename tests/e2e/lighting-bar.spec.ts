@@ -228,6 +228,22 @@ test('T4-E: the place on the bar opens with one click the latitude, longitude an
   await expect(panel).toBeVisible();
   await expect(page.locator('.lighting-bar-latitude')).toHaveValue('N 0.000');
   await expect(page.locator('.lighting-bar-time-zone')).toHaveValue('UTC');
+  // fix round 1: with a wall selected in the plan, Delete and Backspace typed in the latitude field edit the field, never the home (the editor's
+  // shortcuts listen on the document); the same for a focused slider. The wall is added without an undoable edit, so the undo count below is unchanged.
+  const wallsAndSelection = (): Promise<number[]> => page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; return [home.getWalls().length, home.getSelectedItems().length]; });
+  const plan = await page.locator('#home-plan').boundingBox();
+  if (plan === null) {
+    throw new Error('#home-plan has no box');
+  }
+  await page.mouse.click(plan.x + plan.width / 2, plan.y + plan.height / 2);
+  await page.evaluate(`(() => { const home = window.application.getHomes()[0]; const wall = new Wall(0, 0, 400, 0, 10, 250); home.addWall(wall); home.setSelectedItems([wall]); })()`);
+  await pin.click();
+  await page.locator('.lighting-bar-latitude').click();
+  for (const key of ['End', 'Backspace', 'Home', 'Delete']) {
+    await page.keyboard.press(key);
+  }
+  await expect(page.locator('.lighting-bar-latitude')).toHaveValue(' 0.00');
+  expect(await wallsAndSelection()).toEqual([1, 1]);
   await page.locator('.lighting-bar-latitude').fill('49.61 N');
   await page.locator('.lighting-bar-latitude').press('Enter');
   await page.locator('.lighting-bar-longitude').fill('6.13 E');
@@ -243,6 +259,11 @@ test('T4-E: the place on the bar opens with one click the latitude, longitude an
   expect(luxembourg).toBeLessThan(20);
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+  await page.locator('.lighting-bar-time').focus();
+  for (const key of ['Delete', 'Backspace', 'ArrowLeft']) {
+    await page.keyboard.press(key);
+  }
+  expect(await wallsAndSelection()).toEqual([1, 1]);
   // the compass dialog shows the same place and zone, and its own zone select changes the zone
   await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0]).getPlanController().modifyCompass());
   const dialog = page.locator('.dialog-container.visible:not(.closing)');

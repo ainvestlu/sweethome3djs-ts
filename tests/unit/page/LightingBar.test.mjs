@@ -42,7 +42,7 @@ function fakeDocument() {
 
 /** Fires the event `type` on `target` (its listeners), with `fields` on the event. */
 const fire = (target, type, fields = {}) => {
-  const event = { type, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...fields };
+  const event = { type, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopped: false, stopPropagation() { this.stopped = true; }, ...fields };
   for (const listener of [...(target.listeners[type] ?? [])]) listener(event);
   return event;
 };
@@ -475,6 +475,23 @@ test('T4-E: a compass changed elsewhere (the dialog, an undo, a reopened home) s
   compass.setTimeZone('Australia/Sydney');
   assert.equal(zone.children.length, before + 1, 'kept: the list offers it');
   assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Australia/Sydney']);
+});
+
+test('fix round 1 (review of Task 4): a key typed in the bar (the location fields, the zone, the sliders, the radios, the buttons) stays in the bar: it never reaches the editor\'s shortcuts on the document (Delete, Backspace, control Z, the arrows); an Escape the bar does not use is left to the page', () => {
+  const { element, button, menu, pin, panel, latitude, longitude, zone, time, date, radios } = placedBarOf();
+  /** A keydown at the bar's element from `target`, as it bubbles there; whether it went on to the document. */
+  const goesOn = (target, key, fields = {}) => !fire(element, 'keydown', { target, key, ...fields }).stopped;
+  fire(pin, 'click');
+  for (const [target, key, fields] of [[latitude, 'Delete'], [latitude, 'Backspace'], [longitude, 'z', { ctrlKey: true }], [longitude, 'v', { metaKey: true }],
+    [zone, 'ArrowDown'], [time, 'ArrowLeft'], [time, 'Delete'], [date, 'Home'], [radios[0], 'ArrowRight'], [button, 'Delete'], [pin, 'Backspace']]) {
+    assert.equal(goesOn(target, key, fields), false, `${key} from ${target.className || target.type}`);
+  }
+  assert.equal(panel.hidden, false, 'other keys keep the panel open');
+  // the Escape that closes a popup is the bar's; with both popups closed it goes on to the page
+  assert.equal(goesOn(latitude, 'Escape'), false);
+  assert.equal(panel.hidden, true);
+  assert.equal(menu.hidden, true);
+  assert.equal(goesOn(time, 'Escape'), true);
 });
 
 test('the four statics of the interface are LightingBarModel\'s', () => {

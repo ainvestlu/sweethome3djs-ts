@@ -101,13 +101,20 @@ class LightingBar {
         this.location.button.addEventListener("click", (): void => {
             this.showPopup(this.location.panel.hidden ? this.location.panel : null);
         });
+        // A key typed in the bar (a field, the zone, a slider, a radio, a button) stays in the bar: the editor's shortcuts listen on the document
+        // (HomePane's keydown listener), and Delete or control Z there would change the home, as the furniture catalogue's search field avoids.
+        // Only an Escape the bar does not use goes on to the page.
         this.element.addEventListener("keydown", (ev: KeyboardEvent): void => {
-            if (ev.key === "Escape" && !(this.menu.hidden && this.location.panel.hidden)) {
+            if (ev.key === "Escape") {
+                if (this.menu.hidden && this.location.panel.hidden) {
+                    return;
+                }
                 ev.preventDefault();
                 const opener = this.menu.hidden ? this.location.button : this.button;
                 this.showPopup(null);
                 opener.focus();
             }
+            ev.stopPropagation();
         });
 
         home.addPropertyChangeListener("CAMERA", this.changed);
