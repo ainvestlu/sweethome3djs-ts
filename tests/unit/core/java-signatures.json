@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2088,
+    "callsMatched": 2089,
     "callsDefect": 0,
     "callsUnverified": 47,
     "callsByName": 148,
@@ -2641,7 +2641,7 @@
     "implements": ["com.eteks.sweethome3d.viewcontroller.Controller"],
     "adapter": "kept",
     "members": [
-      {"id":"CompassController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":61,"adapter":"kept","scope":"wave1","ts":"method","calls":1,"tests":[{"file":"tests/unit/core/viewcontroller/CompassController.test.mjs","test":"CompassController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the values of the home compass (CC:61-70, 102-112)"}]},
+      {"id":"CompassController(com.eteks.sweethome3d.model.Home,com.eteks.sweethome3d.model.UserPreferences,com.eteks.sweethome3d.viewcontroller.ViewFactory,javax.swing.undo.UndoableEditSupport)","kind":"constructor","access":"public","line":61,"adapter":"kept","scope":"wave1","ts":"method","calls":2,"tests":[{"file":"tests/unit/core/viewcontroller/CompassController.test.mjs","test":"CompassController(Home, UserPreferences, ViewFactory, UndoableEditSupport) edits the values of the home compass (CC:61-70, 102-112)"}]},
       {"id":"getView()","kind":"method","access":"public","line":77,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"displayView(com.eteks.sweethome3d.viewcontroller.View)","kind":"method","access":"public","line":89,"adapter":"kept","scope":"later","ts":"method","calls":0},
       {"id":"addPropertyChangeListener(com.eteks.sweethome3d.viewcontroller.CompassController.Property,java.beans.PropertyChangeListener)","kind":"method","access":"public","line":96,"adapter":"kept","scope":"later","ts":"method","calls":0},

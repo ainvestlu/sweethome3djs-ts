@@ -6,11 +6,12 @@
  */
 
 /**
- * The time and season bar: a glyph of the light of the moment, the time slider and its label, the date slider and its label, and a settings button whose menu
- * chooses the quality, the tone mapping and the sky. The sliders set the time of both cameras of the home once per animation frame while they move, and mark the
- * home modified when a move ends (not undoable, as Java's photo panel); they follow the current camera's time when it changes elsewhere. The menu gives its choice
- * to the lighting, which keeps it in the page's storage. The bar is built with the DOM (no HTML text, no inline style: the tracks' colours are CSS custom
- * properties) and placed by its stylesheet at the bottom centre of its container.
+ * The time and season bar: a glyph of the light of the moment, the time slider and its label, the date slider and its label, the location button showing the home's
+ * place, whose panel sets its latitude, longitude and time zone (LocationPanel), and a settings button whose menu chooses the quality, the tone mapping and the sky.
+ * The sliders set the time of both cameras of the home once per animation frame while they move, and mark the home modified when a move ends (not undoable, as
+ * Java's photo panel); they follow the current camera's time when it changes elsewhere. The menu gives its choice to the lighting, which keeps it in the page's
+ * storage. The bar is built with the DOM (no HTML text, no inline style: the tracks' colours are CSS custom properties) and placed by its stylesheet at the bottom
+ * centre of its container.
  */
 class LightingBar {
     private readonly home: Home;
@@ -24,6 +25,8 @@ class LightingBar {
     private readonly dateLabel: HTMLOutputElement;
     private readonly button: HTMLButtonElement;
     private readonly menu: HTMLElement;
+    /** The place's button and panel (the owner's request T4-E). */
+    private readonly location: LocationPanel;
     private readonly radios: {radio: HTMLInputElement; group: LightingBarModel.Group["name"]}[] = [];
     private readonly format: Intl.DateTimeFormat;
     private readonly writer: LightingBarModel.FrameWriter;
@@ -36,10 +39,10 @@ class LightingBar {
     private readonly settingsChanged = (): void => {
         this.updateMenu();
     };
-    /** A press outside the bar closes the menu. */
+    /** A press outside the bar closes the menu or the location panel. */
     private readonly pressed = (ev: Event): void => {
-        if (!this.menu.hidden && !this.element.contains(ev.target as Node | null)) {
-            this.showMenu(false);
+        if (!this.element.contains(ev.target as Node | null)) {
+            this.showPopup(null);
         }
     };
 
@@ -66,6 +69,9 @@ class LightingBar {
         this.timeLabel = this.makeLabel(this.time, "lighting-bar-time-label");
         this.date = this.makeSlider(id + "-date", "lighting-bar-date", texts.date, LightingBarModel.DAY_MIN, 365, LightingBarModel.DAY_STEP);
         this.dateLabel = this.makeLabel(this.date, "lighting-bar-date-label");
+        this.location = new LocationPanel(home, this.document, id, language);
+        this.location.button.setAttribute("aria-expanded", "false");
+        this.element.appendChild(this.location.button);
         this.button = this.create("button", "lighting-bar-settings", this.element);
         this.button.type = "button";
         this.button.setAttribute("aria-label", texts.settings);
@@ -74,7 +80,8 @@ class LightingBar {
         this.button.setAttribute("aria-controls", id + "-menu");
         this.makeGear();
         this.menu = this.makeMenu(id, language);
-        this.showMenu(false);
+        this.element.appendChild(this.location.panel);
+        this.showPopup(null);
 
         this.time.addEventListener("input", (): void => {
             this.move(LightingBarModel.withMinutes(this.writer.valueOr(this.home.getCamera().getTime()), Number(this.time.value)));
@@ -89,13 +96,17 @@ class LightingBar {
             });
         }
         this.button.addEventListener("click", (): void => {
-            this.showMenu(this.menu.hidden);
+            this.showPopup(this.menu.hidden ? this.menu : null);
+        });
+        this.location.button.addEventListener("click", (): void => {
+            this.showPopup(this.location.panel.hidden ? this.location.panel : null);
         });
         this.element.addEventListener("keydown", (ev: KeyboardEvent): void => {
-            if (ev.key === "Escape" && !this.menu.hidden) {
+            if (ev.key === "Escape" && !(this.menu.hidden && this.location.panel.hidden)) {
                 ev.preventDefault();
-                this.showMenu(false);
-                this.button.focus();
+                const opener = this.menu.hidden ? this.location.button : this.button;
+                this.showPopup(null);
+                opener.focus();
             }
         });
 
@@ -116,6 +127,14 @@ class LightingBar {
     /** Returns the bar's element. */
     public getElement(): HTMLElement {
         return this.element;
+    }
+
+    /**
+     * Sets how the location panel makes a <code>CompassController</code> of the home for each change of the place (the view factory and the undo support are the
+     * home controller's), or null: the location button is shown only with one.
+     */
+    public setCompassControllers(controllers: (() => CompassController) | null): void {
+        this.location.setCompassControllers(controllers);
     }
 
     /** Removes the bar from its container, every listener it added to the home, its cameras, its compass, the lighting and the document, and the frame it asked. */
@@ -179,6 +198,7 @@ class LightingBar {
             this.tracksKey = key;
             this.time.style.setProperty("--lighting-bar-track", LightingBarModel.timeGradient(compass, time));
             this.date.style.setProperty("--lighting-bar-track", LightingBarModel.dateGradient(compass.getLatitude()));
+            this.location.update();
         }
     }
 
@@ -200,9 +220,12 @@ class LightingBar {
         }
     }
 
-    private showMenu(shown: boolean): void {
-        this.menu.hidden = !shown;
-        this.button.setAttribute("aria-expanded", String(shown));
+    /** Shows <code>popup</code>, the menu or the location panel, and hides the other; null hides both. */
+    private showPopup(popup: HTMLElement | null): void {
+        this.menu.hidden = popup !== this.menu;
+        this.button.setAttribute("aria-expanded", String(popup === this.menu));
+        this.location.panel.hidden = popup !== this.location.panel;
+        this.location.button.setAttribute("aria-expanded", String(popup === this.location.panel));
     }
 
     /** Returns a new element <code>tag</code> of the class <code>className</code>, appended to <code>parent</code> unless it is <code>null</code>. */

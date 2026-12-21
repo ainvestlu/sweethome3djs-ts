@@ -1453,16 +1453,16 @@
   },
   "sh3djs/src/bridges/TimeZone.ts": {
     "lines": {
-      "covered": 340,
-      "total": 340
+      "covered": 356,
+      "total": 356
     },
     "branches": {
-      "covered": 94,
-      "total": 94
+      "covered": 97,
+      "total": 97
     },
     "functions": {
-      "covered": 11,
-      "total": 11
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {
@@ -8515,16 +8515,16 @@
   },
   "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 295,
-      "total": 295
+      "covered": 318,
+      "total": 318
     },
     "branches": {
-      "covered": 48,
-      "total": 49
+      "covered": 57,
+      "total": 58
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {
@@ -8591,6 +8591,72 @@
     "functions": {
       "covered": 7,
       "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/LocationModel.ts": {
+    "lines": {
+      "covered": 107,
+      "total": 107
+    },
+    "branches": {
+      "covered": 37,
+      "total": 37
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/LocationPanel.ts": {
+    "lines": {
+      "covered": 148,
+      "total": 148
+    },
+    "branches": {
+      "covered": 26,
+      "total": 26
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {

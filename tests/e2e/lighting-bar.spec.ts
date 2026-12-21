@@ -72,6 +72,9 @@ test('S9: the bar is shown over the 3D view, inside it at its bottom centre; a n
   const today = await page.evaluate(() => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date()));
   await expect(dateLabel(page)).toHaveText(today);
   await expect(page.locator('.lighting-bar-glyph')).toBeVisible();
+  // a new home is at 0 / 0 / UTC (the owner's request T4-E), its place on the bar
+  await expect(page.locator('.lighting-bar-place')).toHaveText('0.00° N 0.00° E');
+  expect(await page.evaluate(() => { const c = Reflect.get(window, 'application').getHomes()[0].getCompass(); return [c.getLatitude(), c.getLongitude(), c.getTimeZone()]; })).toEqual([0, 0, 'UTC']);
   await expect(timeSlider(page)).toHaveAttribute('aria-label', 'Time of day');
   await expect(dateSlider(page)).toHaveAttribute('aria-label', 'Date');
   await guards.expectClean();
@@ -144,7 +147,7 @@ test('S8 and S9: "Plain colour" chosen in the menu shows the home\'s sky colour 
   await setCamera(page, 'observer', 0, 0, 170, Math.PI, 0);
   const skyPixel = async (): Promise<number[]> => rgb(await picture(page), 100, 20);
   expect(await skyPixel(), 'the realistic sky first').not.toEqual([0x33, 0x66, 0x99]);
-  const menu = page.locator('.lighting-bar-menu');
+  const menu = page.locator('.lighting-bar-menu:not(.lighting-bar-location-panel)');
   await expect(menu).toBeHidden();
   await page.locator('.lighting-bar-settings').click();
   await expect(menu).toBeVisible();
@@ -196,5 +199,83 @@ test('section 3: the time set by the bar is saved on both cameras: the home save
   await expect(timeLabel(page)).toHaveText('12:05');
   await expect(dateLabel(page)).toHaveText('20 Jun');
   await expect(page.locator('.lighting-bar'), 'the closed home\'s bar is gone').toHaveCount(1);
+  await guards.expectClean();
+});
+
+/** The sun's elevation in degrees at the current camera's time, at the home's compass. */
+const sunElevation = (page: Page): Promise<number> => page.evaluate(`(() => {
+  const home = window.application.getHomes()[0];
+  return Math.asin(Astronomy.sunDirection(home.getCompass(), home.getCamera().getTime())[1]) * 180 / Math.PI;
+})()`);
+/** The home's compass: latitude and longitude in degrees, 2 decimals, and the zone. */
+const place = (page: Page): Promise<[number, number, string]> => page.evaluate(() => {
+  const compass = Reflect.get(window, 'application').getHomes()[0].getCompass();
+  return [Math.round(compass.getLatitude() * 18000 / Math.PI) / 100, Math.round(compass.getLongitude() * 18000 / Math.PI) / 100, compass.getTimeZone()];
+});
+
+test('T4-E: the place on the bar opens with one click the latitude, longitude and time zone, which move the sun, are the compass dialog\'s, undo and are saved', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
+  await open(page);
+  const pin = page.locator('.lighting-bar-location');
+  const panel = page.locator('.lighting-bar-location-panel');
+  const placeText = page.locator('.lighting-bar-place');
+  await page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; home.getTopCamera().setTime(Date.UTC(2026, 11, 21, 12)); home.setModified(false); });
+  await expect(placeText).toHaveText('0.00° N 0.00° E');
+  const equator = await sunElevation(page);
+  await expect(panel).toBeHidden();
+  await pin.click();
+  await expect(panel).toBeVisible();
+  await expect(page.locator('.lighting-bar-latitude')).toHaveValue('N 0.000');
+  await expect(page.locator('.lighting-bar-time-zone')).toHaveValue('UTC');
+  await page.locator('.lighting-bar-latitude').fill('49.61 N');
+  await page.locator('.lighting-bar-latitude').press('Enter');
+  await page.locator('.lighting-bar-longitude').fill('6.13 E');
+  await page.locator('.lighting-bar-longitude').press('Enter');
+  await page.locator('.lighting-bar-time-zone').selectOption('Europe/Luxembourg');
+  await expect(placeText).toHaveText('49.61° N 6.13° E');
+  expect(await place(page)).toEqual([49.61, 6.13, 'Europe/Luxembourg']);
+  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].isModified())).toBe(true);
+  // 21 December at noon: the sun at the equator is about 66.6° up, in Luxembourg about 17° (the bioclimatic difference the owner needs)
+  const luxembourg = await sunElevation(page);
+  expect(equator).toBeGreaterThan(60);
+  expect(luxembourg).toBeGreaterThan(10);
+  expect(luxembourg).toBeLessThan(20);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  // the compass dialog shows the same place and zone, and its own zone select changes the zone
+  await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0]).getPlanController().modifyCompass());
+  const dialog = page.locator('.dialog-container.visible:not(.closing)');
+  await expect(dialog.locator('[data-name="latitude-input"] input')).toHaveValue('N 49.610');
+  await expect(dialog.locator('[data-name="longitude-input"] input')).toHaveValue('E 6.130');
+  await expect(dialog.locator('[name="time-zone-select"]')).toHaveValue('Europe/Luxembourg');
+  await dialog.locator('[name="time-zone-select"]').selectOption('Asia/Tokyo');
+  await dialog.locator('.dialog-ok-button').click();
+  await expect(page.locator('.lighting-bar-time-zone')).toHaveValue('Asia/Tokyo');
+  // undo: the dialog's zone, the bar's zone, longitude and latitude, one edit each
+  const undo = page.locator('#toolbar-button-UNDO');
+  await undo.click();
+  await expect(page.locator('.lighting-bar-time-zone')).toHaveValue('Europe/Luxembourg');
+  await undo.click();
+  await undo.click();
+  await expect(placeText).toHaveText('49.61° N 0.00° E');
+  await undo.click();
+  await expect(placeText).toHaveText('0.00° N 0.00° E');
+  expect(await place(page)).toEqual([0, 0, 'UTC']);
+  await page.locator('#toolbar-button-REDO').click();
+  await page.locator('#toolbar-button-REDO').click();
+  await page.locator('#toolbar-button-REDO').click();
+  await expect(placeText).toHaveText('49.61° N 6.13° E');
+  // saved and opened again: the place is the file's, shown on the reopened home's bar
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const file = test.info().outputPath('bar-place.sh3d');
+  await download.saveAs(file);
+  await page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; Reflect.set(window, 'savedHome', home); home.setModified(false); });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click()]);
+  await chooser.setFiles(file);
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0] !== Reflect.get(window, 'savedHome'))).toBe(true);
+  expect(await place(page)).toEqual([49.61, 6.13, 'Europe/Luxembourg']);
+  await expect(placeText).toHaveText('49.61° N 6.13° E');
+  await expect(pin).toBeVisible();
   await guards.expectClean();
 });

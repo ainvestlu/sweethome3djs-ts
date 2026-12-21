@@ -35,6 +35,8 @@
     "src/three/HomeLighting.ts",
     "src/three/HTMLCanvas3D.ts",
     "src/three/LightingBarModel.ts",
+    "src/three/LocationModel.ts",
+    "src/three/LocationPanel.ts",
     "src/three/LightingBar.ts"
   ]
 }

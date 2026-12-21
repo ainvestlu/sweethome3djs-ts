@@ -245,3 +245,101 @@
   accent-color: #f0c070;
   cursor: pointer;
 }
+
+/* The location button (the owner's request T4-E): a pin and the home's place, always on the bar, one click from its panel. */
+.lighting-bar-location {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  margin: 0;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f2f4f8;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lighting-bar-location[hidden] {
+  display: none;
+}
+
+.lighting-bar-location:hover,
+.lighting-bar-location[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.lighting-bar-location:focus {
+  outline: none;
+}
+
+.lighting-bar-location:focus-visible {
+  box-shadow: 0 0 0 2px rgba(242, 244, 248, 0.6);
+}
+
+.lighting-bar-location svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: #ff9b85;
+}
+
+/* The location panel: the settings menu's glass, three labelled rows. */
+.lighting-bar-location-panel {
+  display: grid;
+  row-gap: 8px;
+}
+
+.lighting-bar-location-panel[hidden] {
+  display: none;
+}
+
+.lighting-bar-field {
+  display: grid;
+  grid-template-columns: 7em auto;
+  align-items: center;
+  column-gap: 10px;
+}
+
+.lighting-bar-field-text {
+  color: rgba(242, 244, 248, 0.62);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lighting-bar-input,
+.lighting-bar-select {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2f4f8;
+  font: inherit;
+}
+
+.lighting-bar-input {
+  width: 9em;
+}
+
+.lighting-bar-select {
+  width: 15em;
+}
+
+.lighting-bar-select option {
+  background: #1c222e;
+  color: #f2f4f8;
+}
+
+.lighting-bar-input:focus,
+.lighting-bar-select:focus {
+  border-color: #f0c070;
+  outline: none;
+}

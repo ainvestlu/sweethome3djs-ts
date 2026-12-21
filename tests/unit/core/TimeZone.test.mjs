@@ -20,6 +20,7 @@
 // the same values: the bridge never reads the browser's zone.
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { loadCore } from '../support/core.mjs';
 import { testInZones as testInProcessZones } from '../support/process-zone.mjs';
 
@@ -234,4 +235,18 @@ testInZones('TimeZone.getRawOffset plus getDSTSavings is the offset of the insta
   // Kathmandu in 1979 (+5:30 then, +5:45 since 1986): the last rule's raw offset and the saving that makes up the difference
   const kathmandu = TimeZone.getTimeZone('Asia/Kathmandu');
   assert.deepEqual([kathmandu.getRawOffset(288026790498), kathmandu.getDSTSavings(288026790498)], [20700000, -900000]);
+});
+
+testInZones('TimeZone.getAvailableIDs gives the 632 ids OpenJDK 21 knows, each a zone of its own id (java.util.TimeZone.getAvailableIDs; the lighting plan, T4-E)', () => {
+  // OpenJDK 21.0.13 printed TimeZone.getAvailableIDs().length (632) and the SHA-256 of the ids, sorted with Arrays.sort and joined by ","; Java's own order is not
+  // sorted (Arrays.equals with the sorted copy printed false), and the bridge gives the ids sorted: a caller sorts them anyway, as CompassPanel.java:265 does
+  const ids = Array.from(TimeZone.getAvailableIDs());
+  assert.equal(ids.length, 632);
+  assert.deepEqual(ids, [...ids].sort());
+  assert.equal(createHash('sha256').update(ids.join(','), 'utf8').digest('hex'), '6e9b0bed906bad599ef7987168fc9ab90ce81210408a2359cc44de9de9880c7f');
+  assert.equal(ids[0], 'ACT');
+  assert.equal(ids[ids.length - 1], 'Zulu');
+  // each call gives a copy
+  ids.length = 0;
+  assert.equal(TimeZone.getAvailableIDs().length, 632);
 });

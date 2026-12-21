@@ -785,6 +785,12 @@ SweetHome3DJSApplication.prototype.getUserPreferences = function() {
 
 SweetHome3DJSApplication.prototype.createHome = function() {
   var home = HomeApplication.prototype.createHome.call(this);
+  // A new home is at latitude 0, longitude 0, in UTC (the owner's request T4-E): the place is set in the bar's location panel. The core's Compass keeps Java's
+  // default (Greenwich), and a home opened from a file keeps its own compass
+  var compass = home.getCompass();
+  compass.setLatitude(0);
+  compass.setLongitude(0);
+  compass.setTimeZone("UTC");
   if (this.configuration !== undefined && this.configuration.defaultHomeName !== undefined) {
     home.setName(this.configuration.defaultHomeName);
   }

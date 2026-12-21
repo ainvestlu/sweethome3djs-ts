@@ -149,6 +149,22 @@ class TimeZone {
         return new TimeZone("GMT", null, 0);
     }
 
+    /**
+     * Returns the ids Java knows (TimeZone.JAVA_IDS), a new array each call, sorted as Java's Arrays.sort sorts strings. Java's TimeZone.getAvailableIDs() gives the
+     * same ids in the order of its zone data; its callers sort them (CompassPanel.java:265), so the bridge gives them sorted.
+     * Adapted from java.util.TimeZone.getAvailableIDs() (OpenJDK 21)
+     */
+    public static getAvailableIDs(): string[] {
+        const ids: string[] = [];
+        for (const area in TimeZone.JAVA_IDS) {
+            for (const name of TimeZone.JAVA_IDS[area].split(" ")) {
+                ids.push(area + name);
+            }
+        }
+        // the default sort compares UTF-16 code units, as Java's String.compareTo
+        return ids.sort();
+    }
+
     /** Returns the Intl.DateTimeFormat of the zone <code>id</code>, or null when Java does not know the id (TimeZone.JAVA_IDS) or the browser's zone data lacks it. */
     private static getZoneFormat(id: string): Intl.DateTimeFormat | null {
         let javaIds = TimeZone.cache.javaIds;

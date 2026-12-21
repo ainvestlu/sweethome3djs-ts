@@ -9,6 +9,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
+import { testPreferences } from '../support/controller-doubles.mjs';
 
 /** A minimal element: its tag, attributes, properties set by the bar, children, listeners and style properties. */
 function fakeElement(document, tag, namespace = null) {
@@ -60,7 +61,7 @@ const page = loadCore({
   },
 });
 const runFrames = () => { const due = [...frames.pending.values()]; frames.pending.clear(); due.forEach((callback) => callback()); return due.length; };
-const { LightingBar, LightingBarModel, HomeLighting, LightingSettings, Home } = page;
+const { LightingBar, LightingBarModel, LocationModel, HomeLighting, LightingSettings, Home, CompassController, UndoableEditSupport, UndoManager } = page;
 
 const at = (iso) => Date.parse(`${iso}Z`);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -87,18 +88,22 @@ function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(),
     home, lighting, storage, document, container, bar, element,
     time: one(element, 'lighting-bar-time'), date: one(element, 'lighting-bar-date'),
     timeLabel: one(element, 'lighting-bar-time-label'), dateLabel: one(element, 'lighting-bar-date-label'),
-    glyph: one(element, 'lighting-bar-glyph'), button: one(element, 'lighting-bar-settings'), menu: one(element, 'lighting-bar-menu'),
+    glyph: one(element, 'lighting-bar-glyph'), button: one(element, 'lighting-bar-settings'),
+    menu: byClass(element, 'lighting-bar-menu').filter((e) => !byClass(e, 'lighting-bar-location-panel').length)[0],
     radios: all(element).filter((e) => e.type === 'radio'),
+    pin: one(element, 'lighting-bar-location'), place: one(element, 'lighting-bar-place'), panel: one(element, 'lighting-bar-location-panel'),
+    latitude: one(element, 'lighting-bar-latitude'), longitude: one(element, 'lighting-bar-longitude'),
+    zone: one(element, 'lighting-bar-time-zone'),
   };
 }
 
 test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/5 and its label, the date slider 1/365/1 and its label, the settings button and its menu', () => {
-  const { container, element, time, date, timeLabel, dateLabel, glyph, button, menu } = barOf();
+  const { container, element, time, date, timeLabel, dateLabel, glyph, button, menu, pin, panel } = barOf();
   assert.deepEqual(container.children, [element]);
   assert.equal(element.className, 'lighting-bar');
   assert.equal(element.tagName, 'DIV');
   // in order, left to right
-  assert.deepEqual(element.children, [glyph, time, timeLabel, date, dateLabel, button, menu]);
+  assert.deepEqual(element.children, [glyph, time, timeLabel, date, dateLabel, pin, button, menu, panel]);
   assert.equal(glyph.namespaceURI, SVG);
   assert.equal(glyph.tagName, 'SVG');
   assert.equal(glyph.getAttribute('aria-hidden'), 'true');
@@ -325,6 +330,151 @@ test('dispose removes the element and every listener on the home, its cameras, i
   assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);
   bar.dispose();
   assert.deepEqual(container.children, [], 'twice is once');
+});
+
+/** The bar of barOf given compass controllers as the page gives them: one per change, posting to an undo manager. */
+function placedBarOf(options) {
+  const kit = barOf(options);
+  const support = new UndoableEditSupport();
+  const undo = new UndoManager();
+  support.addUndoableEditListener(undo);
+  const preferences = testPreferences(page);
+  const made = { count: 0 };
+  kit.bar.setCompassControllers(() => { made.count++; return new CompassController(kit.home, preferences, {}, support); });
+  return { ...kit, undo, made };
+}
+const degrees = (radians) => radians * 180 / Math.PI;
+
+test('T4-E: the location button shows the home\'s place after a pin, once the bar can make compass controllers; its panel holds the latitude, the longitude and the time zone', () => {
+  const { bar, pin, place, panel, latitude, longitude, zone } = barOf();
+  assert.equal(pin.tagName, 'BUTTON');
+  assert.equal(pin.type, 'button');
+  assert.equal(pin.hidden, true, 'hidden: no way to edit the compass yet');
+  bar.setCompassControllers(() => null);
+  assert.equal(pin.hidden, false);
+  assert.equal(pin.children[0].tagName, 'SVG');
+  assert.equal(pin.children[0].namespaceURI, SVG);
+  assert.equal(pin.children[0].getAttribute('aria-hidden'), 'true');
+  assert.equal(place.textContent, '40.42° N 3.70° W');
+  assert.equal(pin.getAttribute('aria-label'), 'Location: 40.42° N 3.70° W');
+  assert.equal(pin.getAttribute('title'), 'Location');
+  assert.equal(pin.getAttribute('aria-expanded'), 'false');
+  assert.equal(pin.getAttribute('aria-controls'), panel.id);
+  assert.equal(panel.hidden, true);
+  assert.equal(panel.getAttribute('role'), 'group');
+  assert.equal(panel.getAttribute('aria-label'), 'Location');
+  assert.deepEqual(panel.children.map((row) => [row.tagName, row.children[0].textContent, row.children[1]]), [['LABEL', 'Latitude', latitude], ['LABEL', 'Longitude', longitude], ['LABEL', 'Time zone', zone]]);
+  assert.deepEqual([latitude.tagName, latitude.type, latitude.value], ['INPUT', 'text', 'N 40.417']);
+  assert.deepEqual([longitude.tagName, longitude.type, longitude.value], ['INPUT', 'text', 'W 3.704']);
+  assert.equal(zone.tagName, 'SELECT');
+  assert.deepEqual(zone.children.map((o) => o.value), Array.from(LocationModel.timeZoneIds('Europe/Madrid')));
+  assert.deepEqual(zone.children.map((o) => o.textContent), zone.children.map((o) => o.value));
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Europe/Madrid']);
+  bar.setCompassControllers(null);
+  assert.equal(pin.hidden, true);
+  const es = barOf({ language: 'es' });
+  assert.equal(es.pin.getAttribute('aria-label'), 'Ubicación: 40.42° N 3.70° W');
+  assert.equal(es.panel.children[2].children[0].textContent, 'Zona horaria');
+});
+
+test('T4-E: the location button opens and closes its panel, which closes the menu and the menu it; Escape and a press outside close it', () => {
+  const { document, element, button, menu, pin, panel, latitude } = placedBarOf();
+  fire(pin, 'click');
+  assert.equal(panel.hidden, false);
+  assert.equal(pin.getAttribute('aria-expanded'), 'true');
+  fire(pin, 'click');
+  assert.equal(panel.hidden, true);
+  assert.equal(pin.getAttribute('aria-expanded'), 'false');
+  fire(pin, 'click');
+  fire(button, 'click');
+  assert.deepEqual([menu.hidden, panel.hidden, pin.getAttribute('aria-expanded'), button.getAttribute('aria-expanded')], [false, true, 'false', 'true']);
+  fire(pin, 'click');
+  assert.deepEqual([menu.hidden, panel.hidden, pin.getAttribute('aria-expanded'), button.getAttribute('aria-expanded')], [true, false, 'true', 'false']);
+  fire(document, 'pointerdown', { target: latitude });
+  assert.equal(panel.hidden, false, 'inside the bar');
+  fire(document, 'pointerdown', { target: fakeElement(document, 'canvas') });
+  assert.equal(panel.hidden, true, 'outside');
+  fire(pin, 'click');
+  const escape = fire(element, 'keydown', { key: 'Escape' });
+  assert.equal(panel.hidden, true);
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(pin.focused, 1, 'the focus back on the location button');
+  assert.equal(button.focused, 0);
+});
+
+test('T4-E: a typed latitude, longitude or zone changes the compass through a new CompassController, one undoable edit each, posted as the compass dialog posts it (the editor\'s undo support marks the home modified); the button, the fields and the tracks follow, and undo restores them', () => {
+  const kit = placedBarOf();
+  const { home, latitude, longitude, zone, place, undo } = kit;
+  const compass = home.getCompass();
+  const track = kit.date.style.getPropertyValue('--lighting-bar-track');
+  latitude.value = '49.61 N';
+  fire(latitude, 'change');
+  assert.equal(kit.made.count, 1);
+  assert.ok(Math.abs(degrees(compass.getLatitude()) - 49.61) < 1e-4);
+  assert.equal(place.textContent, '49.61° N 3.70° W');
+  assert.equal(latitude.value, 'N 49.610');
+  longitude.value = 'E 6,13';
+  fire(longitude, 'change');
+  assert.equal(kit.made.count, 2);
+  assert.ok(Math.abs(degrees(compass.getLongitude()) - 6.13) < 1e-4);
+  assert.equal(place.textContent, '49.61° N 6.13° E');
+  assert.equal(longitude.value, 'E 6.130');
+  zone.value = 'Europe/Luxembourg';
+  fire(zone, 'change');
+  assert.equal(compass.getTimeZone(), 'Europe/Luxembourg');
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Europe/Luxembourg']);
+  assert.equal(kit.time.style.getPropertyValue('--lighting-bar-track'), LightingBarModel.timeGradient(compass, home.getCamera().getTime()));
+  // the other values of the compass are kept
+  assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter(), compass.isVisible(), compass.getNorthDirection()], [-100, 50, 100, true, 0]);
+  // three edits, undone one by one
+  assert.equal(undo.canUndo(), true);
+  undo.undo();
+  assert.equal(compass.getTimeZone(), 'Europe/Madrid');
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Europe/Madrid']);
+  undo.undo();
+  assert.equal(place.textContent, '49.61° N 3.70° W');
+  undo.undo();
+  assert.equal(place.textContent, '40.42° N 3.70° W');
+  assert.equal(latitude.value, 'N 40.417');
+  assert.equal(undo.canUndo(), false);
+  assert.equal(kit.date.style.getPropertyValue('--lighting-bar-track'), track);
+});
+
+test('T4-E: a typed text that is no latitude or longitude changes nothing and shows the compass again; so does a change before the bar can make controllers', () => {
+  const kit = placedBarOf();
+  const { latitude, longitude, undo } = kit;
+  latitude.value = '91';
+  fire(latitude, 'change');
+  longitude.value = 'N 6';
+  fire(longitude, 'change');
+  assert.equal(kit.made.count, 0);
+  assert.equal(undo.canUndo(), false);
+  assert.deepEqual([latitude.value, longitude.value], ['N 40.417', 'W 3.704']);
+  const bare = barOf();
+  bare.latitude.value = '10';
+  fire(bare.latitude, 'change');
+  assert.equal(bare.latitude.value, 'N 40.417');
+  bare.zone.value = 'UTC';
+  fire(bare.zone, 'change');
+  assert.equal(bare.home.getCompass().getTimeZone(), 'Europe/Madrid');
+});
+
+test('T4-E: a compass changed elsewhere (the dialog, an undo, a reopened home) shows on the button and in the fields; a zone the list lacks is added to it', () => {
+  const { home, place, latitude, longitude, zone } = placedBarOf();
+  const compass = home.getCompass();
+  compass.setLatitude(-33.8688 * Math.PI / 180);
+  assert.equal(place.textContent, '33.87° S 3.70° W');
+  assert.equal(latitude.value, 'S 33.869');
+  compass.setLongitude(151.2093 * Math.PI / 180);
+  assert.equal(longitude.value, 'E 151.209');
+  const before = zone.children.length;
+  compass.setTimeZone('GMT');
+  assert.equal(zone.children.length, before + 1);
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['GMT']);
+  assert.deepEqual(zone.children.map((o) => o.value), Array.from(LocationModel.timeZoneIds('GMT')));
+  compass.setTimeZone('Australia/Sydney');
+  assert.equal(zone.children.length, before + 1, 'kept: the list offers it');
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Australia/Sydney']);
 });
 
 test('the four statics of the interface are LightingBarModel\'s', () => {

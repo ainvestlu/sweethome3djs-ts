@@ -197,8 +197,8 @@ test('the sky modes (ruling L-G): the plain sky is the sky colour exactly while 
 test('a sunlit ground #a8a8a8 shows the base\'s 164, within 10 levels, at noon in every season (the ruling on review Important 1): the default new home and three more', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await openEditor(page);
-  // the default compass of a new home is Greenwich's (51.466667 N, UTC)
-  expect(await page.evaluate<number>(`window.application.getHomes()[0].getCompass().getLatitude() * 180 / Math.PI`)).toBeCloseTo(GREENWICH.latitude, 4);
+  // a new home is at 0 N 0 E in UTC (the owner's request T4-E of the lighting plan; it was Greenwich's 51.466667 N, the core Compass's default, before)
+  expect(await page.evaluate<number[]>(`(() => { const c = window.application.getHomes()[0].getCompass(); return [c.getLatitude(), c.getLongitude()]; })()`)).toEqual([0, 0]);
   const cases: [string, Place][] = [['2026-12-21T12:00', GREENWICH], ['2026-12-21T12:00', MADRID], ['2026-06-21T12:00', MADRID], ['2026-06-21T13:00', LONDON]];
   for (const [iso, place] of cases) {
     await setSkyClock(page, iso, place);
