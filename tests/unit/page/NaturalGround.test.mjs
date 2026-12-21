@@ -174,3 +174,27 @@ test('ruling T5-D: a NaturalGround made with the catalogue loads the catalogue\'
     loader.restore();
   }
 });
+
+test('Task 6 (the speed bench): the catalogue is searched once per colour map, at the first mapsOf call, not at every frame; the maps then stay those of that call (they loaded once)', () => {
+  const loader = scriptedLoader();
+  try {
+    const catalog = catalogOf(['polyhaven#leafy_grass', `${BASE}grass.jpg`]);
+    let searched = 0;
+    const getCategories = catalog.getCategories.bind(catalog);
+    catalog.getCategories = () => { searched++; return getCategories(); };
+    const ground = new NaturalGround(catalog);
+    const zipped = textureOf('polyhaven#leafy_grass', 'jar:http://x/Home.sh3x!/3');
+    assert.equal(ground.mapsOf(zipped, () => {}), null);
+    assert.equal(searched, 1, 'the first call searches the catalogue');
+    loader.calls.forEach((call) => call.done(image(call.url)));
+    for (let frame = 0; frame < 5; frame++) {
+      assert.equal(ground.mapsOf(zipped, () => {}).normal.url, `${BASE}grass-normal.jpg`);
+      // the same colour map in another texture object (the home read again): its maps, no search either
+      assert.equal(ground.mapsOf(textureOf('polyhaven#leafy_grass', 'jar:http://x/Home.sh3x!/3'), () => {}).roughness.url, `${BASE}grass-roughness.jpg`);
+    }
+    assert.equal(searched, 1, 'the next calls do not');
+    assert.equal(loader.calls.length, 2, 'loaded once');
+  } finally {
+    loader.restore();
+  }
+});

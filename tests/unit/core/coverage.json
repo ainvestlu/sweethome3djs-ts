@@ -8680,16 +8680,16 @@
   },
   "sh3djs/src/three/NaturalGround.ts": {
     "lines": {
-      "covered": 145,
-      "total": 145
+      "covered": 154,
+      "total": 154
     },
     "branches": {
-      "covered": 41,
-      "total": 42
+      "covered": 42,
+      "total": 43
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
