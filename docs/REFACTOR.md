@@ -3644,9 +3644,9 @@ one interface or one test reworked per row. In short:
 - **FW-1** (A, I1; amends §8) the sun's shadow box is stretched along the sun's horizontal direction by the casters' top height / tan(elevation), capped at
   100 m (`HomeLighting.SHADOW_REACH`); the map size is unchanged. Why: a December noon shadow was cut at 2.9 m instead of 8.2 m, which misreads the sun's
   height. Cost: softer shadows at low sun; the sun pictures it changes re-recorded.
-- **FW-2** (A, I2; amends §8 and T3-R3) at Low, surfaces tagged with a room or ALL get no direct sun, only the interior fill, and the indoor exposure applies
-  at every quality; outdoor sides keep the sun. Why: Low has no shadow map, so the sun shone through the walls. Cost: no sun patch through a window at Low;
-  Low pictures re-recorded.
+- **FW-2** (A, I2; amends §8 and T3-R3; narrowed by FW-11 to the rooms whose ceiling shows) at Low, surfaces tagged with a room or ALL get no direct sun,
+  only the interior fill, and the indoor exposure applies at every quality; outdoor sides keep the sun. Why: Low has no shadow map, so the sun shone through
+  the walls. Cost: no sun patch through a window at Low; Low pictures re-recorded.
 - **FW-3** the wave also fixes M3 (context restore warnings), M5 (the zone select overflow), the lamp-power repaint and B's three. Cost: one wave's time.
 - **FW-4** M1 (shadows dark and bluish), M2 (the grass sheen) and M4 (multi-plant packs) go to the owner's list, not fixed: they are the look's numbers and the
   model choice. Cost: the owner sees them first.
@@ -3661,8 +3661,11 @@ one interface or one test reworked per row. In short:
 - **FW-9** window and door frames (tag ALL) lose the sun in the visitor's view at Low even from outside; owner's list, with the six re-recorded pictures. Cost:
   flat frames at Low until the owner decides.
 - **FW-10** the M3 guard does not delete an object made but never bound after a restore. Why: Three.js makes none and such an object holds no memory. Cost: none seen.
-- **FW-11** the outdoor-room regression at Low is surfaced to the owner, not parked silently: no second fix wave. Cost: a merge delayed by about an hour, or
-  terraces dark at Low on weak machines (open question 2).
+- **FW-11** the outdoor-room regression at Low is surfaced to the owner, who approved its fix before the merge. Fixed: at Low in the visitor's view the sun is
+  kept off only the meshes of rooms whose ceiling shows, the same test as the visitor's indoors (`RoomTags.isCovered`); a terrace, patio or garden drawn as a
+  room with its ceiling hidden, its furniture and the house walls facing it keep the sun. Each physical material holds a `roomCovered` flag beside its tags,
+  given again when a ceiling is shown or hidden and when a room is added or deleted. Doors and windows (ALL) keep FW-2's rule (FW-9). Cost: one uniform and
+  one material per flag; no picture changed. A terrace's floor at Low went from 0.184 to 0.921 (Medium 0.921, the base 0.945).
 - **FW-12** the `:has()` minor goes to the carry list (item 125). Cost: an overflowing select in browsers older than Chromium 105 and Firefox 121.
 
 ### Defects
@@ -3671,10 +3674,10 @@ one interface or one test reworked per row. In short:
 
 ### Figures
 
-Base `main` 361a51f0. `npm test` 5 729 to 5 967 tests (5 666 plus 301 as the run prints them), 0 failing, 0 skipped; coverage record 276 to 289 files, every
+Base `main` 361a51f0. `npm test` 5 729 to 5 971 tests (5 670 plus 301 as the run prints them), 0 failing, 0 skipped; coverage record 276 to 289 files, every
 new file at 100 % lines and functions and on the strict list (a file with one emitted ES5 namespace branch has that branch apart, as the others); `npm run e2e`
-93 tests in 14 files to 117 in 20 (garden, lighting-bar, lighting-drag, lights, shadow-region and sky are new); typing debt 0 `any`;
-`sh3djs/dist` 509 files and 9 295 354 bytes to 532 files and 11 683 581 bytes (the natural textures and the hedge; `three.min.js` 547 547 bytes, with the
+93 tests in 14 files to 118 in 20 (garden, lighting-bar, lighting-drag, lights, shadow-region and sky are new); typing debt 0 `any`;
+`sh3djs/dist` 509 files and 9 295 354 bytes to 532 files and 11 684 545 bytes (the natural textures and the hedge; `three.min.js` 547 547 bytes, with the
 cube-map classes the environment map uses); 17 files in `sh3djs/src/three/`; page `.js` files 13 (26 012 lines, from 25 798: the hooks).
 
 The speed bench (Task 6, the large home of `tests/e2e/support/large-home.ts`: 300 walls, 100 rooms, 620 pieces, 20 lamps; Madrid, 21 June 10:00; Chromium 1243
@@ -3698,9 +3701,8 @@ sun's map is drawn at each move) and 5.7 on SwiftShader, which counts frames whe
 
 1. **Low, the 1.3 budget (T6-D).** The visitor's frame at Low is 1.31 to 1.32 times the base's on llvmpipe, at the line. The options: skip the sky reflections at
    Low (about 1.05 times, Low loses the image-based light), draw Low with plain materials (about 0.7 of today's Low frame), or keep 1.31 and read the budget as met.
-2. **Outdoor rooms at Low (FW-11).** In the visitor's view at Low, a room drawn outdoors (a terrace or patio with no visible ceiling) loses the sun, and so do
-   its furniture and the house walls facing it, because every room tag counts as interior. Proposed fix, about an hour with its gates: block the sun only for
-   the tags of rooms with a visible ceiling (a per-tag "covered" uniform shared like `lampRooms`). Recommended before the merge.
+2. **Outdoor rooms at Low (FW-11): fixed before the merge.** A room with its ceiling hidden (a terrace or patio) lost the sun in the visitor's view at Low,
+   and so did its furniture and the house walls facing it. Now only the rooms whose ceiling shows lose it (a `roomCovered` flag per material); FW-11 above.
 3. **Frames at Low (FW-9).** Frames tagged ALL (doors and windows) get no sun at Low in the visitor's view, even seen from outside.
 4. **The look's numbers.** M1: shadows are dark and bluish (about 7 % of the sunlit luminance; a clear-sky shadow is usually 12 to 20 % and greyer). M2: the
    grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). Also the interior fill, the exposure, the lamp
