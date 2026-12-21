@@ -147,3 +147,61 @@ export async function openEditor(page: Page): Promise<void> {
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
 }
 
+
+/** A place of the home's compass: degrees, a time zone, the north direction in radians. */
+export interface Place {
+  readonly latitude: number;
+  readonly longitude: number;
+  readonly timeZone: string;
+  readonly northDirection: number;
+}
+
+/** The place the pictures are taken at (the lighting design, section 12). */
+export const MADRID: Place = { latitude: 40.4168, longitude: -3.7038, timeZone: 'Europe/Madrid', northDirection: 0 };
+
+/** The lighting settings of the bar's menu (LightingSettings.Values). */
+export interface LightingValues {
+  readonly quality: 'auto' | 'low' | 'medium' | 'high';
+  readonly toneMapping: 'neutral' | 'aces';
+  readonly sky: 'realistic' | 'plain';
+}
+
+/** The settings the home-view pictures are taken with: Low (ruling P-F10), Neutral, the realistic sky. */
+export const LOW: LightingValues = { quality: 'low', toneMapping: 'neutral', sky: 'realistic' };
+export const MEDIUM: LightingValues = { quality: 'medium', toneMapping: 'neutral', sky: 'realistic' };
+
+/** Keeps the lighting settings `values` in the page's local storage before the editor loads (call it before openEditor; every page of the test reads them). */
+export async function setLightingSettings(page: Page, values: LightingValues): Promise<void> {
+  await page.addInitScript(([key, value]) => { window.localStorage.setItem(key, value); }, ['sweethome3d.lighting', JSON.stringify(values)]);
+}
+
+// Runs in the page: resolves when no environment map of the 3D view's lighting waits for its throttle (150 ms after the last one) and two frames were drawn after it.
+const SKY_SETTLED = `
+  new Promise((resolve) => {
+    const lighting = window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView().lighting;
+    const frames = (count, then) => requestAnimationFrame(() => (count > 1 ? frames(count - 1, then) : then()));
+    const wait = () => (lighting.isEnvironmentPending() ? requestAnimationFrame(wait) : frames(2, resolve));
+    frames(2, wait);
+  })`;
+
+/**
+ * Sets the home's compass to `place` (Madrid by default) and both cameras' time to the UTC fields of `iso` ("2026-06-21T12:00": the wall time of the place, as
+ * the cameras hold it), and returns when the sky of that time is drawn.
+ */
+export async function setSkyClock(page: Page, iso: string, place: Place = MADRID): Promise<void> {
+  const time = Date.parse(`${iso}Z`);
+  if (Number.isNaN(time)) {
+    throw new Error(`setSkyClock: not a date and time: ${iso}`);
+  }
+  await page.evaluate(`(() => {
+    const home = window.application.getHomes()[0];
+    const compass = home.getCompass();
+    compass.setLatitude(${place.latitude} * Math.PI / 180);
+    compass.setLongitude(${place.longitude} * Math.PI / 180);
+    compass.setTimeZone(${JSON.stringify(place.timeZone)});
+    compass.setNorthDirection(${place.northDirection});
+    home.getTopCamera().setTime(${time});
+    home.getObserverCamera().setTime(${time});
+  })()`);
+  await page.evaluate(SKY_SETTLED);
+}

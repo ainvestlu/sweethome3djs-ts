@@ -6,7 +6,7 @@ import { test, expect, type Browser, type BrowserContext, type Page } from '@pla
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
+import { BUILD_HOME, LOAD_ALL, MEDIUM, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const PIXELS_DIR = path.join(__dirname, 'fixtures', 'scene-pixels');
 
@@ -17,7 +17,10 @@ async function openBuilt(browser: Browser, baseURL: string | undefined, ratio: n
   contexts.push(context);
   const page = await context.newPage();
   const guards = await attachGuards(page, EN_404_PATHS);
+  // Medium (ruling P-F10): Low draws at a ratio of 1
+  await setLightingSettings(page, MEDIUM);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);

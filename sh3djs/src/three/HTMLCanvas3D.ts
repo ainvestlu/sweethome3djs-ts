@@ -63,6 +63,7 @@ class HTMLCanvas3D {
     /** The picture of the last pick (the number of the object drawn at each pixel), kept, as the base keeps its own, until the view changes: a mouse that moves over a view that does not change draws once. */
     private pickImage: HTMLCanvas3D.PickImage | null = null;
     private viewInverse: Float32Array = mat4.create();
+    private lighting: HomeLighting | null = null;
 
     public constructor(canvasId: string | HTMLCanvasElement, offscreen?: boolean) {
         this.offscreen = offscreen === true;
@@ -168,7 +169,7 @@ class HTMLCanvas3D {
             width = this.canvas.width;
             height = this.canvas.height;
         }
-        const ratio = visible ? HTMLCanvas3D.screenRatio() : 1;
+        const ratio = visible ? this.screenRatio() : 1;
         this.shown = visible;
         if (this.viewportWidth !== width || this.viewportHeight !== height || this.pixelRatio !== ratio) {
             const ratioChanged = this.pixelRatio !== ratio;
@@ -186,6 +187,54 @@ class HTMLCanvas3D {
                 this.repaint();
             }
         }
+    }
+
+    /**
+     * Lights the view with <code>lighting</code> (the home's sun, moon and sky; call it before {@link #setScene}): the materials become physical, the graph's own
+     * lights are not built, the level of Auto is the one of this graphics card (section 8 of the lighting design), the background pass draws the realistic sky when
+     * the lighting uses it, and the pixel ratio is 1 at Low. <code>null</code> gives the view its own lighting back.
+     */
+    public setLighting(lighting: HomeLighting | null): void {
+        if (this.lighting != null && this.lighting !== lighting) {
+            this.lighting.release();
+        }
+        this.lighting = lighting;
+        this.materials.setPhysical(lighting != null);
+        this.threeScene.setSceneLights(lighting == null);
+        if (lighting != null) {
+            lighting.configure(this.renderer, this.threeScene, this.materials);
+            lighting.setAutoLevel(this.autoLevel());
+        } else {
+            this.configure(this.renderer);
+        }
+        this.updateViewportSize();
+        this.repaint();
+    }
+
+    /**
+     * Returns what the renderer did (a test reading, ruling P-F8): the programs it compiled, the shadow maps drawn again and the environment maps made by the
+     * lighting, and the textures it holds.
+     */
+    public getRenderInfo(): HTMLCanvas3D.RenderInfo {
+        const info = this.renderer.info;
+        return {
+            programs: info.programs != null ? info.programs.length : 0,
+            shadowUpdates: this.lighting != null ? this.lighting.getShadowUpdates() : 0,
+            environmentMaps: this.lighting != null ? this.lighting.getEnvironmentMaps() : 0,
+            textures: info.memory.textures
+        };
+    }
+
+    /**
+     * Returns the level of Auto for this graphics card (section 8): the renderer's unmasked name (else its masked one), the processor's cores and the largest texture.
+     */
+    private autoLevel(): LightingSettings.Level {
+        const gl = this.gl;
+        const debug = gl.getExtension("WEBGL_debug_renderer_info");
+        const name: unknown = debug != null ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        const maxTextureSize: unknown = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+        const cores = typeof navigator !== "undefined" && typeof navigator.hardwareConcurrency === "number" ? navigator.hardwareConcurrency : 1;
+        return LightingSettings.autoLevel(typeof name === "string" ? name : "", cores, typeof maxTextureSize === "number" ? maxTextureSize : 0);
     }
 
     /**
@@ -295,6 +344,13 @@ class HTMLCanvas3D {
      */
     public clear(): void {
         this.threeScene.dispose();
+        if (this.lighting != null) {
+            // the lighting goes with the home: the view, usable again, has its own
+            this.lighting.release();
+            this.lighting = null;
+            this.materials.setPhysical(false);
+            this.threeScene.setSceneLights(true);
+        }
         this.textures.dispose();
         for (const side of Object.keys(this.flats)) {
             this.flats[side].dispose();
@@ -477,6 +533,9 @@ class HTMLCanvas3D {
      * Asks for a frame when the browser gives the graphics context back after losing it: Three.js builds its buffers and textures again by itself.
      */
     private readonly restored = (): void => {
+        if (this.lighting != null) {
+            this.lighting.contextRestored();
+        }
         this.repaint();
     };
 
@@ -521,10 +580,10 @@ class HTMLCanvas3D {
     }
 
     /**
-     * Returns the device pixels the screen has for a CSS pixel, up to 2 (a canvas of a phone's 3 would cost more than it shows).
+     * Returns the device pixels the screen has for a CSS pixel, up to 2 (a canvas of a phone's 3 would cost more than it shows), and 1 at the lighting's Low quality.
      */
-    private static screenRatio(): number {
-        return Math.min(2, window.devicePixelRatio);
+    private screenRatio(): number {
+        return this.lighting != null && this.lighting.getQuality() === "low" ? 1 : Math.min(2, window.devicePixelRatio);
     }
 
     /**
@@ -589,9 +648,13 @@ class HTMLCanvas3D {
             // a frame asked for before a clear(), and nothing to show since: the canvas was blanked then
             return;
         }
-        if (this.shown && HTMLCanvas3D.screenRatio() !== this.pixelRatio) {
+        if (this.shown && this.screenRatio() !== this.pixelRatio) {
             // the window is on another screen: the canvas is made again at its ratio before the frame clears it
             this.updateViewportSize();
+        }
+        if (this.lighting != null) {
+            // first: the environment map it may make changes the renderer's target and clear colour
+            this.lighting.beforeRender(this.renderer, this.camera);
         }
         this.clearCanvas(this.renderer);
         const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
@@ -614,7 +677,21 @@ class HTMLCanvas3D {
             const backgroundInverse = mat4.invert(mat4.create(), backgroundTransform);
             if (backgroundInverse != null) {
                 this.setCamera(projection, backgroundTransform, backgroundInverse);
-                this.renderer.render(this.threeScene.background, this.camera);
+                if (this.lighting != null && this.lighting.usesSkyScene()) {
+                    // the realistic sky, then the background with its own sky hidden: its ground stays (ruling P-F5)
+                    this.renderer.render(this.lighting.getSkyScene(), this.camera);
+                    const sky = this.threeScene.getBackgroundSky();
+                    const shown = sky.map((mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): boolean => mesh.visible);
+                    for (const mesh of sky) {
+                        mesh.visible = false;
+                    }
+                    this.renderer.render(this.threeScene.background, this.camera);
+                    sky.forEach((mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, i: number): void => {
+                        mesh.visible = shown[i];
+                    });
+                } else {
+                    this.renderer.render(this.threeScene.background, this.camera);
+                }
             }
             // Reset depth buffer to draw the scene above background
             this.renderer.clearDepth();
@@ -632,6 +709,8 @@ namespace HTMLCanvas3D {
         toneMapping: number;
         toneMappingExposure: number;
         capabilities: {getMaxAnisotropy(): number};
+        shadowMap: {enabled: boolean; autoUpdate: boolean; needsUpdate: boolean};
+        info: {programs: unknown[] | null; memory: {textures: number}};
         setPixelRatio(ratio: number): void;
         setSize(width: number, height: number, updateStyle?: boolean): void;
         setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
@@ -643,6 +722,14 @@ namespace HTMLCanvas3D {
         setOpaqueSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
         setTransparentSort(sort: (a: ThreeTypes.RenderItem, b: ThreeTypes.RenderItem) => number): void;
         dispose(): void;
+    }
+
+    /** What the renderer did (ruling P-F8). */
+    export interface RenderInfo {
+        programs: number;
+        shadowUpdates: number;
+        environmentMaps: number;
+        textures: number;
     }
 
     /** The picture of a pick: the colour of each pixel (4 bytes, the first row is the bottom of the canvas), and the shapes the colours number. */

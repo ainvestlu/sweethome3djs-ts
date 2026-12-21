@@ -1,0 +1,359 @@
+/*
+ * ThreeSky.ts
+ *
+ * Written for sweethome3djs-ts (docs/FORK.md): the realistic sky of the home's 3D view, drawn by a shader (the gradient, the haze band, the sun and the moon with their
+ * halos, the stars), and the environment map that the sky lights the home with (the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md,
+ * section 5.1 "Sky" and "Sky light", ruling L-G and L-I; section 4.3, the stars, ruling L-F).
+ */
+
+/**
+ * The sky: a scene of one sphere around the background pass's camera, whose shader draws the sky the sky model gives (the colours of the table divided by the exposure,
+ * so that the tone mapping shows them as the table has them), and the environment map made from a second scene of the same gradient over the ground, with no sun.
+ */
+class ThreeSky {
+    /** The sky's scene, drawn by the background pass before the background when the home has no sky texture. */
+    public readonly scene: ThreeTypes.Scene;
+    private readonly skyMesh: ThreeTypes.Mesh;
+    private readonly skyMaterial: ThreeTypes.ShaderMaterial;
+    private readonly environmentScene: ThreeTypes.Scene;
+    private readonly environmentMesh: ThreeTypes.Mesh;
+    private readonly environmentMaterial: ThreeTypes.ShaderMaterial;
+    private generator: ThreeSky.Generator | null = null;
+    private generatorRenderer: HTMLCanvas3D.Renderer | null = null;
+    private environment: ThreeSky.Target | null = null;
+
+    public constructor() {
+        this.skyMaterial = new Three.ShaderMaterial({
+            uniforms: {
+                zenith: {value: new Three.Vector3()},
+                horizon: {value: new Three.Vector3()},
+                sunColor: {value: new Three.Vector3()},
+                sunDirection: {value: new Three.Vector3(0, 1, 0)},
+                sunVisible: {value: 0},
+                sunHalo: {value: ThreeSky.DAY_HALO},
+                moonDirection: {value: new Three.Vector3(0, -1, 0)},
+                moonIlluminated: {value: 0},
+                stars: {value: 0},
+                siderealAngle: {value: 0},
+                latitude: {value: 0},
+                north: {value: new Three.Vector3(0, 0, -1)},
+                east: {value: new Three.Vector3(1, 0, 0)},
+                exposure: {value: 1}
+            },
+            vertexShader: ThreeSky.VERTEX_SHADER,
+            fragmentShader: ThreeSky.skyShader(),
+            side: Three.DoubleSide,
+            depthWrite: false
+        });
+        this.skyMesh = new Three.Mesh(ThreeSky.sphere(ThreeSky.SKY_RADIUS), this.skyMaterial);
+        this.skyMesh.frustumCulled = false;
+        this.scene = new Three.Scene();
+        this.scene.add(this.skyMesh);
+        this.environmentMaterial = new Three.ShaderMaterial({
+            uniforms: {
+                zenith: {value: new Three.Vector3()},
+                horizon: {value: new Three.Vector3()},
+                ground: {value: new Three.Vector3()},
+                exposure: {value: 1}
+            },
+            vertexShader: ThreeSky.VERTEX_SHADER,
+            fragmentShader: ThreeSky.environmentShader(),
+            side: Three.DoubleSide,
+            depthWrite: false
+        });
+        this.environmentMesh = new Three.Mesh(ThreeSky.sphere(ThreeSky.ENVIRONMENT_RADIUS), this.environmentMaterial);
+        this.environmentMesh.frustumCulled = false;
+        this.environmentScene = new Three.Scene();
+        this.environmentScene.add(this.environmentMesh);
+    }
+
+    /**
+     * Sets the sky of the look <code>state</code>, the direction toward the sun <code>toSun</code>, the moon <code>moon</code> in the scene, the local sidereal angle
+     * <code>siderealAngle</code>, the latitude <code>latitude</code> (radians) and the north direction <code>northDirection</code> of the home's compass, which turn the stars.
+     */
+    public update(state: SkyModel.State, toSun: number[], moon: Astronomy.Moon, siderealAngle: number, latitude: number, northDirection: number): void {
+        const uniforms = this.skyMaterial.uniforms;
+        const sunElevation = Math.asin(Math.max(-1, Math.min(1, toSun[1]))) * 180 / Math.PI;
+        ThreeSky.set(uniforms.zenith.value, state.zenith);
+        ThreeSky.set(uniforms.horizon.value, state.horizon);
+        ThreeSky.set(uniforms.sunColor.value, state.sunColor);
+        ThreeSky.set(uniforms.sunDirection.value, toSun);
+        // the sun shows from -4 degrees, as its light does, fading in up to the horizon
+        uniforms.sunVisible.value = Math.max(0, Math.min(1, (sunElevation - ThreeSky.SUN_SHOWN_FROM) / -ThreeSky.SUN_SHOWN_FROM));
+        uniforms.sunHalo.value = ThreeSky.haloStrength(sunElevation);
+        ThreeSky.set(uniforms.moonDirection.value, moon.direction);
+        uniforms.moonIlluminated.value = moon.illuminated;
+        uniforms.stars.value = state.stars;
+        uniforms.siderealAngle.value = siderealAngle;
+        uniforms.latitude.value = latitude;
+        ThreeSky.set(uniforms.north.value, Astronomy.direction(0, 0, northDirection));
+        ThreeSky.set(uniforms.east.value, Astronomy.direction(0, Math.PI / 2, northDirection));
+        uniforms.exposure.value = state.exposure;
+        const environment = this.environmentMaterial.uniforms;
+        ThreeSky.set(environment.zenith.value, state.zenith);
+        ThreeSky.set(environment.horizon.value, state.horizon);
+        environment.exposure.value = state.exposure;
+    }
+
+    /**
+     * Makes the environment map of the sky set by the last {@link #update}, over a ground of radiance <code>groundColor</code> (linear RGB), drawn by
+     * <code>renderer</code> into a map of <code>size</code> (Three.js's <code>PMREMGenerator.fromScene</code>), and returns its texture. The previous map is disposed.
+     */
+    public makeEnvironment(renderer: HTMLCanvas3D.Renderer, groundColor: number[], size: number): ThreeTypes.Texture {
+        if (this.generator == null || this.generatorRenderer !== renderer) {
+            this.forget();
+            this.generator = ThreeSky.createGenerator(renderer);
+            this.generatorRenderer = renderer;
+        }
+        ThreeSky.set(this.environmentMaterial.uniforms.ground.value, groundColor);
+        const made = this.generator.fromScene(this.environmentScene, 0, ThreeSky.NEAR, ThreeSky.FAR, {size: size});
+        if (this.environment != null) {
+            this.environment.dispose();
+        }
+        this.environment = made;
+        return made.texture;
+    }
+
+    /**
+     * Disposes the environment map and the generator that made it: the graphics context they were made on was lost, or the renderer goes. The next
+     * {@link #makeEnvironment} makes both again.
+     */
+    public forget(): void {
+        if (this.environment != null) {
+            this.environment.dispose();
+            this.environment = null;
+        }
+        if (this.generator != null) {
+            this.generator.dispose();
+            this.generator = null;
+            this.generatorRenderer = null;
+        }
+    }
+
+    /**
+     * Disposes the environment map, its generator, and the materials and geometries of the two scenes.
+     */
+    public dispose(): void {
+        this.forget();
+        this.skyMaterial.dispose();
+        this.skyMesh.geometry.dispose();
+        this.environmentMaterial.dispose();
+        this.environmentMesh.geometry.dispose();
+    }
+
+    private static set(vector: unknown, values: ArrayLike<number>): void {
+        if (vector instanceof Three.Vector3) {
+            vector.set(values[0], values[1], values[2]);
+        }
+    }
+
+    /** Returns a sphere of <code>radius</code> around the origin, 48 parts around and 24 from pole to pole, its positions alone (the shaders read the direction). */
+    private static sphere(radius: number): ThreeTypes.BufferGeometry {
+        const around = 48;
+        const down = 24;
+        const positions: number[] = [];
+        const indices: number[] = [];
+        for (let j = 0; j <= down; j++) {
+            const polar = j * Math.PI / down;
+            for (let i = 0; i <= around; i++) {
+                const azimuth = i * 2 * Math.PI / around;
+                positions.push(radius * Math.sin(polar) * Math.cos(azimuth), radius * Math.cos(polar), radius * Math.sin(polar) * Math.sin(azimuth));
+            }
+        }
+        for (let j = 0; j < down; j++) {
+            for (let i = 0; i < around; i++) {
+                const a = j * (around + 1) + i;
+                const b = a + around + 1;
+                indices.push(a, b, a + 1, a + 1, b, b + 1);
+            }
+        }
+        const geometry = new Three.BufferGeometry();
+        geometry.setAttribute("position", new Three.BufferAttribute(new Float32Array(positions), 3));
+        geometry.setIndex(new Three.BufferAttribute(new Uint16Array(indices), 1));
+        return geometry;
+    }
+
+    /** Returns <code>value</code> as a GLSL float literal. */
+    private static float(value: number): string {
+        return value.toFixed(8);
+    }
+
+    /** The constants of the shaders, defined with the values of this class. */
+    private static defines(): string {
+        const linearMoon = SkyModel.linearColor(SkyModel.MOON_COLOR).map(ThreeSky.float).join(", ");
+        return [["SUN_RADIUS", ThreeSky.SUN_RADIUS], ["SUN_RADIANCE", ThreeSky.SUN_RADIANCE], ["SUN_HALO_WIDTH", ThreeSky.SUN_HALO_WIDTH],
+            ["MOON_RADIUS", ThreeSky.MOON_RADIUS], ["MOON_RADIANCE", ThreeSky.MOON_RADIANCE], ["MOON_HALO_WIDTH", ThreeSky.MOON_HALO_WIDTH],
+            ["MOON_HALO_STRENGTH", ThreeSky.MOON_HALO_STRENGTH], ["MOON_DIMMING", ThreeSky.MOON_DIMMING], ["STAR_GRID", ThreeSky.STAR_GRID],
+            ["STAR_PROBABILITY", ThreeSky.STAR_PROBABILITY], ["STAR_RADIUS", ThreeSky.STAR_RADIUS], ["STAR_MINIMUM", ThreeSky.STAR_MINIMUM]]
+            .map((define: (string | number)[]): string => "#define " + define[0] + " " + ThreeSky.float(Number(define[1])) + "\n").join("")
+            + "#define MOON_COLOR vec3(" + linearMoon + ")\n";
+    }
+
+    /** The gradient of the sky, shared by the two shaders: the horizon's colour up to the haze band, then the zenith's with the exponent on the height. */
+    private static gradient(): string {
+        return "#define HAZE_BAND " + ThreeSky.float(ThreeSky.HAZE_BAND) + "\n"
+            + "#define GRADIENT_EXPONENT " + ThreeSky.float(ThreeSky.GRADIENT_EXPONENT) + "\n"
+            + "uniform vec3 zenith;\nuniform vec3 horizon;\nuniform float exposure;\nvarying vec3 vDirection;\n"
+            + "vec3 gradient(vec3 d) {\n"
+            + "  float band = sin(HAZE_BAND);\n"
+            + "  float height = clamp((d.y - band) / (1.0 - band), 0.0, 1.0);\n"
+            + "  return mix(horizon, zenith, pow(height, GRADIENT_EXPONENT));\n"
+            + "}\n";
+    }
+
+    private static skyShader(): string {
+        return ThreeSky.defines() + ThreeSky.gradient()
+            + "uniform vec3 sunColor;\nuniform vec3 sunDirection;\nuniform float sunVisible;\nuniform float sunHalo;\n"
+            + "uniform vec3 moonDirection;\nuniform float moonIlluminated;\nuniform float stars;\nuniform float siderealAngle;\nuniform float latitude;\n"
+            + "uniform vec3 north;\nuniform vec3 east;\n"
+            + "float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453123); }\n"
+            // the point of a face of the cube of side 2 at the coordinates uv of the face
+            + "vec3 onCube(float face, vec2 uv) {\n"
+            + "  if (face < 0.5) return vec3(1.0, uv);\n"
+            + "  if (face < 1.5) return vec3(-1.0, uv);\n"
+            + "  if (face < 2.5) return vec3(uv.x, 1.0, uv.y);\n"
+            + "  if (face < 3.5) return vec3(uv.x, -1.0, uv.y);\n"
+            + "  if (face < 4.5) return vec3(uv, 1.0);\n"
+            + "  return vec3(uv, -1.0);\n"
+            + "}\n"
+            // the light of the star of the cell of the cube grid the celestial direction c is in, if the cell has one
+            + "float starLight(vec3 c) {\n"
+            + "  vec3 a = abs(c);\n"
+            + "  float face;\n"
+            + "  vec2 uv;\n"
+            + "  if (a.x >= a.y && a.x >= a.z) { face = c.x > 0.0 ? 0.0 : 1.0; uv = c.yz / a.x; }\n"
+            + "  else if (a.y >= a.z) { face = c.y > 0.0 ? 2.0 : 3.0; uv = c.xz / a.y; }\n"
+            + "  else { face = c.z > 0.0 ? 4.0 : 5.0; uv = c.xy / a.z; }\n"
+            + "  vec2 cell = floor((uv * 0.5 + 0.5) * STAR_GRID);\n"
+            + "  vec3 seed = vec3(cell, face);\n"
+            + "  if (hash(seed) >= STAR_PROBABILITY) return 0.0;\n"
+            + "  vec2 place = (cell + 0.2 + 0.6 * vec2(hash(seed + 17.31), hash(seed + 41.77))) / STAR_GRID * 2.0 - 1.0;\n"
+            + "  vec3 star = normalize(onCube(face, place));\n"
+            + "  float magnitude = hash(seed + 73.13);\n"
+            + "  float brightness = mix(STAR_MINIMUM, 1.0, magnitude * magnitude);\n"
+            + "  return brightness * (1.0 - smoothstep(STAR_RADIUS, STAR_RADIUS * 1.4, length(normalize(c) - star)));\n"
+            + "}\n"
+            // the direction d of the scene in the frame of the stars: its north, east and up parts, tilted by the latitude onto the pole, turned by the sidereal angle
+            + "vec3 celestial(vec3 d) {\n"
+            + "  float n = dot(d, north);\n"
+            + "  float west = -dot(d, east);\n"
+            + "  float x = -n * sin(latitude) + d.y * cos(latitude);\n"
+            + "  float z = n * cos(latitude) + d.y * sin(latitude);\n"
+            + "  return vec3(cos(siderealAngle) * x + sin(siderealAngle) * west, sin(siderealAngle) * x - cos(siderealAngle) * west, z);\n"
+            + "}\n"
+            + "void main() {\n"
+            + "  vec3 d = normalize(vDirection);\n"
+            + "  vec3 sky = gradient(d);\n"
+            + "  float sunChord = length(d - sunDirection);\n"
+            + "  float sunAngle = 2.0 * asin(min(sunChord * 0.5, 1.0));\n"
+            + "  sky += sunColor * (sunHalo * sunVisible * exp(-sunAngle / SUN_HALO_WIDTH));\n"
+            + "  vec3 radiance = sky / exposure;\n"
+            + "  float moonUp = step(0.0, moonDirection.y);\n"
+            + "  float moonChord = length(d - moonDirection);\n"
+            + "  float moonAngle = 2.0 * asin(min(moonChord * 0.5, 1.0));\n"
+            + "  radiance += MOON_COLOR * (MOON_HALO_STRENGTH * moonIlluminated * moonUp * exp(-moonAngle / MOON_HALO_WIDTH));\n"
+            + "  if (d.y > 0.0) {\n"
+            + "    vec3 behind = radiance;\n"
+            + "    if (stars > 0.0) {\n"
+            + "      float dimmed = 1.0 - moonIlluminated * moonUp * max(0.0, 1.0 - moonAngle / MOON_DIMMING);\n"
+            + "      float risen = smoothstep(0.0, 2.0 * sin(HAZE_BAND), d.y);\n"
+            + "      radiance += vec3(starLight(celestial(d)) * stars * dimmed * risen / exposure);\n"
+            + "    }\n"
+            + "    if (sunChord < SUN_RADIUS) {\n"
+            + "      radiance = mix(radiance, sunColor * (SUN_RADIANCE / exposure), sunVisible);\n"
+            + "    }\n"
+            + "    if (moonUp > 0.0 && moonChord < MOON_RADIUS) {\n"
+            // the visible half of the moon, a sphere lit by the sun: its normal at this point of the disc
+            + "      vec3 across = (d - moonDirection * dot(d, moonDirection)) / MOON_RADIUS;\n"
+            + "      vec3 normal = across - moonDirection * sqrt(max(0.0, 1.0 - dot(across, across)));\n"
+            + "      radiance = behind + vec3(MOON_RADIANCE * max(dot(normal, sunDirection), 0.0));\n"
+            + "    }\n"
+            + "  }\n"
+            + "  gl_FragColor = vec4(radiance, 1.0);\n"
+            + "  #include <tonemapping_fragment>\n"
+            + "  #include <colorspace_fragment>\n"
+            + "}\n";
+    }
+
+    private static environmentShader(): string {
+        return ThreeSky.gradient()
+            + "uniform vec3 ground;\n"
+            + "void main() {\n"
+            + "  vec3 d = normalize(vDirection);\n"
+            + "  gl_FragColor = vec4(d.y >= 0.0 ? gradient(d) / exposure : ground, 1.0);\n"
+            + "}\n";
+    }
+
+    private static readonly VERTEX_SHADER: string = "varying vec3 vDirection;\n"
+        + "void main() {\n"
+        + "  vDirection = position;\n"
+        + "  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n"
+        + "}\n";
+}
+
+namespace ThreeSky {
+    const TO_RADIANS = Math.PI / 180;
+
+    /** The radius of the sky's sphere: inside the background pass's far plane (1). */
+    export const SKY_RADIUS = 0.95;
+    /** The radius of the environment's sphere, and the planes of the cube camera that draws it. */
+    export const ENVIRONMENT_RADIUS = 10;
+    export const NEAR = 0.1;
+    export const FAR = 100;
+
+    /** The gradient: the exponent on the height, and the band at the horizon that has the horizon's colour (section 5.1). */
+    export const GRADIENT_EXPONENT = 0.6;
+    export const HAZE_BAND = 3 * TO_RADIANS;
+    /** The sun's disc: its drawn radius and its radiance before the exposure divides it (section 5.1). */
+    export const SUN_RADIUS = 0.5 * TO_RADIANS;
+    export const SUN_RADIANCE = 40;
+    /** The sun's halo: its width (an exponential falloff), its strength by day and below 6 degrees (section 5.1). */
+    export const SUN_HALO_WIDTH = 12 * TO_RADIANS;
+    export const DAY_HALO = 0.25;
+    export const LOW_HALO = 0.6;
+    /** The sun elevations (degrees) between which the halo goes from its low strength to its day strength (ruling of Task 2: a ramp, no jump at 6 degrees). */
+    export const LOW_HALO_BELOW = 6;
+    export const DAY_HALO_FROM = 10;
+    /** The sun elevation (degrees) from which the sun shows, as its light (section 5.1). */
+    export const SUN_SHOWN_FROM = -4;
+    /** The moon's disc: its drawn radius and its radiance (section 5.1); its faint halo (ruling of Task 2). */
+    export const MOON_RADIUS = 0.6 * TO_RADIANS;
+    export const MOON_RADIANCE = 1.2;
+    export const MOON_HALO_WIDTH = 4 * TO_RADIANS;
+    export const MOON_HALO_STRENGTH = 0.08;
+    /** The angle around the moon within which it dims the stars (section 4.3). */
+    export const MOON_DIMMING = 15 * TO_RADIANS;
+    /** The stars (section 4.3): a cube grid of STAR_GRID x STAR_GRID cells a face, a star in a part of them (about 2 500 in all), their drawn radius and the light of the faintest. */
+    export const STAR_GRID = 48;
+    export const STAR_PROBABILITY = 0.18;
+    export const STAR_RADIUS = 0.12 * TO_RADIANS;
+    export const STAR_MINIMUM = 0.35;
+
+    /**
+     * Returns the strength of the sun's halo at the sun elevation <code>sunElevation</code> (degrees): 0.6 below 6 degrees, 0.25 by day from 10 degrees, linear between.
+     */
+    export function haloStrength(sunElevation: number): number {
+        const f = Math.max(0, Math.min(1, (sunElevation - LOW_HALO_BELOW) / (DAY_HALO_FROM - LOW_HALO_BELOW)));
+        return LOW_HALO + (DAY_HALO - LOW_HALO) * f;
+    }
+
+    /** What makes environment maps: Three.js's <code>PMREMGenerator</code>. */
+    export interface Generator {
+        fromScene(scene: ThreeTypes.Scene, sigma: number, near: number, far: number, options: {size: number}): Target;
+        dispose(): void;
+    }
+
+    /** An environment map: the render target that holds it. */
+    export interface Target {
+        texture: ThreeTypes.Texture;
+        dispose(): void;
+    }
+
+    /** Makes the generator of a renderer, which must be Three.js's: a seam for the tests, which have no WebGL. */
+    export let createGenerator = (renderer: HTMLCanvas3D.Renderer): Generator => {
+        if (renderer instanceof Three.WebGLRenderer) {
+            return new Three.PMREMGenerator(renderer);
+        }
+        throw new Error("The environment map needs a WebGLRenderer");
+    };
+}

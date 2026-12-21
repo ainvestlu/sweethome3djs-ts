@@ -19,7 +19,7 @@ import path from 'node:path';
 import { DEV_PORT } from './support/constants';
 import { copyHomeFixture } from './support/home-fixture';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, openEditor, setCamera } from './support/scene-page';
+import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, LOW, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
 if (RUN_DIR === undefined || RUN_DIR === '') {
@@ -114,11 +114,14 @@ async function expectPixels(page: Page, name: string): Promise<void> {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 632 });
+  // the lighting plan, Task 2: the pictures are taken at Low, in Madrid at noon on 21 June 2026 (setSkyClock after the editor opens)
+  await setLightingSettings(page, LOW);
 });
 
 test('a built home with doors, windows, rooms, a textured floor, a polyline, a dimension line, a label and a sofa draws the same pixels', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);
   await page.evaluate(LOAD_ALL);
@@ -139,6 +142,7 @@ test('a built home with doors, windows, rooms, a textured floor, a polyline, a d
 test('a second built home draws, through its glass, the same pixels', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_GLASS);
   await page.evaluate(LOAD_ALL);
@@ -161,6 +165,7 @@ test('a second built home draws, through its glass, the same pixels', async ({ p
 test('a mirrored, rotated and resized piece draws the same pixels', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await openEditor(page);
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_PIECE);
   await page.evaluate(LOAD_ALL);
@@ -181,6 +186,7 @@ test('the home saved by bb90e71 draws the same pixels', async ({ page }) => {
     await dialog.locator('.home-list .item', { hasText: FIXTURE_NAME }).click();
     await dialog.locator('.dialog-ok-button').click();
     await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getName())).toBe(FIXTURE_NAME);
+    await setSkyClock(page, '2026-06-21T12:00');
     await page.evaluate(LOAD_ALL);
     const bounds = await page.evaluate<number[]>(`(() => {
       const walls = window.application.getHomes()[0].getWalls();

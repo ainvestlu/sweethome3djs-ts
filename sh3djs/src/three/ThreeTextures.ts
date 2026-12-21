@@ -112,6 +112,62 @@ class ThreeTextures {
     }
 
     /**
+     * Returns <code>true</code> if <code>texture</code> is a cutout (the lighting design, section 5.2; ruling L-R): its image, which the texture manager marked
+     * transparent, has a binary alpha, 95 % of its alpha values below 0.1 or above 0.9, measured once per image on a 64 x 64 copy of it. An image not marked
+     * transparent is not one (ruling P-F24: it is not measured), nor an image still loading (measured once it is there), nor one the page may not read back
+     * (a canvas the browser refuses to read).
+     */
+    public isCutout(texture: ThreeTypes.Texture): boolean {
+        for (const entry of this.entries) {
+            for (const use of entry.uses) {
+                if (use.texture === texture) {
+                    if (entry.loading || !("transparent" in entry.image && entry.image.transparent === true)) {
+                        return false;
+                    }
+                    if (entry.cutout == null) {
+                        entry.cutout = ThreeTextures.measureCutout(entry.image);
+                    }
+                    return entry.cutout;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The side of the copy of an image whose alpha values are measured. */
+    public static readonly CUTOUT_SIZE: number = 64;
+
+    /**
+     * Returns <code>true</code> if 95 % of the alpha values of a 64 x 64 copy of <code>image</code> are below 0.1 or above 0.9 (of 255: below 25.5 or above 229.5),
+     * <code>false</code> when the copy cannot be made or read.
+     */
+    private static measureCutout(image: Appearance3D.TextureImage): boolean {
+        const size = ThreeTextures.CUTOUT_SIZE;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const context = canvas.getContext("2d");
+        if (context == null) {
+            return false;
+        }
+        let alpha: Uint8ClampedArray;
+        try {
+            context.drawImage(image, 0, 0, size, size);
+            alpha = context.getImageData(0, 0, size, size).data;
+        } catch (ex) {
+            // an image of another origin taints the canvas, which then refuses to be read
+            return false;
+        }
+        let binary = 0;
+        for (let i = 3; i < alpha.length; i += 4) {
+            if (alpha[i] < 25.5 || alpha[i] > 229.5) {
+                binary++;
+            }
+        }
+        return binary >= 0.95 * size * size;
+    }
+
+    /**
      * Returns <code>true</code> if every image that textures show is ready to be drawn.
      */
     public isLoadingCompleted(): boolean {
@@ -143,7 +199,7 @@ class ThreeTextures {
     }
 
     private createEntry(image: Appearance3D.TextureImage): ThreeTextures.Entry {
-        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null};
+        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null, cutout: null};
         this.entries.push(entry);
         if (image.width === 0) {
             // The image is still loading (or has no source yet: ModelLoader gives the image to the appearance, then its source): its textures are uploaded once it is there
@@ -205,11 +261,13 @@ namespace ThreeTextures {
         count: number;
     }
 
-    /** What the textures keep of an image: the textures made from it, and the listener that waits for it while it loads. */
+    /** What the textures keep of an image: the textures made from it, the listener that waits for it while it loads, and whether it is a cutout. */
     export interface Entry {
         image: Appearance3D.TextureImage;
         uses: Use[];
         loading: boolean;
         onload: (() => void) | null;
+        /** Whether the image is a cutout, once measured. */
+        cutout: boolean | null;
     }
 }

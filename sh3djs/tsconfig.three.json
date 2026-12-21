@@ -24,9 +24,13 @@
     "src/core/types/sweethome3djs.d.ts",
     "src/types/three-global.d.ts",
     "src/three/Astronomy.ts",
+    "src/three/SkyModel.ts",
+    "src/three/LightingSettings.ts",
     "src/three/ThreeTextures.ts",
     "src/three/ThreeMaterials.ts",
     "src/three/ThreeScene.ts",
+    "src/three/ThreeSky.ts",
+    "src/three/HomeLighting.ts",
     "src/three/HTMLCanvas3D.ts"
   ]
 }

@@ -10,11 +10,15 @@
  * value that changes the drawing (its class, colours, shininess, transparency, side, texture and its transformation, depth bias), meshes that need the same
  * share one material, and a material is never changed after it was made. A change of an appearance gives the mesh the pooled material of its new values
  * (copy on write); a material and its texture are freed when the last mesh that uses it goes. The mesh is known once {@link #bind(Mesh | LineSegments)} was called.
+ * In the physical mode (the home's 3D view, the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, section 5.2, ruling L-A) the lit materials are
+ * Three.js's <code>MeshStandardMaterial</code>, with the roughness and the metalness of {@link ThreeMaterials#surface}; out of it (the model preview, the plan icons)
+ * they are today's Phong and Lambert materials.
  */
 class ThreeMaterials {
     private readonly textures: ThreeTextures;
     private ambientLight: number[] = [0, 0, 0];
     private ignoreShininess = false;
+    private physical = false;
     private pool: Record<string, ThreeMaterials.Shared> = {};
     private entries: Record<number, ThreeMaterials.Entry> = {};
     private unbound: ThreeMaterials.Entry[] = [];
@@ -41,8 +45,9 @@ class ThreeMaterials {
      * tone mapped (a triangle shape with <code>toneMapping = false</code>, a polyline or a label, is not lit and shows its colour as it is, as the sky, which has no normals, and the lines do; the ground of the horizon is lit as the ground of the home is, so that they meet with no seam).
      */
     public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false, toneMapping = true): ThreeMaterials.Surface {
-        const made = this.resolve(appearance, geometry, depthBias, toneMapping, null);
-        this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null});
+        const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, ThreeMaterials.OUTDOORS);
+        this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
+            tag: ThreeMaterials.OUTDOORS});
         return made.shared.material;
     }
 
@@ -108,6 +113,84 @@ class ThreeMaterials {
     }
 
     /**
+     * Sets whether the lit materials are physical ones (<code>MeshStandardMaterial</code>, section 5.2) or today's Phong and Lambert ones.
+     */
+    public setPhysical(physical: boolean): void {
+        if (this.physical !== physical) {
+            this.physical = physical;
+            for (const entry of this.all()) {
+                this.assign(entry);
+            }
+        }
+    }
+
+    /**
+     * Sets the room tag of <code>mesh</code> (the lighting design, section 7: a room's number, 0 or more, <code>-1</code> outdoors, <code>-2</code> lit by every lamp):
+     * the light of the sky reaches a physical material of a room's tag at the interior fill (ruling P-F6). A mesh the materials do not know changes nothing.
+     */
+    public setRoomTag(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, tag: number): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined && entry.tag !== tag) {
+            entry.tag = tag;
+            this.assign(entry);
+        }
+    }
+
+    /**
+     * Returns the roughness and the metalness of the physical material of <code>appearance</code>, from the first rule of the lighting design's table that matches
+     * (section 5.2): a transparency above 0 is glass (0.05, 0); a name with a word of glass (0.05, 0), of metal (0.3, 0.85) or of lacquer (0.3, 0); metal by its numbers
+     * (an average specular of 0.6 or more, an average diffuse below 0.5 and a shininess of 60 or more: 0.3, 0.85); lacquer by its numbers (a shininess of 100 or more and
+     * an average specular of 0.4 or more: 0.35, 0); anything else (fabric, paint, wood, plaster) 0.85, 0. <code>ignoreShininess</code> keeps the transparency and the
+     * name rules only. A name matches by whole words (ruling P-F19): the name is split on what is not a letter, in lower case with its accents taken off, and a word
+     * must be one of a rule's words, or begin with one of its prefixes (metal, chrom, alumin, polish), so that "Environment" is not iron nor "plaque" lacquer.
+     */
+    public static surface(appearance: Appearance3D, ignoreShininess: boolean): ThreeMaterials.SurfaceValues {
+        const transparency = appearance.getTransparency();
+        if (transparency != null && transparency > 0) {
+            return ThreeMaterials.GLASS;
+        }
+        const name = appearance.getName();
+        const words = name !== undefined
+            ? name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/)
+            : [];
+        for (const rule of ThreeMaterials.NAME_RULES) {
+            for (const word of words) {
+                if (rule.words.indexOf(word) >= 0 || rule.prefixes.some((prefix: string): boolean => word.indexOf(prefix) === 0)) {
+                    return rule.surface;
+                }
+            }
+        }
+        if (!ignoreShininess) {
+            const specular = ThreeMaterials.average(appearance.getSpecularColor(), 0);
+            const diffuse = ThreeMaterials.average(appearance.getDiffuseColor(), 1);
+            const shininess = appearance.getShininess();
+            const shine = shininess !== undefined ? shininess : 0;
+            if (specular >= 0.6 && diffuse < 0.5 && shine >= 60) {
+                return ThreeMaterials.METAL;
+            } else if (shine >= 100 && specular >= 0.4) {
+                return {roughness: 0.35, metalness: 0};
+            }
+        }
+        return {roughness: 0.85, metalness: 0};
+    }
+
+    /** Returns the average of the three parts of <code>color</code>, or <code>missing</code> when it is not set (no diffuse colour is white, no specular colour none). */
+    private static average(color: ArrayLike<number> | undefined, missing: number): number {
+        return color !== undefined ? (color[0] + color[1] + color[2]) / 3 : missing;
+    }
+
+    private static readonly GLASS: ThreeMaterials.SurfaceValues = {roughness: 0.05, metalness: 0};
+    private static readonly METAL: ThreeMaterials.SurfaceValues = {roughness: 0.3, metalness: 0.85};
+
+    /** The name rules of section 5.2, in their order: the words a name may hold, and the prefixes a word may begin with. */
+    private static readonly NAME_RULES: {words: string[]; prefixes: string[]; surface: ThreeMaterials.SurfaceValues}[] = [
+        {words: ["glass", "verre", "vidrio", "mirror", "espejo", "miroir"], prefixes: [], surface: ThreeMaterials.GLASS},
+        {words: ["chrome", "steel", "inox", "acier", "acero", "alu", "gold", "silver", "brass", "copper", "iron"], prefixes: ["metal", "chrom", "alumin"],
+            surface: ThreeMaterials.METAL},
+        {words: ["varnish", "lacquer", "laque", "barniz", "gloss", "polished", "ceramic", "porcelain"], prefixes: ["polish"], surface: {roughness: 0.3, metalness: 0}}
+    ];
+
+    /**
      * Returns how <code>mesh</code> is drawn now (its side, and what its geometry must hold: see {@link ThreeMaterials#orientation}).
      */
     public orientationOf(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): ThreeMaterials.Orientation {
@@ -117,7 +200,7 @@ class ThreeMaterials {
             return {side: Three.FrontSide, negated: false, doubled: false};
         }
         return ThreeMaterials.orientation(entry.appearance.getCullFace(), entry.appearance.isBackFaceNormalFlip(),
-            entry.kind === "phong" || entry.kind === "lambert", mesh.matrixWorld.determinant() < 0);
+            ThreeMaterials.isLitKind(entry.kind), mesh.matrixWorld.determinant() < 0);
     }
 
     /**
@@ -146,7 +229,12 @@ class ThreeMaterials {
      */
     public isLit(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): boolean {
         const entry = this.entryOf(mesh);
-        return entry !== undefined && (entry.kind === "phong" || entry.kind === "lambert");
+        return entry !== undefined && ThreeMaterials.isLitKind(entry.kind);
+    }
+
+    /** Returns <code>true</code> for the classes of the lit materials. */
+    private static isLitKind(kind: ThreeMaterials.Kind): boolean {
+        return kind === "phong" || kind === "lambert" || kind === "standard";
     }
 
     /**
@@ -202,6 +290,9 @@ class ThreeMaterials {
             return "line";
         }
         // A line is lit as the base lit it (HTMLCanvas3D.js 778-780: its normalBuffer is undefined, which is not null), with the normal (1, 1, 1) of the shader (91-103)
+        if (this.physical) {
+            return "standard";
+        }
         const specular = appearance.getSpecularColor();
         return !this.ignoreShininess && specular !== undefined && appearance.getShininess() !== undefined
             && specular[0] > 0 && specular[1] > 0 && specular[2] > 0
@@ -232,8 +323,38 @@ class ThreeMaterials {
 
     private static readonly FRESNEL_LINE = "vec3 F = F_Schlick( specularColor, 1.0, dotVH );";
 
-    private static instantiate(kind: ThreeMaterials.Kind): ThreeMaterials.Surface {
+    /**
+     * Gives a physical material its room tag (the uniform <code>roomTag</code>) and the interior fill (ruling P-F6): after the chunk that gathers the light of the
+     * environment map (<code>lights_fragment_maps</code>), its irradiance and its radiance are scaled by <code>SkyModel.INTERIOR_FILL</code> when the tag is a room's (0 or
+     * more), by 1 outdoors (-1) and for the doors and windows (-2). Three.js gives every material of this class the environment's intensity of the scene
+     * (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750), so the fill is applied in the shader. Every tag has the same program (the tag is a uniform);
+     * a Three.js whose shader lacks the chunks stops here.
+     */
+    private static withRoomTag(material: ThreeTypes.MeshStandardMaterial, tag: number): ThreeTypes.MeshStandardMaterial {
+        const roomTag = {value: tag};
+        material.onBeforeCompile = (shader: ThreeMaterials.ShaderSource): void => {
+            for (const chunk of [ThreeMaterials.COMMON_CHUNK, ThreeMaterials.MAPS_CHUNK]) {
+                if (shader.fragmentShader.indexOf(chunk) < 0) {
+                    throw new Error("The physical shader has no " + chunk + " to patch");
+                }
+            }
+            shader.uniforms.roomTag = roomTag;
+            shader.fragmentShader = shader.fragmentShader
+                .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK + "\nuniform float roomTag;")
+                .split(ThreeMaterials.MAPS_CHUNK).join(ThreeMaterials.MAPS_CHUNK
+                    + "\nfloat indirectScale = roomTag > -0.5 ? " + SkyModel.INTERIOR_FILL.toFixed(3) + " : 1.0;\niblIrradiance *= indirectScale;\nradiance *= indirectScale;");
+        };
+        material.customProgramCacheKey = (): string => "standard-room-tag";
+        return material;
+    }
+
+    private static readonly COMMON_CHUNK = "#include <common>";
+    private static readonly MAPS_CHUNK = "#include <lights_fragment_maps>";
+
+    private static instantiate(kind: ThreeMaterials.Kind, tag: number): ThreeMaterials.Surface {
         switch (kind) {
+            case "standard":
+                return ThreeMaterials.withRoomTag(new Three.MeshStandardMaterial(), tag);
             case "phong":
                 return ThreeMaterials.withoutFresnel(new Three.MeshPhongMaterial());
             case "lambert":
@@ -251,7 +372,7 @@ class ThreeMaterials {
         if (mesh != null) {
             mesh.visible = entry.appearance.isVisible();
         }
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tag);
         entry.kind = made.kind;
         if (made.shared === entry.shared) {
             made.shared.uses--;
@@ -270,8 +391,8 @@ class ThreeMaterials {
      * counts one more use of it. The base drew the texture only once its image was bound, and the diffuse colour before (HTMLCanvas3D.js 1266-1269, 1320-1322),
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
-    private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null):
-            {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+    private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null,
+            tag: number): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
         const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
@@ -279,7 +400,7 @@ class ThreeMaterials {
         const diffuse = appearance.getDiffuseColor();
         const color = shown != null || diffuse === undefined ? [1, 1, 1] : [diffuse[0], diffuse[1], diffuse[2]];
         const ambient = appearance.getAmbientColor();
-        const lit = kind === "phong" || kind === "lambert";
+        const lit = ThreeMaterials.isLitKind(kind);
         // the colours the ambient term is the product of (the material's ambient colour and the ambient light), none for an unlit or a textured material
         const emissive = lit && texture == null && ambient !== undefined
             ? [ambient[0], ambient[1], ambient[2], this.ambientLight[0], this.ambientLight[1], this.ambientLight[2]]
@@ -292,19 +413,24 @@ class ThreeMaterials {
             : [0, 0, 0, 0];
         const transparency = appearance.getTransparency();
         const alpha = transparency != null ? 1 - transparency : 1;
-        const transparent = alpha !== 1 || (image != null && "transparent" in image && image.transparent === true);
+        // a physical material whose texture has a binary alpha is a cutout (section 5.2, ruling L-R): tested for the alpha, not blended
+        const cutout = kind === "standard" && alpha === 1 && shown != null && this.textures.isCutout(shown);
+        const transparent = !cutout && (alpha !== 1 || (image != null && "transparent" in image && image.transparent === true));
+        // the roughness, the metalness and the room tag of a physical material
+        const physical = kind === "standard" ? ThreeMaterials.surface(appearance, this.ignoreShininess) : null;
         // the side of the class the mesh gets now, not of the one it had (orientationOf reads the entry's kind, which is set after this)
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
             ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
             : Three.FrontSide;
         // only a lit triangle is tone mapped (a shape that is not to be is unlit, kindOf): a line shows its colour as it is (the base lit it with a constant normal), and so does the sky (it has no normals)
         const toneMapped = lit && geometry instanceof IndexedTriangleArray3D;
-        const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped].join("|");
+        const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
+            physical != null ? [physical.roughness, physical.metalness, cutout, tag] : "physical:false"].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
-            const material = ThreeMaterials.instantiate(kind);
+            const material = ThreeMaterials.instantiate(kind, tag);
             material.color.setRGB(color[0], color[1], color[2], Three.SRGBColorSpace);
-            if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial) {
+            if (material instanceof Three.MeshPhongMaterial || material instanceof Three.MeshLambertMaterial || material instanceof Three.MeshStandardMaterial) {
                 // the ambient light is a light of the model: its colour is converted, as the material's, before they are multiplied
                 material.emissive.setRGB(emissive[0], emissive[1], emissive[2], Three.SRGBColorSpace).multiply(
                     new Three.Color().setRGB(emissive[3], emissive[4], emissive[5], Three.SRGBColorSpace));
@@ -313,6 +439,11 @@ class ThreeMaterials {
                 // the specular colour converted, then the factor that gives the highlight the base's peak (specularOf is linear in the colour)
                 material.specular.setRGB(highlight[0], highlight[1], highlight[2], Three.SRGBColorSpace).multiplyScalar(ThreeMaterials.specularOf(1, highlight[3]));
                 material.shininess = ThreeMaterials.shininessOf(highlight[3]);
+            }
+            if (material instanceof Three.MeshStandardMaterial && physical != null) {
+                material.roughness = physical.roughness;
+                material.metalness = physical.metalness;
+                material.alphaTest = cutout ? ThreeMaterials.CUTOUT_ALPHA_TEST : 0;
             }
             material.toneMapped = toneMapped;
             material.map = shown;
@@ -344,10 +475,29 @@ namespace ThreeMaterials {
         "TEXTURE_COORDINATES_GENERATION", "TEXTURE_TRANSFORM", "VISIBLE", "CULL_FACE", "BACK_FACE_NORMAL_FLIP"];
 
     /** The materials this class makes. */
-    export type Surface = ThreeTypes.MeshPhongMaterial | ThreeTypes.MeshLambertMaterial | ThreeTypes.MeshBasicMaterial | ThreeTypes.LineBasicMaterial;
+    export type Surface = ThreeTypes.MeshPhongMaterial | ThreeTypes.MeshLambertMaterial | ThreeTypes.MeshStandardMaterial | ThreeTypes.MeshBasicMaterial
+        | ThreeTypes.LineBasicMaterial;
 
-    /** The class a material has: Phong's, Lambert's, the basic mesh's (not lit) or the line's. */
-    export type Kind = "phong" | "lambert" | "basic" | "line";
+    /** The class a material has: Phong's, Lambert's, the physical one's, the basic mesh's (not lit) or the line's. */
+    export type Kind = "phong" | "lambert" | "standard" | "basic" | "line";
+
+    /** The roughness and the metalness of a physical material. */
+    export interface SurfaceValues {
+        roughness: number;
+        metalness: number;
+    }
+
+    /** What Three.js gives <code>onBeforeCompile</code>: the uniforms of the material's program and its fragment shader, before its chunks are included. */
+    export interface ShaderSource {
+        uniforms: Record<string, {value: unknown}>;
+        fragmentShader: string;
+    }
+
+    /** The room tag of a mesh that is in no room (the lighting design, section 7). */
+    export const OUTDOORS = -1;
+
+    /** The alpha under which a cutout's texel is not drawn. */
+    export const CUTOUT_ALPHA_TEST = 0.5;
 
     /** How a mesh is drawn: its material's side, whether the normals of its geometry are given with the opposite sign, whether it holds each triangle twice. */
     export interface Orientation {
@@ -375,7 +525,7 @@ namespace ThreeMaterials {
         uses: number;
     }
 
-    /** What is known of a mesh's drawing: the appearance and the geometry it stands for, whether it is the ground's, its pooled material and the mesh. */
+    /** What is known of a mesh's drawing: the appearance and the geometry it stands for, whether it is the ground's, its pooled material, the mesh and its room tag. */
     export interface Entry {
         kind: Kind;
         appearance: Appearance3D;
@@ -384,5 +534,7 @@ namespace ThreeMaterials {
         toneMapping: boolean;
         shared: Shared;
         mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
+        /** The room tag of the mesh (section 7), <code>OUTDOORS</code> until it is set. */
+        tag: number;
     }
 }

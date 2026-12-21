@@ -10,7 +10,9 @@ declare namespace ThreeTypes {
     type BufferGeometry = import("three").BufferGeometry;
     type Color = import("three").Color;
     type Group = import("three").Group;
+    type AmbientLight = import("three").AmbientLight;
     type DirectionalLight = import("three").DirectionalLight;
+    type FogExp2 = import("three").FogExp2;
     type LineBasicMaterial = import("three").LineBasicMaterial;
     type LineSegments = import("three").LineSegments<BufferGeometry, Material>;
     type Material = import("three").Material;
@@ -18,6 +20,8 @@ declare namespace ThreeTypes {
     type MeshBasicMaterial = import("three").MeshBasicMaterial;
     type MeshLambertMaterial = import("three").MeshLambertMaterial;
     type MeshPhongMaterial = import("three").MeshPhongMaterial;
+    type MeshStandardMaterial = import("three").MeshStandardMaterial;
+    type PMREMGenerator = import("three").PMREMGenerator;
     type ShaderMaterial = import("three").ShaderMaterial;
     type Object3D = import("three").Object3D;
     type PerspectiveCamera = import("three").PerspectiveCamera;

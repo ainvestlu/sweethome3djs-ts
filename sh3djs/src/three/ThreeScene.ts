@@ -21,8 +21,11 @@ class ThreeScene {
     private sharedBuffers: ThreeScene.Buffers[] = [];
     private meshes: Record<number, ThreeScene.MeshEntry> = {};
     private pickables: ThreeScene.MeshEntry[] = [];
+    private backgroundMeshes: ThreeScene.MeshEntry[] = [];
     private ambientLights: Light3D[] = [];
     private progress: ThreeScene.Progress | null = null;
+    private sceneLights = true;
+    private meshListener: ThreeScene.MeshListener | null = null;
     private readonly transform: Float32Array = new Float32Array(16);
 
     public constructor(materials: ThreeMaterials, repaint: () => void) {
@@ -67,6 +70,36 @@ class ThreeScene {
                 visit(entry.mesh, entry.node);
             }
         }
+    }
+
+    /**
+     * Sets whether the directional and the ambient lights of the graph are built (they are by default). The home's 3D view lit by its {@link HomeLighting} has
+     * lights of its own and builds none of the graph's. Read when a root is set: call it before {@link #setRoot}.
+     */
+    public setSceneLights(used: boolean): void {
+        this.sceneLights = used;
+    }
+
+    /**
+     * Sets the listener told each mesh (or line segments object) this scene makes, with its shape and whether it is the background's, and each one it removes
+     * (ruling P-F7: the lighting tags and shades the meshes of models loaded after the scene was built). <code>null</code> tells nothing more.
+     */
+    public setMeshListener(listener: ThreeScene.MeshListener | null): void {
+        this.meshListener = listener;
+    }
+
+    /**
+     * Returns the meshes of the background that draw its sky: those of a shape of the background named {@link ThreeScene.SKY_NAME} (the upper half sphere of
+     * <code>HomeComponent3D</code>), which the realistic sky hides (ruling P-F5).
+     */
+    public getBackgroundSky(): (ThreeTypes.Mesh | ThreeTypes.LineSegments)[] {
+        const sky: (ThreeTypes.Mesh | ThreeTypes.LineSegments)[] = [];
+        for (const entry of this.backgroundMeshes) {
+            if (entry.node.getName() === ThreeScene.SKY_NAME) {
+                sky.push(entry.mesh);
+            }
+        }
+        return sky;
     }
 
     /**
@@ -122,7 +155,7 @@ class ThreeScene {
             this.buildShape(node, instance);
         } else if (node instanceof Background3D) {
             this.build(node.getGeometry(), instance, this.background, true);
-        } else if (node instanceof Light3D) {
+        } else if (node instanceof Light3D && this.sceneLights) {
             this.buildLight(node, instance);
         }
         return instance;
@@ -308,13 +341,19 @@ class ThreeScene {
         mesh.frustumCulled = false;
         instance.parentObject.add(mesh);
         this.materials.bind(mesh);
-        const entry: ThreeScene.MeshEntry = {mesh: mesh, node: node, geometry: geometry, buffers: buffers, appearance: appearance, key: "", own: null};
+        const entry: ThreeScene.MeshEntry = {mesh: mesh, node: node, geometry: geometry, buffers: buffers, appearance: appearance, key: "", own: null,
+            background: instance.background};
         this.meshes[mesh.id] = entry;
         if (!instance.background) {
             this.pickables.push(entry);
+        } else {
+            this.backgroundMeshes.push(entry);
         }
         instance.meshes.push(entry);
         this.orient(entry, "CULL_FACE");
+        if (this.meshListener != null) {
+            this.meshListener.added(mesh, node, instance.background);
+        }
     }
 
     /**
@@ -349,16 +388,17 @@ class ThreeScene {
 
     private removeMesh(entry: ThreeScene.MeshEntry): void {
         const mesh = entry.mesh;
+        if (this.meshListener != null) {
+            this.meshListener.removed(mesh);
+        }
         mesh.removeFromParent();
         this.materials.release(mesh);
         if (entry.own != null) {
             ThreeScene.disposeOwn(entry.own);
         }
         delete this.meshes[mesh.id];
-        const index = this.pickables.indexOf(entry);
-        if (index >= 0) {
-            this.pickables.splice(index, 1);
-        }
+        const list = entry.background ? this.backgroundMeshes : this.pickables;
+        list.splice(list.indexOf(entry), 1);
         this.releaseBuffers(entry.buffers);
     }
 
@@ -672,7 +712,18 @@ namespace ThreeScene {
         appearance: Appearance3D;
         key: string;
         own: ThreeTypes.BufferGeometry | null;
+        /** Whether the mesh is in the background's scene. */
+        background: boolean;
     }
+
+    /** What is told each mesh the scene makes and removes (ruling P-F7). */
+    export interface MeshListener {
+        added(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void;
+        removed(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): void;
+    }
+
+    /** The name of the shape of the background that draws the sky (the upper half sphere <code>HomeComponent3D</code> makes). */
+    export const SKY_NAME = "sky";
 
     /** The data of an indexed geometry array, de-indexed once: shared by the meshes of the shapes that use it, released with the last. */
     export interface Buffers {

@@ -822,3 +822,81 @@ test('Task 6 fix round 1 (I1): the shapes of a branch that says it is not tone m
   assert.deepEqual(toneMapped.sort(), [false, true, true]);
   assert.equal(objectsOf(threeScene.scene, (o) => o.isMesh).filter((m) => m.material.isMeshBasicMaterial).length, 1, 'only the annotation is unlit');
 });
+
+// --- The lighting (the lighting plan, Task 2, step 4; rulings P-F5 and P-F7) ---------------------------------------------------------------------------------------------------
+
+test('setSceneLights(false): the directional and the ambient lights of the graph are not built (the home\'s lighting brings its own), in the scene and in the background, and add no ambient term', () => {
+  const { threeScene } = setup();
+  threeScene.setSceneLights(false);
+  const lit = new Appearance3D();
+  lit.setAmbientColor([1, 1, 1]);
+  const backgroundGroup = new Group3D();
+  backgroundGroup.addChild(new DirectionalLight3D([0.1, 0.2, 0.3], [0, 0, -1]));
+  const directional = new DirectionalLight3D([1, 1, 1], [1, 0, 0]);
+  const ambient = new AmbientLight3D([0.5, 0.5, 0.5]);
+  threeScene.setRoot(branch(directional, ambient, new Background3D(backgroundGroup), shape(lit, triangles())));
+  assert.equal(lightsOf(threeScene.scene).length, 0);
+  assert.equal(lightsOf(threeScene.background).length, 0);
+  const [mesh] = meshesOf(threeScene.scene);
+  assert.deepEqual([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [0, 0, 0]);
+  // their colour changes nothing and asks nothing
+  directional.setColor([0.5, 0.5, 0.5]);
+  ambient.setColor([0.9, 0.9, 0.9]);
+  assert.deepEqual([mesh.material.emissive.r, mesh.material.emissive.g, mesh.material.emissive.b], [0, 0, 0]);
+  // the next root built after setSceneLights(true) has them again
+  threeScene.setSceneLights(true);
+  threeScene.setRoot(branch(new DirectionalLight3D([1, 1, 1], [1, 0, 0]), shape(new Appearance3D(), triangles())));
+  assert.equal(lightsOf(threeScene.scene).length, 1);
+  threeScene.dispose();
+});
+
+test('ruling P-F7: the mesh listener is told each mesh made (with its shape and whether it is the background\'s) and each mesh removed, until it is set to null', () => {
+  const { threeScene } = setup();
+  const told = [];
+  threeScene.setMeshListener({ added: (mesh, node, background) => told.push(['added', mesh, node, background]), removed: (mesh) => told.push(['removed', mesh]) });
+  const ground = shape(new Appearance3D(), triangles(), lines());
+  const sky = shape(new Appearance3D(), triangles());
+  const backgroundGroup = new Group3D();
+  backgroundGroup.addChild(sky);
+  const root = branch(ground, new Background3D(backgroundGroup));
+  root.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);
+  threeScene.setRoot(root);
+  const [groundMesh, groundLines] = meshesOf(threeScene.scene);
+  const [skyMesh] = meshesOf(threeScene.background);
+  assert.deepEqual(told, [['added', groundMesh, ground, false], ['added', groundLines, ground, false], ['added', skyMesh, sky, true]]);
+  told.length = 0;
+  const later = shape(new Appearance3D(), triangles());
+  root.addChild(later);
+  const laterMesh = meshesOf(threeScene.scene).find((m) => threeScene.getNode(m) === later);
+  assert.deepEqual(told, [['added', laterMesh, later, false]]);
+  told.length = 0;
+  root.removeChild(later);
+  assert.deepEqual(told, [['removed', laterMesh]]);
+  told.length = 0;
+  threeScene.dispose();
+  assert.deepEqual(told.map(([kind, mesh]) => [kind, mesh.id]).sort(), [groundMesh, groundLines, skyMesh].map((m) => ['removed', m.id]).sort());
+  threeScene.setMeshListener(null);
+  told.length = 0;
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  assert.deepEqual(told, []);
+});
+
+test('ruling P-F5: the background\'s sky is the mesh of the background shape named ThreeScene.SKY_NAME (the upper half sphere HomeComponent3D names so); none in the scene counts', () => {
+  const { threeScene } = setup();
+  assert.equal(ThreeScene.SKY_NAME, 'sky');
+  const sky = shape(new Appearance3D(), triangles());
+  sky.setName(ThreeScene.SKY_NAME);
+  const lower = shape(new Appearance3D(), triangles());
+  const backgroundGroup = new Group3D();
+  backgroundGroup.addChild(sky);
+  backgroundGroup.addChild(lower);
+  const named = shape(new Appearance3D(), triangles());
+  named.setName(ThreeScene.SKY_NAME);
+  threeScene.setRoot(branch(named, new Background3D(backgroundGroup)));
+  const found = threeScene.getBackgroundSky();
+  assert.equal(found.length, 1);
+  assert.equal(threeScene.getNode(found[0]), sky);
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  assert.equal(threeScene.getBackgroundSky().length, 0);
+  threeScene.dispose();
+});
