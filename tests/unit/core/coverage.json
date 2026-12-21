@@ -8515,8 +8515,8 @@
   },
   "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 325,
-      "total": 325
+      "covered": 327,
+      "total": 327
     },
     "branches": {
       "covered": 59,

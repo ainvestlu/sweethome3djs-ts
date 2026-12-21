@@ -257,8 +257,13 @@ test('T4-E: the place on the bar opens with one click the latitude, longitude an
   expect(equator).toBeGreaterThan(60);
   expect(luxembourg).toBeGreaterThan(10);
   expect(luxembourg).toBeLessThan(20);
+  // final review B, 1: a latitude half typed, then Escape: the panel closes and the compass keeps its place (the field, put back, commits nothing as it
+  // loses the focus; the undo steps below count the edits)
+  await page.locator('.lighting-bar-latitude').fill('12');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
+  await expect(placeText).toHaveText('49.61° N 6.13° E');
+  expect(await place(page)).toEqual([49.61, 6.13, 'Europe/Luxembourg']);
   await page.locator('.lighting-bar-time').focus();
   for (const key of ['Delete', 'Backspace', 'ArrowLeft']) {
     await page.keyboard.press(key);

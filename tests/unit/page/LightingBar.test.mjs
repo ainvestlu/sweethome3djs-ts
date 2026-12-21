@@ -402,6 +402,23 @@ test('T4-E: the location button opens and closes its panel, which closes the men
   assert.equal(button.focused, 0);
 });
 
+test('final review B, 1: Escape in the location panel cancels what was typed: the fields and the zone show the compass again before the panel closes (the field\'s change on losing the focus would commit the half-typed place); the compass is not changed', () => {
+  const { home, element, pin, panel, latitude, longitude, zone, made, place } = placedBarOf();
+  const compass = home.getCompass();
+  fire(pin, 'click');
+  latitude.value = '12';
+  longitude.value = 'E 1';
+  zone.children.forEach((option) => { option.selected = option.value === 'UTC'; });
+  fire(element, 'keydown', { key: 'Escape' });
+  assert.equal(panel.hidden, true);
+  assert.deepEqual([latitude.value, longitude.value], ['N 40.417', 'W 3.704'], 'the compass\'s place again');
+  assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Europe/Madrid'], 'the compass\'s zone again');
+  assert.equal(place.textContent, '40.42° N 3.70° W');
+  assert.equal(made.count, 0, 'no controller made: the compass is not changed');
+  assert.ok(Math.abs(degrees(compass.getLatitude()) - 40.4168) < 1e-3);
+  assert.equal(compass.getTimeZone(), 'Europe/Madrid');
+});
+
 test('T4-E: a typed latitude, longitude or zone changes the compass through a new CompassController, one undoable edit each, posted as the compass dialog posts it (the editor\'s undo support marks the home modified); the button, the fields and the tracks follow, and undo restores them', () => {
   const kit = placedBarOf();
   const { home, latitude, longitude, zone, place, undo } = kit;

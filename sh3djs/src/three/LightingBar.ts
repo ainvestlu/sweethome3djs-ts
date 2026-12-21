@@ -111,6 +111,8 @@ class LightingBar {
                 }
                 ev.preventDefault();
                 const opener = this.menu.hidden ? this.location.button : this.button;
+                // Escape cancels: a half-typed place is put back to the compass's before the field loses the focus, whose change would commit it (final review B, 1)
+                this.location.update();
                 this.showPopup(null);
                 opener.focus();
             }
