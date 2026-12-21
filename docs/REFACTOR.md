@@ -3295,7 +3295,7 @@ Plan: `docs/superpowers/plans/2026-12-17-three-drawing.md` (Tasks 1 to 5; Tasks 
 recorded here only). It replaces the drawing of the editor's three 3D canvases (the home's 3D view, the model preview of the furniture dialog, the
 top-view icons of the plan), `HTMLCanvas3D.js` (1 626 lines of WebGL 1 JavaScript), by Three.js 0.187.0 on WebGL 2, behind a strict TypeScript
 `HTMLCanvas3D` with the same public methods (ruling P5-T9-11: the owner's decision of 2026-12-17). Base: `main` at 32901aa5 (plan 5's close); the plan's
-commit 841d2e0e; 29 commits from 8eecf5c3 to the docs commit. Inherited rulings: those of plan 5 and the waves before it. The plan's rulings, each with its
+commit 841d2e0e; 30 commits, from 8eecf5c3 to the docs commit e2952ebe (and this correction after it). Inherited rulings: those of plan 5 and the waves before it. The plan's rulings, each with its
 cost if wrong, are in the plan's "Rulings made before the start": T3-A (the look stays today's; relaxed by the owner for Task 6, below), T3-B (Three.js's
 own materials, no copied shader), T3-C (the global keeps its name `HTMLCanvas3D` and its public methods), T3-D (WebGL 2 is required), T3-E (`skipLibCheck`
 in the `three` project only) and T3-F (defects numbered from 845; the page is never worse than before: a difference is a numbered fix, kept as it was, or
@@ -3333,7 +3333,7 @@ listed "For the owner").
   to PDF, Create photo(s) and Create video.
 - **The merge of Tasks 7 and 8** (cherry-picked onto this branch, then 8f8c3e2d). Commits 4ce8f604, dfd538a2, 880b36e6 and 3ee23305 each fail
   `npm run e2e` alone: `computer-files.spec.ts` was written for the old single server on port 8295, which the four-process runner of Task 7 no longer
-  starts; 8f8c3e2d moves it to its process's port. Every other commit passes every gate alone.
+  starts; 8f8c3e2d moves it to its process's port.
 - **The final review and its fix wave** (2026-12-21; reviewer A in the browser, reviewer B on the code and records; then bb695dc4 to this commit):
   New and Open after a textured home logged WebGL warnings (a renderer made again on a context Three.js had left with `UNPACK_FLIP_Y_WEBGL` set: the
   pixel storage is now reset first, and the state Three.js makes again after a lost context is noted and deleted with the renderer); server homes named
