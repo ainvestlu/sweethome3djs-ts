@@ -3435,7 +3435,7 @@ listed "For the owner").
 
 **Figures** (the close: this commit; base 32901aa5). `npm test` 5 532 to TESTS_FIGURE tests, 0 failing, 0 skipped; coverage record 271 to 276 files,
 every one at 100 % and on the strict list (the five new files `ThreeTextures`, `ThreeMaterials`, `ThreeScene`, `HTMLCanvas3D` and `ComputerFiles`, each
-with its one emitted ES5 branch apart); `npm run e2e` 60 tests in 9 files to 92 tests in 14 files (four processes, about 40 s); `sh3djs/dist` 507 files and
+with its one emitted ES5 branch apart); `npm run e2e` 60 tests in 9 files to 93 tests in 14 files (four processes, about 40 s); `sh3djs/dist` 507 files and
 8 738 629 bytes to 509 files and 9 295 354 bytes (`three.min.js`, 545 177 bytes, and `licenses/three/LICENSE` added); page `.js` files 14 to 13 (25 798
 lines; `HTMLCanvas3D.js` deleted, `ComputerFiles.ts` added as TypeScript); typing debt 0 `any`; the names gates 0; the commit cycle about 9 min 30 s to
 about 3 min 15 s (Task 7).

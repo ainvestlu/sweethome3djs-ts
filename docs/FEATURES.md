@@ -3,7 +3,7 @@
 State of the fork after Step 1: Sweet Home 3D JS 7.5.2 built from source, served by the localhost-only harness
 (`bin/dev-serve`, `dev/`). Evidence is the browser suite `npm run e2e` (`tests/e2e/smoke.spec.ts` and `baseline.spec.ts`, 9 tests, Chromium, WebGL).
 Statuses: works / works with limits / fails. Updated 2026-12-21 for the file buttons of the server-mode page and the 3D drawing on Three.js
-(`docs/REFACTOR.md`, "The 3D drawing on Three.js"); the whole suite is 92 tests in 14 files (`docs/TESTING.md`, "The e2e suite").
+(`docs/REFACTOR.md`, "The 3D drawing on Three.js"); the whole suite is 93 tests in 14 files (`docs/TESTING.md`, "The e2e suite").
 
 ## Essential functions
 
