@@ -24,6 +24,11 @@ class ThreeMaterials {
     private unbound: ThreeMaterials.Entry[] = [];
     /** The room tag of the lamp of each light slot (section 7), shared by every physical material: the uniform <code>lampRooms</code>. */
     private readonly lampRooms: {value: Float32Array} = {value: new Float32Array(0)};
+    /**
+     * 1 when the sun (the directional light) reaches the meshes of a room and the doors and windows, 0 when it does not (at Low in the virtual visitor's view, Low having no shadow map: ruling FW-2),
+     * shared by every physical material: the uniform <code>interiorSun</code>.
+     */
+    private readonly interiorSun: {value: number} = {value: 1};
     private changes = 0;
     /** The normal and roughness maps of the natural ground the home shows ({@link #setGroundMaps}), <code>null</code> for none. */
     private groundMaps: NaturalGround.Maps | null = null;
@@ -176,6 +181,16 @@ class ThreeMaterials {
      */
     public setLampRooms(tags: Float32Array): void {
         this.lampRooms.value = tags;
+    }
+
+    /**
+     * Sets whether the sun lights the physical materials of a room's tag (0 or more) and those of {@link RoomTags.ALL} (doors and windows): true while the sun casts
+     * shadows (Medium and High) and in the aerial view, which draws no ceiling; false at Low in the virtual visitor's view, Low having no shadow map, so that the sun
+     * does not shine through the walls (ruling FW-2 of the lighting plan's final review, amending section 8): those surfaces keep the interior fill and the lamps,
+     * the outdoor ones the sun.
+     */
+    public setInteriorSun(on: boolean): void {
+        this.interiorSun.value = on ? 1 : 0;
     }
 
     /**
@@ -426,30 +441,38 @@ class ThreeMaterials {
      *   Three.js gives every material of this class the environment's intensity of the scene (<code>scene.environmentIntensity</code>, WebGLRenderer.js 2747-2750),
      *   so the fill is applied in the shader;
      * - in the loop over the point lights (<code>lights_fragment_begin</code>), after <code>getPointLightInfo</code>, the light of slot i is kept only when the slot's
-     *   room (the shared uniform <code>lampRooms</code>, {@link #setLampRooms}) is one of the tags (ruling T3-R4), or the first tag is -2.
+     *   room (the shared uniform <code>lampRooms</code>, {@link #setLampRooms}) is one of the tags (ruling T3-R4), or the first tag is -2;
+     * - in the loop over the directional lights (the sun or the moon), after <code>getDirectionalLightInfo</code>, the light is kept for a room's tag or -2 only while
+     *   the shared uniform <code>interiorSun</code> is 1 ({@link #setInteriorSun}, ruling FW-2: none at Low); outdoors (-1) always. No brace in either line.
      * Every tag has the same program (the tags are uniforms); a Three.js whose shader lacks the chunks, or whose loop has not the one line, stops here.
      */
     private withRoomTag(material: ThreeTypes.MeshStandardMaterial, tags: number[]): ThreeTypes.MeshStandardMaterial {
         const roomTags = {value: new Float32Array(tags)};
         const lampRooms = this.lampRooms;
+        const interiorSun = this.interiorSun;
         material.onBeforeCompile = (shader: ThreeMaterials.ShaderSource): void => {
             for (const chunk of [ThreeMaterials.COMMON_CHUNK, ThreeMaterials.MAPS_CHUNK, ThreeMaterials.LIGHTS_CHUNK]) {
                 if (shader.fragmentShader.indexOf(chunk) < 0) {
                     throw new Error("The physical shader has no " + chunk + " to patch");
                 }
             }
-            const loop = Three.ShaderChunk.lights_fragment_begin.split(ThreeMaterials.POINT_LIGHT_LINE);
-            if (loop.length !== 2) {
-                throw new Error("Three.js's lights_fragment_begin chunk has not the one line the lamps' rooms are patched at: " + ThreeMaterials.POINT_LIGHT_LINE);
+            const chunk = Three.ShaderChunk.lights_fragment_begin;
+            for (const line of [ThreeMaterials.POINT_LIGHT_LINE, ThreeMaterials.DIRECTIONAL_LIGHT_LINE]) {
+                if (chunk.split(line).length !== 2) {
+                    throw new Error("Three.js's lights_fragment_begin chunk has not the one line the lights are patched at: " + line);
+                }
             }
+            const loops = chunk.split(ThreeMaterials.POINT_LIGHT_LINE).join(ThreeMaterials.POINT_LIGHT_LINE + "\n\t\t" + ThreeMaterials.LAMP_ROOM_LINE)
+                .split(ThreeMaterials.DIRECTIONAL_LIGHT_LINE).join(ThreeMaterials.DIRECTIONAL_LIGHT_LINE + "\n\t\t" + ThreeMaterials.INTERIOR_SUN_LINE);
             shader.uniforms.roomTags = roomTags;
             shader.uniforms.lampRooms = lampRooms;
+            shader.uniforms.interiorSun = interiorSun;
             shader.fragmentShader = shader.fragmentShader
                 .split(ThreeMaterials.COMMON_CHUNK).join(ThreeMaterials.COMMON_CHUNK
-                    + "\nuniform vec4 roomTags;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
+                    + "\nuniform vec4 roomTags;\nuniform float interiorSun;\n#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif")
                 .split(ThreeMaterials.MAPS_CHUNK).join(ThreeMaterials.MAPS_CHUNK
                     + ThreeMaterials.INTERIOR_FILL_LINES)
-                .split(ThreeMaterials.LIGHTS_CHUNK).join(loop.join(ThreeMaterials.POINT_LIGHT_LINE + "\n\t\t" + ThreeMaterials.LAMP_ROOM_LINE));
+                .split(ThreeMaterials.LIGHTS_CHUNK).join(loops);
         };
         material.customProgramCacheKey = (): string => "standard-room-tag";
         return material;
@@ -468,6 +491,12 @@ class ThreeMaterials {
         + "\tradiance = vec3( dot( radiance, luma ) * " + SkyModel.INTERIOR_FILL.toFixed(3) + " );\n}";
     /** The line after it: the light of a slot reaches the meshes one of whose tags is its room, and the doors and windows (-2); no brace (Three.js's unroll). */
     private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );";
+    private static readonly DIRECTIONAL_LIGHT_LINE = "getDirectionalLightInfo( directionalLight, directLight );";
+    /**
+     * The line after it: the sun (or the moon) reaches the meshes of a room and the doors and windows only while <code>interiorSun</code> is 1 (ruling FW-2), the
+     * outdoor ones always; no brace (Three.js's unroll).
+     */
+    private static readonly INTERIOR_SUN_LINE = "directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );";
 
     private instantiate(kind: ThreeMaterials.Kind, tags: number[]): ThreeMaterials.Surface {
         switch (kind) {

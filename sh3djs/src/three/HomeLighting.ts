@@ -193,20 +193,20 @@ class HomeLighting {
     }
 
     /**
-     * Returns the exposure of the tone mapping now: while the sun casts shadows (Medium and High), the virtual visitor's eye in a room whose ceiling shows adapts to the
-     * room's light (<code>SkyModel.indoorExposure</code>, the pre-review fix (b) of the lighting plan's Task 3); else the sky model's at the sun's elevation.
+     * Returns the exposure of the tone mapping now: the virtual visitor's eye in a room whose ceiling shows adapts to the room's light
+     * (<code>SkyModel.indoorExposure</code>, the pre-review fix (b) of the lighting plan's Task 3; at every quality since ruling FW-2, Low's rooms getting no sun);
+     * else the sky model's at the sun's elevation.
      */
     public getExposure(): number {
         return this.isIndoors() ? SkyModel.indoorExposure() : this.current().state.exposure;
     }
 
     /**
-     * Returns true when the shadows are drawn and the home's camera is the virtual visitor standing in a room whose ceiling shows (the room under its eye,
-     * {@link RoomTags.Tagger#roomAt}).
+     * Returns true when the home's camera is the virtual visitor standing in a room whose ceiling shows (the room under its eye, {@link RoomTags.Tagger#roomAt}).
      */
     private isIndoors(): boolean {
         const camera = this.home.getCamera();
-        if (this.getQuality() === "low" || camera !== this.home.getObserverCamera()) {
+        if (camera !== this.home.getObserverCamera()) {
             return false;
         }
         const room = this.tagger.roomAt(camera.getX(), camera.getY(), camera.getZ());
@@ -292,6 +292,11 @@ class HomeLighting {
         const level = this.getQuality();
         if (level !== this.level && this.threeScene != null) {
             this.applyLevel(level);
+        }
+        if (this.materials != null) {
+            // Low has no shadow map: seen by the virtual visitor, the rooms' surfaces keep the interior fill alone, or the sun would shine through the walls
+            // (ruling FW-2); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as Medium's shadows do
+            this.materials.setInteriorSun(level !== "low" || aerial);
         }
         let direction = look.toSun;
         let color = state.sunColor;

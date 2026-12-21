@@ -946,7 +946,7 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
 const unrollLoops = (text) => text.replace(/#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g,
   (match, start, end, snippet) => { let out = ''; for (let i = Number(start); i < Number(end); i++) out += snippet.replace(/\[\s*i\s*\]/g, `[ ${i} ]`).replace(/UNROLLED_LOOP_INDEX/g, i); return out; });
 
-test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights', () => {
+test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun)', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const mesh = make(new Appearance3D());
@@ -981,11 +981,27 @@ test('S7: a lamp lights its own room: in the loop over the point lights, after g
   assert.ok(!/lampRooms\[ i \]/.test(unrolled), 'every [ i ] written out');
   // the spot and directional lights (the sun) are not touched
   assert.equal(unrolled.split('lampRooms[').length - 1, 1 + 3, 'the declaration and the 3 point lights');
+  // ruling FW-2: in the loop over the directional lights, after getDirectionalLightInfo, the sun reaches a room's tag or -2 only while interiorSun is 1; outdoors always
+  assert.ok(text.includes('uniform float interiorSun;'));
+  const sunLine = 'directLight.color *= float( interiorSun > 0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );';
+  assert.ok(!sunLine.includes('}'), 'no brace');
+  assert.equal(text.split(sunLine).length, 2, 'once');
+  assert.ok(text.indexOf(sunLine) > text.indexOf('getDirectionalLightInfo( directionalLight, directLight );'));
+  const unrolledSun = unrollLoops(text.replace(/NUM_DIR_LIGHTS/g, '1'));
+  assert.ok(unrolledSun.indexOf(sunLine) > unrolledSun.indexOf('directionalLight = directionalLights[ 0 ];'), 'written out after the sun\'s own info');
+  assert.equal(shader.uniforms.interiorSun, otherShader.uniforms.interiorSun, 'one uniform for all');
+  assert.equal(shader.uniforms.interiorSun.value, 1, 'the sun lights the rooms until the lighting says otherwise');
+  materials.setInteriorSun(false);
+  assert.equal(shader.uniforms.interiorSun.value, 0);
+  materials.setInteriorSun(true);
+  assert.equal(shader.uniforms.interiorSun.value, 1);
   // a Three.js whose chunk has not the one line stops the patch with a message
   const chunk = Three.ShaderChunk.lights_fragment_begin;
   try {
     Three.ShaderChunk.lights_fragment_begin = 'void nothing() {}';
-    assert.throws(() => compile(mesh.material), /not the one line/);
+    assert.throws(() => compile(mesh.material), /not the one line the lights are patched at: getPointLightInfo/);
+    Three.ShaderChunk.lights_fragment_begin = chunk.split('getDirectionalLightInfo( directionalLight, directLight );').join('');
+    assert.throws(() => compile(mesh.material), /not the one line the lights are patched at: getDirectionalLightInfo/);
   } finally {
     Three.ShaderChunk.lights_fragment_begin = chunk;
   }

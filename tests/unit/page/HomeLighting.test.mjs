@@ -1369,7 +1369,7 @@ test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts n
   }
 });
 
-test('pre-review fix (b) of Task 3: at Medium and High the virtual visitor in a room whose ceiling shows sees at SkyModel.indoorExposure; outside the room, under a hidden ceiling, from the aerial view or at Low at SkyModel.exposureAt', () => {
+test('pre-review fix (b) of Task 3, ruling FW-2: at every quality (Low too since FW-2) the virtual visitor in a room whose ceiling shows sees at SkyModel.indoorExposure; outside the room, under a hidden ceiling or from the aerial view at SkyModel.exposureAt', () => {
   for (const settings of [MEDIUM, HIGH, LOW]) {
     const kit = roomKit(settings);
     try {
@@ -1377,10 +1377,8 @@ test('pre-review fix (b) of Task 3: at Medium and High the virtual visitor in a 
       kit.render();
       const look = lookOf(kit.home);
       assert.ok(look.elevation > 15 && look.elevation < 30, `a winter noon: ${look.elevation}`);
-      const indoors = settings === LOW ? look.state.exposure : SkyModel.indoorExposure();
-      close(kit.renderer.toneMappingExposure, indoors, `in A at ${settings.quality}`);
-      close(kit.lighting.getExposure(), indoors, 'getExposure');
-      if (settings === LOW) continue;
+      close(kit.renderer.toneMappingExposure, SkyModel.indoorExposure(), `in A at ${settings.quality}`);
+      close(kit.lighting.getExposure(), SkyModel.indoorExposure(), 'getExposure');
       assert.ok(SkyModel.indoorExposure() > 1.5 * look.state.exposure, 'the eye opens');
       kit.roomA.setCeilingVisible(false);
       kit.render();
@@ -1397,6 +1395,30 @@ test('pre-review fix (b) of Task 3: at Medium and High the virtual visitor in a 
       kit.home.getTopCamera().setY(200);
       kit.render();
       close(kit.renderer.toneMappingExposure, look.state.exposure, 'the aerial view above A');
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+});
+
+test('ruling FW-2 (final review A, I2): at Low, which has no shadow map, the sun lights no room seen by the virtual visitor: the physical materials\' shared interiorSun is 0 at Low in the visitor\'s view, 1 in the aerial view (no ceiling drawn: the sun comes in from above) and at Medium and High; set at each frame, a change of quality or of camera included', () => {
+  for (const settings of [LOW, MEDIUM, HIGH]) {
+    const kit = roomKit(settings);
+    try {
+      kit.home.setCamera(kit.observer);
+      kit.render();
+      const floor = kit.meshesOf(Room3D.FLOOR_PART)[0];
+      const uniforms = compiled(floor.material);
+      assert.ok(uniforms.roomTags.value[0] >= 0, 'the floor is a room\'s');
+      assert.equal(uniforms.interiorSun.value, settings === LOW ? 0 : 1, `the visitor at ${settings.quality}`);
+      kit.home.setCamera(kit.home.getTopCamera());
+      kit.render();
+      assert.equal(uniforms.interiorSun.value, 1, `the aerial view at ${settings.quality}`);
+      kit.home.setCamera(kit.observer);
+      kit.lighting.applySettings({ ...settings, quality: settings === LOW ? 'medium' : 'low' });
+      kit.render();
+      assert.equal(uniforms.interiorSun.value, settings === LOW ? 1 : 0, 'the quality changed');
     } finally {
       kit.lighting.dispose();
       kit.restore();

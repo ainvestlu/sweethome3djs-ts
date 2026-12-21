@@ -116,11 +116,12 @@ intensities are Three.js's (a white surface facing a light of intensity π shows
   3D view showed it at every hour, in every season (Greenwich at noon on 21 December, the default new home, as at noon in June: about
   3.9 and 1.2). Under 10° (the table's first key of daylight: a blue horizon, the day's halo) the exposure keeps its value at 10°, so
   dusk and the night darken by the light alone.
-  **Indoors** (amended by Task 3's pre-review fix, the controller's rulings on the dark noon interiors): while the sun casts shadows
-  (Medium and High), the virtual visitor standing in a room whose ceiling shows (the room under the eye's x, y on the last shown level
-  at or under its height) sees at `SkyModel.indoorExposure()`, the exposure of 10°, at every hour: a room's light, the sky's at the
-  interior fill, is under the light outdoors at 10° at every elevation of the table, and the lamps keep their night sizing. At Low,
-  outdoors and in the aerial view the exposure is the one above.
+  **Indoors** (amended by Task 3's pre-review fix, the controller's rulings on the dark noon interiors, and by ruling FW-2 of the final
+  review, which replaces T3-R3 (3)): at every quality, the virtual visitor standing in a room whose ceiling shows (the room under the
+  eye's x, y on the last shown level at or under its height) sees at `SkyModel.indoorExposure()`, the exposure of 10°, at every hour: a
+  room's light, the sky's at the interior fill, is under the light outdoors at 10° at every elevation of the table, and the lamps keep
+  their night sizing. Outdoors and in the aerial view the exposure is the one above. (Before FW-2 the rule held at Medium and High only,
+  and Low's rooms were lit as outdoors: near-black walls at noon, orange rooms at sunset, final review A, I2.)
 - **White balance** (the same ruling: the ground within 10 levels of 164 in each of red, green and blue): every light (the sun, the
   moon, the night floor, the environment map) is multiplied, per channel, by luminance(H) / H at max(e, 10°): the low winter sun's
   ground is grey, not blue from the sky's share; under 10° it keeps its value, so the evening's colours show.
@@ -231,6 +232,16 @@ round). A smaller map at Low would need a cube render of our own.
   The projection changes with the sun, and a new projection draws the whole map (ShadowRegion). Opaque
   walls, rooms and pieces cast and receive (in the aerial view a room's ceiling, which that view does not show, does not cast: Task 3's
   pre-review fix); the ground receives; transparent surfaces neither cast nor receive; cutouts cast.
+- **Low's rooms get no sun** (ruling FW-2, final review A, I2): Low has no shadow map, so the sun would shine through the walls. At Low,
+  in the virtual visitor's view, the surfaces tagged with a room (a tag of 0 or more) or with "all" (-2, doors and windows) get no direct
+  light of the sun or the moon, only the interior fill (and the lamps, of which Low has none); the surfaces tagged outdoors (-1) keep the
+  sun. The shader's line, after `getDirectionalLightInfo`, has no brace (Three.js's unroll): `directLight.color *= float( interiorSun >
+  0.5 || !( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) );`, the uniform `interiorSun` shared by the physical
+  materials, set at each frame: 1 at Medium and High and in the aerial view, 0 at Low in the visitor's view. The aerial view keeps the
+  sun in the rooms at Low: it draws no ceiling, so the sun comes in from above (Medium's shadows show it too), and without it the rooms
+  seen from above fell to 22 % of the base's floor (0.086 against 0.384), against the 55 % target. Cost: no sun patch through a window
+  at Low in the visitor's view (it needs a shadow map anyway); from above at Low the sun still lights the inner faces of the walls
+  through the walls. Targets (as T3-R3): interior floors at least 55 % of the base's, walls B − R at most 25.
 - Shadow maps are drawn only when the scene or the light changes (`shadowMap.autoUpdate = false`), never for a camera move alone.
 - **Auto** (the default): a software renderer (the unmasked renderer string contains SwiftShader, llvmpipe, Software or Microsoft
   Basic Render) starts Low; 8 or more cores and a maximum texture size of 16384 or more start High; anything else Medium. After the
