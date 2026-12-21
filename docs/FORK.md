@@ -8926,7 +8926,7 @@ server-mode page could only save to and open from the server (`docs/FEATURES.md`
   file itself or a URL under the page's `lib/resources/`, as the browser will really fetch it (dot segments and their encoded forms resolved, a `!/` of a
   `jar:` URL followed): another origin, a backslash, an encoded slash, backslash, percent sign or semicolon, and a plain `;` (a `..;` segment some servers read
   as `..`) are refused with an error dialog before anything is fetched. The home opens unnamed and modified, with the file's name kept as the name Save
-  suggests; the file's blob URL is revoked when that home is closed or replaced.
+  suggests; the file's blob URL lives until the page closes (a texture of the file kept in Recent textures reads its image from it).
 - **Save to computer** (`SAVE_TO_COMPUTER`): downloads the home as a `.sh3d` file holding `Home.xml` and every content it uses (`includeAllContent`), which
   desktop Sweet Home 3D reads (`DefaultHomeInputStream.java:266-305` at bb90e71; not run in the desktop application); it never touches the server copy.
 - **Import texture** (`IMPORT_TEXTURE`, upstream's wizard) and **Export to CSV** (`EXPORT_TO_CSV`, an empty stub upstream): the CSV is written as

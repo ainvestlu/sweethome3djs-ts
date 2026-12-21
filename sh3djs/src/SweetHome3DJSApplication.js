@@ -498,7 +498,8 @@ DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
  * that went to the server first would have outlived); once a file is chosen, a modified home asks Save / Do not save / Cancel, and
  * Cancel keeps the current home and drops the file. The opened home is not a server home yet: it has no name and is modified, so
  * Save asks for the name to store it under on the server (the file's name is suggested) and closing or opening another home asks
- * first. The URL of the file is given back to the browser when the home is closed or replaced.
+ * first. The URL of the file lives until the page closes: a texture of the file kept in Recent textures (and a later home using it) reads its image
+ * from that URL, so nothing here can tell when it is unused (carried, docs/REFACTOR.md).
  */
 DirectRecordingHomeController.prototype.openFromComputer = function() {
   var controller = this;
@@ -514,24 +515,19 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
       setTimeout(function() {
           controller.application.getComputerFileRecorder().readHome(fileURL, {
               homeLoaded: function(home) {
-                // fileURL is kept while the home is open: its models and images are read from that file when they are used and saved
+                // fileURL is never revoked here, not even when this home closes: its models and images are read from that file when they are used and
+                // saved, and a texture of it kept in Recent textures (jar:blob:<fileURL>!/N, session-wide preferences) is used by later homes
                 // Not a server home: no name (a new home's), a suggestion for Save, and unsaved
                 home.setName(controller.application.configuration.defaultHomeName);
                 home.suggestedName = homeName;
                 controller.close();
                 openingTaskDialog.close();
                 var application = controller.application;
-                var homeClosed = function(ev) {
-                    if (ev.getType() == CollectionEvent.Type.DELETE && ev.getItem() === home) {
-                      application.removeHomesListener(homeClosed);
-                      URL.revokeObjectURL(fileURL);
-                    }
-                  };
-                application.addHomesListener(homeClosed);
                 application.addHome(home);
                 home.setModified(true);
               },
               homeError: function(error) {
+                // The home never opened: no texture or model of it was handed to anything that outlives it
                 URL.revokeObjectURL(fileURL);
                 openingTaskDialog.close();
                 console.log(error);

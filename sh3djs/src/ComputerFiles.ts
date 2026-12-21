@@ -43,8 +43,16 @@ namespace ComputerFiles {
         PRICE_VALUE_ADDED_TAX_INCLUDED: "priceValueAddedTaxIncludedColumn"
     };
 
-    /** The columns whose cells are text from the home (a spreadsheet would read a leading = + - @ as a formula): the others are numbers, booleans or fixed forms. */
+    /**
+     * The columns whose cells are text from the home (a spreadsheet would read a leading = + - @ as a formula): neutralized whole. Every other column is
+     * written by our own formats from a number or a flag (lengths, angle, size in kilobytes, percentages, <code>#RRGGBB</code>, true or false), and a
+     * negative length starts with "-", so it is left as written; the price columns (<code>PRICE_COLUMNS</code>) are neutralized too, except for a
+     * negative amount, as defence in depth should a currency text ever carry a formula (<code>priceText</code> already accepts a valid code only).
+     */
     const TEXT_COLUMNS: string[] = ["CATALOG_ID", "NAME", "DESCRIPTION", "CREATOR", "LICENSE", "LEVEL", "TEXTURE"];
+
+    /** The columns of an amount of money (<code>priceText</code>). */
+    const PRICE_COLUMNS: string[] = ["PRICE", "VALUE_ADDED_TAX", "PRICE_VALUE_ADDED_TAX_INCLUDED"];
 
     /**
      * Returns a file name without the extension of a home file (.sh3d or .sh3x, whatever its case) and without its folder.
@@ -95,6 +103,23 @@ namespace ComputerFiles {
     }
 
     /**
+     * Returns the text of a cell of an amount of money: a negative amount ("-", then a digit, a separator, a currency sign or a three-letter code) is a number and is
+     * written as it is; anything else that starts with a formula character is neutralized.
+     */
+    export function neutralizedAmount(text: string): string {
+        return /^-(?:[\d.,$]|[^\x00-\x7F]|[A-Z]{3}[\s\d.,])/.test(text) ? text : neutralizedText(text);
+    }
+
+    /**
+     * Returns whether <code>currency</code> is an ISO 4217 code the browser accepts as a currency: three ASCII upper-case letters, which every browser's Intl accepts as a currency (the home file's text
+     * is not trusted: Java ignores an invalid code, <code>Currency.getInstance</code> throwing, FurnitureTable.java:2007-2013 at bb90e71).
+     */
+    export function isCurrencyCode(currency: string | null): currency is string {
+        // Intl accepts every well-formed code (three letters), known or not, as the format shown for an unknown one is the code
+        return currency != null && /^[A-Z]{3}$/.test(currency);
+    }
+
+    /**
      * Returns the format of the lengths of the CSV text, as Java's export chooses it: the unit's own format for a metric unit and for
      * decimal feet, the format of decimal inches for the other inch units (FurnitureTable.java:1087-1094 at bb90e71).
      */
@@ -126,8 +151,7 @@ namespace ComputerFiles {
 
     /**
      * Returns a price as the furniture table shows it, which Java's export writes (FurnitureTable.java:1995-2024 at bb90e71): in the
-     * currency format of the default locale, in the piece's currency or else <code>defaultCurrency</code>; a price whose currency is unknown
-     * is its plain digits.
+     * currency format of the default locale, in <code>currency</code> (a valid code, <code>pieceValue</code> checks it), or its plain digits when there is none.
      */
     export function priceText(price: BigDecimal, currency: string | null): string {
         if (currency == null) {
@@ -149,7 +173,8 @@ namespace ComputerFiles {
         const text = (value: string | null): string => value == null ? "" : value;
         const length = (value: number): string => lengthFormat.format(value);
         const pieceCurrency = piece.getCurrency();
-        const money = (value: BigDecimal | null): string => value == null ? "" : priceText(value, pieceCurrency != null ? pieceCurrency : defaultCurrency);
+        const currency = isCurrencyCode(pieceCurrency) ? pieceCurrency : isCurrencyCode(defaultCurrency) ? defaultCurrency : null;
+        const money = (value: BigDecimal | null): string => value == null ? "" : priceText(value, currency);
         const level = piece.getLevel();
         const color = piece.getColor();
         const texture = piece.getTexture();
@@ -212,7 +237,7 @@ namespace ComputerFiles {
      * table shows, in the table's order, the fields separated by tabs (as Java's export, <code>CSV_SEPARATOR</code>), UTF-8 text starting
      * with a byte order mark so that spreadsheets read the accents. The numbers are written as Java's export writes them
      * (<code>pieceValue</code>), so a spreadsheet of the user's language reads them. A text cell that starts with a formula character gets
-     * a leading apostrophe (<code>neutralizedText</code>); a number never does (X, Y and the elevation may be negative).
+     * a leading apostrophe (<code>neutralizedText</code>, and <code>neutralizedAmount</code> for a price); a number never does (X, Y and the elevation may be negative).
      * @param columnTitle the localized title of a column, from its name
      * @param lengthUnit the unit of the user preferences
      * @param defaultCurrency the currency of the user preferences
@@ -230,7 +255,8 @@ namespace ComputerFiles {
             for (const piece of pieces) {
                 lines.push(columns.map((column: string): string => {
                     const value = pieceValue(piece, column, lengthFormat, defaultCurrency);
-                    return csvField(TEXT_COLUMNS.indexOf(column) >= 0 ? neutralizedText(value) : value);
+                    return csvField(TEXT_COLUMNS.indexOf(column) >= 0 ? neutralizedText(value)
+                        : PRICE_COLUMNS.indexOf(column) >= 0 ? neutralizedAmount(value) : value);
                 }).join(CSV_SEPARATOR));
                 if (piece instanceof HomeFurnitureGroup) {
                     addPieces(piece.getFurniture());

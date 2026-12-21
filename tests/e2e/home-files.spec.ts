@@ -15,7 +15,7 @@ interface PageHome {
   getWalls(): unknown[];
   suggestedName?: string;
 }
-declare const application: { getHomes(): PageHome[] };
+declare const application: { getHomes(): PageHome[]; getUserPreferences(): { getRecentTextures(): unknown[]; setRecentTextures(textures: unknown[]): void } };
 
 const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
 if (RUN_DIR === undefined || RUN_DIR === '') {
@@ -292,7 +292,7 @@ test('final review B, I2 and minor 3: Do not save opens the chosen file, and the
   expect(fs.readdirSync(DATA_DIR).sort(), 'nothing saved').toEqual(files.sort());
   const urls = await fileUrls();
   expect(urls).toHaveLength(2);
-  expect(await readable(urls[0]), 'the replaced home\'s file').toBe(false);
+  expect(await readable(urls[0]), 'the replaced home\'s file stays readable: Recent textures may still use it (final fix 2, N1)').toBe(true);
   expect(await readable(urls[1]), 'the open home\'s file').toBe(true);
 });
 
@@ -309,11 +309,69 @@ test('final review B, I2: Save stores the modified home on the server (asking it
   expect(await listedHomes()).toContain(name);
   const urls = await fileUrls();
   expect(urls).toHaveLength(3);
-  expect(await readable(urls[1]), 'the saved and replaced home\'s file').toBe(false);
+  expect(await readable(urls[1]), 'the saved and replaced home\'s file stays readable').toBe(true);
   expect(await readable(urls[2])).toBe(true);
-  // New home, without saving: the last file goes too
+  // New home, without saving: the last file's URL lives on, as the others
   await page.locator('#toolbar-button-NEW_HOME').click();
   await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-  expect(await readable(urls[2])).toBe(false);
+  expect(await readable(urls[2])).toBe(true);
+});
+
+test('final fix 2, N1: a texture of a computer-opened file kept in Recent textures still works in a later home (the file\'s URL lives for the page\'s session)', async () => {
+  // A home with a textured wall, saved to the computer as file A
+  await page.evaluate((bytes) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
+    const home = application.getHomes()[0] as unknown as { addWall(wall: unknown): void; setModified(modified: boolean): void };
+    const wall = construct('Wall', 0, 0, 500, 0, 10, 250) as { setLeftSideTexture(texture: unknown): void };
+    const image = construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+    wall.setLeftSideTexture(construct('HomeTexture', construct('CatalogTexture', 'Muro', image, 20, 20)));
+    home.addWall(wall);
+    home.setModified(true);
+  }, [...TEXTURE]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const fileA = path.join(fileDir, 'textured-a.sh3d');
+  await download.saveAs(fileA);
+  const newHome = async (): Promise<void> => {
+    await page.locator('#toolbar-button-NEW_HOME').click();
+    // every home here is modified (a file opened from the computer opens modified): the question comes
+    await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
+    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
+    await expectNoDialog();
+  };
+  await newHome();
+  // Open A, and keep its wall texture in Recent textures (what the texture dialog's OK does)
+  await chooseFromComputer(fileA);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(1);
+  await page.evaluate(() => {
+    const wall = application.getHomes()[0].getWalls()[0] as unknown as { getLeftSideTexture(): unknown };
+    application.getUserPreferences().setRecentTextures([wall.getLeftSideTexture()]);
+  });
+  // Open file B over it (A is modified: Do not save), then a new home
+  await chooseFromComputer(homeFile('textured-b.sh3d'));
+  await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].suggestedName)).toBe('textured-b');
+  await expectNoDialog();
+  await newHome();
+  // The recent texture on a wall of the new home: Save to the computer writes it, and its image still loads
+  await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const home = application.getHomes()[0] as unknown as { addWall(wall: unknown): void; setModified(modified: boolean): void };
+    const wall = Reflect.construct(read('Wall') as new (...a: unknown[]) => unknown, [0, 0, 300, 0, 10, 250]) as { setLeftSideTexture(texture: unknown): void };
+    wall.setLeftSideTexture(Reflect.construct(read('HomeTexture') as new (...a: unknown[]) => unknown, [application.getUserPreferences().getRecentTextures()[0]]));
+    home.addWall(wall);
+    home.setModified(true);
+  });
+  const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const savedFile = path.join(fileDir, 'textured-later.sh3d');
+  await saved.saveAs(savedFile);
+  expect(fs.statSync(savedFile).size, 'the later home was saved with the texture').toBeGreaterThan(TEXTURE.length);
+  await expectNoDialog();
+  const imageLoads = await page.evaluate(() => {
+    const wall = application.getHomes()[0].getWalls()[0] as unknown as { getLeftSideTexture(): { getImage(): { getURL(): string } } };
+    const url = wall.getLeftSideTexture().getImage().getURL().replace(/^jar:/, '').replace(/!\/.*$/, '');
+    return fetch(url).then(() => true, () => false);
+  });
+  expect(imageLoads, 'the texture\'s image').toBe(true);
 });

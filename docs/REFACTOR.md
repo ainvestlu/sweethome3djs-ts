@@ -3339,7 +3339,7 @@ listed "For the owner").
   pixel storage is now reset first, and the state Three.js makes again after a lost context is noted and deleted with the renderer); server homes named
   with a `%` or a backslash could no longer be opened (the dev router's round-3 rules; a regression against the base, fixed, and `dev/listHomes.php`
   now writes valid JSON for any name, which the base did not); a content path with a `;` is refused by the reader; Open from computer opens the chooser
-  inside the click and asks about a modified home after a file is picked; the opened file's URL is revoked with its home; Export to CSV follows
+  inside the click and asks about a modified home after a file is picked; the opened file's URL lives for the page's session (the first fix revoked it with its home, which broke a Recent texture of the file: final fix 2, N1); Export to CSV follows
   desktop's furniture export (tabs, the user's formats); the stale comments and the high-DPI spec's guards. Tests: `home-files.spec.ts` (each of them
   fails on the code before its fix) and the unit suites of `HTMLCanvas3D` and `ComputerFiles`.
 
@@ -4007,6 +4007,7 @@ dialogs are stubs: item 15)
      - Since the record depends on which file runs which test, a move or split of a test file can need `--allow-drop`; have the record's check say when a fall of a covered count comes with the same fall of its total (the uncovered count unchanged), so a real drop stands out.
      - `bin/lib/measure-page.mjs:9`'s usage comment has an unclosed parenthesis, and its port guard test checks the source text only.
 121. *(Final review A, M5; ruling of the fix wave.)* Open from computer opens the file chooser inside the click on a modified home in every browser by design (the question comes after the file is picked); no Playwright spec can prove the user activation (Playwright opens a chooser without one): check it once by hand in a headed Firefox or Safari, which expire the activation sooner than Chromium.
+122. *(Final fix 2, N1 and the re-review's out-of-scope observations.)* An opened file's blob URL lives until the page closes; free it when nothing (Recent textures, open homes) references it. Also: after a context loss and restore every home switch logs `INVALID_OPERATION` for `delete` and `deleteVertexArray` (at the base too); `dev/listHomes.php` is served as `text/html` without a Content-Security-Policy or `JSON_HEX_TAG` (dev only, at the base too); `isInsideCatalogue` accepts `..%00`, `..%09`, `..%20`, `....`, the overlong `%c0%ae` and fullwidth dots (none reaches a script on the dev router): Step 2's host allows only the catalogue's file-name characters in each segment.
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

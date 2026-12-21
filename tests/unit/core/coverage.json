@@ -1,16 +1,16 @@
 {
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
-      "covered": 353,
-      "total": 353
+      "covered": 379,
+      "total": 379
     },
     "branches": {
-      "covered": 110,
-      "total": 111
+      "covered": 120,
+      "total": 121
     },
     "functions": {
-      "covered": 21,
-      "total": 21
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {
