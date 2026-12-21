@@ -1774,5 +1774,11 @@
   "VideoPanel.timeLabel.mnemonic": "H",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Mobilidade",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Opaca"
+  "Home3DAttributesPanel.opaqueLabel.text": "Opaca",
+  "HomePane.OPEN_FROM_COMPUTER.Name": "Abrir do computador...",
+  "HomePane.OPEN_FROM_COMPUTER.ShortDescription": "Abrir um ficheiro de casa deste computador (.sh3d, .sh3x)",
+  "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
+  "HomePane.SAVE_TO_COMPUTER.Name": "Gravar no computador",
+  "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Transferir a casa como ficheiro .sh3d com todo o seu conteúdo",
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
 }

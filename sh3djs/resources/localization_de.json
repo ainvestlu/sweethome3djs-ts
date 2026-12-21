@@ -1745,5 +1745,11 @@
   "VideoPanel.timeLabel.mnemonic": "Z",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Beweglichkeit",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "A",
-  "Home3DAttributesPanel.opaqueLabel.text": "Undurchsichtig"
+  "Home3DAttributesPanel.opaqueLabel.text": "Undurchsichtig",
+  "HomePane.OPEN_FROM_COMPUTER.Name": "Vom Computer öffnen...",
+  "HomePane.OPEN_FROM_COMPUTER.ShortDescription": "Wohnungsdatei von diesem Computer öffnen (.sh3d, .sh3x)",
+  "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
+  "HomePane.SAVE_TO_COMPUTER.Name": "Auf dem Computer speichern",
+  "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Wohnung mit allen Inhalten als .sh3d-Datei herunterladen",
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
 }

@@ -1961,5 +1961,11 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Movable",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Opaque"
+  "Home3DAttributesPanel.opaqueLabel.text": "Opaque",
+  "HomePane.OPEN_FROM_COMPUTER.Name": "Open from computer...",
+  "HomePane.OPEN_FROM_COMPUTER.ShortDescription": "Open a home file from this computer (.sh3d, .sh3x)",
+  "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
+  "HomePane.SAVE_TO_COMPUTER.Name": "Save to computer",
+  "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Download the home as a .sh3d file with all its contents",
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
 }

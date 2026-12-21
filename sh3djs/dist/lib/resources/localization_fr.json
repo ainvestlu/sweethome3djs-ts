@@ -1766,5 +1766,11 @@
   "VideoPanel.timeLabel.mnemonic": "E",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Déménageable",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Opaque"
+  "Home3DAttributesPanel.opaqueLabel.text": "Opaque",
+  "HomePane.OPEN_FROM_COMPUTER.Name": "Ouvrir depuis l'ordinateur...",
+  "HomePane.OPEN_FROM_COMPUTER.ShortDescription": "Ouvrir un fichier de logement de cet ordinateur (.sh3d, .sh3x)",
+  "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
+  "HomePane.SAVE_TO_COMPUTER.Name": "Enregistrer sur l'ordinateur",
+  "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Télécharger le logement en fichier .sh3d avec tout son contenu",
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
 }
