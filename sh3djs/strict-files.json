@@ -257,6 +257,8 @@
   "sh3djs/src/three/HTMLCanvas3D.ts",
   "sh3djs/src/three/HomeLighting.ts",
   "sh3djs/src/three/LampBudget.ts",
+  "sh3djs/src/three/LightingBar.ts",
+  "sh3djs/src/three/LightingBarModel.ts",
   "sh3djs/src/three/LightingSettings.ts",
   "sh3djs/src/three/RoomTags.ts",
   "sh3djs/src/three/SkyModel.ts",

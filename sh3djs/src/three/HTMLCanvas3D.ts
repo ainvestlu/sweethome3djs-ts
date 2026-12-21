@@ -210,9 +210,10 @@ class HTMLCanvas3D {
             lighting.configure(this.renderer, this.threeScene, this.materials);
             const name = this.rendererName();
             const kept = lighting.readAutoLevel(name);
-            lighting.setAutoLevel(kept != null ? kept : this.autoLevel(name));
-            if (kept == null) {
-                this.probe = {rendererName: name, times: [], runs: 0};
+            if (kept != null) {
+                lighting.setAutoLevel(kept);
+            } else {
+                this.measureAgain(lighting, name);
             }
         } else {
             this.configure(this.renderer);
@@ -235,6 +236,12 @@ class HTMLCanvas3D {
             environmentMaps: this.lighting != null ? this.lighting.getEnvironmentMaps() : 0,
             textures: info.memory.textures
         };
+    }
+
+    /** Starts a measure of Auto's level for the renderer named <code>rendererName</code>, from the card's level (section 8). */
+    private measureAgain(lighting: HomeLighting, rendererName: string): void {
+        lighting.setAutoLevel(this.autoLevel(rendererName));
+        this.probe = {rendererName: rendererName, times: [], runs: 0};
     }
 
     /** Draws the next frame of the measure of Auto's level, when the frame just drawn asked it. */
@@ -721,6 +728,12 @@ class HTMLCanvas3D {
             // first: the environment map it may make changes the renderer's target and clear colour; the camera is the scene's of this frame (the lamps nearest to it)
             if (viewInverse != null) {
                 this.setCamera(this.getVirtualWorldToImageTransform(mat4.create()), this.viewPlatformTransform, viewInverse);
+            }
+            if (this.lighting.takeMeasureRequest()) {
+                // Auto chosen again (ruling T4-A): the level kept for this card is forgotten and measured again
+                const name = this.rendererName();
+                this.lighting.clearAutoLevel(name);
+                this.measureAgain(this.lighting, name);
             }
             this.lighting.beforeRender(this.renderer, this.camera);
         }

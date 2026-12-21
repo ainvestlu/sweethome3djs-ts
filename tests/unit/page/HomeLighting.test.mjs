@@ -28,7 +28,7 @@ const objects = (scene, test) => { const found = []; scene.traverse((o) => { if 
 /** A storage that keeps strings, as localStorage does. */
 const storageOf = (values) => {
   const map = new Map(values === undefined ? [] : [[LightingSettings.KEY, JSON.stringify(values)]]);
-  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, map };
+  return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, map };
 };
 
 /** A renderer as HomeLighting uses it: the tone mapping, the exposure, the shadow map. */
@@ -1109,6 +1109,32 @@ test('S8: the level Auto measured is kept per renderer name under sweethome3d.li
     LightingSettings.writeAuto(throwing, 'GPU X', 'high');
     assert.equal(LightingSettings.readAuto(null, 'GPU X'), null);
     LightingSettings.writeAuto(null, 'GPU X', 'high');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('ruling T4-A (lighting plan, Task 4): Auto chosen after a manual quality asks the view once to measure Auto again; the level kept for a renderer can be cleared', () => {
+  const kit = setup();
+  try {
+    const { lighting, storage } = kit;
+    assert.equal(lighting.takeMeasureRequest(), false, 'Auto from the start: the view measures it by itself');
+    lighting.applySettings({ quality: 'auto', toneMapping: 'aces', sky: 'realistic' });
+    assert.equal(lighting.takeMeasureRequest(), false, 'Auto kept: nothing to measure again');
+    lighting.applySettings({ quality: 'low', toneMapping: 'aces', sky: 'realistic' });
+    assert.equal(lighting.takeMeasureRequest(), false);
+    lighting.applySettings({ quality: 'auto', toneMapping: 'aces', sky: 'realistic' });
+    assert.equal(lighting.takeMeasureRequest(), true, 'Auto chosen again');
+    assert.equal(lighting.takeMeasureRequest(), false, 'asked once');
+    lighting.writeAutoLevel('GPU X', 'low');
+    lighting.writeAutoLevel('GPU Y', 'medium');
+    lighting.clearAutoLevel('GPU X');
+    assert.equal(storage.map.has('sweethome3d.lighting.auto.GPU X'), false);
+    assert.equal(lighting.readAutoLevel('GPU X'), null);
+    assert.equal(lighting.readAutoLevel('GPU Y'), 'medium', 'another renderer\'s kept');
+    LightingSettings.clearAuto(null, 'GPU Y');
+    LightingSettings.clearAuto({ removeItem() { throw new Error('denied'); } }, 'GPU Y');
   } finally {
     kit.lighting.dispose();
     kit.restore();

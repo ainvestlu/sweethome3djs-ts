@@ -1360,7 +1360,7 @@ const objectsOf = (root, predicate) => { const found = []; root.traverse((o) => 
 // --- Task 3 of the lighting plan: Auto measured by the frames (S8), the camera of the frame given to the lighting, no shadow maps without a lighting -------------------
 
 /** A storage that keeps strings, as localStorage does. */
-const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, map }; };
+const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, map }; };
 
 /** Runs the frames and timers the view asks until it asks none (at most `limit` rounds); returns the frames run. */
 const settle = (env, limit = 100) => { let frames = 0; for (let i = 0; i < limit; i++) { const run = env.runFrames() + env.runTimers(); frames += run; if (run === 0) return frames; } throw new Error('the view never settles'); };
@@ -1438,6 +1438,36 @@ test('S8: 20 ms frames keep High (kept); a kept level is read before the measure
   empty.view.setLighting(empty.lighting);
   settle(empty);
   assert.equal(readings, 0);
+});
+
+test('ruling T4-A (lighting plan, Task 4): Auto chosen again in the menu clears the level kept for this renderer and measures it again from the card\'s level (a wrong Low kept is recovered)', () => {
+  const storage = keeping();
+  storage.map.set('sweethome3d.lighting.auto.GPU', 'low');
+  const env = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
+  const { page, view, lighting, scene } = env;
+  const saved = page.HTMLCanvas3D.now;
+  let clock = 0;
+  let readings = 0;
+  page.HTMLCanvas3D.now = () => { readings++; clock += 20; return clock; };
+  try {
+    view.setLighting(lighting);
+    view.setScene(scene);
+    settle(env);
+    assert.equal(lighting.getQuality(), 'low', 'the level kept');
+    assert.equal(readings, 0, 'not measured');
+    lighting.applySettings({ quality: 'medium', toneMapping: 'neutral', sky: 'realistic' });
+    settle(env);
+    assert.equal(readings, 0, 'a manual quality is not measured');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'low', 'and keeps the level of Auto');
+    lighting.applySettings({ quality: 'auto', toneMapping: 'neutral', sky: 'realistic' });
+    view.repaint();
+    settle(env);
+    assert.equal(readings, 13, 'one measure of 12 intervals');
+    assert.equal(lighting.getQuality(), 'high', 'from the card\'s level, 20 ms frames keep it');
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.GPU'), 'high', 'the new level kept');
+  } finally {
+    page.HTMLCanvas3D.now = saved;
+  }
 });
 
 test('S8: the measure waits for the first complete frame: while textures load, frames are not measured', () => {

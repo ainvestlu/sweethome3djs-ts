@@ -1,0 +1,200 @@
+// The time and season bar over the 3D view and its light settings menu (the lighting plan, Task 4, steps 3 and 4), in Chromium, against the lighting design,
+// docs/superpowers/specs/2026-12-21-lighting-design.md: section 3 (the sliders set both cameras; a new home is today at 12:00), section 8 (the settings kept in local
+// storage) and section 9 (S9: the bar over the 3D view, bottom centre; the time slider steps 5 minutes and the date slider 1 day, from the keyboard too; dragging moves
+// sun and sky live; Plain colour is the home's sky colour). The plan's Review Focus 3, the drag over the large home, is tests/e2e/lighting-drag.spec.ts. The guards
+// see no Content-Security-Policy report and no console error.
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { attachGuards, EN_404_PATHS } from './support/guards';
+import { LOW, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
+
+/** The picture of the 3D view, decoded in the page: its size and RGBA bytes. */
+const DECODE = `(async (b64) => {
+  const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+  const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+  const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
+  return { width: bitmap.width, height: bitmap.height, data: Array.from(context.getImageData(0, 0, bitmap.width, bitmap.height).data) };
+})`;
+interface Picture { width: number; height: number; data: number[] }
+const picture = async (page: Page): Promise<Picture> =>
+  page.evaluate<Picture>(`${DECODE}(${JSON.stringify((await page.locator('#home-3D-view').screenshot()).toString('base64'))})`);
+const rgb = (p: Picture, x: number, y: number): number[] => [0, 1, 2].map((k) => p.data[(y * p.width + x) * 4 + k]);
+
+// In the page: resolves when the lighting's environment map waits for no throttle and two frames were drawn after it.
+const SKY_SETTLED = `new Promise((resolve) => {
+  const lighting = window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView().lighting;
+  const frames = (count, then) => requestAnimationFrame(() => (count > 1 ? frames(count - 1, then) : then()));
+  const wait = () => (lighting.isEnvironmentPending() ? requestAnimationFrame(wait) : frames(2, resolve));
+  frames(2, wait);
+})`;
+const skySettled = (page: Page): Promise<unknown> => page.evaluate(SKY_SETTLED);
+
+/** The cameras' times of the page's home: the top camera's, the observer camera's. */
+const cameraTimes = (page: Page): Promise<number[]> =>
+  page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; return [home.getTopCamera().getTime(), home.getObserverCamera().getTime()]; });
+const utc = (iso: string): number => Date.parse(`${iso}Z`);
+
+/** Opens the editor with the bar shown. */
+async function open(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  await expect(page.locator('.lighting-bar')).toBeVisible();
+}
+
+/** The page position of the time slider's thumb at `value`: the thumb (16 px) travels from the track's start to its end. */
+async function thumbAt(slider: Locator, value: number, max: number, min = 0): Promise<{ x: number; y: number }> {
+  const box = await slider.boundingBox();
+  if (box === null) throw new Error('the slider is not shown');
+  return { x: box.x + 8 + (box.width - 16) * (value - min) / (max - min), y: box.y + box.height / 2 };
+}
+
+const timeSlider = (page: Page): Locator => page.locator('.lighting-bar-time');
+const dateSlider = (page: Page): Locator => page.locator('.lighting-bar-date');
+const timeLabel = (page: Page): Locator => page.locator('.lighting-bar-time-label');
+const dateLabel = (page: Page): Locator => page.locator('.lighting-bar-date-label');
+
+test('S9: the bar is shown over the 3D view, inside it at its bottom centre; a new home reads 12:00 and today\'s date (section 3)', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await open(page);
+  const bar = await page.locator('.lighting-bar').boundingBox();
+  const view = await page.locator('#home-3D-view').boundingBox();
+  if (bar === null || view === null) throw new Error('not shown');
+  expect(bar.height).toBe(44);
+  expect(bar.x).toBeGreaterThanOrEqual(view.x);
+  expect(bar.x + bar.width).toBeLessThanOrEqual(view.x + view.width);
+  expect(bar.y).toBeGreaterThanOrEqual(view.y);
+  expect(Math.abs(view.y + view.height - (bar.y + bar.height) - 12), 'its bottom 12 px over the view\'s').toBeLessThanOrEqual(1.5);
+  expect(Math.abs(bar.x + bar.width / 2 - (view.x + view.width / 2)), 'centred').toBeLessThanOrEqual(1.5);
+  // over the view: the element at its centre is the bar's
+  expect(await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e !== null && e.closest('.lighting-bar') !== null; },
+    [bar.x + bar.width / 2, bar.y + bar.height / 2])).toBe(true);
+  await expect(timeLabel(page)).toHaveText('12:00');
+  const today = await page.evaluate(() => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date()));
+  await expect(dateLabel(page)).toHaveText(today);
+  await expect(page.locator('.lighting-bar-glyph')).toBeVisible();
+  await expect(timeSlider(page)).toHaveAttribute('aria-label', 'Time of day');
+  await expect(dateSlider(page)).toHaveAttribute('aria-label', 'Date');
+  await guards.expectClean();
+});
+
+test('S9: dragging the time thumb with the mouse from 12:00 to 21:30 turns the horizon toward the sun warmer, live, and sets both cameras; the home is modified', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
+  await open(page);
+  await setSkyClock(page, '2026-06-21T12:00');
+  // looking level toward where the sun sets at 21:30 (its azimuth then)
+  const toSun = await page.evaluate(`Astronomy.sunDirection(window.application.getHomes()[0].getCompass(), ${utc('2026-06-21T21:30')})`) as number[];
+  await setCamera(page, 'observer', 0, 0, 170, Math.atan2(-toSun[0], toSun[2]), 0);
+  await expect(timeLabel(page)).toHaveText('12:00');
+  const noon = await picture(page);
+  const row = Math.floor(noon.height / 2) - 4;
+  const horizonNoon = rgb(noon, 100, row);
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setModified(false));
+  const from = await thumbAt(timeSlider(page), 720, 1435);
+  const to = await thumbAt(timeSlider(page), 1290, 1435);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) {
+    await page.mouse.move(from.x + (to.x - from.x) * i / 20, from.y);
+  }
+  // live: before the release, the label and both cameras follow
+  await expect(timeLabel(page)).toHaveText('21:30');
+  await expect.poll(() => cameraTimes(page)).toEqual([utc('2026-06-21T21:30'), utc('2026-06-21T21:30')]);
+  await page.mouse.up();
+  // not undoable; the editor's controller marks the home modified at each change of a camera's time, as Java's (HomeController.addNotUndoableModificationListeners)
+  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].isModified())).toBe(true);
+  await skySettled(page);
+  const evening = rgb(await picture(page), 100, row);
+  expect(evening[0], `the horizon at 21:30 ${evening} is warm`).toBeGreaterThan(evening[2]);
+  expect(evening[0] - evening[2], `warmer than at noon ${horizonNoon}`).toBeGreaterThan(horizonNoon[0] - horizonNoon[2] + 40);
+  await expect(page.locator('.lighting-bar-glyph')).toHaveAttribute('class', 'lighting-bar-glyph sun');
+  await guards.expectClean();
+});
+
+test('S9: the arrow keys on the focused sliders step 5 minutes and 1 day, on both cameras', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
+  await open(page);
+  await setSkyClock(page, '2026-06-21T12:00');
+  await timeSlider(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(timeLabel(page)).toHaveText('12:05');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(timeLabel(page)).toHaveText('11:55');
+  expect(await cameraTimes(page)).toEqual([utc('2026-06-21T11:55'), utc('2026-06-21T11:55')]);
+  await dateSlider(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(dateLabel(page)).toHaveText('22 Jun');
+  expect(await cameraTimes(page)).toEqual([utc('2026-06-22T11:55'), utc('2026-06-22T11:55')]);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(dateLabel(page)).toHaveText('20 Jun');
+  expect(await cameraTimes(page)).toEqual([utc('2026-06-20T11:55'), utc('2026-06-20T11:55')]);
+  await guards.expectClean();
+});
+
+test('S8 and S9: "Plain colour" chosen in the menu shows the home\'s sky colour at once and stays after a reload; so does quality High', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await open(page);
+  await setSkyClock(page, '2026-06-21T12:00');
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().setSkyColor(0x336699));
+  await setCamera(page, 'observer', 0, 0, 170, Math.PI, 0);
+  const skyPixel = async (): Promise<number[]> => rgb(await picture(page), 100, 20);
+  expect(await skyPixel(), 'the realistic sky first').not.toEqual([0x33, 0x66, 0x99]);
+  const menu = page.locator('.lighting-bar-menu');
+  await expect(menu).toBeHidden();
+  await page.locator('.lighting-bar-settings').click();
+  await expect(menu).toBeVisible();
+  await menu.getByText('Plain colour').click();
+  await skySettled(page);
+  expect(await skyPixel(), 'the plain sky').toEqual([0x33, 0x66, 0x99]);
+  await menu.getByText('High').click();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0])
+    .getHomeController3D().getView().lighting.getQuality())).toBe('high');
+  // Escape closes the menu
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await page.reload();
+  await expect(page.locator('.lighting-bar')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  await page.locator('.lighting-bar-settings').click();
+  await expect(menu.getByLabel('Plain colour')).toBeChecked();
+  await expect(menu.getByLabel('High')).toBeChecked();
+  await expect(menu.getByLabel('Neutral')).toBeChecked();
+  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0])
+    .getHomeController3D().getView().lighting.getQuality())).toBe('high');
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().setSkyColor(0x336699));
+  await setSkyClock(page, '2026-06-21T12:00');
+  await setCamera(page, 'observer', 0, 0, 170, Math.PI, 0);
+  expect(await skyPixel(), 'the plain sky after the reload').toEqual([0x33, 0x66, 0x99]);
+  await guards.expectClean();
+});
+
+test('section 3: the time set by the bar is saved on both cameras: the home saved to the computer and opened again holds it', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
+  await open(page);
+  await setSkyClock(page, '2026-06-21T12:00');
+  await timeSlider(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await dateSlider(page).focus();
+  await page.keyboard.press('ArrowLeft');
+  const set = [utc('2026-06-20T12:05'), utc('2026-06-20T12:05')];
+  expect(await cameraTimes(page)).toEqual(set);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const file = test.info().outputPath('bar-time.sh3d');
+  await download.saveAs(file);
+  // the home opened is another one (the saved one marked unmodified: no question about it)
+  await page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; Reflect.set(window, 'savedHome', home); home.setModified(false); });
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click()]);
+  await chooser.setFiles(file);
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0] !== Reflect.get(window, 'savedHome'))).toBe(true);
+  expect(await cameraTimes(page)).toEqual(set);
+  await expect(timeLabel(page)).toHaveText('12:05');
+  await expect(dateLabel(page)).toHaveText('20 Jun');
+  await expect(page.locator('.lighting-bar'), 'the closed home\'s bar is gone').toHaveCount(1);
+  await guards.expectClean();
+});

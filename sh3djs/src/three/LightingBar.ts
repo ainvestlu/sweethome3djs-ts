@@ -1,0 +1,295 @@
+/*
+ * LightingBar.ts
+ *
+ * Written for sweethome3djs-ts (docs/FORK.md): the time and season bar over the home's 3D view, with the light settings menu (the lighting design,
+ * docs/superpowers/specs/2026-12-21-lighting-design.md, sections 3, 8 and 9). Its look is sh3djs/lib/lighting-bar.css; its logic is LightingBarModel's.
+ */
+
+/**
+ * The time and season bar: a glyph of the light of the moment, the time slider and its label, the date slider and its label, and a settings button whose menu
+ * chooses the quality, the tone mapping and the sky. The sliders set the time of both cameras of the home once per animation frame while they move, and mark the
+ * home modified when a move ends (not undoable, as Java's photo panel); they follow the current camera's time when it changes elsewhere. The menu gives its choice
+ * to the lighting, which keeps it in the page's storage. The bar is built with the DOM (no HTML text, no inline style: the tracks' colours are CSS custom
+ * properties) and placed by its stylesheet at the bottom centre of its container.
+ */
+class LightingBar {
+    private readonly home: Home;
+    private readonly lighting: HomeLighting;
+    private readonly document: Document;
+    private readonly element: HTMLElement;
+    private readonly glyph: SVGElement;
+    private readonly time: HTMLInputElement;
+    private readonly timeLabel: HTMLOutputElement;
+    private readonly date: HTMLInputElement;
+    private readonly dateLabel: HTMLOutputElement;
+    private readonly button: HTMLButtonElement;
+    private readonly menu: HTMLElement;
+    private readonly radios: {radio: HTMLInputElement; group: LightingBarModel.Group["name"]}[] = [];
+    private readonly format: Intl.DateTimeFormat;
+    private readonly writer: LightingBarModel.FrameWriter;
+    private tracksKey = "";
+    private disposed = false;
+    /** The camera's time, the current camera or the place changed: the sliders, their labels, the glyph and the tracks follow. */
+    private readonly changed = (): void => {
+        this.update();
+    };
+    private readonly settingsChanged = (): void => {
+        this.updateMenu();
+    };
+    /** A press outside the bar closes the menu. */
+    private readonly pressed = (ev: Event): void => {
+        if (!this.menu.hidden && !this.element.contains(ev.target as Node | null)) {
+            this.showMenu(false);
+        }
+    };
+
+    /**
+     * Makes the bar of <code>home</code>, lit by <code>lighting</code>, and appends it to <code>container</code> (the 3D view's parent), its labels in the page
+     * language <code>language</code> (<code>UserPreferences.getLanguage()</code>).
+     */
+    public constructor(home: Home, lighting: HomeLighting, container: HTMLElement, language: string) {
+        this.home = home;
+        this.lighting = lighting;
+        this.document = container.ownerDocument;
+        this.format = LightingBarModel.dateFormat(language);
+        this.writer = new LightingBarModel.FrameWriter((time: number): void => {
+            LightingBarModel.setTime(this.home, time);
+        }, (callback: () => void): number => requestAnimationFrame(callback), (handle: number): void => {
+            cancelAnimationFrame(handle);
+        });
+        const texts = LightingBarModel.textsOf(language);
+        const id = "lighting-bar-" + LightingBar.count++;
+        this.element = this.create("div", "lighting-bar", null);
+        this.glyph = this.makeGlyph();
+        this.time = this.makeSlider(id + "-time", "lighting-bar-time", texts.time, LightingBarModel.TIME_MIN, LightingBarModel.TIME_MAX,
+            LightingBarModel.TIME_STEP);
+        this.timeLabel = this.makeLabel(this.time, "lighting-bar-time-label");
+        this.date = this.makeSlider(id + "-date", "lighting-bar-date", texts.date, LightingBarModel.DAY_MIN, 365, LightingBarModel.DAY_STEP);
+        this.dateLabel = this.makeLabel(this.date, "lighting-bar-date-label");
+        this.button = this.create("button", "lighting-bar-settings", this.element);
+        this.button.type = "button";
+        this.button.setAttribute("aria-label", texts.settings);
+        this.button.setAttribute("title", texts.settings);
+        this.button.setAttribute("aria-haspopup", "true");
+        this.button.setAttribute("aria-controls", id + "-menu");
+        this.makeGear();
+        this.menu = this.makeMenu(id, language);
+        this.showMenu(false);
+
+        this.time.addEventListener("input", (): void => {
+            this.move(LightingBarModel.withMinutes(this.writer.valueOr(this.home.getCamera().getTime()), Number(this.time.value)));
+        });
+        this.date.addEventListener("input", (): void => {
+            this.move(LightingBarModel.withDay(this.writer.valueOr(this.home.getCamera().getTime()), Number(this.date.value)));
+        });
+        for (const slider of [this.time, this.date]) {
+            slider.addEventListener("change", (): void => {
+                this.writer.flush();
+                this.home.setModified(true);
+            });
+        }
+        this.button.addEventListener("click", (): void => {
+            this.showMenu(this.menu.hidden);
+        });
+        this.element.addEventListener("keydown", (ev: KeyboardEvent): void => {
+            if (ev.key === "Escape" && !this.menu.hidden) {
+                ev.preventDefault();
+                this.showMenu(false);
+                this.button.focus();
+            }
+        });
+
+        home.addPropertyChangeListener("CAMERA", this.changed);
+        for (const camera of [home.getTopCamera(), home.getObserverCamera()]) {
+            camera.addPropertyChangeListener("TIME", this.changed);
+        }
+        for (const property of HomeLighting.COMPASS_PROPERTIES) {
+            home.getCompass().addPropertyChangeListener(property, this.changed);
+        }
+        lighting.addChangeListener(this.settingsChanged);
+        this.document.addEventListener("pointerdown", this.pressed);
+        this.update();
+        this.updateMenu();
+        container.appendChild(this.element);
+    }
+
+    /** Returns the bar's element. */
+    public getElement(): HTMLElement {
+        return this.element;
+    }
+
+    /** Removes the bar from its container, every listener it added to the home, its cameras, its compass, the lighting and the document, and the frame it asked. */
+    public dispose(): void {
+        if (!this.disposed) {
+            this.disposed = true;
+            this.writer.dispose();
+            this.home.removePropertyChangeListener("CAMERA", this.changed);
+            for (const camera of [this.home.getTopCamera(), this.home.getObserverCamera()]) {
+                camera.removePropertyChangeListener("TIME", this.changed);
+            }
+            for (const property of HomeLighting.COMPASS_PROPERTIES) {
+                this.home.getCompass().removePropertyChangeListener(property, this.changed);
+            }
+            this.lighting.removeChangeListener(this.settingsChanged);
+            this.document.removeEventListener("pointerdown", this.pressed);
+            const parent = this.element.parentNode;
+            if (parent != null) {
+                parent.removeChild(this.element);
+            }
+        }
+    }
+
+    /** Returns the UTC hours and minutes of the camera's time <code>cameraTime</code> as minutes of the day, 0 to 1439. */
+    public static minutesOf(cameraTime: number): number {
+        return LightingBarModel.minutesOf(cameraTime);
+    }
+
+    /** Returns the UTC day of the year of <code>cameraTime</code>, 1 to 366. */
+    public static dayOf(cameraTime: number): number {
+        return LightingBarModel.dayOf(cameraTime);
+    }
+
+    /** Returns the time of the UTC day of <code>cameraTime</code> at <code>minutes</code>. */
+    public static withMinutes(cameraTime: number, minutes: number): number {
+        return LightingBarModel.withMinutes(cameraTime, minutes);
+    }
+
+    /** Returns the time on the day <code>day</code> of the year of <code>cameraTime</code>, clamped to the year's days; hours and minutes kept. */
+    public static withDay(cameraTime: number, day: number): number {
+        return LightingBarModel.withDay(cameraTime, day);
+    }
+
+    /** A slider moved to <code>time</code>: the labels at once, both cameras at the next frame. */
+    private move(time: number): void {
+        this.showTime(time);
+        this.writer.set(time);
+    }
+
+    /** Shows the current camera's time on the sliders, their labels, the glyph and the tracks. */
+    private update(): void {
+        const time = this.home.getCamera().getTime();
+        this.time.value = String(LightingBarModel.minutesOf(time));
+        this.date.max = String(LightingBarModel.daysInYear(time));
+        this.date.value = String(LightingBarModel.dayOf(time));
+        this.showTime(time);
+        const compass = this.home.getCompass();
+        this.glyph.setAttribute("class", "lighting-bar-glyph " + LightingBarModel.glyphOf(compass, time));
+        const key = LightingBarModel.withMinutes(time, 0) + "," + compass.getLatitude() + "," + compass.getLongitude() + "," + compass.getTimeZone();
+        if (key !== this.tracksKey) {
+            this.tracksKey = key;
+            this.time.style.setProperty("--lighting-bar-track", LightingBarModel.timeGradient(compass, time));
+            this.date.style.setProperty("--lighting-bar-track", LightingBarModel.dateGradient(compass.getLatitude()));
+        }
+    }
+
+    /** Shows <code>time</code> in the labels and to screen readers. */
+    private showTime(time: number): void {
+        const clock = LightingBarModel.timeLabel(LightingBarModel.minutesOf(time));
+        const day = this.format.format(new Date(time));
+        this.timeLabel.textContent = clock;
+        this.time.setAttribute("aria-valuetext", clock);
+        this.dateLabel.textContent = day;
+        this.date.setAttribute("aria-valuetext", day);
+    }
+
+    /** Checks the radios of the lighting's settings. */
+    private updateMenu(): void {
+        const settings = this.lighting.getSettings();
+        for (const entry of this.radios) {
+            entry.radio.checked = settings[entry.group] === entry.radio.value;
+        }
+    }
+
+    private showMenu(shown: boolean): void {
+        this.menu.hidden = !shown;
+        this.button.setAttribute("aria-expanded", String(shown));
+    }
+
+    /** Returns a new element <code>tag</code> of the class <code>className</code>, appended to <code>parent</code> unless it is <code>null</code>. */
+    private create<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, parent: HTMLElement | null): HTMLElementTagNameMap[K] {
+        const element = this.document.createElement(tag);
+        element.className = className;
+        if (parent != null) {
+            parent.appendChild(element);
+        }
+        return element;
+    }
+
+    private makeSlider(id: string, className: string, label: string, min: number, max: number, step: number): HTMLInputElement {
+        const slider = this.create("input", "lighting-bar-slider " + className, this.element);
+        slider.type = "range";
+        slider.id = id;
+        slider.min = String(min);
+        slider.max = String(max);
+        slider.step = String(step);
+        slider.setAttribute("aria-label", label);
+        return slider;
+    }
+
+    private makeLabel(slider: HTMLInputElement, className: string): HTMLOutputElement {
+        const label = this.create("output", "lighting-bar-label " + className, this.element);
+        label.setAttribute("for", slider.id);
+        label.setAttribute("aria-hidden", "true");
+        return label;
+    }
+
+    /** The glyph: the sun (a disc and its rays) and the moon (a crescent), the stylesheet showing the one its class names. */
+    private makeGlyph(): SVGElement {
+        const glyph = this.svg("svg", {"viewBox": "0 0 24 24", "aria-hidden": "true"}, this.element);
+        const day = this.svg("g", {"class": "lighting-bar-sun"}, glyph);
+        this.svg("circle", {"cx": "12", "cy": "12", "r": "4.6"}, day);
+        this.svg("path", {"d": "M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"}, day);
+        this.svg("path", {"class": "lighting-bar-moon", "d": "M14.6 3.2a8.8 8.8 0 1 0 6.2 13.6 7.2 7.2 0 0 1-6.2-13.6z"}, glyph);
+        return glyph;
+    }
+
+    /** The settings button's gear: a toothed ring (a dashed circle) around a hole. */
+    private makeGear(): SVGElement {
+        const gear = this.svg("svg", {"viewBox": "0 0 24 24", "aria-hidden": "true"}, this.button);
+        this.svg("circle", {"class": "lighting-bar-gear-teeth", "cx": "12", "cy": "12", "r": "8"}, gear);
+        this.svg("circle", {"class": "lighting-bar-gear-ring", "cx": "12", "cy": "12", "r": "5.2"}, gear);
+        return gear;
+    }
+
+    /** Returns a new SVG element <code>tag</code> with <code>attributes</code>, appended to <code>parent</code>. */
+    private svg(tag: string, attributes: Record<string, string>, parent: Element): SVGElement {
+        const element = this.document.createElementNS(LightingBar.SVG, tag);
+        for (const name in attributes) {
+            element.setAttribute(name, attributes[name]);
+        }
+        parent.appendChild(element);
+        return element;
+    }
+
+    /** The menu: one fieldset per setting, its legend, a labelled radio per option, each choice given to the lighting. */
+    private makeMenu(id: string, language: string): HTMLElement {
+        const menu = this.create("div", "lighting-bar-menu", this.element);
+        menu.id = id + "-menu";
+        menu.setAttribute("role", "group");
+        menu.setAttribute("aria-label", LightingBarModel.textsOf(language).settings);
+        for (const group of LightingBarModel.menuOf(language)) {
+            const fieldset = this.create("fieldset", "lighting-bar-group", menu);
+            this.create("legend", "lighting-bar-legend", fieldset).textContent = group.label;
+            for (const option of group.options) {
+                const label = this.create("label", "lighting-bar-option", fieldset);
+                const radio = this.create("input", "lighting-bar-radio", label);
+                radio.type = "radio";
+                radio.name = id + "-" + group.name;
+                radio.value = option.value;
+                radio.addEventListener("change", (): void => {
+                    this.lighting.applySettings(LightingBarModel.choose(this.lighting.getSettings(), group.name, option.value));
+                });
+                this.radios.push({radio: radio, group: group.name});
+                this.create("span", "lighting-bar-option-text", label).textContent = option.label;
+            }
+        }
+        return menu;
+    }
+}
+
+namespace LightingBar {
+    /** The bars made so far: each one names its sliders and radio groups apart. */
+    export let count = 0;
+    /** The namespace of the glyphs' elements. */
+    export const SVG = "http://www.w3.org/2000/svg";
+}

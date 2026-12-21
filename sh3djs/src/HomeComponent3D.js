@@ -138,6 +138,9 @@ HomeComponent3D.prototype.createComponent3D = function(canvasId, preferences, co
     };
   this.lighting.addChangeListener(this.lightingListener);
   this.canvas3D.setLighting(this.lighting);
+  // The time and season bar over the view, with the light settings (the lighting design, section 9)
+  this.lightingBar = new LightingBar(this.home, this.lighting, this.canvas3D.getHTMLElement().parentElement,
+      preferences !== null ? preferences.getLanguage() : "en");
   
   this.canvas3D.setScene(this.createSceneTree(true, false));
   
@@ -473,6 +476,7 @@ HomeComponent3D.prototype.dispose = function() {
   }
   // no lighting when the 3D view could not be made (no WebGL 2)
   if (this.lighting != null) {
+    this.lightingBar.dispose();
     this.lighting.removeChangeListener(this.lightingListener);
     this.lighting.dispose();
   }

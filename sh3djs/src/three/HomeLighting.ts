@@ -49,6 +49,8 @@ class HomeLighting {
     private shadowsDirty = true;
     private shadowUpdates = 0;
     private disposed = false;
+    /** True when Auto was chosen again after a manual quality: the view measures Auto again ({@link #takeMeasureRequest}). */
+    private measureRequested = false;
     private readonly changed = (): void => {
         for (const listener of this.changeListeners.slice()) {
             listener();
@@ -130,6 +132,7 @@ class HomeLighting {
      * Takes the lighting settings <code>values</code> (the bar's menu), keeps them in the storage, and tells the change listeners once if one of them changed.
      */
     public applySettings(values: LightingSettings.Values): void {
+        this.measureRequested = this.measureRequested || (values.quality === "auto" && this.settings.quality !== "auto");
         const changed = values.quality !== this.settings.quality || values.toneMapping !== this.settings.toneMapping || values.sky !== this.settings.sky;
         this.settings = {quality: values.quality, toneMapping: values.toneMapping, sky: values.sky};
         LightingSettings.write(this.storage, this.settings);
@@ -154,6 +157,21 @@ class HomeLighting {
     /** Keeps in the storage the level Auto measured for the renderer named <code>rendererName</code> (section 8). */
     public writeAutoLevel(rendererName: string, level: LightingSettings.Level): void {
         LightingSettings.writeAuto(this.storage, rendererName, level);
+    }
+
+    /** Removes the level Auto kept for the renderer named <code>rendererName</code> (the controller's ruling T4-A). */
+    public clearAutoLevel(rendererName: string): void {
+        LightingSettings.clearAuto(this.storage, rendererName);
+    }
+
+    /**
+     * Returns true once after Auto was chosen again following a manual quality (the bar's menu): the view then clears the level kept for its renderer and measures
+     * Auto again, which is how a wrong level kept is recovered (the controller's ruling T4-A).
+     */
+    public takeMeasureRequest(): boolean {
+        const requested = this.measureRequested;
+        this.measureRequested = false;
+        return requested;
     }
 
     /** Returns true when the background pass draws the realistic sky ({@link #getSkyScene}): the sky setting is realistic and the home has no sky texture. */

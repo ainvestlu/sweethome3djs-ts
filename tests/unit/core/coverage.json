@@ -8416,16 +8416,16 @@
   },
   "sh3djs/src/three/HTMLCanvas3D.ts": {
     "lines": {
-      "covered": 962,
-      "total": 962
+      "covered": 975,
+      "total": 975
     },
     "branches": {
       "covered": 220,
       "total": 221
     },
     "functions": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "setAside": {
       "branches": {
@@ -8449,16 +8449,16 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 751,
-      "total": 751
+      "covered": 769,
+      "total": 769
     },
     "branches": {
-      "covered": 175,
-      "total": 176
+      "covered": 178,
+      "total": 179
     },
     "functions": {
-      "covered": 47,
-      "total": 47
+      "covered": 49,
+      "total": 49
     },
     "setAside": {
       "branches": {
@@ -8513,18 +8513,84 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/three/LightingSettings.ts": {
+  "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 115,
-      "total": 115
+      "covered": 295,
+      "total": 295
     },
     "branches": {
-      "covered": 38,
-      "total": 38
+      "covered": 48,
+      "total": 49
     },
     "functions": {
-      "covered": 6,
-      "total": 6
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/LightingBarModel.ts": {
+    "lines": {
+      "covered": 269,
+      "total": 269
+    },
+    "branches": {
+      "covered": 67,
+      "total": 67
+    },
+    "functions": {
+      "covered": 28,
+      "total": 28
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/LightingSettings.ts": {
+    "lines": {
+      "covered": 129,
+      "total": 129
+    },
+    "branches": {
+      "covered": 41,
+      "total": 41
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
     },
     "setAside": {
       "branches": {

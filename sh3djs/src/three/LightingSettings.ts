@@ -94,6 +94,20 @@ namespace LightingSettings {
         }
     }
 
+    /**
+     * Removes from <code>storage</code> the level Auto measured for the renderer named <code>rendererName</code>, so that Auto measures it again (the controller's
+     * ruling T4-A of the lighting plan); a storage that refuses it keeps it.
+     */
+    export function clearAuto(storage: Storage | null, rendererName: string): void {
+        if (storage != null) {
+            try {
+                storage.removeItem(AUTO_KEY + rendererName);
+            } catch (ex) {
+                // the level kept stays, and a manual quality still wins over it
+            }
+        }
+    }
+
     /** The parts of the names of the renderers that draw without a graphics card. */
     export const SOFTWARE_RENDERERS: readonly string[] = ["SwiftShader", "llvmpipe", "Software", "Microsoft Basic Render"];
 

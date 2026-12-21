@@ -141,7 +141,20 @@ export async function setCamera(page: Page, kind: 'top' | 'observer', x: number,
   await page.evaluate(CAMERA_SETTLED);
 }
 
+/**
+ * Hides the time and season bar of the 3D view on every page of the test (ruling P-F11 of the lighting plan: the bar would sit in the pictures and over the clicks of
+ * the picture and picking specs): the test page's root gets the class `lighting-bar-off` of the bar's stylesheet; no setting of the product. Call it before the page
+ * loads; tests/e2e/lighting-bar.spec.ts tests the bar itself.
+ */
+export async function hideLightingBar(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('lighting-bar-off'));
+  });
+}
+
+/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}). */
 export async function openEditor(page: Page): Promise<void> {
+  await hideLightingBar(page);
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);

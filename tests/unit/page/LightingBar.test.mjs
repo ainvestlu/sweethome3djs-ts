@@ -1,0 +1,336 @@
+// LightingBar (sh3djs/src/three/LightingBar.ts: the time and season bar over the home's 3D view and its light settings menu; the lighting plan, Task 4), against the
+// lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, sections 3 (the sliders set both cameras, not undoably; the home modified at the end of a
+// drag; a home whose cameras differ shows the current camera's time until a slider moves) and 9 (S9: a glyph, the time slider 0 to 1435 step 5 and its label, the
+// date slider 1 to 365 or 366 step 1 and its label, a settings button with the quality, the tone mapping and the sky; one update per animation frame; no inline style:
+// the tracks' colours are CSS custom properties), and section 8 (the settings kept in local storage, taken by the lighting without a new view).
+// Ruling P-F16: the logic is LightingBarModel's (its own suite); the browser's behaviour (layout, the real drag, the keyboard, the look) is checked in Chromium by
+// tests/e2e/lighting-bar.spec.ts. This suite runs the DOM code on a minimal document of its own (the pattern of ComputerFiles.test.mjs) to check what the bar
+// builds and how it is wired to the home, its cameras, the lighting and the document; no browser stub is added (tests/unit/support/browser-stubs.mjs).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadCore } from '../support/core.mjs';
+
+/** A minimal element: its tag, attributes, properties set by the bar, children, listeners and style properties. */
+function fakeElement(document, tag, namespace = null) {
+  const element = {
+    tagName: tag.toUpperCase(), namespaceURI: namespace, ownerDocument: document, parentNode: null, children: [], attributes: {}, listeners: {},
+    properties: {}, textContent: '', hidden: false, focused: 0,
+    style: { setProperty(name, value) { element.properties[name] = value; }, getPropertyValue(name) { return element.properties[name] ?? ''; } },
+    setAttribute(name, value) { element.attributes[name] = String(value); },
+    getAttribute(name) { return Object.prototype.hasOwnProperty.call(element.attributes, name) ? element.attributes[name] : null; },
+    appendChild(child) { child.parentNode = element; element.children.push(child); return child; },
+    removeChild(child) { element.children.splice(element.children.indexOf(child), 1); child.parentNode = null; return child; },
+    addEventListener(type, listener) { (element.listeners[type] ??= []).push(listener); },
+    removeEventListener(type, listener) { element.listeners[type] = (element.listeners[type] ?? []).filter((l) => l !== listener); },
+    contains(node) { for (let n = node; n != null; n = n.parentNode) if (n === element) return true; return false; },
+    focus() { element.focused++; },
+  };
+  return element;
+}
+
+function fakeDocument() {
+  const document = {
+    listeners: {},
+    createElement(tag) { return fakeElement(document, tag); },
+    createElementNS(namespace, tag) { return fakeElement(document, tag, namespace); },
+    addEventListener(type, listener) { (document.listeners[type] ??= []).push(listener); },
+    removeEventListener(type, listener) { document.listeners[type] = (document.listeners[type] ?? []).filter((l) => l !== listener); },
+  };
+  return document;
+}
+
+/** Fires the event `type` on `target` (its listeners), with `fields` on the event. */
+const fire = (target, type, fields = {}) => {
+  const event = { type, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...fields };
+  for (const listener of [...(target.listeners[type] ?? [])]) listener(event);
+  return event;
+};
+/** Every element under `root`, root included, in document order. */
+const all = (root) => [root, ...root.children.flatMap(all)];
+const byClass = (root, name) => all(root).filter((e) => (e.className ?? e.attributes.class ?? '').split(' ').includes(name));
+const one = (root, name) => { const found = byClass(root, name); assert.equal(found.length, 1, `one .${name}`); return found[0]; };
+
+/** Animation frames run by hand: the bar asks them of the page's requestAnimationFrame. */
+const frames = { pending: new Map(), next: 1 };
+const page = loadCore({
+  three: true,
+  prepare: (context) => {
+    context.requestAnimationFrame = (callback) => { frames.pending.set(frames.next, callback); return frames.next++; };
+    context.cancelAnimationFrame = (handle) => { frames.pending.delete(handle); };
+  },
+});
+const runFrames = () => { const due = [...frames.pending.values()]; frames.pending.clear(); due.forEach((callback) => callback()); return due.length; };
+const { LightingBar, LightingBarModel, HomeLighting, LightingSettings, Home } = page;
+
+const at = (iso) => Date.parse(`${iso}Z`);
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** A storage that keeps strings, as localStorage does. */
+const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has(k) ? map.get(k) : null), setItem: (k, v) => { map.set(k, String(v)); }, removeItem: (k) => { map.delete(k); }, map }; };
+
+/** A home in Madrid at `iso` on both cameras, its lighting, a container in a document, and the bar over it. */
+function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(), latitude = 40.4168 } = {}) {
+  frames.pending.clear();
+  const home = new Home();
+  const compass = home.getCompass();
+  compass.setLatitude(latitude * Math.PI / 180);
+  compass.setLongitude(-3.7038 * Math.PI / 180);
+  compass.setTimeZone('Europe/Madrid');
+  home.getTopCamera().setTime(at(iso));
+  home.getObserverCamera().setTime(at(iso));
+  const lighting = new HomeLighting(home, storage);
+  const document = fakeDocument();
+  const container = fakeElement(document, 'div');
+  const bar = new LightingBar(home, lighting, container, language);
+  const element = bar.getElement();
+  return {
+    home, lighting, storage, document, container, bar, element,
+    time: one(element, 'lighting-bar-time'), date: one(element, 'lighting-bar-date'),
+    timeLabel: one(element, 'lighting-bar-time-label'), dateLabel: one(element, 'lighting-bar-date-label'),
+    glyph: one(element, 'lighting-bar-glyph'), button: one(element, 'lighting-bar-settings'), menu: one(element, 'lighting-bar-menu'),
+    radios: all(element).filter((e) => e.type === 'radio'),
+  };
+}
+
+test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/5 and its label, the date slider 1/365/1 and its label, the settings button and its menu', () => {
+  const { container, element, time, date, timeLabel, dateLabel, glyph, button, menu } = barOf();
+  assert.deepEqual(container.children, [element]);
+  assert.equal(element.className, 'lighting-bar');
+  assert.equal(element.tagName, 'DIV');
+  // in order, left to right
+  assert.deepEqual(element.children, [glyph, time, timeLabel, date, dateLabel, button, menu]);
+  assert.equal(glyph.namespaceURI, SVG);
+  assert.equal(glyph.tagName, 'SVG');
+  assert.equal(glyph.getAttribute('aria-hidden'), 'true');
+  assert.ok(byClass(glyph, 'lighting-bar-sun').length === 1 && byClass(glyph, 'lighting-bar-moon').length === 1, 'the sun and the moon, one shown by the CSS');
+  for (const [input, min, max, step, label] of [[time, '0', '1435', '5', 'Time of day'], [date, '1', '365', '1', 'Date']]) {
+    assert.equal(input.tagName, 'INPUT');
+    assert.equal(input.type, 'range');
+    assert.deepEqual([input.min, input.max, input.step], [min, max, step]);
+    assert.equal(input.getAttribute('aria-label'), label);
+  }
+  assert.equal(time.value, '870');
+  assert.equal(date.value, '172');
+  for (const [output, input, text] of [[timeLabel, time, '14:30'], [dateLabel, date, '21 Jun']]) {
+    assert.equal(output.tagName, 'OUTPUT');
+    assert.equal(output.textContent, text);
+    assert.equal(output.getAttribute('for'), input.id);
+    assert.equal(input.getAttribute('aria-valuetext'), text, 'read by a screen reader');
+    assert.equal(output.getAttribute('aria-hidden'), 'true', 'the slider tells it: the label is not announced twice');
+  }
+  assert.notEqual(time.id, date.id);
+  assert.equal(button.tagName, 'BUTTON');
+  assert.equal(button.type, 'button');
+  assert.equal(button.getAttribute('aria-label'), 'Light settings');
+  assert.equal(button.getAttribute('title'), 'Light settings');
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  assert.equal(button.getAttribute('aria-controls'), menu.id);
+  assert.equal(menu.hidden, true);
+  assert.ok(all(element).every((e) => !('innerHTML' in e)), 'no innerHTML');
+});
+
+test('S9: the menu holds three radio groups, quality, tone mapping and sky, labelled, the settings\' values checked', () => {
+  const { menu, radios } = barOf();
+  const groups = menu.children;
+  assert.deepEqual(groups.map((g) => g.tagName), ['FIELDSET', 'FIELDSET', 'FIELDSET']);
+  assert.deepEqual(groups.map((g) => g.children[0].tagName + ':' + g.children[0].textContent), ['LEGEND:Quality', 'LEGEND:Tone mapping', 'LEGEND:Sky']);
+  const options = groups.map((g) => g.children.slice(1).map((label) => `${label.children[0].value}:${label.children[1].textContent}`));
+  assert.deepEqual(options, [['auto:Auto', 'low:Low', 'medium:Medium', 'high:High'], ['neutral:Neutral', 'aces:ACES'], ['realistic:Realistic sky', 'plain:Plain colour']]);
+  assert.equal(radios.length, 8);
+  assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);
+  // one name per group, not shared with another bar's
+  const names = [...new Set(radios.map((r) => r.name))];
+  assert.equal(names.length, 3);
+  const other = barOf();
+  assert.ok(other.radios.every((r) => !names.includes(r.name)));
+});
+
+test('S9: the labels in the page language: es "21 jun", fr "21 juin"', () => {
+  const es = barOf({ language: 'es' });
+  assert.equal(es.dateLabel.textContent, '21 jun');
+  assert.equal(es.time.getAttribute('aria-label'), 'Hora del día');
+  assert.equal(es.button.getAttribute('aria-label'), 'Ajustes de la luz');
+  const fr = barOf({ language: 'fr' });
+  assert.equal(fr.dateLabel.textContent, '21 juin');
+  assert.equal(fr.menu.children[2].children[2].children[1].textContent, 'Couleur unie');
+});
+
+test('S9: a leap year\'s date slider ends at 366', () => {
+  const { date, dateLabel } = barOf({ iso: '2024-12-31T09:00' });
+  assert.equal(date.max, '366');
+  assert.equal(date.value, '366');
+  assert.equal(dateLabel.textContent, '31 Dec');
+});
+
+test('S9 and section 3: moving the time slider shows its label at once and sets both cameras\' time once per animation frame; change marks the home modified', () => {
+  const { home, time, timeLabel } = barOf();
+  assert.equal(home.isModified(), false);
+  for (const value of ['900', '1000', '1290']) {
+    time.value = value;
+    fire(time, 'input');
+  }
+  assert.equal(timeLabel.textContent, '21:30');
+  assert.equal(time.getAttribute('aria-valuetext'), '21:30');
+  assert.equal(home.getTopCamera().getTime(), at('2026-06-21T14:30'), 'not before the frame');
+  const writes = [];
+  home.getTopCamera().addPropertyChangeListener('TIME', (ev) => writes.push(ev.getNewValue()));
+  assert.equal(runFrames(), 1, 'one frame asked for the three moves');
+  assert.deepEqual(writes, [at('2026-06-21T21:30')], 'one write');
+  assert.equal(home.getObserverCamera().getTime(), at('2026-06-21T21:30'));
+  assert.equal(home.isModified(), false, 'not during the drag');
+  time.value = '1295';
+  fire(time, 'input');
+  fire(time, 'change');
+  assert.equal(home.getTopCamera().getTime(), at('2026-06-21T21:35'), 'the end of the drag is written at once');
+  assert.equal(runFrames(), 0, 'and its frame cancelled');
+  assert.equal(home.isModified(), true);
+  // not undoable (section 3)
+  assert.equal(writes.length, 2);
+});
+
+test('S9: moving the date slider keeps the time and changes the date label; a date moved before the time\'s frame keeps the new time', () => {
+  const { home, time, date, dateLabel, timeLabel } = barOf();
+  date.value = '355';
+  fire(date, 'input');
+  assert.equal(dateLabel.textContent, '21 Dec');
+  assert.equal(date.getAttribute('aria-valuetext'), '21 Dec');
+  runFrames();
+  assert.equal(home.getTopCamera().getTime(), at('2026-12-21T14:30'));
+  assert.equal(home.getObserverCamera().getTime(), at('2026-12-21T14:30'));
+  time.value = '600';
+  fire(time, 'input');
+  date.value = '1';
+  fire(date, 'input');
+  fire(date, 'change');
+  assert.equal(home.getCamera().getTime(), at('2026-01-01T10:00'));
+  assert.equal(timeLabel.textContent, '10:00');
+  assert.equal(home.isModified(), true);
+});
+
+test('Review Focus 2: a home whose cameras differ shows the current camera\'s time; the first move sets both', () => {
+  const { home, time, date, timeLabel, dateLabel } = barOf();
+  home.getObserverCamera().setTime(at('2026-03-01T07:15'));
+  assert.equal(home.getCamera(), home.getTopCamera());
+  assert.equal(timeLabel.textContent, '14:30', 'the top camera is the current one');
+  home.setCamera(home.getObserverCamera());
+  assert.equal(timeLabel.textContent, '07:15', 'the observer camera now');
+  assert.equal(dateLabel.textContent, '1 Mar');
+  assert.deepEqual([time.value, date.value], ['435', '60']);
+  time.value = '480';
+  fire(time, 'input');
+  runFrames();
+  assert.equal(home.getTopCamera().getTime(), at('2026-03-01T08:00'));
+  assert.equal(home.getObserverCamera().getTime(), at('2026-03-01T08:00'));
+});
+
+test('S9: a camera time changed elsewhere (undo of nothing, a reopened home) moves the sliders and their labels', () => {
+  const { home, time, date, timeLabel, dateLabel } = barOf();
+  home.getTopCamera().setTime(at('2026-02-03T05:40'));
+  assert.deepEqual([time.value, date.value, timeLabel.textContent, dateLabel.textContent], ['340', '34', '05:40', '3 Feb']);
+  // a leap year sets the date slider's end
+  home.getTopCamera().setTime(at('2028-12-31T05:40'));
+  assert.deepEqual([date.max, date.value], ['366', '366']);
+});
+
+test('S9: the glyph is the sun by day and the moon by night', () => {
+  const { home, glyph } = barOf({ iso: '2026-06-21T12:00' });
+  assert.equal(glyph.getAttribute('class'), 'lighting-bar-glyph sun');
+  LightingBarModel.setTime(home, at('2026-06-21T02:00'));
+  assert.equal(glyph.getAttribute('class'), 'lighting-bar-glyph moon');
+});
+
+test('S9: the tracks\' gradients are CSS custom properties: the time track\'s 25 stops of that date and place, the date track mirrored south of the equator', () => {
+  const north = barOf();
+  assert.equal(north.time.style.getPropertyValue('--lighting-bar-track'), LightingBarModel.timeGradient(north.home.getCompass(), at('2026-06-21T14:30')));
+  assert.equal((north.time.style.getPropertyValue('--lighting-bar-track').match(/#[0-9a-f]{6} /g) ?? []).length, 25);
+  assert.equal(north.date.style.getPropertyValue('--lighting-bar-track'), 'linear-gradient(to right, #6f8fb8 0%, #f0c070 50%, #6f8fb8 100%)');
+  const south = barOf({ latitude: -33.8688 });
+  assert.equal(south.date.style.getPropertyValue('--lighting-bar-track'), 'linear-gradient(to right, #f0c070 0%, #6f8fb8 50%, #f0c070 100%)');
+  // another date gives the time track its own day; another latitude both tracks
+  LightingBarModel.setTime(north.home, at('2026-12-21T14:30'));
+  assert.equal(north.time.style.getPropertyValue('--lighting-bar-track'), LightingBarModel.timeGradient(north.home.getCompass(), at('2026-12-21T14:30')));
+  north.home.getCompass().setLatitude(-0.5);
+  assert.equal(north.date.style.getPropertyValue('--lighting-bar-track'), LightingBarModel.dateGradient(-0.5));
+  assert.equal(north.time.style.getPropertyValue('--lighting-bar-track'), LightingBarModel.timeGradient(north.home.getCompass(), at('2026-12-21T14:30')));
+});
+
+test('S9: the settings button opens and closes the menu; Escape and a press outside the bar close it, a press inside does not', () => {
+  const { document, element, button, menu, time } = barOf();
+  fire(button, 'click');
+  assert.equal(menu.hidden, false);
+  assert.equal(button.getAttribute('aria-expanded'), 'true');
+  fire(button, 'click');
+  assert.equal(menu.hidden, true);
+  assert.equal(button.getAttribute('aria-expanded'), 'false');
+  fire(button, 'click');
+  fire(document, 'pointerdown', { target: time });
+  assert.equal(menu.hidden, false, 'inside the bar');
+  fire(document, 'pointerdown', { target: fakeElement(document, 'canvas') });
+  assert.equal(menu.hidden, true, 'outside');
+  fire(button, 'click');
+  const other = fire(element, 'keydown', { key: 'a' });
+  assert.equal(menu.hidden, false);
+  assert.equal(other.defaultPrevented, false);
+  const escape = fire(element, 'keydown', { key: 'Escape' });
+  assert.equal(menu.hidden, true);
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(button.focused, 1, 'the focus back on the button');
+  // Escape with the menu closed is left to the page
+  assert.equal(fire(element, 'keydown', { key: 'Escape' }).defaultPrevented, false);
+});
+
+test('S8 (ruling L-M): a choice in the menu writes the settings to local storage and the lighting takes the quality and the tone mapping at once, without a new view', () => {
+  const { lighting, storage, radios } = barOf();
+  let frameAsked = 0;
+  lighting.addChangeListener(() => frameAsked++);
+  const radio = (value) => radios.find((r) => r.value === value);
+  radio('high').checked = true;
+  fire(radio('high'), 'change');
+  assert.equal(lighting.getQuality(), 'high');
+  assert.deepEqual(JSON.parse(storage.map.get(LightingSettings.KEY)), { quality: 'high', toneMapping: 'neutral', sky: 'realistic' });
+  radio('aces').checked = true;
+  fire(radio('aces'), 'change');
+  assert.equal(lighting.getToneMapping(), 'aces');
+  radio('plain').checked = true;
+  fire(radio('plain'), 'change');
+  assert.equal(lighting.usesSkyScene(), false);
+  assert.deepEqual(JSON.parse(storage.map.get(LightingSettings.KEY)), { quality: 'high', toneMapping: 'aces', sky: 'plain' });
+  assert.equal(frameAsked, 3, 'each choice asks a frame of the same view');
+  // settings changed elsewhere check their radio
+  lighting.applySettings({ quality: 'low', toneMapping: 'neutral', sky: 'realistic' });
+  assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['low', 'neutral', 'realistic']);
+});
+
+test('S8: the bar reads the settings kept in local storage', () => {
+  const storage = keeping();
+  storage.setItem(LightingSettings.KEY, JSON.stringify({ quality: 'medium', toneMapping: 'aces', sky: 'plain' }));
+  const { radios } = barOf({ storage });
+  assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['medium', 'aces', 'plain']);
+});
+
+test('dispose removes the element and every listener on the home, its cameras, its compass, the lighting and the document, and drops the frame asked', () => {
+  const { home, lighting, document, container, bar, time, timeLabel, date, dateLabel, radios } = barOf();
+  time.value = '600';
+  fire(time, 'input');
+  bar.dispose();
+  assert.deepEqual(container.children, []);
+  assert.equal(runFrames(), 0, 'the frame asked is cancelled');
+  assert.equal(home.getTopCamera().getTime(), at('2026-06-21T14:30'));
+  assert.deepEqual(document.listeners.pointerdown, []);
+  LightingBarModel.setTime(home, at('2026-01-05T03:00'));
+  home.setCamera(home.getObserverCamera());
+  home.getCompass().setLatitude(-0.5);
+  lighting.applySettings({ quality: 'low', toneMapping: 'aces', sky: 'plain' });
+  assert.deepEqual([timeLabel.textContent, dateLabel.textContent, date.value], ['10:00', '21 Jun', '172'], 'the labels are left as they were');
+  assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);
+  bar.dispose();
+  assert.deepEqual(container.children, [], 'twice is once');
+});
+
+test('the four statics of the interface are LightingBarModel\'s', () => {
+  const t = at('2026-06-21T14:30');
+  assert.equal(LightingBar.minutesOf(t), 870);
+  assert.equal(LightingBar.dayOf(t), 172);
+  assert.equal(LightingBar.withMinutes(t, 0), at('2026-06-21T00:00'));
+  assert.equal(LightingBar.withDay(t, 366), at('2026-12-31T14:30'));
+});
