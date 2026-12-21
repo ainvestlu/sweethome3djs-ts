@@ -1,16 +1,16 @@
 {
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
-      "covered": 287,
-      "total": 287
+      "covered": 295,
+      "total": 295
     },
     "branches": {
-      "covered": 94,
-      "total": 95
+      "covered": 98,
+      "total": 99
     },
     "functions": {
-      "covered": 17,
-      "total": 17
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -199,8 +199,8 @@
   },
   "sh3djs/src/DirectHomeRecorder.ts": {
     "lines": {
-      "covered": 489,
-      "total": 489
+      "covered": 491,
+      "total": 491
     },
     "branches": {
       "covered": 138,

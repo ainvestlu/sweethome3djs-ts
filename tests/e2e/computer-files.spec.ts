@@ -400,12 +400,19 @@ test('a crafted file whose contents point at the dev scripts, another site or ou
     'http://127.0.0.1:8295/deleteHome.php?home=Victim',
     'http://127.0.0.2:8295/lib/resources/models/bath.png',
     'http://127.0.0.1:8295/lib/resources/../../writeData.php?path=Victim.sh3x',
+    // a "!/" in a URL that is not a jar: one cut nothing: the browser fetches the whole URL and resolves the dot segments after it
+    'http://127.0.0.1:8295/lib/resources/x!/../../writeData.php?path=Victim.sh3x',
+    'http://127.0.0.1:8295/lib/resources/x!/../../deleteHome.php?home=Victim',
+    // an encoded slash: php -S decodes it before it resolves the dot segments
+    'http://127.0.0.1:8295/lib/resources/..%2f..%2fwriteData.php?path=Victim.sh3x',
+    'http://127.0.0.1:8295/lib/resources/..%2F..%2FdeleteHome.php?home=Victim',
   ];
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   try {
     for (const [index, url] of hostile.entries()) {
-      for (const asModel of [false, true]) {
+      // a jar: URL is cut at its first "!/": the archive is what is fetched, so those URLs go in the icon only
+      for (const asModel of url.includes('!/') ? [false] : [false, true]) {
         const xml = FIXTURE_XML
           .replace(/ icon='[^']*'/, asModel ? ' icon=\'icon.png\'' : ` icon='${url}'`)
           .replace(/ model='[^']*'/, asModel ? ` model='jar:${url}!/bath.obj'` : ' model=\'model.obj\'');

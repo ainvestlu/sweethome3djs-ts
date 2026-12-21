@@ -690,3 +690,13 @@ test('an indexeddb:// list or delete URL with no database name is told as an err
   assert.deepEqual(plainOf(calls), [['homesError', 1, 'indexeddb:///store?name=(.*) not an indexedDB url'], ['error', 1, 'indexeddb:///store?name=a not an indexedDB url']]);
   assert.equal(page.indexedDB.databases.size, 0);
 });
+
+test('a deletion on a server is a GET that carries the header the dev router asks for (X-Delete-Home: 1), so that no image or texture load can make it', async () => {
+  const page = newPage();
+  const recorder = new page.DirectHomeRecorder(SCENARIOS.server.configuration);
+  recorder.deleteHome('house', { homeDeleted: () => {} });
+  const request = page.xhr.created.at(-1);
+  assert.equal(request.method, 'GET');
+  assert.match(request.url, /^https:\/\/s\.test\/delete\?name=house/);
+  assert.deepEqual(request.headers, { 'X-Delete-Home': '1' });
+});

@@ -472,6 +472,8 @@ class DirectHomeRecorder extends HomeRecorder {
             }
             const request = new XMLHttpRequest();
             request.open("GET", url, true);
+            // The dev router (bin/lib/dev-router.php) answers a delete only with this header: a GET an image or a texture makes carries none
+            request.setRequestHeader("X-Delete-Home", "1");
             request.addEventListener("load", (): void => {
                 if (request.status === 200) {
                     observer.homeDeleted(homeName);

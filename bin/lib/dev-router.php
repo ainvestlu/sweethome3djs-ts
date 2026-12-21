@@ -26,6 +26,27 @@ if ($deny) {
     return true;
 }
 
+// An encoded slash or backslash in the path (%2f, %5c, any case) is refused: php -S decodes it before it resolves "..", so it could climb out of a folder.
+$requestPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+if (preg_match('/%(2f|5c)/i', $requestPath) === 1 || strpos($requestPath, '\\') !== false) {
+    http_response_code(400);
+    header('Content-Type: text/plain');
+    echo "400 dev-serve: encoded slash or backslash in the path\n";
+    return true;
+}
+
+// The save scripts do what the page's own requests ask: writeData.php takes a POST (the page saves with one); deleteHome.php deletes on a GET,
+// so it also needs the header the page's delete request sets (DirectHomeRecorder.deleteHome), which a plain GET (an image, a texture, a link) never carries.
+$script = basename($requestPath);
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (($script === 'writeData.php' && $method !== 'POST')
+    || ($script === 'deleteHome.php' && ($method !== 'GET' || ($_SERVER['HTTP_X_DELETE_HOME'] ?? '') !== '1'))) {
+    http_response_code(405);
+    header('Content-Type: text/plain');
+    echo "405 dev-serve: that request is not the one the page makes to $script\n";
+    return true;
+}
+
 // Dev-only Content-Security-Policy report collector (the policy's report-uri): a POST appends one small report to a bounded
 // file in a private directory, a GET returns what was collected and clears it. The e2e guard reads it: a violation inside a worker
 // reaches neither the document's listener nor the console, and the browser sends this report for it at once.

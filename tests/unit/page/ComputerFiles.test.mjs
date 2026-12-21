@@ -220,6 +220,12 @@ test('a home file may refer to its own entries and to the catalogue resources of
   const catalogue = await read(HOME_PIECE(`${PREFIX}models/bath.png`, `jar:${PREFIX}models/bath.zip!/bath.obj`));
   assert.equal(catalogue.error, null);
   assert.equal(catalogue.home.getFurniture().length, 1);
+  // a "!/" inside a jar entry name (an entry name is no URL: the archive is what is fetched), a "?" or ";" after the file name stay inside the catalogue
+  for (const url of [`jar:${PREFIX}models/bath.zip!/a!/b.obj`, `${PREFIX}models/bath.png?v=2`, `${PREFIX}models/bath.png;x`,
+    `jar:${PREFIX}x!/../../../writeData.php`, `${PREFIX}x.png#/../../writeData.php`]) {
+    const ok = await read(HOME_PIECE(url, `jar:${PREFIX}models/bath.zip!/bath.obj`));
+    assert.equal(ok.error, null, url);
+  }
   // a dot segment that stays inside the catalogue is the catalogue
   const inside = await read(HOME_PIECE(`${PREFIX}models/../models/bath.png`, 'model.obj'), entries);
   assert.equal(inside.error, null);
@@ -237,6 +243,28 @@ test('a home file that refers to anything else is refused when it is read, and n
     'jar:jar:https://editor.test/lib/resources/a.zip!/a.obj',
     'http://',
     'file:///etc/passwd',
+    // the review's attacks: a "!/" in a URL that is not a jar: one is no archive cut, the browser fetches the whole URL and resolves the dot segments after it
+    'https://editor.test/lib/resources/x!/../../../writeData.php?path=Victim.sh3x',
+    'https://editor.test/lib/resources/x!/../../../deleteHome.php?home=Victim',
+    'https://editor.test/lib/resources/!/../../../../other',
+    'JAR:https://editor.test/lib/resources/x!/../../../writeData.php',
+    // encoded slashes and backslashes, any case, twice encoded too: a server may decode them before it resolves ".."
+    'https://editor.test/lib/resources/..%2f..%2fwriteData.php?path=x',
+    'https://editor.test/lib/resources/..%2F..%2FwriteData.php',
+    'https://editor.test/lib/resources/..%5c..%5cwriteData.php',
+    'https://editor.test/lib/resources/..%5C..%5CwriteData.php',
+    'https://editor.test/lib/resources/..%252f..%252fwriteData.php',
+    'https://editor.test/lib/resources/..\\..\\writeData.php',
+    'jar:https://editor.test/lib/resources/..%2f..%2fwriteData.php!/a.obj',
+    // a ";" or a "?" never changes where the path is (a "#" part is never sent to a server: accepted above)
+    'https://editor.test/writeData.php;/lib/resources/x.png',
+    'https://editor.test/writeData.php?/lib/resources/x.png',
+    'https://editor.test/lib/resources/../writeData.php?x=/lib/resources/',
+    'https://editor.test/lib/resourcesX/x.png',
+    'https://editor.test@other.test/lib/resources/x.png',
+    'https://other.test/x?https://editor.test/lib/resources/',
+    'blob:https://editor.test/uuid',
+    'localstorage://x',
   ];
   for (const url of outside) {
     for (const [icon, model] of [[url, 'model.obj'], ['icon.png', url]]) {

@@ -249,24 +249,32 @@ class ComputerFileHomeXMLHandler extends HomeXMLHandler {
     protected parseContent(elementName: string | null, attributes: Map<string, string>, attributeName: string): Content | null {
         const contentFile = attributes.get(attributeName);
         if (contentFile !== undefined && contentFile.indexOf("://") >= 0) {
-            // The URL of a jar: content is the one of its archive
-            let url = contentFile.indexOf("jar:") === 0 ? contentFile.substring(4) : contentFile;
-            const entryIndex = url.indexOf("!/");
-            if (entryIndex >= 0) {
-                url = url.substring(0, entryIndex);
-            }
-            let normalizedUrl: string;
-            try {
-                // The browser's own reading of the URL: the dot segments and the encoded ones are resolved
-                normalizedUrl = new URL(url).href;
-            } catch (ex) {
-                normalizedUrl = "";
-            }
-            if (normalizedUrl.indexOf(this.allowedUrlPrefix) !== 0) {
+            // The URL the loader will fetch, as it computes it: the archive of a "jar:" URL (case matters, as for the loader), else the whole URL
+            const content = URLContent.fromURL(contentFile);
+            const fetched = content.isJAREntry() ? content.getJAREntryURL() : content.getURL();
+            if (!this.isInsideCatalogue(fetched)) {
                 throw new Error("The file refers to a content outside itself: " + contentFile);
             }
         }
         return super.parseContent(elementName, attributes, attributeName);
+    }
+
+    /**
+     * Returns <code>true</code> if the browser, asked to fetch <code>fetched</code>, reaches a file under the allowed prefix: the URL as the browser
+     * resolves it (dot segments and their encoded forms included, wherever a "!/" stands), over http or https, with no backslash, no encoded
+     * slash, backslash or percent sign in its path (a server may decode them before it resolves the dot segments).
+     */
+    private isInsideCatalogue(fetched: string): boolean {
+        let resolved: URL;
+        try {
+            resolved = new URL(fetched);
+        } catch (ex) {
+            return false;
+        }
+        const protocolAllowed = resolved.protocol === "http:" || resolved.protocol === "https:";
+        const path = resolved.pathname;
+        const plainPath = fetched.indexOf("\\") < 0 && !/%(2f|5c|25)/i.test(path);
+        return protocolAllowed && plainPath && resolved.href.indexOf(this.allowedUrlPrefix) === 0;
     }
 }
 

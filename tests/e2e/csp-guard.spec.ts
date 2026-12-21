@@ -132,3 +132,26 @@ test('the router refuses a control character in the path', async ({ request }) =
     expect((await request.get(path)).status(), path).toBe(400);
   }
 });
+
+test('the router refuses an encoded slash or backslash in the path, in any case', async ({ request }) => {
+  for (const path of ['/lib/resources/..%2f..%2fwriteData.php', '/lib/..%2Fmain.js', '/lib/..%5cmain.js', '/lib/..%5Cmain.js', '/lib/%2e%2e%2fmain.js']) {
+    expect((await request.get(path)).status(), path).toBe(400);
+  }
+});
+
+test('the save scripts answer only the request the page makes: writeData.php a POST, deleteHome.php a GET with the page\'s header', async ({ request }) => {
+  // none of these reaches the script (a script that ran would write or delete a file)
+  expect((await request.get('/writeData.php?path=router-probe.sh3x')).status()).toBe(405);
+  expect((await request.put('/writeData.php?path=router-probe.sh3x', { data: 'x' })).status()).toBe(405);
+  expect((await request.get('/deleteHome.php?home=router-probe')).status()).toBe(405);
+  expect((await request.post('/deleteHome.php?home=router-probe', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(405);
+  expect((await request.get('/deleteHome.php?home=router-probe', { headers: { 'X-Delete-Home': '0' } })).status()).toBe(405);
+});
+
+test('the page\'s own requests still work: a POST saves through writeData.php and a GET with the header deletes through deleteHome.php', async ({ request }) => {
+  const saved = await request.post('/writeData.php?path=router-probe-ok.sh3x', { data: 'x' });
+  expect(saved.status()).toBe(200);
+  expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(200);
+  expect((await request.get('/deleteHome.php?home=router-probe-ok', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
+  expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(404);
+});
