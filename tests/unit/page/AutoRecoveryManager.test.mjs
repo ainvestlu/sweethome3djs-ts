@@ -166,3 +166,44 @@ test('a home closed before its turn to be listed is neither listed nor written (
   assert.deepEqual(recorder.log, ['list ', `write ${DEFAULT_NAME}`, `written ${DEFAULT_NAME}`, `delete ${DEFAULT_NAME}`, 'list ']);
   assert.deepEqual([...recorder.records], []);
 });
+
+test('final review B, 2: a recovered home that is no longer recovered, whose name is not among the names of the saved copies (its copy was found under the other home extension), takes no other home\'s name out of them: that home\'s copy is still deleted when it closes (defect 851)', async () => {
+  const { application, manager, recorder } = newApplication();
+  application.configuration.silentAutoRecovery = true;
+  // the store holds a copy saved as .sh3x; the home opened is the .sh3d of the same name, which homeNamesEqual takes for it
+  recorder.records.add('Casa.sh3x');
+  recorder.readHome = (homeName, observer) => {
+    Promise.resolve().then(() => {
+      recorder.log.push(`read ${homeName}`);
+      const recovered = new page.Home();
+      recovered.setName(homeName);
+      observer.homeLoaded(recovered);
+    });
+    return { abort() {} };
+  };
+  application.getHomeController = (home) => ({ close: () => application.deleteHome(home) });
+  const opened = new page.Home();
+  opened.setName('Casa.sh3d');
+  application.addHome(opened);
+  await settle();
+  const replacing = application.getHomes()[0];
+  assert.notEqual(replacing, opened, 'the copy replaced the home opened');
+  assert.equal(replacing.getName(), 'Casa.sh3x');
+  // another home, modified, saved in recovery under its own name
+  const other = new page.Home();
+  other.setName('Otra.sh3x');
+  application.addHome(other);
+  other.setModified(true);
+  await settle();
+  assert.deepEqual([...manager.recoveredHomeNames], ['Casa.sh3d', 'Otra.sh3x']);
+  // the recovered home saved by the user: it is recovered no more, and its name, Casa.sh3x, is not among the names (the base took Otra.sh3x out instead)
+  replacing.setRecovered(false);
+  await settle();
+  assert.deepEqual([...manager.recoveredHomeNames], ['Casa.sh3d', 'Otra.sh3x']);
+  // the other home closed: its copy is deleted
+  recorder.log.length = 0;
+  for (let i = 0; i < recorder.writing.length; i++) recorder.finishWrite();
+  application.deleteHome(other);
+  await settle();
+  assert.ok(recorder.log.includes('delete Otra.sh3x'), recorder.log.join(' | '));
+});

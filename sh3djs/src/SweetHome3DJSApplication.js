@@ -977,7 +977,7 @@ function AutoRecoveryManager(application) {
                               replacingHome.setRecovered(true);
                               replacingHome.addPropertyChangeListener("RECOVERED", function(ev) {
                                   if (!replacingHome.isRecovered()) {
-                                    manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(replacingHome.getName()), 1);
+                                    manager.forgetHomeName(replacingHome.getName());
                                     manager.deleteRecoveredHome(homeName);
                                     replacingHome.addPropertyChangeListener("MODIFIED", homeModificationListener);
                                   }
@@ -996,7 +996,7 @@ function AutoRecoveryManager(application) {
                             },
                           });
                       } else {
-                        manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(home.getName()), 1);
+                        manager.forgetHomeName(home.getName());
                         manager.deleteRecoveredHome(homeNames [i]);
                       }
                       break;
@@ -1041,7 +1041,7 @@ function AutoRecoveryManager(application) {
       } else if (ev.getType() == CollectionEvent.Type.DELETE
                  && home.getName() != null) {
         if (manager.recoveredHomeNames.indexOf(home.getName()) >= 0) {
-          manager.recoveredHomeNames.splice(manager.recoveredHomeNames.indexOf(home.getName()), 1);
+          manager.forgetHomeName(home.getName());
           manager.deleteRecoveredHome(home.getName());
         }
         home.removePropertyChangeListener("MODIFIED", homeModificationListener);
