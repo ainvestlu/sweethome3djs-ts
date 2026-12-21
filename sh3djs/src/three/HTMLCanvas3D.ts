@@ -662,39 +662,131 @@ namespace HTMLCanvas3D {
 
     /**
      * Makes the renderer of a canvas that has a WebGL 2 context: the context is the one made with the browser's default attributes (anti-aliasing included, as the
-     * base's), and Three.js is given it. A renderer makes, when it is made, the empty textures and the frame buffers of its state, and its <code>dispose()</code> does not
-     * delete them (the state lives as long as the context, which a page keeps for its canvas): each view and each icon would leave them behind. They are noted as they
-     * are made, and deleted by the renderer's <code>dispose()</code>.
+     * base's), and Three.js is given it. A context is kept by the page for its canvas, and a canvas gets a renderer again after a {@link HTMLCanvas3D#clear()} (a new home,
+     * an opened one) or a new view: so
+     * - the pixel storage of the context is put back to WebGL's defaults first. Three.js leaves it as its last texture upload set it (flipped, premultiplied), and the
+     *   empty 3D and array textures a new renderer's state uploads are refused while it is so (the warnings "texImage3D: FLIP_Y or PREMULTIPLY_ALPHA isn't allowed for
+     *   uploading 3D textures", final review A, I1);
+     * - a renderer makes, when it is made and again when the browser gives a lost context back, the empty textures and the frame buffers of its state, and its
+     *   <code>dispose()</code> does not delete them: each view and each icon would leave them behind. They are noted as they are made (the context's functions are
+     *   wrapped only meanwhile, then put back as they were: a function of the context's class is not left as an own property), and deleted by the renderer's
+     *   <code>dispose()</code>; those of a lost context are gone with it and are dropped, not deleted.
      */
     export let createRenderer: (canvas: HTMLCanvasElement, context: WebGL2RenderingContext) => Renderer =
         (canvas: HTMLCanvasElement, context: WebGL2RenderingContext): Renderer => {
-            const textures: WebGLTexture[] = [];
-            const frameBuffers: WebGLFramebuffer[] = [];
-            const createTexture = context.createTexture;
-            const createFramebuffer = context.createFramebuffer;
-            context.createTexture = (): WebGLTexture => {
-                const texture = createTexture.call(context);
-                textures.push(texture);
-                return texture;
+            resetPixelStorage(context);
+            const state = new StateObjects(context);
+            // the browser gives a lost context back: this listener runs before Three.js's own (made by its constructor, below), which makes the state again
+            const restoring = (): void => {
+                state.drop();
+                state.watch();
             };
-            context.createFramebuffer = (): WebGLFramebuffer => {
-                const frameBuffer = createFramebuffer.call(context);
-                frameBuffers.push(frameBuffer);
-                return frameBuffer;
-            };
+            canvas.addEventListener("webglcontextrestored", restoring);
             let renderer: ThreeTypes.WebGLRenderer;
+            state.watch();
             try {
                 renderer = new Three.WebGLRenderer({canvas: canvas, context: context});
+            } catch (ex) {
+                canvas.removeEventListener("webglcontextrestored", restoring);
+                throw ex;
             } finally {
-                context.createTexture = createTexture;
-                context.createFramebuffer = createFramebuffer;
+                state.unwatch();
             }
+            // and this one after it
+            const restored = (): void => state.unwatch();
+            canvas.addEventListener("webglcontextrestored", restored);
             const dispose = renderer.dispose;
             renderer.dispose = (): void => {
+                canvas.removeEventListener("webglcontextrestored", restoring);
+                canvas.removeEventListener("webglcontextrestored", restored);
                 dispose.call(renderer);
-                textures.splice(0).forEach((texture: WebGLTexture): void => context.deleteTexture(texture));
-                frameBuffers.splice(0).forEach((frameBuffer: WebGLFramebuffer): void => context.deleteFramebuffer(frameBuffer));
+                state.delete();
             };
             return renderer;
         };
+
+    /** The pixel storage parameters of a context, set to WebGL's defaults (the values of Three.js's own <code>WebGLState.reset()</code>). */
+    function resetPixelStorage(context: WebGL2RenderingContext): void {
+        context.pixelStorei(context.UNPACK_FLIP_Y_WEBGL, false);
+        context.pixelStorei(context.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        context.pixelStorei(context.UNPACK_COLORSPACE_CONVERSION_WEBGL, context.BROWSER_DEFAULT_WEBGL);
+        context.pixelStorei(context.UNPACK_ALIGNMENT, 4);
+        context.pixelStorei(context.UNPACK_ROW_LENGTH, 0);
+        context.pixelStorei(context.UNPACK_IMAGE_HEIGHT, 0);
+        context.pixelStorei(context.UNPACK_SKIP_PIXELS, 0);
+        context.pixelStorei(context.UNPACK_SKIP_ROWS, 0);
+        context.pixelStorei(context.UNPACK_SKIP_IMAGES, 0);
+        context.pixelStorei(context.PACK_ALIGNMENT, 4);
+        context.pixelStorei(context.PACK_ROW_LENGTH, 0);
+        context.pixelStorei(context.PACK_SKIP_PIXELS, 0);
+        context.pixelStorei(context.PACK_SKIP_ROWS, 0);
+    }
+
+    /** The textures and the frame buffers a renderer's state makes on a context, noted while they are watched. */
+    class StateObjects {
+        private readonly context: WebGL2RenderingContext;
+        private readonly textures: WebGLTexture[] = [];
+        private readonly frameBuffers: WebGLFramebuffer[] = [];
+        private readonly createTexture: () => WebGLTexture;
+        private readonly createFramebuffer: () => WebGLFramebuffer;
+        private readonly ownTexture: boolean;
+        private readonly ownFramebuffer: boolean;
+        private watching = false;
+
+        public constructor(context: WebGL2RenderingContext) {
+            this.context = context;
+            this.createTexture = context.createTexture;
+            this.createFramebuffer = context.createFramebuffer;
+            this.ownTexture = Object.prototype.hasOwnProperty.call(context, "createTexture");
+            this.ownFramebuffer = Object.prototype.hasOwnProperty.call(context, "createFramebuffer");
+        }
+
+        /** Notes the textures and the frame buffers made from now on (called when not watching: at the renderer's construction, and when a lost context is given back). */
+        public watch(): void {
+            this.watching = true;
+            const context = this.context;
+            context.createTexture = (): WebGLTexture => {
+                const texture = this.createTexture.call(context);
+                this.textures.push(texture);
+                return texture;
+            };
+            context.createFramebuffer = (): WebGLFramebuffer => {
+                const frameBuffer = this.createFramebuffer.call(context);
+                this.frameBuffers.push(frameBuffer);
+                return frameBuffer;
+            };
+        }
+
+        /** Puts the context's functions back as they were: its own ones, or those of its class. */
+        public unwatch(): void {
+            if (this.watching) {
+                this.watching = false;
+                // the context seen as an object whose two functions may be deleted: deleted, the class's own come back
+                const functions: {createTexture?: () => WebGLTexture; createFramebuffer?: () => WebGLFramebuffer} = this.context;
+                if (this.ownTexture) {
+                    functions.createTexture = this.createTexture;
+                } else {
+                    delete functions.createTexture;
+                }
+                if (this.ownFramebuffer) {
+                    functions.createFramebuffer = this.createFramebuffer;
+                } else {
+                    delete functions.createFramebuffer;
+                }
+            }
+        }
+
+        /** Forgets the objects noted: those of a context that was lost, which went with it. */
+        public drop(): void {
+            this.textures.length = 0;
+            this.frameBuffers.length = 0;
+        }
+
+        /** Deletes the objects noted. */
+        public delete(): void {
+            this.unwatch();
+            this.textures.splice(0).forEach((texture: WebGLTexture): void => this.context.deleteTexture(texture));
+            this.frameBuffers.splice(0).forEach((frameBuffer: WebGLFramebuffer): void => this.context.deleteFramebuffer(frameBuffer));
+        }
+    }
 }

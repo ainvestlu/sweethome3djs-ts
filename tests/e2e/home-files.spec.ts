@@ -1,0 +1,175 @@
+// What the final review of the Three.js drawing found in the flows that replace the home on the page (New, Open, Open from computer), on the server-mode page
+// (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1). The tests share one page and run in order.
+import { test, expect, type Page, type Locator } from '@playwright/test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { fixtureBytes } from './support/home-fixture';
+
+interface PageHome {
+  getName(): string | null;
+  isModified(): boolean;
+  getWalls(): unknown[];
+  suggestedName?: string;
+}
+declare const application: { getHomes(): PageHome[] };
+
+const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
+if (RUN_DIR === undefined || RUN_DIR === '') {
+  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
+}
+const DATA_DIR = path.join(RUN_DIR, 'data');
+const FIXTURE_BYTES = fixtureBytes(path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x'));
+const TEXTURE = fs.readFileSync(path.join(__dirname, 'fixtures', 'texture.png'));
+const TEXTURED_NAME = 'Con texturas ñ';
+
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+let guards: Guards;
+let fileDir: string;
+let dataBefore: Set<string>;
+const promptAnswers: string[] = [];
+/** Every console message of the page that is a WebGL error or warning ("WebGL: INVALID_OPERATION: texImage3D: FLIP_Y or PREMULTIPLY_ALPHA isn't allowed ..."). */
+const webglMessages: string[] = [];
+
+/** A home file on disk, under the given name: the bb90e71 fixture with this run's port. */
+function homeFile(name: string): string {
+  const file = path.join(fileDir, name);
+  fs.writeFileSync(file, FIXTURE_BYTES);
+  return file;
+}
+
+test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
+  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  fileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'render-home-files-'));
+  const context = await browser.newContext({ baseURL, locale, viewport });
+  page = await context.newPage();
+  guards = await attachGuards(page, EN_404_PATHS);
+  page.on('console', (message) => {
+    if (/WebGL: |texImage|FLIP_Y|PREMULTIPLY_ALPHA/.test(message.text())) {
+      webglMessages.push(`${message.type()}: ${message.text()}`);
+    }
+  });
+  page.on('dialog', async (dialog) => {
+    const answer = promptAnswers.shift();
+    if (dialog.type() === 'prompt' && answer !== undefined) {
+      await dialog.accept(answer);
+    } else {
+      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+      await dialog.dismiss();
+    }
+  });
+  await page.goto('/');
+  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
+});
+
+test.afterAll(async () => {
+  await page.context().close();
+  fs.rmSync(fileDir, { recursive: true, force: true });
+  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
+    if (!dataBefore.has(name)) {
+      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
+    }
+  }
+});
+
+test.afterEach(async () => {
+  await guards.expectClean();
+  expect(webglMessages, 'WebGL warnings').toEqual([]);
+  expect(promptAnswers, 'prompts that never came').toEqual([]);
+});
+
+function openDialog(extraClass = ''): Locator {
+  return page.locator(`.dialog-container${extraClass}.visible:not(.closing)`);
+}
+
+async function expectNoDialog(): Promise<void> {
+  await expect(page.locator('.dialog-container')).toHaveCount(0);
+}
+
+/** Marks the page's current home, to tell it from the next one (homes with the same walls look alike). */
+async function markHome(): Promise<void> {
+  await page.evaluate(() => Reflect.set(window, 'markedHome', application.getHomes()[0]));
+}
+
+function homeIsMarked(): Promise<boolean> {
+  return page.evaluate(() => application.getHomes()[0] === Reflect.get(window, 'markedHome'));
+}
+
+/** Two frames of the page: what a home switch asked the 3D view to draw is drawn, and its console messages are in. */
+async function frames(): Promise<void> {
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+}
+
+/** Clicks Open from computer: the chooser must open from the click itself, before any question about the current home. */
+async function chooseFromComputer(file: string): Promise<void> {
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser', { timeout: 5_000 }),
+    page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click(),
+  ]);
+  await expect(page.locator('.dialog-container'), 'no question before the chooser').toHaveCount(0);
+  await fileChooser.setFiles(file);
+}
+
+/** Opens a server home through the Open dialog. */
+async function openServerHome(name: string): Promise<void> {
+  await page.locator('#toolbar-button-OPEN').click();
+  const dialog = openDialog('.open-dialog');
+  await dialog.locator('.home-list .item', { hasText: name }).click();
+  await dialog.locator('.dialog-ok-button').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(name);
+  await expectNoDialog();
+}
+
+test('final review A, I1: after a textured home is drawn, New home, Open and Open from computer log no WebGL warning (a new renderer starts from WebGL\'s pixel storage)', async () => {
+  await markHome();
+  await chooseFromComputer(homeFile('textured.sh3d'));
+  await expect.poll(() => page.evaluate(() => !(application.getHomes()[0] === Reflect.get(window, 'markedHome')) && application.getHomes()[0].getWalls().length)).toBe(4);
+  // A floor and a wall texture, drawn by the 3D view: Three.js uploads them flipped (the canvas's context then holds UNPACK_FLIP_Y_WEBGL = true)
+  await page.evaluate((bytes) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
+    const image = (): unknown => construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+    const home = application.getHomes()[0] as unknown as {
+      getRooms(): { setFloorTexture(texture: unknown): void }[];
+      getWalls(): { setLeftSideTexture(texture: unknown): void; setRightSideTexture(texture: unknown): void }[];
+    };
+    home.getRooms()[0].setFloorTexture(construct('HomeTexture', construct('CatalogTexture', 'Roble', image(), 20, 20)));
+    for (const wall of home.getWalls()) {
+      wall.setLeftSideTexture(construct('HomeTexture', construct('CatalogTexture', 'Muro', image(), 20, 20)));
+      wall.setRightSideTexture(construct('HomeTexture', construct('CatalogTexture', 'Muro', image(), 20, 20)));
+    }
+  }, [...TEXTURE]);
+  const flipped = (): Promise<boolean> => page.evaluate(() => {
+    const canvas = document.getElementById('home-3D-view');
+    const gl = canvas instanceof HTMLCanvasElement ? canvas.getContext('webgl2') : null;
+    return gl !== null && gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL) === true;
+  });
+  await expect.poll(flipped, 'a texture uploaded by the 3D view').toBe(true);
+  // Stored on the server: Save asks for its name
+  promptAnswers.push(TEXTURED_NAME);
+  await page.locator('#toolbar-button-SAVE').click();
+  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${TEXTURED_NAME}.sh3x`))).toBe(true);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].isModified())).toBe(false);
+  await expectNoDialog();
+
+  await page.locator('#toolbar-button-NEW_HOME').click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
+  await frames();
+  expect(webglMessages, 'WebGL warnings after New home').toEqual([]);
+
+  await openServerHome(TEXTURED_NAME);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(4);
+  await expect.poll(flipped, 'the reopened home\'s textures uploaded').toBe(true);
+  await frames();
+  expect(webglMessages, 'WebGL warnings after Open').toEqual([]);
+
+  await markHome();
+  await chooseFromComputer(homeFile('plain.sh3d'));
+  await expect.poll(homeIsMarked).toBe(false);
+  await frames();
+  expect(webglMessages, 'WebGL warnings after Open from computer').toEqual([]);
+});

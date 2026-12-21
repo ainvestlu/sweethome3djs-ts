@@ -8383,16 +8383,16 @@
   },
   "sh3djs/src/three/HTMLCanvas3D.ts": {
     "lines": {
-      "covered": 700,
-      "total": 700
+      "covered": 792,
+      "total": 792
     },
     "branches": {
-      "covered": 144,
-      "total": 145
+      "covered": 160,
+      "total": 161
     },
     "functions": {
-      "covered": 41,
-      "total": 41
+      "covered": 49,
+      "total": 49
     },
     "setAside": {
       "branches": {

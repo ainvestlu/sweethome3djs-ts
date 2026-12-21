@@ -18,6 +18,10 @@ import { loadCore } from '../support/core.mjs';
 
 const BASE_FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'BaseHTMLCanvas3D.js');
 
+/** The pixel storage parameters of WebGL 2 (WebGL 2.0, 5.14.11 and 3.7.17 of OpenGL ES 3.0's pixelStorei). */
+const PIXEL_STORAGE = ['UNPACK_FLIP_Y_WEBGL', 'UNPACK_PREMULTIPLY_ALPHA_WEBGL', 'UNPACK_COLORSPACE_CONVERSION_WEBGL', 'UNPACK_ALIGNMENT', 'UNPACK_ROW_LENGTH', 'UNPACK_IMAGE_HEIGHT',
+  'UNPACK_SKIP_PIXELS', 'UNPACK_SKIP_ROWS', 'UNPACK_SKIP_IMAGES', 'PACK_ALIGNMENT', 'PACK_ROW_LENGTH', 'PACK_SKIP_PIXELS', 'PACK_SKIP_ROWS'];
+
 /** The fakes of a page: a canvas (its sizes, its listeners, its computed style), a WebGL 2 context, the frames and timers the test runs by hand. */
 class FakeCanvas {
   constructor(page, { width = 400, height = 300, bounds = { left: 10, top: 20, width: 400, height: 300 } } = {}) {
@@ -30,6 +34,11 @@ class FakeCanvas {
     this.listeners = [];
     this.contextLost = false;
     this.gl = { DEPTH_BITS: 'DEPTH_BITS', getParameter: (name) => (name === 'DEPTH_BITS' ? 24 : 'other'), isContextLost: () => this.contextLost };
+    // the pixel storage of the context: its parameters are named by their WebGL constant's name, and what is set is recorded
+    this.pixelStore = [];
+    for (const name of PIXEL_STORAGE) this.gl[name] = name;
+    this.gl.BROWSER_DEFAULT_WEBGL = 'BROWSER_DEFAULT_WEBGL';
+    this.gl.pixelStorei = (name, value) => { this.pixelStore.push([name, value]); };
     this.available = true;
     this.page = page;
     this.dataUrl = 'data:image/png;base64,AAAA';
@@ -243,6 +252,69 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   assert.equal(live.size, 1);
   renderers[1].dispose();
   assert.equal(live.size, 1, 'a second dispose of an already disposed renderer deletes nothing more');
+});
+
+test('final review A, I1: a renderer is made on a context whose pixel storage is put back to WebGL\'s defaults first, as Three.js\'s WebGLState.reset() sets it: the context of a canvas outlives its renderers, and a new renderer\'s empty 3D textures are refused while the last texture upload left it flipped or premultiplied', () => {
+  const env = setup({ realFactory: true });
+  const { page, canvas } = env;
+  const gl = canvas.gl;
+  const order = [];
+  gl.pixelStorei = (name, value) => { order.push(['pixelStorei', name, value]); };
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  const view = new page.HTMLCanvas3D('view');
+  const expected = [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_COLORSPACE_CONVERSION_WEBGL', 'BROWSER_DEFAULT_WEBGL'], ['UNPACK_ALIGNMENT', 4],
+    ['UNPACK_ROW_LENGTH', 0], ['UNPACK_IMAGE_HEIGHT', 0], ['UNPACK_SKIP_PIXELS', 0], ['UNPACK_SKIP_ROWS', 0], ['UNPACK_SKIP_IMAGES', 0], ['PACK_ALIGNMENT', 4], ['PACK_ROW_LENGTH', 0],
+    ['PACK_SKIP_PIXELS', 0], ['PACK_SKIP_ROWS', 0]];
+  assert.deepEqual(order, [...expected.map(([n, v]) => ['pixelStorei', n, v]), ['renderer']]);
+  assert.deepEqual(expected.map(([n]) => n).sort(), PIXEL_STORAGE.slice().sort(), 'every parameter of the pixel storage');
+  // a new home: the renderer goes, and the one made again starts from the defaults too
+  order.length = 0;
+  view.clear();
+  view.setScene(sceneKit(page).branch());
+  env.runTimers();
+  assert.deepEqual(order, [...expected.map(([n, v]) => ['pixelStorei', n, v]), ['renderer']]);
+});
+
+test('final review B, minor 2 and Task 5 minor: the state Three.js makes again when the browser gives a lost context back is noted too (the old one went with the lost context: dropped, not deleted), and the functions of the context\'s class are not left as own properties', () => {
+  const env = setup({ realFactory: true });
+  const { page, canvas } = env;
+  let counter = 0;
+  const live = new Set();
+  const deleted = [];
+  // a context whose functions are its class's, as a browser's are
+  class Context {
+    createTexture() { const t = { texture: ++counter }; live.add(t); return t; }
+    createFramebuffer() { const f = { frameBuffer: ++counter }; live.add(f); return f; }
+    deleteTexture(t) { deleted.push(t); assert.ok(live.delete(t), 'a texture of the state'); }
+    deleteFramebuffer(f) { deleted.push(f); assert.ok(live.delete(f), 'a frame buffer of the state'); }
+  }
+  const gl = Object.assign(new Context(), canvas.gl);
+  canvas.gl = gl;
+  const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
+  page.Three = Object.assign(Object.create(null), page.Three, {
+    WebGLRenderer: function () {
+      const renderer = { autoClear: true, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
+      // what Three.js's state makes, at the constructor and again in its own listener of a restored context (WebGLRenderer.js:406, 1127-1139: initGLContext)
+      const initState = () => { gl.createTexture(); gl.createTexture(); gl.createFramebuffer(); };
+      initState();
+      canvas.addEventListener('webglcontextrestored', initState);
+      return renderer;
+    },
+  });
+  const view = new page.HTMLCanvas3D('view');
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('create')), [], 'the class\'s functions are the context\'s again, no own property left');
+  assert.equal(live.size, 3);
+  // the context is lost: what it held goes with it; given back, Three.js makes its state again
+  const lost = [...live];
+  live.clear();
+  fire('webglcontextrestored');
+  assert.equal(live.size, 3, 'the state made again');
+  assert.deepEqual(Object.keys(gl).filter((k) => k.startsWith('create')), [], 'put back after the restore');
+  gl.createTexture(); // a texture of the scene, uploaded again later: not the renderer's
+  view.clear();
+  assert.equal(live.size, 1, 'the state made after the restore is deleted, the later texture stays');
+  assert.ok(deleted.every((o) => !lost.includes(o)), 'nothing of the lost context is deleted on the new one');
+  assert.equal(canvas.listeners.filter(([t]) => t === 'webglcontextrestored').length, 0, 'the renderer\'s listeners go with it');
 });
 
 test('the renderer is made again when it throws: the context\'s functions are put back', () => {
