@@ -247,6 +247,100 @@ class Compass extends HomeObject implements Selectable {
     }
 
     /**
+     * Returns the elevation angle of the Sun in the sky in radians at a given <code>date</code> in milliseconds since the Epoch, a float.
+     * See <a href="http://en.wikipedia.org/wiki/Horizontal_coordinate_system">Sun azimuth and elevation angles</a> for more information.
+     */
+    public getSunElevation(date: number): number {
+        return this.computeSunLocation(date)[0];
+    }
+
+    /**
+     * Returns the azimuth angle of the Sun in the sky in radians at a given <code>date</code> in milliseconds since the Epoch, a float:
+     * from north, clockwise (NaN where Java's <code>acos</code> leaves its domain, as at a pole or with the Sun at the zenith).
+     * See <a href="http://en.wikipedia.org/wiki/Horizontal_coordinate_system">Sun azimuth and elevation angles</a> for more information.
+     */
+    public getSunAzimuth(date: number): number {
+        return this.computeSunLocation(date)[1];
+    }
+
+    /**
+     * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats (Java's <code>updateSunLocation</code>, Compass.java:346-392, without
+     * its cache: the same date always gives the same values). The fields of the date are read in the zone of this compass; the zone's offsets are taken in
+     * fractional hours, where Java divides them as <code>int</code>s (<code>getRawOffset() / 3600000</code> and <code>DST_OFFSET / 3600000</code>,
+     * Compass.java:358-359), which put the Sun of a zone with a fractional offset (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30) 15 to 45 minutes off,
+     * 3.75 to 11.25 degrees of hour angle (defect 849). For a zone with whole hours both give the same values.
+     */
+    private computeSunLocation(date: number): number[] {
+        const zone = TimeZone.getTimeZone(this.timeZone);
+        const wall = new Date(date + zone.getOffset(date));
+        const year = wall.getUTCFullYear();
+        const month = wall.getUTCMonth() + 1; // Based on 1 for January
+        const day = wall.getUTCDate();
+        const hour = wall.getUTCHours();
+        const minute = wall.getUTCMinutes();
+        const second = wall.getUTCSeconds();
+        const timeZone = zone.getRawOffset(date) / 3600000;
+        const savingTime = zone.getDSTSavings(date) / 3600000;
+
+        const julianDay = Compass.computeJulianDay(year, month, day, hour, minute, second, timeZone, savingTime);
+        const siderealTime = Compass.toSiderealTime(julianDay);
+        const angleH = 360 * siderealTime / 23.9344;
+        const angleT = (hour - (timeZone + savingTime) - 12 + minute / 60 + second / 3600) * 360 / 23.9344;
+        const angle = angleH + angleT;
+
+        // Compute equatorial coordinates
+        const g = 357.529 + 0.98560028 * julianDay;
+        const q = 280.459 + 0.98564736 * julianDay;
+        const l = q + 1.915 * Math.sin(Angles.toRadians(g)) + 0.020 * Math.sin(Angles.toRadians(2 * g));
+        const e = 23.439 - 0.00000036 * julianDay;
+        let rightAscension = Angles.toDegrees(Math.atan(Math.cos(Angles.toRadians(e)) * Math.sin(Angles.toRadians(l)) / Math.cos(Angles.toRadians(l)))) / 15;
+        if (Math.cos(Angles.toRadians(l)) < 0) {
+            rightAscension += 12;
+        }
+        if ((Math.cos(Angles.toRadians(l)) > 0) && (Math.sin(Angles.toRadians(l)) < 0)) {
+            rightAscension += 24;
+        }
+        const declination = Math.asin(Math.sin(Angles.toRadians(e)) * Math.sin(Angles.toRadians(l)));
+
+        const hourAngle = Angles.toRadians(angle - rightAscension * 15 + Angles.toDegrees(this.longitude));
+        const elevation = Math.asin(Math.sin(declination) * Math.sin(this.latitude) - Math.cos(declination) * Math.cos(this.latitude) * Math.cos(hourAngle));
+        let azimuth = Math.acos((Math.sin(declination) - Math.sin(this.latitude) * Math.sin(elevation)) / (Math.cos(this.latitude) * Math.cos(elevation)));
+        const sinAzimuth = (Math.cos(declination) * Math.sin(hourAngle)) / Math.cos(elevation);
+        if (sinAzimuth < 0) {
+            azimuth = Math.PI * 2 - azimuth;
+        }
+        return [Math.fround(elevation), Math.fround(azimuth)];
+    }
+
+    /** Returns <code>value</code> truncated toward zero, as Java's <code>(int)</code> cast of a double in range. */
+    private static truncate(value: number): number {
+        return value < 0 ? Math.ceil(value) : Math.floor(value);
+    }
+
+    /** Returns the Julian day of the given date and time less 2451545 (Compass.java:394-408 at bb90e71), the zone's offset (<code>timeZone + savingTime</code>, in hours) taken off. */
+    private static computeJulianDay(year: number, month: number, day: number, hour: number, minute: number, second: number, timeZone: number, savingTime: number): number {
+        const dayPart = day + hour / 24 + minute / 1440 + second / 86400;
+        if (month === 1 || month === 2) {
+            year -= 1;
+            month += 12;
+        }
+        const a = Compass.truncate(year / 100);
+        const b = 2 - a + Compass.truncate(a / 4);
+
+        let julianDay = Compass.truncate(365.25 * (year + 4716)) + Compass.truncate(30.6001 * (month + 1)) + dayPart + b - 1524.5;
+        julianDay -= (timeZone + savingTime) / 24;
+        julianDay -= 2451545;
+        return julianDay;
+    }
+
+    /** Returns the sidereal time in hours of the given Julian day less 2451545 (Compass.java:409-413 at bb90e71). */
+    private static toSiderealTime(julianDay: number): number {
+        const centuries = julianDay / 36525;
+        const siderealTime = (24110.54841 + (8640184.812866 * centuries) + (0.093104 * Math.pow(centuries, 2)) - (0.0000062 * Math.pow(centuries, 3))) / 3600;
+        return ((siderealTime / 24) - Compass.truncate(siderealTime / 24)) * 24;
+    }
+
+    /**
      * Returns the corner points of the square that contains compass disc: its float corner (defect 115), and the points Java's
      * <code>RectIterator.currentSegment(float[])</code> gives, the size added to the corner in floats before the rotation and each
      * rotated point a float (defect 172, FloatPaths; the geom.js of the time added in doubles).

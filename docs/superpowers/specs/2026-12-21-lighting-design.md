@@ -44,8 +44,9 @@ the zone offsets in whole hours (`int timeZone = getRawOffset() / 3600000`, `int
 puts the sun of a zone with a fractional offset 15 to 45 minutes off (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30). The
 port keeps Java's values for every whole-hour zone and fixes that case as a numbered defect (ruling L-D): the offsets are taken in
 fractional hours (`getRawOffset() / 3600000.`, `DST_OFFSET / 3600000.`), used both in the Julian day and in the hour angle. For
-whole-hour zones the two give the same values. The bridge `TimeZone` gains `getRawOffset(date)` (the smaller of the zone's offsets on 1 January and
-1 July of the date's year) and `getDSTSavings(date)` (`getOffset(date) - getRawOffset(date)`). The expected values come from Java
+whole-hour zones the two give the same values. The bridge `TimeZone` gains `getRawOffset(date)` (Java's: the raw offset of the zone's last rule, whatever the date, read as the smaller
+of the zone's offsets on 1 January and 1 July of 2100) and `getDSTSavings(date)` (Java's `DST_OFFSET`: `getOffset(date)` less the raw offset of that
+time, the smaller of the offsets on 1 January and 1 July of the date's year; for a zone in its last rule, `getOffset(date) - getRawOffset(date)`). The expected values come from Java
 itself (an OpenJDK 21 probe, `docs/TESTING.md`, "The OpenJDK 21 harness"); for the fractional zones the same probe also prints the
 values of a copy of `updateSunLocation` whose only change is those two divisions in `double` (the corrected formula, run by Java), and
 those are the expected values of the defect.
@@ -69,14 +70,15 @@ T = (JD - 2451545.0) / 36525, angles in degrees:
 Local: Greenwich mean sidereal time (Meeus 12.4), hour angle H = GMST + longitude (east positive) - α, then elevation and azimuth from
 north, clockwise (Java's convention), and the parallax correction elevation -= π · cos(elevation). Phase: the sun's ecliptic longitude
 (low precision: L = 280.460 + 0.9856474 n, g = 357.528 + 0.9856003 n, λsun = L + 1.915 sin g + 0.020 sin 2g, n = JD - 2451545.0);
-elongation ψ = acos(cos β · cos(λ - λsun)); illuminated fraction k = (1 - cos ψ) / 2; waxing when (λ - λsun) mod 360 < 180.
+elongation ψ = acos(cos β · cos(λ - λsun)); illuminated fraction k = (1 - cos ψ) / 2; phase angle (λ - λsun) mod 360 (`Moon.phaseAngle`: 0 new, 90 first quarter, 180 full,
+270 last quarter); waxing when it is under 180.
 
 Pinned to: Meeus, *Astronomical Algorithms*, Example 47.a (1992-04-12 0h TD: λ 133.162655°, β -3.229126°, α 134.688470°,
 δ 13.768368°, π 0.991990°; the formulas give each within 0.15°), Example 48.a (k 0.6786, within 0.002), Example 13.b (Venus at
 Washington, 1987-04-10 19:21 UT: from α 347.3193°, δ -6.719892°, latitude 38°55'17" N, longitude 77°03'56" W: elevation 15.1249°,
 azimuth 248.0337° from north, within 0.01°), and USNO's phase instants (new moon 2000-01-06 18:14 UTC and 2024-01-11 11:57, first
-quarter 2024-01-18 03:53, full moon 2000-01-21 04:40 and 2024-01-25 17:54, last quarter 2024-02-02 23:18: elongation within 0.5° of
-0, 90, 180, 270) (ruling L-E).
+quarter 2024-01-18 03:53, full moon 2000-01-21 04:40 and 2024-01-25 17:54, last quarter 2024-02-02 23:18: the phase angle (λ - λsun) mod 360
+within 0.5° of 0, 90, 180, 270) (ruling L-E).
 
 ### 4.3 Stars (ruling L-F)
 Procedural, in the sky shader: about 2 500 points hashed on a cube grid of the celestial sphere, magnitudes from the hash, turned by the

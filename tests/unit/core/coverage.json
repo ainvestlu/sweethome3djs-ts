@@ -1453,16 +1453,16 @@
   },
   "sh3djs/src/bridges/TimeZone.ts": {
     "lines": {
-      "covered": 310,
-      "total": 310
+      "covered": 347,
+      "total": 347
     },
     "branches": {
-      "covered": 86,
-      "total": 86
+      "covered": 96,
+      "total": 96
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {
@@ -4654,16 +4654,16 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 351,
-      "total": 351
+      "covered": 445,
+      "total": 445
     },
     "branches": {
-      "covered": 54,
-      "total": 55
+      "covered": 68,
+      "total": 69
     },
     "functions": {
-      "covered": 28,
-      "total": 28
+      "covered": 34,
+      "total": 34
     },
     "setAside": {
       "branches": {
@@ -8360,6 +8360,39 @@
     "functions": {
       "covered": 14,
       "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/Astronomy.ts": {
+    "lines": {
+      "covered": 176,
+      "total": 176
+    },
+    "branches": {
+      "covered": 16,
+      "total": 16
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {

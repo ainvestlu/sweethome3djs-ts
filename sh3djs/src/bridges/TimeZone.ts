@@ -30,6 +30,9 @@
  * Adapted from java.util.TimeZone, sun.util.calendar.ZoneInfo and java.util.GregorianCalendar.computeTime
  */
 class TimeZone {
+    /** The year whose 1 January and 1 July give the raw offset of a zone's last rule. */
+    private static readonly RULE_YEAR: number = 2100;
+
     private readonly id: string;
     /** The Intl.DateTimeFormat of the zone, or null for a fixed offset. */
     private readonly format: Intl.DateTimeFormat | null;
@@ -282,6 +285,40 @@ class TimeZone {
         }
         const seconds = date - (((date % 1000) + 1000) % 1000);
         return TimeZone.getUTCTime(fields["year"], fields["month"] - 1, fields["day"], fields["hour"], fields["minute"], fields["second"], 0) - seconds;
+    }
+
+    /**
+     * Returns the raw offset of this zone from UTC in milliseconds, daylight saving not included, as Java's <code>getRawOffset()</code> does: the raw offset of the zone's
+     * last rule, whatever the date (the parameter <code>date</code> is kept for the callers' symmetry with {@link #getDSTSavings(number)} and is not read). The browser's
+     * zone data has no such field, so it is the smaller of the offsets on 1 January and 1 July of a far-future year (2100, after every change the data knows), where a zone
+     * is in its last rule: the standard time of both hemispheres (a daylight saving time only adds to the offset).
+     * Adapted from java.util.TimeZone.getRawOffset and sun.util.calendar.ZoneInfo.getRawOffset (OpenJDK 21)
+     */
+    public getRawOffset(date: number): number {
+        if (this.format == null) {
+            return this.fixedOffset;
+        }
+        const january = this.getOffset(Date.UTC(TimeZone.RULE_YEAR, 0, 1));
+        const july = this.getOffset(Date.UTC(TimeZone.RULE_YEAR, 6, 1));
+        return january < july ? january : july;
+    }
+
+    /**
+     * Returns the daylight saving of this zone at the given time in milliseconds since the Epoch, as Java's <code>Calendar.get(Calendar.DST_OFFSET)</code> reads it: the
+     * offset of that time less the raw offset the zone had then, which Java knows from its rules and the browser's zone data gives as the smaller of the offsets on 1 January
+     * and 1 July of that year. A zone whose raw offset changed (Nepal +5:30 until 1986, +5:45 since; Turkey +2 h with a summer hour in 1950, +3 h since) has then another
+     * raw offset than {@link #getRawOffset(number)}, the one of its last rule, as in Java: the two do not add up to the offset (the ruling P-F1 of the lighting plan read
+     * the saving as the offset less the last rule's raw offset, which put the Sun of Kathmandu before 1986 a quarter of an hour away from Java's).
+     * Adapted from java.util.GregorianCalendar.computeFields (DST_OFFSET) and sun.util.calendar.ZoneInfo.getOffsets (OpenJDK 21)
+     */
+    public getDSTSavings(date: number): number {
+        if (this.format == null) {
+            return 0;
+        }
+        const year = new Date(date).getUTCFullYear();
+        const january = this.getOffset(Date.UTC(year, 0, 1));
+        const july = this.getOffset(Date.UTC(year, 6, 1));
+        return this.getOffset(date) - (january < july ? january : july);
     }
 
     /**

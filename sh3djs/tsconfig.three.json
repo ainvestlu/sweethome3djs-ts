@@ -23,6 +23,7 @@
     "src/types/es-floor.d.ts",
     "src/core/types/sweethome3djs.d.ts",
     "src/types/three-global.d.ts",
+    "src/three/Astronomy.ts",
     "src/three/ThreeTextures.ts",
     "src/three/ThreeMaterials.ts",
     "src/three/ThreeScene.ts",

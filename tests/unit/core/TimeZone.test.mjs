@@ -180,3 +180,49 @@ testInZones('TimeZone reads times before 1970 (negative milliseconds since the E
   assert.equal(wall('Europe/Madrid', 1969, 11, 31, 23, 59, 59, 999), -3600001);
   assert.equal(wall('Europe/Madrid', 1949, 6, 15, 12, 0, 0, 0), -645804000000); // the summer time of 1949: +02:00
 });
+
+// getRawOffset(date) and getDSTSavings(date), the two reads of Compass.updateSunLocation (Compass.java:358-359 at bb90e71:
+// getTimeZone().getRawOffset() and get(Calendar.DST_OFFSET)). Java's getRawOffset() is the zone's raw offset of its last rule, whatever the
+// date (ZoneInfo.getRawOffset), so the bridge reads it in a far-future year (2100) as the smaller of the offsets on 1 January and 1 July
+// (ruling P-F1); getDSTSavings(date) is the offset of the date less the raw offset the zone had then (the smaller of the offsets on 1 January
+// and 1 July of the date's year), Java's DST_OFFSET, which is getOffset(date) - getRawOffset(date) for a zone in its last rule. The values are those OpenJDK 21 gives
+// (TimeZone.getRawOffset() and Calendar.get(DST_OFFSET)) for the instants named.
+const MADRID_SUMMER = Date.UTC(2026, 6, 1, 12);
+const MADRID_WINTER = Date.UTC(2026, 0, 15, 12);
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: Madrid is +1 h raw, +1 h saving in summer and none in winter', () => {
+  const madrid = TimeZone.getTimeZone('Europe/Madrid');
+  assert.deepEqual([madrid.getRawOffset(MADRID_SUMMER), madrid.getDSTSavings(MADRID_SUMMER)], [3600000, 3600000]);
+  assert.deepEqual([madrid.getRawOffset(MADRID_WINTER), madrid.getDSTSavings(MADRID_WINTER)], [3600000, 0]);
+});
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: Sydney in January is +10 h raw and +1 h saving (the southern summer)', () => {
+  const sydney = TimeZone.getTimeZone('Australia/Sydney');
+  assert.deepEqual([sydney.getRawOffset(MADRID_WINTER), sydney.getDSTSavings(MADRID_WINTER)], [36000000, 3600000]);
+  assert.deepEqual([sydney.getRawOffset(MADRID_SUMMER), sydney.getDSTSavings(MADRID_SUMMER)], [36000000, 0]);
+});
+
+testInZones('TimeZone.getRawOffset and getDSTSavings: fractional and fixed zones, and the zone\'s last rule whatever the date', () => {
+  const kolkata = TimeZone.getTimeZone('Asia/Kolkata');
+  assert.deepEqual([kolkata.getRawOffset(MADRID_SUMMER), kolkata.getDSTSavings(MADRID_SUMMER)], [19800000, 0]);
+  const fixed = TimeZone.getTimeZone('GMT+02:30');
+  assert.deepEqual([fixed.getRawOffset(MADRID_SUMMER), fixed.getDSTSavings(MADRID_SUMMER)], [9000000, 0]);
+  assert.deepEqual([TimeZone.getTimeZone('UTC').getRawOffset(0), TimeZone.getTimeZone('UTC').getDSTSavings(0)], [0, 0]);
+  // Istanbul keeps +3 all year since 2016: raw +3 h, no saving (the raw offset of its last rule)
+  const istanbul = TimeZone.getTimeZone('Europe/Istanbul');
+  assert.deepEqual([istanbul.getRawOffset(MADRID_SUMMER), istanbul.getDSTSavings(MADRID_SUMMER)], [10800000, 0]);
+  // St. John's, -3:30 raw and +1 h in summer; the raw offset does not depend on the date asked, 1950 included
+  const johns = TimeZone.getTimeZone('America/St_Johns');
+  assert.deepEqual([johns.getRawOffset(MADRID_SUMMER), johns.getDSTSavings(MADRID_SUMMER)], [-12600000, 3600000]);
+  assert.equal(TimeZone.getTimeZone('Europe/Madrid').getRawOffset(Date.UTC(1950, 0, 1)), 3600000);
+  assert.equal(TimeZone.getTimeZone('Europe/Madrid').getDSTSavings(Date.UTC(1950, 6, 1)), 0); // Spain had no summer time in 1950
+});
+
+testInZones('TimeZone.getDSTSavings of a time under an earlier rule is Java\'s DST_OFFSET, which does not add to getRawOffset to the offset', () => {
+  // printed by OpenJDK 21: Kathmandu 1979-02-16T15:26:30.498Z getRawOffset 20700000, DST_OFFSET 0, getOffset 19800000;
+  // Istanbul 1950-06-..: getRawOffset 10800000, DST_OFFSET 3600000 (zone offset 7200000), getOffset 10800000
+  const kathmandu = TimeZone.getTimeZone('Asia/Kathmandu');
+  assert.deepEqual([kathmandu.getRawOffset(288026790498), kathmandu.getDSTSavings(288026790498), kathmandu.getOffset(288026790498)], [20700000, 0, 19800000]);
+  const istanbul = TimeZone.getTimeZone('Europe/Istanbul');
+  assert.deepEqual([istanbul.getRawOffset(-615000000000), istanbul.getDSTSavings(-615000000000), istanbul.getOffset(-615000000000)], [10800000, 3600000, 10800000]);
+});
