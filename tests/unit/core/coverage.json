@@ -8383,12 +8383,12 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 385,
-      "total": 385
+      "covered": 387,
+      "total": 387
     },
     "branches": {
-      "covered": 116,
-      "total": 117
+      "covered": 118,
+      "total": 119
     },
     "functions": {
       "covered": 22,
@@ -8416,16 +8416,16 @@
   },
   "sh3djs/src/three/ThreeScene.ts": {
     "lines": {
-      "covered": 684,
-      "total": 684
+      "covered": 699,
+      "total": 699
     },
     "branches": {
-      "covered": 208,
-      "total": 208
+      "covered": 214,
+      "total": 214
     },
     "functions": {
-      "covered": 37,
-      "total": 37
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -8680,16 +8680,16 @@
   },
   "sh3djs/src/view/Label3D.ts": {
     "lines": {
-      "covered": 263,
-      "total": 263
+      "covered": 270,
+      "total": 270
     },
     "branches": {
-      "covered": 64,
-      "total": 65
+      "covered": 65,
+      "total": 66
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {
@@ -8845,16 +8845,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 430,
-      "total": 430
+      "covered": 439,
+      "total": 439
     },
     "branches": {
-      "covered": 113,
-      "total": 114
+      "covered": 114,
+      "total": 115
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -8878,16 +8878,16 @@
   },
   "sh3djs/src/view/Polyline3D.ts": {
     "lines": {
-      "covered": 200,
-      "total": 200
+      "covered": 207,
+      "total": 207
     },
     "branches": {
-      "covered": 35,
-      "total": 36
+      "covered": 36,
+      "total": 37
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {

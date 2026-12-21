@@ -300,7 +300,7 @@ class ThreeScene {
             // A geometry without an index has nothing to draw
             return;
         }
-        const material = this.materials.create(appearance, geometry, ThreeScene.underGround(instance));
+        const material = this.materials.create(appearance, geometry, ThreeScene.underGround(instance), ThreeScene.toneMapped(instance));
         const mesh = geometry instanceof IndexedTriangleArray3D
             ? new Three.Mesh(new Three.BufferGeometry(), material)
             : new Three.LineSegments(new Three.BufferGeometry(), material);
@@ -330,6 +330,21 @@ class ThreeScene {
             current = current.parent;
         }
         return false;
+    }
+
+    /**
+     * Returns <code>false</code> for the shapes of a branch that says it is shown as the user chose it (a polyline, a label: {@link Object3DBranch#isToneMapped()}),
+     * wherever they are in it, <code>true</code> for every other.
+     */
+    private static toneMapped(instance: ThreeScene.Instance | null): boolean {
+        let current = instance;
+        while (current != null) {
+            if (current.node instanceof Object3DBranch && !current.node.isToneMapped()) {
+                return false;
+            }
+            current = current.parent;
+        }
+        return true;
     }
 
     private removeMesh(entry: ThreeScene.MeshEntry): void {

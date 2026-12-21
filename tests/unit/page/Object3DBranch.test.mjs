@@ -206,3 +206,7 @@ test('a diffuse colour with no ambient colour makes the ambient colour black, as
   assert.deepEqual([...appearance.getAmbientColor()], [0, 0, 0]);
   assert.deepEqual([...appearance.getDiffuseColor()], [Math.fround(0x33 / 255), Math.fround(0x66 / 255), Math.fround(0x99 / 255)]);
 });
+
+test('Task 6 fix round 1 (I1): a branch has its shapes tone mapped unless it says otherwise (walls, rooms, pieces, the ground, dimension lines)', () => {
+  assert.equal(branch().isToneMapped(), true);
+});

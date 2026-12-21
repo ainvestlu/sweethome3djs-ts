@@ -78,3 +78,12 @@ test('defect 841: a polyline of fewer than two points draws nothing, where the b
   branch.update();
   assert.equal(branch.getChildren().length, 1);
 });
+
+test('Task 6 fix round 1 (I1): a polyline is drawn in the colour the user chose, so its branch says its shapes are not tone mapped', async () => {
+  const { loadScenePage } = await import('../support/scene-dump.mjs');
+  const { APPLICATION } = await import('../support/scene-cases.mjs');
+  const { javaDefaultPreferences } = await import('../support/test-preferences.mjs');
+  const page = loadScenePage(APPLICATION);
+  const polyline = new page.Polyline([[0, 0], [100, 0]]);
+  assert.equal(new page.Polyline3D(polyline, new page.Home(), javaDefaultPreferences(page), true).isToneMapped(), false);
+});

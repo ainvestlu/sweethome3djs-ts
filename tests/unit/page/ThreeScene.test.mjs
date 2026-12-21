@@ -806,3 +806,19 @@ test('defect 848: what is part of the ground is drawn with a depth bias, what is
   assert.equal(plain.length, 2);
   assert.equal(plain[0].material, plain[1].material, 'two shapes of equal values, one material');
 });
+
+test('Task 6 fix round 1 (I1): the shapes of a branch that says it is not tone mapped (a polyline, a label) are drawn unlit and not tone mapped, wherever they are in it; a lit triangle of any other branch or group is lit and tone mapped', () => {
+  const { threeScene } = setup();
+  class Annotation extends page.Object3DBranch { isToneMapped() { return false; } }
+  const appearance = () => { const a = new Appearance3D(); a.setDiffuseColor([1, 0, 0]); return a; };
+  const annotation = new Annotation();
+  const inner = new Group3D();
+  inner.addChild(new Shape3D(triangles(), appearance()));
+  annotation.addChild(inner);
+  const ordinary = new page.Object3DBranch();
+  ordinary.addChild(new Shape3D(triangles(), appearance()));
+  threeScene.setRoot(branch(annotation, ordinary, new Shape3D(triangles(), appearance())));
+  const toneMapped = objectsOf(threeScene.scene, (o) => o.isMesh).map((m) => m.material.toneMapped);
+  assert.deepEqual(toneMapped.sort(), [false, true, true]);
+  assert.equal(objectsOf(threeScene.scene, (o) => o.isMesh).filter((m) => m.material.isMeshBasicMaterial).length, 1, 'only the annotation is unlit');
+});

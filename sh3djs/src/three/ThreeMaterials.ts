@@ -38,11 +38,11 @@ class ThreeMaterials {
      * The texture of the appearance is the <code>map</code> (the colour is then white and the ambient term none), else the colour is the diffuse colour and
      * the emissive colour the material's ambient colour times the ambient light. A transparency, or a transparent image, makes it transparent with premultiplied blending.
      * The colours of the appearance and of the lights are sRGB values: the materials hold them linear (Three.js's colour management), and only a lit material of the scene is
-     * tone mapped (the sky, which has no normals, and the lines show their colours as they are; the ground of the horizon is lit as the ground of the home is, so that they meet with no seam).
+     * tone mapped (a triangle shape with <code>toneMapping = false</code>, a polyline or a label, is not lit and shows its colour as it is, as the sky, which has no normals, and the lines do; the ground of the horizon is lit as the ground of the home is, so that they meet with no seam).
      */
-    public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false): ThreeMaterials.Surface {
-        const made = this.resolve(appearance, geometry, depthBias, null);
-        this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, shared: made.shared, mesh: null});
+    public create(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias = false, toneMapping = true): ThreeMaterials.Surface {
+        const made = this.resolve(appearance, geometry, depthBias, toneMapping, null);
+        this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null});
         return made.shared.material;
     }
 
@@ -189,11 +189,12 @@ class ThreeMaterials {
         }
     }
 
-    private kindOf(appearance: Appearance3D, geometry: IndexedGeometryArray3D): ThreeMaterials.Kind {
+    private kindOf(appearance: Appearance3D, geometry: IndexedGeometryArray3D, shadable: boolean): ThreeMaterials.Kind {
         const illumination = appearance.getIllumination();
         const unlit = illumination != null && illumination < 1;
         if (geometry instanceof IndexedTriangleArray3D) {
-            if (unlit || geometry.normals === undefined || geometry.normalIndices === undefined
+            // a shape its branch draws as the user chose it (a polyline, a label) is not lit either: its colour reaches the screen as it is
+            if (unlit || !shadable || geometry.normals === undefined || geometry.normalIndices === undefined
                 || geometry.normals.length === 0 || geometry.normalIndices.length !== geometry.vertexIndices.length) {
                 return "basic";
             }
@@ -250,7 +251,7 @@ class ThreeMaterials {
         if (mesh != null) {
             mesh.visible = entry.appearance.isVisible();
         }
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, mesh);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh);
         entry.kind = made.kind;
         if (made.shared === entry.shared) {
             made.shared.uses--;
@@ -269,9 +270,9 @@ class ThreeMaterials {
      * counts one more use of it. The base drew the texture only once its image was bound, and the diffuse colour before (HTMLCanvas3D.js 1266-1269, 1320-1322),
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
-    private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null):
+    private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null):
             {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
-        const kind = this.kindOf(appearance, geometry);
+        const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
         const shown = texture != null && this.textures.isReady(texture) ? texture : null;
@@ -296,7 +297,7 @@ class ThreeMaterials {
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
             ? ThreeMaterials.orientation(appearance.getCullFace(), appearance.isBackFaceNormalFlip(), lit, mesh.matrixWorld.determinant() < 0).side
             : Three.FrontSide;
-        // only a lit triangle is tone mapped: a line shows its colour as it is (the base lit it with a constant normal), and so does the sky (it has no normals)
+        // only a lit triangle is tone mapped (a shape that is not to be is unlit, kindOf): a line shows its colour as it is (the base lit it with a constant normal), and so does the sky (it has no normals)
         const toneMapped = lit && geometry instanceof IndexedTriangleArray3D;
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped].join("|");
         let shared = this.pool[key];
@@ -379,6 +380,7 @@ namespace ThreeMaterials {
         appearance: Appearance3D;
         geometry: IndexedGeometryArray3D;
         depthBias: boolean;
+        toneMapping: boolean;
         shared: Shared;
         mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null;
     }

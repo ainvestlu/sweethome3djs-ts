@@ -171,6 +171,13 @@ test('Task 6, step 3: the colours of the model are sRGB and the material holds t
   const geometry = new IndexedTriangleArray3D(VERTICES, [0, 1, 2], undefined, undefined, NORMALS, [0, 0, 0]);
   assert.equal(materials.create(appearance, geometry, false).toneMapped, true);
   assert.equal(materials.create(appearance, trianglesWithoutNormals(), false).toneMapped, false, 'no normals: not lit, as the sky');
+  // Task 6 fix round 1 (I1): what the drawing says is shown as it is chosen (polylines, labels) is not lit (so not tone mapped), and is another material of the pool
+  const asChosen = materials.create(appearance, geometry, false, false);
+  assert.equal(asChosen.toneMapped, false);
+  assert.ok(asChosen.isMeshBasicMaterial, 'not lit: its colour reaches the screen as it is');
+  assert.notEqual(asChosen, materials.create(appearance, geometry, false));
+  assert.equal(asChosen, materials.create(appearance, geometry, false, false), 'pooled by value');
+  near(colour(asChosen.color), colour(lit.color), 'the same colours');
   const texture = new Appearance3D();
   texture.setTextureImage(image());
   assert.equal(make(texture).material.map.colorSpace, Three.SRGBColorSpace, 'a texture is sRGB');
