@@ -1391,3 +1391,15 @@ test('the lighting plan, Task 5: a change of the ground texture asks a frame, as
     kit.restore();
   }
 });
+
+test('ruling T5-C of the lighting plan: the meshes of a piece of furniture cast from both sides (shadowSide DoubleSide), the room\'s floor keeps Three.js\'s default', () => {
+  const kit = lampKit();
+  try {
+    kit.render();
+    assert.equal(kit.meshOf(kit.footA).material.shadowSide, Three.DoubleSide, 'a lamp\'s foot');
+    assert.equal(kit.meshOf(kit.floor.getChild(0)).material.shadowSide, null, 'the floor');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});

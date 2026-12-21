@@ -53,7 +53,7 @@ class ThreeMaterials {
         const tags = ThreeMaterials.tagsOf([ThreeMaterials.OUTDOORS]);
         const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, tags);
         this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
-            tags: tags, glow: null, casting: true});
+            tags: tags, glow: null, casting: true, furniture: false});
         return made.shared.material;
     }
 
@@ -186,6 +186,19 @@ class ThreeMaterials {
         const entry = this.entryOf(mesh);
         if (entry !== undefined && entry.casting !== casting) {
             entry.casting = casting;
+            this.assign(entry);
+        }
+    }
+
+    /**
+     * Sets whether <code>mesh</code> belongs to a piece of furniture (the lighting plan, ruling T5-C): its physical material then draws both sides into the shadow maps
+     * (<code>shadowSide</code> <code>DoubleSide</code>), so that open geometry, a one-sided leaf or a plane, casts its shadow; the side it is drawn with does not change.
+     * Walls, rooms and the ground keep Three.js's default (the back faces only). A mesh the materials do not know changes nothing.
+     */
+    public setFurniture(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, furniture: boolean): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined && entry.furniture !== furniture) {
+            entry.furniture = furniture;
             this.assign(entry);
         }
     }
@@ -474,7 +487,7 @@ class ThreeMaterials {
     /** Gives the entry the pooled material of the values its appearance, its mesh and the ambient light have now. */
     private assign(entry: ThreeMaterials.Entry): void {
         const mesh = entry.mesh;
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.glow);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.glow, entry.furniture);
         entry.kind = made.kind;
         if (mesh != null) {
             // the shadows (section 8): an opaque mesh casts and receives them, a cutout too, a transparent one neither; the ground (the mesh drawn with a depth bias) and a
@@ -508,7 +521,7 @@ class ThreeMaterials {
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
     private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null,
-            tags: number[], glow: ThreeMaterials.Glow | null = null): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+            tags: number[], glow: ThreeMaterials.Glow | null = null, furniture = false): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
         const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
@@ -548,7 +561,7 @@ class ThreeMaterials {
         const toneMapped = lit && (geometry instanceof IndexedTriangleArray3D || (this.physical && toneMapping));
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
             physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), ThreeMaterials.glowKey(glow),
-                relief.map((map: ThreeTypes.Texture): number => map.id).join(",")] : "physical:false"].join("|");
+                relief.map((map: ThreeTypes.Texture): number => map.id).join(","), furniture] : "physical:false"].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
             const material = this.instantiate(kind, tags);
@@ -567,6 +580,8 @@ class ThreeMaterials {
                 material.roughness = physical.roughness;
                 material.metalness = physical.metalness;
                 material.alphaTest = cutout ? ThreeMaterials.CUTOUT_ALPHA_TEST : 0;
+                // a piece of furniture casts from both sides (ruling T5-C): Three.js draws only the back faces of a one-sided material into the shadow maps
+                material.shadowSide = furniture ? Three.DoubleSide : null;
                 if (relief.length > 0) {
                     // the roughness map gives the roughness: Three.js multiplies the two
                     material.normalMap = relief[0];
@@ -689,5 +704,7 @@ namespace ThreeMaterials {
         glow: Glow | null;
         /** Whether the mesh may cast shadows ({@link ThreeMaterials#setCasting}). */
         casting: boolean;
+        /** Whether the mesh belongs to a piece of furniture: it casts from both sides ({@link ThreeMaterials#setFurniture}). */
+        furniture: boolean;
     }
 }

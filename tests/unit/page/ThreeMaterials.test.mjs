@@ -1204,3 +1204,33 @@ test('S10: a canvas texture on the ground (no url) never takes the maps', () => 
   materials.bind(mesh);
   assert.equal(mesh.material.normalMap, null);
 });
+
+test('ruling T5-C of the lighting plan: setFurniture(mesh, true) gives the physical material of a piece of furniture both sides in the shadow maps (shadowSide DoubleSide: a one-sided leaf casts), its drawn side unchanged; a wall or room mesh keeps Three.js\'s default (null); false takes it back; each change counted, none when nothing changes; an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const leaf = make(new Appearance3D());
+  const wall = make(new Appearance3D());
+  assert.equal(leaf.material.shadowSide, null);
+  assert.equal(wall.material.shadowSide, null);
+  const side = leaf.material.side;
+  let before = materials.getChanges();
+  materials.setFurniture(leaf, true);
+  assert.equal(leaf.material.shadowSide, Three.DoubleSide);
+  assert.equal(leaf.material.side, side, 'the drawn side is the same');
+  assert.notEqual(leaf.material, wall.material, 'a pooled material of its own');
+  assert.equal(wall.material.shadowSide, null, 'the wall keeps the default');
+  assert.equal(leaf.castShadow, true);
+  assert.ok(materials.getChanges() > before);
+  before = materials.getChanges();
+  materials.setFurniture(leaf, true);
+  assert.equal(materials.getChanges(), before, 'nothing changed');
+  materials.setFurniture(leaf, false);
+  assert.equal(leaf.material.shadowSide, null);
+  assert.equal(leaf.material, wall.material);
+  assert.ok(materials.getChanges() > before);
+  materials.setFurniture(new Three.Mesh(), true);
+  // out of the physical mode (no shadows) a piece's material is today's
+  materials.setFurniture(leaf, true);
+  materials.setPhysical(false);
+  assert.equal(leaf.material.shadowSide, null);
+});

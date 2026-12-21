@@ -475,6 +475,8 @@ class HomeLighting {
             materials.setRoomTags(mesh, this.tagger.tagsOfItem(owner.item, owner.wallSide));
             // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
             materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
+            // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
+            materials.setFurniture(mesh, owner.item instanceof HomePieceOfFurniture);
             let glow: ThreeMaterials.Glow | null = null;
             const item = owner.item;
             if (item instanceof HomeLight && item.getPower() > 0 && mesh instanceof Three.Mesh) {
