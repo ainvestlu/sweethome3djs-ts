@@ -7,7 +7,10 @@ import type { Page } from '@playwright/test';
 /** The pieces of the rooms, in turn. */
 export const LARGE_HOME_PIECES: readonly string[] = ['Chair', 'Table', 'Armchair', 'Sofa', 'Bookcase'];
 
-/** Runs in the page: builds the large home in the page's one home and resolves when every model of it has loaded (or failed). */
+/**
+ * Runs in the page: builds the large home in the page's one home and resolves when every model of it has loaded (or failed). The seven models are loaded first, while
+ * the home is empty: loaded while the home grows, each would wait for frames of the half-built home (about 3 s more on a software renderer).
+ */
 export const BUILD_LARGE_HOME = `
   (async () => {
     const application = window.application;
@@ -19,6 +22,9 @@ export const BUILD_LARGE_HOME = `
       if (found === undefined) throw new Error('no catalogue piece ' + name);
       return found;
     };
+    // the models first, while the home is empty and its frames cheap: the pieces then find them loaded
+    const load = (model) => new Promise((resolve) => ModelManager.getInstance().loadModel(model, false, { modelUpdated: resolve, modelError: resolve }));
+    await Promise.all([...${JSON.stringify(LARGE_HOME_PIECES)}, 'Door', 'White light source'].map((name) => load(piece(name).getModel())));
     for (let i = 0; i < 150; i++) {
       const column = i % 10, row = Math.floor(i / 10);
       home.addWall(new Wall(column * 400, row * 400, (column + 1) * 400, row * 400, 10, 250));
@@ -51,7 +57,7 @@ export const BUILD_LARGE_HOME = `
         added.push(lamp);
       }
     }
-    await Promise.all(added.map((p) => new Promise((resolve) => ModelManager.getInstance().loadModel(p.getModel(), false, { modelUpdated: resolve, modelError: resolve }))));
+    await Promise.all(added.map((p) => load(p.getModel())));
   })()`;
 
 /** Builds the large home ({@link BUILD_LARGE_HOME}) in the page's home. */

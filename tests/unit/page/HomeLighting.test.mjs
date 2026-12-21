@@ -362,6 +362,50 @@ test('S5.1, S8 (ruling P-F23): the environment map is made at 128 at Low and 256
   }
 });
 
+test('S5.1 (ruling T4-C, Review Focus 3): fast frames for 1 s, each moving the sun, make at most ceil(1000 / 150) + 1 environment maps, each disposing the one before, and the last sun is made once at the end', () => {
+  const kit = setup({ settings: { quality: 'low', toneMapping: 'neutral', sky: 'realistic' } });
+  try {
+    const { lighting, renderer, home, generators, clock } = kit;
+    // the timers keep when they were asked, so that only those due by the clock run (the kit's runTimers runs every one)
+    HomeLighting.schedule = (callback, delay) => { clock.timers.push({ callback, delay, at: clock.now }); return clock.timers.length; };
+    const runDue = () => clock.timers.filter((t) => !t.cancelled && !t.ran && t.at + t.delay <= clock.now).forEach((t) => { t.ran = true; t.callback(); });
+    lighting.configure(renderer, kit.threeScene, kit.materials);
+    lighting.beforeRender(renderer, kit.camera);
+    const generator = generators[0];
+    assert.equal(generator.calls.length, 1, 'the first map');
+    const start = clock.now;
+    const FRAMES = 60;
+    let time = wall(2026, 6, 21, 8);
+    for (let frame = 1; frame <= FRAMES; frame++) {
+      clock.now = start + frame * 1000 / FRAMES;
+      runDue();
+      time += 5 * 60000;
+      home.getTopCamera().setTime(time);
+      home.getObserverCamera().setTime(time);
+      lighting.beforeRender(renderer, kit.camera);
+    }
+    const during = generator.calls.length - 1;
+    assert.ok(during <= Math.ceil(1000 / HomeLighting.ENVIRONMENT_THROTTLE) + 1, `${during} maps in 1 s of ${FRAMES} frames`);
+    assert.ok(during >= Math.floor(1000 / HomeLighting.ENVIRONMENT_THROTTLE), `${during} maps: made again while the sun moves`);
+    // the end: the timer asks one more frame, which makes the map of the last sun
+    clock.now += HomeLighting.ENVIRONMENT_THROTTLE;
+    runDue();
+    lighting.beforeRender(renderer, kit.camera);
+    assert.equal(lighting.isEnvironmentPending(), false);
+    const made = generator.calls.length;
+    assert.equal(made, during + 2, 'once more at the end');
+    assert.equal(lighting.getEnvironmentMaps(), made);
+    lighting.beforeRender(renderer, kit.camera);
+    assert.equal(generator.calls.length, made, 'nothing more without a move');
+    // every map but the last disposed, once each: no texture left behind
+    assert.deepEqual(generator.targets.map((target) => target.disposed), [...Array(made - 1).fill(1), 0]);
+    assert.equal(kit.threeScene.scene.environment, generator.targets[made - 1].texture);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
 test('the environment map of the ground: the home\'s ground colour, linear, times the table\'s ground brightness', () => {
   const kit = setup();
   try {
