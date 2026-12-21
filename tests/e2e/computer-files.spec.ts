@@ -228,17 +228,11 @@ test('Save to computer: the download is a .sh3d zip with Home.xml and every cont
 });
 
 test('the download opens again, with the same home', async () => {
-  // The home is modified (opened from a file, never saved): opening another asks first, and "Do not save" goes on
-  const [fileChooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    (async () => {
-      await page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click();
-      const confirm = openDialog();
-      await expect(confirm).toBeVisible();
-      await confirm.locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
-    })(),
-  ]);
-  await fileChooser.setFiles(path.join(downloadDir, 'first.sh3d'));
+  // The home is modified (opened from a file, never saved): the chooser opens first, then the question, and "Do not save" goes on
+  await openFromComputer(path.join(downloadDir, 'first.sh3d'));
+  const confirm = openDialog();
+  await expect(confirm).toBeVisible();
+  await confirm.locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(4);
   await expectNoDialog();
   expect(await homeContent()).toEqual(firstContent);
@@ -500,16 +494,10 @@ test('textures and a background image go inside the file and come out byte for b
   expect(firstXml).not.toContain('blob:');
 
   // Reopen it, save again: the same images, byte for byte, and the home still names them
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    (async () => {
-      await page.locator('#toolbar-button-OPEN_FROM_COMPUTER').click();
-      const confirm = openDialog();
-      await expect(confirm).toBeVisible();
-      await confirm.locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
-    })(),
-  ]);
-  await chooser.setFiles(path.join(downloadDir, 'textures-1.sh3d'));
+  await openFromComputer(path.join(downloadDir, 'textures-1.sh3d'));
+  const confirm = openDialog();
+  await expect(confirm).toBeVisible();
+  await confirm.locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
   await expect.poll(() => page.evaluate(() => {
     const home = application.getHomes()[0];
     const room = home.getRooms()[0] as unknown as { getFloorTexture(): PageTexture | null };

@@ -1,6 +1,7 @@
 // What the final review of the Three.js drawing found in the flows that replace the home on the page (New, Open, Open from computer), on the server-mode page
 // (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1), server homes whose names hold a "%" or a
-// backslash save, list, open and delete as at the base (A, I2 = B, I3). The tests share one page and run in order.
+// backslash save, list, open and delete as at the base (A, I2 = B, I3), Open from computer opens the file chooser inside the click and asks about the modified home
+// after (B, I2: Save, Do not save, Cancel), and the URL of an opened file is given back when its home goes (B, minor 3). The tests share one page and run in order.
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -221,4 +222,98 @@ test('final review A, I2: server homes named with a "%" and with a backslash are
   for (const spelling of ['/data/..%5c..%5cwriteData.php', '/data/x%5c..%5cy.sh3x', '/data/%5cx.sh3x', '/data/a%2fb.sh3x', '/data/x%00.sh3x', '/lib/50%25.js']) {
     expect((await page.request.get(spelling)).status(), spelling).toBe(400);
   }
+});
+
+/** Opens a home from the computer that is then modified, and records the URL of each file the page reads (to see it given back). */
+async function modifiedHomeFromComputer(name: string): Promise<void> {
+  await page.evaluate(() => {
+    if (Reflect.get(window, 'fileUrls') === undefined) {
+      const urls: string[] = [];
+      const create = URL.createObjectURL;
+      URL.createObjectURL = (object: Blob | MediaSource): string => {
+        const url = create.call(URL, object);
+        if (object instanceof File) {
+          urls.push(url);
+        }
+        return url;
+      };
+      Reflect.set(window, 'fileUrls', urls);
+    }
+  });
+  await markHome();
+  // the home before it is unmodified (a new home): no question
+  await chooseFromComputer(homeFile(name));
+  await expect.poll(homeIsMarked).toBe(false);
+  expect(await page.evaluate(() => application.getHomes()[0].isModified())).toBe(true);
+}
+
+function fileUrls(): Promise<string[]> {
+  return page.evaluate(() => [...(Reflect.get(window, 'fileUrls') as string[])]);
+}
+
+/** The console line of a read of a URL given back: logged by the browser for the check below, not by the page. */
+const FILE_NOT_FOUND = 'Failed to load resource: net::ERR_FILE_NOT_FOUND';
+
+/** Whether the page can still read a URL of a file (a URL given back cannot be read; the line the browser logs for it is this check's own and is taken out). */
+async function readable(url: string): Promise<boolean> {
+  const read = await page.evaluate((u) => fetch(u).then(() => true, () => false), url);
+  if (!read) {
+    await expect.poll(() => guards.consoleErrors.includes(FILE_NOT_FOUND)).toBe(true);
+    guards.consoleErrors.splice(guards.consoleErrors.indexOf(FILE_NOT_FOUND), 1);
+  }
+  return read;
+}
+
+test('final review B, I2: Open from computer on a modified home, Cancel: the chooser opened first, the home stays and the file is dropped', async () => {
+  await modifiedHomeFromComputer('first.sh3d');
+  await markHome();
+  await chooseFromComputer(homeFile('dropped.sh3d'));
+  const confirm = openDialog();
+  await expect(confirm).toBeVisible();
+  await confirm.locator('.dialog-cancel-button').click();
+  await expectNoDialog();
+  // nothing is read: the home is the same one, still modified
+  await frames();
+  expect(await homeIsMarked()).toBe(true);
+  expect(await page.evaluate(() => [application.getHomes().length, application.getHomes()[0].isModified(), application.getHomes()[0].suggestedName])).toEqual([1, true, 'first']);
+  expect((await fileUrls()).length, 'no URL made for the dropped file').toBe(1);
+});
+
+test('final review B, I2 and minor 3: Do not save opens the chosen file, and the file of the home it replaced is given back', async () => {
+  const [firstUrl] = await fileUrls();
+  expect(await readable(firstUrl)).toBe(true);
+  const files = fs.readdirSync(DATA_DIR);
+  await markHome();
+  await chooseFromComputer(homeFile('second.sh3d'));
+  await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
+  await expect.poll(homeIsMarked).toBe(false);
+  await expectNoDialog();
+  expect(await page.evaluate(() => application.getHomes()[0].suggestedName)).toBe('second');
+  expect(fs.readdirSync(DATA_DIR).sort(), 'nothing saved').toEqual(files.sort());
+  const urls = await fileUrls();
+  expect(urls).toHaveLength(2);
+  expect(await readable(urls[0]), 'the replaced home\'s file').toBe(false);
+  expect(await readable(urls[1]), 'the open home\'s file').toBe(true);
+});
+
+test('final review B, I2: Save stores the modified home on the server (asking its name), then opens the chosen file; the saved home\'s file is given back', async () => {
+  const name = 'Guardada antes ñ';
+  await markHome();
+  await chooseFromComputer(homeFile('third.sh3d'));
+  promptAnswers.push(name);
+  await openDialog().locator('.dialog-ok-button').click();
+  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`))).toBe(true);
+  await expect.poll(homeIsMarked).toBe(false);
+  await expectNoDialog();
+  expect(await page.evaluate(() => [application.getHomes()[0].suggestedName, application.getHomes()[0].isModified()])).toEqual(['third', true]);
+  expect(await listedHomes()).toContain(name);
+  const urls = await fileUrls();
+  expect(urls).toHaveLength(3);
+  expect(await readable(urls[1]), 'the saved and replaced home\'s file').toBe(false);
+  expect(await readable(urls[2])).toBe(true);
+  // New home, without saving: the last file goes too
+  await page.locator('#toolbar-button-NEW_HOME').click();
+  await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
+  expect(await readable(urls[2])).toBe(false);
 });

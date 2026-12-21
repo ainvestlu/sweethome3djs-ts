@@ -494,8 +494,11 @@ DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
 
 /**
  * Opens a home file chosen on the user's computer (.sh3d or .sh3x), after saving and closing the current home if the user wants.
- * The opened home is not a server home yet: it has no name and is modified, so Save asks for the name to store it under on the
- * server (the file's name is suggested) and closing or opening another home asks first.
+ * The file chooser opens first, inside the user's click (a browser shows it only while the click's activation lasts, which a save
+ * that went to the server first would have outlived); once a file is chosen, a modified home asks Save / Do not save / Cancel, and
+ * Cancel keeps the current home and drops the file. The opened home is not a server home yet: it has no name and is modified, so
+ * Save asks for the name to store it under on the server (the file's name is suggested) and closing or opening another home asks
+ * first. The URL of the file is given back to the browser when the home is closed or replaced.
  */
 DirectRecordingHomeController.prototype.openFromComputer = function() {
   var controller = this;
@@ -511,13 +514,21 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
       setTimeout(function() {
           controller.application.getComputerFileRecorder().readHome(fileURL, {
               homeLoaded: function(home) {
-                // fileURL is not revoked: the home's models and images are read from that file when they are used and saved
+                // fileURL is kept while the home is open: its models and images are read from that file when they are used and saved
                 // Not a server home: no name (a new home's), a suggestion for Save, and unsaved
                 home.setName(controller.application.configuration.defaultHomeName);
                 home.suggestedName = homeName;
                 controller.close();
                 openingTaskDialog.close();
-                controller.application.addHome(home);
+                var application = controller.application;
+                var homeClosed = function(ev) {
+                    if (ev.getType() == CollectionEvent.Type.DELETE && ev.getItem() === home) {
+                      application.removeHomesListener(homeClosed);
+                      URL.revokeObjectURL(fileURL);
+                    }
+                  };
+                application.addHomesListener(homeClosed);
+                application.addHome(home);
                 home.setModified(true);
               },
               homeError: function(error) {
@@ -534,22 +545,24 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
             });
         }, 100);
     };
-  var chooseFile = function() {
-      ComputerFiles.chooseFile(ComputerFiles.HOME_EXTENSIONS.join(","), readFile);
-    };
-
-  if (this.home.isModified() || this.home.isRecovered()) {
-    this.getView().confirmSave(this.application.configuration === undefined || this.home.getName() !== this.application.configuration.defaultHomeName ? this.home.getName() : null,
-        function(save) {
-          if (save) {
-            controller.save(chooseFile);
-          } else {
-            chooseFile();
-          }
-        });
-  } else {
-    chooseFile();
-  }
+  ComputerFiles.chooseFile(ComputerFiles.HOME_EXTENSIONS.join(","), function(file) {
+      var home = controller.home;
+      if (home.isModified() || home.isRecovered()) {
+        // Cancel calls nothing: the current home stays and the file is dropped
+        controller.getView().confirmSave(controller.application.configuration === undefined || home.getName() !== controller.application.configuration.defaultHomeName ? home.getName() : null,
+            function(save) {
+              if (save) {
+                controller.save(function() {
+                    readFile(file);
+                  });
+              } else {
+                readFile(file);
+              }
+            });
+      } else {
+        readFile(file);
+      }
+    });
 }
 
 /**
