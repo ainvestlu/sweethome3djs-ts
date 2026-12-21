@@ -133,7 +133,8 @@ intensities are Three.js's (a white surface facing a light of intensity π shows
   the white balance, no sun disc: the directional light carries it), at the table's
   environment intensity. It replaces Weatherglass's hemisphere light (same job, one mechanism). It is made again when the sun or the moon
   moves, at most every 150 ms during a drag and once at its end; the old one is disposed.
-- **Interior fill:** surfaces inside a room (section 7) take the environment at 0.6 × (`INTERIOR_FILL`), so daylight rooms are dimmer
+- **Interior fill:** surfaces inside a room (section 7: a mesh with a room's tag), and the doors and windows (tag "all", Task 3's fix
+  round 1, ruling T3-R5), take the environment at 0.6 × (`INTERIOR_FILL`), so daylight rooms are dimmer
   than outside but never black; the environment's light there is made grey of its luminance first (Rec. 709; Task 3's pre-review fix):
   light bounced indoors is neutral, not the sky's blue. A night floor: an `AmbientLight` of colour #8090b0 at π × the table's ambient fill.
 - **Haze:** `FogExp2` with the horizon radiance as colour and the table's density (100 m: 4 %, 500 m: 63 % at noon). Not on the sky.
@@ -190,13 +191,14 @@ through its holes (foliage; ruling L-R).
 
 ## 7. A lamp lights its own room (ruling L-K)
 
-Every lit mesh has a room tag; a lamp has the tag of the room under it. The shader (a patch of Three's point-light loop) gives a lamp's
-light only to meshes of the same tag. Tags are numbers given to rooms the first time they are seen and never reused while the view lives.
+Every lit mesh has a room tag, a wall side up to 4; a lamp has the tag of the room under it. The shader (a patch of Three's point-light
+loop) gives a lamp's light only to meshes one of whose tags is the lamp's (the tags are a `vec4` uniform, an unused place -3; one program for
+every tag). Tags are numbers given to rooms the first time they are seen and never reused while the view lives.
 
 | Mesh of | Tag |
 |---|---|
 | a room's floor or ceiling | that room |
-| a wall side (left = child 0 of `Wall3D`, right = child 1) | the room at the level of the wall containing the point 2, else 10, else 30 cm outside the middle of that side (the first found wins; Task 3's pre-review fix: hand-drawn rooms stop short of their walls); none → outdoors |
+| a wall side (left = child 0 of `Wall3D`, right = child 1) | up to 4 rooms (Task 3's fix round 1, ruling T3-R4: a wall runs along several rooms): at places along the side at most 25 cm apart, both ends included, the room at the level of the wall containing the point 2, else 10, else 30 cm out of the side there (the first found wins; Task 3's pre-review fix: hand-drawn rooms stop short of their walls); the 4 rooms of the most places, the most first; no place in a room → outdoors |
 | a door or window | "all" (lit by every lamp) |
 | any other piece | the room containing its centre at its level; none → outdoors |
 | the ground, anything else | outdoors |

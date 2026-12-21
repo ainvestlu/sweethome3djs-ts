@@ -883,7 +883,7 @@ test('S8: the sun\'s shadow camera is fitted to the home: the sphere around the 
   }
 });
 
-test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose picks (the nearest first), their places, colours, intensities and rooms; the rooms are the lampRooms uniform of the physical materials, a mesh\'s tag the roomTag uniform after a frame; an unused slot is dark', () => {
+test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose picks (the nearest first), their places, colours, intensities and rooms; the rooms are the lampRooms uniform of the physical materials, a mesh\'s tags the roomTags uniform after a frame; an unused slot is dark', () => {
   const kit = lampKit();
   try {
     kit.render();
@@ -898,7 +898,7 @@ test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose
     const floorUniforms = compiled(kit.meshOf(kit.floor.getChild(0)).material);
     const rooms = floorUniforms.lampRooms.value;
     assert.equal(rooms.length, 4);
-    assert.equal(rooms[0], floorUniforms.roomTag.value, 'the lamp a lights A\'s floor');
+    assert.equal(rooms[0], floorUniforms.roomTags.value[0], 'the lamp a lights A\'s floor');
     assert.notEqual(rooms[1], rooms[0]);
     assert.ok(rooms[0] >= 0 && rooms[1] >= 0);
     assert.deepEqual([rooms[2], rooms[3]], [RoomTags.OUTDOORS, RoomTags.OUTDOORS]);
@@ -907,7 +907,7 @@ test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose
     kit.camera.updateMatrixWorld(true);
     kit.render();
     closeAll(slots[0].position.toArray(), [600, 80, 200], 'b, now the nearest', 1e-3);
-    assert.equal(floorUniforms.lampRooms.value[1], floorUniforms.roomTag.value, 'the rooms follow the slots');
+    assert.equal(floorUniforms.lampRooms.value[1], floorUniforms.roomTags.value[0], 'the rooms follow the slots');
     // a lamp switched off leaves its slot dark; the light colour tints the lamps
     kit.b.setPower(0);
     kit.home.getEnvironment().setLightColor(0x6868D0);
@@ -1022,7 +1022,7 @@ test('S7: a moved piece takes the room it is moved into at the next frame (the t
     kit.render();
     const moved = kit.meshOf(kit.moving.getChild(0));
     // the moving shape's item is the room B
-    const before = compiled(moved.material).roomTag.value;
+    const before = compiled(moved.material).roomTags.value[0];
     assert.equal(before, compiled(kit.meshOf(kit.bulbB).material).lampRooms.value[1], 'B, b\'s room');
     // the lamp a moved into B: its slot's room is B's after the scene's next change
     kit.a.setX(700);
@@ -1194,5 +1194,86 @@ test('pre-review fix (b) of Task 3: at Medium and High the virtual visitor in a 
       kit.lighting.dispose();
       kit.restore();
     }
+  }
+});
+
+test('fix round 1 (review item 3): the sun\'s shadow fit follows the levels with no change of the scene: a level made unviewable or hidden, shown again, added or deleted fits the sun again and draws the shadow maps again; a material change (a piece hidden by the view) too; dispose lets the levels go', () => {
+  const kit = setup({ settings: MEDIUM });
+  const { Level } = page;
+  try {
+    const ground = new Level('0', 0, 12, 250);
+    const upper = new Level('1', 300, 12, 250);
+    kit.home.addLevel(ground);
+    kit.home.addLevel(upper);
+    const near = new Wall(0, 0, 400, 0, 10, 250);
+    kit.home.addWall(near);
+    near.setLevel(ground);
+    const far = new Wall(0, 0, 2000, 0, 10, 250);
+    kit.home.addWall(far);
+    far.setLevel(upper);
+    kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    const centreX = () => { kit.lighting.beforeRender(kit.renderer, kit.camera); return sun.target.position.x; };
+    close(centreX(), 1000, 'both levels');
+    const updates = kit.lighting.getShadowUpdates();
+    upper.setViewable(false);
+    close(centreX(), 200, 'the upper level unviewable');
+    assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'the shadows drawn again');
+    upper.setViewable(true);
+    close(centreX(), 1000, 'viewable again');
+    upper.setVisible(false);
+    close(centreX(), 200, 'hidden');
+    upper.setVisible(true);
+    close(centreX(), 1000, 'shown');
+    // a level added and its wall: listened to as well
+    const top = new Level('2', 600, 12, 250);
+    kit.home.addLevel(top);
+    const farther = new Wall(0, 0, 3000, 0, 10, 250);
+    kit.home.addWall(farther);
+    farther.setLevel(top);
+    centreX();
+    top.setViewable(false);
+    close(centreX(), 1000, 'the added level listened to');
+    kit.home.deleteLevel(top);
+    upper.setViewable(false);
+    close(centreX(), 200, 'after a deletion');
+    upper.setViewable(true);
+    centreX();
+    // a material change: the view hides a piece by its shapes' appearances
+    const lamp = lampAt(5000, 0);
+    kit.home.addPieceOfFurniture(lamp);
+    lamp.setLevel(ground);
+    close(centreX(), 1000, 'kept until a change');
+    const appearance = new Appearance3D();
+    const shape = shapeAround([0, 0, 0], 4, appearance);
+    kit.threeScene.setRoot(branch(shape));
+    centreX();
+    lamp.setVisible(false);
+    lamp.setVisible(true);
+    const before = centreX();
+    lamp.setVisible(false);
+    close(centreX(), before, 'the model alone does not tell the lighting');
+    // what HomePieceOfFurniture3D does for a hidden piece: its shapes\' appearances hidden, the meshes kept
+    appearance.setVisible(false);
+    assert.ok(Math.abs(centreX() - before) > 1, `the hidden lamp left out: ${before} -> ${sun.target.position.x}`);
+    // a lighting made for a home that has its levels already listens to them
+    const laterMaterials = new ThreeMaterials(new ThreeTextures(() => {}));
+    const laterScene = new ThreeScene(laterMaterials, () => {});
+    const later = new HomeLighting(kit.home, null);
+    later.configure(rendererOf(), laterScene, laterMaterials);
+    const laterSun = objects(laterScene.scene, (o) => o.isDirectionalLight)[0];
+    const laterX = () => { later.beforeRender(kit.renderer, kit.camera); return laterSun.target.position.x; };
+    close(laterX(), 1000, 'the later lighting');
+    upper.setViewable(false);
+    close(laterX(), 200, 'the later lighting listens to the levels it found');
+    upper.setViewable(true);
+    later.dispose();
+    kit.lighting.dispose();
+    const disposed = centreX();
+    upper.setViewable(false);
+    close(centreX(), disposed, 'no longer listened to');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
   }
 });

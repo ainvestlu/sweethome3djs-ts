@@ -135,16 +135,29 @@ async function floorOf(page: Page, x0: number): Promise<number> {
   return patch(await picture(page), await pixelOf(page, x0 + 230, 0, 200));
 }
 
-test('(b) 01:00, Medium: a lamp of power 0.5 in room A lights A\'s floor at least 3 times B\'s, through no wall; at power 0 the floors are within 5 %', async ({ page }) => {
+/**
+ * A's side of the long wall from (0, 0) to (800, 0), 120 cm up at x = 200 (under A's lamp), seen from 250 cm in front of it: the wall runs along A and B, the middle of its
+ * side on the partition (fix round 1 of Task 3, ruling T3-R4: a wall side has the rooms all along it).
+ */
+async function longWallOf(page: Page): Promise<number> {
+  await setCamera(page, 'observer', 200, 255, 170, Math.PI, 0.2);
+  await settle(page);
+  return patch(await picture(page), await pixelOf(page, 200, 120, 5.5));
+}
+
+test('(b) 01:00, Medium: a lamp of power 0.5 in room A lights A\'s floor at least 3 times B\'s, through no wall, and A\'s side of the long wall along A and B (ruling T3-R4) at least twice as bright as without it; at power 0 the floors are within 5 %', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await setLightingSettings(page, MEDIUM);
   const floors: Record<string, number[]> = {};
+  const longWall: Record<string, number> = {};
   for (const power of [0.5, 0]) {
     await openEditor(page);
     await setSkyClock(page, '2026-12-21T01:00');
     await build(page, TWO_ROOMS(power));
     floors[power] = [await floorOf(page, 0), await floorOf(page, 400)];
+    longWall[power] = await longWallOf(page);
   }
+  expect(longWall['0.5'], `the long wall ${longWall['0.5']} with the lamp, ${longWall['0']} without`).toBeGreaterThanOrEqual(2 * longWall['0']);
   const [a, b] = floors['0.5'];
   expect(a, `A ${a} and B ${b} with the lamp`).toBeGreaterThanOrEqual(3 * b);
   const [a0, b0] = floors['0'];

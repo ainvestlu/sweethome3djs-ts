@@ -54,6 +54,21 @@ class HomeLighting {
             listener();
         }
     };
+    /** A level shown, hidden or moved: the fit of the sun's shadow reads the levels (fix round 1 of Task 3, review item 3), and a level's walls may keep their meshes. */
+    private readonly levelListener = (ev: PropertyChangeEvent): void => {
+        const name = ev.getPropertyName();
+        if (name != null && HomeLighting.LEVEL_PROPERTIES.indexOf(name) >= 0) {
+            this.sceneChanged();
+        }
+    };
+    private readonly levelsListener = (ev: CollectionEvent<Level>): void => {
+        if (ev.getType() === CollectionEvent.Type.ADD) {
+            ev.getItem().addPropertyChangeListener(this.levelListener);
+        } else {
+            ev.getItem().removePropertyChangeListener(this.levelListener);
+        }
+        this.sceneChanged();
+    };
     private readonly meshListener: ThreeScene.MeshListener = {
         added: (mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void => {
             if (!background) {
@@ -89,6 +104,10 @@ class HomeLighting {
         }
         for (const property of HomeLighting.ENVIRONMENT_PROPERTIES) {
             home.getEnvironment().addPropertyChangeListener(property, this.changed);
+        }
+        home.addLevelsListener(this.levelsListener);
+        for (const level of home.getLevels()) {
+            level.addPropertyChangeListener(this.levelListener);
         }
     }
 
@@ -255,7 +274,13 @@ class HomeLighting {
         const scale = [((lightColor >> 16) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT, ((lightColor >> 8) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT,
             (lightColor & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT];
         const balance = state.whiteBalance;
-        // the scene's light is placed out of the home it shadows, toward the light (section 8); the background's has the direction alone
+        // the scene's light is placed out of the home it shadows, toward the light (section 8); the background's has the direction alone. A mesh shown or hidden since
+        // the last frame may be a piece hidden by the view, which keeps its meshes: the fit, which leaves the hidden furniture out, is computed again (fix round 1 of
+        // Task 3, review item 3)
+        const materials = this.materials;
+        if (materials != null && materials.getChanges() !== this.materialChanges) {
+            this.fit = null;
+        }
         const fit = this.fitOf();
         this.sun.position.set(fit.center[0] + direction[0] * fit.distance, fit.center[1] + direction[1] * fit.distance, fit.center[2] + direction[2] * fit.distance);
         this.sun.target.position.set(fit.center[0], fit.center[1], fit.center[2]);
@@ -280,9 +305,8 @@ class HomeLighting {
         HomeLighting.setColor(this.backgroundFog.color, state.horizon);
         this.backgroundFog.density = state.hazeDensity * Math.max(0, this.home.getCamera().getZ()) / HomeLighting.BACKGROUND_GROUND_DEPTH;
         this.updateLamps(camera, scale);
-        const materials = this.materials;
         if (materials != null && materials.getChanges() !== this.materialChanges) {
-            // a mesh shown or hidden, made transparent or opaque, or given a texture with holes
+            // a mesh shown or hidden, made transparent or opaque, or given a texture with holes (here too, the changes of this frame's tags and glow counted)
             this.materialChanges = materials.getChanges();
             this.shadowsDirty = true;
         }
@@ -424,7 +448,7 @@ class HomeLighting {
         for (const id of Object.keys(this.meshes)) {
             const mesh = this.meshes[Number(id)];
             const owner = threeScene.ownerOf(mesh);
-            materials.setRoomTag(mesh, this.tagger.tagOfItem(owner.item, owner.wallSide));
+            materials.setRoomTags(mesh, this.tagger.tagsOfItem(owner.item, owner.wallSide));
             // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
             materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
             let glow: ThreeMaterials.Glow | null = null;
@@ -549,6 +573,10 @@ class HomeLighting {
             }
             for (const property of HomeLighting.ENVIRONMENT_PROPERTIES) {
                 this.home.getEnvironment().removePropertyChangeListener(property, this.changed);
+            }
+            this.home.removeLevelsListener(this.levelsListener);
+            for (const level of this.home.getLevels()) {
+                level.removePropertyChangeListener(this.levelListener);
             }
             if (this.environmentTimer != null) {
                 HomeLighting.cancel(this.environmentTimer);
@@ -676,6 +704,8 @@ namespace HomeLighting {
     export const COMPASS_PROPERTIES: readonly string[] = ["LATITUDE", "LONGITUDE", "TIME_ZONE", "NORTH_DIRECTION"];
     /** The home environment's properties the lighting reads. */
     export const ENVIRONMENT_PROPERTIES: readonly string[] = ["LIGHT_COLOR", "SKY_TEXTURE", "GROUND_COLOR"];
+    /** The levels' properties that change what the sun's shadow is fitted to and the rooms the observer is in (fix round 1 of Task 3, review item 3). */
+    export const LEVEL_PROPERTIES: readonly string[] = ["VISIBLE", "VIEWABLE", "ELEVATION", "ELEVATION_INDEX", "HEIGHT"];
 
     /** The slots whose lamps cast shadows at High: the nearest ones (section 6). */
     export const LAMP_SHADOWS = 2;

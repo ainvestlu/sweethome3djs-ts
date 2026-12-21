@@ -890,17 +890,19 @@ test('S5.2, ruling L-A: setPhysical(false) gives back exactly the materials of t
   assert.deepEqual(meshes.map((m) => m.material), before);
 });
 
-test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6 for a room tag of 0 or more, 1 for outdoors (-1) and for "all" (-2); the tag is a uniform of the material, -1 by default, and one program serves every tag; indoors that light is first made grey of its luminance (pre-review fix (c) of Task 3)', () => {
+test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6, grey of its luminance (pre-review fix (c) of Task 3), for a mesh with a room tag of 0 or more or "all" (-2, ruling T3-R5), 1 outdoors (-1); the tags (up to 4, ruling T3-R4) are a vec4 uniform of the material, -1 and none (-3) by default, and one program serves every tag', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const appearance = new Appearance3D();
   const outdoors = make(appearance);
   const indoors = make(appearance);
   assert.equal(outdoors.material, indoors.material);
-  materials.setRoomTag(indoors, 3);
+  materials.setRoomTags(indoors, [3]);
   assert.notEqual(indoors.material, outdoors.material, 'the tag is in the pool key');
   const all = make(appearance);
-  materials.setRoomTag(all, -2);
+  materials.setRoomTags(all, [-2]);
+  const along = make(appearance);
+  materials.setRoomTags(along, [-1, 4, 7, 2, 9]);
   // what Three.js does when it makes the program of a material (WebGLRenderer.js getProgram): onBeforeCompile with the shader of its class and the uniforms of its own
   const compile = (material) => {
     const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
@@ -910,27 +912,29 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
   const outside = compile(outdoors.material);
   const inside = compile(indoors.material);
   const everywhere = compile(all.material);
-  assert.equal(outside.uniforms.roomTag.value, -1);
-  assert.equal(inside.uniforms.roomTag.value, 3);
-  assert.equal(everywhere.uniforms.roomTag.value, -2);
+  assert.deepEqual([...outside.uniforms.roomTags.value], [-1, -3, -3, -3]);
+  assert.deepEqual([...inside.uniforms.roomTags.value], [3, -3, -3, -3]);
+  assert.deepEqual([...everywhere.uniforms.roomTags.value], [-2, -3, -3, -3]);
+  assert.deepEqual([...compile(along.material).uniforms.roomTags.value], [-1, 4, 7, 2], 'the first 4 (RoomTags gives the most found first)');
+  assert.equal(ThreeMaterials.NO_TAG, -3);
   assert.equal(Three.REVISION, '187', 'the chunk names below are r187\'s: a new Three.js needs this patch looked at');
   const patched = inside.fragmentShader;
-  assert.ok(patched.includes('uniform float roomTag;'));
+  assert.ok(patched.includes('uniform vec4 roomTags;'));
   const maps = patched.indexOf('#include <lights_fragment_maps>');
   const end = patched.indexOf('#include <lights_fragment_end>');
   // the pre-review fix (c) of Task 3: indoors the light of the sky is made grey of its luminance (Rec. 709) before the fill
-  const scale = patched.indexOf('if ( roomTag > -0.5 ) {');
+  const scale = patched.indexOf('if ( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) {');
   assert.ok(patched.includes('const vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );'));
   assert.ok(patched.includes('iblIrradiance = vec3( dot( iblIrradiance, luma ) * 0.600 );'));
   assert.ok(patched.includes('radiance = vec3( dot( radiance, luma ) * 0.600 );'));
   assert.ok(maps >= 0 && scale > maps && end > scale, 'the scale is set after the light of the environment is gathered, before it is used');
-  assert.equal(patched.indexOf('uniform float roomTag;'), patched.indexOf('#include <common>') + '#include <common>\n'.length, 'declared after the common chunk');
+  assert.equal(patched.indexOf('uniform vec4 roomTags;'), patched.indexOf('#include <common>') + '#include <common>\n'.length, 'declared after the common chunk');
   assert.equal(outdoors.material.customProgramCacheKey(), indoors.material.customProgramCacheKey());
   assert.equal(outside.fragmentShader, inside.fragmentShader, 'the same program text for every tag');
   // the tag of a mesh goes back to outdoors, and an unknown mesh changes nothing
-  materials.setRoomTag(indoors, -1);
+  materials.setRoomTags(indoors, [-1]);
   assert.equal(indoors.material, outdoors.material);
-  materials.setRoomTag(new Three.Mesh(), 4);
+  materials.setRoomTags(new Three.Mesh(), [4]);
   // a shader without the chunks the patch needs stops it with a message
   assert.throws(() => outdoors.material.onBeforeCompile({ uniforms: {}, fragmentShader: '#include <common>\nvoid main() {}' }, null), /lights_fragment_maps/);
   assert.throws(() => outdoors.material.onBeforeCompile({ uniforms: {}, fragmentShader: '#include <lights_fragment_maps>\nvoid main() {}' }, null), /common/);
@@ -942,11 +946,11 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
 const unrollLoops = (text) => text.replace(/#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g,
   (match, start, end, snippet) => { let out = ''; for (let i = Number(start); i < Number(end); i++) out += snippet.replace(/\[\s*i\s*\]/g, `[ ${i} ]`).replace(/UNROLLED_LOOP_INDEX/g, i); return out; });
 
-test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is the mesh\'s tag or the tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights', () => {
+test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const mesh = make(new Appearance3D());
-  materials.setRoomTag(mesh, 2);
+  materials.setRoomTags(mesh, [2, 5]);
   const other = make(surfaceOf({ name: 'chrome' }));
   const compile = (material) => {
     const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
@@ -963,14 +967,15 @@ test('S7: a lamp lights its own room: in the loop over the point lights, after g
   const text = shader.fragmentShader;
   assert.ok(!text.includes('#include <lights_fragment_begin>'), 'the chunk written in, patched');
   assert.ok(text.includes('#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif'));
-  const line = 'directLight.color *= float( roomTag == -2.0 || abs( lampRooms[ i ] - roomTag ) < 0.5 );';
+  const line = 'directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );';
+  assert.ok(!line.includes('}'), 'no brace: Three.js unrolls the loop up to the first one');
   assert.equal(text.split(line).length, 2, 'once');
   assert.ok(text.indexOf(line) > text.indexOf('getPointLightInfo( pointLight, geometryPosition, directLight );'));
   // written out by Three.js for 3 point lights: each slot its own index, after its own light's info
   const unrolled = unrollLoops(text.replace(/NUM_POINT_LIGHTS/g, '3'));
   for (let i = 0; i < 3; i++) {
     const info = unrolled.indexOf(`pointLight = pointLights[ ${i} ];`);
-    const kept = unrolled.indexOf(`abs( lampRooms[ ${i} ] - roomTag ) < 0.5`);
+    const kept = unrolled.indexOf(`abs( roomTags - lampRooms[ ${i} ] )`);
     assert.ok(info >= 0 && kept > info, `slot ${i}`);
   }
   assert.ok(!/lampRooms\[ i \]/.test(unrolled), 'every [ i ] written out');

@@ -1,6 +1,6 @@
 // RoomTags (sh3djs/src/three/RoomTags.ts: the room tag of a mesh's owner and of a lamp; the lighting plan, Task 3, step 1), against the lighting design,
 // docs/superpowers/specs/2026-12-21-lighting-design.md, section 7 (cited S7: a room's floor or ceiling has the room's tag; a wall side the room, at the wall's level, containing
-// the point 2 cm outside the middle of that side, outdoors when none; a door or window "all"; any other piece the room containing its centre at its level; the ground and
+// the points 2, 10, 30 cm out of that side every 25 cm along it, up to 4 rooms (fix round 1, ruling T3-R4), outdoors when none; a door or window "all"; any other piece the room containing its centre at its level; the ground and
 // anything else outdoors; a lamp the room containing its (x, y) at its level; outdoors -1, all -2; tags given to rooms the first time they are seen, never reused) and the
 // plan's Review Focus 5 (a room on another level does not tag a wall side; a lamp above a room of the level below does not light it).
 import test from 'node:test';
@@ -76,8 +76,14 @@ test('S7, Review Focus 5: the wall sides, the window, the pieces and the lamps o
   const C = tagger.tagOfItem(h.c, -1);
   assert.deepEqual([A, B, C], [0, 1, 2]);
   // W goes from (400, 0) to (400, 400): its left side is at x = 405 (a wall's left side is on the left of its direction in the plan, Wall.getPoints), facing B
-  assert.deepEqual([...RoomTags.outsideSide(h.w, 0)], [407, 200]);
-  assert.deepEqual([...RoomTags.outsideSide(h.w, 1)], [393, 200]);
+  // the points 2 cm out of each side, every 25 cm along it, both ends included (fix round 1, ruling T3-R4)
+  const round = (p) => [...p].map((v) => Math.round(v * 1e6) / 1e6 + 0);
+  const left = RoomTags.samplesOf(h.w, 0, 2).map(round);
+  assert.equal(left.length, 17);
+  assert.deepEqual(left[0], [407, 0]);
+  assert.deepEqual(left[8], [407, 200]);
+  assert.deepEqual(left[16], [407, 400]);
+  assert.deepEqual(RoomTags.samplesOf(h.w, 1, 2).map(round)[8], [393, 200]);
   assert.equal(tagger.tagOfItem(h.w, 0), B, 'W\'s side facing B');
   assert.equal(tagger.tagOfItem(h.w, 1), A, 'W\'s side facing A');
   assert.equal(tagger.tagOfItem(h.w, -1), RoomTags.OUTDOORS, 'not a side (the selection outline)');
@@ -148,17 +154,19 @@ test('S7: the tags are kept until invalidate; they are the same after it when no
   assert.equal(B, 1);
 });
 
-test('S7: the point outside a wall side: a wall of no length gives the middle of its side; an arc wall the middle of its arc', () => {
+test('S7 (fix round 1, ruling T3-R4): the points outside a wall side: a wall of no length gives one finite point; along an arc wall each point is out of its side across the arc\'s outline, the outer side\'s beyond the circle, the inner side\'s within it', () => {
   const wall = new Wall(100, 100, 100, 100, 10, 250);
-  const point = RoomTags.outsideSide(wall, 0);
-  assert.ok(point.every(Number.isFinite), `${point}`);
-  // a half circle from (0, 0) to (200, 0) bulging to y > 0 or y < 0: the middle of each side is on the arc's axis x = 100, 2 cm out of the side
+  const points = RoomTags.samplesOf(wall, 0, 2);
+  assert.equal(points.length, 1);
+  assert.ok(points[0].every(Number.isFinite), `${points[0]}`);
+  // a half circle from (0, 0) to (200, 0) of radius 100 around (100, 0): its sides at 95 and 105 cm from the centre, the points 2 cm out of them at 93 and 107
   const arc = new Wall(0, 0, 200, 0, 10, 250);
   arc.setArcExtent(Math.PI);
-  const left = RoomTags.outsideSide(arc, 0);
-  const right = RoomTags.outsideSide(arc, 1);
-  assert.ok(Math.abs(left[0] - 100) < 1 && Math.abs(right[0] - 100) < 1, `${left} ${right}`);
-  assert.ok(Math.abs(Math.abs(left[1] - right[1]) - 14) < 0.5, `the two points 10 + 2 × 2 cm apart: ${left} ${right}`);
+  const radii = [0, 1].map((side) => RoomTags.samplesOf(arc, side, 2).map(([x, y]) => Math.hypot(x - 100, y)));
+  assert.ok(radii.every((r) => r.length >= 13), `every 25 cm along about 314 cm: ${radii.map((r) => r.length)}`);
+  const sorted = radii.map((r) => r.reduce((a, b) => a + b, 0) / r.length).sort((a, b) => a - b);
+  assert.ok(Math.abs(sorted[0] - 93) < 1 && Math.abs(sorted[1] - 107) < 1, `${sorted}`);
+  for (const r of radii) assert.ok(Math.max(...r) - Math.min(...r) < 1.5, `one side, one radius: ${r}`);
 });
 
 test('S7: the meshes of a home in a ThreeScene: A\'s floor and ceiling, W\'s sides, the ground; ownerOf gives the item and the side', () => {
@@ -237,7 +245,7 @@ test('pre-review fix (b) of Task 3: roomAt gives the room under (x, y) at the le
   assert.equal(plainTagger.roomAt(50, 50, -50), room, 'no level: any height');
 });
 
-test('pre-review fix of Task 3 (S7 amended): a wall side\'s room is found by the points 2, 10 and 30 cm outside its middle, in that order, the first inside a room of the wall\'s level winning: a hand-drawn room 5 or 20 cm short of the side still takes it; 40 cm short it is outdoors', () => {
+test('pre-review fix of Task 3 (S7 amended): a wall side\'s room is found by the points 2, 10 and 30 cm outside it, in that order, the first inside a room of the wall\'s level winning: a hand-drawn room 5 or 20 cm short of the side still takes it; 40 cm short it is outdoors', () => {
   for (const [gap, inside] of [[0, true], [5, true], [20, true], [29, true], [40, false]]) {
     const home = new Home();
     const level = new Level('1', 0, 12, 250);
@@ -263,7 +271,46 @@ test('pre-review fix of Task 3 (S7 amended): a wall side\'s room is found by the
   home.addRoom(near);
   const tagger = new RoomTags.Tagger(home);
   assert.equal(tagger.tagOfItem(wall, 0), tagger.tagOfItem(near, -1));
-  // the points: 2, 10 and 30 cm outside the left side's middle (5, 200)
-  assert.deepEqual([...RoomTags.outsideSide(wall, 0, 30)], [35, 200]);
-  assert.deepEqual([...RoomTags.outsideSide(wall, 0)], [7, 200], 'the first offset by default');
+  // the points 30 cm outside the left side, at its middle (5, 200)
+  assert.deepEqual([...RoomTags.samplesOf(wall, 0, 30)[8]].map((v) => Math.round(v * 1e6) / 1e6 + 0), [35, 200]);
+});
+
+test('fix round 1 (ruling T3-R4, S7 amended): a wall side carries up to 4 room tags: at each point every 25 cm along it the first room 2, 10 or 30 cm out wins; the rooms with the most points first; outdoors only when no point is in a room', () => {
+  // the home of step 1: an outer wall along A and B (y = 0, from x = 0 to 800); its right side faces y > 0
+  const h = homeOf();
+  const along = new Wall(0, 0, 800, 0, 10, 250);
+  h.home.addWall(along);
+  along.setLevel(h.level1);
+  const tagger = new RoomTags.Tagger(h.home);
+  const A = tagger.tagOfItem(h.a, -1);
+  const B = tagger.tagOfItem(h.b, -1);
+  assert.deepEqual([...tagger.tagsOfItem(along, 1)].sort(), [A, B].sort(), 'A and B');
+  assert.ok([A, B].includes(tagger.tagOfItem(along, 1)), 'tagOfItem: the first of them');
+  assert.deepEqual([...tagger.tagsOfItem(along, 0)], [RoomTags.OUTDOORS], 'its outer side');
+  assert.deepEqual([...tagger.tagsOfItem(h.sofa, -1)], [A], 'one tag for any other item');
+  assert.deepEqual([...tagger.tagsOfItem(h.window, -1)], [RoomTags.ALL]);
+  // a wall along a room and empty space: the room's tag
+  const home = new Home();
+  const room = new Room([[0, 5], [300, 5], [300, 400], [0, 400]]);
+  home.addRoom(room);
+  const half = new Wall(0, 0, 600, 0, 10, 250);
+  home.addWall(half);
+  const halfTagger = new RoomTags.Tagger(home);
+  assert.deepEqual([...halfTagger.tagsOfItem(half, 1)], [halfTagger.tagOfItem(room, -1)]);
+  // a wall along 5 rooms of 4, 8, 10, 12 and 7 points: the 4 with the most points, most first
+  const five = new Home();
+  const edges = [0, 90, 290, 540, 840, 1000];
+  const rooms = edges.slice(0, 5).map((x, i) => { const r = new Room([[x, 5], [edges[i + 1], 5], [edges[i + 1], 300], [x, 300]]); five.addRoom(r); return r; });
+  const long = new Wall(0, 0, 1000, 0, 10, 250);
+  five.addWall(long);
+  const fiveTagger = new RoomTags.Tagger(five);
+  const tags = rooms.map((r) => fiveTagger.tagOfItem(r, -1));
+  assert.equal(RoomTags.WALL_TAGS, 4);
+  assert.equal(RoomTags.WALL_SAMPLE_STEP, 25);
+  assert.deepEqual([...fiveTagger.tagsOfItem(long, 1)], [tags[3], tags[2], tags[1], tags[4]]);
+  // kept until invalidate
+  rooms[4].setPoints([[0, 5], [1000, 5], [1000, 300], [0, 300]]);
+  assert.deepEqual([...fiveTagger.tagsOfItem(long, 1)], [tags[3], tags[2], tags[1], tags[4]]);
+  fiveTagger.invalidate();
+  assert.deepEqual([...fiveTagger.tagsOfItem(long, 1)], [tags[4]], 'the last room, now over the whole wall, is in front of the others');
 });
