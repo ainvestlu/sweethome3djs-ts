@@ -262,7 +262,9 @@ class ComputerFileHomeXMLHandler extends HomeXMLHandler {
     /**
      * Returns <code>true</code> if the browser, asked to fetch <code>fetched</code>, reaches a file under the allowed prefix: the URL as the browser
      * resolves it (dot segments and their encoded forms included, wherever a "!/" stands), over http or https, with no backslash, no encoded
-     * slash, backslash or percent sign in its path (a server may decode them before it resolves the dot segments).
+     * slash, backslash or percent sign in its path (a server may decode them before it resolves the dot segments), and no semicolon, plain or
+     * encoded (the browser keeps <code>..;</code> as a plain segment, which Tomcat, Jetty and some proxies read as <code>..</code> with a path
+     * parameter: <code>lib/resources/x/..;/..;/writeData.php</code>, final review A, I3). No file of the catalogue has one of them in its name.
      */
     private isInsideCatalogue(fetched: string): boolean {
         let resolved: URL;
@@ -273,7 +275,7 @@ class ComputerFileHomeXMLHandler extends HomeXMLHandler {
         }
         const protocolAllowed = resolved.protocol === "http:" || resolved.protocol === "https:";
         const path = resolved.pathname;
-        const plainPath = fetched.indexOf("\\") < 0 && !/%(2f|5c|25)/i.test(path);
+        const plainPath = fetched.indexOf("\\") < 0 && !/%(2f|5c|25|3b)|;/i.test(path);
         return protocolAllowed && plainPath && resolved.href.indexOf(this.allowedUrlPrefix) === 0;
     }
 }

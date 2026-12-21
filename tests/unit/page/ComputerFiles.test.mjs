@@ -220,8 +220,8 @@ test('a home file may refer to its own entries and to the catalogue resources of
   const catalogue = await read(HOME_PIECE(`${PREFIX}models/bath.png`, `jar:${PREFIX}models/bath.zip!/bath.obj`));
   assert.equal(catalogue.error, null);
   assert.equal(catalogue.home.getFurniture().length, 1);
-  // a "!/" inside a jar entry name (an entry name is no URL: the archive is what is fetched), a "?" or ";" after the file name stay inside the catalogue
-  for (const url of [`jar:${PREFIX}models/bath.zip!/a!/b.obj`, `${PREFIX}models/bath.png?v=2`, `${PREFIX}models/bath.png;x`,
+  // a "!/" inside a jar entry name (an entry name is no URL: the archive is what is fetched), a "?" after the file name stay inside the catalogue
+  for (const url of [`jar:${PREFIX}models/bath.zip!/a!/b.obj`, `${PREFIX}models/bath.png?v=2`,
     `jar:${PREFIX}x!/../../../writeData.php`, `${PREFIX}x.png#/../../writeData.php`]) {
     const ok = await read(HOME_PIECE(url, `jar:${PREFIX}models/bath.zip!/bath.obj`));
     assert.equal(ok.error, null, url);
@@ -258,6 +258,12 @@ test('a home file that refers to anything else is refused when it is read, and n
     'jar:https://editor.test/lib/resources/..%2f..%2fwriteData.php!/a.obj',
     // a ";" or a "?" never changes where the path is (a "#" part is never sent to a server: accepted above)
     'https://editor.test/writeData.php;/lib/resources/x.png',
+    // final review A, I3: a ";" in the path, plain or encoded: the browser keeps "..;" as a segment, a server that reads path parameters (Tomcat, Jetty) as ".."
+    'https://editor.test/lib/resources/x/..;/..;/writeData.php?path=v16',
+    'https://editor.test/lib/resources/..;/deleteHome.php?home=Victim',
+    'https://editor.test/lib/resources/x/..%3b/..%3B/writeData.php',
+    'jar:https://editor.test/lib/resources/x/..;/..;/writeData.php!/a.obj',
+    'https://editor.test/lib/resources/models/bath.png;x',
     'https://editor.test/writeData.php?/lib/resources/x.png',
     'https://editor.test/lib/resources/../writeData.php?x=/lib/resources/',
     'https://editor.test/lib/resourcesX/x.png',

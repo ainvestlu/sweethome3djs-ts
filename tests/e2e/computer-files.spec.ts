@@ -418,6 +418,9 @@ test('a crafted file whose contents point at the dev scripts, another site or ou
     // an encoded slash: php -S decodes it before it resolves the dot segments
     `${ORIGIN}/lib/resources/..%2f..%2fwriteData.php?path=Victim.sh3x`,
     `${ORIGIN}/lib/resources/..%2F..%2FdeleteHome.php?home=Victim`,
+    // final review A, I3: the browser keeps "..;" as a plain segment, which Tomcat, Jetty and some proxies read as ".." with a path parameter
+    `${ORIGIN}/lib/resources/x/..;/..;/writeData.php?path=Victim.sh3x`,
+    `${ORIGIN}/lib/resources/x/..;/..;/deleteHome.php?home=Victim`,
   ];
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
