@@ -39,16 +39,17 @@ of the interface, an import wizard for furniture.
 
 ### 4.1 The sun (pinned to Java)
 `Compass.getSunElevation(date)` and `Compass.getSunAzimuth(date)` are ported into `sh3djs/src/core/model/Compass.ts` from
-`Compass.java:327-413` at bb90e71 (`updateSunLocation`, `computeJulianDay`, `toSiderealTime`), with Java's float results. Java divides
-the zone offsets in whole hours (`int timeZone = getRawOffset() / 3600000`, `int savingTime = DST_OFFSET / 3600000`, truncated), which
-puts the sun of a zone with a fractional offset 15 to 45 minutes off (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30). The
-port keeps Java's values for every whole-hour zone and fixes that case as a numbered defect (ruling L-D): the offsets are taken in
-fractional hours (`getRawOffset() / 3600000.`, `DST_OFFSET / 3600000.`), used both in the Julian day and in the hour angle. For
-whole-hour zones the two give the same values. The bridge `TimeZone` gains `getRawOffset(date)` (Java's: the raw offset of the zone's last rule, whatever the date, read as the smaller
-of the zone's offsets on 1 January and 1 July of 2100) and `getDSTSavings(date)` (Java's `DST_OFFSET`: `getOffset(date)` less the raw offset of that
-time, the smaller of the offsets on 1 January and 1 July of the date's year; for a zone in its last rule, `getOffset(date) - getRawOffset(date)`). The expected values come from Java
+`Compass.java:327-413` at bb90e71 (`updateSunLocation`, `computeJulianDay`, `toSiderealTime`), with Java's float results. Java reads the zone's
+current raw offset for every date and divides it and `DST_OFFSET` in whole hours (`int timeZone = getRawOffset() / 3600000`,
+`int savingTime = DST_OFFSET / 3600000`, truncated), which puts the sun of a zone with a fractional offset 15 to 45 minutes off (India +5:30,
+Nepal +5:45, Newfoundland -3:30, Adelaide +9:30), and that of a date under another standard offset an hour off. The port keeps Java's values for
+every zone whose whole-hour offset is the real one and fixes the rest as a numbered defect (ruling L-D): the sun uses the offset the zone had at
+the date, in fractional hours, in the Julian day and in the hour angle. The bridge `TimeZone` gains `getRawOffset(date)` (Java's: the raw offset
+of the zone's last rule, whatever the date, read as the smaller of the zone's offsets on 1 January and 1 July of 2100) and `getDSTSavings(date)`
+(`getOffset(date) - getRawOffset(date)`, so the two always add up to the date's real offset; Java's own `DST_OFFSET` cannot be had exactly, the
+browser's zone data having no daylight saving flag). The expected values come from Java
 itself (an OpenJDK 21 probe, `docs/TESTING.md`, "The OpenJDK 21 harness"); for the fractional zones the same probe also prints the
-values of a copy of `updateSunLocation` whose only change is those two divisions in `double` (the corrected formula, run by Java), and
+values of a copy of `updateSunLocation` whose only change is to read the date's own `ZONE_OFFSET` and `DST_OFFSET` in fractional hours as `double`s (the corrected formula, run by Java), and
 those are the expected values of the defect.
 
 The sun's direction in the scene is Java's `AbstractPhotoRenderer.getSunDirection` (`AbstractPhotoRenderer.java:278-285`):

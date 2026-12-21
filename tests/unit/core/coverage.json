@@ -1453,12 +1453,12 @@
   },
   "sh3djs/src/bridges/TimeZone.ts": {
     "lines": {
-      "covered": 347,
-      "total": 347
+      "covered": 340,
+      "total": 340
     },
     "branches": {
-      "covered": 96,
-      "total": 96
+      "covered": 92,
+      "total": 92
     },
     "functions": {
       "covered": 11,
@@ -4654,8 +4654,8 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 445,
-      "total": 445
+      "covered": 447,
+      "total": 447
     },
     "branches": {
       "covered": 68,

@@ -1,11 +1,13 @@
 // Unit tests of Compass.getSunElevation and Compass.getSunAzimuth (sh3djs/src/core/model/Compass.ts), ported from
 // Compass.java:327-413 at bb90e71 (updateSunLocation, computeJulianDay, toSiderealTime). Expected values: the fixture
 // tests/unit/fixtures/compass/sun-java-output.txt, printed by OpenJDK 21 running Compass.java of bb90e71 (its "#" lines are the program and
-// the commands that regenerate it): the elevation and azimuth as Float.floatToRawIntBits, and for the four zones with a fractional offset
-// (Kolkata +5:30, Kathmandu +5:45, St. John's -3:30/-2:30, Adelaide +9:30/+10:30) two more columns: a copy of updateSunLocation whose only
-// change is the zone offsets read in fractional hours (defect 849, ruling L-D).
+// the commands that regenerate it): the elevation and azimuth as Float.floatToRawIntBits, then those of a copy of updateSunLocation that reads the
+// date's own ZONE_OFFSET and DST_OFFSET in fractional hours (the corrected formula, defect 849), then Java's getRawOffset(), DST_OFFSET and the real
+// offset of the instant. Java reads the zone's current raw offset for every date and the offsets as whole hours; the port reads the date's real offset in
+// fractional hours. So a line is compared with Java's own columns when Java's offset (raw + DST_OFFSET) is whole hours and equals the real offset, and
+// with the corrected columns otherwise; each group is counted.
 // V8's and the JDK's Math.sin, Math.acos... may round a double differently, so a value may be one float apart from Java's: the test counts
-// those and fails above 1 % of the values, or on any other difference.
+// those and fails above 1 % of a group's values, or on any other difference.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,15 +29,20 @@ function orderedBits(value) {
   return bits < 0 ? -(bits & 0x7fffffff) : bits;
 }
 
-/** The fixture's lines: the places and times, Java's floats. */
+const HOUR = 3600000;
+/** The fixture's lines: the places and times, Java's floats, the corrected floats and the offsets. */
 const lines = readFileSync(new URL('../../fixtures/compass/sun-java-output.txt', import.meta.url), 'utf8')
   .split('\n').filter((line) => line !== '' && !line.startsWith('#')).map((line) => {
     const f = line.split(' ');
-    return {
+    const line1 = {
       zone: f[2], time: Number(f[3]), latitude: floatOf(Number(f[4])), longitude: floatOf(Number(f[5])),
       elevation: floatOf(Number(f[6])), azimuth: floatOf(Number(f[7])),
-      fixedElevation: f.length > 14 ? floatOf(Number(f[14])) : null, fixedAzimuth: f.length > 14 ? floatOf(Number(f[15])) : null,
+      correctedElevation: floatOf(Number(f[14])), correctedAzimuth: floatOf(Number(f[15])),
+      raw: Number(f[16]), saving: Number(f[17]), real: Number(f[18]),
     };
+    // Java's own sun is the port's where its whole-hour offset is the real one
+    line1.javaIsReal = line1.raw % HOUR === 0 && line1.saving % HOUR === 0 && line1.raw + line1.saving === line1.real;
+    return line1;
   });
 
 function compassOf(line) {
@@ -69,39 +76,56 @@ function compare(values, what) {
   return apart;
 }
 
-const FRACTIONAL = ['Asia/Kolkata', 'Asia/Kathmandu', 'America/St_Johns', 'Australia/Adelaide'];
+const DST_PLACES = ['Europe/Madrid', 'America/New_York', 'Australia/Sydney', 'Europe/Oslo', 'America/St_Johns', 'Australia/Adelaide'];
+const ZONES = [...DST_PLACES, 'Atlantic/Reykjavik', 'Asia/Kolkata', 'America/Guayaquil', 'UTC', 'Asia/Kathmandu'];
 
-test('the fixture holds every place and time of Task 1 (2552 lines, four fractional zones)', () => {
-  assert.equal(lines.length, 2552);
-  assert.deepEqual([...new Set(lines.filter((l) => l.fixedElevation !== null).map((l) => l.zone))].sort(), [...FRACTIONAL].sort());
-  assert.equal(new Set(lines.map((l) => l.zone)).size, 11);
+test('the fixture holds every place and time of Task 1: 4 fixed days, and the two DST change days of a DST place, at 8 hours each, and 200 random times per place', () => {
+  assert.equal(lines.length, 2648);
+  assert.deepEqual([...new Set(lines.map((l) => l.zone))].sort(), [...ZONES].sort());
+  for (const zone of ZONES) {
+    // the fixed days come first in each place's lines: 8 hours a day
+    const count = lines.filter((l) => l.zone === zone).length;
+    assert.equal(count, (DST_PLACES.includes(zone) ? 6 : 4) * 8 + 200, zone);
+  }
 });
 
-test('getSunElevation and getSunAzimuth are Java\'s floats (Compass.java:327-413) in every whole-hour zone', () => {
+test('getSunElevation and getSunAzimuth are Java\'s floats (Compass.java:327-413) where Java\'s whole-hour offset is the real one', () => {
   const values = [];
-  for (const line of lines.filter((l) => l.fixedElevation === null)) {
+  for (const line of lines.filter((l) => l.javaIsReal)) {
     const compass = compassOf(line);
     values.push([compass.getSunElevation(line.time), line.elevation, `${line.zone} ${line.time} elevation`]);
     values.push([compass.getSunAzimuth(line.time), line.azimuth, `${line.zone} ${line.time} azimuth`]);
   }
-  assert.ok(values.length > 3000);
-  compare(values, 'whole-hour zones');
+  assert.ok(values.length > 3000, String(values.length));
+  compare(values, 'Java\'s offsets');
 });
 
-test('in a fractional zone the offsets are read in fractional hours: the corrected values of the probe (defect 849)', () => {
-  // Compass.java:358-359 truncates getRawOffset() / 3600000 and DST_OFFSET / 3600000 to whole hours (India +5:30 read as +5)
+test('elsewhere the date\'s real offset is read in fractional hours: the corrected values of the probe (defect 849)', () => {
+  // Compass.java:358-359 reads the zone's current raw offset for every date, truncated to whole hours (India +5:30 is read as +5), and DST_OFFSET truncated
   const values = [];
-  const different = [];
-  for (const line of lines.filter((l) => l.fixedElevation !== null)) {
+  const others = lines.filter((l) => !l.javaIsReal);
+  for (const line of others) {
     const compass = compassOf(line);
-    values.push([compass.getSunElevation(line.time), line.fixedElevation, `${line.zone} ${line.time} elevation`]);
-    values.push([compass.getSunAzimuth(line.time), line.fixedAzimuth, `${line.zone} ${line.time} azimuth`]);
-    // Java's own columns differ from the corrected ones on every line: the defect is real (the half hour moves the sun by 7.5 degrees)
-    different.push(line.elevation !== line.fixedElevation || line.azimuth !== line.fixedAzimuth);
+    values.push([compass.getSunElevation(line.time), line.correctedElevation, `${line.zone} ${line.time} elevation`]);
+    values.push([compass.getSunAzimuth(line.time), line.correctedAzimuth, `${line.zone} ${line.time} azimuth`]);
   }
-  assert.ok(values.length === 1856);
-  assert.ok(different.every(Boolean), 'Java\'s truncated values differ from the corrected ones on every line');
-  compare(values, 'fractional zones');
+  assert.ok(others.length >= 900, String(others.length)); // Kolkata, Kathmandu, St. John's and Adelaide, and the dates of a changed raw offset
+  compare(values, 'real offsets');
+  // Java's own columns differ from the corrected ones wherever the real offset is not whole hours: the defect is real
+  const fractional = others.filter((l) => l.real % HOUR !== 0);
+  assert.ok(fractional.length >= 900, String(fractional.length));
+  assert.ok(fractional.every((l) => l.elevation !== l.correctedElevation || l.azimuth !== l.correctedAzimuth),
+    'Java\'s truncated values differ from the corrected ones on every such line');
+});
+
+test('where Java\'s offset is the real one the corrected columns are Java\'s own', () => {
+  // the corrected formula changes nothing for whole hours (within one float)
+  const values = [];
+  for (const line of lines.filter((l) => l.javaIsReal)) {
+    values.push([line.correctedElevation, line.elevation, `${line.zone} ${line.time} elevation`]);
+    values.push([line.correctedAzimuth, line.azimuth, `${line.zone} ${line.time} azimuth`]);
+  }
+  compare(values, 'corrected against Java');
 });
 
 test('a result is a float, and a second call with the same date gives the same value', () => {

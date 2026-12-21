@@ -304,21 +304,14 @@ class TimeZone {
     }
 
     /**
-     * Returns the daylight saving of this zone at the given time in milliseconds since the Epoch, as Java's <code>Calendar.get(Calendar.DST_OFFSET)</code> reads it: the
-     * offset of that time less the raw offset the zone had then, which Java knows from its rules and the browser's zone data gives as the smaller of the offsets on 1 January
-     * and 1 July of that year. A zone whose raw offset changed (Nepal +5:30 until 1986, +5:45 since; Turkey +2 h with a summer hour in 1950, +3 h since) has then another
-     * raw offset than {@link #getRawOffset(number)}, the one of its last rule, as in Java: the two do not add up to the offset (the ruling P-F1 of the lighting plan read
-     * the saving as the offset less the last rule's raw offset, which put the Sun of Kathmandu before 1986 a quarter of an hour away from Java's).
+     * Returns the daylight saving of this zone at the given time in milliseconds since the Epoch: its offset then less {@link #getRawOffset(number)}, so that the raw
+     * offset and the saving always add up to the offset the zone had at that instant (<code>getOffset(date)</code>). Java's <code>Calendar.get(Calendar.DST_OFFSET)</code>
+     * is the offset less the raw offset of that time, which the browser's zone data does not give (it has no daylight saving flag): the two differ where the standard
+     * offset changed (Moscow in 2011 and 2014, Samoa in 2011) or the saving is not a summer hour, then the saving here also makes up for the difference of the raw offsets.
      * Adapted from java.util.GregorianCalendar.computeFields (DST_OFFSET) and sun.util.calendar.ZoneInfo.getOffsets (OpenJDK 21)
      */
     public getDSTSavings(date: number): number {
-        if (this.format == null) {
-            return 0;
-        }
-        const year = new Date(date).getUTCFullYear();
-        const january = this.getOffset(Date.UTC(year, 0, 1));
-        const july = this.getOffset(Date.UTC(year, 6, 1));
-        return this.getOffset(date) - (january < july ? january : july);
+        return this.getOffset(date) - this.getRawOffset(date);
     }
 
     /**

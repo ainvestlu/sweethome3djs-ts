@@ -265,10 +265,12 @@ class Compass extends HomeObject implements Selectable {
 
     /**
      * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats (Java's <code>updateSunLocation</code>, Compass.java:346-392, without
-     * its cache: the same date always gives the same values). The fields of the date are read in the zone of this compass; the zone's offsets are taken in
-     * fractional hours, where Java divides them as <code>int</code>s (<code>getRawOffset() / 3600000</code> and <code>DST_OFFSET / 3600000</code>,
-     * Compass.java:358-359), which put the Sun of a zone with a fractional offset (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30) 15 to 45 minutes off,
-     * 3.75 to 11.25 degrees of hour angle (defect 849). For a zone with whole hours both give the same values.
+     * its cache: the same date always gives the same values). The fields of the date are read in the zone of this compass, with the proleptic Gregorian
+     * calendar (Java's <code>GregorianCalendar</code> switches to the Julian calendar before 1582-10-15, a date no camera has). Java reads the zone's current raw
+     * offset for every date and its offsets as <code>int</code> hours (<code>getRawOffset() / 3600000</code> and <code>DST_OFFSET / 3600000</code>, Compass.java:358-359),
+     * which put the Sun of a zone with a fractional offset (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30) 15 to 45 minutes off, 3.75 to 11.25 degrees of
+     * hour angle, and that of a date under another standard offset an hour off. The port takes the offset the zone had at the date, in fractional hours
+     * (<code>getRawOffset</code> plus <code>getDSTSavings</code>, which add up to it; defect 849). For a zone with whole hours, in its current rule, both give the same values.
      */
     private computeSunLocation(date: number): number[] {
         const zone = TimeZone.getTimeZone(this.timeZone);

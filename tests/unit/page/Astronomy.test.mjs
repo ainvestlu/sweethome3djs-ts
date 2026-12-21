@@ -31,11 +31,13 @@ function compassAt(latitude, longitude, zone, north = 0) {
   return compass;
 }
 
-const FRACTIONAL = ['Asia/Kolkata', 'Asia/Kathmandu', 'America/St_Johns', 'Australia/Adelaide'];
+const HOUR = 3600000;
 const lines = readFileSync(new URL('../fixtures/compass/sun-java-output.txt', import.meta.url), 'utf8')
   .split('\n').filter((line) => line !== '' && !line.startsWith('#')).map((line) => {
     const f = line.split(' ');
-    return { zone: f[2], time: Number(f[3]), latitude: floatOf(Number(f[4])), longitude: floatOf(Number(f[5])), azimuth: floatOf(Number(f[7])),
+    return { zone: f[2], time: Number(f[3]), latitude: floatOf(Number(f[4])), longitude: floatOf(Number(f[5])), elevation: floatOf(Number(f[6])), azimuth: floatOf(Number(f[7])),
+      // Java's own sun is the port's where Java's whole-hour offset (current raw + DST_OFFSET) is the real one (CompassSun.test.mjs)
+      javaIsReal: Number(f[16]) % HOUR === 0 && Number(f[17]) % HOUR === 0 && Number(f[16]) + Number(f[17]) === Number(f[18]),
       north0: f.slice(8, 11).map((b) => floatOf(Number(b))), north12: f.slice(11, 14).map((b) => floatOf(Number(b))) };
   });
 
@@ -45,18 +47,14 @@ function cameraTimeOf(zone, utc) {
   return utc + offset;
 }
 
-test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2 on every line the fixture\'s Java azimuth is a number', () => {
+test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2: on a NaN azimuth the elevation-only vector at azimuth 0', () => {
   let compared = 0;
   let nan = 0;
   let overlap = 0;
-  let fractional = 0;
+  let notJava = 0;
   for (const line of lines) {
-    if (Number.isNaN(line.azimuth)) {
-      nan++;
-      continue;
-    }
-    if (FRACTIONAL.includes(line.zone)) {
-      fractional++; // Java's columns are those of the truncated offsets: the defect 849 (CompassSun.test.mjs), the direction follows the corrected sun
+    if (!line.javaIsReal) {
+      notJava++; // Java's columns are those of its truncated, current offsets: the defect 849 (CompassSun.test.mjs)
       continue;
     }
     const cameraTime = cameraTimeOf(line.zone, line.time);
@@ -64,6 +62,8 @@ test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2
       overlap++; // a wall time a daylight saving change repeats reads as the later of the two instants
       continue;
     }
+    const isNaN = Number.isNaN(line.azimuth);
+    nan += isNaN ? 1 : 0;
     for (const [north, expected] of [[0, line.north0], [1.2, line.north12]]) {
       const compass = new Compass(0, 0, 100);
       compass.setLatitude(line.latitude);
@@ -72,15 +72,16 @@ test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2
       compass.setNorthDirection(Math.fround(north));
       const actual = page.Astronomy.sunDirection(compass, cameraTime);
       assert.equal(actual.length, 3);
+      // P-F3: Java's vector is NaN where its azimuth is, and the drawing uses the vector of Java's elevation at azimuth 0
+      const wanted = isNaN ? Array.from(page.Astronomy.direction(line.elevation, 0, Math.fround(north))) : expected;
       for (let i = 0; i < 3; i++) {
-        assert.ok(withinOneFloat(actual[i], expected[i]), `${line.zone} ${line.time} north ${north}: ${actual[i]} is not Java's ${expected[i]}`);
+        assert.ok(withinOneFloat(actual[i], wanted[i]), `${line.zone} ${line.time} north ${north}: ${actual[i]} is not ${wanted[i]}`);
       }
       compared++;
     }
   }
-  assert.equal(compared, 2 * (lines.length - nan - fractional - overlap));
-  assert.ok(compared > 3000 && overlap < 10, `${compared} compared, ${overlap} in a repeated hour`);
-  assert.equal(nan, 0, 'the fixture has no NaN azimuth');
+  assert.equal(compared + 2 * (notJava + overlap), 2 * lines.length);
+  assert.ok(compared > 3000 && overlap < 20, `${compared} compared, ${overlap} in a repeated hour, ${nan} NaN azimuths`);
 });
 
 test('sunDirection of a NaN azimuth is the elevation-only vector at azimuth 0 (Java gives NaN there)', () => {
