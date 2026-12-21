@@ -224,7 +224,7 @@ moves sun, moon, sky, light and shadows live (one update per animation frame). N
   100 × 60 × 120 cm with a rounded top, the catalogue's box-tree texture, resizable, category "Shrubs and hedges").
 - **Vegetation from Poly Haven:** the models stay outside the repository (293 MB for all 521). A committed list,
   `sh3djs/resources/vegetation-list.json`, names the chosen ids and their category ("Trees", "Shrubs and hedges", "Plants"); a tool
-  builds `VegetationCatalog.json` with the zips and icons into an asset folder from `<home>/render-assets/catalogue/`; `bin/dev-serve
+  builds `VegetationCatalog.json` with the zips and icons into an asset folder from `<asset folder>/catalogue/`; `bin/dev-serve
   --assets <dir>` serves it under `assets/` and registers the catalogue. Without `--assets` nothing of it is served or asked for. Which
   models go into the repository is the owner's decision.
 
