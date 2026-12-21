@@ -78,6 +78,10 @@ class HomeLighting {
         }
         this.sceneChanged();
     };
+    /** A piece added to the home or to a group, or deleted: the lamps it holds are listened to, or no more. */
+    private readonly furnitureListener = (ev: CollectionEvent<HomePieceOfFurniture>): void => {
+        this.listenToLamps(ev.getItem(), ev.getType() === CollectionEvent.Type.ADD);
+    };
     private readonly meshListener: ThreeScene.MeshListener = {
         added: (mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D, background: boolean): void => {
             if (!background) {
@@ -118,6 +122,29 @@ class HomeLighting {
         home.addLevelsListener(this.levelsListener);
         for (const level of home.getLevels()) {
             level.addPropertyChangeListener(this.levelListener);
+        }
+        home.addFurnitureListener(this.furnitureListener);
+        for (const piece of home.getFurniture()) {
+            this.listenToLamps(piece, true);
+        }
+    }
+
+    /**
+     * Listens (<code>listen</code>) or no more to the power of <code>piece</code> if it is a lamp, else of the lamps of the group it is: a lamp's new power asks a
+     * frame, which gives the lamps their intensities again ({@link #updateLamps}). The power changes no mesh unless the home's lights are subdivided (upstream's
+     * <code>HomeComponent3D</code>), so nothing else asked for that frame (final review A: <code>HomeLight.setPower</code> did not repaint the view).
+     */
+    private listenToLamps(piece: HomePieceOfFurniture, listen: boolean): void {
+        if (piece instanceof HomeFurnitureGroup) {
+            for (const child of piece.getFurniture()) {
+                this.listenToLamps(child, listen);
+            }
+        } else if (piece instanceof HomeLight) {
+            if (listen) {
+                piece.addPropertyChangeListener("POWER", this.changed);
+            } else {
+                piece.removePropertyChangeListener("POWER", this.changed);
+            }
         }
     }
 
@@ -656,6 +683,10 @@ class HomeLighting {
             this.home.removeLevelsListener(this.levelsListener);
             for (const level of this.home.getLevels()) {
                 level.removePropertyChangeListener(this.levelListener);
+            }
+            this.home.removeFurnitureListener(this.furnitureListener);
+            for (const piece of this.home.getFurniture()) {
+                this.listenToLamps(piece, false);
             }
             if (this.environmentTimer != null) {
                 HomeLighting.cancel(this.environmentTimer);

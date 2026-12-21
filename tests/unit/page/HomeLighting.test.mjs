@@ -648,6 +648,56 @@ test('S5.1, ruling L-N (Review Focus 2): the light colour 0x806040 scales the su
   }
 });
 
+test('final review A: a lamp\'s new power tells each change listener once (the view draws a frame: without subdivided lights the power changes no mesh), for a lamp of the home, of a group, added later to the home or to a group; a lamp deleted, and every lamp after dispose, tell nothing', () => {
+  const kit = setup();
+  try {
+    const { home, lighting, told } = kit;
+    const first = lampAt(100, 100);
+    const grouped = lampAt(300, 100);
+    home.addPieceOfFurniture(first);
+    home.addPieceOfFurniture(new page.HomeFurnitureGroup(pageArray(page, [grouped]), 'lamps'));
+    // a lighting made on a home that already holds them listens to them too
+    const later = new page.HomeLighting(home, null);
+    const toldLater = { count: 0 };
+    later.addChangeListener(() => { toldLater.count++; });
+    const added = lampAt(500, 100);
+    home.addPieceOfFurniture(added);
+    const group = home.getFurniture()[1];
+    const addedToGroup = lampAt(700, 100);
+    home.addPieceOfFurnitureToGroup(addedToGroup, group, 1);
+    for (const [name, lamp] of [['the first', first], ['the grouped', grouped], ['the added', added], ['the one added to the group', addedToGroup]]) {
+      told.count = 0;
+      toldLater.count = 0;
+      lamp.setPower(0.8);
+      assert.equal(told.count, 1, name);
+      assert.equal(toldLater.count, 1, `${name}, the later lighting`);
+      lamp.setPower(0.8);
+      assert.equal(told.count, 1, `${name}: the same power fires nothing`);
+    }
+    home.deletePieceOfFurniture(added);
+    home.deletePieceOfFurniture(addedToGroup);
+    told.count = 0;
+    added.setPower(0.1);
+    addedToGroup.setPower(0.1);
+    assert.equal(told.count, 0, 'deleted lamps');
+    // a group deleted takes its lamps
+    home.deletePieceOfFurniture(group);
+    grouped.setPower(0.2);
+    assert.equal(told.count, 0, 'the lamp of a deleted group');
+    lighting.dispose();
+    later.dispose();
+    toldLater.count = 0;
+    first.setPower(0.3);
+    assert.equal(told.count, 0, 'disposed');
+    assert.equal(toldLater.count, 0, 'disposed (the later lighting)');
+    home.addPieceOfFurniture(lampAt(900, 100));
+    home.getFurniture()[home.getFurniture().length - 1].setPower(0.9);
+    assert.equal(told.count, 0, 'a lamp added after dispose');
+  } finally {
+    kit.restore();
+  }
+});
+
 test('dispose: every listener on the home removed, the lights, the haze and the environment taken out of the scenes, the mesh listener let go, the sky and its maps disposed; twice is once', () => {
   const kit = setup();
   try {
