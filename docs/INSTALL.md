@@ -37,13 +37,13 @@ What it does:
    `dist/lib/`; builds `dist/lib/three.min.js` with `bin/lib/build-three.mjs` (esbuild bundles `sh3djs/src/three/three-entry.mjs`, the classes of the
    npm package `three` 0.187.0 the drawing uses, as one script defining the global `Three`, with the package's MIT notice as its header: the only
    third-party script, built from `node_modules/`, never vendored; `docs/FORK.md`, "Sources"); copies the files at the top of `sh3djs/lib/`
-   (`sweethome3djs.css`, images; no third-party script is kept there; a folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
+   (`sweethome3djs.css`, `lighting-bar.css` (the time and season bar; `dev/index.html` links it), images; no third-party script is kept there; a folder there stops the build), `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as
    `dist/licenses/`. Every file is handled as bytes. Details: `docs/FORK.md`, "Node build, frozen resources, vendored libraries".
 
 `sh3djs/dist/` holds `lib/`: the scripts `dev/index.html` loads (`core.min.js`,
 `zip.min.js` (the zip library alone, which the recorder's web worker imports too), `triangulator.min.js`, `graphics2d.min.js`, `recorderworker.min.js`, `three.min.js`, which the page loads right before `sweethome3d.min.js`, and `sweethome3d.min.js`),
-`sweethome3djs.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
-`licenses/` (upstream's and, since the Three.js drawing, `licenses/three/LICENSE`). No PHP and no HTML.
+`sweethome3djs.css`, `lighting-bar.css`, the images of `lib/` (`close.png`, `menu.png`, `navigationPanel.png`, `search.gif`) and `resources/`; and
+`licenses/` (upstream's and, since the Three.js drawing, `licenses/three/LICENSE`, and since the lighting plan `licenses/polyhaven/README`). No PHP and no HTML.
 
 `sh3djs/resources/` holds committed sources (frozen catalogue and translation JSON, models, textures): no build regenerates them. No vendored
 library is left: every library is our own TypeScript (`docs/FORK.md` "Our own libraries"), but Three.js, which the build bundles from its exact npm
@@ -56,7 +56,7 @@ files included, untracked files not) to `${TMPDIR:-/tmp}/render-check.XXXXXX`, s
 `bin/build` there and compares `sh3djs/dist` with the working tree's. Exit 0 when identical; exit 1
 listing the differing files. It runs the typing ratchet on the copy (`docs/TYPING.md`: `any` and `@ts-expect-error` counts must equal `sh3djs/typing-debt.json`, no `@ts-ignore`/`@ts-nocheck`) and exits 1 naming found vs allowed. It also runs `npm test` on the copy (the unit suites and the exact coverage record, `docs/TESTING.md`); a failing suite or a record that differs from the run exits 1 before the build. It regenerates the Java signature inventory from the copy (`java-signatures.mjs --check`, `docs/AUDIT.md`), runs the record check against the repository's history (`--check-record --git`), and requires `tests/unit/upstream-junit/` to hold exactly its 10 `.java` files and `resources/homeTest.xml`, each pinned by sha256. It also exits 1, before building, when the tree tracks any `*.java`, `*.jar` or `build.xml` file. On a clean tree this is the same as checking HEAD. The copy is deleted on every exit.
 
-`bin/dev-serve [--port N] [--keep]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
+`bin/dev-serve [--port N] [--keep] [--assets <asset folder>]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
 (wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
 deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts. The router serves every HTML page itself, under a strict Content-Security-Policy (`default-src 'self'`, no inline script or style; the e2e guard fails on any violation), answers 404 for a path that is no file and 400 for a control character in the path, serves `dev/main.js` and `dev/editor.css` (the editor starts from the JSON configuration in `index.html`) and collects the policy's `/__csp-report` reports in a private directory (`RENDER_DEV_REPORTS`, made by `bin/dev-serve`); still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.

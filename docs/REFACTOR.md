@@ -3483,6 +3483,246 @@ owner's list below and in the lighting plan's speed bench.
 
 **Carried** (in "Next: carried from the viewcontroller wave"): item 16 closed; item 108 measured again; new items 109 to 121.
 
+## Lighting: the real sun, moon and stars, shadows, lamps as lights, natural ground and trees
+
+Plan: `docs/superpowers/plans/2026-12-21-lighting.md` (Tasks 1 to 6); spec: `docs/superpowers/specs/2026-12-21-lighting-design.md` (sections cited as
+§n). Done 2026-12-21, on the branch `lighting` off `main` at 361a51f0: 34 commits, c177e92b (the plan and the spec) to 537f7e07 (the last fix of the final
+review's wave), and this documents commit after it. Nothing is merged: the owner looks at the branch first (the open questions are at the end of this
+section). Inherited rulings: those of the Three.js drawing and the waves before it.
+
+### The account
+
+The home's 3D view is lit by the sun where it really is. The place is the home's compass (latitude, longitude, time zone, north), the time is the
+camera's time, and the sun is Java's own (`Compass.getSunElevation` and `getSunAzimuth`, ported from `Compass.java:327-413` at bb90e71). At night the
+moon (the Astronomical Almanac's low-precision series, with its phase) and procedural stars take over. A bar over the 3D view has a time slider, a date
+slider, a place button and a settings menu (quality, tone mapping, sky). What was built, by task:
+
+- **Task 1: the sun and the moon in numbers** (fa5eed73, c42bc3ee; defect 849). `Compass` gains Java's sun, with Java's float results. Java reads the
+  zone's current raw offset for every date and divides it in whole hours, so the sun of India, Nepal, Newfoundland and Adelaide was 15 to 45 minutes off:
+  the port uses the offset the zone had at the date (the `TimeZone` bridge gains `getRawOffset(date)` and `getDSTSavings(date)`). `Astronomy.ts` adds the
+  sun's direction in the scene (`AbstractPhotoRenderer.getSunDirection`), the moon's place and phase and the sidereal angle.
+- **Task 2: the look** (d99cce86, 4726abd7). The home's view draws physically based materials (`MeshStandardMaterial`; §5.2's name and number rules for
+  roughness and metalness), a realistic sky (`ThreeSky.ts`: gradient, sun, moon, procedural stars, haze band; one table, `SkyModel.ts`), the sky's light
+  as an environment map, haze and exposure. The home's sky texture and colour still work (Plain colour keeps today's sky).
+- **Task 3: shadows, lamps, quality** (69cc6114, 7bab9411, 90d97ed1). Sun and moon shadow maps (Medium 2048, High 4096, none at Low), a lamp lights only
+  its own room (room tags, `RoomTags.ts`; the lamps' slots, `LampBudget.ts`), Auto quality by renderer and a 12-frame probe, matte fabric. `HomeLighting.ts`
+  owns the lights, the sky, the shadows, the slots and the tags of one home's view.
+- **Task 4: the bar** (0ccc8dbd, 8cf73ea2, 7c923c96, 62865430). The time and season bar (`LightingBar.ts`, `sh3djs/lib/lighting-bar.css`), the settings kept
+  in `localStorage` (`sweethome3d.lighting`), the place panel (latitude, longitude, time zone; edits go through `CompassController`, so they undo and mark the
+  home modified), and a time zone select in the compass dialog. New homes start at 0, 0, UTC (T4-E).
+- **Task 5: ground and garden** (8402d7dd, 67cfd6c4, 301c0af4). Five natural ground textures (Poly Haven, CC0; their normal and roughness maps), grass for new
+  homes, a Hedge in the repository, and trees, shrubs and plants from an asset folder kept outside it (`bin/dev-serve --assets`); furniture casts its
+  shadow from both sides, so a one-sided leaf casts.
+- **Task 6: speed, review, documents** (64b08cb6 to 06d14c66; then the fix wave 90281402 to 537f7e07; this commit). The bench found, and the commits fixed: the
+  room tags, the natural ground's catalogue search, the environment map (about 0.5 s a map on SwiftShader, about 22 ms now: one PMREM of three weights made once
+  per renderer, each map a pass over it), two buffers and one program left per closed home, and the redraw of the whole sun map at each edit (`ShadowRegion.ts`).
+  The fix wave of the two final reviews followed (below).
+
+Also in the plan's commits: defect 850 (auto-recovery ran its saves and deletes at once, which made the "recovered version" confirm of
+`home-files.spec.ts:136` flaky; fixed in its own commits, 92079a80, with a second e2e race in 787d4afb) and defect 851 (final review B; `docs/FORK.md`).
+
+### Rulings
+
+Each ruling states what it costs if wrong. The ones that amend the spec are stated as the behaviour now (the spec was amended in the same commit).
+
+**Before the start** (the spec's §13 holds L-A to L-T; the plan added L-U to L-W):
+- **L-A** physically based materials in the home's view only; the model preview and plan icons keep today's. Cost: a flag.
+- **L-B** no post chain (no bloom, no Three add-on). Cost: a bloom pass at High, about a day.
+- **L-C** all new page code in the `three` project. Cost: a move.
+- **L-D** the sun is Java's for every whole-hour zone; the fractional zones are a numbered defect (849). Cost: two divisions.
+- **L-E** the moon from the Almanac's low-precision formulas. Cost: a more precise series.
+- **L-F** procedural stars. Cost: a catalogue file.
+- **L-G** two sky modes, every feature kept: Realistic sky (default) and Plain colour. Cost: a setting.
+- **L-H** one directional light, the sun, else the moon. Cost: a second light.
+- **L-I** the hemisphere light folded into the environment map; interior fill 0.6; a night floor. Cost: constants.
+- **L-J** one slot per lamp at its sources' mean, 80 000 x power^2 x sources. Cost: constants.
+- **L-K** room tags by the room under the point; doors and windows lit by all lamps. Cost: the tag rules.
+- **L-L** time on both cameras, not undoable, marks the home modified. Cost: a few lines.
+- **L-M** settings in the bar and `localStorage`, not in the old preferences dialog. Cost: a move.
+- **L-N** the light colour scales sun, moon and lamps. Cost: per-room fills.
+- **L-O** new homes already get 12:00 at the plot (`Camera.midday()`); the page's `createHome` sets the grass ground. Cost: none.
+- **L-P** natural textures in their own catalogue file. Cost: a re-export.
+- **L-Q** Poly Haven vegetation outside the repository behind `--assets`; the hedge in the repository. Cost: copy files in.
+- **L-R** binary-alpha textures are cutouts. Cost: a threshold.
+- **L-S** Auto quality by renderer, cores and a 12-frame probe. Cost: thresholds.
+- **L-T** Low draws at pixel ratio 1. Cost: one line.
+- **L-U** defects are numbered from the first free number of `docs/FORK.md` (849); the page is never worse than before: a difference is a numbered fix,
+  kept, or listed for the owner. Cost: a defect left unnumbered.
+- **L-V** the pictures of the home's view are recorded again after a by-eye check, the place and time pinned; the model preview and plan icon pictures must
+  not change. Cost: a picture re-recorded.
+- **L-W** `HTMLCanvas3D.getRenderInfo()` is a test-only reading of the renderer (programs, shadow updates, later environment maps and textures). Cost: a seam.
+
+**Pre-flight** (a read-only scan of the plan against the code, 45 rows, 24 findings; all ruled as the scan proposed, P-F1 to P-F24). Cost if wrong: at most
+one interface or one test reworked per row. In short:
+- P-F1 the bridge's `getRawOffset(date)` and `getDSTSavings(date)` (amended by the first Task 1 ruling below); P-F2 the moon's phase instants are tested on
+  (lambda - lambda sun) mod 360, exposed as `Moon.phaseAngle`; P-F3 the sun is compared with the fixture only where Java's azimuth is not NaN, and the NaN
+  lines assert the elevation-only vector; P-F4 `PhotoCreationTest.testSunLocation` is not ported (the source zip is not on the machine) and is covered by the
+  OpenJDK 21 fixture.
+- P-F5 the realistic sky is drawn before today's background, whose top half sphere is hidden, and the background scene is lit like the scene; P-F6 the interior
+  fill is applied in the shader patch; P-F7 the interface of `HomeLighting` is fixed (`configure`, `setAutoLevel`, `applySettings`); P-F8 `getRenderInfo()`
+  gives programs, shadow updates, environment maps and textures; P-F9 `webglcontextrestored` makes the environment map again and marks the shadow maps dirty.
+- P-F10 the high-DPI spec runs at Medium and the other picture specs at Low; P-F11 the picture and pick specs hide the bar by a test-page class; P-F12 they set
+  the ground back to the plain colour, so only the garden spec sees grass.
+- P-F13 the lights spec derives its geometry from `Astronomy.sunDirection`; P-F14 one builder of the large home (`tests/e2e/support/large-home.ts`), and the speed
+  bench measures SwiftShader and llvmpipe only (the GPU budgets are unmeasured here); P-F15 the date label maps "en" to "en-GB"; P-F16 the bar's logic is a
+  DOM-free helper tested in Node, the DOM part only in `lighting-bar.spec.ts`.
+- P-F17 no private path in a tracked file (the asset folder is a parameter); P-F18 every task's file list includes `tsconfig.three.json` in load order,
+  `strict-files.json`, the coverage record and `SPEC_SECONDS`; P-F19 the material name rules match whole words; P-F20 the interior fill only for room tags of 0 or
+  more (amended by T3-R5); P-F21 the editor-configuration rewrite lives in `bin/lib/dev-config.mjs`; P-F22 `createHome` finds Grass by catalogue id (amended
+  by T5-D); P-F23 the spec numbers no test covered get unit tests in the step that codes them; P-F24 the cutout rule measures only images already marked transparent.
+
+**Task 1**
+- **P-F1 as ruled, then changed** (the first ruling): `getDSTSavings` = the offset less the raw offset of the date's own year. Replaced by I1, below.
+- **The e2e flake is fixed first**, in its own worktree, and cherry-picked (defect 850): every task's e2e gate depends on it and no retry is allowed. Cost if
+  wrong: an hour.
+- **P-F4 outcome**: `testSunLocation` is not ported; the FORK row says so. Cost: one test.
+- **I1, the real offset** (replaces the earlier `getDSTSavings` ruling): the sun uses the date's real offset: `getRawOffset(date)` as Java's (the raw offset of
+  the last rule), `getDSTSavings(date)` = `getOffset(date) - getRawOffset(date)`, so raw plus saving always equals the offset the zone had. The probe's
+  corrected copy uses the date's own `ZONE_OFFSET` and `DST_OFFSET` in doubles, and defect 849 widens to "Java uses the zone's current raw offset for every
+  date and whole hours". The whole-hour fixture lines compare with Java's own columns where Java's offset is the real one, else with the corrected copy.
+  Cost if wrong: for historical zone and date pairs (Kathmandu before 1986, Moscow 2011-14, Istanbul 1950) the sun differs from Java's raw output, by design.
+
+**Task 2**
+- **Exposure** (review, Important 1): the daytime exposure is keyed to the light that reaches a horizontal surface (sun plus sky light), so in daylight a
+  horizontal ground draws within a few levels of the base's colour in any season and place; the key stops rising below a low sun, so dusk and night
+  darken. The spec's sentence about Neutral was wrong (Neutral subtracts up to 0.04) and is corrected. Listed for the owner with the measurements. Why: the
+  page is never worse than before. Cost if wrong: one exposure function; the owner can ask for the stricter physical look.
+
+**Task 3**
+- **Lamp powers** are the spec's times 1.9 / `exposureAt(night)` (about 0.37, computed from `SkyModel.exposureAt`, never written as a number), so a surface
+  1.5 m under a lamp draws about 186 at night, never clipping. By day lamps keep that physical power. Cost if wrong: one scale constant.
+- **A furnished room is checked by eye** at noon and at night against "never worse than before", and the result listed for the owner. Cost: a darker interior
+  the owner flags.
+- **T3-R1** interiors at Medium and High get three changes together: ceilings cast no sun shadow in the aerial view (it does not draw them); eye adaptation (a
+  visitor inside a room with a visible ceiling gets the exposure of the interior's light, instant); the interior fill is white-balanced. Why: without GI the
+  room reads as a cave. Cost: one more constant set to tune; a jump in brightness when walking through a door.
+- **T3-R2** a catalogue lamp's colour stays in its light (Java's `PhotoRenderer` does the same). Cost: dim catalogue lamps until the owner says so.
+- **T3-R3** (1) a wall side probes 2, 10 and 30 cm outward, the first room hit wins (amends §7's single probe: hand-drawn rooms leave gaps); (2) the indoor sky
+  light is replaced by its luminance times the interior fill, a neutral fill (orange ceilings were worse than slightly cool walls); wall target B - R at most 25,
+  floor target at least 55 % of the base; (3) indoor exposure only when the sun casts shadows (superseded by FW-2: it now holds at every quality); (4) indoors
+  the exposure is `exposureAt(EXPOSURE_FROM)`. Cost: a wall in a gap under 30 cm tagged to the wrong room; the owner may find interiors cool or dim.
+- **T3-R4** a wall side carries up to 4 room tags, sampled every 25 cm at offsets 2, 10 and 30 cm; outdoors only if no sample hits a room; over 4 rooms, the 4
+  with most samples (amends §7). Cost: a lamp lights a neighbour's part of a shared long wall.
+- **T3-R5** doors and windows (tag ALL) also get the neutral fill times the interior fill (amends P-F20). Cost: frames seen from outdoors read a little darker.
+- **T3-R6** one Medium fixture, the others Low (P-F10); the level visibility toggle against the sun-shadow fit cache was checked and fixed with a test. Cost: none.
+
+**Task 4**
+- **T4-A** choosing Auto in the quality menu clears the stored Auto level for the renderer, so it measures again. Cost: one measure per choice.
+- **T4-B** `HomeLighting.ts` is split only if Task 4 added over about 40 lines to it. Cost: a later split.
+- **T4-C** the drag spec uses 12 moves, not 60 (maps at least 10, at most one per 150 ms of the measured drag plus one, textures equal); the 150 ms throttle is
+  proven in Node with an injected clock. Why: the owner's rule that tests must not take longer than development. Cost: fewer real moves exercised.
+- **T4-D** a test-local fake document covers `LightingBar.ts` in Node (the record's 100 % needs Node coverage); the real DOM is the e2e's. Cost: a fake that
+  may drift.
+- **T4-E** a place button on the bar opens a panel (latitude, longitude, time zone; north optional), edited through `CompassController`; the compass dialog gains
+  the zone select; new homes start at 0, 0, UTC, set by the page when a home is created (the core `Compass` keeps Java's default). Why: the owner's words. Cost:
+  the Java default is overridden for new homes only.
+
+**Task 5**
+- **T5-A** a by-eye picture of a window under an overhang at 49.61 N, noon on 21 June and 21 December (the owner's bioclimatic use). Cost: none.
+- **T5-B** keep the added e2e time small; report the garden spec's time. Cost: none.
+- **T5-C** furniture renders both faces into the shadow map (`shadowSide` DoubleSide) while its visible side is unchanged; shadow bias tuned so closed furniture
+  shows no acne. Cost: possible acne, a little more shadow work.
+- **T5-D** (amends P-F22) the normal and roughness maps are found by catalogue id: the colour map's URL of that id in the loaded catalogue is the base the file
+  names resolve against, the texture's own URL only the fallback. Cost: a home whose catalogue texture changed since saving gets today's maps.
+- **T5-E** the re-recorded `built-aerial-medium.png` falls under L-V (caused by T5-C, not the grass). Cost: none.
+
+**Task 6**
+- **T6-A** the base is `main` 361a51f0 in its own scratch worktree, 3 runs per build alternating. **T6-B** a fix that changes pixels re-records only the
+  pictures it changed, each fix its own commit. **T6-C** a budget still failing after a reasonable fix is BLOCKED with numbers, never relaxed. **P-F14** stays:
+  SwiftShader and llvmpipe only. Cost: none.
+- **T6-D** the Low budget (1.31 against 1.3) is parked as an owner choice, neither relaxed nor fixed: the only fixes change how Low looks. Cost: one small fix
+  and the Low re-records after the owner answers.
+- **T6-E** the budgets are judged on llvmpipe; SwiftShader is reported (§11 names the GPU and llvmpipe). Cost: Low and Medium fail on SwiftShader by more.
+- **T6-F** edits (moving a piece, a wall's height) fall under the Medium budget (overrules T6-R1 of the report); one round tries only look-neutral remedies
+  (the result: `ShadowRegion`, 762c8d94). Cost: about an hour; if still over, edits join the Low question.
+- The report's own rulings T6-R3 to T6-R8 (graphics memory counted as live WebGL objects; the environment map made exact and fast, not smaller; the bench is a
+  scratch harness; the opaque drawing order stays the scene's; the partial redraw judged look-neutral by its byte-for-byte proof; what a caster's depth depends
+  on is read from Three.js 0.187's `WebGLShadowMap`) cost, if wrong: a leak counted differently, 14 pictures at 1/255, 3 % of a frame, a stale shadow
+  until the next full redraw, and a later Three.js upgrade that adds an input to `ShadowRegion.Caster`.
+
+**The final review and its fix wave** (two reviewers, A in the browser and B on the code; both "ready with fixes", none critical)
+- **FW-1** (A, I1; amends §8) the sun's shadow box is stretched along the sun's horizontal direction by the casters' top height / tan(elevation), capped at
+  100 m (`HomeLighting.SHADOW_REACH`); the map size is unchanged. Why: a December noon shadow was cut at 2.9 m instead of 8.2 m, which misreads the sun's
+  height. Cost: softer shadows at low sun; the sun pictures it changes re-recorded.
+- **FW-2** (A, I2; amends §8 and T3-R3) at Low, surfaces tagged with a room or ALL get no direct sun, only the interior fill, and the indoor exposure applies
+  at every quality; outdoor sides keep the sun. Why: Low has no shadow map, so the sun shone through the walls. Cost: no sun patch through a window at Low;
+  Low pictures re-recorded.
+- **FW-3** the wave also fixes M3 (context restore warnings), M5 (the zone select overflow), the lamp-power repaint and B's three. Cost: one wave's time.
+- **FW-4** M1 (shadows dark and bluish), M2 (the grass sheen) and M4 (multi-plant packs) go to the owner's list, not fixed: they are the look's numbers and the
+  model choice. Cost: the owner sees them first.
+- **FW-5** B's other minors and the deferred minors B triaged "may wait" are carried (items 123 and 124). Cost: small debts.
+- **FW-6** the wave re-records the pictures FW-1 and FW-2 change (L-V), each fix its own commit; the owner judges them before the merge question. Cost: a
+  re-record redone.
+- **FW-7** (amends FW-2) the rule holds in the visitor's view only; the aerial view at Low keeps the sun in rooms. Why: from above a room has no ceiling between
+  it and the sun, and the letter of FW-2 dropped the floor to 22 % of the base. Cost: an aerial room at Low may show sun through a side wall; one condition and
+  two pictures to change.
+- **FW-8** T3-R3's own scene at Low is 52.5 % of the base floor (target 55 %) and stays: the owner's home meets every target, and closing the gap needs a stronger
+  fill that moves Medium and High. Cost: a slightly darker visitor room at Low on that scene.
+- **FW-9** window and door frames (tag ALL) lose the sun in the visitor's view at Low even from outside; owner's list, with the six re-recorded pictures. Cost:
+  flat frames at Low until the owner decides.
+- **FW-10** the M3 guard does not delete an object made but never bound after a restore. Why: Three.js makes none and such an object holds no memory. Cost: none seen.
+- **FW-11** the outdoor-room regression at Low is surfaced to the owner, not parked silently: no second fix wave. Cost: a merge delayed by about an hour, or
+  terraces dark at Low on weak machines (open question 2).
+- **FW-12** the `:has()` minor goes to the carry list (item 125). Cost: an overflowing select in browsers older than Chromium 105 and Firefox 121.
+
+### Defects
+
+849 (the sun of fractional and historical offsets), 850 (auto-recovery ran its work at once) and 851 (the recovery list lost the wrong name), `docs/FORK.md`.
+
+### Figures
+
+Base `main` 361a51f0. `npm test` 5 729 to 5 967 tests (5 666 plus 301 as the run prints them), 0 failing, 0 skipped; coverage record 276 to 289 files, every
+new file at 100 % lines and functions and on the strict list (a file with one emitted ES5 namespace branch has that branch apart, as the others); `npm run e2e`
+93 tests in 14 files to 117 in 20 (garden, lighting-bar, lighting-drag, lights, shadow-region and sky are new); typing debt 0 `any`;
+`sh3djs/dist` 509 files and 9 295 354 bytes to 532 files and 11 683 581 bytes (the natural textures and the hedge; `three.min.js` 547 547 bytes, with the
+cube-map classes the environment map uses); 17 files in `sh3djs/src/three/`; page `.js` files 13 (26 012 lines, from 25 798: the hooks).
+
+The speed bench (Task 6, the large home of `tests/e2e/support/large-home.ts`: 300 walls, 100 rooms, 620 pieces, 20 lamps; Madrid, 21 June 10:00; Chromium 1243
+without a GPU; medians of three runs, base and branch alternating). Ratios to the base, llvmpipe (the budgets' judge, T6-E):
+
+| | Low (budget 1.3) | Medium (budget 2) | High (reported) |
+|---|---|---|---|
+| a frame, visitor | 1.31 (1.30 drawing alone; 1.32 in the fix round's run) | 1.67 | 2.08 |
+| a frame, aerial | 1.24 | 1.61 | 1.77 |
+| moving a piece, after the shadow region | 1.16 | 1.58 | 4.23 |
+| editing a wall, after the shadow region | 1.15 | 1.40 | 3.50 |
+| open and draw | 1.08 | 1.47 | |
+
+Moving a piece was 2.58 times at Medium and editing a wall 2.26 before `ShadowRegion` (the edit's shadow pass went from 170 ms to 4-5 ms). On SwiftShader
+(reported, not judged): a visitor frame 1.50 at Low, 1.59 at Medium; an aerial frame 1.60 and 2.01; drawing alone 1.70 / 2.01 and 1.66 / 2.16. After 50
+openings and closings no WebGL object is left (before the fixes: 50 programs and 100 buffers); no program is compiled while the camera moves (0 in 18 series);
+the environment map went from about 0.5 s to about 22 ms on SwiftShader. The slider drag of 3 s at Medium makes 2.8 frames a second on llvmpipe (all of the
+sun's map is drawn at each move) and 5.7 on SwiftShader, which counts frames when sent: the 20 frames a second budget needs a GPU and is unmeasured.
+
+### For the owner (open: stated, not decided)
+
+1. **Low, the 1.3 budget (T6-D).** The visitor's frame at Low is 1.31 to 1.32 times the base's on llvmpipe, at the line. The options: skip the sky reflections at
+   Low (about 1.05 times, Low loses the image-based light), draw Low with plain materials (about 0.7 of today's Low frame), or keep 1.31 and read the budget as met.
+2. **Outdoor rooms at Low (FW-11).** In the visitor's view at Low, a room drawn outdoors (a terrace or patio with no visible ceiling) loses the sun, and so do
+   its furniture and the house walls facing it, because every room tag counts as interior. Proposed fix, about an hour with its gates: block the sun only for
+   the tags of rooms with a visible ceiling (a per-tag "covered" uniform shared like `lampRooms`). Recommended before the merge.
+3. **Frames at Low (FW-9).** Frames tagged ALL (doors and windows) get no sun at Low in the visitor's view, even seen from outside.
+4. **The look's numbers.** M1: shadows are dark and bluish (about 7 % of the sunlit luminance; a clear-sky shadow is usually 12 to 20 % and greyer). M2: the
+   grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). Also the interior fill, the exposure, the lamp
+   power, the colour of moonlight under the white balance, and ACES against Neutral.
+5. **Which Poly Haven models are committed (M4).** The plan proposes 24 of 521 (about 40 MB; all 521 are 293 MB); until you choose they come from the asset folder
+   and nothing of them is in the repository. Six packs (Shrub 01 to 04, Shrub Sorrel 01, Grass Medium 01) are rows of several plants with pale icons: leave
+   them out or split them.
+6. **Bloom** is left out (L-B); about a day at High if wanted.
+7. **Open-plan rooms** drawn as two rooms with no wall between do not share their lamps (§7): draw them as one room.
+8. **New homes start at 0, 0, UTC** (T4-E): the sun is the equator's until a place is set on the bar. Java's own default is kept in the core.
+9. **Fractional time zones** (India, Nepal, Newfoundland, Adelaide): the sun differs from Sweet Home 3D's on purpose (defect 849).
+10. **The ground textures chosen** (leafy grass, gravel floor, dry ground, square concrete pavers, wood deck, out of 297): another set is a re-run of Task 5, step 1.
+
+Not measured here (no GPU): a frame at Low and Medium on a real card, the 3 s drag at Medium keeping 20 frames a second, and the graphics memory in Chrome's task
+manager after 50 openings and closings. The way to check each is in the Task 6 report's "For the owner": build the large home in the branch and in `main`, turn
+the views at the three qualities with Chrome's frame rendering stats on, drag the time slider for 3 s.
+
+### Carried
+
+Items 123 to 127 of "Next: carried from the viewcontroller wave" (final review B's other minors, the deferred minors, `:has()`, the never-bound case, the owner
+notes).
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -4008,6 +4248,23 @@ dialogs are stubs: item 15)
      - `bin/lib/measure-page.mjs:9`'s usage comment has an unclosed parenthesis, and its port guard test checks the source text only.
 121. *(Final review A, M5; ruling of the fix wave.)* Open from computer opens the file chooser inside the click on a modified home in every browser by design (the question comes after the file is picked); no Playwright spec can prove the user activation (Playwright opens a chooser without one): check it once by hand in a headed Firefox or Safari, which expire the activation sooner than Chromium.
 122. *(Final fix 2, N1 and the re-review's out-of-scope observations.)* An opened file's blob URL lives until the page closes; free it when nothing (Recent textures, open homes) references it. Also: after a context loss and restore every home switch logs `INVALID_OPERATION` for `delete` and `deleteVertexArray` (at the base too); `dev/listHomes.php` is served as `text/html` without a Content-Security-Policy or `JSON_HEX_TAG` (dev only, at the base too); `isInsideCatalogue` accepts `..%00`, `..%09`, `..%20`, `....`, the overlong `%c0%ae` and fullwidth dots (none reaches a script on the dev router): Step 2's host allows only the catalogue's file-name characters in each segment.
+123. *(The lighting plan; final review B, minors 4 to 11, not fixed.)* None changes a user's home.
+     - `LightingBar.test.mjs`'s "no innerHTML" assertion is vacuous with the fake DOM; the real guard is the static check of `bin/lib/strict-check.mjs`. Delete the assertion.
+     - `RoomTags.ts`: `tagOfPoint`'s JSDoc sits before `tagsOfItem`'s and documents nothing; move it down.
+     - `HomeLighting`'s bulb glow keeps an old colour: `lampsKey` is id and power only, so a change of a source's colour shows on the glow after the next re-tag (the point light's colour is fresh at each frame). Add the source colours and the home's light colour to the key.
+     - The bar does more work than needed per slider frame: both cameras fire TIME, so `update()` runs twice, and on a change of day `LightingBarModel.timeStops` calls `sunDirection` 25 times (about 300 `Intl` calls). Cache the stops per day, place and zone, and coalesce the two events.
+     - `shadow-region.spec.ts` is missing from `SPEC_SECONDS` of `bin/lib/run-e2e.mjs` (it weighs the 5 s default): measure it and add it.
+     - `docs/FORK.md` row 849 says the comparison found every value equal to the bit, while `CompassSun.test.mjs` tolerates up to 1 % of values one float apart: tighten the test to exact equality or say what it allows.
+     - `aria-haspopup="true"` on the bar's and the place panel's buttons announces a menu, while their popups are groups: use `aria-expanded` and `aria-controls` only.
+     - `bin/lib/vegetation-catalog.mjs` copies piece keys verbatim, so a key such as a plan icon keeps its path while its file is not copied, and it follows symlinks (`copyFileSync`): copy only the keys whose files it copies and refuse symlinks (`lstat`). Dev tool only.
+124. *(The lighting plan; final review B's triage of the deferred minors: 46 "may wait".)* In the order of the ledger: the sun's `formatToParts` calls with no cache (the bar only, see 123); no corrected direction compared for the four fractional zones; FORK row 849 is long; a throw in an async listing callback of the recovery queue stalls it (a `finally` around `next()` is hardening); the page reads state at its turn where Java clones at submit (say so in FORK 850); `runNextTask`'s synchronous-throw guard and the clean-up wait are covered by lines only; an unused `var manager` and `lastAutoSaveTime` set at queue time (upstream-shaped); the white balance takes the blue out of moonlight, the sky light scaled by exposure in mirrors and ACES's ground at about 184 (the owner's look list); `LIGHT_COLOR_UNIT` duplicated; `PCFShadowMap` exported unused; `HomeLighting.ts` at 791 lines (T4-B); `LampBudget.test` compares code with itself in one test (another checks 186 on screen); a stripe through a 5 cm wall gap and a dimmer door at Low (a modelling gap); `RoomTags` keeps tags of deleted walls and pieces keyed by id; re-committing an unchanged value in the place panel posts an edit; an added custom zone stays in the select until reload; `TimeZone.getAvailableIDs` is sorted, not in Java's order (every caller sorts); `large-home.ts`'s header names the wrong spec; `lighting-drag` takes 43 to 44 s of its 60 s; the bar overflows below about 490 px; Auto re-measures only through a manual level; Review Focus 2 is not proven with a file written by Java; shortcuts are dead while the focus is on the bar (as in the catalogue search field); the grass listener is never removed if Grass never arrives and `openEditor`'s plain ground does not wait for a late Grass (the dev page always loads the natural catalogue); `build-dist` stops on a shared `.mtl` or image of a garden model; `cp -al` hard-links the assets of `--assets`; `vegetation-list.json` ships in `dist`; `findTexture` is `@private` but used by tests; `ThreeScene`'s leak fix covers the last mesh of a geometry only; `ThreeSky` keeps its `PMREMGenerator` and 256 cube for the renderer's life (about 4 MB); `RoomTags` exports its internals; the PMREM basis's equivalence is guarded by the 14 pictures and a scratch probe; one "before" bench run was on a shared machine; `ShadowRegion` keeps casters at Low, compares an index by identity and does not cover skinned or morphed casters (none exist) or a sheared caster by a browser test (a unit test holds it).
+125. *(Fix wave, FW-12; the re-review's minor.)* The M5 rule of `sh3djs/lib/sweethome3djs.css` (the compass dialog's zone select inside its card) relies on `:has()`: Chromium 105 and Firefox 121 and later. An older browser keeps the overflow. Cosmetic.
+126. *(Fix wave, FW-10; M3.)* The guard of `HTMLCanvas3D.createRenderer` that stops a restored context deleting a lost context's objects (`LostObjects`) deletes only an object the context answers true for (`isBuffer`, `isTexture`, ...), which is false for an object made but never bound. Three.js makes none; such an object holds no memory.
+127. *(The lighting plan: the owner's notes that are not questions.)*
+     - **Shadow redraws.** An edit redraws only the part of the sun's map it reached (`ShadowRegion`), but a change of the sun or of the home's fit draws all of it (the slider drag), and at High the lamps' cube maps are drawn whole at each edit (3.5 to 4.2 times the base). Each shadow request compares every caster: about 6 ms of script on the 300-wall home.
+     - **A closed home still costs memory** (item 108): 4 074 DOM nodes, 95 listeners and 15.7 MB of GPU-process memory each, against the base's 208, 77 and 12 MB (the lighting bar and the lighting ride along with the kept view; the script heap 1.47 MB against 1.34). Setting `lightingBar` and `lighting` to null at the end of `HomeComponent3D.dispose` would let the bar's nodes go.
+     - **The GPU budgets** (a frame at Low and Medium, the 3 s drag at 20 frames a second) were measured only on llvmpipe, with SwiftShader reported (1.5 to 1.7 times at Low, 2.0 to 2.2 at Medium); no GPU was available.
+     - The packs and the look's numbers: the owner's list in "Lighting", "For the owner".
 
 **Kept by a ruling** (listed so the next wave does not look again): `Polyline`'s stale caches and `Wall`'s one shape (P4-C, batch-4
 items 10 and 11); `HomeMaterial.equals`'s `String` identity (PF-14, item 30); `getValueAddedTax`'s Big.js scale (Task 5's ruling);

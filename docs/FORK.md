@@ -25,6 +25,19 @@ uses, no add-on of `three/addons`) with esbuild 0.25.12 (one IIFE, `--global-nam
 loads it right before `sweethome3d.min.js`. It defines two globals: `Three`, and `__THREE__` (`"187"`, which Three.js sets on `window` when it is
 imported). Its declarations are not compiled at the ES5 library level, so the project that uses them, `three`, has `skipLibCheck` (ruling T3-E).
 
+**Poly Haven** (since 2026-12-21, the lighting plan; `docs/REFACTOR.md`, "Lighting"): the natural ground textures and the garden's vegetation. Every Poly Haven
+asset is CC0 1.0 Universal, a public domain dedication (https://polyhaven.com/license): no attribution is required, and Poly Haven is credited as the creator in
+the catalogues. The notice is `licenses/polyhaven/README` (copied to `dist/licenses/polyhaven/`).
+- **In the repository:** five textures, resized once from the 2k JPEG originals: `leafy_grass` (Grass), `gravel_floor` (Gravel), `dry_ground_01` (Soil),
+  `square_concrete_pavers` (Paving) and `wood_floor_deck` (Decking), at `https://polyhaven.com/a/<id>`. Colour maps 1024 px, normal (OpenGL convention) and roughness
+  maps 512 px, JPEG quality 85, in `sh3djs/resources/textures/natural/`; `SOURCES.json` there lists every original file name and size, and
+  `sh3djs/resources/NaturalTexturesCatalog.json` is the textures catalogue ("Ground").
+- **Not in the repository:** the trees, shrubs and plants that `sh3djs/resources/vegetation-list.json` names (24 ids from the Poly Haven models, 293 MB for all 521), kept
+  in an asset folder outside the repository (`docs/INSTALL.md`, "Garden models: the asset folder and `--assets`"). The converted catalogue they come from is made
+  by a converter that is not part of this repository; `bin/lib/vegetation-catalog.mjs` builds the editor's catalogue from it.
+- **Made in the repository:** the Hedge of `sh3djs/resources/GardenCatalog.json` (an OBJ box with a rounded top, GPL like the repository). Its leaves are a copy of Sweet
+  Home 3D's own box tree texture (`textures/boxTree.jpg`, under the catalogue's GPL / CC-BY licence).
+
 ## Layout
 
 This section is the layout at import. Since 2026-11-22 (below) the Java core `sh3d/`, Ant's `sh3djs/build.xml` and JSweet's `sh3djs/tools/` are
@@ -1127,7 +1140,7 @@ Task 4 (wizards, stages 1 and 2) 303-311, Task 5 (wizards, stage 3) 312-314, Tas
 grep for, since a bare `(defect <n>)` is not in them and a later message may cite `defect <n>`). Defects 16-339 are fixed. Five sections also summarise a search ("The DimensionLine float search", "The Wall float search", "The
 Polyline float search", "The HomePieceOfFurniture float search", "The intersectsRectangle float rectangle"): each of their defects has
 its own section and row besides. The audit pass after the viewcontroller wave (2026-12-07, `docs/REFACTOR.md`) numbers from 559: Task 2 (the model sweep, item 42) 559-561, each
-naming its commit by the `(AP-T2, defect <n>)` its message ends with. The libraries wave, plan 1 (2026-12-12) numbers from 565 and names each defect's commit by the `git log --grep` text its row gives, which finds a real commit. A library's call-site switch fixed its defects in one commit (571-576, 578-583 and 584-586: ruling L1-X6, `docs/REFACTOR.md`), so those rows share a commit; the final review's defects (587 to 592) have one commit each.
+naming its commit by the `(AP-T2, defect <n>)` its message ends with. The libraries wave, plan 1 (2026-12-12) numbers from 565 and names each defect's commit by the `git log --grep` text its row gives, which finds a real commit. A library's call-site switch fixed its defects in one commit (571-576, 578-583 and 584-586: ruling L1-X6, `docs/REFACTOR.md`), so those rows share a commit; the final review's defects (587 to 592) have one commit each. The lighting plan (2026-12-21, `docs/REFACTOR.md`, "Lighting") numbers 849 to 851: 849 with Task 1, 850 in the e2e flake fix and 851 in the final review's fix wave; each row names its commit by the `git log --grep` text it gives.
 
 **Findings left unfixed** (the cap was used; listed so the next wave sees them; from plan 3, under U-3 (no cap), only the
 mismatches in files of plan 4, each with the plan that will take it). At Step 1d's close (2026-11-27) every entry is marked fixed,
