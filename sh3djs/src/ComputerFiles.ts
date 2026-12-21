@@ -75,11 +75,15 @@ namespace ComputerFiles {
         return homeNameFromFile(name) + HOME_EXTENSION;
     }
 
+    /** The separator of the CSV fields: a tab, as Sweet Home 3D desktop's furniture export writes them (FurnitureTable.java:1018-1020 at bb90e71). */
+    export const CSV_SEPARATOR: string = "\t";
+
     /**
-     * Returns a CSV field: quoted when it holds a comma, a quote or a line break (a quote is doubled).
+     * Returns a CSV field: quoted when it holds a tab, a quote or a line break (a quote is doubled). Java writes every field as it is
+     * (FurnitureTable.java:1083-1238 at bb90e71), which cuts a row in two at a tab or a line break of a name: the quotes keep the row whole.
      */
     export function csvField(text: string): string {
-        return /[",\r\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text;
+        return /["\t\r\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text;
     }
 
     /**
@@ -91,13 +95,61 @@ namespace ComputerFiles {
     }
 
     /**
-     * Returns the text of a value of a furniture column (lengths in centimetres, rounded to a hundredth).
-     * @param columnName a sortable property of the furniture table
+     * Returns the format of the lengths of the CSV text, as Java's export chooses it: the unit's own format for a metric unit and for
+     * decimal feet, the format of decimal inches for the other inch units (FurnitureTable.java:1087-1094 at bb90e71).
      */
-    export function pieceValue(piece: HomePieceOfFurniture, columnName: string): string {
+    export function csvLengthFormat(lengthUnit: LengthUnit): NumberFormat {
+        return lengthUnit.isMetric() || lengthUnit === LengthUnit.FOOT_DECIMALS
+            ? lengthUnit.getFormat()
+            : LengthUnit.INCH_DECIMALS.getFormat();
+    }
+
+    /**
+     * Returns a value added tax percentage as the furniture table of Java shows it, which its export writes: a percent of the default locale
+     * with as many fractions as the percentage has beyond the hundredths (<code>NumberFormat.getPercentInstance()</code> and
+     * <code>setMinimumFractionDigits(scale - 2)</code>, FurnitureTable.java:2137-2156 at bb90e71): 0.07 is 7%, 0.029 is 2.9% (never the
+     * double's 2.9000000000000004). Without a default locale, the digits and "%".
+     */
+    export function percentText(percentage: BigDecimal): string {
+        const fractionDigits = Math.max(0, percentage.scale() - 2);
+        const locale = Locales.getDefault();
+        if (locale != null) {
+            try {
+                return new Intl.NumberFormat(locale.replace("_", "-"),
+                    {style: "percent", minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits}).format(percentage.doubleValue());
+            } catch (ex) {
+                // A locale the browser does not know: the digits below
+            }
+        }
+        return percentage.multiply(new BigDecimal("100")).setScale(fractionDigits, RoundingMode.HALF_UP).toPlainString() + "%";
+    }
+
+    /**
+     * Returns a price as the furniture table shows it, which Java's export writes (FurnitureTable.java:1995-2024 at bb90e71): in the
+     * currency format of the default locale, in the piece's currency or else <code>defaultCurrency</code>; a price whose currency is unknown
+     * is its plain digits.
+     */
+    export function priceText(price: BigDecimal, currency: string | null): string {
+        if (currency == null) {
+            return price.toPlainString();
+        }
+        const format = NumberFormat.getCurrencyInstance();
+        format.setCurrency(currency);
+        return format.format(price.doubleValue());
+    }
+
+    /**
+     * Returns the text of a value of a furniture column, as Java's export writes it (FurnitureTable.java:1083-1238 at bb90e71): lengths in
+     * <code>lengthFormat</code> (<code>csvLengthFormat</code>), prices and the tax percentage as the table shows them, the angle and the model
+     * size in kilobytes as integers.
+     * @param columnName a sortable property of the furniture table
+     * @param defaultCurrency the currency of a price whose piece has none (the user preferences')
+     */
+    export function pieceValue(piece: HomePieceOfFurniture, columnName: string, lengthFormat: NumberFormat, defaultCurrency: string | null): string {
         const text = (value: string | null): string => value == null ? "" : value;
-        const number = (value: number): string => String(Math.round(value * 100) / 100);
-        const money = (value: BigDecimal | null): string => value == null ? "" : value.toString();
+        const length = (value: number): string => lengthFormat.format(value);
+        const pieceCurrency = piece.getCurrency();
+        const money = (value: BigDecimal | null): string => value == null ? "" : priceText(value, pieceCurrency != null ? pieceCurrency : defaultCurrency);
         const level = piece.getLevel();
         const color = piece.getColor();
         const texture = piece.getTexture();
@@ -115,17 +167,17 @@ namespace ComputerFiles {
             case "LICENSE":
                 return text(piece.getLicense());
             case "WIDTH":
-                return number(piece.getWidth());
+                return length(piece.getWidth());
             case "DEPTH":
-                return number(piece.getDepth());
+                return length(piece.getDepth());
             case "HEIGHT":
-                return number(piece.getHeight());
+                return length(piece.getHeight());
             case "X":
-                return number(piece.getX());
+                return length(piece.getX());
             case "Y":
-                return number(piece.getY());
+                return length(piece.getY());
             case "ELEVATION":
-                return number(piece.getElevation());
+                return length(piece.getElevation());
             case "ANGLE":
                 return String(Math.round(Angles.toDegrees(piece.getAngle()) + 360) % 360);
             case "LEVEL":
@@ -145,7 +197,7 @@ namespace ComputerFiles {
             case "PRICE":
                 return money(piece.getPrice());
             case "VALUE_ADDED_TAX_PERCENTAGE":
-                return vat != null ? String(Number(vat.toString()) * 100) : "";
+                return vat != null ? percentText(vat) : "";
             case "VALUE_ADDED_TAX":
                 return money(piece.getValueAddedTax());
             case "PRICE_VALUE_ADDED_TAX_INCLUDED":
@@ -157,25 +209,29 @@ namespace ComputerFiles {
 
     /**
      * Returns the furniture of the home as CSV text: one row per piece (a group, then its pieces), one column per column the furniture
-     * table shows, in the table's order, UTF-8 text starting with a byte order mark so that spreadsheets read the accents.
-     * Lengths are in centimetres and a price has no currency symbol. A text cell that starts with a formula character gets
+     * table shows, in the table's order, the fields separated by tabs (as Java's export, <code>CSV_SEPARATOR</code>), UTF-8 text starting
+     * with a byte order mark so that spreadsheets read the accents. The numbers are written as Java's export writes them
+     * (<code>pieceValue</code>), so a spreadsheet of the user's language reads them. A text cell that starts with a formula character gets
      * a leading apostrophe (<code>neutralizedText</code>); a number never does (X, Y and the elevation may be negative).
      * @param columnTitle the localized title of a column, from its name
+     * @param lengthUnit the unit of the user preferences
+     * @param defaultCurrency the currency of the user preferences
      */
-    export function furnitureCsv(home: Home, columnTitle: (columnName: string) => string): string {
+    export function furnitureCsv(home: Home, columnTitle: (columnName: string) => string, lengthUnit: LengthUnit, defaultCurrency: string | null): string {
         const columns: string[] = [];
         for (const property of home.getFurnitureVisibleProperties()) {
             if (property != null && COLUMN_TITLES[property] !== undefined) {
                 columns.push(property);
             }
         }
-        const lines: string[] = [columns.map((column: string): string => csvField(columnTitle(column))).join(",")];
+        const lengthFormat = csvLengthFormat(lengthUnit);
+        const lines: string[] = [columns.map((column: string): string => csvField(columnTitle(column))).join(CSV_SEPARATOR)];
         const addPieces = (pieces: HomePieceOfFurniture[]): void => {
             for (const piece of pieces) {
                 lines.push(columns.map((column: string): string => {
-                    const value = pieceValue(piece, column);
+                    const value = pieceValue(piece, column, lengthFormat, defaultCurrency);
                     return csvField(TEXT_COLUMNS.indexOf(column) >= 0 ? neutralizedText(value) : value);
-                }).join(","));
+                }).join(CSV_SEPARATOR));
                 if (piece instanceof HomeFurnitureGroup) {
                     addPieces(piece.getFurniture());
                 }

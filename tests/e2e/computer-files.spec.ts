@@ -292,7 +292,7 @@ test('Import texture opens the wizard and adds the image to the textures catalog
   await expectNoDialog();
 });
 
-test('Export to CSV downloads the furniture list as UTF-8 CSV', async () => {
+test('Export to CSV downloads the furniture list as UTF-8 text separated by tabs, its numbers as Java\'s export writes them', async () => {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#toolbar-button-EXPORT_TO_CSV').click(),
@@ -303,9 +303,10 @@ test('Export to CSV downloads the furniture list as UTF-8 CSV', async () => {
   const lines = text.slice(1).split('\r\n');
   expect(lines.at(-1)).toBe('');
   expect(lines.length).toBe(3);
-  expect(lines[0].split(',')).toContain('Name');
-  const header = lines[0].split(',');
-  const row = lines[1].split(',');
+  // Java's furniture export separates the fields by tabs (FurnitureTable.java:1018-1020 at bb90e71)
+  expect(lines[0].split('\t')).toContain('Name');
+  const header = lines[0].split('\t');
+  const row = lines[1].split('\t');
   expect(row).toHaveLength(header.length);
   expect(row[header.indexOf('Name')]).toBe(await page.evaluate(() => application.getHomes()[0].getFurniture()[0].getName()));
   expect(row[header.indexOf('Width')]).toBe('60');

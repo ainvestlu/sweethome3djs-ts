@@ -1,7 +1,10 @@
 // ComputerFiles (sh3djs/src/ComputerFiles.ts, written for this fork, no Java original): the file names and the CSV text of "Open from computer",
 // "Save to computer" and "Export to CSV", the browser's file chooser and download, and the reader of a home file of the computer, which refuses every content
 // that is not inside the file. The values are the ones the feature promises (docs/FEATURES.md), not read from the code's output: Sweet Home 3D desktop reads
-// a zip with a Home.xml entry named .sh3d (DefaultHomeInputStream.java:266-305 at bb90e71); the CSV columns are the table's (FurnitureTablePanel.js);
+// a zip with a Home.xml entry named .sh3d (DefaultHomeInputStream.java:266-305 at bb90e71); the CSV columns are the table's (FurnitureTablePanel.js), its separator,
+// lengths, prices and percentages are those of Java's furniture export (FurnitureTable.java:1018-1238 at bb90e71; the expected texts were printed by OpenJDK 21 with
+// the formats it names: DecimalFormat("#,##0.#") of LengthUnit.java:160, NumberFormat.getPercentInstance() with setMinimumFractionDigits(scale - 2) of
+// FurnitureTable.java:2137-2156, the currency instance of FurnitureTable.java:1995-2024);
 // a cell that starts with = + - @ TAB or CR is a formula to a spreadsheet (OWASP, "CSV Injection"), so a text cell starting with one gets a leading apostrophe
 // and a number is never changed. The same checks run in Chromium in tests/e2e/computer-files.spec.ts.
 import test from 'node:test';
@@ -58,9 +61,11 @@ test('homeFileName: the home name, else the opened file name, else "home", alway
   assert.equal(ComputerFiles.homeFileName('', undefined, undefined), 'home.sh3d');
 });
 
-test('csvField quotes a field with a comma, a quote or a line break and doubles its quotes', () => {
+test('csvField quotes a field with a tab, a quote or a line break and doubles its quotes; a comma is no separator (a tab is, FurnitureTable.java:1018-1020)', () => {
+  assert.equal(ComputerFiles.CSV_SEPARATOR, '\t');
   assert.equal(ComputerFiles.csvField('plain'), 'plain');
-  assert.equal(ComputerFiles.csvField('a,b'), '"a,b"');
+  assert.equal(ComputerFiles.csvField('a,b'), 'a,b');
+  assert.equal(ComputerFiles.csvField('a\tb'), '"a\tb"');
   assert.equal(ComputerFiles.csvField('say "hi"'), '"say ""hi"""');
   assert.equal(ComputerFiles.csvField('a\nb'), '"a\nb"');
   assert.equal(ComputerFiles.csvField('a\rb'), '"a\rb"');
@@ -93,8 +98,9 @@ test('furnitureCsv: BOM, titles of the visible columns, a row per piece, groups 
   home.addPieceOfFurniture(pieceOf('Mesa, "grande"', 120.456));
   home.addPieceOfFurniture(group);
   home.setFurnitureVisibleProperties(['NAME', 'WIDTH', 'MOVABLE', 'BOGUS']);
-  const csv = ComputerFiles.furnitureCsv(home, (column) => `T-${column}`);
-  assert.equal(csv, '\uFEFFT-NAME,T-WIDTH,T-MOVABLE\r\n"Mesa, ""grande""",120.46,true\r\nGrupo,40,true\r\nSilla,40,true\r\nLámpara,10,true\r\n');
+  const csv = ComputerFiles.furnitureCsv(home, (column) => `T-${column}`, page.LengthUnit.CENTIMETER, null);
+  // 120.456 cm: "120.5" in DecimalFormat("#,##0.#") (LengthUnit.java:160); fields separated by tabs (FurnitureTable.java:1018-1020)
+  assert.equal(csv, '\uFEFFT-NAME\tT-WIDTH\tT-MOVABLE\r\n"Mesa, ""grande"""\t120.5\ttrue\r\nGrupo\t40\ttrue\r\nSilla\t40\ttrue\r\nLámpara\t10\ttrue\r\n');
 });
 
 test('furnitureCsv neutralises the text cells of each leading character and leaves numbers alone (a negative X, Y and elevation stay numbers)', () => {
@@ -109,47 +115,107 @@ test('furnitureCsv neutralises the text cells of each leading character and leav
     home.addPieceOfFurniture(piece);
   });
   home.setFurnitureVisibleProperties(['NAME', 'DESCRIPTION', 'X', 'Y', 'ELEVATION']);
-  const csv = ComputerFiles.furnitureCsv(home, (column) => column);
+  const csv = ComputerFiles.furnitureCsv(home, (column) => column, page.LengthUnit.CENTIMETER, null);
   const rows = csv.slice(1).split('\r\n');
-  assert.equal(rows[0], 'NAME,DESCRIPTION,X,Y,ELEVATION');
-  // home.getFurniture() order is the order of addition; a \r in a field is quoted
-  assert.equal(rows[1], "'=1+1,'=D,-50,-5,-2.5");
-  assert.equal(rows[2], "'+1,'=D,-51,-5,-2.5");
-  assert.equal(rows[3], "'-1,'=D,-52,-5,-2.5");
-  assert.equal(rows[4], "'@A1,'=D,-53,-5,-2.5");
-  assert.equal(rows[5], "'\tx,'=D,-54,-5,-2.5");
-  assert.ok(csv.includes('"\'\rx",\'=D,-55,-5,-2.5'));
+  assert.equal(rows[0], 'NAME\tDESCRIPTION\tX\tY\tELEVATION');
+  // home.getFurniture() order is the order of addition; a tab or a \r in a field is quoted
+  assert.equal(rows[1], "'=1+1\t'=D\t-50\t-5\t-2.5");
+  assert.equal(rows[2], "'+1\t'=D\t-51\t-5\t-2.5");
+  assert.equal(rows[3], "'-1\t'=D\t-52\t-5\t-2.5");
+  assert.equal(rows[4], "'@A1\t'=D\t-53\t-5\t-2.5");
+  assert.equal(rows[5], "\"'\tx\"\t'=D\t-54\t-5\t-2.5");
+  assert.ok(csv.includes('"\'\rx"\t\'=D\t-55\t-5\t-2.5'));
 });
 
 test('pieceValue: every column, empty for what a piece lacks and for an unknown column', () => {
   const piece = pieceOf('X', 10);
+  const format = page.LengthUnit.CENTIMETER.getFormat();
+  const value = (column, currency = null) => ComputerFiles.pieceValue(piece, column, format, currency);
   for (const column of ['CATALOG_ID', 'DESCRIPTION', 'CREATOR', 'LICENSE', 'LEVEL', 'COLOR', 'TEXTURE', 'PRICE', 'VALUE_ADDED_TAX_PERCENTAGE', 'VALUE_ADDED_TAX', 'PRICE_VALUE_ADDED_TAX_INCLUDED', 'MODEL_SIZE', 'NOPE']) {
-    assert.equal(ComputerFiles.pieceValue(piece, column), '', column);
+    assert.equal(value(column), '', column);
   }
-  assert.equal(ComputerFiles.pieceValue(piece, 'NAME'), 'X');
+  assert.equal(value('NAME'), 'X');
   for (const [column, expected] of [['WIDTH', '10'], ['DEPTH', '40'], ['HEIGHT', '50'], ['X', '5'], ['Y', '20'], ['ELEVATION', '0'], ['ANGLE', '0'],
     ['MOVABLE', 'true'], ['DOOR_OR_WINDOW', 'false'], ['VISIBLE', 'true']]) {
-    assert.equal(ComputerFiles.pieceValue(piece, column), expected, column);
+    assert.equal(value(column), expected, column);
   }
   piece.setColor(0xFF00AA);
-  assert.equal(ComputerFiles.pieceValue(piece, 'COLOR'), '#FF00AA');
+  assert.equal(value('COLOR'), '#FF00AA');
   piece.setColor(0x0000AA);
-  assert.equal(ComputerFiles.pieceValue(piece, 'COLOR'), '#0000AA');
+  assert.equal(value('COLOR'), '#0000AA');
   const level = new page.Level('Planta -1', 0, 12, 250);
   piece.setLevel(level);
-  assert.equal(ComputerFiles.pieceValue(piece, 'LEVEL'), 'Planta -1');
+  assert.equal(value('LEVEL'), 'Planta -1');
   piece.setTexture(new page.HomeTexture(new page.CatalogTexture('Roble', new page.URLContent('https://x.test/a.png'), 10, 10)));
-  assert.equal(ComputerFiles.pieceValue(piece, 'TEXTURE'), 'Roble');
+  assert.equal(value('TEXTURE'), 'Roble');
   piece.setPrice(new page.BigDecimal('12.50'));
   piece.setValueAddedTaxPercentage(new page.BigDecimal('0.25'));
-  assert.equal(ComputerFiles.pieceValue(piece, 'PRICE'), '12.50');
-  assert.equal(ComputerFiles.pieceValue(piece, 'VALUE_ADDED_TAX_PERCENTAGE'), '25');
-  assert.equal(ComputerFiles.pieceValue(piece, 'VALUE_ADDED_TAX'), '3.13');
-  assert.equal(ComputerFiles.pieceValue(piece, 'PRICE_VALUE_ADDED_TAX_INCLUDED'), '15.63');
+  // no currency known: the plain digits; with one, the currency format of the default locale (en: "€12.50", FurnitureTable.java:1995-2024)
+  assert.equal(value('PRICE'), '12.50');
+  assert.equal(value('VALUE_ADDED_TAX_PERCENTAGE'), '25%');
+  assert.equal(value('VALUE_ADDED_TAX'), '3.13');
+  assert.equal(value('PRICE_VALUE_ADDED_TAX_INCLUDED'), '15.63');
+  assert.equal(value('PRICE', 'EUR'), '€12.50');
+  assert.equal(value('VALUE_ADDED_TAX', 'EUR'), '€3.13');
+  piece.setCurrency('USD');
+  assert.equal(value('PRICE', 'EUR'), '$12.50', 'the piece\'s own currency first');
   piece.setModelSize(139580);
-  assert.equal(ComputerFiles.pieceValue(piece, 'MODEL_SIZE'), '140');
+  assert.equal(value('MODEL_SIZE'), '140');
   piece.setModelSize(0);
-  assert.equal(ComputerFiles.pieceValue(piece, 'MODEL_SIZE'), '');
+  assert.equal(value('MODEL_SIZE'), '');
+});
+
+test('final review B, minor 1: the tax percentage is written as Java\'s table shows it (7%, never the double\'s 7.000000000000001), with the fractions its scale holds beyond the hundredths, in the default locale', () => {
+  // OpenJDK 21, NumberFormat.getPercentInstance() + setMinimumFractionDigits(scale - 2) (FurnitureTable.java:2137-2156): en-US and es-ES (a no-break space before "%")
+  const cases = [['0.07', '7%', '7\u00a0%'], ['0.029', '2.9%', '2,9\u00a0%'], ['0.055', '5.5%', '5,5\u00a0%'], ['0.21', '21%', '21\u00a0%'], ['0.1', '10%', '10\u00a0%'], ['1.5', '150%', '150\u00a0%'], ['0', '0%', '0\u00a0%']];
+  for (const [percentage, en, es] of cases) {
+    assert.equal(ComputerFiles.percentText(new page.BigDecimal(percentage)), en, percentage);
+  }
+  page.Locales.setDefault('es_ES');
+  try {
+    for (const [percentage, , es] of cases) {
+      assert.equal(ComputerFiles.percentText(new page.BigDecimal(percentage)), es, percentage);
+    }
+    // a locale the browser refuses, and no locale at all: the digits and "%", as Java's en-US
+    page.Locales.setDefault('!!');
+    for (const [percentage, en] of cases) {
+      assert.equal(ComputerFiles.percentText(new page.BigDecimal(percentage)), en, percentage);
+    }
+    page.Locales.setDefault('');
+    const navigatorBefore = page.navigator;
+    page.navigator = { language: '!' };
+    try {
+      assert.equal(page.Locales.getDefault(), null);
+      assert.equal(ComputerFiles.percentText(new page.BigDecimal('0.029')), '2.9%');
+    } finally {
+      page.navigator = navigatorBefore;
+    }
+  } finally {
+    page.Locales.setDefault('en');
+  }
+});
+
+test('the lengths are in the unit\'s own format for a metric unit and decimal feet, else in decimal inches, as Java\'s export (FurnitureTable.java:1087-1094); es writes the decimal comma', () => {
+  const { LengthUnit } = page;
+  for (const unit of [LengthUnit.CENTIMETER, LengthUnit.MILLIMETER, LengthUnit.METER, LengthUnit.FOOT_DECIMALS]) {
+    assert.equal(ComputerFiles.csvLengthFormat(unit), unit.getFormat(), unit.name());
+  }
+  for (const unit of [LengthUnit.INCH, LengthUnit.INCH_FRACTION, LengthUnit.INCH_DECIMALS]) {
+    assert.equal(ComputerFiles.csvLengthFormat(unit), LengthUnit.INCH_DECIMALS.getFormat(), unit.name());
+  }
+  const home = new page.Home();
+  const piece = pieceOf('Mesa', 1234.5);
+  piece.setX(0.35);
+  home.addPieceOfFurniture(piece);
+  home.setFurnitureVisibleProperties(['WIDTH', 'X']);
+  // OpenJDK 21, DecimalFormat("#,##0.#") (LengthUnit.java:160) of the floats: en 1,234.5 and 0.3 (0.35f is below 0.35), es 1.234,5 and 0,3
+  assert.equal(ComputerFiles.furnitureCsv(home, (column) => column, LengthUnit.CENTIMETER, null), '\uFEFFWIDTH\tX\r\n1,234.5\t0.3\r\n');
+  page.Locales.setDefault('es');
+  try {
+    assert.equal(ComputerFiles.furnitureCsv(home, (column) => column, LengthUnit.CENTIMETER, null), '\uFEFFWIDTH\tX\r\n1.234,5\t0,3\r\n');
+  } finally {
+    page.Locales.setDefault('en');
+  }
 });
 
 test('chooseFile: the chosen file goes to the callback; a cancel, no file and a missing list call nothing; the input is always removed', () => {

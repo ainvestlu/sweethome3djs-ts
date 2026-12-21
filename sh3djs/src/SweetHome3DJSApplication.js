@@ -610,13 +610,14 @@ DirectRecordingHomeController.prototype.saveToComputer = function() {
 }
 
 /**
- * Downloads the furniture list of the home as a CSV file.
+ * Downloads the furniture list of the home as a CSV file, written as Sweet Home 3D desktop's furniture export writes it: fields
+ * separated by tabs, lengths, prices and percentages in the formats of the user's unit and language (ComputerFiles.furnitureCsv).
  */
 DirectRecordingHomeController.prototype.exportToCSV = function() {
   var preferences = this.application.getUserPreferences();
   var csv = ComputerFiles.furnitureCsv(this.home, function(columnName) {
       return ResourceAction.getLocalizedLabelText(preferences, "FurnitureTable", ComputerFiles.COLUMN_TITLES[columnName]);
-    });
+    }, preferences.getLengthUnit(), preferences.getCurrency());
   var homeName = ComputerFiles.homeNameFromFile(ComputerFiles.homeFileName(this.home.getName(),
       this.application.configuration.defaultHomeName, this.home.suggestedName));
   ComputerFiles.download(new Blob([csv], { type: "text/csv;charset=utf-8" }), homeName + ".csv");
