@@ -851,6 +851,10 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     this.modelContent = null;
     this.readToken = 0;
     this.disposed = false;
+    // The ZIPs this wizard made from the chosen files ({archiveURL, content, loading}), and the model the finished piece was made with:
+    // the ZIP of a model nobody uses is released (blob URL revoked, URL contents and caches emptied), the finished piece's is kept
+    this.ownArchives = [];
+    this.keptModel = null;
     // The previews, made when they are first needed: a WebGL context each
     this.livePreview = null;
     this.stillsPreview = null;
@@ -1438,6 +1442,8 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
    * @return {Content}
    */
   ImportedFurnitureWizardStepsView.prototype.getIcon = function() {
+    // Only the controller's finish asks for the icon: the piece it makes keeps the current model, so its ZIP stays
+    this.keptModel = this.controller.getModel();
     this.writeIconView();
     // The icon sits on any colour (a catalogue, a table, the plan): its background is transparent, not the preview's grey
     var canvas = this.iconCanvas;
@@ -1518,6 +1524,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     this.livePreview.setModel(null);
     this.controller.setModel(null);
     this.modelChoiceButton.disabled = false;
+    this.releaseUnusedArchives();
   }
 
   /**
@@ -1569,6 +1576,13 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     // fromBlob keeps the content among the URL contents: the piece's model is a jar: URL of it, which the home recorder and the preferences find again with URLContent.fromURL
     var archiveContent = BlobURLContent.fromBlob(new Blob([archive.bytes], {type: "application/zip"}));
     var content = URLContent.fromURL(ImportedFurniture.entryURL(archiveContent.getURL(), archive.entry));
+    var ownArchive = {archiveURL: archiveContent.getURL(), content: content, loading: true};
+    this.ownArchives.push(ownArchive);
+    // Once read (and shown, or not), released if it is not the model shown: a later read came first, the read failed, the wizard closed without Finish
+    var loaded = function() {
+        ownArchive.loading = false;
+        component.releaseUnusedArchives();
+      };
     ModelManager.getInstance().loadModel(content, false,
         {
           modelUpdated: function(model) {
@@ -1580,14 +1594,40 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
                 component.modelRead(content, model, size, archive.name, archive.bytes.length);
               }
             }
+            loaded();
           },
           modelError: function(ex) {
             if (token === component.readToken && !component.disposed) {
               console.warn("Error loading model: " + ex);
               component.showModelError("read");
             }
+            loaded();
           }
         });
+  }
+
+  /**
+   * Releases the ZIPs this wizard made whose model is neither the one shown (while the wizard is open) nor the one of the finished piece
+   * (once closed): the blob URL is revoked, and the URL contents, the opened ZIPs and the model manager forget it. A ZIP still being read
+   * is released when its read ends (revoking it under the reader would fail the read).
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.releaseUnusedArchives = function() {
+    var used = this.disposed ? this.keptModel : this.modelContent;
+    var kept = [];
+    for (var i = 0; i < this.ownArchives.length; i++) {
+      var ownArchive = this.ownArchives[i];
+      if (ownArchive.loading || ownArchive.content === used) {
+        kept.push(ownArchive);
+      } else {
+        ModelManager.getInstance().unloadModel(ownArchive.content, false);
+        ZIPTools.disposeZIP(ownArchive.archiveURL);
+        delete URLContent.urlContents[ownArchive.content.getURL()];
+        delete URLContent.urlContents[ownArchive.archiveURL];
+        URL.revokeObjectURL(ownArchive.archiveURL);
+      }
+    }
+    this.ownArchives = kept;
   }
 
   /**
@@ -1719,6 +1759,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
   ImportedFurnitureWizardStepsView.prototype.dispose = function() {
     this.disposed = true;
     this.readToken++;
+    this.releaseUnusedArchives();
     this.stillsGeneration++;
     clearTimeout(this.stillsTimer);
     this.stillsTimer = null;

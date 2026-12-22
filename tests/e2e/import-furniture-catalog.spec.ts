@@ -1,6 +1,7 @@
 // The Import furniture wizard from the furniture catalogue's popup menu (sh3djs/src/HomePane.js, FurnitureCatalogListPanel.js), on the server-mode page
 // (bin/dev-serve). Spec docs/superpowers/specs/2026-12-22-import-wizard-design.md, sections 4 and 5, section 8 test 3, Review Focus 1:
-//   a door or window imported into the catalogue is selected after Finish (defect 852) and shown as text (defect 853), Modify renames it, Cancel keeps the selection.
+//   a door or window imported into the catalogue is selected after Finish (defect 852) and shown as text (defect 853), Modify renames it, Cancel keeps the selection;
+//   one Enter on Finish and a double click on Finish each add one catalogue piece, kept once in the user preferences (defect 855).
 // The fixtures are made by the tests (./support/import-fixtures).
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
@@ -28,6 +29,7 @@ if (RUN_DIR === undefined || RUN_DIR === '') {
   throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
 }
 const DATA_DIR = path.join(RUN_DIR, 'data');
+const PREFERENCES_FILE = path.join(DATA_DIR, 'userPreferences.json');
 
 /** A name with markup: it must show as these characters, never as HTML. */
 const MARKUP_NAME = '<b>Box</b> & "door"';
@@ -35,9 +37,13 @@ const MARKUP_NAME = '<b>Box</b> & "door"';
 let page: Page;
 let guards: Guards;
 let dataBefore: Set<string>;
+let preferencesBefore: Buffer | null;
+
+test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  preferencesBefore = fs.existsSync(PREFERENCES_FILE) ? fs.readFileSync(PREFERENCES_FILE) : null;
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -55,6 +61,10 @@ test.afterAll(async () => {
     if (!dataBefore.has(name)) {
       fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
     }
+  }
+  // The pieces this file stored are not left for the next spec of the shard
+  if (preferencesBefore !== null) {
+    fs.writeFileSync(PREFERENCES_FILE, preferencesBefore);
   }
 });
 
@@ -175,4 +185,52 @@ test('Import furniture into the catalogue from its popup menu: a door or window,
   await expect(page.locator('.wizard-dialog')).toHaveCount(0);
   expect(await selectedNames()).toEqual(['Box door']);
   await expect(page.locator('#furniture-catalog .furniture.selected')).toHaveCount(1);
+});
+
+/** The values of the `furnitureName#n` keys of the stored user preferences that are `name`, once every stored model is uploaded (no blob: URL). */
+function storedNames(name: string): string[] | null {
+  let stored: Record<string, string>;
+  try {
+    stored = JSON.parse(fs.readFileSync(PREFERENCES_FILE, 'utf8')) as Record<string, string>;
+  } catch {
+    return null;
+  }
+  const keys = Object.keys(stored);
+  if (keys.some((key) => key.startsWith('furnitureModel#') && stored[key].includes('blob:'))) {
+    return null;
+  }
+  return keys.filter((key) => key.startsWith('furnitureName#') && stored[key] === name).map((key) => stored[key]);
+}
+
+test('Finish runs once: one Enter and a double click on Finish each add one catalogue piece, stored once (defect 855)', async () => {
+  const catalogCount = (name: string): Promise<number> => page.evaluate((wanted) => application.getUserPreferences().getFurnitureCatalog().getCategories()
+      .reduce((count, category) => count + category.getFurniture().filter((piece) => piece.getName() === wanted).length, 0), name);
+  const importAs = async (name: string, finish: (button: Locator) => Promise<void>): Promise<void> => {
+    await catalogMenu(page.locator('#furniture-catalog'), 'Import furniture...');
+    const dialog = wizard();
+    await expect(dialog).toHaveCount(1);
+    const [fileChooser] = await Promise.all([page.waitForEvent('filechooser'), dialog.locator('button[modelChoiceButton]').click()]);
+    await fileChooser.setFiles(file('box.zip', boxZip()));
+    const next = dialog.locator('.wizard-next-button');
+    await expect(next).toBeEnabled();
+    await next.click();
+    await next.click();
+    await dialog.locator('input[pieceName]').fill(name);
+    await next.click();
+    await expect(next).toHaveText('Finish');
+    await finish(next);
+    await expect(page.locator('.wizard-dialog')).toHaveCount(0);
+  };
+  // Next keeps the focus: Enter reaches the focused Finish button twice (the browser's activation and the dialog's default button)
+  await importAs('Enter box', async (next) => {
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+  });
+  await importAs('Double box', (next) => next.dblclick());
+  expect(await catalogCount('Enter box')).toBe(1);
+  expect(await catalogCount('Double box')).toBe(1);
+  // Stored once each (the page cannot delete a catalogue piece: a second one would stay for good)
+  await expect.poll(() => storedNames('Enter box'), { timeout: 15000 }).not.toBeNull();
+  await expect.poll(() => storedNames('Double box'), { timeout: 15000 }).toEqual(['Double box']);
+  expect(storedNames('Enter box')).toEqual(['Enter box']);
 });
