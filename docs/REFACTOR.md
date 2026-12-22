@@ -3729,7 +3729,7 @@ notes).
 
 Plan: `docs/superpowers/plans/2026-12-22-vegetation.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-22-vegetation-design.md` (sections cited as §n; the
 lighting design's as L§n). Done 2026-12-22, on the branch `vegetation` off `main` at a6db68fd (the lighting's merge): the commits from 0e14da98 (the spec and the
-plan) to the Task 3 commits and its documents commit, then the final review's fix wave (5b3d5106 to 2a11b82a and its documents commit: "The fix wave" below). Not merged: the owner says when (the open questions are at the end of this section). Inherited rulings: those
+plan) to the Task 3 commits and its documents commit, then the final review's fix wave (5b3d5106 to 963e7d9f and its documents commits: "The fix wave" below). Not merged: the owner says when (the open questions are at the end of this section). Inherited rulings: those
 of the Three.js drawing, the lighting and the waves before it.
 
 ### The account
@@ -3894,8 +3894,8 @@ go from about 220 000 to about 150 000.
 ### The fix wave (after the final review)
 
 The final review (one reviewer in the browser and the code, V-R) found one critical defect, three important ones and three minor ones, and triaged the ledger's
-deferred minors; the controller ruled FW-1 to FW-6, and one fix wave made them, in four commits after 38e7fb4b: 5b3d5106 (C1), 368409a3 (I1's test), 5582e5c2 (I2 and
-I3), 2a11b82a (M1 to M3 and a ledger minor), then this documents commit. No defect number: nothing here exists in Java (V-P).
+deferred minors; the controller ruled FW-1 to FW-6, and one fix wave made them, in commits after 38e7fb4b: 5b3d5106 (C1), 368409a3 (I1's test), 5582e5c2 (I2 and
+I3), 2a11b82a (M1 to M3 and a ledger minor), 76fab902 (the documents), 963e7d9f (an e2e helper after M1), then this documents commit. No defect number: nothing here exists in Java (V-P).
 
 - **C1, the view froze at High (FW-1).** With the asset folder served, the leaves of the Poly Haven tree `searsia_burchellii` are transparent, so the instanced meshes
   made from them joined Three.js's list of transparent objects. That list is sorted by our own comparator (`HTMLCanvas3D.zOrderOf`), which asked `ThreeScene.getNode`
@@ -3933,6 +3933,9 @@ I3), 2a11b82a (M1 to M3 and a ledger minor), then this documents commit. No defe
   level and its not undoable modifications, so an undo back to the saved level cleared it and the change could be lost without a question. The property
   `sweethome3djs-ts.vegetation` is now one of `HomeController`'s not undoable modifications, beside Java's (stored cameras, the photo and video settings, the time and
   lens of the cameras). The time slider needs nothing: the camera's `TIME` is one of Java's already (the bar's own `setModified(true)` is redundant and left alone).
+  The e2e helper that turns the plants off for the picture specs (`noVegetation`, `support/scene-page.ts`) now sets its new home unmodified after the property: with
+  M1 the setting marked it modified, and the two specs that then open the bb90e71 fixture waited for an Open dialog that a "save first?" question replaced (found
+  by the full suite after 2a11b82a, fixed in 963e7d9f).
 - **M2, M3.** The e2e click on a bush turns 3D editing on first (without it a click in the 3D view selects nothing, so the check proved nothing), and the same click on
   the wall behind the plants selects the wall (the control). The bush colour test multiplied by 0; it now checks every vertex (green above red and blue, within the
   table's two colours and the 8 % noise; a brown bush fails it).
@@ -3940,7 +3943,7 @@ I3), 2a11b82a (M1 to M3 and a ledger minor), then this documents commit. No defe
   with C1; FEATURES and INSTALL state both shape rules; the High bench with the asset models ran three times with its spread, and the open/close count again with the
   asset models (below); the leak paragraph above holds what was measured.
 - **FW-6.** The fix wave ran on Opus (C1 and I1 needed debugging inside Three.js).
-- **The close** (measured on 2a11b82a's code by running the commands): `npm test` 6 046 tests (5 745 plus 301 as the run prints them), 0 failing, 0 skipped; coverage
+- **The close** (`npm test` measured on 2a11b82a's code, the suite on 963e7d9f, by running the commands): `npm test` 6 046 tests (5 745 plus 301 as the run prints them), 0 failing, 0 skipped; coverage
   record 292 files; `npm run e2e` 126 tests in 21 files (`vegetation.spec.ts` 8 tests, 32 s alone, under the plan's 40 s; `SPEC_SECONDS` 32). No recorded picture changed.
 
 Fix-wave rulings, in plain words:
