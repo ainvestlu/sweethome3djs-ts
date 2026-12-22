@@ -3958,6 +3958,16 @@ Fix-wave rulings, in plain words:
 - **FW-5** M1 to M3 and the ledger's minors are fixed in the wave. Why: each is small, and two were tests that proved nothing. Cost: a longer wave.
 - **FW-6** The wave ran on Opus. Cost: a dearer wave.
 
+**The garden look (2026-12-22, branch `garden-look`).**
+- **GL-1** (the owner's word, "in which natural landscape are all the trees identical?"; supersedes FW-3's cut-off and the rule of §4.2 that held every asset tree to a crown
+  of 0.9 times its height) No width cut-off for the Poly Haven trees: every `polyhaven#` tree of 300 cm or more is a candidate (the bushes keep their rule). The layout is
+  unchanged (pure, the same at every quality, tree margin 2.45 times its height, nearest-built-point quarter, solstice noon shadows) and now reports, for each tree, its
+  `room`: the largest crown radius for which the margin rule (twice its height and the crown from the nearest built point) and every noon shadow's rule still pass,
+  computed with the layout's own functions (`treeRoom`, `shadeReach`). At High each placed tree takes a model whose crown (half of the greater of its piece's width and
+  depth, scaled to the tree's height) is at most its room; among those that fit the tree's own `variant` picks (same home and seed, same trees); where none fits it stays
+  made in code. Why: the owner wants photo-real trees of every width, mixed, never growing into or shading the house. Cost if wrong: fewer broad trees near a small plot (they
+  stand only where there is room); a plot that leaves no room for the narrowest model keeps made-in-code trees. Below High nothing changes.
+
 **The fix wave's bench (FW-1).** High, the large home with the asset folder served, plants `normal 7` against `off 7` on the same page, three runs (the first and third
 measured on before off, the second off before on), each the median of its frames (visitor 50, aerial 15, 6 piece moves, 6 wall edits); the table gives the median of
 the three runs and, in brackets, their lowest and highest. Run on llvmpipe as above (headed Chromium under Xvfb, ANGLE on GL, viewport 1280 x 800), at the C1 commit
@@ -4011,10 +4021,10 @@ The plan's list of open questions and what Task 3 adds, none decided here:
 15. **The plants are not furniture** (V-A): one tree cannot be moved or deleted; "New layout" reshuffles all. A "plant them as furniture" command is about a day.
 16. **Not undoable, marks the home modified** (V-B): the setting is a property, not an edit, and since the fix wave an undo no longer clears the modified mark it set
     (FW-5); say if it should be an undoable edit.
-17. **No Poly Haven tree or shrub is drawn with today's folder** (FW-3). The ruling's 0.9 times the height leaves out all five trees of 300 cm or more (0.93 by its depth,
+17. **Decided (GL-1, 2026-12-22): the trees of every width are drawn, each where its crown fits.** (Was: **No Poly Haven tree or shrub is drawn with today's folder** (FW-3). The ruling's 0.9 times the height leaves out all five trees of 300 cm or more (0.93 by its depth,
     0.94, 1.24, 1.24 and 2.59 times as wide as high), not searsia alone, and the bushes' rule of §4.2 already left out all six shrubs (one is 605 cm wide, the others
     more than twice as wide as deep). A ratio of 1.25 to 1.3 keeps four trees (searsia stays out) and needs the layout's crown radius at 0.65 times the height (a
-    margin of 2.65 times it: fewer trees again); or the shrubs' rule could allow a wider bush. Say which, or keep the made-in-code garden at High.
+    margin of 2.65 times it: fewer trees again); or the shrubs' rule could allow a wider bush. Say which, or keep the made-in-code garden at High.) The shrubs' rule is unchanged: none of today's six shrubs is drawn.
 18. **The time slider and the save prompt**: the slider's change is the cameras' `TIME`, which `HomeController` already counts as a not undoable modification (as Java
     does), so it needs no change; the bar's own `setModified(true)` after a drag is redundant and left alone.
 

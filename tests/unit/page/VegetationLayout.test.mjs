@@ -686,3 +686,74 @@ test('ruling T1-B: a house larger than the grid (150 m wide) is still closed, wi
   assert.ok(input.built.length > 4 && input.built.length < 400);
   assert.deepEqual(insideOf(home, [-10, -10, 15010, 3010], [1]), []);
 });
+
+test('ruling GL-1: a placed tree reports its room, at least TREE_CROWN x its height; the others report 0; the same layout twice reports the same rooms', () => {
+  const input = VegetationLayout.inputOf(houseOf());
+  const list = VegetationLayout.plan(input, 777, 'dense', 'high');
+  const trees = list.filter((p) => p.kind === 'tree');
+  assert.ok(trees.length > 0);
+  for (const tree of trees) assert.ok(tree.room >= VegetationLayout.TREE_CROWN * tree.height - 1e-9, `${tree.room} < ${VegetationLayout.TREE_CROWN * tree.height}`);
+  assert.ok(list.filter((p) => p.kind !== 'tree').every((p) => p.room === 0));
+  assert.deepEqual(plain(VegetationLayout.plan(input, 777, 'dense', 'high')), plain(list));
+  // room is what treeRoom says of the spot
+  for (const tree of trees) assert.equal(VegetationLayout.treeRoom(input, tree.x, tree.y, tree.height), tree.room);
+});
+
+test('ruling GL-1: the margin case: with no shadows the room is the distance to the house less twice the height, and a crown just inside keeps the margin rule, one just outside breaks it', () => {
+  const input = { built: [rect(0, 0, 1000, 800)], ground: 'green', equator: [0, 1], noonShadows: [] };
+  const height = 500;
+  // 2000 cm east of the house's east edge
+  const room = VegetationLayout.treeRoom(input, 3000, 400, height);
+  assert.equal(room, 2000 - 2 * height);
+  // the margin rule is: nearest built point at least 2 x height + crown away
+  const gap = 2000;
+  assert.ok(gap >= 2 * height + (room - 0.001));
+  assert.ok(!(gap >= 2 * height + (room + 0.001)));
+  // inside the house: no room
+  assert.equal(VegetationLayout.treeRoom(input, 500, 400, height), -1);
+});
+
+test('ruling GL-1: the shadow case, explicit shadows: the room is the nearest distance of the shadow\'s segment to the house when it is below the margin\'s, a crossing shadow leaves none', () => {
+  const house = rect(0, 0, 1000, 800);
+  // a tree of 100 cm at (1500, 400); gap 500, so the margin's room is 300; its shadow points west over 4 x 100 cm and ends 100 cm from the east wall
+  const west = { built: [house], ground: 'green', equator: [0, 1], noonShadows: [[-1, 0, 4]] };
+  assert.equal(VegetationLayout.treeRoom(west, 1500, 400, 100), 100);
+  // a shadow pointing aside, ending off the wall's corner: the corner (1000, 800) is the nearest, 100 cm from (1000, 900)
+  const aside = { built: [house], ground: 'green', equator: [0, 1], noonShadows: [[-1, 0, 5]] };
+  assert.equal(VegetationLayout.treeRoom(aside, 1500, 900, 100), 100);
+  // two shadows: the smaller room wins
+  const two = { built: [house], ground: 'green', equator: [0, 1], noonShadows: [[-1, 0, 4], [-1, 0, 3.5]] };
+  assert.equal(VegetationLayout.treeRoom(two, 1500, 400, 100), 100);
+  // a shadow that reaches the wall: no crown passes (-1), as the rule of placing a tree (crown 0.45 x height) refuses it
+  const reaching = { built: [house], ground: 'green', equator: [0, 1], noonShadows: [[-1, 0, 6]] };
+  assert.equal(VegetationLayout.treeRoom(reaching, 1500, 400, 100), -1);
+  // the rule of placement is room >= TREE_CROWN x height: with the first input the room 100 passes 0.45 x 100 and the same tree 250 cm tall (shadow 1000 cm: onto the wall) fails
+  assert.ok(VegetationLayout.treeRoom(west, 1500, 400, 100) >= VegetationLayout.TREE_CROWN * 100);
+  assert.ok(VegetationLayout.treeRoom(west, 1500, 400, 250) < VegetationLayout.TREE_CROWN * 250);
+});
+
+test('ruling GL-1, latitude 50 N: with the real noon shadows the room is the smaller of the margin\'s and the nearest distance of a shadow to the house, found by sampling', () => {
+  const home = houseOf();
+  home.getCompass().setLatitude(Math.fround(50 * Math.PI / 180));
+  const real = VegetationLayout.inputOf(home);
+  assert.ok(real.noonShadows.length > 0);
+  const input = { built: [rect(0, 0, 1000, 800)], ground: 'green', equator: real.equator, noonShadows: real.noonShadows };
+  const distance = (px, py) => Math.hypot(Math.max(0 - px, 0, px - 1000), Math.max(0 - py, 0, py - 800));
+  let checked = 0;
+  let shadowBound = 0;
+  for (const [x, y, height] of [[3000, 400, 500], [1400, -2600, 400], [-2900, 900, 700], [500, 4500, 600], [4200, 4200, 450]]) {
+    let nearest = Infinity;
+    for (const [dx, dy, length] of input.noonShadows) {
+      let one = Infinity;
+      for (let t = 0; t <= 1; t += 1 / 8000) one = Math.min(one, distance(x + dx * length * height * t, y + dy * length * height * t));
+      nearest = Math.min(nearest, one);
+    }
+    const bound = Math.min(distance(x, y) - 2 * height, nearest);
+    const room = VegetationLayout.treeRoom(input, x, y, height);
+    assert.ok(Math.abs(room - bound) < 0.5, `${x},${y}: ${room} vs ${bound}`);
+    if (nearest < distance(x, y) - 2 * height) shadowBound++;
+    checked++;
+  }
+  assert.equal(checked, 5);
+  assert.ok(shadowBound >= 1, 'at least one spot is bound by the shadow rule');
+});

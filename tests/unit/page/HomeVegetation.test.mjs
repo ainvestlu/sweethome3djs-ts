@@ -569,7 +569,7 @@ function loaderStub() {
 const idsOf = (list) => Array.from(list, (p) => p.getId());
 const instancedOf = (vegetation) => meshesOf(vegetation).filter((m) => m.geometry !== VegetationModels.geometry('tuft') && !['flowerStems', 'flowerHeads', 'bush', 'broadleaf', 'conifer'].some((n) => m.geometry === VegetationModels.geometry(n)));
 
-test('S4.2, ruling FW-3: assetPieces keeps the polyhaven# trees of 300 cm or more and at most 0.9 x their height wide and deep, and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
+test('S4.2, ruling GL-1: assetPieces keeps the polyhaven# trees of 300 cm or more, whatever their width, and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
   const { trees, bushes } = HomeVegetation.assetPieces(catalogOf(SPECS));
   assert.deepEqual(idsOf(trees), ['polyhaven#tree_a', 'polyhaven#tree_b']);
   assert.deepEqual(idsOf(bushes), ['polyhaven#bush_a', 'polyhaven#bush_b']);
@@ -579,10 +579,10 @@ test('S4.2, ruling FW-3: assetPieces keeps the polyhaven# trees of 300 cm or mor
     assetPiece('polyhaven#shrub_tree', 'Plants', 100, 100, 500), assetPiece('polyhaven#bush_in_trees', TREES, 100, 100, 100)]));
   assert.deepEqual(idsOf(edge.trees), ['polyhaven#t300', 'polyhaven#t400']);
   assert.deepEqual(idsOf(edge.bushes), ['polyhaven#b250', 'polyhaven#b2x']);
-  // the crown: a tree 0.9 x its height wide (or deep) stays, a hair wider (or deeper) goes, as a searsia 2.59 x its height wide does (ruling FW-3)
+  // no width cut-off (ruling GL-1, which replaced FW-3's 0.9 x height): a searsia 2.59 x its height wide stays, as a narrow one does
   const crowns = HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#c_wide', TREES, 270, 100, 300), assetPiece('polyhaven#c_deep', TREES, 100, 270, 300),
-    assetPiece('polyhaven#c_wider', TREES, 270.5, 100, 300), assetPiece('polyhaven#c_deeper', TREES, 100, 270.5, 300), assetPiece('polyhaven#searsia', TREES, 832.6, 503.4, 321.3)]));
-  assert.deepEqual(idsOf(crowns.trees), ['polyhaven#c_deep', 'polyhaven#c_wide']);
+    assetPiece('polyhaven#searsia', TREES, 832.6, 503.4, 321.3), assetPiece('polyhaven#slim', TREES, 100, 100, 300)]));
+  assert.deepEqual(idsOf(crowns.trees), ['polyhaven#c_deep', 'polyhaven#c_wide', 'polyhaven#searsia', 'polyhaven#slim']);
   assert.equal(JSON.stringify(HomeVegetation.assetPieces(new FurnitureCatalog())), '{"trees":[],"bushes":[]}');
 });
 
@@ -935,5 +935,55 @@ test('S4.2: the default loadModel reads a piece\'s model through ModelManager, a
     assert.deepEqual(answers, [root, null, null], 'no model content');
   } finally {
     manager.loadModel = loadModel;
+  }
+});
+
+test('ruling GL-1: treeModel gives a tree the model its variant picks among those whose crown (half the width, over the height, times the tree\'s height) fits its room; none fits: null', () => {
+  // widths 0.5, 1.0 and 2.6 x the height: crown ratios 0.25, 0.5 and 1.3
+  const models = [{ id: 'narrow', crown: 0.25 }, { id: 'mid', crown: 0.5 }, { id: 'broad', crown: 1.3 }];
+  const tree = (height, room, variant) => ({ kind: 'tree', x: 0, y: 0, height, angle: 0, variant, tint: 0.5, patch: 0, room });
+  // a small room (0.3 x 1000 = 300 cm): only the narrow one, whatever the variant
+  for (const variant of [0, 0.5, 0.99]) assert.equal(HomeVegetation.treeModel(models, tree(1000, 300, variant)), 'narrow');
+  // a room of exactly the mid crown: narrow and mid; a large room: any of the three, the variant's choice
+  assert.deepEqual([0, 0.6].map((v) => HomeVegetation.treeModel(models, tree(1000, 500, v))), ['narrow', 'mid']);
+  assert.deepEqual([0, 0.4, 0.99].map((v) => HomeVegetation.treeModel(models, tree(1000, 5000, v))), ['narrow', 'mid', 'broad']);
+  // a room below the narrowest crown: made in code
+  assert.equal(HomeVegetation.treeModel(models, tree(1000, 249, 0.5)), null);
+  assert.equal(HomeVegetation.treeModel([], tree(1000, 5000, 0.5)), null);
+  // stable across two runs, and never a model whose crown exceeds the room, over many seeds
+  for (let i = 0; i < 2000; i++) {
+    const t = tree(300 + (i * 37) % 400, ((i * 7919) % 1000) * 2, ((i * 104729) % 1000) / 1000);
+    const id = HomeVegetation.treeModel(models, t);
+    assert.equal(HomeVegetation.treeModel(models, t), id);
+    if (id !== null) assert.ok(models.find((m) => m.id === id).crown * t.height <= t.room, id);
+    else assert.ok(models.every((m) => m.crown * t.height > t.room));
+  }
+});
+
+test('ruling GL-1: at High a tree takes the model its room allows: the broad model stands only where its crown fits, narrow ones elsewhere; the code-made tree stays where none fits; the same home draws the same trees twice', () => {
+  const loader = loaderStub();
+  // crown ratios 0.05 (100 wide) and 1.5 (1500 wide) of the height 500; no bush asset
+  const catalog = catalogOf([assetPiece('polyhaven#t_narrow', TREES, 50, 50, 500), assetPiece('polyhaven#t_broad', TREES, 1500, 1500, 500)]);
+  const kit = setup({ catalog });
+  try {
+    const { home, vegetation } = kit;
+    vegetation.update('high', true);
+    loader.answerAll();
+    vegetation.update('high', true);
+    const trees = planOf(home, 'normal', 'high').filter((p) => p.kind === 'tree');
+    const models = [{ id: 'polyhaven#t_broad', crown: 1.5 }, { id: 'polyhaven#t_narrow', crown: 0.05 }];
+    const chosen = trees.map((t) => HomeVegetation.treeModel(models, t));
+    assert.ok(chosen.includes('polyhaven#t_narrow') && chosen.includes('polyhaven#t_broad'), 'a mix of broad and narrow trees at seed 1');
+    assert.ok(trees.every((t, i) => chosen[i] === null || models.find((m) => m.id === chosen[i]).crown * t.height <= t.room), 'no model wider than the room');
+    const counts = Array.from(instancedOf(vegetation), (m) => m.count).sort((a, b) => a - b);
+    const expected = ['polyhaven#t_narrow', 'polyhaven#t_broad'].map((id) => chosen.filter((c) => c === id).length).filter((n) => n > 0).sort((a, b) => a - b);
+    assert.deepEqual(counts, expected);
+    const again = Array.from(instancedOf(vegetation), (m) => m.count);
+    vegetation.update('high', true);
+    assert.deepEqual(Array.from(instancedOf(vegetation), (m) => m.count), again);
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
+    loader.restore();
   }
 });

@@ -105,7 +105,7 @@ The plants follow the home's ground (`HomeEnvironment`):
 ### 3.5 The bioclimatic check (V-F; amended by the fix wave, rulings FW-3 and FW-4)
 The owner judges roof overhangs over windows by the sun's shadows. The generated plants must not hide that:
 - a tree's trunk stands at least 2.45 times its height from every wall, room and piece: twice its height from the edge of the widest crown
-  drawn (a radius of 0.45 × its height, `VegetationLayout.TREE_CROWN`, which §4.2 holds every asset tree to), so its shadow reaches a wall only
+  drawn (a radius of 0.45 × its height, `VegetationLayout.TREE_CROWN`; a wider asset crown is drawn only where the tree's clearance `room` allows, GL-1 and §4.2), so its shadow reaches a wall only
   when the sun is under 26.6° (tan = 1/2), and a window's sill later still (FW-3; the layout stays the same at every quality);
 - no tree stands in the quarter facing the equator, seen from the built point nearest the tree (FW-4; B's centre in a home with no built point):
   the 90° sector around the equator direction (in the plan, (−sin n, cos n) for a latitude ≥ 0 and its opposite below, n the compass's north
@@ -145,9 +145,8 @@ angle and tinted by brightness 0.85 + 0.3 × tint (tufts, bushes, trees; the flo
 ### 4.2 From the asset folder (only when served; High only)
 When the furniture catalogue holds pieces of the vegetation catalogue (`bin/dev-serve --assets`, L§10), trees and bushes at High are drawn
 with them instead of §4.1's: trees are the pieces of category "Trees" whose id starts with `polyhaven#`, whose height is at least 300 cm
-(the saplings stay out) and whose width and depth are at most 0.9 times their height (twice `TREE_CROWN`: the crown §3.5's margins assume;
-ruling FW-3); bushes the pieces of "Shrubs and hedges" whose id starts with `polyhaven#`, whose width is at most 250 cm and at most
-twice their depth (one plant, not a row of them). A placement takes the model `floor(variant × count)` of its kind (sorted by id), scaled
+(the saplings stay out) and whatever their width (GL-1, which replaced FW-3's cut-off); bushes the pieces of "Shrubs and hedges" whose id starts with `polyhaven#`, whose width is at most 250 cm and at most
+twice their depth (one plant, not a row of them). A bush takes the model `floor(variant × count)` of its kind (sorted by id); a tree reports its `room` (§3.5: the largest crown radius for which the margin and the noon-shadow rules still pass at its spot) and takes, among the models whose crown (half the greater of the piece's width and depth, scaled to the tree's height) is at most that room, the one `floor(variant × count)` picks; none fits: §4.1's tree. Scaled
 uniformly to the placement's height. A model is loaded only when High draws vegetation, through `ModelManager` as any piece; a kind uses
 them once every one of its models has loaded (§4.1's until then); a model that fails to load is left out, and a kind with none left keeps
 §4.1's. Tufts and flowers are always §4.1's (an asset grass of thousands of triangles times thousands of tufts is out of every budget).
