@@ -1874,6 +1874,10 @@ test('vegetation S5: a scene change and a level change tell the vegetation its f
 
 test('vegetation S5, V-I, ruling V14: the casting trees keep the ShadowRegion layer through the drawings of a part and after the region forgets, so a part drawing draws each tree whole; a new plan forgets the map', () => {
   const kit = lampKit(MEDIUM);
+  // the vegetation's clock is the test's: no render lands on the 300 ms throttle of the real time (the garden lays out again only when the test moves it)
+  const realNow = page.HomeVegetation.now;
+  let clock = 1e6;
+  page.HomeVegetation.now = () => clock;
   try {
     const { renderer, lighting } = kit;
     normalOn(kit.home);
@@ -1906,17 +1910,13 @@ test('vegetation S5, V-I, ruling V14: the casting trees keep the ShadowRegion la
     // a new set of plants: all of the map
     const parts = lighting.getShadowParts();
     // (a second layout inside the throttle would wait: the clock moves on)
-    const now = page.HomeVegetation.now;
-    page.HomeVegetation.now = () => Date.now() + 10000;
-    try {
-      withPlants([treeAt(2500, 500, 500)], () => { vegetation.footprintChanged(); kit.render(); });
-    } finally {
-      page.HomeVegetation.now = now;
-    }
+    clock += 10000;
+    withPlants([treeAt(2500, 500, 500)], () => { vegetation.footprintChanged(); kit.render(); });
     assert.equal(lighting.getShadowParts(), parts, 'all of the map, not a part');
     assert.equal(sun.shadow.needsUpdate, true);
     assert.equal(sun.shadow.map.scissorTest, false);
   } finally {
+    page.HomeVegetation.now = realNow;
     kit.lighting.dispose();
     kit.restore();
   }

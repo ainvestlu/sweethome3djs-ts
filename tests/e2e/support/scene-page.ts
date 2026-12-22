@@ -161,11 +161,11 @@ export async function plainGround(page: Page): Promise<void> {
 }
 
 /**
- * Turns the vegetation of the page's home off (the vegetation plan, ruling V7: a new home grows plants by default, and the recorded pictures, the picking and the
- * repaint specs are taken without them; tests/e2e/vegetation.spec.ts and garden.spec.ts see them) and returns when the frame without them is drawn.
+ * Turns the vegetation of the page's home off (the vegetation plan: a new home grows plants by default, and the recorded pictures, the picking and the
+ * repaint specs are taken without them; tests/e2e/vegetation.spec.ts sees them) and returns when the frame without them is drawn.
  */
 export async function noVegetation(page: Page): Promise<void> {
-  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setProperty('sweethome3djs-ts.vegetation', null));
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setProperty(Reflect.get(window, 'VegetationLayout').PROPERTY, null));
   await nextFrames(page);
 }
 
