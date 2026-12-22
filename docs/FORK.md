@@ -263,6 +263,18 @@ forms as `.delete`.
 
 Gates: `bin/build`, `bin/check-build`, `npm run e2e` (9 passed).
 
+## Import furniture wizard: where the page differs from Java on purpose (2026-12-22)
+
+The wizard (`docs/REFACTOR.md`, "Import furniture wizard") follows Java's controllers; these are the page's departures, none a defect:
+- **Preferences read a bad number as absent.** A modifiable piece's `furnitureColor#n` or `furnitureModelSize#n` that is not a number reads as null in
+  `RecordedUserPreferences`; Java's `FileUserPreferences` throws `NumberFormatException` from its constructor and so loses every preference. A bad model rotation
+  reads as the identity (as Java does for a text of the wrong length) and only a number-format error is swallowed.
+- **A model size absent from the keys reads as null** (the page's `Content` has no size to fall back on).
+- **A browser reads files Java reads from disk.** Several chosen files (an OBJ with its MTL and images) are zipped in the page; a `map_Kd` line that carries options
+  and a file name with spaces is found only when the text after the options ends in a chosen file's name.
+- **The rotation step draws one live view and three still images** (Java: four live views); the reading state disables the choice button and nothing else, as Java's
+  `setReadingState` does.
+
 ## Defects fixed after the conversion
 
 Each entry: the Java it was converted from (commit bb90e71), the TypeScript before, the TypeScript after, and the test that proves it.

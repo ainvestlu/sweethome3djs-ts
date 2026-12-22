@@ -38,7 +38,7 @@ One steps view, `JSViewFactory.createImportedFurnitureWizardStepsView(piece, mod
 like `createImportedTextureWizardStepsView` (a `JSComponent` with an HTML template of `@{...}` keys, `registerPropertyChangeListener`,
 `registerEventListener`, `JSSpinner`, `ColorButton`), in the existing dialog look (no new styling work beyond the layout rules the steps
 need, in `sh3djs/lib/sweethome3djs.css` under `.imported-furniture-wizard`). Its texts are the existing `ImportedFurnitureWizardStepsPanel.*`
-keys (61 in each language); no new string. The step icon is the controller's (`resources/importedFurnitureWizard.png`).
+keys (64 in English, 58 in Spanish, French and German, which have no `TURN_*.ShortDescription` keys: the real counts, ruling IW-P10); no new string. The step icon is the controller's (`resources/importedFurnitureWizard.png`).
 
 ### 3.1 Model
 
@@ -50,10 +50,12 @@ keys (61 in each language); no new string. The step icon is the controller's (`r
   with any MTL and image files chosen with it, zipped in the browser (`ZipWriter`, stored at their own names; a file an OBJ `mtllib` line or
   an MTL `map_Kd`, `map_Ka`, `map_Ks`, `map_d`, `map_bump`, `bump`, `norm` or `refl` line names by a relative path whose last part is a chosen
   file's name is also stored at that path).
+  - Loader limit (Task 1, minor 6b): a `map_Kd` line with options and a file name with spaces stores the file only when the text after the options ends in a
+    chosen file's name; otherwise the texture is not found (the loader looks entries up verbatim).
   - Several model files, or no model file, or another extension: the format error text (`modelChoiceFormatError`, its `<html>` and `<br>`
     turned into plain text and a line break).
 - The model content is `jar:<BlobURLContent of the ZIP>!/<entry>` (the entry name percent-encoded as Java encodes it: spaces `%20`, `/` kept).
-- While reading: the preview is empty and the label says so (Java's reading state: the choice button disabled).
+- While reading: Java's `setReadingState` is kept: the choice button is disabled and nothing else changes (ruling IW-T2-S2).
 - Read: the preview shows the model turning (`startRotationAnimation`, Java's 5 turns a minute is not pinned: the component's default);
   the controller receives the defaults of §3.5.
 - Error (the archive cannot be read, the loader fails, or the model is empty: `ModelManager.getSize` throws or a size is 0 or not finite):
@@ -123,8 +125,9 @@ Modify (a catalogue piece): every value comes from the piece (Java's `updateCont
 - **Toolbar:** Import furniture joins the page's `computer-files` group, after Import texture: Open from computer, Save to computer, Import
   texture, **Import furniture**, Export to CSV (ruling IW-E). It is upstream's `IMPORT_FURNITURE` action (its name, tooltip "Import
   furniture" and `resources/actions/furniture-import.svg`), which imports into the home (the catalogue never has the focus).
-- **Catalogue popup menu** (right click on the catalogue), after Add and Add to group, a separator, then two page-only actions made with
-  upstream's own strings and icons, called on the catalogue controller directly (ruling IW-F):
+- **Catalogue popup menu** (right click on the catalogue), after Add and Add to group, two page-only actions made with
+  upstream's own strings and icons, called on the catalogue controller directly (ruling IW-F), in desktop's order, `HomePane.java:3172`: Modify furniture...,
+  a separator, Import furniture... (rulings IW-T3-L: the label is `Modify furniture...`, Java's popup text, and IW-T3-S: the separator after Modify):
   - `MODIFY_CATALOG_FURNITURE`: `ResourceAction(preferences, HomePane, "MODIFY_FURNITURE", ...)` → `FurnitureCatalogController.modifySelectedFurniture()`,
     enabled only while the first selected catalogue piece is modifiable;
   - `IMPORT_FURNITURE_TO_CATALOG`: `ResourceAction(preferences, HomePane, "IMPORT_FURNITURE", ...)` → `FurnitureCatalogController.importFurniture()`.
@@ -168,6 +171,8 @@ after it rebuilds the list, which it does on every catalogue change; until now o
     abandoned as for textures;
   - a catalogue listener on the furniture catalogue marks the written properties updated (as the textures' at
     `RecordedUserPreferences.ts:378`), so `HomeController`'s preferences listener writes them.
+- A colour or a model size that is not a number reads as null: a deliberate departure, where Java's `FileUserPreferences` throws in its constructor and loses
+  every preference (Task 4 minor 2; `docs/FORK.md`, "Import furniture wizard: where the page differs from Java on purpose").
 - Local-file mode (no resource URL): neither textures nor furniture are written; same rule (§9).
 
 ## 7. Departures from Java ("better than Java wins")
