@@ -16,6 +16,8 @@ export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
 /** Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). */
 export async function openUi(page: Page): Promise<Guards> {
   const guards = await attachGuards(page, EN_404_PATHS);
+  // every ui spec records the browser's own dialogs: one nobody expected fails the guard instead of being dismissed silently
+  watchNativeDialogs(page, guards);
   await gotoEditor(page);
   return guards;
 }
@@ -321,7 +323,7 @@ export async function fieldValue(field: Locator): Promise<string> {
 
 /** Clicks the dialog's OK or Cancel button and waits until the dialog is hidden (it fades out for about 500 ms). */
 export async function closeDialog(dialog: Locator, button: 'OK' | 'Cancel'): Promise<void> {
-  const target = dialog.locator(button === 'OK' ? '.dialog-ok-button' : '.dialog-cancel-button');
+  const target = button === 'OK' ? okButton(dialog) : cancelButton(dialog);
   await expect(target).toBeVisible();
   await expect(target).toHaveText(button);
   await target.click();
@@ -471,7 +473,7 @@ export function elevationIndexButtons(dialog: Dialog): { increase: Locator; decr
 
 /** Clicks the dialog's close "×" and waits until the dialog is hidden. */
 export async function closeWithX(dialog: Dialog): Promise<void> {
-  const close = dialog.locator('.dialog-close-button');
+  const close = closeButton(dialog);
   await expectShown(close, 'the close button');
   await close.click();
   await expect(dialog).toBeHidden();
@@ -576,6 +578,8 @@ export interface NativeDialog { readonly type: string; readonly message: string;
  * fails the test) and is dismissed. Waits for the dialog: `act` that opens none fails.
  */
 export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog> {
+  const installed = nativeWatchers.get(page);
+  if (installed !== undefined) return installed;
   const waiting: { want?: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } } = {};
   page.on('dialog', async (dialog) => {
     const want = waiting.want;
@@ -589,7 +593,7 @@ export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept
     if (want.answer === 'accept') await dialog.accept(want.promptText);
     else await dialog.dismiss();
   });
-  return async (answer, act, promptText) => {
+  const expectNative = async (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string): Promise<NativeDialog> => {
     const want: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } = { answer, promptText };
     waiting.want = want;
     await act();
@@ -599,12 +603,57 @@ export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept
     if (seen === undefined) throw new Error('no native dialog came');
     return seen;
   };
+  nativeWatchers.set(page, expectNative);
+  return expectNative;
 }
+
+type NativeExpecter = (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog>;
+const nativeWatchers = new WeakMap<Page, NativeExpecter>();
 
 /** Clicks the button of `dialog` whose text is exactly `label` (a confirmation's "Do not save", "Delete") and waits until the dialog is hidden. */
 export async function answerDialog(dialog: Dialog, label: string): Promise<void> {
-  const button = dialog.locator('.dialog-buttons button').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+  const button = dialogButtons(dialog).filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
   await expectShown(button, `the button ${label}`);
   await button.click();
   await expect(dialog).toBeHidden();
+}
+
+/** Every button of a dialog's buttons panel (OK, Cancel and the others). */
+export function dialogButtons(dialog: Dialog): Locator {
+  return dialog.locator('.dialog-buttons button');
+}
+
+/** The button that applies a dialog (`.dialog-ok-button`; a dialog may have none). */
+export function okButton(dialog: Dialog): Locator {
+  return dialog.locator('.dialog-ok-button');
+}
+
+/** The button that cancels a dialog (`.dialog-cancel-button`; "Close" in a message). */
+export function cancelButton(dialog: Dialog): Locator {
+  return dialog.locator('.dialog-cancel-button');
+}
+
+/** The close "x" of a dialog's top bar. */
+export function closeButton(dialog: Dialog): Locator {
+  return dialog.locator('.dialog-close-button');
+}
+
+/** The title of a dialog. */
+export function dialogTitle(dialog: Dialog): Locator {
+  return dialog.locator('.title');
+}
+
+/** The open dialog whose text matches `text` (for two dialogs that share a title). */
+export function dialogByText(page: Page, text: RegExp): Dialog {
+  return page.locator('.dialog-container.visible').filter({ hasText: text });
+}
+
+/** The homes listed in the Open dialog. */
+export function homeList(dialog: Dialog): Locator {
+  return dialog.locator('.home-list .item');
+}
+
+/** The `index`th element (from 0) of a list of equal controls (a colour tile, a material). */
+export function itemAt(list: Locator, index: number): Locator {
+  return list.nth(index);
 }

@@ -1,12 +1,10 @@
-// The interface inventory, the confirmations, part 4 of 5 (docs/UI-INVENTORY.md, "Confirmations"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): what the page asks before it
-// does something that loses work: the save question (New home and Open a home on a modified home), the name asked for a point of view, the points of view to delete and their question, and
-// deleting a level (which asks nothing). For each, the question's text and buttons, and the answer that cancels changes nothing. The tests share one page and run in order; the one that
-// answers "Do not save" runs last (it replaces the home).
+// The interface inventory, the confirmations, part 4 of 6 (docs/UI-INVENTORY.md, "Confirmations"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the name asked for a point of
+// view, the points of view to delete and their question (the cancelling answers and the two answers of the second question), and deleting a level (which asks nothing). The tests share
+// one page and run in order. The save question is in ui-dialogs-home-6.spec.ts, the file dialogs in ui-dialogs-home-5.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  answerDialog, buildSelectionHome, chooseMenuItem, closeDialog, dialogBody, dialogByTitle, expectDialogChrome, expectFields, expectNothingOpen, expectShown, expectTexts, fieldByLabel, homeModified, markUnmodified,
-  openUi, plan, planPoint, popupMenu, popupSubMenu, toolbarButton, view3D, watchNativeDialogs, type Dialog,
+  answerDialog, buildSelectionHome, chooseMenuItem, closeDialog, closeWithX, dialogByText, dialogByTitle, dialogTitle, expectDialogChrome, expectFields, expectNothingOpen, expectTexts, fieldByLabel, homeModified, markUnmodified, okButton, openUi, plan, planPoint, popupMenu, popupSubMenu, view3D, watchNativeDialogs, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -36,63 +34,7 @@ test.afterEach(async ({}, testInfo) => {
   await guards.expectClean();
 });
 
-/** Marks the page's current home, to tell it from the next one. */
-async function markHome(): Promise<void> {
-  await page.evaluate(() => Reflect.set(window, 'markedHome', Reflect.get(window, 'application').getHomes()[0]));
-}
-
-/** What the page holds: how many homes, whether the first is the marked one, whether it is modified. */
-function homesState(): Promise<{ homes: number; marked: boolean; modified: boolean }> {
-  return page.evaluate(() => {
-    const homes = Reflect.get(window, 'application').getHomes();
-    return { homes: homes.length, marked: homes[0] === Reflect.get(window, 'markedHome'), modified: homes[0].isModified() };
-  });
-}
-
-/** Marks the home and its edits as unsaved: what the save question needs. */
-async function modifyHome(): Promise<void> {
-  await markHome();
-  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setModified(true));
-}
-
-/** The save question the page asks on a modified home: its title, text and buttons. */
-async function expectSaveQuestion(): Promise<Dialog> {
-  const dialog = dialogByTitle(page, 'Close');
-  await expect(dialog).toBeVisible();
-  await expectDialogChrome(dialog, { ok: 'Save', middle: 'Do not save', cancel: 'Cancel' });
-  await expectShown(dialogBody(dialog), 'the question');
-  await expect(dialogBody(dialog)).toContainText(/Do you want to save home\s+\?/);
-  await expect(dialogBody(dialog)).toContainText("Modifications will be lost if you don't save them.");
-  return dialog;
-}
-
 const cameraNames = (): Promise<string[]> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getStoredCameras().map((camera: { getName(): string }) => camera.getName()));
-
-test('save confirmation asks', async () => {
-  await modifyHome();
-  for (const [tooltip, entry] of [['Create a new home', 'New home'], ['Open a home', 'Open a home']] as const) {
-    await toolbarButton(page, tooltip).click();
-    const dialog = await expectSaveQuestion();
-    // the cancelling answers (Cancel, then the close "x") leave the home as it was, and nothing else opens
-    await closeDialog(dialog, 'Cancel');
-    expect(await homesState(), `${entry}: Cancel`).toEqual({ homes: 1, marked: true, modified: true });
-    await toolbarButton(page, tooltip).click();
-    const again = await expectSaveQuestion();
-    await again.locator('.dialog-close-button').click();
-    await expect(again).toBeHidden();
-    expect(await homesState(), `${entry}: close`).toEqual({ homes: 1, marked: true, modified: true });
-  }
-  // Open from computer: the file chooser comes first, then the same question; Cancel drops the file and keeps the home
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    toolbarButton(page, 'Open a home file from this computer (.sh3d, .sh3x)').click(),
-  ]);
-  await chooser.setFiles({ name: 'any.sh3d', mimeType: 'application/octet-stream', buffer: Buffer.from('not read: the question comes first') });
-  const fromComputer = await expectSaveQuestion();
-  await closeDialog(fromComputer, 'Cancel');
-  expect(await homesState(), 'Open from computer: Cancel').toEqual({ homes: 1, marked: true, modified: true });
-  await markUnmodified(page);
-});
 
 test('store point of view asks', async () => {
   // the 3D view's menu asks for a name with the browser's own question; its cancelling answer stores nothing
@@ -134,28 +76,39 @@ test('delete points of view asks', async () => {
   // OK with nothing ticked asks nothing and deletes nothing
   await closeDialog(list, 'OK');
   expect(await cameraNames()).toEqual(['Front door']);
+  // ticked, Cancel and the close "x" delete nothing and ask nothing: the view is still stored and its box starts unticked again
+  for (const how of ['Cancel', 'x'] as const) {
+    const cancelled = await open();
+    await fieldByLabel(cancelled, 'Front door').check();
+    if (how === 'Cancel') await closeDialog(cancelled, 'Cancel');
+    else await closeWithX(cancelled);
+    expect(await cameraNames(), how).toEqual(['Front door']);
+  }
+  const reopened = await open();
+  await expectFields(reopened, [['Front door', 0, 'unchecked', 'on']]);
+  await closeDialog(reopened, 'Cancel');
   // ticked, OK asks; "Do not delete" keeps it
   const ticked = await open();
   await fieldByLabel(ticked, 'Front door').check();
-  await ticked.locator('.dialog-ok-button').click();
-  const question = page.locator('.dialog-container.visible').filter({ hasText: /Do you really want to delete the selected\s*points of view\?/ });
+  await okButton(ticked).click();
+  const question = dialogByText(page, /Do you really want to delete the selected\s*points of view\?/);
   await expect(question).toBeVisible();
   await expectDialogChrome(question, { ok: 'Delete', cancel: 'Do not delete' });
-  await expect(question.locator('.title')).toHaveText('Delete points of view');
+  await expect(dialogTitle(question)).toHaveText('Delete points of view');
   await answerDialog(question, 'Do not delete');
   expect(await cameraNames()).toEqual(['Front door']);
   // "Delete" removes it, and the menu no longer offers to
   const again = await open();
   await fieldByLabel(again, 'Front door').check();
-  await again.locator('.dialog-ok-button').click();
-  const confirm = page.locator('.dialog-container.visible').filter({ hasText: /Do you really want to delete the selected\s*points of view\?/ });
+  await okButton(again).click();
+  const confirm = dialogByText(page, /Do you really want to delete the selected\s*points of view\?/);
   await expect(confirm).toBeVisible();
   await answerDialog(confirm, 'Delete');
   await expect.poll(cameraNames).toEqual([]);
   const after = await popupMenu(page, view3D.canvas(page));
   expect(after.map((entry) => ('label' in entry ? entry.label : '|'))).toEqual(['Aerial view', 'Virtual visit', 'Store point of view...', '|', 'Modify 3D view...']);
   await page.keyboard.press('Escape');
-  await expect(page.locator('.popup-menu.visible')).toHaveCount(0);
+  await expectNothingOpen(page);
   await markUnmodified(page);
 });
 
@@ -169,17 +122,7 @@ test('delete level asks nothing', async () => {
   await popupMenu(page, plan.canvas(page), await planPoint(page, 700, 700));
   await chooseMenuItem(page, 'Delete selected level');
   await expect.poll(levels).toBe(before - 1);
-  await expect(page.locator('.dialog-container.visible')).toHaveCount(0);
+  await expectNothingOpen(page);
   expect(guards.dialogs).toEqual([]);
   await markUnmodified(page);
-});
-
-test('save confirmation Do not save', async () => {
-  // the answer that does not cancel: the home is replaced by a new one, with no question after it
-  await modifyHome();
-  await toolbarButton(page, 'Create a new home').click();
-  const dialog = await expectSaveQuestion();
-  await answerDialog(dialog, 'Do not save');
-  await expect.poll(homesState).toEqual({ homes: 1, marked: false, modified: false });
-  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getWalls().length)).toBe(0);
 });

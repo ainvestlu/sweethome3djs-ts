@@ -1,13 +1,14 @@
-// The interface inventory, the pickers, part 3 of 5 (docs/UI-INVENTORY.md, "Pickers"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the colour picker and the texture picker
+// The interface inventory, the pickers, part 3 of 6 (docs/UI-INVENTORY.md, "Pickers"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the colour picker and the texture picker
 // opened from the ground's buttons of "Modify 3D view", the texture picker's delete question, and the furniture materials dialog opened from the furniture dialog. Each is opened from its
 // button, shows its controls, and Cancel leaves what the button showed. The tests share one page and run in order.
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
+import { snapshotDataDir } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   buildSelectionHome, buttonColor, buttonTexture, chooseMenuItem, closeDialog, colorChooser, dialogByTitle, expectAllShown, expectDialogChrome, expectFields, expectNothingOpen, expectShown,
-  expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, fieldByName, fieldValue, furnitureList, homeModified, inlineStyle, markUnmodified, materialsList, openUi, popupMenu,
+  expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, fieldByName, fieldValue, furnitureList, homeModified, itemAt, inlineStyle, markUnmodified, materialsList, openUi, popupMenu,
   slotButton, textureChooser, view3D, watchNativeDialogs, type Dialog,
 } from './support/ui';
 
@@ -18,8 +19,10 @@ const TEXTURE_PNG = fs.readFileSync(path.join(__dirname, 'fixtures', 'texture.pn
 let page: Page;
 let guards: Guards;
 let expectNative: ReturnType<typeof watchNativeDialogs>;
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
@@ -29,6 +32,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
+  // adding a texture to the catalogue makes the page write its preferences (and the texture's image) to the dev server's data directory: put it back as found
+  restoreData();
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -90,9 +95,9 @@ test('colour picker opens and cancels', async () => {
   await expect(chooser.nativeInput).toBeEnabled();
   await expectAllShown(chooser.recentTiles, await chooser.recentTiles.count(), 'the recent colours');
   // a swatch is selected by a click and its colour goes to the field; a typed colour goes to the custom preview
-  await chooser.tiles.nth(10).click();
+  await itemAt(chooser.tiles, 10).click();
   await expect(chooser.selectedTiles).toHaveCount(1);
-  await expect(chooser.hex).toHaveValue(hexOf(await inlineStyle(chooser.tiles.nth(10), 'backgroundColor')));
+  await expect(chooser.hex).toHaveValue(hexOf(await inlineStyle(itemAt(chooser.tiles, 10), 'backgroundColor')));
   await chooser.hex.fill('FF0000');
   expect(await inlineStyle(chooser.customPreview, 'backgroundColor')).toBe('rgb(255, 0, 0)');
   // Cancel: the button, the home and the dialog under the picker are as they were
@@ -212,11 +217,13 @@ test('materials dialog opens and cancels', async () => {
   await expect(fieldByName(dialog, 'shininess-slider')).toBeEnabled();
   expect(await fieldValue(fieldByName(dialog, 'shininess-slider'))).toBe('1');
   // select another material, make it invisible; Cancel keeps the piece as it was
-  await list.items.nth(1).click();
+  await itemAt(list.items, 1).click();
   await expect(list.selected).toHaveText('flltbrown');
   await fieldByLabel(dialog, 'Invisible').check();
   await closeDialog(dialog, 'Cancel');
   await closeDialog(piece, 'OK');
   expect(await bedMaterials()).toBe('null');
+  // the furniture dialog's OK is an edit even when nothing in it changed (desktop Sweet Home 3D does the same): the home is modified, and the test puts that back
+  expect(await homeModified(page)).toBe(true);
   await markUnmodified(page);
 });

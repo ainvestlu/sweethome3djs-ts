@@ -1,11 +1,11 @@
-// The interface inventory, the dialogs about the home and the program, part 2 of 5 (docs/UI-INVENTORY.md, "Dialogs: home and program"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// The interface inventory, the dialogs about the home and the program, part 2 of 6 (docs/UI-INVENTORY.md, "Dialogs: home and program"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // the virtual visitor's dialog (title, fields, steppers, the level box that stays hidden without a level, a Cancel test and an OK test on the visitor's X) and About (text, logo, links,
 // its Close button and the close "x"). The tests share one page and run in order. Preferences and "Modify 3D view" are in ui-dialogs-home.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import { takeCspReports } from './support/reports';
 import {
-  chooseMenuItem, closeDialog, closeWithX, dialogByTitle, expectFields, expectNothingOpen, expectShown, expectSteppers, expectTexts, fieldByLabel, homeModified, labelOf, markUnmodified, openUi,
+  cancelButton, chooseMenuItem, closeButton, closeDialog, closeWithX, dialogByTitle, expectFields, expectNothingOpen, expectShown, expectSteppers, expectTexts, fieldByLabel, homeModified, labelOf, markUnmodified, okButton, openUi,
   plan, planPoint, popupMenu, toolbarButton, toolbarButtonStarting, view3D, type Dialog,
 } from './support/ui';
 
@@ -44,18 +44,22 @@ async function openVisitor(): Promise<Dialog> {
 const visitorX = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getObserverCamera().getX());
 
 /**
- * Defect D1 (docs/UI-INVENTORY.md, "Defects found"): the About text carries inline style attributes that the page's own policy blocks, so the guard sees reports each time the dialog opens.
- * They are taken here, with the console error that goes with them (at least one of each must come, and each violation must be that kind), so that the guard does not fail the test for them.
+ * Defect D1 (docs/UI-INVENTORY.md, "Defects found"): the About text carries one inline style attribute that the page's own policy blocks (`style-src-attr`, raised by the page's script
+ * `lib/sweethome3d.min.js`). Each opening gives exactly one browser event and one console error; the collector gets one report, for the first opening only (the browser sends a
+ * violation report once). They are waited for until the counts are exactly those, checked to be that violation from that script, and removed: a second violation, from any source,
+ * stays and fails the test.
  */
-async function takeKnownAboutViolations(): Promise<void> {
+async function takeKnownAboutViolations(firstOpen: boolean): Promise<void> {
   const reports: string[] = [];
-  const inlineStyleError = /^Applying inline style violates the following Content Security Policy directive 'style-src /;
-  await expect.poll(async () => { reports.push(...await takeCspReports()); return reports.length + guards.cspViolations.length; }, 'the known style-src-attr reports of the About text').toBeGreaterThan(0);
-  // the browser's console error of the same violation comes with them
-  await expect.poll(() => guards.consoleErrors.filter((text) => inlineStyleError.test(text)).length, 'the console error of the inline style').toBeGreaterThan(0);
-  const violations = [...guards.cspViolations.splice(0), ...reports];
-  expect(violations.filter((violation) => !/style-src-attr blocked inline/.test(violation)), 'any other policy violation').toEqual([]);
-  for (let i = guards.consoleErrors.length - 1; i >= 0; i--) if (inlineStyleError.test(guards.consoleErrors[i] ?? '')) guards.consoleErrors.splice(i, 1);
+  const inlineStyleError = /^Applying inline style violates the following Content Security Policy directive 'style-src 'self''\./;
+  const aboutEvent = /^style-src-attr blocked inline at http:\/\/[^/]+\/lib\/sweethome3d\.min\.js:\d+$/;
+  const aboutReport = /^report style-src-attr blocked inline in http:\/\/[^/]+\/ at http:\/\/[^/]+\/lib\/sweethome3d\.min\.js:\d+$/;
+  await expect.poll(() => guards.cspViolations.filter((text) => aboutEvent.test(text)).length, 'the browser event of the inline style').toBe(1);
+  await expect.poll(() => guards.consoleErrors.filter((text) => inlineStyleError.test(text)).length, 'the console error of the inline style').toBe(1);
+  await expect.poll(async () => { reports.push(...await takeCspReports()); return reports.filter((text) => aboutReport.test(text)).length; }, 'the policy report of the inline style').toBe(firstOpen ? 1 : 0);
+  expect(reports, 'any other policy report').toHaveLength(firstOpen ? 1 : 0);
+  guards.cspViolations.splice(guards.cspViolations.findIndex((text) => aboutEvent.test(text)), 1);
+  guards.consoleErrors.splice(guards.consoleErrors.findIndex((text) => inlineStyleError.test(text)), 1);
 }
 
 test('virtual visitor fields', async () => {
@@ -106,11 +110,11 @@ test('About fields', async () => {
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
   const dialog = dialogByTitle(page, 'About Sweet Home 3D');
   await expect(dialog).toBeVisible();
-  const close = dialog.locator('.dialog-close-button');
+  const close = closeButton(dialog);
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
   await expectTexts(dialog, ['Sweet Home 3D']);
-  await takeKnownAboutViolations();
+  await takeKnownAboutViolations(true);
   await expectShown(dialog.getByText('Version 7.5.2 JS'), 'the version');
   await expectShown(dialog.getByText('Distributed under'), 'the licence line');
   // the logo
@@ -129,16 +133,16 @@ test('About fields', async () => {
     expect(await link.getAttribute('href'), `the address of "${text}"`).toMatch(address);
   }
   // its only button reads "Close"
-  const button = dialog.locator('.dialog-cancel-button');
+  const button = cancelButton(dialog);
   await expectShown(button, 'the Close button');
   await expect(button).toHaveText('Close');
-  await expect(dialog.locator('.dialog-ok-button')).toHaveCount(0);
+  await expect(okButton(dialog)).toHaveCount(0);
   await button.click();
   await expect(dialog).toBeHidden();
   // the close "x" closes it as well
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
   const again = dialogByTitle(page, 'About Sweet Home 3D');
   await expect(again).toBeVisible();
-  await takeKnownAboutViolations();
+  await takeKnownAboutViolations(false);
   await closeWithX(again);
 });

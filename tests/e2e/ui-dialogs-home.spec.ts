@@ -1,11 +1,10 @@
-// The interface inventory, the dialogs about the home and the program, part 1 of 5 (docs/UI-INVENTORY.md, "Dialogs: home and program"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// The interface inventory, the dialogs about the home and the program, part 1 of 6 (docs/UI-INVENTORY.md, "Dialogs: home and program"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // Preferences and the 3D view's attributes ("Modify 3D view"): the title, every field (label, starting value, enabled or not), the buttons, and a Cancel test and an OK test that change the
 // same field (the new walls' thickness read back from the preferences, the walls' transparency read from the home). The tests share one page and run in order; each OK test puts its change
 // back. The virtual visitor's dialog and About are in ui-dialogs-home-2.spec.ts, the colour, texture and materials pickers in ui-dialogs-home-3.spec.ts, the confirmations in
-// ui-dialogs-home-4.spec.ts and the file dialogs in ui-dialogs-home-5.spec.ts.
-import fs from 'node:fs';
-import path from 'node:path';
+// ui-dialogs-home-4.spec.ts, the file dialogs in ui-dialogs-home-5.spec.ts and the save question in ui-dialogs-home-6.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
+import { snapshotDataDir } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   cancelThenOk, chooseMenuItem, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts,
@@ -14,14 +13,12 @@ import {
 
 test.describe.configure({ mode: 'serial' });
 
-const DATA_DIR = path.join(process.env.RENDER_E2E_RUN_DIR ?? '', 'data');
-
 let page: Page;
 let guards: Guards;
-let dataBefore: Set<string>;
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
@@ -30,9 +27,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 test.afterAll(async () => {
   await page.context().close();
   // the preferences are written to the dev server's data directory: leave it as this file found it
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-  }
+  restoreData();
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -92,7 +87,12 @@ test('preferences fields', async () => {
   await expectChoicePanel(dialog, 'New walls pattern in plan:', 8);
   for (const label of ['New walls thickness:', 'New walls height:', 'New levels floor thickness:']) await expectSteppers(fieldByLabel(dialog, label));
   // what the page hides on purpose (code `&& false`, JSViewFactory.js, createUserPreferencesView): a restyle must not start showing it
-  for (const hidden of ['Furniture catalog view:', 'Rulers:', 'Category folders', 'Searchable list']) await expect(labelOf(dialog, hidden), `${hidden} stays hidden`).toBeHidden();
+  for (const hidden of ['Furniture catalog view:', 'Rulers:', 'Category folders', 'Searchable list']) {
+    // the label exists (a renamed text finds none and fails here) and is not shown
+    await expect(labelOf(dialog, hidden), `${hidden} exists`).toHaveCount(1);
+    await expect(labelOf(dialog, hidden), `${hidden} stays hidden`).toBeHidden();
+  }
+  await expect(fieldByLabel(dialog, 'Visible', 1), 'the rulers box exists').toHaveCount(1);
   await expect(fieldByLabel(dialog, 'Visible', 1), 'the rulers box stays hidden').toBeHidden();
   // choosing a currency enables "Use sales tax"; the catalogue icons disable the icon size
   await fieldByLabel(dialog, 'Currency:').selectOption({ label: 'EUR \u20ac' });
