@@ -126,7 +126,7 @@ test('bin/dev-serve --no-polyhaven: the page is the dev page as it is and nothin
 test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a model, an icon), nothing outside the folder is reachable through it, and the foreign-host guard applies to it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-serve-test-'));
   try {
-    const { code, stderr, inspected } = await devServe(dir, [], async (_run, port) => {
+    const { code, stderr, inspected } = await devServe(dir, [], async (run, port) => {
       const get = (path, headers = {}) => new Promise((resolve, reject) => {
         const request = httpGet({ host: '127.0.0.1', port, path, headers }, (response) => {
           const chunks = [];
@@ -156,6 +156,11 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
         reenterEncoded: await get(`/assets/polyhaven/%2E%2E/%2E%2E/%2E%2E/${basename(ROOT)}/assets/polyhaven/icons/shrub_01.png`),
         dot: await get('/assets/polyhaven/./icons/shrub_01.png'),
         dotEncoded: await get('/assets/polyhaven/%2e/icons/shrub_01.png'),
+        lead1: await get(`/./assets/polyhaven/../../../${basename(run)}/editor.css`),
+        lead2: await get(`/lib/../assets/polyhaven/../../../${basename(run)}/main.js`),
+        lead3: await get(`/./assets/polyhaven/../../../${basename(run)}/listHomes.php`),
+        mid: await get('/assets/./polyhaven/icons/shrub_01.png'),
+        plain: await get('/lib/../index.html'),
         foreign: await get('/assets/polyhaven/PolyHavenCatalog.json', { Host: 'evil.example:80' }),
         cross: await get('/assets/polyhaven/PolyHavenCatalog.json', { 'Sec-Fetch-Site': 'cross-site' }),
       };
@@ -167,8 +172,8 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
     assert.deepEqual(inspected.model.body, readFileSync(join(ROOT, 'assets', 'polyhaven', 'models', 'shrub_01.zip')));
     assert.equal(inspected.icon.status, 200);
     assert.equal(inspected.missing.status, 404);
-    for (const name of ['up', 'upEncoded', 'reenter', 'reenterEncoded', 'dot', 'dotEncoded']) {
-      assert.equal(inspected[name].status, 404, `${name}: a "." or ".." segment under assets/polyhaven/ is refused (the router must judge the file php -S serves)`);
+    for (const name of ['up', 'upEncoded', 'reenter', 'reenterEncoded', 'dot', 'dotEncoded', 'lead1', 'lead2', 'lead3', 'mid', 'plain']) {
+      assert.equal(inspected[name].status, 404, `${name}: a "." or ".." segment anywhere in the path is refused (the router must judge the file php -S serves)`);
     }
     assert.equal(inspected.foreign.status, 403);
     assert.equal(inspected.cross.status, 403);

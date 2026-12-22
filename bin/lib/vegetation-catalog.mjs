@@ -72,7 +72,10 @@ function main() {
   const { catalogue, out, list } = parseArguments(process.argv.slice(2));
   // the tool deletes <out>/models and <out>/icons before copying: never when they could be the converter's own files
   const [from, to] = [realPathOf(catalogue), realPathOf(out)];
-  if (from === to || to.startsWith(from + path.sep) || from.startsWith(to + path.sep)) {
+  const overlap = (a, b) => a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep);
+  // the two folders that are emptied are compared too: <out>/models or <out>/icons may be a link into the catalogue
+  const emptied = ['models', 'icons'].flatMap((name) => ['models', 'icons'].map((other) => [realPathOf(path.join(catalogue, name)), realPathOf(path.join(out, other))]));
+  if (overlap(from, to) || emptied.some(([source, target]) => overlap(source, target))) {
     usage(`--out ${out} and --catalogue ${catalogue} must be two separate folders (neither inside the other)`);
   }
   const listed = JSON.parse(fs.readFileSync(list, 'utf8')).categories;

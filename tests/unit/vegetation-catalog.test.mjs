@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -217,6 +217,24 @@ test('--out equal to, inside or around --catalogue: exit 2 before anything is de
       assert.match(stderr, /--out/);
       assert.ok(existsSync(join(catalogue, 'models', 'alpha_tree.zip')), `${out}: the source is intact`);
       assert.ok(existsSync(join(catalogue, 'icons', 'alpha_tree.png')));
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--out whose models or icons folder is, or leads into, the catalogue\'s (a symbolic link): exit 2 before anything is deleted', () => {
+  const { dir, list } = scratchWithList({ Trees: ['alpha_tree'] });
+  try {
+    const catalogue = editedCatalogue(dir, (document) => document);
+    for (const sub of ['models', 'icons']) {
+      const out = join(dir, `linked-${sub}`);
+      mkdirSync(out);
+      symlinkSync(join(catalogue, sub), join(out, sub));
+      const { code, stderr } = run(['--catalogue', catalogue, '--out', out, '--list', list]);
+      assert.equal(code, 2, sub);
+      assert.match(stderr, /--out/);
+      assert.ok(existsSync(join(catalogue, 'models', 'alpha_tree.zip')) && existsSync(join(catalogue, 'icons', 'alpha_tree.png')), `${sub}: the source is intact`);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
