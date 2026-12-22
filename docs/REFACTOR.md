@@ -3729,7 +3729,7 @@ notes).
 
 Plan: `docs/superpowers/plans/2026-12-22-vegetation.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-22-vegetation-design.md` (sections cited as §n; the
 lighting design's as L§n). Done 2026-12-22, on the branch `vegetation` off `main` at a6db68fd (the lighting's merge): the commits from 0e14da98 (the spec and the
-plan) to the Task 3 commits and its documents commit, then the final review's fix wave (5b3d5106 to 963e7d9f and its documents commits: "The fix wave" below). Not merged: the owner says when (the open questions are at the end of this section). Inherited rulings: those
+plan) to the Task 3 commits and its documents commit, then the final review's fix wave (5b3d5106 to 963e7d9f and its documents commits: "The fix wave" below). Merged into `main` as 4fb09923 on 2026-12-22, on the owner's word (the open questions are at the end of this section). Inherited rulings: those
 of the Three.js drawing, the lighting and the waves before it.
 
 ### The account

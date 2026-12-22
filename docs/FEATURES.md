@@ -4,7 +4,7 @@ State of the fork after Step 1: Sweet Home 3D JS 7.5.2 built from source, served
 (`bin/dev-serve`, `dev/`). Evidence is the browser suite `npm run e2e` (`tests/e2e/smoke.spec.ts` and `baseline.spec.ts`, 9 tests, Chromium, WebGL).
 Statuses: works / works with limits / fails. Updated 2026-12-21 for the file buttons of the server-mode page and the 3D drawing on Three.js
 (`docs/REFACTOR.md`, "The 3D drawing on Three.js"); the whole suite is 125 tests in 21 files since the vegetation (`docs/TESTING.md`, "The e2e suite").
-The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lighting"; open questions for the owner are listed there, not decided here); the vegetation rows and limits 2026-12-22 (`docs/REFACTOR.md`, "Vegetation", on the branch `vegetation`, not merged until the owner says so).
+The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lighting"; open questions for the owner are listed there, not decided here); the vegetation rows and limits 2026-12-22 (`docs/REFACTOR.md`, "Vegetation"; merged into `main` as 4fb09923 on 2026-12-22).
 
 ## Essential functions
 
