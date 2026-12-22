@@ -166,8 +166,9 @@ class HomeVegetation {
             return false;
         }
         const setting = VegetationLayout.read(this.home);
-        const key = setting.density + " " + setting.seed + " " + quality;
-        this.used = this.assetsToUse(quality === "high" && setting.density !== "off" && setting.seed != null);
+        const key = VegetationLayout.format(setting) + " " + quality;
+        // a grass-only garden asks for no tree or bush model (ruling GW-1)
+        this.used = this.assetsToUse(quality === "high" && setting.density !== "off" && setting.seed != null && setting.woody);
         const usedKey = this.used.trees.join(",") + "|" + this.used.bushes.join(",");
         if (usedKey !== this.usedKey) {
             this.usedKey = usedKey;
@@ -182,7 +183,7 @@ class HomeVegetation {
             this.layouts++;
             let placements: VegetationLayout.Placement[] = [];
             if (setting.density !== "off" && setting.seed != null) {
-                placements = VegetationLayout.plan(VegetationLayout.inputOf(this.home), setting.seed, setting.density, quality);
+                placements = VegetationLayout.plan(VegetationLayout.inputOf(this.home), setting.seed, setting.density, quality, setting.woody);
             }
             this.layoutMs = HomeVegetation.now() - started;
             if (this.forced || !HomeVegetation.same(placements, this.placements)) {

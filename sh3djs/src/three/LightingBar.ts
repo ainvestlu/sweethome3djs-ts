@@ -31,6 +31,8 @@ class LightingBar {
     /** The vegetation group's radios (the home's property, not the lighting's settings) and its new layout button. */
     private readonly vegetationRadios: HTMLInputElement[] = [];
     private newLayout: HTMLButtonElement | null = null;
+    /** The "Trees and bushes" box (ruling GW-1). */
+    private woody: HTMLInputElement | null = null;
     private readonly format: Intl.DateTimeFormat;
     private readonly writer: LightingBarModel.FrameWriter;
     private tracksKey = "";
@@ -239,7 +241,7 @@ class LightingBar {
         }
     }
 
-    /** Checks the vegetation radio of the home's density; the new layout button waits for a density other than None. */
+    /** Checks the vegetation radio of the home's density and the Trees and bushes box of its setting; the new layout button and the box wait for a density other than None. */
     private updateVegetation(): void {
         const setting = VegetationLayout.read(this.home);
         for (const radio of this.vegetationRadios) {
@@ -248,16 +250,20 @@ class LightingBar {
         if (this.newLayout != null) {
             this.newLayout.disabled = setting.density === "off";
         }
+        if (this.woody != null) {
+            this.woody.checked = setting.woody;
+            this.woody.disabled = setting.density === "off";
+        }
     }
 
     /**
      * Gives the home the density <code>density</code> and keeps its seed (a home with none gets one), as a change of the home that the user can save, not undoable (the
      * vegetation design, section 2).
      */
-    private setVegetation(density: VegetationLayout.Density, newSeed: boolean): void {
+    private setVegetation(density: VegetationLayout.Density, newSeed: boolean, woody: boolean): void {
         const setting = VegetationLayout.read(this.home);
         const seed = newSeed || (setting.seed == null && density !== "off") ? VegetationLayout.newSeed(Math.random) : setting.seed;
-        VegetationLayout.write(this.home, {density: density, seed: seed});
+        VegetationLayout.write(this.home, {density: density, seed: seed, woody: woody});
         this.home.setModified(true);
     }
 
@@ -337,16 +343,25 @@ class LightingBar {
             radio.name = id + "-vegetation";
             radio.value = option.value;
             radio.addEventListener("change", (): void => {
-                this.setVegetation(option.value, false);
+                this.setVegetation(option.value, false, VegetationLayout.read(this.home).woody);
             });
             this.vegetationRadios.push(radio);
             this.create("span", "lighting-bar-option-text", label).textContent = option.label;
         }
+        const woodyLabel = this.create("label", "lighting-bar-option", fieldset);
+        const woody = this.create("input", "lighting-bar-check lighting-bar-woody", woodyLabel);
+        woody.type = "checkbox";
+        woody.addEventListener("change", (): void => {
+            this.setVegetation(VegetationLayout.read(this.home).density, false, woody.checked);
+        });
+        this.woody = woody;
+        this.create("span", "lighting-bar-option-text", woodyLabel).textContent = vegetation.woody;
         const button = this.create("button", "lighting-bar-new-layout", fieldset);
         button.type = "button";
         button.textContent = vegetation.newLayout;
         button.addEventListener("click", (): void => {
-            this.setVegetation(VegetationLayout.read(this.home).density, true);
+            const setting = VegetationLayout.read(this.home);
+            this.setVegetation(setting.density, true, setting.woody);
         });
         this.newLayout = button;
     }

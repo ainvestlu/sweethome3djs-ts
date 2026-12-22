@@ -3972,6 +3972,14 @@ Fix-wave rulings, in plain words:
   made in code. Why: the owner wants photo-real trees of every width, mixed, never growing into or shading the house. Cost if wrong: fewer broad trees near a small plot (they
   stand only where there is room); a plot that leaves no room for the narrowest model keeps made-in-code trees. Below High nothing changes.
 
+**The woody option (2026-12-22, branch `garden-woody`).**
+- **GW-1** (the owner's word: "I don't need trees/shrubs in blank scene, ground with grass is enough... now I can add the trees in the project if needed"; asked, he chose
+  grass and flowers kept, trees and bushes kept as an option) The setting gains an optional third word, `<density> <seed> woody`; without it `VegetationLayout.plan` places
+  no bush and no tree (an input flag, the tufts and flowers unchanged: the same positions for the same seed) and `HomeVegetation` asks for no asset model. New homes start at
+  `normal <seed>` (grass and flowers). A home saved before this (`normal 7`) reads as grass and flowers only. The bar's vegetation group has a "Trees and bushes" checkbox under
+  the radios (writes the setting, same density and seed; disabled at None). Why: the owner's word. Cost if wrong: a bare garden (grass and flowers) until the box is ticked; a
+  home saved with trees loses them on opening (one tick brings them back, same places).
+
 **The fix wave's bench (FW-1).** High, the large home with the asset folder served, plants `normal 7` against `off 7` on the same page, three runs (the first and third
 measured on before off, the second off before on), each the median of its frames (visitor 50, aerial 15, 6 piece moves, 6 wall edits); the table gives the median of
 the three runs and, in brackets, their lowest and highest. Run on llvmpipe as above (headed Chromium under Xvfb, ANGLE on GL, viewport 1280 x 800), at the C1 commit
@@ -4015,7 +4023,7 @@ The plan's list of open questions and what Task 3 adds, none decided here:
    base's frame at Low, 1.24 and 1.30 at Medium and 1.50 and 1.49 at High (1.82 and 1.68 with the asset models): an edit lays the garden out again (about 30 ms on the large home)
    and redraws the shadow maps whole (V-I), which a still view never does. Lowering the caps moves them little (with 2 000 tufts fewer at Medium the wall edit went 1.34 to 1.30; the piece
    move 1.38 to 1.24, a difference for which no spread of runs is kept to judge by), so no cap was lowered for them. Say if an edit frame should be budgeted too.
-10. **On by default for new homes** (V-C): every new home has a normal garden; a home saved before this has none until it is turned on (gear menu, Vegetation).
+10. **On by default for new homes** (V-C, amended by GW-1): every new home has a normal garden of grass and flowers, without trees and bushes (gear menu, Vegetation, "Trees and bushes" turns them on); a home saved before the vegetation has none until it is turned on.
 11. **The house's shadows are a little softer with plants** (V-I): the sun's map holds the trees too, about 2.7 cm a texel at Medium instead of 0.7 for a 10 by 8 m house (1.3 instead
     of 0.36 at High). Say "house only" and the trees farther out cast no shadow instead.
 12. **The asset folder's trees and bushes only at High** (V-G); Low and Medium draw the ones made in code. One constant opens Medium.

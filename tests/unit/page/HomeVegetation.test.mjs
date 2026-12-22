@@ -17,7 +17,7 @@ const SEED = 1;
 const GREEN = 0x40A040;
 
 /** The plants the layout makes for the home, as the vegetation asks for them. */
-const planOf = (home, density = 'normal', quality = 'medium', seed = SEED) => VegetationLayout.plan(JSON.parse(JSON.stringify(VegetationLayout.inputOf(home))), seed, density, quality);
+const planOf = (home, density = 'normal', quality = 'medium', seed = SEED, woody = true) => VegetationLayout.plan(JSON.parse(JSON.stringify(VegetationLayout.inputOf(home))), seed, density, quality, woody);
 const close = (actual, expected, message, epsilon = 1e-4) => assert.ok(Math.abs(actual - expected) < epsilon, `${message}: ${actual} != ${expected}`);
 const pieceOf = (x, y) => {
   const piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Sofa', null, null, null, null, null, null, null, null, 100, 60, 80, 0, false, true, null, null, false, null, null,
@@ -31,7 +31,7 @@ const pieceOf = (x, y) => {
  * A home on a green ground with the setting `property`, its vegetation, materials and a repaint counter; a clock and timers run by hand (the seams of HomeVegetation).
  * `restore` puts the seams back.
  */
-function setup({ property = `normal ${SEED}`, prepare = () => {}, catalog = null } = {}) {
+function setup({ property = `normal ${SEED} woody`, prepare = () => {}, catalog = null } = {}) {
   const home = new Home();
   home.getEnvironment().setGroundColor(GREEN);
   if (property !== null) home.setProperty(VegetationLayout.PROPERTY, property);
@@ -206,7 +206,7 @@ test('V10, S5: getCasterBounds holds every bush and tree at its height and its m
     vegetation.update('medium', true);
     assert.equal(vegetation.getCasterBounds(), null);
     // a hard ground
-    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED}`);
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
     home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('eTeks#gravel', 'Gravel', new URLContent('http://x/g.jpg'), 200, 200, 'X')));
     kit.clock.now += 1000;
     vegetation.update('medium', true);
@@ -378,7 +378,7 @@ test('V21: the home\'s walls, rooms and pieces are listened to, a hidden level\'
     const asked = repaints.count;
     home.addWall(new Wall(0, 0, 10, 0, 20, 250));
     home.addRoom(new Room(pageArray(page, [[0, 0], [4, 0], [4, 4]].map((p) => pageArray(page, p)))));
-    home.setProperty(VegetationLayout.PROPERTY, 'sparse 5');
+    home.setProperty(VegetationLayout.PROPERTY, 'sparse 5 woody');
     home.getEnvironment().setGroundColor(0x112233);
     home.getCompass().setNorthDirection(Math.fround(1));
     assert.equal(repaints.count, asked, 'every listener removed');
@@ -441,7 +441,7 @@ test('S5: off draws nothing: the group is empty and every instance buffer of the
     assert.equal(vegetation.update('medium', true), false);
     assert.equal(meshesOf(vegetation).length, 0);
     // on again: the same garden
-    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED}`);
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
     vegetation.update('medium', true);
     assert.deepEqual(meshesOf(vegetation).map((mesh) => Array.from(mesh.instanceMatrix.array)), matrices);
   } finally {
@@ -607,6 +607,33 @@ test('S4.2: nothing is loaded at Low or Medium or with the plants off; at High e
     off.vegetation.dispose();
     kit.restore();
     off.restore();
+    loader.restore();
+  }
+});
+
+test('ruling GW-1: a grass-only setting draws tufts and flowers and no bush or tree, and asks for no model of the asset folder even at High; ticking woody draws them and asks', () => {
+  const loader = loaderStub();
+  const kit = setup({ property: `normal ${SEED}`, catalog: catalogOf(SPECS) });
+  try {
+    const { home, vegetation } = kit;
+    vegetation.update('high', true);
+    vegetation.update('high', true);
+    assert.equal(loader.calls.length, 0, 'no model asked for');
+    const info = vegetation.getInfo();
+    assert.equal(info.bushes + info.trees, 0);
+    assert.ok(info.tufts > 0 && info.flowers > 0);
+    assert.equal(info.models, 'procedural');
+    assert.equal(info.tufts, planOf(home, 'normal', 'high', SEED, false).filter((p) => p.kind === 'tuft').length);
+    assert.equal(vegetation.getCasterBounds(), null, 'nothing casts');
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
+    vegetation.update('high', true);
+    vegetation.update('high', true);
+    assert.equal(loader.calls.length, 4, 'the models are asked for now');
+    assert.ok(vegetation.getInfo().trees > 0 && vegetation.getInfo().bushes > 0);
+    assert.equal(vegetation.getInfo().tufts, info.tufts, 'the grass did not move');
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
     loader.restore();
   }
 });
