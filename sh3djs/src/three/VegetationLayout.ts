@@ -92,7 +92,7 @@ namespace VegetationLayout {
     /** The distance (cm) from a built polygon within which a bush keeps out of the equator quarter too (a bush's shadow at winter noon, ruling V17). */
     const BUSH_QUARTER_DISTANCE = 600;
     /** The widest margin of a tree: twice its greatest height. */
-    const TREE_MARGIN = 1300;
+    const TREE_MARGIN = 2 * KINDS.tree.maxHeight;
     /** The cosine of the half angle of the equator quarter. */
     const QUARTER_COSINE = Math.SQRT1_2;
     const SETTING = /^(off|sparse|normal|dense) ([1-9][0-9]*)$/;
@@ -190,10 +190,102 @@ namespace VegetationLayout {
         return [-Math.sin(north) * sign, Math.cos(north) * sign];
     }
 
-    /** Returns what the layout reads of a home: every wall, room and piece of furniture of every level, shown or hidden (section 3.1). */
+    /** The side of a cell of the grid on which the walls are drawn to find what they enclose (cm); a coarser one when the home is wider ({@link ENCLOSED_MAX_CELLS}). */
+    export const ENCLOSED_CELL = 25;
+    /** The gap (cm) added to a cell's half diagonal: walls that do not quite meet, up to twice this and more, still enclose. */
+    export const ENCLOSED_GAP = 10;
+    /** The most cells along a side of the grid. */
+    export const ENCLOSED_MAX_CELLS = 256;
+
+    /**
+     * Returns the area the walls enclose as rectangles (ruling T1-B, section 3.1): the walls are drawn on a grid over their bounds (a cell is a wall's when its centre is
+     * within its half diagonal and {@link ENCLOSED_GAP} of a wall), the outside is flooded from the border, and every cell the flood did not reach and that is no wall's
+     * is enclosed, one rectangle for each run of such cells in a row. A courtyard open on a side wider than the gap is not enclosed.
+     */
+    export function enclosedOf(walls: number[][][]): number[][][] {
+        if (walls.length === 0) {
+            return [];
+        }
+        const box = boxOf(walls);
+        const cell = Math.max(ENCLOSED_CELL, Math.max(box.maxX - box.minX, box.maxY - box.minY) / (ENCLOSED_MAX_CELLS - 2));
+        const radius = cell * Math.SQRT1_2 + ENCLOSED_GAP;
+        // a border all round, wider than the walls' reach, so that the flood goes round them
+        const pad = Math.ceil(radius / cell) + 1;
+        const left = box.minX - pad * cell;
+        const top = box.minY - pad * cell;
+        const columns = Math.ceil((box.maxX - box.minX) / cell) + 2 * pad;
+        const rows = Math.ceil((box.maxY - box.minY) / cell) + 2 * pad;
+        const wall: boolean[] = [];
+        for (let k = 0; k < columns * rows; k++) {
+            wall.push(false);
+        }
+        for (const polygon of walls) {
+            let minX = Infinity;
+            let minY = Infinity;
+            let maxX = -Infinity;
+            let maxY = -Infinity;
+            for (const point of polygon) {
+                minX = Math.min(minX, point[0]);
+                minY = Math.min(minY, point[1]);
+                maxX = Math.max(maxX, point[0]);
+                maxY = Math.max(maxY, point[1]);
+            }
+            const lastColumn = Math.min(columns - 1, Math.floor((maxX + radius - left) / cell));
+            const lastRow = Math.min(rows - 1, Math.floor((maxY + radius - top) / cell));
+            for (let column = Math.max(0, Math.floor((minX - radius - left) / cell)); column <= lastColumn; column++) {
+                for (let row = Math.max(0, Math.floor((minY - radius - top) / cell)); row <= lastRow; row++) {
+                    const gap = clearance(left + (column + 0.5) * cell, top + (row + 0.5) * cell, [polygon]);
+                    if (gap <= radius) {
+                        wall[row * columns + column] = true;
+                    }
+                }
+            }
+        }
+        const outside: boolean[] = wall.slice();
+        const pending: number[] = [];
+        const reach = (column: number, row: number): void => {
+            if (column >= 0 && column < columns && row >= 0 && row < rows && !outside[row * columns + column]) {
+                outside[row * columns + column] = true;
+                pending.push(row * columns + column);
+            }
+        };
+        reach(0, 0);
+        while (pending.length > 0) {
+            const at = pending.pop() as number;
+            const column = at % columns;
+            const row = (at - column) / columns;
+            reach(column - 1, row);
+            reach(column + 1, row);
+            reach(column, row - 1);
+            reach(column, row + 1);
+        }
+        const rectangles: number[][][] = [];
+        for (let row = 0; row < rows; row++) {
+            let start = -1;
+            for (let column = 0; column <= columns; column++) {
+                const enclosed = column < columns && !outside[row * columns + column];
+                if (enclosed && start < 0) {
+                    start = column;
+                } else if (!enclosed && start >= 0) {
+                    rectangles.push(rect(left + start * cell, top + row * cell, left + column * cell, top + (row + 1) * cell));
+                    start = -1;
+                }
+            }
+        }
+        return rectangles;
+    }
+
+    /** Returns the corners of a rectangle. */
+    function rect(x0: number, y0: number, x1: number, y1: number): number[][] {
+        return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    }
+
+    /** Returns what the layout reads of a home: every wall, room and piece of furniture of every level, shown or hidden, then the area the walls enclose (section 3.1). */
     export function inputOf(home: Home): Input {
         const built: number[][][] = [];
+        const walls: number[][][] = [];
         for (const wall of home.getWalls()) {
+            walls.push(wall.getPoints());
             built.push(wall.getPoints());
         }
         for (const room of home.getRooms()) {
@@ -201,6 +293,10 @@ namespace VegetationLayout {
         }
         for (const piece of home.getFurniture()) {
             built.push(piece.getPoints());
+        }
+        // what the walls enclose is built too (ruling T1-B), whether or not a room was drawn there
+        for (const area of enclosedOf(walls)) {
+            built.push(area);
         }
         return {built: built, ground: groundOf(home.getEnvironment()), equator: equatorOf(home.getCompass())};
     }

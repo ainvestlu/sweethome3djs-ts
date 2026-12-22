@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../support/core.mjs';
 
 const page = loadCore({ three: true });
-const { VegetationLayout, Home, Wall, Room, Level, HomeTexture, CatalogTexture, URLContent, HomePieceOfFurniture, HomeFurnitureGroup, CatalogPieceOfFurniture } = page;
+const { VegetationLayout, Home, Wall, Room, Level, HomeTexture, CatalogTexture, URLContent, HomePieceOfFurniture, HomeFurnitureGroup, CatalogPieceOfFurniture, HomeDoorOrWindow, CatalogDoorOrWindow } = page;
 const { KINDS, DENSITY } = VegetationLayout;
 const KIND_LIST = ['tuft', 'flower', 'bush', 'tree'];
 
@@ -204,7 +204,7 @@ test('S3.3: plan twice on the same input gives equal arrays; another seed anothe
 
 test('S3.3: every plant is outside every built polygon, at least its margin from each (25, 50, 150, 2 x height) and within 1800 / 1400 of B, on a house with a room and pieces', () => {
   const input = plain(VegetationLayout.inputOf(houseOf()));
-  assert.equal(input.built.length, 4 + 1 + 3);
+  assert.ok(input.built.length >= 4 + 1 + 3, 'the walls, the room, the pieces, and what the walls enclose (ruling T1-B)');
   const box = boxOf(input.built);
   assert.equal(box.maxX >= 1350, true, 'the piece outside is in B');
   for (const seed of [1, 2, 3]) {
@@ -389,25 +389,25 @@ test('Review Focus 2, ruling V1: a wall added inside B\'s corner area removes on
   // the house is four thin walls round an open floor, so that the plants round and inside it are there to be removed
   const house = [rect(0, 0, 1000, 20), rect(980, 0, 1000, 800), rect(0, 780, 1000, 800), rect(0, 0, 20, 800)];
   let removed = 0;
-  for (const seed of [4, 5, 6]) {
-  const before = planOf(inputOf(house), seed, 'sparse', 'high');
-  // a 200 cm wall touching the house's corner, inside B (its points are inside the box of the house)
-  const wall = rect(20, 20, 520, 40);
-  const after = planOf(inputOf([...house, wall]), seed, 'sparse', 'high');
-  assert.ok(before.length > 100);
-  const keyOf = (p) => `${p.kind} ${p.x} ${p.y} ${p.height}`;
-  const kept = new Set(after.map(keyOf));
-  const previous = new Set(before.map(keyOf));
-  assert.ok(after.every((p) => previous.has(keyOf(p))), 'nothing appears');
-  for (const p of before) {
-    const margin = p.kind === 'tree' ? 2 * p.height : KINDS[p.kind].margin;
-    const gap = distanceToBuilt([wall], p.x, p.y);
-    if (gap > 1300) {
-      assert.ok(kept.has(keyOf(p)), `${p.kind} at ${p.x},${p.y} stays`);
-    } else if (!kept.has(keyOf(p))) {
-      assert.ok(gap < Math.max(margin, p.kind === 'bush' ? 600 : 0) || contains(wall, p.x, p.y), `${p.kind} removed at ${gap}`);
-      removed++;
-    }
+  for (const seed of [4, 5, 6, 7, 8]) {
+    const before = planOf(inputOf(house), seed, 'sparse', 'high');
+    // a 200 cm wall touching the house's corner, inside B (its points are inside the box of the house)
+    const wall = rect(20, 20, 220, 40);
+    const after = planOf(inputOf([...house, wall]), seed, 'sparse', 'high');
+    assert.ok(before.length > 100);
+    const keyOf = (p) => `${p.kind} ${p.x} ${p.y} ${p.height}`;
+    const kept = new Set(after.map(keyOf));
+    const previous = new Set(before.map(keyOf));
+    assert.ok(after.every((p) => previous.has(keyOf(p))), 'nothing appears');
+    for (const p of before) {
+      const margin = p.kind === 'tree' ? 2 * p.height : KINDS[p.kind].margin;
+      const gap = distanceToBuilt([wall], p.x, p.y);
+      if (gap > 1300) {
+        assert.ok(kept.has(keyOf(p)), `${p.kind} at ${p.x},${p.y} stays`);
+      } else if (!kept.has(keyOf(p))) {
+        assert.ok(gap < Math.max(margin, p.kind === 'bush' ? 600 : 0) || contains(wall, p.x, p.y), `${p.kind} removed at ${gap}`);
+        removed++;
+      }
   }
   }
   assert.ok(removed > 0, 'the wall does remove some');
@@ -453,6 +453,13 @@ test('S3.1: inputOf takes every wall, room and piece (doors, groups) of every le
   const room = roomOf(0, 0, 100, 100);
   home.addRoom(room);
   room.setLevel(basement);
+  const upstairs = roomOf(2000, 0, 2100, 100);
+  home.addRoom(upstairs);
+  upstairs.setLevel(hidden);
+  const door = new HomeDoorOrWindow(new CatalogDoorOrWindow('Window', null, null, 100, 20, 120, 0, true, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false));
+  door.setX(2500);
+  door.setY(500);
+  home.addPieceOfFurniture(door);
   const piece = pieceOf(500, 500);
   home.addPieceOfFurniture(piece);
   piece.setLevel(hidden);
@@ -466,12 +473,63 @@ test('S3.1: inputOf takes every wall, room and piece (doors, groups) of every le
   home.addPieceOfFurniture(group);
   hidden.setViewable(false);
   const input = plain(VegetationLayout.inputOf(home));
-  assert.equal(input.built.length, 5, 'wall, room, piece, hidden piece, group');
+  assert.equal(input.built.length, 7, 'wall, a basement room, a room on a hidden level, door, piece, hidden piece, group');
   assert.deepEqual(input.built[0].map((p) => p.map(Math.round)), plain(wall.getPoints()).map((p) => p.map(Math.round)));
-  assert.deepEqual(input.built[2], plain(piece.getPoints()));
-  assert.deepEqual(input.built[4], plain(group.getPoints()));
-  assert.ok(input.built[4].some((p) => p[0] > 1700), 'the group covers its pieces');
+  assert.deepEqual(input.built[1], plain(room.getPoints()));
+  assert.deepEqual(input.built[2], plain(upstairs.getPoints()));
+  assert.deepEqual(input.built[3], plain(door.getPoints()));
+  assert.deepEqual(input.built[4], plain(piece.getPoints()));
+  assert.deepEqual(input.built[6], plain(group.getPoints()));
+  assert.ok(input.built[6].some((p) => p[0] > 1700), 'the group covers its pieces');
   assert.equal(input.ground, 'bare', 'the default ground colour of a home');
   assert.equal(Math.round(input.equator[1]), 1);
   assert.equal(Math.round(input.equator[0]) === 0, true);
+});
+
+// ----- what the walls enclose (ruling T1-B)
+
+/** A home of the walls given as [x0, y0, x1, y1] of 20 cm, nothing else; the ground green. */
+function wallsOf(segments) {
+  const home = new Home();
+  home.getEnvironment().setGroundColor(0x40A040);
+  for (const [x0, y0, x1, y1] of segments) {
+    home.addWall(new Wall(x0, y0, x1, y1, 20, 250));
+  }
+  return home;
+}
+const SQUARE = [[0, 0, 1000, 0], [1000, 0, 1000, 800], [1000, 800, 0, 800], [0, 800, 0, 0]];
+/** The plants of the seeds that stand within the rectangle. */
+const insideOf = (home, [x0, y0, x1, y1], seeds = [1, 2, 3, 4]) => seeds.flatMap((seed) => planOf(plain(VegetationLayout.inputOf(home)), seed, 'dense', 'high')).filter((p) => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1);
+
+test('ruling T1-B, S3.1: a home of walls with no room grows nothing inside the walls, and still grows its garden outside', () => {
+  const home = wallsOf(SQUARE);
+  assert.deepEqual(insideOf(home, [-10, -10, 1010, 810]), []);
+  assert.ok(planOf(plain(VegetationLayout.inputOf(home)), 1, 'dense', 'high').length > 1000);
+  // walls that do not quite meet (a gap of 20 cm at a corner) still enclose
+  const gap = wallsOf([[0, 0, 1000, 0], [1000, 0, 1000, 800], [1000, 800, 0, 800], [0, 780, 0, 0]]);
+  assert.deepEqual(insideOf(gap, [-10, -10, 1010, 810]), []);
+  // the enclosed area is built polygons: what grows round the walls keeps its margin from it
+  const input = plain(VegetationLayout.inputOf(home));
+  assert.ok(input.built.length > 4);
+  assert.ok(input.built.slice(4).every((polygon) => polygon.length === 4));
+});
+
+test('ruling T1-B, S3.1: a U of three walls (the courtyard open on a side 400 cm wide) still grows plants inside; a home with a room and no walls is as before', () => {
+  const u = wallsOf([[0, 0, 0, 800], [0, 800, 1000, 800], [1000, 800, 1000, 0], [0, 0, 300, 0], [700, 0, 1000, 0]]);
+  assert.ok(insideOf(u, [60, 60, 940, 740]).length > 50, 'the courtyard is garden');
+  const room = new Home();
+  room.getEnvironment().setGroundColor(0x40A040);
+  room.addRoom(roomOf(0, 0, 1000, 800));
+  const input = plain(VegetationLayout.inputOf(room));
+  assert.equal(input.built.length, 1, 'a room alone adds nothing');
+  assert.deepEqual(insideOf(room, [0, 0, 1000, 800]), []);
+  // a home with no walls at all
+  assert.equal(plain(VegetationLayout.inputOf(new Home())).built.length, 0);
+});
+
+test('ruling T1-B: a house larger than the grid (150 m wide) is still closed, with a coarser grid', () => {
+  const home = wallsOf([[0, 0, 15000, 0], [15000, 0, 15000, 3000], [15000, 3000, 0, 3000], [0, 3000, 0, 0]]);
+  const input = plain(VegetationLayout.inputOf(home));
+  assert.ok(input.built.length > 4 && input.built.length < 400);
+  assert.deepEqual(insideOf(home, [-10, -10, 15010, 3010], [1]), []);
 });

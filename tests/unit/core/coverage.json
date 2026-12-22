@@ -8944,16 +8944,16 @@
   },
   "sh3djs/src/three/VegetationLayout.ts": {
     "lines": {
-      "covered": 397,
-      "total": 397
+      "covered": 493,
+      "total": 493
     },
     "branches": {
-      "covered": 107,
-      "total": 107
+      "covered": 138,
+      "total": 138
     },
     "functions": {
-      "covered": 20,
-      "total": 20
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {

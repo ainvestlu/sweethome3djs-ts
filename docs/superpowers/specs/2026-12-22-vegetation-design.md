@@ -49,6 +49,11 @@ L§10).
   garden at once around the origin.
 - **The ground is flat at 0** (Sweet Home 3D has no terrain): every plant stands at y = 0. A basement level's rooms are built polygons, so
   nothing grows over the holes `Ground3D` cuts for them.
+- **What the walls enclose is built** (T1-B): a home drawn with walls and no room grows nothing inside them. The walls of every level are drawn on a
+  grid of 25 cm cells over their bounds (a coarser grid when the home is wider than 256 cells), a cell counting as wall when its centre is within
+  its half diagonal plus 10 cm of a wall (walls that do not quite meet, up to about 50 cm apart, still close); the outside is flooded from the
+  border, and every cell neither reached nor a wall's is enclosed: one more built rectangle for each run of such cells in a row, added to the
+  polygons of `inputOf` (so B is unchanged). A courtyard open on a side wider than that gap is not enclosed and grows plants.
 - **Every room is excluded**, whatever its level and ceiling: a terrace, a patio or a garden drawn as a room keeps exactly what the user put
   on it (V-E).
 
@@ -114,7 +119,7 @@ The owner judges roof overhangs over windows by the sun's shadows. The generated
 
 | Geometry | Built of | Triangles | Colours (sRGB) |
 |---|---|---|---|
-| tuft | 7 blades round the centre, each leaning out 15° to 35°, 0.7 to 1.0 high, 0.08 wide at the base, 3 segments: two quads and a tip; within 0.35 of the axis | 35 | #2e4a1b at the base to #86a84e at the tip |
+| tuft | 7 blades round the centre, each drawn leaning out 15° to 35°, 0.7 to 1.0 high, 0.08 wide at the base, 3 segments: two quads and a tip; the whole tuft is then scaled across so that no point is farther than 0.35 from the axis, which wins over the lean (T1-E): the leans come out about 11° to 18°, the base about 0.053 wide and the blades 0.89 to 1.0 high | 35 | #2e4a1b at the base to #86a84e at the tip |
 | flower stems | 5 stems of one segment and a tip, 0.6 to 1.0 high | 15 | #3c5a24 |
 | flower heads | a 5-triangle fan, 0.08 across, at each stem's top | 25 | white (the instance colour gives the patch's: #f5f1e6, #f2c94c, #a77bd8 or #d9534f, by the patch node's hash) |
 | bush | an icosphere subdivided twice (162 vertices), half-width 0.6, radii moved ±15 % by the fixed hash, cut flat at y = 0 | 320 | #355626 at the bottom to #6a8a3c on top, ±8 % per vertex |
@@ -174,7 +179,7 @@ Without the asset folder, nothing of it is asked for.
   home with it off, on llvmpipe: a frame at Low at most 1.15 ×, at Medium at most 1.25 ×; High reported, with and without the asset models.
   Above a budget the quality's caps are lowered (tufts first, then flowers) until it holds; each change is listed. No program is compiled
   while the camera moves; no graphics memory is left after 50 openings and closings.
-- The layout: one spatial index of the built polygons (500 cm cells, each polygon's box widened by its kind's largest margin), so a candidate
+- The layout: a spatial index of the built polygons for each kind (500 cm cells, each polygon's box widened by its kind's largest margin), so a candidate
   meets only the polygons near it. The large home's layout is reported in milliseconds; the e2e check fails above 1 000 ms.
 
 ## 7. Tests
