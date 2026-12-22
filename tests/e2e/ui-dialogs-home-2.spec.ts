@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import { takeCspReports } from './support/reports';
 import {
-  cancelButton, chooseMenuItem, closeButton, closeDialog, closeWithX, dialogByTitle, expectFields, expectNothingOpen, expectShown, expectSteppers, expectTexts, fieldByLabel, homeModified, labelOf, markUnmodified, okButton, openUi,
+  cancelButton, chooseMenuItem, closeButton, closeDialog, closeWithX, dialogByTitle, dialogImage, expectFields, expectNothingOpen, expectShown, expectSteppers, expectTexts, fieldByLabel, homeModified, labelOf, markUnmodified, okButton, openUi,
   plan, planPoint, popupMenu, toolbarButton, toolbarButtonStarting, view3D, type Dialog,
 } from './support/ui';
 
@@ -118,7 +118,7 @@ test('About fields', async () => {
   await expectShown(dialog.getByText('Version 7.5.2 JS'), 'the version');
   await expectShown(dialog.getByText('Distributed under'), 'the licence line');
   // the logo
-  const logo = dialog.locator('img');
+  const logo = dialogImage(dialog);
   await expectShown(logo, 'the logo');
   expect(await logo.evaluate((image) => image instanceof HTMLImageElement && image.naturalWidth > 0), 'the logo loaded').toBe(true);
   // every link, each with its address

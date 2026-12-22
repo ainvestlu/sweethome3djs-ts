@@ -6,6 +6,7 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { fixtureBytes, zipOf } from './support/home-fixture';
 import { LOW, nextFrames, setCamera, setLightingSettings, setSkyClock, type Place } from './support/scene-page';
@@ -32,8 +33,11 @@ let context: BrowserContext;
 let page: Page;
 let guards: Guards;
 const answers: string[] = [];
+/** Puts the run's data/ back as this file found it (the preferences file the page writes included): the other specs share it. */
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale }) => {
+  restoreData = snapshotDataDir();
   context = await browser.newContext({ baseURL, locale, viewport: { width: 700, height: 632 } });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -55,6 +59,7 @@ test.beforeAll(async ({ browser, baseURL, locale }) => {
 
 test.afterAll(async () => {
   await context.close();
+  restoreData();
 });
 
 const vegetation = async (): Promise<Counts> => {

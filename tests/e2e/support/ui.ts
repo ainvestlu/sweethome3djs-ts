@@ -365,16 +365,15 @@ export interface ButtonLabels { readonly ok: string; readonly cancel: string; re
 
 /** The dialog's own chrome: its close "×" and its buttons (OK and Cancel unless `labels` says otherwise), each shown. */
 export async function expectDialogChrome(dialog: Dialog, labels: ButtonLabels = { ok: 'OK', cancel: 'Cancel' }): Promise<void> {
-  const close = dialog.locator('.dialog-close-button');
+  const close = closeButton(dialog);
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
-  for (const [text, selector] of [[labels.ok, '.dialog-ok-button'], [labels.cancel, '.dialog-cancel-button']] as const) {
-    const button = dialog.locator(selector);
+  for (const [text, button] of [[labels.ok, okButton(dialog)], [labels.cancel, cancelButton(dialog)]] as const) {
     await expectShown(button, `the ${text} button`);
     await expect(button).toHaveText(text);
   }
   if (labels.middle !== undefined) {
-    const middle = dialog.locator('.dialog-buttons button').filter({ hasText: labels.middle });
+    const middle = dialogButtons(dialog).filter({ hasText: labels.middle });
     await expectShown(middle, `the ${labels.middle} button`);
     await expect(middle).toHaveText(labels.middle);
   }
@@ -383,6 +382,11 @@ export async function expectDialogChrome(dialog: Dialog, labels: ButtonLabels = 
 /** Asserts the dialog's chrome and, for every field of `fields`, that its label is shown, that it shows its starting value (shown first) and that it is enabled or disabled as listed. */
 export async function expectFields(dialog: Dialog, fields: readonly Field[]): Promise<void> {
   await expectDialogChrome(dialog);
+  await expectFieldList(dialog, fields);
+}
+
+/** As `expectFields`, without the dialog's chrome (a wizard has no OK and Cancel). */
+export async function expectFieldList(dialog: Dialog, fields: readonly Field[]): Promise<void> {
   for (const [label, occurrence, start, state] of fields) {
     await expectShown(labelOf(dialog, label, occurrence), `the label "${label}" (${occurrence})`);
     const field = fieldByLabel(dialog, label, occurrence);
@@ -656,4 +660,123 @@ export function homeList(dialog: Dialog): Locator {
 /** The `index`th element (from 0) of a list of equal controls (a colour tile, a material). */
 export function itemAt(list: Locator, index: number): Locator {
   return list.nth(index);
+}
+
+/** The picture a dialog shows (the logo of About): its only `<img>`. */
+export function dialogImage(dialog: Dialog): Locator {
+  return dialog.locator('img');
+}
+
+/** The choices of a drop-down list (its `<option>` elements). */
+export function optionsOf(select: Locator): Locator {
+  return select.locator('option');
+}
+
+// The wizards (JSWizardDialog in toolkit.js; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
+// of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Close".
+
+/** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Close"). */
+export function wizardButtons(dialog: Dialog): { back: Locator; next: Locator; cancel: Locator } {
+  return { back: dialog.locator('.wizard-back-button'), next: dialog.locator('.wizard-next-button'), cancel: dialog.locator('.wizard-cancel-button') };
+}
+
+/** The step panel the page marks with the attribute `name` (`scaleStep`). */
+export function wizardPanel(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`[${name}]`);
+}
+
+/** What the wizard shows of its current step: the area of the step view (the panels that are not the current one are not displayed, so their texts are not part of it). */
+export function wizardStepView(dialog: Dialog): Locator {
+  return dialog.locator('[stepView]');
+}
+
+/** The picture of the wizard's left band. */
+export function wizardStepIcon(dialog: Dialog): Locator {
+  return dialog.locator('[stepIcon] img');
+}
+
+/** The pictures (`<img>`) of the step panel `name`. */
+export function wizardImages(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`[${name}] img`);
+}
+
+/** The tiled preview the texture wizard's attributes step draws (a block whose background is the image, `backgroundImage` of its inline style). */
+export function wizardTexturePreview(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`[${name}] [preview] div`);
+}
+
+/** The canvases of the step panel `name`. */
+export function wizardCanvases(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`[${name}] canvas`);
+}
+
+/** The element of the step panel `name` that the page marks with the attribute `mark` (the zoom buttons of the background image wizard: `previewZoomIn`). */
+export function wizardMark(dialog: Dialog, name: string, mark: string): Locator {
+  return dialog.locator(`[${name}] [${mark}]`);
+}
+
+/** Asserts a picture is shown and loaded (its natural width is above 0). */
+export async function expectImageLoaded(image: Locator, what: string): Promise<void> {
+  await expectShown(image, what);
+  await expect.poll(() => image.evaluate((element) => element instanceof HTMLImageElement && element.naturalWidth > 0), `${what} is loaded`).toBe(true);
+}
+
+/**
+ * Asserts the wizard's buttons: the "x" and "Close" are shown and enabled, "< Go back" and the Next button (its text is "Continue >", or "Finish" on the last step) are shown
+ * and enabled or disabled as given.
+ */
+export async function expectWizardButtons(dialog: Dialog, back: 'on' | 'off', next: 'on' | 'off', nextText: 'Continue >' | 'Finish'): Promise<void> {
+  const buttons = wizardButtons(dialog);
+  const close = closeButton(dialog);
+  await expectShown(close, 'the close button');
+  await expect(close).toHaveText('\u00d7');
+  for (const [name, button, text, state] of [['Back', buttons.back, '< Go back', back], ['Next', buttons.next, nextText, next], ['Cancel', buttons.cancel, 'Close', 'on']] as const) {
+    await expectShown(button, `the ${name} button`);
+    await expect(button, `${name} text`).toHaveText(text);
+    if (state === 'on') await expect(button, `${name} is enabled`).toBeEnabled();
+    else await expect(button, `${name} is disabled`).toBeDisabled();
+  }
+}
+
+/**
+ * Asserts the wizard shows the step panel `current` and none of the other `panels`, that its step icon (`icon`, a file name) is loaded, and that the step view reads `text`
+ * (the text a user reads there, line breaks as spaces).
+ */
+export async function expectWizardStep(dialog: Dialog, current: string, panels: readonly string[], icon: string, text: string): Promise<void> {
+  for (const name of panels) {
+    if (name === current) await expectShown(wizardPanel(dialog, name), `the ${name} panel`);
+    else await expect(wizardPanel(dialog, name), `the ${name} panel is hidden`).toBeHidden();
+  }
+  const image = wizardStepIcon(dialog);
+  await expectImageLoaded(image, 'the step icon');
+  await expect(image).toHaveAttribute('src', new RegExp(`/${icon}$`));
+  await expect(wizardStepView(dialog)).toHaveText(text, { useInnerText: true });
+}
+
+/** Clicks `button` (which opens the browser's file chooser) and gives the chooser `files`. */
+export async function chooseFiles(page: Page, button: Locator, ...files: { name: string; mimeType: string; buffer: Buffer }[]): Promise<void> {
+  await expectShown(button, 'the choose button');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button.click()]);
+  await chooser.setFiles(files);
+}
+
+/** What a canvas shows, as the data URL of its bitmap (the page's own drawing: to tell a redraw from none, never to judge it). */
+export function canvasBitmap(canvas: Locator): Promise<string> {
+  return canvas.evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) throw new Error('not a canvas');
+    return element.toDataURL();
+  });
+}
+
+/** The width of a canvas in its own units (`canvas.width`, which the background image wizard's zoom buttons double and halve). */
+export function canvasWidth(canvas: Locator): Promise<number> {
+  return canvas.evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) throw new Error('not a canvas');
+    return element.width;
+  });
+}
+
+/** The turn buttons of the furniture wizard's orientation step and the one that resets the orientation. */
+export function rotationButtons(dialog: Dialog): { left: Locator; right: Locator; up: Locator; down: Locator; reset: Locator } {
+  return { left: dialog.locator('button[turnLeft]'), right: dialog.locator('button[turnRight]'), up: dialog.locator('button[turnUp]'), down: dialog.locator('button[turnDown]'), reset: dialog.locator('button[defaultOrientation]') };
 }

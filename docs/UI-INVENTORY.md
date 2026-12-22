@@ -5,6 +5,12 @@ Every control of the editor page, grouped by place, with the test that reaches i
 A control is found by what the user sees (tooltip, role, label, header text, placeholder); the few class names and ids the tests need
 are read only in `tests/e2e/support/ui.ts`. A change to a row here is a change to the page: the restyle keeps every row.
 
+**Using this document at the restyle.** The tests are `tests/e2e/ui-*.spec.ts` (15 files, 69 tests); each row below names its exact test, and no control is
+listed without one. They check what a user sees and does (labels, tooltips, which control is shown or disabled, what a click changes), never a colour, a size or a
+position, so a restyle that keeps every control passes them **unedited**. A test that fails after the restyle means a control was lost, renamed or moved out of reach:
+restore it. A test is never edited, weakened or skipped to make the restyle pass. A control the restyle **adds** gets its row here and its test in the same
+commit. A page defect found while writing a test is not fixed by it: it is listed in "Defects found" at the end.
+
 ## Toolbar
 
 Tests: `tests/e2e/ui-toolbar.spec.ts` ("toolbar order and tooltips", "toolbar states with nothing selected", "toolbar states with a wall selected",
@@ -569,7 +575,7 @@ Reached by: the toolbar button "Edit preferences". Tests: "preferences fields"; 
 | Select | Language: | English; 19 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Select | Unit: | Centimeter; 7 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Select | Currency: | Ignore prices; 157 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
-| Checkbox | Use sales tax | unchecked | only once a currency is chosen (EUR enables it) | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Use sales tax (`localization_en_US.json:27` overrides `localization.json:956`, "Use VAT", for en-US) | unchecked | only once a currency is chosen (EUR enables it) | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Visible, under "3D navigation arrows:" | unchecked (occurrence 0) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Enabled, under "Selection and editing in 3D view:" / "Aerial view centered on selection:" / "Select visitor in plan at 3D move:" / "Magnetism:" | unchecked / checked / checked / checked (occurrences 0 to 3) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Visible, under "Grid:" | checked (occurrence 2) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
@@ -596,7 +602,7 @@ Reached by: right-click in the 3D view, "Modify 3D view...". Tests: "3D view fie
 | Radio | Color: (ground) | checked (occurrence 0) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
 | Radio | Texture: (ground) | unchecked (occurrence 0) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
 | Button | ground colour button, ground texture button | shown; open the pickers (Pickers below) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
-| Checkbox | Background image | unchecked | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Checkbox | Background image visible in 3D view (shown on two lines; the test finds it by its first line, "Background image") | unchecked | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
 | Radio | Color: / Texture: (sky) | checked / unchecked (occurrence 1) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
 | Button | sky colour button, sky texture button | shown; open the pickers | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
 | Slider | Light brightness: (Dark ... Bright) | 208 | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
@@ -676,8 +682,97 @@ Tests: `tests/e2e/ui-dialogs-home-4.spec.ts` (points of view, level), `-5` (file
 | Delete the texture? | browser confirm "Do you really want to delete the selected imported texture? The deleted texture won't appear in the list anymore." | OK deletes, Cancel keeps | Delete... in the texture picker | ui-dialogs-home-3: "texture delete asks" |
 | File is not a home | dialog "Error": `Can't open home "<file>"` and the reason; the only button Close | Close, x | Open from this computer with a non-home file; the home stays | ui-dialogs-home-5: "failed open asks" |
 
+## Wizards
+
+Tests: `tests/e2e/ui-wizards.spec.ts` (background image, texture) and `ui-wizards-2.spec.ts` (furniture). A wizard is the page's `JSWizardDialog` (`toolkit.js`): a title,
+the close "x", a picture band on the left (the step icon, loaded in every step), one step panel at a time and three buttons: "< Go back", "Continue >" (on the last step
+"Finish") and "Close", which is the wizard's Cancel (D2). The title is the same in every step. Each test reads the whole text the step shows, proves each field shown
+before reading it, opens the wizard, goes through every step, goes Back once, then cancels ("Close", or the "x" in one test), and reads the home and both catalogues back
+unchanged (`isModified` false included). Cancel tests type into the fields an OK would apply. Finish is in `import-furniture*.spec.ts`. Sizes read in cm (the page's unit here).
+Back is disabled on the first step of every wizard; "Close" is always enabled.
+
+### Background image wizard: plan menu "Import background image..." (empty space, wall, room, piece) / "Modify background image..." (with an image)
+
+Title "Background image wizard". Tests: `ui-wizards: "background image wizard steps"` (import, from the menu on empty space), `ui-wizards: "background image wizard modify steps"` (modify, the image set by the setup).
+
+| Step | Control | Label (en-US) | Starts as | Enabled when | Test |
+|---|---|---|---|---|---|
+| 1 | Text | "To choose an image, drag and drop an image in the frame shown below or click on the button Choose image (supported formats: BMP, JPEG, GIF, PNG)." (import); "Change the image to display as plan background if necessary." (once an image is chosen, and in modify) | shown | | "background image wizard steps"; "background image wizard modify steps" |
+| 1 | Button | Choose image... (import) / Change image... (after a choice, and in modify) | shown | always (opens the browser's file chooser) | "background image wizard steps"; "background image wizard modify steps" |
+| 1 | Picture | the chosen image | loaded after a choice (in modify: the home's image) | | "background image wizard steps"; "background image wizard modify steps" |
+| 1 | Button | < Go back | disabled | never on this step | "background image wizard steps"; "background image wizard modify steps" |
+| 1 | Button | Continue > | disabled (import), enabled (modify) | once an image is chosen | "background image wizard steps"; "background image wizard modify steps" |
+| 2 | Text | "Define the scale of the image, by moving the end points of the drawn line in the image below, and entering the length of this line in the real life, at the current unit. You may use the zoom buttons or enlarge the size of this wizard to view the image at a larger size." | shown | | "background image wizard steps"; "background image wizard modify steps" |
+| 2 | Number | Length of drawn line (cm): | empty (import), 100 (modify: the image's scale), with "+" and "-" steppers | always | "background image wizard steps"; "background image wizard modify steps" |
+| 2 | Picture | the image with the drawn line | shown; dragging an end point of the line redraws it | always | "background image wizard steps" |
+| 2 | Zoom | zoom in, zoom out (two controls without a name or tooltip, D3; icons plan-zoom-in, plan-zoom-out) | shown; zoom in doubles the picture's width, zoom out halves it | always | "background image wizard steps" |
+| 2 | Button | < Go back | enabled | always | "background image wizard steps"; "background image wizard modify steps" |
+| 2 | Button | Continue > | disabled (import) | once a length is typed (clearing it afterwards leaves it enabled: the field keeps its last value) | "background image wizard steps" |
+| 3 | Text | "Define the origin of the image in plan, by clicking at its location in the image below or by changing the values of X and Y." | shown | | "background image wizard steps"; "background image wizard modify steps" |
+| 3 | Number | X (cm):, Y (cm): | 0 and 0 (modify: the image's origin, 30 and 40), each with "+" and "-" steppers | always | "background image wizard steps"; "background image wizard modify steps" |
+| 3 | Picture | the image with the origin mark | shown; a click in it sets X and Y | always | "background image wizard steps" |
+| 3 | Zoom | zoom in, zoom out | as in step 2 | always | "background image wizard steps" |
+| 3 | Button | Finish (in place of Continue >), < Go back | enabled | always | "background image wizard steps"; "background image wizard modify steps" |
+| all | Button | Close (cancel) and the "x" | enabled; the home keeps no image (import) or its own image (modify) | always | "background image wizard steps" (Close); "background image wizard modify steps" (the "x") |
+
+### Texture wizard: toolbar "Import texture"; the texture picker's "Import..." and "Modify..."
+
+Title "Texture import wizard" (toolbar, Import...) or "Texture modification wizard" (Modify..., enabled in the picker for an imported texture only). Tests:
+`ui-wizards: "texture wizard steps"` (toolbar), `ui-wizards: "texture wizard from the picker"` (Import... opens the same wizard over the picker and Close returns to the picker; Modify... on an imported texture).
+
+| Step | Control | Label (en-US) | Starts as | Enabled when | Test |
+|---|---|---|---|---|---|
+| 1 | Text | "To create a texture, drag and drop an image in the frame shown below or click on the button Choose image (supported formats: BMP, JPEG, GIF, PNG)." (import); "Change the image used for the texture if necessary." (after a choice, and in modify) | shown | | "texture wizard steps"; "texture wizard from the picker" |
+| 1 | Button | Choose image... / Change image... | shown | always (opens the file chooser) | "texture wizard steps"; "texture wizard from the picker" |
+| 1 | Button | Find images... | shown (it opens a web page: the tests do not click it) | always | "texture wizard steps" |
+| 1 | Picture | the chosen image | loaded after a choice | | "texture wizard steps" |
+| 1 | Button | < Go back, Continue > | disabled, disabled (import); disabled, enabled (modify) | Continue > once an image is chosen | "texture wizard steps"; "texture wizard from the picker" |
+| 2 | Text | "If the following information isn't correct, update it. The width and the height of the texture should match the size of its image in real life." | shown | | "texture wizard steps"; "texture wizard from the picker" |
+| 2 | Text | Name: | the image's file name (texture); in modify the texture's name | always | "texture wizard steps"; "texture wizard from the picker" |
+| 2 | List | Category: Floor, Ground, Sky, Wall, User | User (modify: the texture's) | always | "texture wizard steps"; "texture wizard from the picker" |
+| 2 | Text | Creator: | empty | always | "texture wizard steps" |
+| 2 | Number | Width (cm):, Height (cm): | 20 and 20 (modify: 30 and 40), each with "+" and "-" steppers | always | "texture wizard steps"; "texture wizard from the picker" |
+| 2 | Picture | the texture tiled over a block | shown, its background image set | always | "texture wizard steps" |
+| 2 | Button | < Go back, Finish (in place of Continue >) | enabled | always | "texture wizard steps"; "texture wizard from the picker" |
+| all | Button | Close (cancel) | enabled; the textures catalogue has the same textures | always | "texture wizard steps"; "texture wizard from the picker" |
+
+### Furniture wizard: toolbar "Import furniture"; catalogue menu "Import furniture..." and "Modify furniture..." (a piece of the user's own)
+
+Title "Furniture import wizard" (toolbar and catalogue menu) or "Furniture modification wizard". Tests: `ui-wizards-2: "furniture wizard steps"` (toolbar, a piece for the home),
+`ui-wizards-2: "furniture wizard from the catalogue menu"` (a piece for the catalogue), `ui-wizards-2: "furniture wizard modify steps"` (the test first imports one piece through
+the wizard, to have one to modify; the page writes it to the dev server's data directory, which the spec puts back). Sizes read for a box of 100 x 20 x 50.
+
+| Step | Control | Label (en-US) | Starts as | Enabled when | Test |
+|---|---|---|---|---|---|
+| 1 | Text | "To choose the 3D model of the piece of furniture you want to import, drag and drop its file in the frame shown below or click on the button Choose model (supported formats: OBJ, DAE, KMZ, 3DS or a ZIP file containing a file of this type)." (import); "Change the 3D model of the piece of furniture if necessary." (after a choice, and in modify) | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 1 | Button | Choose model... / Change model... | shown | always (opens the file chooser) | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 1 | Picture | the model preview (3D canvas) | shown | always | "furniture wizard steps" |
+| 1 | Button | < Go back, Continue > | disabled, disabled (import); disabled, enabled (modify) | Continue > once a model is read | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 2 | Text | "Check the model is correctly oriented. If it isn't, make it turn with the arrows below until the front view matches to the front part of the piece. Hold the Shift key down while clicking on an arrow to rotate the model at smaller steps." and "If the model rendering looks incorrect, check the following check box to invert its displayed faces." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 2 | Picture | Perspective (3D canvas); Front view, Left view, Top view (three pictures, drawn a moment after the model is read) | shown, loaded | always | "furniture wizard steps" |
+| 2 | Buttons | turn left, turn right, turn up, turn down (arrow icons, no name until turned, D4); Reset to default orientation (tooltip) | shown; a turn shows the angle turned about its axis in its tooltip (-90°, 90°); Reset clears it | always | "furniture wizard steps"; "furniture wizard modify steps" (shown) |
+| 2 | Checkbox | Invert back and front faces | unchecked | always | "furniture wizard steps"; "furniture wizard modify steps" |
+| 2 | Checkbox | Hide model edges | unchecked | disabled for the test models (they have no edge colour) | "furniture wizard steps"; "furniture wizard modify steps" |
+| 3 | Text | "If the following information isn't correct, update it." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 3 | Text | Name: | the model's file name (box); in modify the piece's | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 3 | Checkbox | Add to catalog | unchecked; present only for a piece going to the home (toolbar) | always | "furniture wizard steps"; "furniture wizard from the catalogue menu" (absent) |
+| 3 | Text | Category: | empty and disabled (toolbar) until Add to catalog is ticked; "User" and enabled (catalogue menu, modify) | see Starts as | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 3 | Text | Creator: | empty | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 3 | Number | Width (cm):, Depth (cm):, Height (cm):, Elevation (cm): | 100, 20, 50, 0, each with "+" and "-" steppers; with Keep proportions the other sizes follow a typed width | always | "furniture wizard steps"; "furniture wizard modify steps" |
+| 3 | Checkbox | Keep proportions, Movable, Door or window, Staircase | checked, checked, unchecked, unchecked; ticking Door or window disables Movable | always | "furniture wizard steps"; "furniture wizard modify steps" |
+| 3 | Button | Color: (colour button) | shown; opens the "Furniture color" picker over the wizard, whose Cancel leaves the wizard as it was | always | "furniture wizard steps" |
+| 3 | Button | Clear color | shown | always | "furniture wizard steps"; "furniture wizard modify steps" |
+| 3 | Picture | the model preview | shown | always | "furniture wizard steps" |
+| 4 | Text | "The image below shows the icon used as piece icon in the catalog and the plan. If its angle of view isn't correct, make it turn with the mouse." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| 4 | Picture | the icon preview (3D canvas); turning it with the mouse is not asserted: a WebGL canvas cannot be read back and the wizard exposes no state of it | shown | always | "furniture wizard steps" |
+| 4 | Button | < Go back, Finish (in place of Continue >) | enabled | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| all | Button | Close (cancel) | enabled; the home and the catalogue are as they were | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+
 ## Defects found
 
 | # | Where | What | Reproduce |
 |---|---|---|---|
 | D1 | About dialog | the message string (`HomePane.about.message`, `sh3djs/resources/localization.json`) carries an inline `style` attribute; the page's CSP (`style-src 'self'`) blocks it (`style-src-attr`, raised by `lib/sweethome3d.min.js`), so the title loses its bold, large style. Each opening gives exactly 1 browser event and 1 console error ("Applying inline style violates ... 'style-src 'self''"), and the collector gets 1 report on the first opening only (the browser reports once). "About fields" waits for exactly those counts, matches each against that script, removes only those, and so fails on a second violation of any source or kind. Not fixed here. | open About; read the CSP reports |
+| D2 | Every wizard | the button that cancels reads "Close": `JSWizardDialog.appendButtons` (`sh3djs/src/toolkit.js`) takes its text from `InternalFrameTitlePane.closeButtonAccessibleName`, while the unused `WizardPane.cancelOption` says "Cancel", the word the other dialogs and desktop Sweet Home 3D use. It does cancel; the tests assert "Close". | open any wizard, read its last button |
+| D3 | Background image wizard, steps 2 and 3 | the zoom in and zoom out controls are `<div>`s with a background image: no text, no tooltip, no role, so a keyboard or screen reader user cannot reach them. | `[previewZoomIn]`, `[previewZoomOut]` in `JSViewFactory.createBackgroundImageWizardStepsView` |
+| D4 | Furniture wizard, step 2 | the four turn buttons have an empty `title` until they are used (the tooltip then shows only the angle), so they have no accessible name; the reset button has one. | `button[turnLeft]` etc. in `JSViewFactory.createImportedFurnitureWizardStepsView` |

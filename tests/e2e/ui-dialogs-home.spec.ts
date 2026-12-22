@@ -8,7 +8,7 @@ import { snapshotDataDir } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   cancelThenOk, chooseMenuItem, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts,
-  fieldByLabel, fieldByName, fieldValue, homeModified, labelOf, openUi, popupMenu, toolbarButton, view3D, type Dialog,
+  fieldByLabel, fieldByName, fieldValue, homeModified, labelOf, openUi, optionsOf, popupMenu, toolbarButton, view3D, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -76,10 +76,10 @@ test('preferences fields', async () => {
   expect(await fieldValue(fieldByName(dialog, 'icon-size-select'))).toBe('128\u00d7128');
   await expect(fieldByName(dialog, 'icon-size-select')).toBeEnabled();
   // the lists
-  await expect(fieldByLabel(dialog, 'Language:').locator('option')).toHaveCount(19);
-  await expect(fieldByLabel(dialog, 'Unit:').locator('option')).toHaveText(['Millimeter', 'Centimeter', 'Meter', 'Foot/Inch/Fraction', 'Inch/Fraction', 'Inch/Decimals', 'Foot/Decimals']);
-  await expect(fieldByLabel(dialog, 'Currency:').locator('option')).toHaveCount(157);
-  await expect(fieldByName(dialog, 'icon-size-select').locator('option')).toHaveText(['128\u00d7128', '256\u00d7256', '512\u00d7512', '1024\u00d71024']);
+  await expect(optionsOf(fieldByLabel(dialog, 'Language:'))).toHaveCount(19);
+  await expect(optionsOf(fieldByLabel(dialog, 'Unit:'))).toHaveText(['Millimeter', 'Centimeter', 'Meter', 'Foot/Inch/Fraction', 'Inch/Fraction', 'Inch/Decimals', 'Foot/Decimals']);
+  await expect(optionsOf(fieldByLabel(dialog, 'Currency:'))).toHaveCount(157);
+  await expect(optionsOf(fieldByName(dialog, 'icon-size-select'))).toHaveText(['128\u00d7128', '256\u00d7256', '512\u00d7512', '1024\u00d71024']);
   // the new walls' pattern (a choice panel) and the three number fields with their step buttons
   const pattern = fieldByLabel(dialog, 'New walls pattern in plan:');
   await expectShown(pattern, 'the new walls pattern');

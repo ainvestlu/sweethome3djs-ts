@@ -4,20 +4,18 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  answerDialog, buildSelectionHome, closeDialog, closeWithX, dialogBody, dialogByTitle, expectDialogChrome, expectNothingOpen, expectShown, markUnmodified, openUi, toolbarButton, watchNativeDialogs, type Dialog,
+  answerDialog, buildSelectionHome, closeDialog, closeWithX, dialogBody, dialogByTitle, expectDialogChrome, expectNothingOpen, expectShown, markUnmodified, openUi, toolbarButton, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-let expectNative: ReturnType<typeof watchNativeDialogs>;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
-  expectNative = watchNativeDialogs(page, guards);
   await buildSelectionHome(page);
 });
 
