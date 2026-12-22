@@ -9,7 +9,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { makeZip } from './support/zip';
+import { BOX_OBJ, EMPTY_OBJ, BROKEN_ZIP, boxZip, file } from './support/import-fixtures';
 
 interface PagePiece {
   getName(): string;
@@ -34,26 +34,6 @@ if (RUN_DIR === undefined || RUN_DIR === '') {
   throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
 }
 const DATA_DIR = path.join(RUN_DIR, 'data');
-
-/** A box 100 wide (x), 50 high (y) and 20 deep (z), in 8 vertices and 12 triangles, with the material "red". */
-const BOX_OBJ = [
-  'mtllib box.mtl',
-  'v -50 0 -10', 'v 50 0 -10', 'v 50 50 -10', 'v -50 50 -10', 'v -50 0 10', 'v 50 0 10', 'v 50 50 10', 'v -50 50 10',
-  'usemtl red',
-  'f 5 6 7', 'f 5 7 8', 'f 2 1 4', 'f 2 4 3', 'f 1 5 8', 'f 1 8 4',
-  'f 6 2 3', 'f 6 3 7', 'f 1 2 6', 'f 1 6 5', 'f 8 7 3', 'f 8 3 4', '',
-].join('\n');
-const BOX_MTL = 'newmtl red\nKd 0.8 0.1 0.1\n';
-const EMPTY_OBJ = '# no geometry\n';
-const BROKEN_ZIP = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(60, 0xff)]);
-
-function boxZip(): Buffer {
-  return makeZip([{ name: 'box.obj', data: Buffer.from(BOX_OBJ) }, { name: 'box.mtl', data: Buffer.from(BOX_MTL) }]);
-}
-
-function file(name: string, data: Buffer | string): { name: string; mimeType: string; buffer: Buffer } {
-  return { name, mimeType: 'application/octet-stream', buffer: typeof data === 'string' ? Buffer.from(data) : data };
-}
 
 test.describe.configure({ mode: 'serial' });
 

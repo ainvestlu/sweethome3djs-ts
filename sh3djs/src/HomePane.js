@@ -485,6 +485,23 @@ HomePane.prototype.createActions = function(home, preferences, controller) {
     }
   }
 
+  var furnitureCatalogController = controller.getFurnitureCatalogController();
+  if (furnitureCatalogController.getView() != null) {
+    // Actions of the catalogue's popup menu: Sweet Home 3D's keys IMPORT_FURNITURE and MODIFY_FURNITURE name the actions of the home, so these two are stored under
+    // their own names and take their label from the same resources
+    this.getActionMap()["IMPORT_FURNITURE_TO_CATALOG"] = new ResourceAction(preferences, HomePane, "IMPORT_FURNITURE", true,
+        furnitureCatalogController, "importFurniture");
+    var modifyCatalogFurnitureAction = new ResourceAction(preferences, HomePane, "MODIFY_FURNITURE", false,
+        furnitureCatalogController, "modifySelectedFurniture");
+    this.getActionMap()["MODIFY_CATALOG_FURNITURE"] = modifyCatalogFurnitureAction;
+    var updateModifyCatalogFurnitureAction = function() {
+        var selectedFurniture = furnitureCatalogController.getSelectedFurniture();
+        modifyCatalogFurnitureAction.setEnabled(selectedFurniture.length > 0 && selectedFurniture[0].isModifiable());
+      };
+    furnitureCatalogController.addSelectionListener({selectionChanged: updateModifyCatalogFurnitureAction});
+    updateModifyCatalogFurnitureAction();
+  }
+
   this.createAction(ActionType.HELP, preferences, controller, "help");
   this.createAction(ActionType.ABOUT, preferences, controller, "about");
 
@@ -1222,6 +1239,9 @@ HomePane.prototype.createPopupMenus = function(home, preferences) {
           function(builder) {
             homePane.addActionToMenu(ActionType.ADD_HOME_FURNITURE, builder);
             homePane.addActionToMenu(ActionType.ADD_FURNITURE_TO_GROUP, builder);
+            builder.addSeparator();
+            homePane.addActionToMenu("MODIFY_CATALOG_FURNITURE", builder);
+            homePane.addActionToMenu("IMPORT_FURNITURE_TO_CATALOG", builder);
           });
     }
   
