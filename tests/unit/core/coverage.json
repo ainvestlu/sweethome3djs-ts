@@ -1457,8 +1457,8 @@
       "total": 356
     },
     "branches": {
-      "covered": 97,
-      "total": 97
+      "covered": 98,
+      "total": 98
     },
     "functions": {
       "covered": 12,
@@ -8482,12 +8482,12 @@
   },
   "sh3djs/src/three/HomeVegetation.ts": {
     "lines": {
-      "covered": 652,
-      "total": 652
+      "covered": 654,
+      "total": 654
     },
     "branches": {
-      "covered": 184,
-      "total": 185
+      "covered": 186,
+      "total": 187
     },
     "functions": {
       "covered": 38,
@@ -8977,16 +8977,16 @@
   },
   "sh3djs/src/three/VegetationLayout.ts": {
     "lines": {
-      "covered": 507,
-      "total": 507
+      "covered": 651,
+      "total": 651
     },
     "branches": {
-      "covered": 146,
-      "total": 146
+      "covered": 189,
+      "total": 189
     },
     "functions": {
-      "covered": 24,
-      "total": 24
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {

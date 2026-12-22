@@ -603,8 +603,8 @@ namespace HomeVegetation {
 
     /**
      * Returns the trees and bushes of the vegetation catalogue held by <code>catalog</code> that section 4.2 draws, sorted by id: the pieces of the category "Trees" whose id
-     * starts with <code>polyhaven#</code> and whose height is at least 300 cm; the pieces of "Shrubs and hedges" with that prefix, at most 250 cm wide and at most twice as wide
-     * as deep.
+     * starts with <code>polyhaven#</code>, whose height is at least 300 cm and whose width and depth are at most 0.9 times it (twice {@link VegetationLayout.TREE_CROWN}, ruling
+     * FW-3); the pieces of "Shrubs and hedges" with that prefix, at most 250 cm wide and at most twice as wide as deep.
      */
     export function assetPieces(catalog: FurnitureCatalog): {trees: CatalogPieceOfFurniture[]; bushes: CatalogPieceOfFurniture[]} {
         const trees: Record<string, CatalogPieceOfFurniture> = {};
@@ -613,7 +613,9 @@ namespace HomeVegetation {
             for (const piece of category.getFurniture()) {
                 const id = piece.getId();
                 if (id != null && id.indexOf("polyhaven#") === 0) {
-                    if (category.getName() === "Trees" && piece.getHeight() >= 300) {
+                    // a tree's crown is at most the layout's widest (ruling FW-3): its margins from the house and its shadow assume no wider
+                    const crown = 2 * VegetationLayout.TREE_CROWN * piece.getHeight();
+                    if (category.getName() === "Trees" && piece.getHeight() >= 300 && piece.getWidth() <= crown && piece.getDepth() <= crown) {
                         trees[id] = piece;
                     } else if (category.getName() === "Shrubs and hedges" && piece.getWidth() <= 250 && piece.getWidth() <= 2 * piece.getDepth()) {
                         bushes[id] = piece;

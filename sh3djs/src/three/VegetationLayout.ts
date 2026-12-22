@@ -41,11 +41,16 @@ namespace VegetationLayout {
         patch: number;
     }
 
-    /** What the layout reads of a home: its built polygons, its ground and the direction of its equator (a unit vector of the plan). */
+    /**
+     * What the layout reads of a home: its built polygons, its ground, the direction of its equator (a unit vector of the plan) and the shadows of the noon sun at the
+     * solstices that put it on the equator's side (<code>[dx, dy, length]</code>: the unit direction of the shadow in the plan and its length per cm of height,
+     * 1 / tan(elevation); section 3.5, ruling FW-4).
+     */
     export interface Input {
         built: number[][][];
         ground: Ground;
         equator: number[];
+        noonShadows: number[][];
     }
 
     /** The numbers of a kind (section 3.2). */
@@ -54,7 +59,7 @@ namespace VegetationLayout {
         cell: number;
         /** The probability that a candidate is kept, at normal density. */
         probability: number;
-        /** The distance to keep from every built polygon (cm); a tree's is twice its height (0 here, the rule is in {@link plan}). */
+        /** The distance to keep from every built polygon (cm); a tree's is twice its height plus its widest crown (0 here, the rule is in {@link plan}). */
         margin: number;
         /** The greatest distance to B (cm). */
         extent: number;
@@ -91,8 +96,24 @@ namespace VegetationLayout {
     const MAX_SEED = 2147483647;
     /** The distance (cm) from a built polygon within which a bush keeps out of the equator quarter too (a bush's shadow at winter noon, ruling V17). */
     const BUSH_QUARTER_DISTANCE = 600;
-    /** The widest margin of a tree: twice its greatest height. */
-    const TREE_MARGIN = 2 * KINDS.tree.maxHeight;
+    /**
+     * The widest crown of a tree allowed, as a share of its height: its radius (the made-in-code trees reach 0.32 to 0.36, and an asset tree wider than twice this is
+     * left out, HomeVegetation.assetPieces; ruling FW-3).
+     */
+    export const TREE_CROWN = 0.45;
+    /** The widest crown of a bush, as a share of its height: the radius of the made-in-code bush (VegetationModels.HALF_WIDTH). */
+    export const BUSH_CROWN = 0.6;
+    /** The margin of a tree, per cm of its height: twice its height and its widest crown beyond (ruling FW-3). */
+    const TREE_MARGIN_FACTOR = 2 + TREE_CROWN;
+    /** The widest margin of a tree: that of the greatest height. */
+    const TREE_MARGIN = TREE_MARGIN_FACTOR * KINDS.tree.maxHeight;
+    /**
+     * The noons of the solstices the shadows are computed at (ruling FW-4): 12:00 UTC of 21 June and 21 December 2026, seen from the longitude 0 (the noon sun's
+     * elevation depends on the latitude alone; the year only fixes the dates).
+     */
+    const SOLSTICE_NOONS = [Date.UTC(2026, 5, 21, 12), Date.UTC(2026, 11, 21, 12)];
+    /** The minutes before and after 12:00 UTC the solar noon is looked for in. */
+    const NOON_SEARCH = 30;
     /** The cosine of the half angle of the equator quarter. */
     const QUARTER_COSINE = Math.SQRT1_2;
     const SETTING = /^(off|sparse|normal|dense) ([1-9][0-9]*)$/;
@@ -181,6 +202,38 @@ namespace VegetationLayout {
         const green = (color >>> 8) & 0xFF;
         const blue = color & 0xFF;
         return green > red && green > blue ? "green" : "bare";
+    }
+
+    /**
+     * Returns the shadows of the noon sun at the solstices (section 3.5, ruling FW-4), each <code>[dx, dy, length]</code>: the unit direction of the shadow in the plan,
+     * away from the sun, and its length per cm of height, 1 / tan(elevation). The sun is that of {@link Compass} at <code>compass</code>'s latitude, seen from the longitude 0 in
+     * UTC at the solar noons of the days of {@link SOLSTICE_NOONS}, turned by its north direction as {@link Astronomy.direction} turns it. Only a sun on the side of the equator (<code>equator</code>,
+     * {@link equatorOf}) counts: both solstices beyond the tropics, the one whose noon sun is on that side within them; a sun under the horizon or at the zenith
+     * casts none.
+     */
+    export function noonShadowsOf(compass: Compass, equator: number[]): number[][] {
+        const place = new Compass(0, 0, 100);
+        place.setLatitude(compass.getLatitude());
+        place.setLongitude(0);
+        place.setTimeZone("UTC");
+        const shadows: number[][] = [];
+        for (const day of SOLSTICE_NOONS) {
+            // the solar noon: the minute of the highest sun within half an hour of 12:00 UTC (the equation of time is under 2 minutes at the solstices)
+            let noon = day;
+            for (let minute = -NOON_SEARCH; minute <= NOON_SEARCH; minute++) {
+                if (place.getSunElevation(day + minute * 60000) > place.getSunElevation(noon)) {
+                    noon = day + minute * 60000;
+                }
+            }
+            const elevation = place.getSunElevation(noon);
+            // Java's azimuth is NaN where acos leaves its domain (the sun at the zenith): the horizontal part is NaN then, and no comparison with it holds
+            const direction = Astronomy.direction(elevation, place.getSunAzimuth(noon), compass.getNorthDirection());
+            const horizontal = Math.sqrt(direction[0] * direction[0] + direction[2] * direction[2]);
+            if (elevation > 0 && horizontal > 1e-6 && direction[0] * equator[0] + direction[2] * equator[1] > 0) {
+                shadows.push([-direction[0] / horizontal, -direction[2] / horizontal, horizontal / direction[1]]);
+            }
+        }
+        return shadows;
     }
 
     /** Returns the direction of the equator in the plan, a unit vector: (-sin n, cos n), opposite below the equator (section 3.5). */
@@ -312,7 +365,8 @@ namespace VegetationLayout {
         for (const area of enclosedOf(walls)) {
             built.push(area);
         }
-        return {built: built, ground: groundOf(home.getEnvironment()), equator: equatorOf(home.getCompass())};
+        const equator = equatorOf(home.getCompass());
+        return {built: built, ground: groundOf(home.getEnvironment()), equator: equator, noonShadows: noonShadowsOf(home.getCompass(), equator)};
     }
 
     /** The rectangle of the built points: B. */
@@ -403,16 +457,91 @@ namespace VegetationLayout {
      * the edges of a polygon of one point is the distance to that point.
      */
     function clearance(x: number, y: number, polygons: number[][][]): number {
-        let nearest = Infinity;
+        return nearestOf(x, y, polygons)[0];
+    }
+
+    /**
+     * Returns <code>[distance, px, py]</code>: the distance from the point to the nearest of the polygons and that nearest point of their edges; <code>-1</code> (and the
+     * point itself) when it is inside one, <code>Infinity</code> (and the point itself) when there is none.
+     */
+    function nearestOf(x: number, y: number, polygons: number[][][]): number[] {
+        let nearest = [Infinity, x, y];
         for (const polygon of polygons) {
             if (inside(x, y, polygon)) {
-                return -1;
+                return [-1, x, y];
             }
             for (let a = 0, b = polygon.length - 1; a < polygon.length; b = a++) {
-                nearest = Math.min(nearest, segmentDistance(x, y, polygon[a][0], polygon[a][1], polygon[b][0], polygon[b][1]));
+                const ax = polygon[a][0];
+                const ay = polygon[a][1];
+                const distance = segmentDistance(x, y, ax, ay, polygon[b][0], polygon[b][1]);
+                if (distance < nearest[0]) {
+                    const dx = polygon[b][0] - ax;
+                    const dy = polygon[b][1] - ay;
+                    const length2 = dx * dx + dy * dy;
+                    const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length2));
+                    nearest = [distance, ax + t * dx, ay + t * dy];
+                }
             }
         }
         return nearest;
+    }
+
+    /** Tells whether the segments from (ax, ay) to (bx, by) and from (cx, cy) to (dx, dy) cross (a touch at an end does not count; the distance tells it). */
+    function crosses(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): boolean {
+        const d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+        const d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+        const d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+        const d4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+        return d1 * d2 < 0 && d3 * d4 < 0;
+    }
+
+    /**
+     * Tells whether the shadow of a plant at (x, y), its crown of radius <code>crown</code> included, cast along <code>shadow</code> (<code>[dx, dy, length]</code>,
+     * {@link noonShadowsOf}) over <code>length x height</code> from its foot, reaches one of the polygons: the segment of the shadow comes nearer to one than the crown,
+     * or ends inside one (section 3.5, ruling FW-4). <code>boxes</code> holds each polygon's box, which spares the polygons out of reach.
+     */
+    function shades(x: number, y: number, height: number, crown: number, shadow: number[], polygons: number[][][], boxes: number[][]): boolean {
+        const endX = x + shadow[0] * shadow[2] * height;
+        const endY = y + shadow[1] * shadow[2] * height;
+        const minX = Math.min(x, endX) - crown;
+        const minY = Math.min(y, endY) - crown;
+        const maxX = Math.max(x, endX) + crown;
+        const maxY = Math.max(y, endY) + crown;
+        for (let k = 0; k < polygons.length; k++) {
+            const box = boxes[k];
+            if (box[0] > maxX || box[1] > maxY || box[2] < minX || box[3] < minY) {
+                continue;
+            }
+            const polygon = polygons[k];
+            if (inside(endX, endY, polygon)) {
+                return true;
+            }
+            for (let a = 0, b = polygon.length - 1; a < polygon.length; b = a++) {
+                const ax = polygon[a][0];
+                const ay = polygon[a][1];
+                const bx = polygon[b][0];
+                const by = polygon[b][1];
+                if (crosses(x, y, endX, endY, ax, ay, bx, by) || segmentDistance(ax, ay, x, y, endX, endY) < crown || segmentDistance(bx, by, x, y, endX, endY) < crown
+                        || segmentDistance(x, y, ax, ay, bx, by) < crown || segmentDistance(endX, endY, ax, ay, bx, by) < crown) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Returns the box <code>[minX, minY, maxX, maxY]</code> of each polygon. */
+    function boxesOf(polygons: number[][][]): number[][] {
+        return polygons.map((polygon: number[][]): number[] => {
+            const box = [Infinity, Infinity, -Infinity, -Infinity];
+            for (const point of polygon) {
+                box[0] = Math.min(box[0], point[0]);
+                box[1] = Math.min(box[1], point[1]);
+                box[2] = Math.max(box[2], point[0]);
+                box[3] = Math.max(box[3], point[1]);
+            }
+            return box;
+        });
     }
 
     /** A plant kept, with what orders it. */
@@ -421,8 +550,12 @@ namespace VegetationLayout {
         key: number;
     }
 
-    /** Returns the plants of a kind. */
-    function plantsOf(kind: Kind, input: Input, box: Box, seed: number, factor: number, cap: number): Placement[] {
+    /**
+     * Returns the plants of a kind. A tree, and a bush within {@link BUSH_QUARTER_DISTANCE} of a built polygon, keeps out of the equator quarter seen from the nearest
+     * built point (from the centre of B when there is none) and out of the places whose noon shadow at a solstice, its crown included, reaches a built polygon
+     * (section 3.5, ruling FW-4). <code>boxes</code> holds the box of each built polygon.
+     */
+    function plantsOf(kind: Kind, input: Input, box: Box, boxes: number[][], seed: number, factor: number, cap: number): Placement[] {
         const info = KINDS[kind];
         const number = KIND_NUMBER[kind];
         const index = new Index(input.built, kind === "tree" ? TREE_MARGIN : kind === "bush" ? BUSH_QUARTER_DISTANCE : info.margin);
@@ -454,13 +587,23 @@ namespace VegetationLayout {
                     continue;
                 }
                 const height = info.minHeight + hash(seed, number, 3, i, j) * (info.maxHeight - info.minHeight);
-                const margin = kind === "tree" ? 2 * height : info.margin;
+                const margin = kind === "tree" ? TREE_MARGIN_FACTOR * height : info.margin;
                 const gap = clearance(x, y, index.near(x, y));
                 if (gap < 0 || gap < margin) {
                     continue;
                 }
-                if ((kind === "tree" || (kind === "bush" && gap < BUSH_QUARTER_DISTANCE)) && inQuarter(x - centerX, y - centerY, input.equator)) {
-                    continue;
+                if (kind === "tree" || (kind === "bush" && gap < BUSH_QUARTER_DISTANCE)) {
+                    // a tree may stand farther than the index reaches: its nearest built point is looked for among all of them
+                    const nearest = nearestOf(x, y, kind === "tree" ? input.built : index.near(x, y));
+                    const fromX = nearest[0] === Infinity ? centerX : nearest[1];
+                    const fromY = nearest[0] === Infinity ? centerY : nearest[2];
+                    if (inQuarter(x - fromX, y - fromY, input.equator)) {
+                        continue;
+                    }
+                    const crown = (kind === "tree" ? TREE_CROWN : BUSH_CROWN) * height;
+                    if (input.noonShadows.some((shadow: number[]): boolean => shades(x, y, height, crown, shadow, input.built, boxes))) {
+                        continue;
+                    }
                 }
                 kept.push({
                     placement: {
@@ -485,7 +628,7 @@ namespace VegetationLayout {
 
     /**
      * Returns the plants around a home, by kind (tufts, flowers, bushes, trees), each nearest to the house first, the first of the quality's cap (section 3.3).
-     * Bushes also keep out of the equator quarter within 600 cm of a built polygon (ruling V17).
+     * Bushes also keep out of the equator quarter within 600 cm of a built polygon (ruling V17); trees, and those bushes, out of the noon shadows' reach (ruling FW-4).
      */
     export function plan(input: Input, seed: number, density: Density, quality: Quality): Placement[] {
         const factor = DENSITY[density];
@@ -493,12 +636,13 @@ namespace VegetationLayout {
             return [];
         }
         const box = boxOf(input.built);
+        const boxes = boxesOf(input.built);
         const result: Placement[] = [];
         for (const kind of KIND_ORDER) {
             if (input.ground === "bare" && (kind === "tuft" || kind === "flower")) {
                 continue;
             }
-            for (const placement of plantsOf(kind, input, box, seed, factor, Math.floor(KINDS[kind].caps[quality] * factor))) {
+            for (const placement of plantsOf(kind, input, box, boxes, seed, factor, Math.floor(KINDS[kind].caps[quality] * factor))) {
                 result.push(placement);
             }
         }

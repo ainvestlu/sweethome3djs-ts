@@ -268,23 +268,31 @@ test('S5: at Medium a tree\'s shadow is at least 30 % darker than the ground 300
   await addBox(7000, -7000);
   await addBox(-6000, 5000);
   await setQuality('medium');
-  await setSkyClock(page, '2026-12-21T15:00');
+  // a summer evening (the sun about 15 degrees up in the west-north-west): a tree's shadow is long enough to hold a piece 2.45 x the tree's height from it (its
+  // margin, ruling FW-3), and points away from the equator's side, so that the tree is not in the piece's equator quarter (ruling FW-4)
+  await setSkyClock(page, '2026-06-21T20:15');
   const sun = await page.evaluate<number[]>(`(() => { let s = null; ${VIEW}.canvas3D.threeScene.scene.traverse((o) => { if (o.isDirectionalLight) s = o; });
     const d = [s.position.x - s.target.position.x, s.position.y - s.target.position.y, s.position.z - s.target.position.z]; const n = Math.hypot(d[0], d[1], d[2]); return d.map((v) => v / n); })()`);
-  expect(sun[1], 'the sun is up at 15:00 on 21 December').toBeGreaterThan(0.1);
+  expect(sun[1], 'the sun is up at 20:15 on 21 June').toBeGreaterThan(0.1);
   const horizontal = Math.hypot(sun[0], sun[2]);
   const reach = (t: Plant, fraction: number, aside = 0): Point => ({
     x: t.x - (sun[0] / sun[1]) * t.height * fraction + aside * (-sun[2] / horizontal), y: t.y - (sun[2] / sun[1]) * t.height * fraction + aside * (sun[0] / horizontal) });
   const FRACTIONS = [0.6, 0.7, 0.8];
-  // seed 6 (found once by trying seeds in turn) has a broadleaf tree whose long shadow stays inside the built area, with no other plant on the shadow or on the points
-  // 300 cm aside: nothing but the shadow tells the two points apart
-  const seed = 6;
-  const plan = await planOf(seed, 'dense', 'medium');
-  const clear = (t: Plant, point: Point): boolean => plan.every((q) => q === t || Math.hypot(q.x - point.x, q.y - point.y) > (q.kind === 'tuft' || q.kind === 'flower' ? 50 : 300));
-  const tree = plan.filter((p) => p.kind === 'tree' && p.variant >= 0.3 && Math.hypot(reach(p, 0.85).x - p.x, reach(p, 0.85).y - p.y) >= 2 * p.height
-    && reach(p, 0.85).x > -6000 && reach(p, 0.85).x < 7000 && reach(p, 0.85).y > -7000 && reach(p, 0.85).y < 5000
-    && FRACTIONS.every((f) => clear(p, reach(p, f)) && clear(p, reach(p, f, 300)))).sort((x, y) => y.height - x.height)[0];
-  if (tree === undefined) throw new Error('seed 6 gives no broadleaf tree with a clear shadow in the built area');
+  // the first seed of 1 to 40 with a broadleaf tree whose long shadow stays inside the built area and holds a piece 2.45 x the tree's height away, with no other
+  // plant on the shadow or on the points 300 cm aside: nothing but the shadow tells the two points apart
+  let seed = 0;
+  let plan: Plant[] = [];
+  let tree: Plant | undefined;
+  for (let s = 1; s <= 40 && tree === undefined; s++) {
+    const candidates = await planOf(s, 'dense', 'medium');
+    const clear = (t: Plant, point: Point): boolean => candidates.every((q) => q === t || Math.hypot(q.x - point.x, q.y - point.y) > (q.kind === 'tuft' || q.kind === 'flower' ? 50 : 300));
+    tree = candidates.filter((p) => p.kind === 'tree' && p.variant >= 0.3 && Math.hypot(reach(p, 0.85).x - p.x, reach(p, 0.85).y - p.y) >= 2.45 * p.height + 50
+      && reach(p, 0.85).x > -6000 && reach(p, 0.85).x < 7000 && reach(p, 0.85).y > -7000 && reach(p, 0.85).y < 5000
+      && FRACTIONS.every((f) => clear(p, reach(p, f)) && clear(p, reach(p, f, 300)))).sort((x, y) => y.height - x.height)[0];
+    seed = s;
+    plan = candidates;
+  }
+  if (tree === undefined) throw new Error('no seed of 1 to 40 gives a broadleaf tree with a clear shadow in the built area');
   await setPlants(`dense ${seed}`);
   const middle = reach(tree, 0.55);
   await setCamera(page, 'top', middle.x, middle.y + 1587, 2000, Math.PI, 0.9);
@@ -450,19 +458,21 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
     expect(bare.reduce((a, b) => a + b, 0) / bare.length, 'the floor is lit').toBeGreaterThan(60);
     expect(within(bare, planted, 2), `pixels of the floor within 2 levels at ${day}`).toBeGreaterThanOrEqual(0.995);
   }
-  // the equator quarter, by the layout's own rule, computed here from the built polygons: no tree at any distance, no bush within 600 cm of a built polygon
+  // the equator quarter, by the layout's own rule (ruling FW-4: seen from the nearest built point), computed here from the built polygons: no tree at any distance,
+  // no bush within 600 cm of a built polygon
   const offenders = await page.evaluate<string[]>(`(() => {
     const input = VegetationLayout.inputOf(${HOME});
-    const points = input.built.flat();
-    const centre = [(Math.min(...points.map((p) => p[0])) + Math.max(...points.map((p) => p[0]))) / 2, (Math.min(...points.map((p) => p[1])) + Math.max(...points.map((p) => p[1]))) / 2];
-    const edge = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; const t = l === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+    const foot = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; const t = l === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)); return [a[0] + t * dx, a[1] + t * dy]; };
+    const edge = (x, y, a, b) => { const f = foot(x, y, a, b); return Math.hypot(x - f[0], y - f[1]); };
+    const nearest = (x, y) => { let best = null; for (const poly of input.built) poly.forEach((p, i) => { const f = foot(x, y, p, poly[(i + 1) % poly.length]); if (best === null || Math.hypot(x - f[0], y - f[1]) < Math.hypot(x - best[0], y - best[1])) best = f; }); return best; };
     const inside = (x, y, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > y) !== (poly[j][1] > y) && x < (poly[j][0] - poly[i][0]) * (y - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; };
     const gap = (x, y) => Math.min(...input.built.map((poly) => inside(x, y, poly) ? 0 : Math.min(...poly.map((p, i) => edge(x, y, p, poly[(i + 1) % poly.length])))));
     const found = [];
     for (const kind of ['tree', 'bush']) for (const seed of [11, 12]) for (const density of ['dense']) for (const q of ['medium'])
       for (const p of VegetationLayout.plan(input, seed, density, q)) {
         if (p.kind !== kind) continue;
-        const dx = p.x - centre[0], dy = p.y - centre[1], l = Math.hypot(dx, dy);
+        const from = nearest(p.x, p.y);
+        const dx = p.x - from[0], dy = p.y - from[1], l = Math.hypot(dx, dy);
         if ((dx * input.equator[0] + dy * input.equator[1]) / l >= Math.SQRT1_2 && (kind === 'tree' || gap(p.x, p.y) < 600)) found.push(kind + ' ' + Math.round(p.x) + ',' + Math.round(p.y));
       }
     return found;

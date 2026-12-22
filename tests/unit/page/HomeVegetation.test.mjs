@@ -316,10 +316,11 @@ test('V-K: a change of the ground texture or colour, of the compass\'s north or 
     assert.equal(next(() => home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('eTeks#gravel', 'Gravel', new URLContent('http://x/g.jpg'), 200, 200, 'X')))), true);
     assert.equal(vegetation.getInfo().trees, 0);
     assert.equal(next(() => home.getEnvironment().setGroundTexture(null)), true);
-    // the compass: the equator quarter moves with the north direction, and with the latitude's sign
+    // the compass: the equator quarter moves with the north direction, and with the latitude's sign; the noon shadows with the latitude itself (ruling FW-4)
     const before = vegetation.getInfo().trees;
     next(() => home.getCompass().setNorthDirection(Math.fround(Math.PI)));
     next(() => home.getCompass().setLatitude(Math.fround(-0.7)));
+    next(() => home.getCompass().setLatitude(Math.fround(-0.9)));
     assert.ok(before > 0);
     // a piece of furniture inside a bush's place: the layout is computed, and the plants it covers go
     const tuft = planOf(home).filter((p) => p.kind === 'tuft')[0];
@@ -568,7 +569,7 @@ function loaderStub() {
 const idsOf = (list) => Array.from(list, (p) => p.getId());
 const instancedOf = (vegetation) => meshesOf(vegetation).filter((m) => m.geometry !== VegetationModels.geometry('tuft') && !['flowerStems', 'flowerHeads', 'bush', 'broadleaf', 'conifer'].some((n) => m.geometry === VegetationModels.geometry(n)));
 
-test('S4.2: assetPieces keeps the polyhaven# trees of 300 cm or more and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
+test('S4.2, ruling FW-3: assetPieces keeps the polyhaven# trees of 300 cm or more and at most 0.9 x their height wide and deep, and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
   const { trees, bushes } = HomeVegetation.assetPieces(catalogOf(SPECS));
   assert.deepEqual(idsOf(trees), ['polyhaven#tree_a', 'polyhaven#tree_b']);
   assert.deepEqual(idsOf(bushes), ['polyhaven#bush_a', 'polyhaven#bush_b']);
@@ -578,6 +579,10 @@ test('S4.2: assetPieces keeps the polyhaven# trees of 300 cm or more and the pol
     assetPiece('polyhaven#shrub_tree', 'Plants', 100, 100, 500), assetPiece('polyhaven#bush_in_trees', TREES, 100, 100, 100)]));
   assert.deepEqual(idsOf(edge.trees), ['polyhaven#t300', 'polyhaven#t400']);
   assert.deepEqual(idsOf(edge.bushes), ['polyhaven#b250', 'polyhaven#b2x']);
+  // the crown: a tree 0.9 x its height wide (or deep) stays, a hair wider (or deeper) goes, as a searsia 2.59 x its height wide does (ruling FW-3)
+  const crowns = HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#c_wide', TREES, 270, 100, 300), assetPiece('polyhaven#c_deep', TREES, 100, 270, 300),
+    assetPiece('polyhaven#c_wider', TREES, 270.5, 100, 300), assetPiece('polyhaven#c_deeper', TREES, 100, 270.5, 300), assetPiece('polyhaven#searsia', TREES, 832.6, 503.4, 321.3)]));
+  assert.deepEqual(idsOf(crowns.trees), ['polyhaven#c_deep', 'polyhaven#c_wide']);
   assert.equal(JSON.stringify(HomeVegetation.assetPieces(new FurnitureCatalog())), '{"trees":[],"bushes":[]}');
 });
 

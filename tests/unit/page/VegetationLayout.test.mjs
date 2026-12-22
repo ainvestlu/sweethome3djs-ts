@@ -39,8 +39,11 @@ function houseOf() {
   return home;
 }
 
-/** An input of the given polygons on green ground whose equator points to +y or wherever `equator` says. */
-const inputOf = (built, ground = 'green', equator = [0, 1]) => ({ built, ground, equator });
+/** An input of the given polygons on green ground whose equator points to +y or wherever `equator` says, with no noon shadow unless `noonShadows` gives some. */
+const inputOf = (built, ground = 'green', equator = [0, 1], noonShadows = []) => ({ built, ground, equator, noonShadows });
+/** A tree's margin: twice its height plus the widest crown allowed, 0.45 x its height (the vegetation fix wave, ruling FW-3). */
+const treeMargin = (height) => 2 * height + 0.45 * height;
+const marginOf = (p) => (p.kind === 'tree' ? treeMargin(p.height) : KINDS[p.kind].margin);
 const HOUSE = inputOf([rect(0, 0, 1000, 800)]);
 
 /** The distance from (x, y) to the segment a-b, written again here. */
@@ -202,7 +205,7 @@ test('S3.3: plan twice on the same input gives equal arrays; another seed anothe
   assert.deepEqual([...new Set(a.map((p) => p.kind))], KIND_LIST);
 });
 
-test('S3.3: every plant is outside every built polygon, at least its margin from each (25, 50, 150, 2 x height) and within 1800 / 1400 of B, on a house with a room and pieces', () => {
+test('S3.3: every plant is outside every built polygon, at least its margin from each (25, 50, 150, 2 x height + 0.45 x height, ruling FW-3) and within 1800 / 1400 of B, on a house with a room and pieces', () => {
   const input = plain(VegetationLayout.inputOf(houseOf()));
   assert.ok(input.built.length >= 4 + 1 + 3, 'the walls, the room, the pieces, and what the walls enclose (ruling T1-B)');
   const box = boxOf(input.built);
@@ -213,7 +216,7 @@ test('S3.3: every plant is outside every built polygon, at least its margin from
       assert.ok(byKind(placements, kind).length > 0, kind);
     }
     for (const p of placements) {
-      const margin = p.kind === 'tree' ? 2 * p.height : KINDS[p.kind].margin;
+      const margin = marginOf(p);
       for (const polygon of input.built) {
         assert.equal(contains(polygon, p.x, p.y), false, `${p.kind} inside`);
       }
@@ -228,7 +231,7 @@ test('S3.3: a polygon of one point (a degenerate wall) keeps the margin around t
   const placements = planOf(input, 11, 'dense', 'high');
   assert.ok(placements.length > 0);
   for (const p of placements) {
-    const margin = p.kind === 'tree' ? 2 * p.height : KINDS[p.kind].margin;
+    const margin = marginOf(p);
     assert.ok(distanceToBuilt(input.built, p.x, p.y) >= margin - 1e-9);
   }
 });
@@ -278,7 +281,26 @@ test('S3.5: equatorOf is (-sin n, cos n), opposite below the equator', () => {
   check(VegetationLayout.equatorOf(compass), [0, 1]);
 });
 
-test('S3.5: no tree within 45 degrees of the equator direction from B\'s centre, and trees in the other three quarters (latitude 40, -33, north pi/2)', () => {
+/** The point of the built polygons nearest to (x, y), written again here. */
+function nearestBuilt(built, x, y) {
+  let best = null;
+  for (const polygon of built) {
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[(i + polygon.length - 1) % polygon.length];
+      const b = polygon[i];
+      const dx = b[0] - a[0];
+      const dy = b[1] - a[1];
+      const length2 = dx * dx + dy * dy;
+      const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / length2));
+      const point = [a[0] + t * dx, a[1] + t * dy];
+      const distance = Math.hypot(x - point[0], y - point[1]);
+      if (best === null || distance < best.distance) best = { point, distance };
+    }
+  }
+  return best;
+}
+
+test('S3.5, ruling FW-4: no tree within 45 degrees of the equator direction from the nearest built point, and trees in the other three quarters (latitude 40, -33, north pi/2)', () => {
   const home = houseOf();
   const centre = (() => { const box = boxOf(plain(VegetationLayout.inputOf(home)).built); return [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2]; })();
   for (const [latitude, north, direction] of [[40, 0, [0, 1]], [-33, 0, [0, -1]], [40, Math.PI / 2, [-1, 0]]]) {
@@ -289,15 +311,129 @@ test('S3.5: no tree within 45 degrees of the equator direction from B\'s centre,
     const quarters = [0, 0, 0, 0];
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       for (const p of byKind(planOf(input, seed, 'dense', 'high'), 'tree')) {
-        const angle = angleTo(p, centre, direction);
-        assert.ok(angle >= 45 - 1e-9, `tree ${angle} degrees from the equator`);
-        // the other three quarters: left, right, away
+        const nearest = nearestBuilt(input.built, p.x, p.y).point;
+        const angle = angleTo(p, nearest, direction);
+        assert.ok(angle >= 45 - 1e-9, `tree ${angle} degrees from the equator, seen from its nearest built point`);
+        // the other three quarters, seen from the centre: left, right, away
         const side = (p.x - centre[0]) * -direction[1] + (p.y - centre[1]) * direction[0];
-        quarters[angle > 135 ? 0 : side > 0 ? 1 : 2]++;
+        quarters[angleTo(p, centre, direction) > 135 ? 0 : side > 0 ? 1 : 2]++;
       }
     }
     assert.ok(quarters[0] > 0 && quarters[1] > 0 && quarters[2] > 0, `trees in the other three quarters: ${quarters}`);
   }
+});
+
+test('S3.5, ruling FW-4: a long south facade (40 x 10 m) keeps trees out of the band in front of it, which the quarter from the centre let in', () => {
+  const facade = inputOf([rect(0, 0, 4000, 1000)], 'bare');
+  let inFront = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    for (const p of byKind(planOf(facade, seed, 'dense', 'high'), 'tree')) {
+      // in front of the facade: between its ends, on the equator side
+      if (p.y > 1000 && p.x >= 0 && p.x <= 4000) inFront++;
+    }
+  }
+  assert.equal(inFront, 0, 'no tree in front of the south facade');
+});
+
+/** The distance between the segments a-b and c-d (0 when they cross). */
+function segmentsDistance(a, b, c, d) {
+  const cross = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  const d1 = cross(c, d, a);
+  const d2 = cross(c, d, b);
+  const d3 = cross(a, b, c);
+  const d4 = cross(a, b, d);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
+  return Math.min(toSegment(a[0], a[1], c, d), toSegment(b[0], b[1], c, d), toSegment(c[0], c[1], a, b), toSegment(d[0], d[1], a, b));
+}
+/** The distance from the shadow of a plant (the segment from its foot along `shadow` [dx, dy, length per cm of height]) to the built polygons. */
+function shadowGap(built, p, shadow) {
+  const foot = [p.x, p.y];
+  const end = [p.x + shadow[0] * shadow[2] * p.height, p.y + shadow[1] * shadow[2] * p.height];
+  let gap = Infinity;
+  for (const polygon of built) {
+    if (contains(polygon, end[0], end[1])) return 0;
+    for (let i = 0; i < polygon.length; i++) {
+      gap = Math.min(gap, segmentsDistance(foot, end, polygon[(i + polygon.length - 1) % polygon.length], polygon[i]));
+    }
+  }
+  return gap;
+}
+/** A home of one built rectangle (a filled room) at a latitude in degrees, north up, on a bare ground (bushes and trees only: the plans are quick). */
+function homeAt(latitude, [x0, y0, x1, y1]) {
+  const home = new Home();
+  home.getEnvironment().setGroundColor(0xA8553F);
+  home.addRoom(roomOf(x0, y0, x1, y1));
+  home.getCompass().setLatitude(Math.fround(latitude * Math.PI / 180));
+  home.getCompass().setNorthDirection(0);
+  return home;
+}
+/** The solar noon elevation (degrees) at a latitude and a declination: 90 - |latitude - declination|. */
+const noonElevation = (latitude, declination) => 90 - Math.abs(latitude - declination);
+const SOLSTICE = 23.44;
+
+test('S3.5, ruling FW-4: inputOf gives the noon shadows of the solstices whose noon sun is on the equator side, from Compass: two at 40 N and 33 S, the December one alone at 10 N, the June one alone at 70 N (no December sun)', () => {
+  const check = (latitude, expected) => {
+    const input = plain(VegetationLayout.inputOf(homeAt(latitude, [0, 0, 100, 100])));
+    assert.equal(input.noonShadows.length, expected.length, `${latitude}: ${JSON.stringify(input.noonShadows)}`);
+    expected.forEach(([declination, dy], k) => {
+      const [x, y, length] = input.noonShadows[k];
+      // the shadow points away from the noon sun: north (-y) when the sun is south of the zenith; its length per cm of height is 1 / tan(elevation)
+      assert.ok(Math.abs(x) < 0.02 && Math.abs(y - dy) < 1e-3, `${latitude}: direction ${x}, ${y}`);
+      const elevation = noonElevation(latitude, declination);
+      assert.ok(Math.abs(Math.atan(1 / length) * 180 / Math.PI - elevation) < 0.1, `${latitude}: elevation ${Math.atan(1 / length) * 180 / Math.PI} against ${elevation}`);
+    });
+  };
+  check(40, [[SOLSTICE, -1], [-SOLSTICE, -1]]);
+  check(-33, [[SOLSTICE, 1], [-SOLSTICE, 1]]);
+  check(10, [[-SOLSTICE, -1]]);
+  check(70, [[SOLSTICE, -1]]);
+  // the equator: the December noon sun is south, the equator's side of a home at latitude 0 (equatorOf)
+  check(0, [[-SOLSTICE, -1]]);
+});
+
+test('S3.5, ruling FW-4: the final review\'s case, a 40 x 10 m house facing south at about 50 N, dense, High, seeds 1 to 40: no tree, and no bush within 600 cm, whose noon shadow at a solstice (its crown included) reaches the house; Madrid too', () => {
+  for (const latitude of [50, 40.4168]) {
+    const home = homeAt(latitude, [0, 0, 4000, 1000]);
+    const input = plain(VegetationLayout.inputOf(home));
+    // the noon shadows written again: due north, 1 / tan(90 - |latitude -+ 23.44|) per cm of height
+    const shadows = [SOLSTICE, -SOLSTICE].map((declination) => [0, -1, 1 / Math.tan(noonElevation(latitude, declination) * Math.PI / 180)]);
+    let trees = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const p of planOf(input, seed, 'dense', 'high')) {
+        if (p.kind === 'tree' || (p.kind === 'bush' && distanceToBuilt(input.built, p.x, p.y) < 600)) {
+          const crown = (p.kind === 'tree' ? 0.45 : 0.6) * p.height;
+          for (const shadow of shadows) {
+            assert.ok(shadowGap(input.built, p, shadow) >= crown - 1e-6, `${latitude}: ${p.kind} at ${p.x},${p.y} (${p.height} cm) shades the house at noon`);
+          }
+          trees += p.kind === 'tree' ? 1 : 0;
+        }
+      }
+    }
+    assert.ok(trees > 40, `${latitude}: trees still grow (${trees})`);
+  }
+});
+
+test('S3.5, ruling FW-4: a plant whose noon shadow, its crown included, reaches a built polygon is left out: the rule alone (equator east, shadows north)', () => {
+  // the equator to the east keeps the quarter off the south side of a 40 x 10 m house; a long shadow to the north (4 x the height) then removes the trees south of
+  // its facade that it reaches, and no other
+  const north = [0, -1, 4];
+  const house = [rect(0, 0, 4000, 1000)];
+  let reached = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const free = planOf(inputOf(house, 'bare', [1, 0]), seed, 'dense', 'high');
+    const shaded = planOf(inputOf(house, 'bare', [1, 0], [north]), seed, 'dense', 'high');
+    const kept = new Set(shaded.map((p) => `${p.kind} ${p.x} ${p.y}`));
+    for (const p of free) {
+      const near = p.kind === 'tree' || distanceToBuilt(house, p.x, p.y) < 600;
+      const crown = (p.kind === 'tree' ? 0.45 : 0.6) * p.height;
+      const reaches = near && shadowGap(house, p, north) < crown;
+      if (p.kind === 'tree' || p.kind === 'bush') {
+        assert.equal(kept.has(`${p.kind} ${p.x} ${p.y}`), !reaches, `${p.kind} at ${p.x},${p.y}`);
+        reached += reaches ? 1 : 0;
+      }
+    }
+  }
+  assert.ok(reached > 5, `plants removed by the shadow: ${reached}`);
 });
 
 test('S3.5, ruling V17: a bush within 600 cm of a built polygon keeps out of the equator quarter too; farther it may stand there', () => {
@@ -321,9 +457,10 @@ test('S3.5, ruling V17: a bush within 600 cm of a built polygon keeps out of the
 
 // ----- caps, density and qualities (S3.2, S3.3, ruling V1)
 
-test('S3.2: at each quality the count of each kind is at most its cap times the density factor, rounded down; a home of 40 x 30 m reaches the caps at Low (normal and dense; the 2 x height margin of trees leaves few places, so a sparse tree cap of 4 and the 8 of other seeds are not always reached: seed 1 is fixed); off gives none', () => {
-  // four thin walls round an open floor: trees need 2 x their height from a built polygon, and a filled 40 x 30 m rectangle leaves them a ring too narrow for the cap
-  const big = inputOf([rect(0, 0, 4000, 20), rect(3980, 0, 4000, 3000), rect(0, 2980, 4000, 3000), rect(0, 0, 20, 3000)]);
+test('S3.2: at each quality the count of each kind is at most its cap times the density factor, rounded down; a home of 60 x 45 m reaches the caps at Low (normal and dense; the 2.45 x height margin of trees leaves few places, so a sparse tree cap of 4 and the 8 of other seeds are not always reached: seed 1 is fixed); off gives none', () => {
+  // four thin walls round an open floor: trees need 2.45 x their height from a built polygon (ruling FW-3), and a filled rectangle leaves them a ring too narrow
+  // for the cap; inside 40 x 30 m walls no place is that far from them, inside 60 x 45 m there is room
+  const big = inputOf([rect(0, 0, 6000, 20), rect(5980, 0, 6000, 4500), rect(0, 4480, 6000, 4500), rect(0, 0, 20, 4500)]);
   for (const density of ['sparse', 'normal', 'dense']) {
     for (const quality of ['low', 'medium', 'high']) {
       const placements = planOf(big, 1, density, quality);
@@ -400,7 +537,7 @@ test('Review Focus 2, ruling V1: a wall added inside B\'s corner area removes on
     const previous = new Set(before.map(keyOf));
     assert.ok(after.every((p) => previous.has(keyOf(p))), 'nothing appears');
     for (const p of before) {
-      const margin = p.kind === 'tree' ? 2 * p.height : KINDS[p.kind].margin;
+      const margin = marginOf(p);
       const gap = distanceToBuilt([wall], p.x, p.y);
       if (gap > 1300) {
         assert.ok(kept.has(keyOf(p)), `${p.kind} at ${p.x},${p.y} stays`);
