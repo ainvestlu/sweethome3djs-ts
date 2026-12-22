@@ -929,8 +929,8 @@
       "total": 720
     },
     "branches": {
-      "covered": 227,
-      "total": 227
+      "covered": 228,
+      "total": 228
     },
     "functions": {
       "covered": 24,
@@ -8921,6 +8921,72 @@
     "functions": {
       "covered": 16,
       "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/VegetationLayout.ts": {
+    "lines": {
+      "covered": 397,
+      "total": 397
+    },
+    "branches": {
+      "covered": 107,
+      "total": 107
+    },
+    "functions": {
+      "covered": 20,
+      "total": 20
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/VegetationModels.ts": {
+    "lines": {
+      "covered": 322,
+      "total": 322
+    },
+    "branches": {
+      "covered": 57,
+      "total": 57
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {

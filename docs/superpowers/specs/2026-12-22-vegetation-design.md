@@ -101,8 +101,9 @@ The owner judges roof overhangs over windows by the sun's shadows. The generated
   (tan = 1/2), and a window's sill later still;
 - no tree stands in the quarter facing the equator: the 90° sector around the equator direction from B's centre (in the plan,
   (−sin n, cos n) for a latitude ≥ 0 and its opposite below, n the compass's north direction: Java's south when n = 0 is +y, as
-  `Astronomy.sunDirection` gives it), so the sunny façade is never shaded by a generated tree, in any season;
-- bushes are at most 160 cm high, 150 cm or more from the walls;
+  `Astronomy.sunDirection` gives it), so the sunny façade is never shaded by a generated tree at solar noon (a tree just outside the quarter can still shade it on a winter morning or evening);
+- bushes are at most 160 cm high, 150 cm or more from the walls, and within 600 cm of any wall, room or piece they also keep out of that equator
+  quarter (a bush of 160 cm throws a shadow of 520 cm at 17° of sun, a December noon at 49.6° N; ruling V17);
 - the setting is two clicks on the bar (§2).
 
 ## 4. The models (ruling V-G)

@@ -33,6 +33,8 @@
     "src/three/ThreeScene.ts",
     "src/three/ThreeSky.ts",
     "src/three/NaturalGround.ts",
+    "src/three/VegetationLayout.ts",
+    "src/three/VegetationModels.ts",
     "src/three/ShadowRegion.ts",
     "src/three/HomeLighting.ts",
     "src/three/HTMLCanvas3D.ts",

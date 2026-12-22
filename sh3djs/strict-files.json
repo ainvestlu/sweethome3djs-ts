@@ -270,6 +270,8 @@
   "sh3djs/src/three/ThreeScene.ts",
   "sh3djs/src/three/ThreeSky.ts",
   "sh3djs/src/three/ThreeTextures.ts",
+  "sh3djs/src/three/VegetationLayout.ts",
+  "sh3djs/src/three/VegetationModels.ts",
   "sh3djs/src/triangulator/Triangulator.ts",
   "sh3djs/src/view/DAELoader.ts",
   "sh3djs/src/view/DimensionLine3D.ts",
