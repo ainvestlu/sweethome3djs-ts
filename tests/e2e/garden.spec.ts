@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { copyHomeFixture } from './support/home-fixture';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { hideLightingBar, LOW, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
+import { hideLightingBar, LOW, noVegetation, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
 if (RUN_DIR === undefined || RUN_DIR === '') {
@@ -41,6 +41,7 @@ async function open(page: Page, clock = true): Promise<void> {
   // the server mode reads the catalogues after the first home is made: its grass comes with them
   await expect.poll(() => groundId(page)).toBe('polyhaven#leafy_grass');
   expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].isModified()), 'the grass does not modify the new home').toBe(false);
+  await noVegetation(page);
   if (clock) {
     await setSkyClock(page, '2026-06-21T12:00');
   }

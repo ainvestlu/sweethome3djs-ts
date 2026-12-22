@@ -36,6 +36,7 @@
     "src/three/VegetationLayout.ts",
     "src/three/VegetationModels.ts",
     "src/three/ShadowRegion.ts",
+    "src/three/HomeVegetation.ts",
     "src/three/HomeLighting.ts",
     "src/three/HTMLCanvas3D.ts",
     "src/three/LightingBarModel.ts",

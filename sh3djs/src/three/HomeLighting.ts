@@ -28,6 +28,8 @@ class HomeLighting {
     private readonly tagger: RoomTags.Tagger;
     /** The relief of a natural ground (section 10): its normal and roughness maps, loaded once, found by catalogue id (ruling T5-D). */
     private readonly ground: NaturalGround;
+    /** The generated plants of the home's view (the vegetation design): their group is in the scene, their casters in the sun's fit. */
+    private readonly vegetation: HomeVegetation;
     private materials: ThreeMaterials | null = null;
     private meshes: Record<number, ThreeTypes.Mesh | ThreeTypes.LineSegments> = {};
     private tagsDirty = true;
@@ -115,10 +117,12 @@ class HomeLighting {
 
     /**
      * Makes the lighting of <code>home</code>, whose settings are kept in <code>storage</code> (the page's <code>localStorage</code>; <code>null</code>: kept in this
-     * lighting alone); the maps of a natural ground are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D).
+     * lighting alone); the maps of a natural ground are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D), the models of the plants in
+     * <code>furnitureCatalog</code>, the page's furniture catalogue.
      */
-    public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null) {
+    public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null, furnitureCatalog: FurnitureCatalog | null = null) {
         this.home = home;
+        this.vegetation = new HomeVegetation(home, furnitureCatalog);
         this.ground = new NaturalGround(texturesCatalog);
         this.storage = storage;
         this.tagger = new RoomTags.Tagger(home);
@@ -165,6 +169,11 @@ class HomeLighting {
                 piece.removePropertyChangeListener("POWER", this.changed);
             }
         }
+    }
+
+    /** Returns the generated vegetation of the home's view. */
+    public getVegetation(): HomeVegetation {
+        return this.vegetation;
     }
 
     /** Returns the quality the view is drawn at: the settings', or with Auto the level {@link #setAutoLevel} gave (Medium until then). */
@@ -306,7 +315,7 @@ class HomeLighting {
         if (this.threeScene !== threeScene) {
             this.release();
             this.threeScene = threeScene;
-            threeScene.scene.add(this.sun, this.fill);
+            threeScene.scene.add(this.sun, this.fill, this.vegetation.group);
             threeScene.background.add(this.backgroundSun, this.backgroundFill);
             threeScene.scene.fog = this.fog;
             threeScene.background.fog = this.backgroundFog;
@@ -315,6 +324,7 @@ class HomeLighting {
             this.sceneChanged();
         }
         this.materials = materials;
+        this.vegetation.setMaterials(materials, this.changed);
         materials.setLampRooms(this.lampRooms);
         materials.setPhysical(true);
         threeScene.setSceneLights(false);
@@ -339,6 +349,13 @@ class HomeLighting {
         const level = this.getQuality();
         if (level !== this.level && this.threeScene != null) {
             this.applyLevel(level);
+        }
+        // the plants, after the level (their shadows follow it) and before the fit, the light's place and the shadow maps, which read them (ruling V9); new meshes make
+        // the sun's map all new (a drawn part has no layer for them)
+        if (this.vegetation.update(level, level !== "low")) {
+            this.shadowRegion.forget();
+            this.shadowsDirty = true;
+            this.fit = null;
         }
         if (this.materials != null) {
             // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
@@ -432,6 +449,7 @@ class HomeLighting {
         this.tagsDirty = true;
         this.shadowsDirty = true;
         this.fit = null;
+        this.vegetation.footprintChanged();
     }
 
     /**
@@ -634,6 +652,14 @@ class HomeLighting {
                     add(piece.getPoints(), piece.getGroundElevation(), piece.getGroundElevation() + piece.getHeightInPlan());
                 }
             }
+            // the plants that cast: their boxes widen the sphere and the footprint and the top the stretched far plane reads (ruling V9)
+            const casters = this.vegetation.getCasterBounds();
+            if (casters != null) {
+                for (let i = 0; i < 3; i++) {
+                    lower[i] = Math.min(lower[i], casters[i]);
+                    upper[i] = Math.max(upper[i], casters[i + 3]);
+                }
+            }
             const empty = lower[0] > upper[0];
             const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
             const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
@@ -719,6 +745,7 @@ class HomeLighting {
                 this.environmentTimer = null;
             }
             this.release();
+            this.vegetation.dispose();
             this.sky.dispose();
             this.environment = null;
             this.changeListeners = [];
@@ -733,6 +760,7 @@ class HomeLighting {
         if (threeScene != null) {
             this.sun.removeFromParent();
             this.fill.removeFromParent();
+            this.vegetation.group.removeFromParent();
             this.backgroundSun.removeFromParent();
             this.backgroundFill.removeFromParent();
             for (const light of this.slots) {

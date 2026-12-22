@@ -90,7 +90,10 @@ function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(),
     timeLabel: one(element, 'lighting-bar-time-label'), dateLabel: one(element, 'lighting-bar-date-label'),
     glyph: one(element, 'lighting-bar-glyph'), button: one(element, 'lighting-bar-settings'),
     menu: byClass(element, 'lighting-bar-menu').filter((e) => !byClass(e, 'lighting-bar-location-panel').length)[0],
-    radios: all(element).filter((e) => e.type === 'radio'),
+    // the lighting settings' radios; the vegetation group's are `vegetation.radios` (the home's property, not the lighting's settings)
+    radios: all(element).filter((e) => e.type === 'radio' && !e.name.endsWith('-vegetation')),
+    allRadios: all(element).filter((e) => e.type === 'radio'),
+    vegetation: { fieldset: one(element, 'lighting-bar-vegetation'), radios: all(element).filter((e) => e.type === 'radio' && e.name.endsWith('-vegetation')), newLayout: one(element, 'lighting-bar-new-layout') },
     pin: one(element, 'lighting-bar-location'), place: one(element, 'lighting-bar-place'), panel: one(element, 'lighting-bar-location-panel'),
     latitude: one(element, 'lighting-bar-latitude'), longitude: one(element, 'lighting-bar-longitude'),
     zone: one(element, 'lighting-bar-time-zone'),
@@ -134,20 +137,22 @@ test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/
   assert.ok(all(element).every((e) => !('innerHTML' in e)), 'no innerHTML');
 });
 
-test('S9: the menu holds three radio groups, quality, tone mapping and sky, labelled, the settings\' values checked', () => {
-  const { menu, radios } = barOf();
+test('S9: the menu holds four radio groups, quality, tone mapping, sky and vegetation, labelled, the settings\' values checked', () => {
+  const { menu, radios, allRadios } = barOf();
   const groups = menu.children;
-  assert.deepEqual(groups.map((g) => g.tagName), ['FIELDSET', 'FIELDSET', 'FIELDSET']);
-  assert.deepEqual(groups.map((g) => g.children[0].tagName + ':' + g.children[0].textContent), ['LEGEND:Quality', 'LEGEND:Tone mapping', 'LEGEND:Sky']);
-  const options = groups.map((g) => g.children.slice(1).map((label) => `${label.children[0].value}:${label.children[1].textContent}`));
-  assert.deepEqual(options, [['auto:Auto', 'low:Low', 'medium:Medium', 'high:High'], ['neutral:Neutral', 'aces:ACES'], ['realistic:Realistic sky', 'plain:Plain colour']]);
+  assert.deepEqual(groups.map((g) => g.tagName), ['FIELDSET', 'FIELDSET', 'FIELDSET', 'FIELDSET']);
+  assert.deepEqual(groups.map((g) => g.children[0].tagName + ':' + g.children[0].textContent), ['LEGEND:Quality', 'LEGEND:Tone mapping', 'LEGEND:Sky', 'LEGEND:Vegetation']);
+  const options = groups.map((g) => g.children.slice(1).filter((label) => label.tagName === 'LABEL').map((label) => `${label.children[0].value}:${label.children[1].textContent}`));
+  assert.deepEqual(options, [['auto:Auto', 'low:Low', 'medium:Medium', 'high:High'], ['neutral:Neutral', 'aces:ACES'], ['realistic:Realistic sky', 'plain:Plain colour'],
+    ['off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense']]);
   assert.equal(radios.length, 8);
+  assert.equal(allRadios.length, 12);
   assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);
   // one name per group, not shared with another bar's
-  const names = [...new Set(radios.map((r) => r.name))];
-  assert.equal(names.length, 3);
+  const names = [...new Set(allRadios.map((r) => r.name))];
+  assert.equal(names.length, 4);
   const other = barOf();
-  assert.ok(other.radios.every((r) => !names.includes(r.name)));
+  assert.ok(other.allRadios.every((r) => !names.includes(r.name)));
 });
 
 test('S9: the labels in the page language: es "21 jun", fr "21 juin"', () => {
@@ -517,4 +522,94 @@ test('the four statics of the interface are LightingBarModel\'s', () => {
   assert.equal(LightingBar.dayOf(t), 172);
   assert.equal(LightingBar.withMinutes(t, 0), at('2026-06-21T00:00'));
   assert.equal(LightingBar.withDay(t, 366), at('2026-12-31T14:30'));
+});
+
+// ----- the vegetation group (the vegetation plan, Task 2; design section 2)
+
+const PROPERTY = page.VegetationLayout.PROPERTY;
+const chosen = (radios) => radios.filter((r) => r.checked).map((r) => r.value);
+
+test('vegetation S2: the group lists None, Sparse, Normal and Dense and a New layout button, in the page language, the home\'s density checked (None for a home with no setting, the button then disabled)', () => {
+  const none = barOf();
+  assert.deepEqual(none.vegetation.radios.map((r) => r.value), ['off', 'sparse', 'normal', 'dense']);
+  assert.deepEqual(chosen(none.vegetation.radios), ['off']);
+  assert.equal(none.vegetation.newLayout.tagName, 'BUTTON');
+  assert.equal(none.vegetation.newLayout.type, 'button');
+  assert.equal(none.vegetation.newLayout.textContent, 'New layout');
+  assert.equal(none.vegetation.newLayout.disabled, true);
+  for (const [language, legend, labels, button] of [['es', 'Vegetación', ['Ninguna', 'Escasa', 'Normal', 'Densa'], 'Otra disposición'], ['fr', 'Végétation', ['Aucune', 'Clairsemée', 'Normale', 'Dense'], 'Autre disposition']]) {
+    const bar = barOf({ language });
+    assert.equal(bar.vegetation.fieldset.children[0].textContent, legend);
+    assert.deepEqual(bar.vegetation.radios.map((r) => r.parentNode.children[1].textContent), labels);
+    assert.equal(bar.vegetation.newLayout.textContent, button);
+  }
+  // a home that holds the setting before its bar is made
+  frames.pending.clear();
+  const home = new Home();
+  home.setProperty(PROPERTY, 'dense 77');
+  const document = fakeDocument();
+  const bar = new LightingBar(home, new HomeLighting(home, keeping()), fakeElement(document, 'div'), 'en');
+  const radios = all(bar.getElement()).filter((e) => e.type === 'radio' && e.name.endsWith('-vegetation'));
+  assert.deepEqual(chosen(radios), ['dense']);
+  assert.equal(one(bar.getElement(), 'lighting-bar-new-layout').disabled, false);
+  bar.dispose();
+});
+
+test('vegetation S2: choosing Dense writes "dense <seed>" and marks the home modified; None writes "off <seed>" (the seed kept) and disables New layout; a home with no seed turned on gets one', () => {
+  const { home, vegetation } = barOf();
+  const radio = (value) => vegetation.radios.find((r) => r.value === value);
+  assert.equal(home.getProperty(PROPERTY), null);
+  home.setModified(false);
+  radio('normal').checked = true;
+  fire(radio('normal'), 'change');
+  const first = /^normal ([1-9][0-9]*)$/.exec(home.getProperty(PROPERTY));
+  assert.ok(first !== null && Number(first[1]) <= 2147483646, 'a seed made: ' + home.getProperty(PROPERTY));
+  assert.equal(home.isModified(), true);
+  assert.equal(vegetation.newLayout.disabled, false);
+  home.setModified(false);
+  radio('dense').checked = true;
+  fire(radio('dense'), 'change');
+  assert.equal(home.getProperty(PROPERTY), `dense ${first[1]}`, 'the seed kept');
+  assert.equal(home.isModified(), true);
+  radio('off').checked = true;
+  fire(radio('off'), 'change');
+  assert.equal(home.getProperty(PROPERTY), `off ${first[1]}`);
+  assert.equal(vegetation.newLayout.disabled, true);
+  radio('sparse').checked = true;
+  fire(radio('sparse'), 'change');
+  assert.equal(home.getProperty(PROPERTY), `sparse ${first[1]}`);
+  // None on a home with no seed leaves no setting at all
+  const bare = barOf();
+  const none = bare.vegetation.radios.find((r) => r.value === 'off');
+  fire(none, 'change');
+  assert.equal(bare.home.getProperty(PROPERTY), null);
+});
+
+test('vegetation S2: New layout gives the home a new seed with the density kept, and marks it modified; the lighting settings are not touched', () => {
+  const { home, vegetation, storage } = barOf();
+  home.setProperty(PROPERTY, 'dense 123');
+  home.setModified(false);
+  fire(vegetation.newLayout, 'click');
+  const written = /^dense ([1-9][0-9]*)$/.exec(home.getProperty(PROPERTY));
+  assert.ok(written !== null && written[1] !== '123', 'a new seed: ' + home.getProperty(PROPERTY));
+  assert.equal(home.isModified(), true);
+  assert.equal(storage.map.size, 0, 'nothing written to the lighting\'s storage');
+  const asked = home.getProperty(PROPERTY);
+  fire(vegetation.newLayout, 'click');
+  assert.notEqual(home.getProperty(PROPERTY), asked);
+});
+
+test('vegetation S2: a change of the property from elsewhere (a reopened home) checks the right radio and the button; dispose removes the property listener', () => {
+  const { home, vegetation, bar } = barOf();
+  home.setProperty(PROPERTY, 'sparse 9');
+  assert.deepEqual(chosen(vegetation.radios), ['sparse']);
+  assert.equal(vegetation.newLayout.disabled, false);
+  home.setProperty(PROPERTY, 'off 9');
+  assert.deepEqual(chosen(vegetation.radios), ['off']);
+  assert.equal(vegetation.newLayout.disabled, true);
+  home.setProperty(PROPERTY, 'garbage');
+  assert.deepEqual(chosen(vegetation.radios), ['off'], 'a bad value reads as off');
+  bar.dispose();
+  home.setProperty(PROPERTY, 'dense 9');
+  assert.deepEqual(chosen(vegetation.radios), ['off'], 'left as it was');
 });

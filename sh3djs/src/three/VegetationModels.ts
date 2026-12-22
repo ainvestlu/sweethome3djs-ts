@@ -11,6 +11,8 @@ namespace VegetationModels {
 
     /** The triangles of each geometry. */
     export const TRIANGLES: Record<Name, number> = {tuft: 35, flowerStems: 15, flowerHeads: 25, bush: 320, broadleaf: 334, conifer: 78};
+    /** The half-width of each geometry that stands as a caster, at unit height: no point of it is farther from the axis (ruling V10: the fit of the sun's shadow reads it). */
+    export const HALF_WIDTH: Record<"bush" | "broadleaf" | "conifer", number> = {bush: 0.6, broadleaf: 0.36, conifer: 0.32};
     /** The colours (sRGB) of the flower heads, by the patch node's hash. */
     export const HEAD_COLORS: number[] = [0xF5F1E6, 0xF2C94C, 0xA77BD8, 0xD9534F];
 
@@ -233,7 +235,7 @@ namespace VegetationModels {
         const builder = new Builder();
         // centred at 0.3: the lower part is cut flat at y = 0 (fit then scales to height 1 and half-width 0.6)
         blob(builder, 2, [0, 0.3, 0], 0.7, 0.15, 3, (height: number, noise: number): number[] => mix(0x355626, 0x6A8A3C, Math.min(1, height / 1.0), 1 + 0.16 * (noise - 0.5)), true);
-        builder.fit(0.6);
+        builder.fit(HALF_WIDTH.bush);
         return builder.build();
     }
 
@@ -266,7 +268,7 @@ namespace VegetationModels {
         blob(builder, 1, [0.12, 0.62, 0.05], 0.22, 0.12, 5, canopy, false);
         blob(builder, 1, [-0.1, 0.6, 0.08], 0.2, 0.12, 6, canopy, false);
         blob(builder, 1, [0.02, 0.64, -0.12], 0.18, 0.12, 7, canopy, false);
-        builder.fit(0.36);
+        builder.fit(HALF_WIDTH.broadleaf);
         return builder.build();
     }
 
@@ -289,7 +291,7 @@ namespace VegetationModels {
                     [down, down, down], [topColor, bottomColor, bottomColor]);
             }
         }
-        builder.fit(0.32);
+        builder.fit(HALF_WIDTH.conifer);
         return builder.build();
     }
 

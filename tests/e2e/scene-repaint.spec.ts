@@ -3,7 +3,7 @@
 // gives and differ from the one before the edit. Nothing is selected or moved between the pictures, so only the view's own listeners ask for frames.
 import { test, expect, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { hideLightingBar, LOW, plainGround, setLightingSettings, setSkyClock } from './support/scene-page';
+import { hideLightingBar, LOW, noVegetation, plainGround, setLightingSettings, setSkyClock } from './support/scene-page';
 
 // Runs in the page: four outer walls, an inner wall and a coloured room on one level, and a low wall on a second one at the same elevation. The edits
 // stay inside the outer walls and the aerial view is not centred on the selection: a change of the bounds it follows would move its camera, which
@@ -106,6 +106,7 @@ for (const [view, setCamera] of Object.entries(CAMERAS)) {
     await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
     await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
     await plainGround(page);
+    await noVegetation(page);
     await setSkyClock(page, '2026-06-21T12:00');
     await page.evaluate(BUILD_HOME);
     await run(page, setCamera);

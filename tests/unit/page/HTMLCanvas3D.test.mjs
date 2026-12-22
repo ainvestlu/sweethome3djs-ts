@@ -56,7 +56,7 @@ class FakeCanvas {
 function recordingRenderer(page, record) {
   const renderer = {
     autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
-    shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 } },
+    shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } },
     setPixelRatio(ratio) { record.push(['setPixelRatio', ratio]); },
     setSize(width, height, updateStyle) { record.push(['setSize', width, height, updateStyle]); },
     // a colour is recorded as the sRGB values it was made from (the renderer converts it to the output's, which is sRGB)
@@ -202,7 +202,7 @@ test('the real renderer is Three.js\'s, made on the canvas and its context, whic
   const { page, canvas } = setup({ realFactory: true });
   const made = [];
   // the page's `Three` is a namespace of getters: the view reads it again at each use, so a copy with the fake class replaces it
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, setSize() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, info: { autoReset: true }, setSize() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
   const view = new page.HTMLCanvas3D('view');
   assert.equal(made.length, 1);
   assert.deepEqual(Object.keys(made[0]).sort(), ['canvas', 'context']);
@@ -226,7 +226,7 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
       // what the state of Three.js makes: four textures and three frame buffers
       for (let i = 0; i < 4; i++) gl.createTexture();
       for (let i = 0; i < 3; i++) gl.createFramebuffer();
@@ -264,7 +264,7 @@ test('Task 6 (the speed bench, 50 openings and closings): a renderer disposed de
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
+      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
         render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { order.push('dispose'); } };
       renderers.push(renderer);
       return renderer;
@@ -285,13 +285,15 @@ test('final review A, I1: a renderer is made on a context whose pixel storage is
   const { page, canvas } = env;
   const gl = canvas.gl;
   const order = [];
+  const madeRenderers = [];
   gl.pixelStorei = (name, value) => { order.push(['pixelStorei', name, value]); };
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); const made = { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; madeRenderers.push(made); return made; } });
   const view = new page.HTMLCanvas3D('view');
   const expected = [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_COLORSPACE_CONVERSION_WEBGL', 'BROWSER_DEFAULT_WEBGL'], ['UNPACK_ALIGNMENT', 4],
     ['UNPACK_ROW_LENGTH', 0], ['UNPACK_IMAGE_HEIGHT', 0], ['UNPACK_SKIP_PIXELS', 0], ['UNPACK_SKIP_ROWS', 0], ['UNPACK_SKIP_IMAGES', 0], ['PACK_ALIGNMENT', 4], ['PACK_ROW_LENGTH', 0],
     ['PACK_SKIP_PIXELS', 0], ['PACK_SKIP_ROWS', 0]];
   assert.deepEqual(order, [...expected.map(([n, v]) => ['pixelStorei', n, v]), ['renderer']]);
+  assert.equal(madeRenderers[0].info.autoReset, false, 'ruling V7: the renderer\'s count is reset by the frame (drawScene), not by each render');
   assert.deepEqual(expected.map(([n]) => n).sort(), PIXEL_STORAGE.slice().sort(), 'every parameter of the pixel storage');
   // a new home: the renderer goes, and the one made again starts from the defaults too
   order.length = 0;
@@ -319,7 +321,7 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
+      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
       // what Three.js's state makes, at the constructor and again in its own listener of a restored context (WebGLRenderer.js:406, 1127-1139: initGLContext)
       const initState = () => { gl.createTexture(); gl.createTexture(); gl.createFramebuffer(); };
       initState();
@@ -363,7 +365,7 @@ test('final review A, M3: from the loss of the context to the renderer\'s dispos
   canvas.gl = gl;
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
-    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
+    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
   });
   const view = new page.HTMLCanvas3D('view');
   const before = KINDS.map((kind) => gl['create' + kind]());
@@ -1246,6 +1248,8 @@ function litView(options = {}) {
   // a clock a second further at each reading: the environment map is never held back by its throttle (whose timer this page's setTimeout refuses)
   let clock = 0;
   page.HomeLighting.now = () => { clock += 1000; return clock; };
+  // the vegetation's throttle likewise never holds a layout back (its timer would be this page's setTimeout, which refuses a delay)
+  page.HomeVegetation.now = () => { clock += 1000; return clock; };
   const generators = [];
   page.ThreeSky.createGenerator = (renderer) => {
     const generator = { renderer, made: 0, fromScene() { generator.made++; return { texture: new page.Three.Texture(), dispose() {} }; }, dispose() {} };
@@ -1357,21 +1361,29 @@ test('S8, ruling P-F7: setLighting tells the lighting the level of Auto of this 
   assert.equal(lighting.getQuality(), 'medium');
 });
 
-test('ruling P-F8: getRenderInfo gives the programs the renderer compiled, the shadow maps drawn again, the environment maps made and the textures it holds; without a lighting no map', () => {
+test('ruling P-F8, V-L-W: getRenderInfo gives the programs the renderer compiled, the shadow maps drawn again, the environment maps made, the textures it holds and the calls and triangles of the last whole frame (the renderer\'s count off and reset at the start of each frame); without a lighting no map and no vegetation', () => {
   const { view, lighting, scene, runFrames, runTimers, last } = litView();
-  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 0, shadowUpdates: 0, environmentMaps: 0, textures: 0 });
+  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 0, shadowUpdates: 0, environmentMaps: 0, textures: 0, calls: 0, triangles: 0, vegetation: null });
   view.setLighting(lighting);
   view.setScene(scene);
+  const resets = last().info.resets;
   runFrames();
   runTimers();
+  assert.ok(last().info.resets > resets, 'a frame resets the count once at its start');
+  const framesResets = last().info.resets;
   last().info.programs = [{}, {}, {}];
   last().info.memory.textures = 7;
+  last().info.render.calls = 11;
+  last().info.render.triangles = 2468;
   // Medium (Auto's level of this card) has shadow maps (Task 3): drawn at the first frame and again after the context came back
   assert.equal(last().shadowMap.enabled, true);
   lighting.contextRestored();
   view.repaint();
   runFrames();
-  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7 });
+  assert.ok(last().info.resets > framesResets);
+  const info = { ...view.getRenderInfo() };
+  assert.deepEqual(info.vegetation, lighting.getVegetation().getInfo());
+  assert.deepEqual({ ...info, vegetation: null }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7, calls: 11, triangles: 2468, vegetation: null });
 });
 
 test('ruling P-F9: the browser giving the context back tells the lighting, which makes its environment map again at the next frame', () => {

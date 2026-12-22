@@ -14,6 +14,7 @@ declare namespace ThreeTypes {
     type AmbientLight = import("three").AmbientLight;
     type DirectionalLight = import("three").DirectionalLight;
     type FogExp2 = import("three").FogExp2;
+    type InstancedMesh = import("three").InstancedMesh<BufferGeometry, MeshStandardMaterial>;
     type LineBasicMaterial = import("three").LineBasicMaterial;
     type LineSegments = import("three").LineSegments<BufferGeometry, Material>;
     type Material = import("three").Material;

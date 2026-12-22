@@ -172,6 +172,10 @@ Without the asset folder, nothing of it is asked for.
 - **The renderer's reading** (L-W): `HTMLCanvas3D.getRenderInfo()` gains `calls` and `triangles` of the last whole frame (the renderer's
   `info.autoReset` off, reset at the start of each frame, so the background pass and the shadow maps count) and `vegetation`:
   `{tufts, flowers, bushes, trees, models: "procedural" | "assets", layouts, rebuilds, layoutMs}`.
+- **Lamp cube maps (ruling V19).** At High the casting plants (bushes and trees) are drawn into the lamps' cube maps like any caster. Measured
+  (llvmpipe, 10 x 8 m house, one lamp, seed 21, Normal: 3 212 tufts, 262 flowers, 37 bushes, 5 trees): a steady frame is 5 draw calls over the
+  same home without plants at Low, Medium and High; a frame that redraws every shadow map (sun and lamp) is 466 calls against 434 (32 more), and
+  only when a map is redrawn.
 
 ## 6. Speed (V-M)
 

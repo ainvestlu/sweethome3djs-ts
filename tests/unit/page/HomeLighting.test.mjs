@@ -1701,3 +1701,223 @@ test('ruling T5-D: a lighting made with the textures catalogue finds the maps of
     kit.restore();
   }
 });
+
+// ----- the vegetation (the vegetation plan, Task 2; design: docs/superpowers/specs/2026-12-22-vegetation-design.md, section 5)
+
+/** A conifer standing out of the home at (x, y), `height` high: a plan that gives it alone, for the tests of the fit and the shadows. */
+const treeAt = (x, y, height = 600) => ({ kind: 'tree', x, y, height, angle: 0, variant: 0.1, tint: 0.5, patch: 0 });
+/** Puts `plants` in place of the layout's plan while `run` does, with the home's setting on (the ground does not matter then). */
+function withPlants(plants, run) {
+  const planned = page.VegetationLayout.plan;
+  page.VegetationLayout.plan = () => plants;
+  try {
+    run();
+  } finally {
+    page.VegetationLayout.plan = planned;
+  }
+}
+const normalOn = (home) => home.setProperty(page.VegetationLayout.PROPERTY, 'normal 1');
+
+test('vegetation S5: configure adds the plants\' group to the scene and release takes it out; the lighting hands out its vegetation; dispose disposes it', () => {
+  const kit = setup();
+  try {
+    const { lighting, threeScene, renderer } = kit;
+    const vegetation = lighting.getVegetation();
+    assert.ok(vegetation instanceof page.HomeVegetation);
+    assert.equal(threeScene.scene.children.includes(vegetation.group), false);
+    lighting.configure(renderer, threeScene, kit.materials);
+    assert.equal(threeScene.scene.children.includes(vegetation.group), true);
+    // the same scene again adds nothing twice
+    lighting.configure(renderer, threeScene, kit.materials);
+    assert.equal(threeScene.scene.children.filter((c) => c === vegetation.group).length, 1);
+    lighting.release();
+    assert.equal(vegetation.group.parent, null);
+    assert.equal(threeScene.scene.children.includes(vegetation.group), false);
+    // the repaint it was given is the lighting's: a setting changed tells the change listeners
+    lighting.configure(renderer, threeScene, kit.materials);
+    kit.told.count = 0;
+    kit.home.setProperty(page.VegetationLayout.PROPERTY, 'dense 5');
+    assert.ok(kit.told.count > 0, 'the frame is asked through the lighting\'s listeners');
+    const disposed = { count: 0 };
+    const dispose = vegetation.dispose;
+    vegetation.dispose = () => { disposed.count++; dispose.call(vegetation); };
+    lighting.dispose();
+    assert.equal(disposed.count, 1);
+    kit.told.count = 0;
+    kit.home.setProperty(page.VegetationLayout.PROPERTY, 'sparse 5');
+    assert.equal(kit.told.count, 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('vegetation S5, ruling V9: beforeRender updates the vegetation with the level and the shadows (every level but Low) after the level is applied; the lighting made with a furniture catalogue gives it to the vegetation', () => {
+  for (const [settings, level, shadows] of [[LOW, 'low', false], [MEDIUM, 'medium', true], [HIGH, 'high', true]]) {
+    const kit = setup({ settings });
+    try {
+      const calls = [];
+      const vegetation = kit.lighting.getVegetation();
+      const update = vegetation.update;
+      vegetation.update = (quality, withShadows) => { calls.push([quality, withShadows, kit.renderer.shadowMap.enabled]); return update.call(vegetation, quality, withShadows); };
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      kit.lighting.beforeRender(kit.renderer, kit.camera);
+      assert.deepEqual(calls.map((c) => c.slice(0, 2)), [[level, shadows]]);
+      assert.equal(calls[0][2], shadows, 'the renderer\'s shadow map follows the level, set before');
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+  const catalog = { name: 'a catalogue' };
+  const home = new page.Home();
+  const lighting = new page.HomeLighting(home, null, null, catalog);
+  assert.equal(lighting.getVegetation().furnitureCatalog, catalog);
+  lighting.dispose();
+});
+
+test('vegetation S5, V-I: new meshes (update answers true) forget what the sun\'s map holds, set the shadows dirty and drop the fit: the next frame draws all of the map, not a part', () => {
+  const kit = lampKit(MEDIUM);
+  try {
+    const { renderer, lighting } = kit;
+    kit.render();
+    const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    const drawn = () => { if (sun.shadow.map === null) sun.shadow.map = new Three.WebGLRenderTarget(2048, 2048); sun.shadow.needsUpdate = false; renderer.shadowMap.needsUpdate = false; };
+    drawn();
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, false, 'nothing changed: no drawing');
+    const updates = lighting.getShadowUpdates();
+    const parts = lighting.getShadowParts();
+    // the vegetation made new meshes
+    const vegetation = lighting.getVegetation();
+    vegetation.update = () => true;
+    kit.render();
+    assert.equal(lighting.getShadowUpdates(), updates + 1);
+    assert.equal(lighting.getShadowParts(), parts, 'all of the map, not a part');
+    assert.equal(renderer.shadowMap.needsUpdate, true);
+    assert.equal(sun.shadow.map.scissorTest, false);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 1 200 cm from a 1 000 x 800 house widens the sphere (its radius is that of the union of the boxes plus 100), the centre, the footprint and the top of the stretched far plane follow; with the plants off the fit is the lighting\'s alone', () => {
+  /** The sun's shadow camera and target after a frame of a 1 000 x 800 house, the tree standing or not, then after the plants are switched off. */
+  const run = (tree) => {
+    const kit = setup({ settings: MEDIUM });
+    try {
+      for (const [x0, y0, x1, y1] of [[0, 0, 1000, 0], [1000, 0, 1000, 800], [1000, 800, 0, 800], [0, 800, 0, 0]]) kit.home.addWall(new Wall(x0, y0, x1, y1, 10, 250));
+      if (tree) normalOn(kit.home);
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+      const read = () => ({ right: sun.shadow.camera.right, far: sun.shadow.camera.far, target: sun.target.position.toArray() });
+      withPlants(tree ? [treeAt(2200, 400, 600)] : [], () => kit.lighting.beforeRender(kit.renderer, kit.camera));
+      const first = read();
+      let off = null;
+      if (tree) {
+        kit.home.setProperty(page.VegetationLayout.PROPERTY, 'off 1');
+        kit.lighting.beforeRender(kit.renderer, kit.camera);
+        off = read();
+      }
+      return { first, off };
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  };
+  const alone = run(false).first;
+  const withTree = run(true);
+  // the house: x -5..1005, y 0..250 (walls), z -5..805; the tree: its box at 0.32 x 600 = 192 each side: x 2008..2392, z 208..592, y 0..600
+  const house = { lower: [-5, 0, -5], upper: [1005, 250, 805] };
+  const tree = { lower: [2008, 0, 208], upper: [2392, 600, 592] };
+  const radius = (lower, upper) => Math.sqrt([0, 1, 2].reduce((sum, i) => sum + (upper[i] - lower[i]) ** 2, 0)) / 2 + 100;
+  close(alone.right, radius(house.lower, house.upper), 'the home alone', 1e-6);
+  const lower = house.lower.map((v, i) => Math.min(v, tree.lower[i]));
+  const upper = house.upper.map((v, i) => Math.max(v, tree.upper[i]));
+  close(withTree.first.right, radius(lower, upper), 'the home and the tree', 1e-6);
+  assert.ok(withTree.first.right > alone.right + 500);
+  closeAll(withTree.first.target, [0, 1, 2].map((i) => (lower[i] + upper[i]) / 2), 'the centre of the union', 1e-6);
+  // the top of the casters is the tree's 600 cm, not the walls' 250: the far plane reaches as far as that shadow goes
+  assert.ok(withTree.first.far > 2 * withTree.first.right + 200 - 1e-6, 'not shorter than the sphere asks');
+  // the plants off: the fit is the lighting's again, to the digit
+  close(withTree.off.right, alone.right, 'the fit of the lighting alone', 1e-9);
+  closeAll(withTree.off.target, alone.target, 'the same centre', 1e-9);
+  assert.equal(withTree.off.far, alone.far);
+});
+
+test('vegetation S5: a scene change and a level change tell the vegetation its footprint changed', () => {
+  const kit = lampKit(MEDIUM);
+  try {
+    const { lighting, home } = kit;
+    const vegetation = lighting.getVegetation();
+    let told = 0;
+    vegetation.footprintChanged = () => { told++; };
+    // a mesh moved (a scene change)
+    kit.render();
+    told = 0;
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    assert.ok(told > 0, 'the scene changed');
+    // a level shown, added
+    told = 0;
+    const level = new page.Level('Up', 250, 12, 250);
+    home.addLevel(level);
+    assert.ok(told > 0, 'a level added');
+    told = 0;
+    level.setVisible(false);
+    assert.ok(told > 0, 'a level hidden');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('vegetation S5, V-I, ruling V14: the casting trees keep the ShadowRegion layer through the drawings of a part and after the region forgets, so a part drawing draws each tree whole; a new plan forgets the map', () => {
+  const kit = lampKit(MEDIUM);
+  try {
+    const { renderer, lighting } = kit;
+    normalOn(kit.home);
+    withPlants([treeAt(2200, 400, 600), { kind: 'bush', x: 1500, y: 100, height: 100, angle: 0, variant: 0.5, tint: 0.5, patch: 0 }, { kind: 'tuft', x: 100, y: 900, height: 20, angle: 0, variant: 0.5, tint: 0.5, patch: 0 }], () => kit.render());
+    const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+    const drawn = () => { if (sun.shadow.map === null) sun.shadow.map = new Three.WebGLRenderTarget(2048, 2048); sun.shadow.needsUpdate = false; renderer.shadowMap.needsUpdate = false; };
+    drawn();
+    const vegetation = lighting.getVegetation();
+    const conifer = vegetation.group.children.find((m) => m.castShadow && m.geometry === page.VegetationModels.geometry('conifer'));
+    const bush = vegetation.group.children.find((m) => m.geometry === page.VegetationModels.geometry('bush'));
+    const tuft = vegetation.group.children.find((m) => m.geometry === page.VegetationModels.geometry('tuft'));
+    assert.ok(conifer && bush && tuft);
+    // a piece of the house moves: a part of the map is drawn, with the shadow camera on the region's layer alone; the casting plants are on it, the tufts not
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    kit.render();
+    assert.equal(lighting.getShadowParts(), 1, 'a part of the map');
+    assert.equal(sun.shadow.camera.layers.isEnabled(ShadowRegion.LAYER), true);
+    assert.equal(conifer.layers.test(sun.shadow.camera.layers), true, 'the whole tree is drawn into the part');
+    assert.equal(bush.layers.test(sun.shadow.camera.layers), true);
+    assert.equal(tuft.layers.test(sun.shadow.camera.layers), false, 'a tuft never casts');
+    drawn();
+    // the region forgets (a lost context): every plant keeps its layer, which is its own and not the region's to take
+    lighting.contextRestored();
+    kit.render();
+    assert.equal(conifer.layers.isEnabled(ShadowRegion.LAYER), true);
+    assert.equal(conifer.layers.isEnabled(0), true);
+    drawn();
+    // the camera looks at layer 0 only: the plants are in the view
+    assert.equal(conifer.layers.test(kit.camera.layers), true);
+    // a new set of plants: all of the map
+    const parts = lighting.getShadowParts();
+    // (a second layout inside the throttle would wait: the clock moves on)
+    const now = page.HomeVegetation.now;
+    page.HomeVegetation.now = () => Date.now() + 10000;
+    try {
+      withPlants([treeAt(2500, 500, 500)], () => { vegetation.footprintChanged(); kit.render(); });
+    } finally {
+      page.HomeVegetation.now = now;
+    }
+    assert.equal(lighting.getShadowParts(), parts, 'all of the map, not a part');
+    assert.equal(sun.shadow.needsUpdate, true);
+    assert.equal(sun.shadow.map.scissorTest, false);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});

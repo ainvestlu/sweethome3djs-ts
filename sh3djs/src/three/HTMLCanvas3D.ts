@@ -234,7 +234,10 @@ class HTMLCanvas3D {
             programs: info.programs != null ? info.programs.length : 0,
             shadowUpdates: this.lighting != null ? this.lighting.getShadowUpdates() : 0,
             environmentMaps: this.lighting != null ? this.lighting.getEnvironmentMaps() : 0,
-            textures: info.memory.textures
+            textures: info.memory.textures,
+            calls: info.render.calls,
+            triangles: info.render.triangles,
+            vegetation: this.lighting != null ? this.lighting.getVegetation().getInfo() : null
         };
     }
 
@@ -723,6 +726,8 @@ class HTMLCanvas3D {
             // the window is on another screen: the canvas is made again at its ratio before the frame clears it
             this.updateViewportSize();
         }
+        // the renderer counts a frame's calls and triangles over all its passes: the count is reset here, not by each render (getRenderInfo)
+        this.renderer.info.reset();
         const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
         if (this.lighting != null) {
             // first: the environment map it may make changes the renderer's target and clear colour; the camera is the scene's of this frame (the lamps nearest to it)
@@ -791,7 +796,7 @@ namespace HTMLCanvas3D {
         toneMappingExposure: number;
         capabilities: {getMaxAnisotropy(): number};
         shadowMap: {enabled: boolean; autoUpdate: boolean; needsUpdate: boolean};
-        info: {programs: unknown[] | null; memory: {textures: number}};
+        info: {programs: unknown[] | null; memory: {textures: number}; autoReset: boolean; render: {calls: number; triangles: number}; reset(): void};
         setPixelRatio(ratio: number): void;
         setSize(width: number, height: number, updateStyle?: boolean): void;
         setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
@@ -826,6 +831,11 @@ namespace HTMLCanvas3D {
         shadowUpdates: number;
         environmentMaps: number;
         textures: number;
+        /** The draw calls and the triangles of the last whole frame: the background pass, the shadow maps and the scene (the renderer's count is reset at the start of each frame). */
+        calls: number;
+        triangles: number;
+        /** What the generated vegetation draws, <code>null</code> without a lighting. */
+        vegetation: HomeVegetation.Info | null;
     }
 
     /** The picture of a pick: the colour of each pixel (4 bytes, the first row is the bottom of the canvas), and the shapes the colours number. */
@@ -877,6 +887,8 @@ namespace HTMLCanvas3D {
             state.watch();
             try {
                 renderer = new Three.WebGLRenderer({canvas: canvas, context: context});
+                // a frame is several renders (the background, the shadow maps, the scene): drawScene resets the count once, so that the info counts the whole frame
+                renderer.info.autoReset = false;
             } catch (ex) {
                 canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);

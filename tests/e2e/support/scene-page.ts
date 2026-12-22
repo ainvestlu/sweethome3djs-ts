@@ -160,13 +160,23 @@ export async function plainGround(page: Page): Promise<void> {
   await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().setGroundTexture(null));
 }
 
-/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}) and the ground plain ({@link plainGround}). */
+/**
+ * Turns the vegetation of the page's home off (the vegetation plan, ruling V7: a new home grows plants by default, and the recorded pictures, the picking and the
+ * repaint specs are taken without them; tests/e2e/vegetation.spec.ts and garden.spec.ts see them) and returns when the frame without them is drawn.
+ */
+export async function noVegetation(page: Page): Promise<void> {
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setProperty('sweethome3djs-ts.vegetation', null));
+  await nextFrames(page);
+}
+
+/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}), the ground plain ({@link plainGround}) and no vegetation ({@link noVegetation}). */
 export async function openEditor(page: Page): Promise<void> {
   await hideLightingBar(page);
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
   await plainGround(page);
+  await noVegetation(page);
 }
 
 
