@@ -133,3 +133,61 @@ export const lightingBar = {
     page.getByRole('group', { name: 'Light settings' }).evaluate((menu) =>
       Array.from(menu.querySelectorAll('legend, .lighting-bar-option-text, button')).map((element) => (element.textContent ?? '').trim())),
 };
+
+// The popup menus (JSPopupMenu, toolkit.js): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
+// (label in its last `span`, a nested `ul` for a sub-menu), `li.separator` between groups and a first `li.back` (the "×" for touch screens), which is not an entry.
+// The page leaves a disabled action out of a menu, so every entry listed is one that can be chosen.
+
+/** The plan canvas position (relative to its top left corner) of the model point (x, y) in centimetres, as the plan draws it now. */
+export function planPoint(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
+  return page.evaluate(([modelX, modelY]) => {
+    const application = Reflect.get(window, 'application');
+    const view = application.getHomeController(application.getHomes()[0]).getPlanController().getView();
+    const bounds = view.canvas.getBoundingClientRect();
+    return { x: view.convertXModelToScreen(modelX) - bounds.left, y: view.convertYModelToScreen(modelY) - bounds.top };
+  }, [x, y]);
+}
+
+/** A position of the plan canvas where nothing is drawn (its bottom right corner area). */
+export async function planEmptyPoint(page: Page): Promise<{ x: number; y: number }> {
+  const box = await plan.canvas(page).boundingBox();
+  if (box === null) throw new Error('the plan canvas is not shown');
+  return { x: box.width - 30, y: box.height - 30 };
+}
+
+/** The entries of the open popup menu, or, with `subMenu`, of the sub-menu of that entry (opened by a click on it). Separators are `{ separator: true }`. */
+async function openMenuEntries(page: Page, subMenu?: string): Promise<readonly MenuEntry[]> {
+  const menu = page.locator('.popup-menu.visible');
+  await expect(menu).toBeVisible();
+  if (subMenu !== undefined) await menu.locator('li.item.sub-menu > span', { hasText: new RegExp(`^${subMenu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+  return menu.evaluate((root, subMenuLabel) => {
+    let list: Element | undefined = root.querySelector('ul.items') ?? undefined;
+    if (subMenuLabel !== undefined) {
+      const owner = Array.from(root.querySelectorAll('li.item.sub-menu')).filter((item) => Array.from(item.children).some((child) => child.tagName === 'SPAN' && child.textContent?.trim() === subMenuLabel))[0];
+      list = owner?.querySelector(':scope > ul.items') ?? undefined;
+    }
+    if (list === undefined) throw new Error('the menu has no such list');
+    return Array.from(list.children).filter((item) => !item.classList.contains('back')).map((item) => {
+      if (item.classList.contains('separator')) return { separator: true as const };
+      const spans = Array.from(item.children).filter((child) => child.tagName === 'SPAN');
+      return { label: (spans[spans.length - 1]?.textContent ?? '').trim(), enabled: true };
+    });
+  }, subMenu);
+}
+
+/** Right-clicks `target` (at `position` in it, its centre by default), waits for the popup menu and returns its entries in order (a sub-menu as its label only). */
+export async function popupMenu(page: Page, target: Locator, position?: { x: number; y: number }): Promise<readonly MenuEntry[]> {
+  await target.click({ button: 'right', position });
+  return openMenuEntries(page);
+}
+
+/** The entries of the sub-menu `label` of the open popup menu (a click on that entry opens it); the menu stays open. */
+export function popupSubMenu(page: Page, label: string): Promise<readonly MenuEntry[]> {
+  return openMenuEntries(page, label);
+}
+
+/** Clicks the entry `label` of the open popup menu (a sub-menu's too, when it is open); the menu closes. */
+export async function chooseMenuItem(page: Page, label: string): Promise<void> {
+  await page.locator('.popup-menu.visible li.item > span').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+  await expect(page.locator('.popup-menu.visible')).toHaveCount(0);
+}
