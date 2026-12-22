@@ -27,7 +27,7 @@ export const SPEC_SECONDS = {
   'smoke.spec.ts': 17, 'scene-pixels.spec.ts': 12, 'scene-picking.spec.ts': 12, 'scene-context.spec.ts': 6, 'scene-repaint.spec.ts': 6, 'model-canvases.spec.ts': 5,
   'computer-files.spec.ts': 31, 'home-files.spec.ts': 16, 'high-dpi.spec.ts': 14, 'pick-ground.spec.ts': 4, 'back-faces.spec.ts': 3, 'baseline.spec.ts': 3, 'csp-guard.spec.ts': 3, 'stub-fidelity.spec.ts': 1, 'sky.spec.ts': 10, 'lights.spec.ts': 47,
   'lighting-bar.spec.ts': 64, 'lighting-drag.spec.ts': 19, 'garden.spec.ts': 13, 'vegetation.spec.ts': 32, 'import-furniture.spec.ts': 19, 'import-furniture-catalog.spec.ts': 11, 'import-furniture-kept.spec.ts': 14,
-  'import-furniture-once.spec.ts': 11,
+  'import-furniture-once.spec.ts': 11, 'ui-toolbar.spec.ts': 7,
 };
 const DEFAULT_SECONDS = 5;
 
