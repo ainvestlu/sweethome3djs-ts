@@ -98,30 +98,38 @@ namespace ImportedFurniture {
         return null;
     }
 
-    /** Returns the words of a line, separated by blanks. */
-    function wordsOf(line: string): string[] {
-        const words: string[] = [];
-        for (const word of line.split(/\s+/)) {
-            if (word !== "") {
-                words.push(word);
-            }
-        }
-        return words;
-    }
-
     /** Returns the lines of <code>text</code>, whatever their end. */
     function linesOf(text: string): string[] {
         return text.split(/\r\n|\r|\n/);
     }
 
-    /** Returns the words that follow the first word of the lines of <code>text</code> that start with one of <code>keys</code>. */
-    function referenceLines(text: string, kind: "obj" | "mtl"): string[][] {
+    /** What follows the key of a line that names files: its text as written and where each of its words starts in it. */
+    interface ReferenceLine {
+        readonly body: string;
+        readonly words: string[];
+        readonly starts: number[];
+    }
+
+    /** Returns what follows the first word of the lines of <code>text</code> that start with one of the keys of <code>kind</code>. */
+    function referenceLines(text: string, kind: "obj" | "mtl"): ReferenceLine[] {
         const keys = kind === "obj" ? ["mtllib"] : MATERIAL_FILE_KEYS;
-        const lines: string[][] = [];
+        const lines: ReferenceLine[] = [];
         for (const line of linesOf(text)) {
-            const words = wordsOf(line);
-            if (words.length > 1 && keys.indexOf(words[0]) !== -1) {
-                lines.push(words.slice(1));
+            const trimmed = line.trim();
+            const key = /^\S+/.exec(trimmed);
+            if (key != null && keys.indexOf(key[0]) !== -1) {
+                // as the OBJ loader reads it: the line after its key, trimmed
+                const body = trimmed.substring(key[0].length).trim();
+                const words: string[] = [];
+                const starts: number[] = [];
+                const wordPattern = /\S+/g;
+                for (let word = wordPattern.exec(body); word != null; word = wordPattern.exec(body)) {
+                    words.push(word[0]);
+                    starts.push(word.index);
+                }
+                if (words.length > 0) {
+                    lines.push({body: body, words: words, starts: starts});
+                }
             }
         }
         return lines;
@@ -141,24 +149,6 @@ namespace ImportedFurniture {
         return true;
     }
 
-    /**
-     * Returns the relative paths a model file names, with / for \: for an OBJ (<code>kind</code> "obj") the words of its <code>mtllib</code>
-     * lines, for an MTL ("mtl") the last word of its <code>map_Kd</code>, <code>map_Ka</code>, <code>map_Ks</code>, <code>map_d</code>,
-     * <code>map_bump</code>, <code>bump</code>, <code>norm</code> and <code>refl</code> lines (the options of a map come first). A path with
-     * a <code>..</code> part or an absolute path is left out.
-     */
-    export function referencedPaths(text: string, kind: "obj" | "mtl"): string[] {
-        const paths: string[] = [];
-        for (const words of referenceLines(text, kind)) {
-            for (const word of kind === "obj" ? words : [words[words.length - 1]]) {
-                if (isInside(word)) {
-                    paths.push(word.replace(/\\/g, "/"));
-                }
-            }
-        }
-        return paths;
-    }
-
     /** Returns how many of the first <code>words</code> of a map line are its options (<code>-s 1 1 1</code>), which come before the file name. */
     function optionsLength(words: string[]): number {
         let index = 0;
@@ -175,28 +165,29 @@ namespace ImportedFurniture {
 
     /**
      * Returns the paths the lines of <code>text</code> write, as written, for the files <code>isChosen</code> accepts (by the last part of
-     * the path). An OBJ's <code>mtllib</code> line gives each of its words that is chosen or, when none is, the whole line (a file name with
-     * spaces, as the OBJ loader tries it); an MTL's line gives the shortest end of the line that is chosen, as a file name may hold spaces
-     * and a map's options come first.
+     * the path). An OBJ's <code>mtllib</code> line gives each of its words that is chosen or, when none is, the whole line as the OBJ loader
+     * tries it (a file name with spaces, its blanks as written); an MTL's line gives what follows the options of its map when that is chosen
+     * (a file name may hold spaces) or else the shortest end of the line that is.
      */
     function pathsWrittenIn(text: string, kind: "obj" | "mtl", isChosen: (path: string) => boolean): string[] {
         const paths: string[] = [];
-        for (const words of referenceLines(text, kind)) {
+        for (const line of referenceLines(text, kind)) {
             if (kind === "obj") {
-                const chosen = words.filter(word => isInside(word) && isChosen(word));
-                const whole = words.join(" ");
-                if (chosen.length === 0 && words.length > 1 && isInside(whole) && isChosen(whole)) {
-                    paths.push(whole);
+                const chosen = line.body.split(" ").filter(word => isInside(word) && isChosen(word));
+                if (chosen.length === 0 && line.words.length > 1 && isInside(line.body) && isChosen(line.body)) {
+                    paths.push(line.body);
                 }
-                paths.push(...chosen);
+                for (const word of chosen) {
+                    paths.push(word);
+                }
             } else {
-                const path = words.slice(optionsLength(words)).join(" ");
+                const path = line.body.substring(line.starts[optionsLength(line.words)]);
                 if (isInside(path) && isChosen(path)) {
                     paths.push(path);
                 } else {
                     // not the file name after the options: the shortest end of the line that is a chosen file's path
-                    for (let start = words.length - 1; start >= 0 && words.length - start <= MAXIMUM_PATH_TOKENS; start--) {
-                        const end = words.slice(start).join(" ");
+                    for (let start = line.words.length - 1; start >= 0 && line.words.length - start <= MAXIMUM_PATH_TOKENS; start--) {
+                        const end = line.body.substring(line.starts[start]);
                         if (isInside(end) && isChosen(end)) {
                             paths.push(end);
                             break;
@@ -258,8 +249,16 @@ namespace ImportedFurniture {
             }
             return {bytes: writer.toBytes(time), entry: model.name, name: presentationName(model.name)};
         } catch (ex) {
+            return unreadable(ex);
+        }
+    }
+
+    /** Returns "read" for a failure of the ZIP library (a name or an archive it refuses); any other error is a bug and is thrown again. */
+    function unreadable(failure: unknown): ArchiveError {
+        if (failure instanceof ZipException) {
             return "read";
         }
+        throw failure;
     }
 
     function companionNamed(companions: ChosenFile[], name: string): ChosenFile | null {
@@ -280,7 +279,7 @@ namespace ImportedFurniture {
             const entry = modelEntry(names);
             return entry == null ? "read" : {bytes: archive.bytes, entry: entry, name: presentationName(archive.name)};
         } catch (ex) {
-            return "read";
+            return unreadable(ex);
         }
     }
 
@@ -347,25 +346,21 @@ namespace ImportedFurniture {
      */
     export function sizeAfterRotation(model: Node3D, oldRotation: number[][], newRotation: number[][],
                                       width: number, height: number, depth: number): number[] | null {
-        try {
-            const modelManager = ModelManager.getInstance();
-            if (modelManager.getBounds(model).isEmpty()) {
-                // Java's getSize throws an IllegalArgumentException for an empty model
-                return null;
-            }
-            const normalization = Array.prototype.slice.call(modelManager.getNormalizedTransform(model, oldRotation, 1)) as number[];
-            const scaleTransform = DoubleMatrix.multiply(DoubleMatrix.scaling(width, height, depth), normalization);
-            const inverse = DoubleMatrix.invert(matrixOf(oldRotation));
-            if (inverse == null) {
-                return null;
-            }
-            const backRotation = DoubleMatrix.multiply(inverse, scaleTransform);
-            const transform = DoubleMatrix.multiply(matrixOf(newRotation), backRotation);
-            const size = modelManager.getSize(model, transform);
-            return [size[0], size[1], size[2]];
-        } catch (ex) {
+        const modelManager = ModelManager.getInstance();
+        if (modelManager.getBounds(model).isEmpty()) {
+            // Java's getSize throws an IllegalArgumentException for an empty model, which updateSize ignores (IFWSP:1834-1836)
             return null;
         }
+        const normalization = Array.prototype.slice.call(modelManager.getNormalizedTransform(model, oldRotation, 1)) as number[];
+        const scaleTransform = DoubleMatrix.multiply(DoubleMatrix.scaling(width, height, depth), normalization);
+        const inverse = DoubleMatrix.invert(matrixOf(oldRotation));
+        if (inverse == null) {
+            return null;
+        }
+        const backRotation = DoubleMatrix.multiply(inverse, scaleTransform);
+        const transform = DoubleMatrix.multiply(matrixOf(newRotation), backRotation);
+        const size = modelManager.getSize(model, transform);
+        return [size[0], size[1], size[2]];
     }
 
     /** Tells whether one of the materials of <code>model</code> has a name that starts with the edge color material prefix. */
@@ -397,25 +392,13 @@ namespace ImportedFurniture {
         return new FurnitureCategory(name);
     }
 
-    const BASE64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
     function decodeBase64(text: string): Uint8Array {
-        const bytes: number[] = [];
-        let buffer = 0;
-        let bits = 0;
-        for (let i = 0; i < text.length; i++) {
-            const value = BASE64_ALPHABET.indexOf(text.charAt(i));
-            if (value !== -1) {
-                buffer = (buffer << 6) | value;
-                bits += 6;
-                if (bits >= 8) {
-                    bits -= 8;
-                    bytes.push((buffer >> bits) & 0xFF);
-                    buffer &= (1 << bits) - 1;
-                }
-            }
+        const binary = atob(text);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
         }
-        return Uint8Array.from(bytes);
+        return bytes;
     }
 
     /** Returns the content of a PNG image given as a data URL (<code>data:image/png;base64,...</code>). */

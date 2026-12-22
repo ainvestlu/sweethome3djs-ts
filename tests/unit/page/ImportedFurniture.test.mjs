@@ -62,17 +62,20 @@ test('modelEntry is the first .obj, else .dae, else .3ds entry, not counting fol
   assert.equal(entry(['x.txt']), null);
 });
 
-test('referencedPaths gives the files an OBJ names by mtllib and an MTL names by its map lines, with / for \\, without .. or absolute paths (spec 3.1)', () => {
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths('mtllib a.mtl b.mtl\nv 0 0 0\n', 'obj')), ['a.mtl', 'b.mtl']);
-  const mtl = 'newmtl m\nmap_Kd -s 1 1 1 tex/w.png\nbump parts\\n.png\nmap_Ka ../up.png\nrefl /abs/r.png\nnorm C:\\x\\n.png\n';
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths(mtl, 'mtl')), ['tex/w.png', 'parts/n.png']);
-  // the keys are map_Kd, map_Ka, map_Ks, map_d, map_bump, bump, norm and refl; a line of another key, or with no file, names nothing
-  const keys = 'map_Kd a.png\nmap_Ka b.png\nmap_Ks c.png\nmap_d d.png\nmap_bump e.png\nbump f.png\nnorm g.png\nrefl h.png\nmap_Ns i.png\nmap_Kd\nKd 1 1 1\n';
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths(keys, 'mtl')), ['a.png', 'b.png', 'c.png', 'd.png', 'e.png', 'f.png', 'g.png', 'h.png']);
-  // an mtllib in an MTL and a map in an OBJ are not read, whatever the line ends are
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths('mtllib x.mtl\n', 'mtl')), []);
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths('map_Kd x.png\n', 'obj')), []);
-  assert.deepEqual(plain(ImportedFurniture.referencedPaths('mtllib ..\\up.mtl ok.mtl\r\nmtllib /abs.mtl\rmtllib D:\\d.mtl', 'obj')), ['ok.mtl']);
+test('modelArchive stores a file named by any of the keys of an MTL (map_Kd, map_Ka, map_Ks, map_d, map_bump, bump, norm, refl) at its path, and by no other key (spec 3.1)', () => {
+  const keys = ['map_Kd', 'map_Ka', 'map_Ks', 'map_d', 'map_bump', 'bump', 'norm', 'refl'];
+  const mtl = `${keys.map((key, i) => `${key} t${i}\\img${i}.png`).join('\n')}\nmap_Ns t9\\img9.png\nmap_Kd\nKd 1 1 1\n`;
+  const files = [{ name: 'm.obj', bytes: bytes('mtllib m.mtl\nv 0 0 0\n') }, { name: 'm.mtl', bytes: bytes(mtl) },
+    ...[0, 1, 2, 3, 4, 5, 6, 7, 9].map((i) => ({ name: `img${i}.png`, bytes: bytes(`I${i}`) }))];
+  const entries = entriesOf(ImportedFurniture.modelArchive(files, new Date(2026, 11, 22)).bytes);
+  for (let i = 0; i < 8; i++) {
+    assert.equal(entries[`t${i}\\img${i}.png`], `I${i}`, keys[i]);
+  }
+  assert.equal(Object.hasOwn(entries, 't9\\img9.png'), false); // map_Ns is not one of the keys
+  // an mtllib line in an MTL and a map line in an OBJ name nothing
+  const other = ImportedFurniture.modelArchive([{ name: 'm.obj', bytes: bytes('map_Kd d\\img0.png\n') }, { name: 'm.mtl', bytes: bytes('mtllib e\\img0.png\n') },
+    { name: 'img0.png', bytes: bytes('I') }], new Date(2026, 11, 22));
+  assert.deepEqual(Object.keys(entriesOf(other.bytes)).sort(), ['img0.png', 'm.mtl', 'm.obj']);
 });
 
 test('modelArchive zips the model file with the MTL and image files chosen with it, and stores a file an OBJ or an MTL names by a path at that path as written (spec 3.1, IW-P3)', () => {
@@ -280,7 +283,13 @@ test('iconContent turns the data URL of a PNG into the content of a blob of type
   assert.deepEqual(await read('data:image/png;base64,QQ=='), [0x41]);
 });
 
-test('sizeAfterRotation gives null when the model manager cannot measure the model (a rotation that is not 3 x 3)', () => {
-  const { model, ImportedFurniture } = box();
-  assert.equal(ImportedFurniture.sizeAfterRotation(model, IDENTITY, [], 100, 50, 20), null);
+test('modelArchive stores an mtllib file name with its blanks exactly as the OBJ loader asks for it (two spaces in a row)', () => {
+  const files = [{ name: 'm.obj', bytes: bytes('mtllib sub\\my  model.mtl\nv 0 0 0\n') }, { name: 'my  model.mtl', bytes: bytes('newmtl a\n') }];
+  const entries = entriesOf(ImportedFurniture.modelArchive(files, new Date(2026, 11, 22)).bytes);
+  assert.deepEqual(Object.keys(entries).sort(), ['m.obj', 'my  model.mtl', 'sub\\my  model.mtl']);
+});
+
+test('modelArchive reports "read" only for the ZIP library\'s own failures: any other error is thrown (a file with no bytes is a bug)', () => {
+  assert.throws(() => ImportedFurniture.modelArchive([{ name: 'a.obj', bytes: null }], new Date(2026, 11, 22)), { name: 'TypeError' });
+  assert.throws(() => ImportedFurniture.modelArchive([{ name: 'a.zip', bytes: null }], new Date(2026, 11, 22)), { name: 'TypeError' });
 });

@@ -4163,8 +4163,8 @@
       "total": 180
     },
     "branches": {
-      "covered": 79,
-      "total": 79
+      "covered": 80,
+      "total": 80
     },
     "functions": {
       "covered": 9,
@@ -9142,16 +9142,16 @@
   },
   "sh3djs/src/view/ImportedFurniture.ts": {
     "lines": {
-      "covered": 425,
-      "total": 425
+      "covered": 408,
+      "total": 408
     },
     "branches": {
-      "covered": 145,
-      "total": 145
+      "covered": 136,
+      "total": 136
     },
     "functions": {
-      "covered": 25,
-      "total": 25
+      "covered": 24,
+      "total": 24
     },
     "setAside": {
       "branches": {

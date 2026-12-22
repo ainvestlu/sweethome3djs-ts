@@ -135,8 +135,8 @@ class FurnitureCatalogController implements Controller {
                 const piece = this.selectedFurniture[0];
                 if (piece.isModifiable()) {
                     const addedFurnitureListener = new FurnitureCatalogController.AddedFurnitureSelector(this);
-                    this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
                     const catalog = this.preferences.getFurnitureCatalog();
+                    catalog.addFurnitureListener(addedFurnitureListener);
                     const wizard = new ImportedFurnitureWizardController(piece, this.preferences, this.viewFactory, this.contentManager);
                     // Java's displayView blocks: the browser's returns at once, so the two statements that follow it in Java run when the
                     // wizard is closed (queued before displayView, so that a view that closes at once runs them too)
@@ -154,8 +154,8 @@ class FurnitureCatalogController implements Controller {
     public importFurniture(): void {
         if (this.preferences != null) {
             const addedFurnitureListener = new FurnitureCatalogController.AddedFurnitureSelector(this);
-            this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
             const catalog = this.preferences.getFurnitureCatalog();
+            catalog.addFurnitureListener(addedFurnitureListener);
             const wizard = new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager);
             // Java's displayView blocks: the browser's returns at once, so the two statements that follow it in Java run when the
             // wizard is closed (queued before displayView, so that a view that closes at once runs them too)

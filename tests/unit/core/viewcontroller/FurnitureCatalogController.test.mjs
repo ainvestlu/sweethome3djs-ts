@@ -291,10 +291,14 @@ test('FurnitureCatalogController.importFurniture(), modifySelectedFurniture() an
 /** A view factory whose wizard view does nothing when displayed and keeps the controller createWizardView receives. */
 function keepingWizards() {
   const wizards = [];
-  const factory = recordingViewFactory({ createWizardView: (_preferences, wizard) => {
-    wizards.push(wizard);
-    return { displayView() {} };
-  } });
+  const factory = recordingViewFactory({
+    createWizardView: (_preferences, wizard) => {
+      wizards.push(wizard);
+      return { displayView() {} };
+    },
+    // finish() asks the steps view for the icon (IFWC:getIcon); the piece made here has none
+    createImportedFurnitureWizardStepsView: () => ({ getIcon: () => null }),
+  });
   return { wizards, factory };
 }
 
@@ -305,11 +309,15 @@ test('importFurniture() leaves the selection unchanged until the wizard is close
   controller.setSelectedFurniture(pageArray(page, [a]));
   controller.importFurniture();
   assert.equal(wizards.length, 1);
-  const added = chair('New');
-  catalog.add(category, added); // what the wizard's finish() does
+  wizards[0].setName('New');
+  wizards[0].setCategory(category);
+  wizards[0].finish(); // the real ImportedFurnitureWizardController.finish(): it adds the new piece to the catalog
   assert.deepEqual(plain(controller.getSelectedFurniture()), [a]);
   wizards[0].viewClosed();
-  assert.deepEqual(plain(controller.getSelectedFurniture()), [added]);
+  const selected = plain(controller.getSelectedFurniture());
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].getName(), 'New');
+  assert.equal(selected[0], catalog.getCategory(0).getPieceOfFurniture(2));
 });
 
 test('modifySelectedFurniture() selects the new piece, not the deleted one, once the wizard is closed (spec section 5)', () => {
@@ -320,12 +328,15 @@ test('modifySelectedFurniture() selects the new piece, not the deleted one, once
   controller.setSelectedFurniture(pageArray(page, [a]));
   controller.modifySelectedFurniture();
   assert.equal(wizards.length, 1);
-  const modified = chair('A modified');
-  catalog.delete(a); // what the wizard's finish() does: the old piece goes, the new one comes
-  catalog.add(category, modified);
+  wizards[0].setName('A modified');
+  wizards[0].setCategory(category); // the steps view sets the category (IFWC finish adds only to a category)
+  wizards[0].finish(); // the real finish(): the edited piece is deleted from the catalog, then the new one is added
   assert.deepEqual(plain(controller.getSelectedFurniture()), []); // the catalog listener deselected the deleted piece
   wizards[0].viewClosed();
-  assert.deepEqual(plain(controller.getSelectedFurniture()), [modified]);
+  const selected = plain(controller.getSelectedFurniture());
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].getName(), 'A modified');
+  assert.notEqual(selected[0], a);
 });
 
 test('closing the import wizard with Cancel leaves the selection unchanged and no listener on the catalog (spec section 5)', () => {
