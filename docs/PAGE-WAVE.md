@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit 537f7e07a866 on 2026-12-21. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 2a11b82ae66d (with uncommitted changes) on 2026-12-22. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -13,7 +13,7 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
 | `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5560 | 2038 | 37 % |
 | `compiled recorder project` | `recorderworker.min.js` | 212 | 88 | 42 % |
-| `compiled three project` | `sweethome3d.min.js` | 479 | 362 | 76 % |
+| `compiled three project` | `sweethome3d.min.js` | 616 | 467 | 76 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
 | `compiled view project` | `sweethome3d.min.js` | 636 | 350 | 55 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
@@ -30,7 +30,7 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
 | `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
 
-Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3582 of 9081 (39 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3687 of 9218 (40 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)
@@ -49,7 +49,7 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `DirectHomeRecorder.ts` | 491 | 46 | 114 | in the coverage record | in the coverage record | in the coverage record |
 | `FurnitureCatalogListPanel.js` | 523 | 38 | 140 | not run | not run | not run |
 | `FurnitureTablePanel.js` | 710 | 43 | 143 | 184/710 (26 %) | 4/4 (100 %) | 1/21 (5 %) |
-| `HomeComponent3D.js` | 2976 | 157 | 735 | 526/2976 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
+| `HomeComponent3D.js` | 2977 | 157 | 737 | 526/2977 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
 | `HomePane.js` | 2898 | 168 | 551 | 736/2898 (25 %) | 1/1 (100 %) | 0/86 (0 %) |
 | `IncrementalHomeRecorder.js` | 744 | 41 | 213 | 249/744 (33 %) | 27/29 (93 %) | 1/19 (5 %) |
 | `JSViewFactory.js` | 5132 | 462 | 606 | not run | not run | not run |
@@ -60,12 +60,12 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `RecordedUserPreferences.ts` | 1007 | 69 | 199 | in the coverage record | in the coverage record | in the coverage record |
 | `ResourceBundleTools.ts` | 114 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
-| `SweetHome3DJSApplication.js` | 1235 | 112 | 222 | 630/1235 (51 %) | 67/86 (78 %) | 28/55 (51 %) |
+| `SweetHome3DJSApplication.js` | 1237 | 112 | 222 | 632/1237 (51 %) | 67/86 (78 %) | 28/55 (51 %) |
 | `TextureChoiceComponent.js` | 531 | 42 | 54 | not run | not run | not run |
 | `UserPreferences.ts` | 1056 | 105 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `toolkit.js` | 2455 | 179 | 465 | not run | not run | not run |
 
-Total, 25 files (19 without a c8 entry): 2109 functions and 6204 branch points (static); c8 of the files that ran: lines 2550/9422, branches 113/137 (82 %), functions 33/278 (12 %).
+Total, 25 files (19 without a c8 entry): 2109 functions and 6206 branch points (static); c8 of the files that ran: lines 2552/9425, branches 113/137 (82 %), functions 33/278 (12 %).
 
 
 ## Localised HTML (R3)

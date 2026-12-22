@@ -446,6 +446,9 @@ class HomeController implements Controller {
         };
         this.home.getObserverCamera().addPropertyChangeListener(timeOrLensModificationListener);
         this.home.getTopCamera().addPropertyChangeListener(timeOrLensModificationListener);
+        // the fork's own: the page's vegetation setting (sh3djs/src/three/VegetationLayout.ts, PROPERTY), a home property no undo takes back (the vegetation fix wave,
+        // ruling FW-5)
+        this.home.addPropertyChangeListener("sweethome3djs-ts.vegetation", notUndoableModificationListener);
     }
 
     /**

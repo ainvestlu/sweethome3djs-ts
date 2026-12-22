@@ -56,7 +56,7 @@ class FakeCanvas {
 function recordingRenderer(page, record) {
   const renderer = {
     autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
-    shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 } },
+    shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } },
     setPixelRatio(ratio) { record.push(['setPixelRatio', ratio]); },
     setSize(width, height, updateStyle) { record.push(['setSize', width, height, updateStyle]); },
     // a colour is recorded as the sRGB values it was made from (the renderer converts it to the output's, which is sRGB)
@@ -202,7 +202,7 @@ test('the real renderer is Three.js\'s, made on the canvas and its context, whic
   const { page, canvas } = setup({ realFactory: true });
   const made = [];
   // the page's `Three` is a namespace of getters: the view reads it again at each use, so a copy with the fake class replaces it
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, setSize() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function (parameters) { made.push(parameters); return { autoClear: true, info: { autoReset: true }, setSize() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
   const view = new page.HTMLCanvas3D('view');
   assert.equal(made.length, 1);
   assert.deepEqual(Object.keys(made[0]).sort(), ['canvas', 'context']);
@@ -226,7 +226,7 @@ test('what a renderer makes in its state when it is made (the empty textures, th
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
+      const renderer = { autoClear: true, disposed: 0, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { this.disposed++; assert.equal(this, renderer); } };
       // what the state of Three.js makes: four textures and three frame buffers
       for (let i = 0; i < 4; i++) gl.createTexture();
       for (let i = 0; i < 3; i++) gl.createFramebuffer();
@@ -264,7 +264,7 @@ test('Task 6 (the speed bench, 50 openings and closings): a renderer disposed de
   const renderers = [];
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
+      const renderer = { autoClear: true, info: { programs: [program('depth'), program('scene')], memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {},
         render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { order.push('dispose'); } };
       renderers.push(renderer);
       return renderer;
@@ -285,13 +285,15 @@ test('final review A, I1: a renderer is made on a context whose pixel storage is
   const { page, canvas } = env;
   const gl = canvas.gl;
   const order = [];
+  const madeRenderers = [];
   gl.pixelStorei = (name, value) => { order.push(['pixelStorei', name, value]); };
-  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; } });
+  page.Three = Object.assign(Object.create(null), page.Three, { WebGLRenderer: function () { order.push(['renderer']); const made = { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; madeRenderers.push(made); return made; } });
   const view = new page.HTMLCanvas3D('view');
   const expected = [['UNPACK_FLIP_Y_WEBGL', false], ['UNPACK_PREMULTIPLY_ALPHA_WEBGL', false], ['UNPACK_COLORSPACE_CONVERSION_WEBGL', 'BROWSER_DEFAULT_WEBGL'], ['UNPACK_ALIGNMENT', 4],
     ['UNPACK_ROW_LENGTH', 0], ['UNPACK_IMAGE_HEIGHT', 0], ['UNPACK_SKIP_PIXELS', 0], ['UNPACK_SKIP_ROWS', 0], ['UNPACK_SKIP_IMAGES', 0], ['PACK_ALIGNMENT', 4], ['PACK_ROW_LENGTH', 0],
     ['PACK_SKIP_PIXELS', 0], ['PACK_SKIP_ROWS', 0]];
   assert.deepEqual(order, [...expected.map(([n, v]) => ['pixelStorei', n, v]), ['renderer']]);
+  assert.equal(madeRenderers[0].info.autoReset, false, 'ruling V7: the renderer\'s count is reset by the frame (drawScene), not by each render');
   assert.deepEqual(expected.map(([n]) => n).sort(), PIXEL_STORAGE.slice().sort(), 'every parameter of the pixel storage');
   // a new home: the renderer goes, and the one made again starts from the defaults too
   order.length = 0;
@@ -319,7 +321,7 @@ test('final review B, minor 2 and Task 5 minor: the state Three.js makes again w
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
     WebGLRenderer: function () {
-      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
+      const renderer = { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() { canvas.removeEventListener('webglcontextrestored', initState); } };
       // what Three.js's state makes, at the constructor and again in its own listener of a restored context (WebGLRenderer.js:406, 1127-1139: initGLContext)
       const initState = () => { gl.createTexture(); gl.createTexture(); gl.createFramebuffer(); };
       initState();
@@ -363,7 +365,7 @@ test('final review A, M3: from the loss of the context to the renderer\'s dispos
   canvas.gl = gl;
   const fire = (type) => canvas.listeners.filter(([t]) => t === type).map(([, l]) => l).forEach((l) => l());
   page.Three = Object.assign(Object.create(null), page.Three, {
-    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
+    WebGLRenderer: function () { return { autoClear: true, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } }, setPixelRatio() {}, setSize() {}, setClearColor() {}, clear() {}, clearDepth() {}, render() {}, setOpaqueSort() {}, setTransparentSort() {}, dispose() {} }; },
   });
   const view = new page.HTMLCanvas3D('view');
   const before = KINDS.map((kind) => gl['create' + kind]());
@@ -814,6 +816,82 @@ test('the transparent order of a frame is computed with the view of that frame, 
   assert.ok(record.length > 0);
 });
 
+test('vegetation fix wave, C1 (ruling FW-1): a transparent object that is not one of the scene\'s (the vegetation\'s instanced meshes, added by the lighting) is ordered by the centre of its bounding sphere, an instanced mesh\'s over its instances, and the sort never throws', () => {
+  const { page, last, runFrames, runTimers } = setup();
+  const kit = sceneKit(page);
+  const { Three } = page;
+  const view = new page.HTMLCanvas3D('view');
+  const appearance = new kit.Appearance3D();
+  appearance.setTransparency(0.5);
+  view.setScene(kit.branch(kit.moved(0, 0, -20, kit.shape(appearance, kit.triangles()))));
+  runFrames();
+  runTimers();
+  let pane = null;
+  view.threeScene.scene.traverse((o) => { if (o.isMesh) pane = o; });
+  // an instanced mesh of one unit triangle, its two instances at z = -9 and -11: the centre of its sphere is at z = -10, nearer than the pane at -20
+  const triangle = () => {
+    const made = new Three.BufferGeometry();
+    made.setAttribute('position', new Three.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
+    return made;
+  };
+  const geometry = triangle();
+  const near = new Three.InstancedMesh(geometry, new Three.MeshStandardMaterial({ transparent: true }), 2);
+  near.setMatrixAt(0, new Three.Matrix4().makeTranslation(0, 0, -9));
+  near.setMatrixAt(1, new Three.Matrix4().makeTranslation(0, 0, -11));
+  near.computeBoundingSphere();
+  // a plain mesh with no bounding sphere yet, moved to z = -30 by its own matrix: farther than the pane
+  const far = new Three.Mesh(triangle(), new Three.MeshStandardMaterial({ transparent: true }));
+  assert.equal(far.geometry.boundingSphere, null);
+  far.position.set(0, 0, -30);
+  far.updateMatrixWorld(true);
+  view.viewInverse = page.mat4.create();
+  view.zOrders = {};
+  const items = [{ id: 1, object: near }, { id: 2, object: pane }, { id: 3, object: far }];
+  const sorted = items.slice().sort(last().transparentSort).map((item) => item.id);
+  assert.deepEqual(sorted, [3, 2, 1], 'from the farthest: the plain mesh at -30, the pane at -20, the instances around -10');
+  assert.ok(Math.abs(view.zOrderOf(near) - -10) < 1e-6, `the instances' centre: ${view.zOrderOf(near)}`);
+  assert.ok(Math.abs(view.zOrderOf(far) - -30) < 1e-6, `the plain mesh's own sphere (computed when it has none), moved: ${view.zOrderOf(far)}`);
+  // again in another frame: the spheres computed are kept and read
+  view.zOrders = {};
+  assert.equal(view.zOrderOf(far), -30);
+  // an instanced mesh whose sphere was never computed gets it computed
+  const fresh = new Three.InstancedMesh(geometry, new Three.MeshStandardMaterial({ transparent: true }), 1);
+  fresh.setMatrixAt(0, new Three.Matrix4().makeTranslation(0, 0, -7));
+  assert.equal(fresh.boundingSphere, null);
+  assert.ok(Math.abs(view.zOrderOf(fresh) - -7) < 1e-6, `${view.zOrderOf(fresh)}`);
+  // an object with no geometry at all is ordered by its origin
+  const empty = new Three.Group();
+  empty.position.set(0, 0, -5);
+  empty.updateMatrixWorld(true);
+  assert.equal(view.zOrderOf(empty), -5);
+});
+
+test('vegetation fix wave, C1 (ruling FW-1): a frame that throws clears the repaint flag, so the next repaint asks a frame again (one bad frame never stops the view for good); getImage too', () => {
+  const { page, canvas, last, runFrames, frames } = setup();
+  const view = new page.HTMLCanvas3D('view');
+  runFrames();
+  const original = last().clear;
+  let throwing = true;
+  // the first bad frame: the drawing throws (as the transparent sort did on an object of no shape)
+  last().clear = (...args) => { if (throwing) throw new Error('a bad frame'); return original(...args); };
+  view.repaint();
+  assert.equal(frames.length, 1);
+  assert.throws(() => runFrames(), /a bad frame/);
+  view.repaint();
+  assert.equal(frames.length, 1, 'the repaint after the bad frame asks a frame');
+  throwing = false;
+  assert.equal(runFrames(), 1);
+  // the offscreen path: getImage draws the pending frame; a throw there leaves it to be drawn again by the next image
+  last().clear = original;
+  const offscreen = new page.HTMLCanvas3D(canvas, true);
+  const own = last().clear;
+  last().clear = () => { throw new Error('a bad frame'); };
+  offscreen.repaint();
+  assert.throws(() => offscreen.getImage(), /a bad frame/);
+  assert.equal(offscreen.canvasNeededRepaint, false, 'the flag is cleared even though the frame threw');
+  last().clear = own;
+});
+
 // --- Picking ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 /** A view of three shapes (a mesh, a line, a mesh drawn on both sides) with the pixel the recording renderer will answer. */
@@ -1246,6 +1324,8 @@ function litView(options = {}) {
   // a clock a second further at each reading: the environment map is never held back by its throttle (whose timer this page's setTimeout refuses)
   let clock = 0;
   page.HomeLighting.now = () => { clock += 1000; return clock; };
+  // the vegetation's throttle likewise never holds a layout back (its timer would be this page's setTimeout, which refuses a delay)
+  page.HomeVegetation.now = () => { clock += 1000; return clock; };
   const generators = [];
   page.ThreeSky.createGenerator = (renderer) => {
     const generator = { renderer, made: 0, fromScene() { generator.made++; return { texture: new page.Three.Texture(), dispose() {} }; }, dispose() {} };
@@ -1357,21 +1437,29 @@ test('S8, ruling P-F7: setLighting tells the lighting the level of Auto of this 
   assert.equal(lighting.getQuality(), 'medium');
 });
 
-test('ruling P-F8: getRenderInfo gives the programs the renderer compiled, the shadow maps drawn again, the environment maps made and the textures it holds; without a lighting no map', () => {
+test('ruling P-F8, V-L-W: getRenderInfo gives the programs the renderer compiled, the shadow maps drawn again, the environment maps made, the textures it holds and the calls and triangles of the last whole frame (the renderer\'s count off and reset at the start of each frame); without a lighting no map and no vegetation', () => {
   const { view, lighting, scene, runFrames, runTimers, last } = litView();
-  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 0, shadowUpdates: 0, environmentMaps: 0, textures: 0 });
+  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 0, shadowUpdates: 0, environmentMaps: 0, textures: 0, calls: 0, triangles: 0, vegetation: null });
   view.setLighting(lighting);
   view.setScene(scene);
+  const resets = last().info.resets;
   runFrames();
   runTimers();
+  assert.ok(last().info.resets > resets, 'a frame resets the count once at its start');
+  const framesResets = last().info.resets;
   last().info.programs = [{}, {}, {}];
   last().info.memory.textures = 7;
+  last().info.render.calls = 11;
+  last().info.render.triangles = 2468;
   // Medium (Auto's level of this card) has shadow maps (Task 3): drawn at the first frame and again after the context came back
   assert.equal(last().shadowMap.enabled, true);
   lighting.contextRestored();
   view.repaint();
   runFrames();
-  assert.deepEqual({ ...view.getRenderInfo() }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7 });
+  assert.ok(last().info.resets > framesResets);
+  const info = { ...view.getRenderInfo() };
+  assert.deepEqual(info.vegetation, lighting.getVegetation().getInfo());
+  assert.deepEqual({ ...info, vegetation: null }, { programs: 3, shadowUpdates: 2, environmentMaps: 2, textures: 7, calls: 11, triangles: 2468, vegetation: null });
 });
 
 test('ruling P-F9: the browser giving the context back tells the lighting, which makes its environment map again at the next frame', () => {

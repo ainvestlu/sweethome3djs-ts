@@ -810,6 +810,8 @@ SweetHome3DJSApplication.prototype.createHome = function() {
       };
     texturesCatalog.addTexturesListener(grassListener);
   }
+  // A new home grows a garden: normal density and a seed of its own (the vegetation design, section 2, ruling V-C); setting the property does not mark the home modified
+  VegetationLayout.write(home, {density: "normal", seed: VegetationLayout.newSeed(Math.random)});
   if (this.configuration !== undefined && this.configuration.defaultHomeName !== undefined) {
     home.setName(this.configuration.defaultHomeName);
   }

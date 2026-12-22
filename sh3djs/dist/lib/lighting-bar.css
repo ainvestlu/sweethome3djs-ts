@@ -246,6 +246,24 @@
   cursor: pointer;
 }
 
+/* The vegetation group's New layout button: a quiet button after the options. */
+.lighting-bar-new-layout {
+  align-self: center;
+  margin-left: auto;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lighting-bar-new-layout:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* The location button (the owner's request T4-E): a pin and the home's place, always on the bar, one click from its panel. */
 .lighting-bar-location {
   display: inline-flex;

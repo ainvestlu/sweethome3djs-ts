@@ -92,6 +92,17 @@ namespace LightingBarModel {
         ];
     }
 
+    /**
+     * Returns the vegetation group of the settings menu (the vegetation design, section 2): its label, the four densities (None, Sparse, Normal, Dense) and the label
+     * of the button that gives the home a new layout, in the page language. It sets the home's vegetation property, not the lighting's settings.
+     */
+    export function vegetationMenuOf(language: string): VegetationMenu {
+        const code = languageOf(language);
+        const texts = code === "es" ? SPANISH_VEGETATION : code === "fr" ? FRENCH_VEGETATION : ENGLISH_VEGETATION;
+        return {label: texts[0], options: [{value: "off", label: texts[1]}, {value: "sparse", label: texts[2]}, {value: "normal", label: texts[3]}, {value: "dense", label: texts[4]}],
+            newLayout: texts[5]};
+    }
+
     /** Returns the settings <code>values</code> with the option <code>value</code> of the group <code>group</code> chosen; any other group or value keeps them. */
     export function choose(values: LightingSettings.Values, group: string, value: string): LightingSettings.Values {
         const chosen = {quality: values.quality, toneMapping: values.toneMapping, sky: values.sky};
@@ -204,6 +215,13 @@ namespace LightingBarModel {
         options: Option[];
     }
 
+    /** The vegetation group of the settings menu: its label, its densities and the label of the new layout button. */
+    export interface VegetationMenu {
+        label: string;
+        options: {value: VegetationLayout.Density; label: string}[];
+        newLayout: string;
+    }
+
     /** An option of a radio group: its value in the settings and its label. */
     export interface Option {
         value: string;
@@ -234,6 +252,11 @@ namespace LightingBarModel {
         high: "Alta", toneMapping: "Mapeo de tonos", neutral: "Neutro", aces: "ACES", sky: "Cielo", realistic: "Cielo realista", plain: "Color liso"};
     const FRENCH: Texts = {time: "Heure du jour", date: "Date", settings: "Réglages de la lumière", quality: "Qualité", auto: "Auto", low: "Basse", medium: "Moyenne",
         high: "Haute", toneMapping: "Mappage des tons", neutral: "Neutre", aces: "ACES", sky: "Ciel", realistic: "Ciel réaliste", plain: "Couleur unie"};
+
+    /** The vegetation group's texts: its label, None, Sparse, Normal, Dense, New layout. */
+    const ENGLISH_VEGETATION = ["Vegetation", "None", "Sparse", "Normal", "Dense", "New layout"];
+    const SPANISH_VEGETATION = ["Vegetación", "Ninguna", "Escasa", "Normal", "Densa", "Otra disposición"];
+    const FRENCH_VEGETATION = ["Végétation", "Aucune", "Clairsemée", "Normale", "Dense", "Autre disposition"];
 
     /** Returns the language code of the page language ("es" for "es_ES" or "es-ES"), in lower case. */
     function languageOf(language: string): string {

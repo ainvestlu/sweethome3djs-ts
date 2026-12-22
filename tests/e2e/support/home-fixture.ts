@@ -91,6 +91,11 @@ function writeEntries(entries: readonly Entry[]): Buffer {
   return Buffer.concat([...parts, central, end]);
 }
 
+/** A zip archive of the files of <dir> named <names>, each deflated, dated 1 January 1980 (the vegetation spec zips its transparent fixture model with it). */
+export function zipOf(dir: string, names: readonly string[]): Buffer {
+  return writeEntries(names.map((name) => ({ name: Buffer.from(name, 'utf8'), flags: 0, time: 0, date: 0x21, data: fs.readFileSync(path.join(dir, name)) })));
+}
+
 /** The bytes of a fixture file as this run's server must serve it: a `.sh3x` has its saved origin replaced by the run's, any other file is as it is. */
 export function fixtureBytes(file: string): Buffer {
   const bytes = fs.readFileSync(file);

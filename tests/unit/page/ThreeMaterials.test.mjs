@@ -1276,3 +1276,29 @@ test('ruling T5-C of the lighting plan: setFurniture(mesh, true) gives the physi
   materials.setPhysical(false);
   assert.equal(leaf.material.shadowSide, null);
 });
+
+test('vegetation design S5: outdoor(material) gives a material the caller keeps the room-tag patch of a mesh outdoors and not covered: the tags (-1, -3, -3, -3), roomCovered 0, the same program text and cache key as the scene\'s outdoor meshes, the lamps\' rooms and the interior sun shared', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const scene = make(new Appearance3D());
+  const kept = new Three.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  assert.equal(materials.outdoor(kept), kept, 'the same material, patched');
+  const compile = (material) => {
+    const shader = { uniforms: {}, fragmentShader: Three.ShaderChunk.meshphysical_frag, vertexShader: Three.ShaderChunk.meshphysical_vert };
+    material.onBeforeCompile(shader, null);
+    return shader;
+  };
+  const own = compile(kept);
+  const reference = compile(scene.material);
+  assert.deepEqual([...own.uniforms.roomTags.value], [-1, -3, -3, -3]);
+  assert.equal(own.uniforms.roomCovered.value, 0);
+  assert.equal(own.uniforms.lampRooms, reference.uniforms.lampRooms, 'the lamps\' rooms are the materials\'');
+  assert.equal(own.uniforms.interiorSun, reference.uniforms.interiorSun, 'so is the interior sun');
+  assert.equal(own.fragmentShader, reference.fragmentShader, 'the same program text');
+  assert.equal(kept.customProgramCacheKey(), scene.material.customProgramCacheKey());
+  assert.equal(kept.customProgramCacheKey(), 'standard-room-tag');
+  // a lamp's rooms set after the patch reach it
+  const rooms = new Float32Array([4, 5]);
+  materials.setLampRooms(rooms);
+  assert.equal(own.uniforms.lampRooms.value, rooms);
+});

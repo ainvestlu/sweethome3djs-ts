@@ -5,7 +5,7 @@
 // see no Content-Security-Policy report and no console error.
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { LOW, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
+import { LOW, noVegetation, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
 /** The picture of the 3D view, decoded in the page: its size and RGBA bytes. */
 const DECODE = `(async (b64) => {
@@ -39,6 +39,7 @@ async function open(page: Page): Promise<void> {
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
   await expect(page.locator('.lighting-bar')).toBeVisible();
+  await noVegetation(page);
 }
 
 /** The page position of the time slider's thumb at `value`: the thumb (16 px) travels from the track's start to its end. */
@@ -169,6 +170,7 @@ test('S8 and S9: "Plain colour" chosen in the menu shows the home\'s sky colour 
   await expect(menu.getByLabel('Neutral')).toBeChecked();
   expect(await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0])
     .getHomeController3D().getView().lighting.getQuality())).toBe('high');
+  await noVegetation(page);
   await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().setSkyColor(0x336699));
   await setSkyClock(page, '2026-06-21T12:00');
   await setCamera(page, 'observer', 0, 0, 170, Math.PI, 0);

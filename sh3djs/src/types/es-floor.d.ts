@@ -31,6 +31,8 @@ interface Math {
     sign(x: number): number;
     /** Returns the base 10 logarithm of <code>x</code>: the browser's own ES2015 <code>Math.log10</code>, which <code>Floats.toString</code> starts its exact search with. */
     log10(x: number): number;
+    /** Returns the product of two 32-bit integers, wrapped to 32 bits: the browser's own ES2015 <code>Math.imul</code> (the vegetation's hash). */
+    imul(a: number, b: number): number;
 }
 
 /** The ES2015 String method the ES5 library lacks. */

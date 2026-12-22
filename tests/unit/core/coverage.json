@@ -929,8 +929,8 @@
       "total": 720
     },
     "branches": {
-      "covered": 227,
-      "total": 227
+      "covered": 228,
+      "total": 228
     },
     "functions": {
       "covered": 24,
@@ -1292,8 +1292,8 @@
       "total": 236
     },
     "branches": {
-      "covered": 62,
-      "total": 62
+      "covered": 63,
+      "total": 63
     },
     "functions": {
       "covered": 11,
@@ -1457,8 +1457,8 @@
       "total": 356
     },
     "branches": {
-      "covered": 97,
-      "total": 97
+      "covered": 98,
+      "total": 98
     },
     "functions": {
       "covered": 12,
@@ -6700,12 +6700,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2075,
-      "total": 2075
+      "covered": 2078,
+      "total": 2078
     },
     "branches": {
-      "covered": 539,
-      "total": 545
+      "covered": 538,
+      "total": 544
     },
     "functions": {
       "covered": 139,
@@ -7232,8 +7232,8 @@
       "total": 14942
     },
     "branches": {
-      "covered": 3465,
-      "total": 3531
+      "covered": 3466,
+      "total": 3532
     },
     "functions": {
       "covered": 1036,
@@ -8416,16 +8416,16 @@
   },
   "sh3djs/src/three/HTMLCanvas3D.ts": {
     "lines": {
-      "covered": 1080,
-      "total": 1080
+      "covered": 1129,
+      "total": 1129
     },
     "branches": {
-      "covered": 239,
-      "total": 240
+      "covered": 256,
+      "total": 257
     },
     "functions": {
-      "covered": 64,
-      "total": 64
+      "covered": 66,
+      "total": 66
     },
     "setAside": {
       "branches": {
@@ -8449,16 +8449,49 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 900,
-      "total": 900
+      "covered": 928,
+      "total": 928
     },
     "branches": {
-      "covered": 208,
-      "total": 209
+      "covered": 213,
+      "total": 214
     },
     "functions": {
-      "covered": 55,
-      "total": 55
+      "covered": 56,
+      "total": 56
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/HomeVegetation.ts": {
+    "lines": {
+      "covered": 655,
+      "total": 655
+    },
+    "branches": {
+      "covered": 186,
+      "total": 187
+    },
+    "functions": {
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -8515,16 +8548,16 @@
   },
   "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 327,
-      "total": 327
+      "covered": 386,
+      "total": 386
     },
     "branches": {
-      "covered": 59,
-      "total": 60
+      "covered": 71,
+      "total": 72
     },
     "functions": {
-      "covered": 23,
-      "total": 23
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {
@@ -8548,16 +8581,16 @@
   },
   "sh3djs/src/three/LightingBarModel.ts": {
     "lines": {
-      "covered": 269,
-      "total": 269
+      "covered": 292,
+      "total": 292
     },
     "branches": {
-      "covered": 67,
-      "total": 67
+      "covered": 72,
+      "total": 72
     },
     "functions": {
-      "covered": 28,
-      "total": 28
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {
@@ -8812,16 +8845,16 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 748,
-      "total": 748
+      "covered": 757,
+      "total": 757
     },
     "branches": {
-      "covered": 235,
-      "total": 236
+      "covered": 237,
+      "total": 238
     },
     "functions": {
-      "covered": 39,
-      "total": 39
+      "covered": 40,
+      "total": 40
     },
     "setAside": {
       "branches": {
@@ -8845,16 +8878,16 @@
   },
   "sh3djs/src/three/ThreeScene.ts": {
     "lines": {
-      "covered": 800,
-      "total": 800
+      "covered": 809,
+      "total": 809
     },
     "branches": {
-      "covered": 247,
-      "total": 248
+      "covered": 250,
+      "total": 251
     },
     "functions": {
-      "covered": 42,
-      "total": 42
+      "covered": 43,
+      "total": 43
     },
     "setAside": {
       "branches": {
@@ -8921,6 +8954,72 @@
     "functions": {
       "covered": 16,
       "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/VegetationLayout.ts": {
+    "lines": {
+      "covered": 651,
+      "total": 651
+    },
+    "branches": {
+      "covered": 189,
+      "total": 189
+    },
+    "functions": {
+      "covered": 29,
+      "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/VegetationModels.ts": {
+    "lines": {
+      "covered": 324,
+      "total": 324
+    },
+    "branches": {
+      "covered": 57,
+      "total": 57
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {

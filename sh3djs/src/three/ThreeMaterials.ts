@@ -168,6 +168,15 @@ class ThreeMaterials {
         }
     }
 
+    /**
+     * Gives <code>material</code>, one the caller made and keeps (a plant's, in no mesh of the scene graph), the room-tag patch of a mesh that stands outdoors and is not
+     * under a ceiling: the tag {@link ThreeMaterials.OUTDOORS}, the others {@link ThreeMaterials.NO_TAG}, not covered. The sky light, the sun and the lamps then reach it as
+     * they reach the ground. The program is the room-tag one, shared with the scene's meshes.
+     */
+    public outdoor(material: ThreeTypes.MeshStandardMaterial): ThreeTypes.MeshStandardMaterial {
+        return this.withRoomTag(material, ThreeMaterials.tagsOf([ThreeMaterials.OUTDOORS]), false);
+    }
+
     /** Returns the first 4 of <code>tags</code>, the rest {@link ThreeMaterials.NO_TAG}: the values of the uniform <code>roomTags</code>. */
     private static tagsOf(tags: number[]): number[] {
         const kept: number[] = [];

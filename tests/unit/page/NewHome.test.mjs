@@ -7,8 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
-const page = loadCore({ application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js'] });
-const { SweetHome3DJSApplication, TexturesCatalog, TexturesCategory, CatalogTexture, URLContent, Home } = page;
+const page = loadCore({ three: true, application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js'] });
+const { VegetationLayout, SweetHome3DJSApplication, TexturesCatalog, TexturesCategory, CatalogTexture, URLContent, Home } = page;
 
 /** An application whose preferences hold a textures catalogue of <textures> ([category, id, name] each); the page's createHome is called on it. */
 function newHome(textures, configuration = undefined) {
@@ -78,4 +78,17 @@ test('ruling P-F22: a home whose ground was given a texture before the catalogue
   home.getEnvironment().setGroundTexture(mine);
   catalog.add(new TexturesCategory('Ground'), new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('http://x/Grass.jpg'), 200, 150, 'Poly Haven'));
   assert.equal(home.getEnvironment().getGroundTexture(), mine);
+});
+
+test('the vegetation design, section 2, ruling V-C: a new home grows `normal` with a seed of its own (1 to 2147483647), and is not modified by it', () => {
+  const seeds = new Set();
+  for (let k = 0; k < 5; k++) {
+    const { home } = newHome([]);
+    const setting = VegetationLayout.read(home);
+    assert.equal(setting.density, 'normal');
+    assert.ok(Number.isInteger(setting.seed) && setting.seed >= 1 && setting.seed <= 2147483647);
+    assert.equal(home.isModified(), false);
+    seeds.add(setting.seed);
+  }
+  assert.ok(seeds.size > 1, 'a new seed each time');
 });
