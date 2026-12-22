@@ -28,6 +28,9 @@ class LightingBar {
     /** The place's button and panel (the owner's request T4-E). */
     private readonly location: LocationPanel;
     private readonly radios: {radio: HTMLInputElement; group: LightingBarModel.Group["name"]}[] = [];
+    /** The vegetation group's radios (the home's property, not the lighting's settings) and its new layout button. */
+    private readonly vegetationRadios: HTMLInputElement[] = [];
+    private newLayout: HTMLButtonElement | null = null;
     private readonly format: Intl.DateTimeFormat;
     private readonly writer: LightingBarModel.FrameWriter;
     private tracksKey = "";
@@ -38,6 +41,10 @@ class LightingBar {
     };
     private readonly settingsChanged = (): void => {
         this.updateMenu();
+    };
+    /** The home's vegetation changed, here or elsewhere (a reopened home): the radios follow it. */
+    private readonly vegetationChanged = (): void => {
+        this.updateVegetation();
     };
     /** A press outside the bar closes the menu or the location panel. */
     private readonly pressed = (ev: Event): void => {
@@ -127,9 +134,11 @@ class LightingBar {
             home.getCompass().addPropertyChangeListener(property, this.changed);
         }
         lighting.addChangeListener(this.settingsChanged);
+        home.addPropertyChangeListener(VegetationLayout.PROPERTY, this.vegetationChanged);
         this.document.addEventListener("pointerdown", this.pressed);
         this.update();
         this.updateMenu();
+        this.updateVegetation();
         container.appendChild(this.element);
     }
 
@@ -159,6 +168,7 @@ class LightingBar {
                 this.home.getCompass().removePropertyChangeListener(property, this.changed);
             }
             this.lighting.removeChangeListener(this.settingsChanged);
+            this.home.removePropertyChangeListener(VegetationLayout.PROPERTY, this.vegetationChanged);
             this.document.removeEventListener("pointerdown", this.pressed);
             const parent = this.element.parentNode;
             if (parent != null) {
@@ -229,6 +239,28 @@ class LightingBar {
         }
     }
 
+    /** Checks the vegetation radio of the home's density; the new layout button waits for a density other than None. */
+    private updateVegetation(): void {
+        const setting = VegetationLayout.read(this.home);
+        for (const radio of this.vegetationRadios) {
+            radio.checked = radio.value === setting.density;
+        }
+        if (this.newLayout != null) {
+            this.newLayout.disabled = setting.density === "off";
+        }
+    }
+
+    /**
+     * Gives the home the density <code>density</code> and keeps its seed (a home with none gets one), as a change of the home that the user can save, not undoable (the
+     * vegetation design, section 2).
+     */
+    private setVegetation(density: VegetationLayout.Density, newSeed: boolean): void {
+        const setting = VegetationLayout.read(this.home);
+        const seed = newSeed || (setting.seed == null && density !== "off") ? VegetationLayout.newSeed(Math.random) : setting.seed;
+        VegetationLayout.write(this.home, {density: density, seed: seed});
+        this.home.setModified(true);
+    }
+
     /** Shows <code>popup</code>, the menu or the location panel, and hides the other; null hides both. */
     private showPopup(popup: HTMLElement | null): void {
         this.menu.hidden = popup !== this.menu;
@@ -293,6 +325,32 @@ class LightingBar {
         return element;
     }
 
+    /** The vegetation group: the four densities, whose choice writes the home's property, and the button that gives the home a new seed. */
+    private makeVegetationGroup(menu: HTMLElement, id: string, language: string): void {
+        const vegetation = LightingBarModel.vegetationMenuOf(language);
+        const fieldset = this.create("fieldset", "lighting-bar-group lighting-bar-vegetation", menu);
+        this.create("legend", "lighting-bar-legend", fieldset).textContent = vegetation.label;
+        for (const option of vegetation.options) {
+            const label = this.create("label", "lighting-bar-option", fieldset);
+            const radio = this.create("input", "lighting-bar-radio", label);
+            radio.type = "radio";
+            radio.name = id + "-vegetation";
+            radio.value = option.value;
+            radio.addEventListener("change", (): void => {
+                this.setVegetation(option.value, false);
+            });
+            this.vegetationRadios.push(radio);
+            this.create("span", "lighting-bar-option-text", label).textContent = option.label;
+        }
+        const button = this.create("button", "lighting-bar-new-layout", fieldset);
+        button.type = "button";
+        button.textContent = vegetation.newLayout;
+        button.addEventListener("click", (): void => {
+            this.setVegetation(VegetationLayout.read(this.home).density, true);
+        });
+        this.newLayout = button;
+    }
+
     /** The menu: one fieldset per setting, its legend, a labelled radio per option, each choice given to the lighting. */
     private makeMenu(id: string, language: string): HTMLElement {
         const menu = this.create("div", "lighting-bar-menu", this.element);
@@ -315,6 +373,7 @@ class LightingBar {
                 this.create("span", "lighting-bar-option-text", label).textContent = option.label;
             }
         }
+        this.makeVegetationGroup(menu, id, language);
         return menu;
     }
 }

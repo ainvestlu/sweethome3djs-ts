@@ -5,7 +5,7 @@
 // each move makes one. The throttle itself, with fast frames, is proven in Node with an injected clock: tests/unit/page/HomeLighting.test.mjs, "ruling T4-C".
 import { test, expect, type Locator } from '@playwright/test';
 import { attachGuards, EN_404_PATHS } from './support/guards';
-import { setCamera, setSkyClock } from './support/scene-page';
+import { noVegetation, setCamera, setSkyClock } from './support/scene-page';
 import { buildLargeHome } from './support/large-home';
 
 // In the page: resolves when the lighting's environment map waits for no throttle and two frames were drawn after it.
@@ -35,6 +35,7 @@ test('Review Focus 3 (rulings P-F8, T4-C): a drag of the time thumb in 12 moves 
   await page.goto('/');
   await expect(page.locator('.lighting-bar')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  await noVegetation(page);
   await setSkyClock(page, '2026-06-21T08:00');
   await buildLargeHome(page);
   await setCamera(page, 'top', 2000, 4800, 4000, Math.PI, 0.9);

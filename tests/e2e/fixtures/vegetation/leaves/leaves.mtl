@@ -1,0 +1,8 @@
+# The two leaf materials of leaves.obj: transparent (d 0.6), green.
+newmtl leaves_a
+Kd 0.2 0.5 0.15
+d 0.6
+
+newmtl leaves_b
+Kd 0.25 0.55 0.2
+d 0.6

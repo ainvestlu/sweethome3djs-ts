@@ -216,3 +216,13 @@ test('S9: one update per animation frame: the moves of a frame write once, the l
   writer.flush();
   assert.deepEqual(written, [3, 4]);
 });
+
+test('vegetation S2: vegetationMenuOf gives the group\'s label, its four densities (off, sparse, normal, dense) and the New layout label in en, es and fr; another language is English', () => {
+  const texts = (menu) => [menu.label, ...menu.options.map((o) => `${o.value}:${o.label}`), menu.newLayout];
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('en')), ['Vegetation', 'off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'New layout']);
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('es')), ['Vegetación', 'off:Ninguna', 'sparse:Escasa', 'normal:Normal', 'dense:Densa', 'Otra disposición']);
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('fr')), ['Végétation', 'off:Aucune', 'sparse:Clairsemée', 'normal:Normale', 'dense:Dense', 'Autre disposition']);
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('de')), texts(LightingBarModel.vegetationMenuOf('en')));
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('es_ES')), texts(LightingBarModel.vegetationMenuOf('es')));
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('fr-CA')), texts(LightingBarModel.vegetationMenuOf('fr')));
+});

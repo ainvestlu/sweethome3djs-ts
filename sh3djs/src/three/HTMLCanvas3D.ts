@@ -234,7 +234,10 @@ class HTMLCanvas3D {
             programs: info.programs != null ? info.programs.length : 0,
             shadowUpdates: this.lighting != null ? this.lighting.getShadowUpdates() : 0,
             environmentMaps: this.lighting != null ? this.lighting.getEnvironmentMaps() : 0,
-            textures: info.memory.textures
+            textures: info.memory.textures,
+            calls: info.render.calls,
+            triangles: info.render.triangles,
+            vegetation: this.lighting != null ? this.lighting.getVegetation().getInfo() : null
         };
     }
 
@@ -348,12 +351,23 @@ class HTMLCanvas3D {
             if (!this.offscreen) {
                 requestAnimationFrame((): void => {
                     if (this.canvasNeededRepaint) {
-                        this.drawScene();
-                        this.canvasNeededRepaint = false;
+                        this.drawPending();
                         this.afterFrame();
                     }
                 });
             }
+        }
+    }
+
+    /**
+     * Draws the frame a repaint asked for. The flag is cleared whatever the frame does: a frame that throws must not leave it set, or no repaint would ever ask a frame
+     * again and the view would stay as it is for good (the vegetation fix wave, ruling FW-1).
+     */
+    private drawPending(): void {
+        try {
+            this.drawScene();
+        } finally {
+            this.canvasNeededRepaint = false;
         }
     }
 
@@ -387,8 +401,7 @@ class HTMLCanvas3D {
     public getImage(observer?: (image: HTMLImageElement) => void): HTMLImageElement {
         // Return image with possible missing texture images
         if (this.canvasNeededRepaint) {
-            this.drawScene();
-            this.canvasNeededRepaint = false;
+            this.drawPending();
         }
         const image = new Image();
         image.crossOrigin = "anonymous";
@@ -658,24 +671,51 @@ class HTMLCanvas3D {
     }
 
     /**
-     * Returns the depth of the centre of the bounds of the shape of <code>object</code> in the view of the frame being drawn (HTMLCanvas3D.js 1139-1158).
+     * Returns the depth of the centre of the bounds of the shape of <code>object</code> in the view of the frame being drawn (HTMLCanvas3D.js 1139-1158). An object that is
+     * not one of the scene's own (an instanced mesh of the vegetation) has no shape: the centre of its bounding sphere is taken, an instanced mesh's over its instances,
+     * else its origin (the vegetation fix wave, ruling FW-1: the sort used to throw, every frame, and the view drew nothing more).
      */
     private zOrderOf(object: ThreeTypes.Object3D): number {
         let zOrder = this.zOrders[object.id];
         if (zOrder === undefined) {
-            const bounds = this.threeScene.getNode(object).getBounds();
-            const lower = vec3.create();
-            const upper = vec3.create();
-            bounds.getLower(lower);
-            bounds.getUpper(upper);
+            const centre = HTMLCanvas3D.centreOf(object, this.threeScene.nodeOf(object));
             const world = mat4.mul(mat4.create(), this.viewInverse, object.matrixWorld.elements);
-            const x = (lower[0] + upper[0]) / 2;
-            const y = (lower[1] + upper[1]) / 2;
-            const z = (lower[2] + upper[2]) / 2;
+            const x = centre[0];
+            const y = centre[1];
+            const z = centre[2];
             zOrder = world[2] * x + world[6] * y + world[10] * z + world[14];
             this.zOrders[object.id] = zOrder;
         }
         return zOrder;
+    }
+
+    /**
+     * Returns the centre, in the object's own space, of the bounds of <code>node</code>, the shape <code>object</code> shows, or for none of the bounding sphere of
+     * <code>object</code>: an instanced mesh's (its instances), else its geometry's (computed when it has none), else the origin.
+     */
+    private static centreOf(object: ThreeTypes.Object3D, node: Shape3D | null): number[] {
+        if (node != null) {
+            const bounds = node.getBounds();
+            const lower = vec3.create();
+            const upper = vec3.create();
+            bounds.getLower(lower);
+            bounds.getUpper(upper);
+            return [(lower[0] + upper[0]) / 2, (lower[1] + upper[1]) / 2, (lower[2] + upper[2]) / 2];
+        }
+        let sphere: ThreeTypes.Sphere | null = null;
+        if (object instanceof Three.InstancedMesh) {
+            if (object.boundingSphere == null) {
+                object.computeBoundingSphere();
+            }
+            sphere = object.boundingSphere;
+        } else if (object instanceof Three.Mesh) {
+            const geometry = object.geometry;
+            if (geometry.boundingSphere == null) {
+                geometry.computeBoundingSphere();
+            }
+            sphere = geometry.boundingSphere;
+        }
+        return sphere != null ? [sphere.center.x, sphere.center.y, sphere.center.z] : [0, 0, 0];
     }
 
     private setCamera(projection: Float32Array, view: Float32Array, viewInverse: Float32Array): void {
@@ -723,6 +763,8 @@ class HTMLCanvas3D {
             // the window is on another screen: the canvas is made again at its ratio before the frame clears it
             this.updateViewportSize();
         }
+        // the renderer counts a frame's calls and triangles over all its passes: the count is reset here, not by each render (getRenderInfo)
+        this.renderer.info.reset();
         const viewInverse = mat4.invert(mat4.create(), this.viewPlatformTransform);
         if (this.lighting != null) {
             // first: the environment map it may make changes the renderer's target and clear colour; the camera is the scene's of this frame (the lamps nearest to it)
@@ -791,7 +833,7 @@ namespace HTMLCanvas3D {
         toneMappingExposure: number;
         capabilities: {getMaxAnisotropy(): number};
         shadowMap: {enabled: boolean; autoUpdate: boolean; needsUpdate: boolean};
-        info: {programs: unknown[] | null; memory: {textures: number}};
+        info: {programs: unknown[] | null; memory: {textures: number}; autoReset: boolean; render: {calls: number; triangles: number}; reset(): void};
         setPixelRatio(ratio: number): void;
         setSize(width: number, height: number, updateStyle?: boolean): void;
         setClearColor(color: ThreeTypes.Color | number, alpha?: number): void;
@@ -826,6 +868,11 @@ namespace HTMLCanvas3D {
         shadowUpdates: number;
         environmentMaps: number;
         textures: number;
+        /** The draw calls and the triangles of the last whole frame: the background pass, the shadow maps and the scene (the renderer's count is reset at the start of each frame). */
+        calls: number;
+        triangles: number;
+        /** What the generated vegetation draws, <code>null</code> without a lighting. */
+        vegetation: HomeVegetation.Info | null;
     }
 
     /** The picture of a pick: the colour of each pixel (4 bytes, the first row is the bottom of the canvas), and the shapes the colours number. */
@@ -877,6 +924,8 @@ namespace HTMLCanvas3D {
             state.watch();
             try {
                 renderer = new Three.WebGLRenderer({canvas: canvas, context: context});
+                // a frame is several renders (the background, the shadow maps, the scene): drawScene resets the count once, so that the info counts the whole frame
+                renderer.info.autoReset = false;
             } catch (ex) {
                 canvas.removeEventListener("webglcontextlost", lost);
                 canvas.removeEventListener("webglcontextrestored", restoring);

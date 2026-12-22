@@ -54,11 +54,20 @@ class ThreeScene {
      * Returns the shape that <code>object</code>, a mesh or a line segments object of this scene, shows.
      */
     public getNode(object: ThreeTypes.Object3D): Shape3D {
-        const entry = this.meshes[object.id];
-        if (entry === undefined) {
+        const node = this.nodeOf(object);
+        if (node == null) {
             throw new Error("Not an object of the scene");
         }
-        return entry.node;
+        return node;
+    }
+
+    /**
+     * Returns the shape that <code>object</code> shows when it is a mesh or a line segments object of this scene, else <code>null</code> (an object another class added to
+     * the Three.js scene: the vegetation's instanced meshes, the vegetation fix wave's ruling FW-1).
+     */
+    public nodeOf(object: ThreeTypes.Object3D): Shape3D | null {
+        const entry = this.meshes[object.id];
+        return entry !== undefined ? entry.node : null;
     }
 
     /**
