@@ -1,7 +1,7 @@
 // LampBudget (sh3djs/src/three/LampBudget.ts: the lamp candidates and the slots of a frame; the lighting plan, Task 3, step 2), against the lighting design,
 // docs/superpowers/specs/2026-12-21-lighting-design.md, section 6 (cited S6: a HomeLight with power > 0 on a viewable and visible level is a candidate, at the mean of its sources' points
 // (x - 0.5, z - 0.5, 0.5 - y) transformed by ModelManager.getPieceOfFurnitureNormalizedModelTransformation(light, null), as PhotoRenderer.java:1420-1449; a light with no source but
-// light-source material names at its bounds' centre; the colour the mean of its sources' times the light colour / 0xD0; the intensity 80 000 × power² × sources; Low 0, Medium 4,
+// light-source material names at its bounds' centre; the colour the mean of its sources' times the light colour / 0xD0; the intensity 120 000 (BI-1; 80 000 before) × power² × sources; Low 0, Medium 4,
 // High 8 slots; the candidates whose 600 cm sphere meets the frustum, nearest first) and section 6 as amended by the controller's ruling after Task 2's review (the intensities
 // times 1.9 / SkyModel.exposureAt(SkyModel.EXPOSURE_FROM): the night's exposure the spec's powers were sized for, over the one the adaptive exposure holds at night), and the plan's
 // Review Focus 5 (a lamp on a hidden level does not light).
@@ -89,7 +89,7 @@ test('S6, Review Focus 5: lampsOf takes the lights of power above 0 on no level 
   assert.ok(!LampBudget.lampsOf(home, 0xD0D0D0).some((lamp) => lamp.light === upstairs));
 });
 
-test('S6: a lamp of two sources sits at their mean, with intensity 80 000 × power² × 2 (× the scale), the mean of their colours; the light colour 0xD0D0D0 leaves the colours as they are', () => {
+test('S6: a lamp of two sources sits at their mean, with intensity 120 000 (BI-1; was 80 000) × power² × 2 (× the scale), the mean of their colours; the light colour 0xD0D0D0 leaves the colours as they are', () => {
   const home = new Home();
   const light = lampOf({ x: 300, y: 200, power: 0.6, sources: [[0.25, 0.5, 1, 0xFF0000], [0.75, 0.5, 1, 0x0000FF]] });
   light.setElevation(100);
