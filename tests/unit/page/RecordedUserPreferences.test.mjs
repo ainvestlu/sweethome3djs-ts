@@ -852,3 +852,227 @@ test('a stored texture with only a name and an image: no creator, the default si
   assert.deepEqual(modifiable.map(([category, texture]) => [category, texture.getName(), texture.getCreator(), texture.getWidth(), texture.getHeight()]),
     [['', 'Bare', null, Math.fround(0.1), Math.fround(0.1)]]);
 });
+
+// The modifiable furniture of the catalogue (Import wizard, Task 4): FileUserPreferences.java at bb90e71, FUP:<line>.
+const FURNITURE_RESOURCES = { writeResourceURL: ORIGIN + 'res/%s', readResourceURL: ORIGIN + 'read/%s' };
+const ROTATION_Y = [[Math.cos(-Math.PI / 2), 0, Math.sin(-Math.PI / 2)], [0, 1, 0], [-Math.sin(-Math.PI / 2), 0, Math.cos(-Math.PI / 2)]];
+
+/** A modifiable piece named `name` whose icon is a blob and whose model is the entry box.obj of a ZIP blob (what the import wizard makes). */
+function importedPiece(page, name, doorOrWindow = false) {
+  const icon = new page.BlobURLContent(new page.Blob(['png'], { type: 'image/png' }));
+  const archive = page.BlobURLContent.fromBlob(new page.Blob(['zip'], { type: 'application/zip' }));
+  const model = page.URLContent.fromURL('jar:' + archive.getURL() + '!/box.obj');
+  return doorOrWindow
+    ? new page.CatalogDoorOrWindow(name, icon, model, 40, 200, 100, 0, true, 1, 0, [], 16711680, ROTATION_Y, true, 1234, null, Math.PI / 8, true)
+    : new page.CatalogPieceOfFurniture(name, icon, model, 40, 200, 100, 0, true, null, 16711680, ROTATION_Y, 3, 1234, null,
+      Math.PI / 8, -Math.PI / 16, 1, true);
+}
+
+/** Preferences with the resource URLs of a server, and what they hold once written and settled. */
+function furniturePreferences(page) {
+  return new page.RecordedUserPreferences({ ...STORAGES.localStorage(), ...FURNITURE_RESOURCES });
+}
+
+test('a modifiable piece is written as Java writes it once both uploads end: every key, its icon and its model uploaded (FUP:1081-1132, 1164-1174)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), importedPiece(page, 'Box'));
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  const uploaded = page.server.posts.map((call) => call.url).filter((url) => url.startsWith(ORIGIN + 'res/'));
+  assert.equal(uploaded.length, 2);
+  const png = uploaded.find((url) => url.endsWith('.png'));
+  const zip = uploaded.find((url) => url.endsWith('.zip'));
+  assert.deepEqual(Object.keys(document).filter((key) => key.endsWith('#1') && key.startsWith('furniture')).sort(), [
+    'furnitureBackFaceShown#1', 'furnitureCategory#1', 'furnitureColor#1', 'furnitureDepth#1', 'furnitureDoorOrWindow#1', 'furnitureElevation#1',
+    'furnitureHeight#1', 'furnitureIcon#1', 'furnitureIconPitch#1', 'furnitureIconScale#1', 'furnitureIconYaw#1', 'furnitureModel#1',
+    'furnitureModelFlags#1', 'furnitureModelRotation#1', 'furnitureModelSize#1', 'furnitureMovable#1', 'furnitureName#1', 'furnitureProportional#1',
+    'furnitureWidth#1']); // no furnitureCreator#1 (creator null), no furnitureStaircaseCutOutShape#1 (none)
+  const expected = {
+    'furnitureName#1': 'Box', 'furnitureCategory#1': 'Imports',
+    'furnitureIcon#1': ORIGIN + 'read/' + png.slice((ORIGIN + 'res/').length),
+    'furnitureModel#1': 'jar:' + ORIGIN + 'read/' + zip.slice((ORIGIN + 'res/').length) + '!/box.obj',
+    'furnitureWidth#1': '40.0', 'furnitureDepth#1': '200.0', 'furnitureHeight#1': '100.0', 'furnitureElevation#1': '0.0',
+    'furnitureMovable#1': 'true', 'furnitureDoorOrWindow#1': 'false', 'furnitureColor#1': '16711680',
+    'furnitureModelRotation#1': '0 0 -1 0 1 0 1 0 0', 'furnitureModelFlags#1': '3', 'furnitureBackFaceShown#1': 'true', 'furnitureModelSize#1': '1234',
+    'furnitureIconYaw#1': '0.3926991', 'furnitureIconPitch#1': '-0.19634955', 'furnitureIconScale#1': '1.0', 'furnitureProportional#1': 'true',
+  };
+  for (const key of Object.keys(expected)) {
+    assert.equal(document[key], expected[key], key);
+  }
+});
+
+test('review focus 5: before the icon and the model are uploaded the document holds neither key, and a reload in that time finds no half piece (FUP:1086-1089; textureImage# likewise)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), importedPiece(page, 'Box'));
+  page.server.failPosts = true; // the uploads do not end: the preferences are written once they are given up
+  preferences.write();
+  await settle(page);
+  assert.equal(page.localStorage.getItem('prefs'), null); // the write waits for the uploads
+  await runTimers(page, 80);
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(document['furnitureName#1'], 'Box');
+  assert.equal(document['furnitureIcon#1'], undefined);
+  assert.equal(document['furnitureModel#1'], undefined);
+  // reading it back: a piece with no icon and no model is skipped (FUP:747-752)
+  const reader = furniturePreferences(page);
+  assert.equal(plain(reader.getFurnitureCatalog().getCategories()).some((category) => category.getName() === 'Imports'), false);
+  // the next write uploads again
+  page.server.failPosts = false;
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  const again = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.match(again['furnitureIcon#1'], /^https:\/\/server\.test\/read\/.+\.png$/);
+  assert.match(again['furnitureModel#1'], /^jar:https:\/\/server\.test\/read\/.+\.zip!\/box\.obj$/);
+});
+
+test('a door or window is written as one and read back as a CatalogDoorOrWindow (FUP:772-805, 1100)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), importedPiece(page, 'Box door', true));
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  assert.equal(JSON.parse(page.localStorage.getItem('prefs'))['furnitureDoorOrWindow#1'], 'true');
+  const reader = furniturePreferences(page);
+  const piece = reader.getFurnitureCatalog().getCategory(reader.getFurnitureCatalog().getCategories().findIndex((c) => c.getName() === 'Imports')).getPieceOfFurniture(0);
+  assert.equal(piece instanceof page.CatalogDoorOrWindow, true);
+  assert.equal(piece.isDoorOrWindow(), true);
+});
+
+test('one piece fewer removes every key of the last index (FUP:1134-1157)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  const first = importedPiece(page, 'One');
+  const second = importedPiece(page, 'Two');
+  const category = new page.FurnitureCategory('Imports');
+  preferences.getFurnitureCatalog().add(category, first);
+  preferences.getFurnitureCatalog().add(category, second);
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  let document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(Object.keys(document).filter((key) => key.startsWith('furniture') && key.endsWith('#2')).length, 19); // all but the creator and the cut-out shape
+  preferences.getFurnitureCatalog().delete(second);
+  preferences.write();
+  await settle(page);
+  document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.deepEqual(Object.keys(document).filter((key) => key.startsWith('furniture') && key.endsWith('#2')), []);
+  assert.equal(document['furnitureName#1'], 'One');
+});
+
+test('a piece with a creator, a cut-out shape and no colour, model size or rotation writes and reads them; the pieces that stay in other storages keep their URLs (FUP:1100-1131)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  const icon = page.URLContent.fromURL('https://pieces.test/icon.png');
+  const model = page.URLContent.fromURL('https://pieces.test/model.obj');
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'),
+    new page.CatalogPieceOfFurniture('Plain', icon, model, 1.5, 2.5, 3.5, 4.5, false, 'M0,0 L1,0 L1,1 Z', null, [[0.70710677, 0, -0.70710677], [0, 1, 0], [0.70710677, 0, 0.70710677]], 0, null, 'me', 0, -Math.PI / 16, 1, false));
+  preferences.write();
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(document['furnitureIcon#1'], 'https://pieces.test/icon.png');
+  assert.equal(document['furnitureModel#1'], 'https://pieces.test/model.obj');
+  assert.equal(document['furnitureCreator#1'], 'me');
+  assert.equal(document['furnitureStaircaseCutOutShape#1'], 'M0,0 L1,0 L1,1 Z');
+  assert.equal(document['furnitureColor#1'], undefined);
+  assert.equal(document['furnitureModelSize#1'], undefined);
+  assert.equal(document['furnitureModelRotation#1'], '0.70710677 0 -0.70710677 0 1 0 0.70710677 0 0.70710677'); // a value that is not 0, 1 or -1 is Float.toString's
+  assert.equal(document['furnitureBackFaceShown#1'], 'false');
+  assert.equal(document['furnitureProportional#1'], 'false');
+  const reader = furniturePreferences(page);
+  const catalog = reader.getFurnitureCatalog();
+  const read = catalog.getCategory(catalog.getCategories().findIndex((c) => c.getName() === 'Imports')).getPieceOfFurniture(0);
+  assert.deepEqual([read.getName(), read.getCreator(), read.getStaircaseCutOutShape(), read.getColor(), read.getModelSize(), read.isProportional(), read.isMovable()],
+    ['Plain', 'me', 'M0,0 L1,0 L1,1 Z', null, null, false, false]);
+  assert.deepEqual(plain(read.getModelRotation()).map((row) => row.map((value) => Math.fround(value))), [[0.70710677, 0, -0.70710677], [0, 1, 0], [0.70710677, 0, 0.70710677]].map((row) => row.map((value) => Math.fround(value))));
+});
+
+test('reading what was written gives a piece equal in every written field, modifiable, in its category (FUP:765-806)', async () => {
+  const page = fresh();
+  const preferences = furniturePreferences(page);
+  const piece = importedPiece(page, 'Box');
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), piece);
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  const reader = furniturePreferences(page);
+  const catalog = reader.getFurnitureCatalog();
+  const category = catalog.getCategory(catalog.getCategories().findIndex((c) => c.getName() === 'Imports'));
+  assert.equal(category.getFurniture().length, 1);
+  const read = category.getPieceOfFurniture(0);
+  const fields = (p) => [p.getName(), p.getWidth(), p.getDepth(), p.getHeight(), p.getElevation(), p.isMovable(), p.isDoorOrWindow(), p.getColor(),
+    p.getModelFlags(), p.isBackFaceShown(), p.getModelSize(), p.getCreator(), p.getIconYaw(), p.getIconPitch(), p.getIconScale(), p.isProportional(),
+    p.getStaircaseCutOutShape(), plain(p.getModelRotation()).map((row) => row.map((value) => Math.abs(value) < 1E-6 ? 0 : value))];
+  assert.deepEqual(fields(read), fields(piece));
+  assert.equal(read.isModifiable(), true);
+  assert.equal(read.getIcon().getURL(), JSON.parse(page.localStorage.getItem('prefs'))['furnitureIcon#1']);
+  assert.equal(read.getModel().getURL(), JSON.parse(page.localStorage.getItem('prefs'))['furnitureModel#1']);
+});
+
+test('a piece with only a name, an icon and a model gets Java\'s defaults; a rotation that is not 9 floats is the identity; an empty icon or model is skipped (FUP:768-799, 823-846, 747-752)', () => {
+  const page = fresh();
+  page.localStorage.setItem('prefs', JSON.stringify({
+    'furnitureName#1': 'Bare', 'furnitureIcon#1': 'https://t.test/i.png', 'furnitureModel#1': 'https://t.test/m.obj',
+    'furnitureName#2': 'Turned', 'furnitureIcon#2': 'https://t.test/i.png', 'furnitureModel#2': 'https://t.test/m.obj', 'furnitureModelRotation#2': '1 2 3',
+    'furnitureName#3': 'Letters', 'furnitureIcon#3': 'https://t.test/i.png', 'furnitureModel#3': 'https://t.test/m.obj', 'furnitureModelRotation#3': '1 0 0 0 1 0 0 0 x',
+    'furnitureName#4': 'No icon', 'furnitureModel#4': 'https://t.test/m.obj',
+    'furnitureName#5': 'No model', 'furnitureIcon#5': 'https://t.test/i.png',
+    'furnitureName#6': 'Old', 'furnitureIcon#6': 'https://t.test/i.png', 'furnitureModel#6': 'https://t.test/m.obj', 'furnitureBackFaceShown#6': 'true',
+    'furnitureModelRotation#6': '0 0 -1 0 1 0 1 0 0', 'furnitureColor#6': 'red', 'furnitureModelSize#6': 'big', 'furnitureCategory#6': 'Mine',
+  }));
+  const reader = furniturePreferences(page);
+  const catalog = reader.getFurnitureCatalog();
+  const read = plain(catalog.getCategories()).flatMap((category) => plain(category.getFurniture()).map((piece) => [category.getName(), piece]))
+    .filter(([, piece]) => piece.isModifiable());
+  assert.deepEqual(read.map(([category, piece]) => [category, piece.getName()]), [['', 'Bare'], ['', 'Letters'], ['', 'Turned'], ['Mine', 'Old']]);
+  const bare = read.find(([, piece]) => piece.getName() === 'Bare')[1];
+  assert.deepEqual([bare.getWidth(), bare.getDepth(), bare.getHeight(), bare.getElevation(), bare.isMovable(), bare.isDoorOrWindow(), bare.getIconYaw(),
+    bare.getIconPitch(), bare.getIconScale(), bare.isProportional(), bare.getModelFlags(), bare.getColor(), bare.getModelSize(), bare.getCreator()],
+  [Math.fround(0.1), Math.fround(0.1), Math.fround(0.1), 0, false, false, 0, Math.fround(-Math.PI / 16), 1, true, 0, null, null, null]);
+  assert.deepEqual(plain(bare.getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  for (const name of ['Turned', 'Letters']) {
+    assert.deepEqual(plain(read.find(([, piece]) => piece.getName() === name)[1].getModelRotation()), [[1, 0, 0], [0, 1, 0], [0, 0, 1]]);
+  }
+  const old = read.find(([, piece]) => piece.getName() === 'Old')[1];
+  assert.deepEqual([old.getModelFlags(), old.getColor(), old.getModelSize()], [page.PieceOfFurniture.SHOW_BACK_FACE, null, null]);
+  assert.deepEqual(plain(old.getModelRotation()), [[0, 0, -1], [0, 1, 0], [1, 0, 0]]);
+});
+
+test('loading the preferences does not mark them updated, a catalogue add does (RecordedUserPreferences listener beside the textures\')', () => {
+  const page = fresh();
+  page.localStorage.setItem('prefs', JSON.stringify({ 'furnitureName#1': 'Bare', 'furnitureIcon#1': 'https://t.test/i.png', 'furnitureModel#1': 'https://t.test/m.obj' }));
+  const before = page.localStorage.writes.length; // the setItem above
+  const preferences = furniturePreferences(page);
+  preferences.write();
+  assert.equal(page.localStorage.writes.length, before);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), new page.CatalogPieceOfFurniture('Plain', page.URLContent.fromURL('https://t.test/i.png'),
+    page.URLContent.fromURL('https://t.test/m.obj'), 1, 1, 1, 0, false, null, null, null, 0, null, null, 0, 0, 1, true));
+  preferences.write();
+  assert.equal(page.localStorage.writes.length, before + 1);
+});
+
+test('a piece whose icon and model are saved elsewhere or in the storage of the resources is not uploaded again (FUP:1086-1089)', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), writeResourceURL: 'localstorage://res-%s', readResourceURL: 'localstorage://res-%s' });
+  const piece = importedPiece(page, 'Saved');
+  piece.getIcon().setSavedContent(page.URLContent.fromURL('https://elsewhere.test/icon.png'));
+  page.URLContent.fromURL(piece.getModel().getJAREntryURL()).setSavedContent(page.URLContent.fromURL('https://elsewhere.test/model.zip'));
+  const stored = page.URLContent.fromURL('localstorage://elsewhere');
+  const second = new page.CatalogPieceOfFurniture('Stored', stored, new page.LocalStorageURLContent('localstorage://model'), 1, 1, 1, 0, false, null, null, null, 0, null, null, 0, 0, 1, true);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), piece);
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), second);
+  preferences.write();
+  await settle(page);
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(document['furnitureName#1'], 'Saved'); // the catalogue sorts a category's pieces by name
+  assert.equal(document['furnitureIcon#1'], 'https://elsewhere.test/icon.png');
+  assert.equal(document['furnitureModel#1'], 'jar:https://elsewhere.test/model.zip!/box.obj');
+  assert.equal(document['furnitureName#2'], 'Stored');
+  assert.equal(document['furnitureIcon#2'], 'localstorage://elsewhere');
+  assert.equal(document['furnitureModel#2'], 'localstorage://model');
+  assert.equal(page.server.posts.length, 0);
+});

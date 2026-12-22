@@ -1,5 +1,6 @@
 // The fixtures the import-furniture e2e specs share (ruling IW-J: made by the tests, no model file is committed): a box OBJ and its MTL, a ZIP of both,
-// a broken ZIP, an empty OBJ, and the shape of a file given to a file chooser.
+// a broken ZIP, an empty OBJ, the shape of a file given to a file chooser, and the wizard's dialog and the catalogue's popup menu.
+import { expect, type Locator, type Page } from '@playwright/test';
 import { makeZip } from './zip';
 
 /** A box 100 wide (x), 50 high (y) and 20 deep (z), in 8 vertices and 12 triangles, with the material "red". */
@@ -20,4 +21,28 @@ export function boxZip(): Buffer {
 
 export function file(name: string, data: Buffer | string): { name: string; mimeType: string; buffer: Buffer } {
   return { name, mimeType: 'application/octet-stream', buffer: typeof data === 'string' ? Buffer.from(data) : data };
+}
+
+/** The open furniture wizard's dialog. */
+export function wizardDialog(page: Page): Locator {
+  return page.locator('.dialog-container.wizard-dialog.visible:not(.closing)');
+}
+
+/** Opens the wizard from the toolbar button and chooses `chosen` in its file chooser. */
+export async function openAndChoose(page: Page, ...chosen: { name: string; mimeType: string; buffer: Buffer }[]): Promise<Locator> {
+  await page.locator('#toolbar-button-IMPORT_FURNITURE').click();
+  const dialog = wizardDialog(page);
+  await expect(dialog).toHaveCount(1);
+  const [fileChooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    dialog.locator('button[modelChoiceButton]').click(),
+  ]);
+  await fileChooser.setFiles(chosen);
+  return dialog;
+}
+
+/** Chooses `item` of the catalogue's popup menu, opened by a right click at `target`. */
+export async function catalogMenu(page: Page, target: Locator, item: string): Promise<void> {
+  await target.click({ button: 'right' });
+  await page.locator('.popup-menu .item', { hasText: item }).click();
 }

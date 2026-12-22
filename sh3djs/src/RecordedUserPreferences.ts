@@ -93,6 +93,27 @@ class RecordedUserPreferences extends UserPreferences {
     public static readonly AUTO_SAVE_DELAY_FOR_RECOVERY: string = "autoSaveDelayForRecovery";
     public static readonly RECENT_HOMES: string = "recentHomes#";
     public static readonly IGNORED_ACTION_TIP: string = "ignoredActionTip#";
+    public static readonly FURNITURE_NAME: string = "furnitureName#";
+    public static readonly FURNITURE_CREATOR: string = "furnitureCreator#";
+    public static readonly FURNITURE_CATEGORY: string = "furnitureCategory#";
+    public static readonly FURNITURE_ICON: string = "furnitureIcon#";
+    public static readonly FURNITURE_MODEL: string = "furnitureModel#";
+    public static readonly FURNITURE_WIDTH: string = "furnitureWidth#";
+    public static readonly FURNITURE_DEPTH: string = "furnitureDepth#";
+    public static readonly FURNITURE_HEIGHT: string = "furnitureHeight#";
+    public static readonly FURNITURE_MOVABLE: string = "furnitureMovable#";
+    public static readonly FURNITURE_DOOR_OR_WINDOW: string = "furnitureDoorOrWindow#";
+    public static readonly FURNITURE_ELEVATION: string = "furnitureElevation#";
+    public static readonly FURNITURE_COLOR: string = "furnitureColor#";
+    public static readonly FURNITURE_MODEL_ROTATION: string = "furnitureModelRotation#";
+    public static readonly FURNITURE_MODEL_FLAGS: string = "furnitureModelFlags#";
+    public static readonly FURNITURE_MODEL_SIZE: string = "furnitureModelSize#";
+    public static readonly FURNITURE_STAIRCASE_CUT_OUT_SHAPE: string = "furnitureStaircaseCutOutShape#";
+    public static readonly FURNITURE_BACK_FACE_SHOWN: string = "furnitureBackFaceShown#";
+    public static readonly FURNITURE_ICON_YAW: string = "furnitureIconYaw#";
+    public static readonly FURNITURE_ICON_PITCH: string = "furnitureIconPitch#";
+    public static readonly FURNITURE_ICON_SCALE: string = "furnitureIconScale#";
+    public static readonly FURNITURE_PROPORTIONAL: string = "furnitureProportional#";
     public static readonly TEXTURE_NAME: string = "textureName#";
     public static readonly TEXTURE_CREATOR: string = "textureCreator#";
     public static readonly TEXTURE_CATEGORY: string = "textureCategory#";
@@ -266,6 +287,7 @@ class RecordedUserPreferences extends UserPreferences {
         if (updateCatalogs) {
             this.updateDefaultCatalogs();
         }
+        this.readModifiableFurnitureCatalog(properties);
         this.readModifiableTexturesCatalog(properties);
 
         const defaultPreferences = new DefaultUserPreferences(false, defaultUserLanguage);
@@ -375,6 +397,7 @@ class RecordedUserPreferences extends UserPreferences {
         for (let i = 0; i < RecordedUserPreferences.WRITTEN_PROPERTIES.length; i++) {
             this.addPropertyChangeListener(RecordedUserPreferences.WRITTEN_PROPERTIES[i], savedPropertyListener);
         }
+        this.getFurnitureCatalog().addFurnitureListener(savedPropertyListener);
         this.getTexturesCatalog().addTexturesListener(savedPropertyListener);
     }
 
@@ -552,6 +575,96 @@ class RecordedUserPreferences extends UserPreferences {
     }
 
     /**
+     * Reads modifiable furniture catalog from preferences (FUP:738-753).
+     */
+    private readModifiableFurnitureCatalog(properties: PreferencesProperties): void {
+        let piece: CatalogPieceOfFurniture | null;
+        for (let i = 1; (piece = this.readModifiablePieceOfFurniture(properties, i)) != null; i++) {
+            const icon = piece.getIcon();
+            const model = piece.getModel();
+            if (icon instanceof URLContent && icon.getURL() !== "" && model instanceof URLContent && model.getURL() !== "") {
+                const pieceCategory = this.readModifiableFurnitureCategory(properties, i);
+                this.getFurnitureCatalog().add(pieceCategory, piece);
+            }
+        }
+    }
+
+    /**
+     * Returns the modifiable piece of furniture read from <code>properties</code> at the given <code>index</code> (FUP:765-806).
+     * @return the read piece or <code>null</code> if the piece at the given index doesn't exist.
+     */
+    protected readModifiablePieceOfFurniture(properties: PreferencesProperties, index: number): CatalogPieceOfFurniture | null {
+        const name = this.getProperty(properties, RecordedUserPreferences.FURNITURE_NAME + index);
+        if (name === undefined) {
+            // Return null if key furnitureName# doesn't exist
+            return null;
+        }
+        const icon = URLContent.fromURL(this.getProperty(properties, RecordedUserPreferences.FURNITURE_ICON + index, ""));
+        const model = URLContent.fromURL(this.getProperty(properties, RecordedUserPreferences.FURNITURE_MODEL + index, ""));
+        const width = this.getFloat(properties, RecordedUserPreferences.FURNITURE_WIDTH + index, 0.1);
+        const depth = this.getFloat(properties, RecordedUserPreferences.FURNITURE_DEPTH + index, 0.1);
+        const height = this.getFloat(properties, RecordedUserPreferences.FURNITURE_HEIGHT + index, 0.1);
+        const elevation = this.getFloat(properties, RecordedUserPreferences.FURNITURE_ELEVATION + index, 0);
+        const movable = this.getBoolean(properties, RecordedUserPreferences.FURNITURE_MOVABLE + index, false);
+        const doorOrWindow = this.getBoolean(properties, RecordedUserPreferences.FURNITURE_DOOR_OR_WINDOW + index, false);
+        const staircaseCutOutShape = this.getProperty(properties, RecordedUserPreferences.FURNITURE_STAIRCASE_CUT_OUT_SHAPE + index, null);
+        const color = this.getWholeNumber(properties, RecordedUserPreferences.FURNITURE_COLOR + index);
+        const modelRotation = this.getModelRotation(properties, RecordedUserPreferences.FURNITURE_MODEL_ROTATION + index);
+        const backFaceShown = this.getBoolean(properties, RecordedUserPreferences.FURNITURE_BACK_FACE_SHOWN + index, false);
+        const modelFlags = this.getInt(properties, RecordedUserPreferences.FURNITURE_MODEL_FLAGS + index, backFaceShown ? PieceOfFurniture.SHOW_BACK_FACE : 0);
+        // Java reads the size of the model's content when the key is missing; the content here has no size to read
+        const modelSize = this.getWholeNumber(properties, RecordedUserPreferences.FURNITURE_MODEL_SIZE + index);
+        const creator = this.getProperty(properties, RecordedUserPreferences.FURNITURE_CREATOR + index, null);
+        const iconYaw = this.getFloat(properties, RecordedUserPreferences.FURNITURE_ICON_YAW + index, 0);
+        const iconPitch = this.getFloat(properties, RecordedUserPreferences.FURNITURE_ICON_PITCH + index, Math.fround(-Math.PI / 16));
+        const iconScale = this.getFloat(properties, RecordedUserPreferences.FURNITURE_ICON_SCALE + index, 1);
+        const proportional = this.getBoolean(properties, RecordedUserPreferences.FURNITURE_PROPORTIONAL + index, true);
+
+        if (doorOrWindow) {
+            return new CatalogDoorOrWindow(name, icon, model, width, depth, height, elevation, movable, 1, 0, [],
+                color, modelRotation, modelFlags, modelSize, creator, iconYaw, iconPitch, iconScale, proportional);
+        } else {
+            return new CatalogPieceOfFurniture(name, icon, model, width, depth, height, elevation, movable,
+                staircaseCutOutShape, color, modelRotation, modelFlags, modelSize, creator, iconYaw, iconPitch, iconScale, proportional);
+        }
+    }
+
+    /**
+     * Returns the furniture category of a piece at the given <code>index</code> read from <code>properties</code> (FUP:816-819).
+     */
+    protected readModifiableFurnitureCategory(properties: PreferencesProperties, index: number): FurnitureCategory {
+        return new FurnitureCategory(this.getProperty(properties, RecordedUserPreferences.FURNITURE_CATEGORY + index, ""));
+    }
+
+    /**
+     * Returns the whole number of a property, <code>null</code> when it is missing or not one (Java's <code>Integer.valueOf</code> and
+     * <code>Long.valueOf</code> of the text throw for it and stop the reading of the preferences).
+     */
+    private getWholeNumber(properties: PreferencesProperties, propertyKey: string): number | null {
+        const text = this.getProperty(properties, propertyKey);
+        return text !== undefined && /^-?[0-9]+$/.test(text) ? Number(text) : null;
+    }
+
+    /**
+     * Returns the model rotation of a property: the identity when it is missing or does not hold 9 floats (FUP:823-846).
+     */
+    private getModelRotation(properties: PreferencesProperties, propertyKey: string): number[][] {
+        const text = this.getProperty(properties, propertyKey);
+        if (text !== undefined) {
+            const values = text.split(" ");
+            if (values.length === 9) {
+                try {
+                    const floats = values.map((value: string): number => Floats.parseFloat(value));
+                    return [[floats[0], floats[1], floats[2]], [floats[3], floats[4], floats[5]], [floats[6], floats[7], floats[8]]];
+                } catch (ex) {
+                    // Floats.parseFloat throws only a NumberFormatException for a text: the identity
+                }
+            }
+        }
+        return PieceOfFurniture.IDENTITY_ROTATION;
+    }
+
+    /**
      * Reads modifiable textures catalog from preferences.
      */
     private readModifiableTexturesCatalog(properties: PreferencesProperties): void {
@@ -598,6 +711,7 @@ class RecordedUserPreferences extends UserPreferences {
         // Write actually preferences only if written properties were updated
         if (this.writtenPropertiesUpdated) {
             const properties = this.getProperties();
+            this.writeModifiableFurnitureCatalog(properties);
             this.writeModifiableTexturesCatalog(properties);
 
             // Write other preferences
@@ -854,6 +968,129 @@ class RecordedUserPreferences extends UserPreferences {
     }
 
     /**
+     * Saves modifiable furniture to the catalog and uploads their new resources (FUP:1081-1159): the icon, and the ZIP the model is an entry of.
+     */
+    private writeModifiableFurnitureCatalog(properties: PreferencesProperties): void {
+        const writeResourceUrl = this.writeResourceUrl;
+        if (writeResourceUrl !== undefined && writeResourceUrl !== "" && this.readResourceUrl !== undefined && this.readResourceUrl !== "") {
+            let index = 1;
+            const furnitureCatalog = this.getFurnitureCatalog();
+            for (let i = 0; i < furnitureCatalog.getCategories().length; i++) {
+                const category = furnitureCatalog.getCategory(i);
+                for (let j = 0; j < category.getFurniture().length; j++) {
+                    const piece = category.getPieceOfFurniture(j);
+                    const icon = piece.getIcon();
+                    const model = piece.getModel();
+                    if (piece.isModifiable() && icon instanceof URLContent && model instanceof URLContent) {
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_NAME + index, RecordedUserPreferences.nameOf(piece.getName(), "com.eteks.sweethome3d.model.CatalogPieceOfFurniture.getName()"));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_CATEGORY + index, RecordedUserPreferences.nameOf(category.getName(), "com.eteks.sweethome3d.model.FurnitureCategory.getName()"));
+                        this.writeContent(properties, RecordedUserPreferences.FURNITURE_ICON, icon, index, (): string => ".png");
+                        this.writeContent(properties, RecordedUserPreferences.FURNITURE_MODEL, model, index, (): string => ".zip");
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_WIDTH + index, Floats.toString(piece.getWidth()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_DEPTH + index, Floats.toString(piece.getDepth()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_HEIGHT + index, Floats.toString(piece.getHeight()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_ELEVATION + index, Floats.toString(piece.getElevation()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_MOVABLE + index, String(piece.isMovable()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_DOOR_OR_WINDOW + index, String(piece.isDoorOrWindow()));
+                        this.setOrRemoveProperty(properties, RecordedUserPreferences.FURNITURE_STAIRCASE_CUT_OUT_SHAPE + index, piece.getStaircaseCutOutShape());
+                        const color = piece.getColor();
+                        this.setOrRemoveProperty(properties, RecordedUserPreferences.FURNITURE_COLOR + index, color == null ? null : String(color));
+                        const rotation = piece.getModelRotation();
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_MODEL_ROTATION + index,
+                            rotation[0].concat(rotation[1], rotation[2]).map(RecordedUserPreferences.rotationValue).join(" "));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_MODEL_FLAGS + index, String(piece.getModelFlags()));
+                        // For backward compatibility
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_BACK_FACE_SHOWN + index, String(piece.isBackFaceShown()));
+                        const modelSize = piece.getModelSize();
+                        this.setOrRemoveProperty(properties, RecordedUserPreferences.FURNITURE_MODEL_SIZE + index, modelSize == null ? null : String(modelSize));
+                        this.setOrRemoveProperty(properties, RecordedUserPreferences.FURNITURE_CREATOR + index, piece.getCreator());
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_ICON_YAW + index, Floats.toString(piece.getIconYaw()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_ICON_PITCH + index, Floats.toString(piece.getIconPitch()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_ICON_SCALE + index, Floats.toString(piece.getIconScale()));
+                        this.setProperty(properties, RecordedUserPreferences.FURNITURE_PROPORTIONAL + index, String(piece.isProportional()));
+                        index++;
+                    }
+                }
+            }
+
+            // Remove obsolete keys
+            for ( ; this.getProperty(properties, RecordedUserPreferences.FURNITURE_NAME + index) !== undefined; index++) {
+                const keys = [RecordedUserPreferences.FURNITURE_NAME, RecordedUserPreferences.FURNITURE_CATEGORY, RecordedUserPreferences.FURNITURE_ICON,
+                    RecordedUserPreferences.FURNITURE_MODEL, RecordedUserPreferences.FURNITURE_WIDTH, RecordedUserPreferences.FURNITURE_DEPTH,
+                    RecordedUserPreferences.FURNITURE_HEIGHT, RecordedUserPreferences.FURNITURE_ELEVATION, RecordedUserPreferences.FURNITURE_MOVABLE,
+                    RecordedUserPreferences.FURNITURE_DOOR_OR_WINDOW, RecordedUserPreferences.FURNITURE_STAIRCASE_CUT_OUT_SHAPE,
+                    RecordedUserPreferences.FURNITURE_COLOR, RecordedUserPreferences.FURNITURE_MODEL_ROTATION, RecordedUserPreferences.FURNITURE_MODEL_FLAGS,
+                    RecordedUserPreferences.FURNITURE_BACK_FACE_SHOWN, RecordedUserPreferences.FURNITURE_MODEL_SIZE, RecordedUserPreferences.FURNITURE_CREATOR,
+                    RecordedUserPreferences.FURNITURE_ICON_YAW, RecordedUserPreferences.FURNITURE_ICON_PITCH, RecordedUserPreferences.FURNITURE_ICON_SCALE,
+                    RecordedUserPreferences.FURNITURE_PROPORTIONAL];
+                for (let k = 0; k < keys.length; k++) {
+                    this.removeProperty(properties, keys[k] + index);
+                }
+            }
+        }
+    }
+
+    /** Sets the property to <code>value</code>, or removes it when <code>value</code> is <code>null</code>. */
+    private setOrRemoveProperty(properties: PreferencesProperties, propertyKey: string, value: string | null): void {
+        if (value != null) {
+            this.setProperty(properties, propertyKey, value);
+        } else {
+            this.removeProperty(properties, propertyKey);
+        }
+    }
+
+    /** Returns the text of a rotation value: "0", "1" or "-1" within 1E-6 of them, else <code>Float.toString</code> (FUP:1164-1174). */
+    private static rotationValue(value: number): string {
+        if (Math.abs(value) < 1E-6) {
+            return "0";
+        } else if (Math.abs(value - 1) < 1E-6) {
+            return "1";
+        } else if (Math.abs(value + 1) < 1E-6) {
+            return "-1";
+        } else {
+            return Floats.toString(value);
+        }
+    }
+
+    /** Returns the extension an image is uploaded with: <code>.png</code> for a PNG, else <code>.jpg</code>. */
+    private static imageExtension(blob: Blob): string {
+        return blob.type === "image/png" ? ".png" : ".jpg";
+    }
+
+    /**
+     * Sets the property <code>key + index</code> to the URL of <code>content</code>; when it is local content that no resource holds yet
+     * (itself, or the archive a JAR entry is in) the property is left out until its upload ends, which sets it to the URL of what was
+     * uploaded (with the entry's name for a JAR entry).
+     */
+    private writeContent(properties: PreferencesProperties, key: string, content: URLContent, index: number,
+                         extension: (blob: Blob) => string): void {
+        const writeResourceUrl = this.writeResourceUrl as string;
+        const local = content.isJAREntry() ? URLContent.fromURL(content.getJAREntryURL()) : content;
+        const entryName = content.isJAREntry() ? content.getJAREntryName() : null;
+        const value = (savedURL: string): string => entryName == null ? savedURL : "jar:" + savedURL + "!/" + entryName;
+        if (local instanceof LocalURLContent
+                && (!(local instanceof LocalStorageURLContent) || !StorageURLs.isLocalStorage(writeResourceUrl))
+                && (!(local instanceof IndexedDBURLContent) || !StorageURLs.isIndexedDB(writeResourceUrl))) {
+            if (!this.isSavedContentInResourceScope(local)) {
+                // Until the content is uploaded, no other content is kept for this key
+                this.removeProperty(properties, key + index);
+                if (!this.uploadingBlobs.has(local.getURL()) && !this.abandonedUploads.has(local.getURL())) {
+                    this.uploadResource(properties, local, index, key, extension, value);
+                }
+            } else {
+                // Always update uploading blobs map because blob may have been saved elsewhere
+                this.uploadingBlobs.delete(local.getURL());
+                const savedContent = local.getSavedContent();
+                if (savedContent != null) {
+                    this.setProperty(properties, key + index, value(savedContent.getURL()));
+                }
+            }
+        } else {
+            this.setProperty(properties, key + index, content.getURL());
+        }
+    }
+
+    /**
      * Saves modifiable textures to the catalog and uploads their new resources.
      */
     private writeModifiableTexturesCatalog(properties: PreferencesProperties): void {
@@ -878,26 +1115,7 @@ class RecordedUserPreferences extends UserPreferences {
                             this.removeProperty(properties, RecordedUserPreferences.TEXTURE_CREATOR + index);
                         }
 
-                        if (textureImage instanceof LocalURLContent
-                                && (!(textureImage instanceof LocalStorageURLContent) || !StorageURLs.isLocalStorage(writeResourceUrl))
-                                && (!(textureImage instanceof IndexedDBURLContent) || !StorageURLs.isIndexedDB(writeResourceUrl))) {
-                            if (!this.isSavedContentInResourceScope(textureImage)) {
-                                // Until the image is uploaded, no other texture's image is kept for this index
-                                this.removeProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index);
-                                if (!this.uploadingBlobs.has(textureImage.getURL()) && !this.abandonedUploads.has(textureImage.getURL())) {
-                                    this.uploadTextureImage(properties, textureImage, index);
-                                }
-                            } else {
-                                // Always update uploading blobs map because blob may have been saved elsewhere
-                                this.uploadingBlobs.delete(textureImage.getURL());
-                                const savedContent = textureImage.getSavedContent();
-                                if (savedContent != null) {
-                                    this.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index, savedContent.getURL());
-                                }
-                            }
-                        } else {
-                            this.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + index, textureImage.getURL());
-                        }
+                        this.writeContent(properties, RecordedUserPreferences.TEXTURE_IMAGE, textureImage, index, RecordedUserPreferences.imageExtension);
                         index++;
                     }
                 }
@@ -916,38 +1134,39 @@ class RecordedUserPreferences extends UserPreferences {
     }
 
     /**
-     * Reads the blob of <code>textureImage</code>, which is the texture at <code>index</code>, and uploads it as a resource; the preferences
-     * wait for the upload to end (<code>write</code>) from the moment the blob is asked.
+     * Reads the blob of <code>content</code>, which the property <code>key + index</code> holds, and uploads it as a resource named after a random
+     * UUID and the extension <code>extension</code> gives; the preferences wait for the upload to end (<code>write</code>) from the moment the
+     * blob is asked. When it ends, the property is <code>value</code> of the URL it was uploaded to.
      */
-    private uploadTextureImage(properties: PreferencesProperties, textureImage: LocalURLContent, index: number): void {
-        const textureImageUrl = textureImage.getURL();
-        // The blob may be read asynchronously: mark the image as uploading now, so that the preferences wait for it
-        this.uploadingBlobs.set(textureImageUrl, "");
-        textureImage.getBlob({
+    private uploadResource(properties: PreferencesProperties, content: LocalURLContent, index: number, key: string,
+                           extension: (blob: Blob) => string, value: (savedURL: string) => string): void {
+        const contentUrl = content.getURL();
+        // The blob may be read asynchronously: mark the content as uploading now, so that the preferences wait for it
+        this.uploadingBlobs.set(contentUrl, "");
+        content.getBlob({
             blobReady: (blob: Blob): void => {
-                const textureImageFileName = Uuids.randomUUID();
-                this.uploadingBlobs.set(textureImageUrl, textureImageFileName);
-                const imageExtension = blob.type === "image/png" ? ".png" : ".jpg";
-                const loadListener = (content: LocalURLContent, fileName: string, textureIndex: number): void => {
-                    if (!this.isSavedContentInResourceScope(content)) {
+                const fileName = Uuids.randomUUID();
+                this.uploadingBlobs.set(contentUrl, fileName);
+                const loadListener = (uploaded: LocalURLContent, uploadedName: string, uploadedIndex: number): void => {
+                    if (!this.isSavedContentInResourceScope(uploaded)) {
                         const savedContent = URLContent.fromURL(
-                            CoreTools.format((this.readResourceUrl as string).replace(/(%[^s])/g, "%$1"), encodeURIComponent(fileName)));
-                        content.setSavedContent(savedContent);
+                            CoreTools.format((this.readResourceUrl as string).replace(/(%[^s])/g, "%$1"), encodeURIComponent(uploadedName)));
+                        uploaded.setSavedContent(savedContent);
                     }
-                    this.uploadingBlobs.delete(content.getURL());
-                    const saved = content.getSavedContent();
+                    this.uploadingBlobs.delete(uploaded.getURL());
+                    const saved = uploaded.getSavedContent();
                     if (saved != null) {
-                        this.setProperty(properties, RecordedUserPreferences.TEXTURE_IMAGE + textureIndex, saved.getURL());
+                        this.setProperty(properties, key + uploadedIndex, value(saved.getURL()));
                     }
                 };
-                this.writeResource(textureImage, textureImageFileName + imageExtension, index, loadListener, 0);
+                this.writeResource(content, fileName + extension(blob), index, loadListener, 0);
             },
             blobError: (status: unknown, error: string): void => {
-                this.uploadingBlobs.delete(textureImageUrl);
-                this.abandonedUploads.set(textureImageUrl, true);
+                this.uploadingBlobs.delete(contentUrl);
+                this.abandonedUploads.set(contentUrl, true);
                 const observer = this.writingObserver;
                 if (observer !== undefined && observer.writeFailed !== undefined) {
-                    observer.writeFailed(textureImage, status, error);
+                    observer.writeFailed(content, status, error);
                 }
             }
         });
@@ -969,12 +1188,12 @@ class RecordedUserPreferences extends UserPreferences {
     /**
      * @param urlContent blob content
      * @param path unique file name of the written resource
-     * @param index the index of the texture
+     * @param index the index of the texture or piece the content is of
      * @param loadListener called when content is uploaded
      * @param attempt how many times this upload was tried again
      */
     private writeResource(urlContent: LocalURLContent, path: string, index: number,
-                          loadListener: (content: LocalURLContent, fileName: string, textureIndex: number) => void, attempt: number): void {
+                          loadListener: (content: LocalURLContent, fileName: string, index: number) => void, attempt: number): void {
         urlContent.writeBlob(this.writeResourceUrl as string, path, {
             blobSaved: (content: LocalURLContent): void => {
                 const observer = this.writingObserver;

@@ -9,7 +9,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { BOX_OBJ, EMPTY_OBJ, BROKEN_ZIP, boxZip, file } from './support/import-fixtures';
+import { BOX_OBJ, EMPTY_OBJ, BROKEN_ZIP, boxZip, file, openAndChoose as chooseInWizard, wizardDialog } from './support/import-fixtures';
 
 interface PagePiece {
   getName(): string;
@@ -72,20 +72,12 @@ test.afterEach(async () => {
 });
 
 function wizard(): Locator {
-  return page.locator('.dialog-container.wizard-dialog.visible:not(.closing)');
+  return wizardDialog(page);
 }
 
 /** Opens the wizard from the toolbar button and chooses `chosen` in its file chooser. */
-async function openAndChoose(...chosen: { name: string; mimeType: string; buffer: Buffer }[]): Promise<Locator> {
-  await page.locator('#toolbar-button-IMPORT_FURNITURE').click();
-  const dialog = wizard();
-  await expect(dialog).toHaveCount(1);
-  const [fileChooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    dialog.locator('button[modelChoiceButton]').click(),
-  ]);
-  await fileChooser.setFiles(chosen);
-  return dialog;
+function openAndChoose(...chosen: { name: string; mimeType: string; buffer: Buffer }[]): Promise<Locator> {
+  return chooseInWizard(page, ...chosen);
 }
 
 function pieceCount(): Promise<number> {

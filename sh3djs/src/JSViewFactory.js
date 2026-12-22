@@ -1566,7 +1566,8 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
    */
   ImportedFurnitureWizardStepsView.prototype.loadArchive = function(archive, token) {
     var component = this;
-    var archiveContent = new BlobURLContent(new Blob([archive.bytes], {type: "application/zip"}));
+    // fromBlob keeps the content among the URL contents: the piece's model is a jar: URL of it, which the home recorder and the preferences find again with URLContent.fromURL
+    var archiveContent = BlobURLContent.fromBlob(new Blob([archive.bytes], {type: "application/zip"}));
     var content = URLContent.fromURL(ImportedFurniture.entryURL(archiveContent.getURL(), archive.entry));
     ModelManager.getInstance().loadModel(content, false,
         {

@@ -6,7 +6,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { boxZip, file } from './support/import-fixtures';
+import { boxZip, file, catalogMenu as chooseInMenu, wizardDialog } from './support/import-fixtures';
 
 interface PagePiece {
   getName(): string;
@@ -63,7 +63,7 @@ test.afterEach(async () => {
 });
 
 function wizard(): Locator {
-  return page.locator('.dialog-container.wizard-dialog.visible:not(.closing)');
+  return wizardDialog(page);
 }
 
 /** The names the catalogue controller has selected. */
@@ -73,9 +73,8 @@ function selectedNames(): Promise<string[]> {
 }
 
 /** Chooses `item` of the catalogue's popup menu, opened by a right click at `target`. */
-async function catalogMenu(target: Locator, item: string): Promise<void> {
-  await target.click({ button: 'right' });
-  await page.locator('.popup-menu .item', { hasText: item }).click();
+function catalogMenu(target: Locator, item: string): Promise<void> {
+  return chooseInMenu(page, target, item);
 }
 
 test('Import furniture into the catalogue from its popup menu: a door or window, selected after Finish, shown as text; Modify renames it; Cancel keeps the selection', async () => {
