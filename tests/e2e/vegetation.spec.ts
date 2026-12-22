@@ -319,6 +319,61 @@ test('S5: at Medium a tree\'s shadow is at least 30 % darker than the ground 300
   expect(Math.abs(after - before), 'the shadow nearer the tree is as it was (within 2 levels)').toBeLessThanOrEqual(2);
 });
 
+test('S5, FW-2: at a grazing sun (Madrid, 21 June, 21:00, about 6° up) at Medium the house\'s own shadow, at least 10 % darker than the ground beside it, is kept with the plants on: the ground in it is no lighter than with the plants off', async () => {
+  await clearHome();
+  await page.evaluate(BUILD_HOUSE);
+  // the plain ground of an old home: bushes and trees, no tufts or flowers to stand on the points (the Grass ground is put back at the end)
+  await page.evaluate(`(() => { const environment = ${HOME}.getEnvironment(); window.groundBefore = environment.getGroundTexture(); environment.setGroundTexture(null); })()`);
+  await setQuality('medium');
+  await setSkyClock(page, '2026-06-21T21:00');
+  const sun = await page.evaluate<number[]>(`(() => { let s = null; ${VIEW}.canvas3D.threeScene.scene.traverse((o) => { if (o.isDirectionalLight) s = o; });
+    const d = [s.position.x - s.target.position.x, s.position.y - s.target.position.y, s.position.z - s.target.position.z]; const n = Math.hypot(d[0], d[1], d[2]); return d.map((v) => v / n); })()`);
+  const elevation = Math.asin(sun[1]) * 180 / Math.PI;
+  expect(elevation, 'the sun is low: between 4 and 9 degrees up').toBeGreaterThan(4);
+  expect(elevation).toBeLessThan(9);
+  // three points on the house's shadow, 500 to 1100 cm from its centre away from the sun (the shadow of its 250 cm walls is about 2 300 cm long), and the ground
+  // 800 cm aside of each, out of the house's shadow (with the plants on, a plant's shadow may fall there: the points aside are read with the plants off only). The
+  // vegetation fix wave (ruling FW-2) found no defect behind the final review's I1: the house's shadow was there in every picture of it, with the bushes standing in
+  // it; this test keeps it so
+  const horizontal = Math.hypot(sun[0], sun[2]);
+  const away = [-sun[0] / horizontal, -sun[2] / horizontal];
+  const at = (distance: number, aside: number): Point => ({ x: 300 + away[0] * distance - away[1] * aside, y: 200 + away[1] * distance + away[0] * aside });
+  const DISTANCES = [500, 800, 1100];
+  const ground = [...DISTANCES.map((d) => at(d, 0)), ...DISTANCES.map((d) => at(d, 800))];
+  // the first seed with no bush within 200 cm of the three points in the house's shadow, no tree within 400 and no plant's own shadow over them (a crown taken as
+  // 0.8 x its height + 50 cm wide each side, its shadow as long as height / tan(elevation) + half its height): with the plants on, nothing but the house's shadow
+  // falls there, so a house that stopped casting would leave them as light as the ground aside
+  const tangent = sun[1] / horizontal;
+  const shaded = (q: Plant, p: Point): boolean => {
+    const along = (p.x - q.x) * away[0] + (p.y - q.y) * away[1];
+    const across = Math.abs((p.x - q.x) * away[1] - (p.y - q.y) * away[0]);
+    return along > -0.5 * q.height && along < q.height / tangent + 0.5 * q.height && across < 0.8 * q.height + 50;
+  };
+  let seed = 0;
+  for (let s = 1; s <= 40 && seed === 0; s++) {
+    const plan = await planOf(s, 'normal', 'medium');
+    if (plan.some((q) => q.kind === 'bush') && ground.slice(0, 3).every((p) => plan.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > (q.kind === 'tree' ? 400 : 200)
+        && !shaded(q, p)))) {
+      seed = s;
+    }
+  }
+  expect(seed, 'a seed of 1 to 40 leaves the points clear').toBeGreaterThan(0);
+  const middle = at(800, 400);
+  await setCamera(page, 'top', middle.x, middle.y + 2000, 2600, Math.PI, 0.9);
+  const points = await Promise.all(ground.map((p) => project(p.x, 0, p.y)));
+  const off = (await read(points)).values;
+  for (const i of [0, 1, 2]) {
+    expect(off[i], `plants off: the house's shadow ${DISTANCES[i]} cm away (${off[i].toFixed(1)}) against the ground aside (${off[i + 3].toFixed(1)})`).toBeLessThan(0.9 * off[i + 3]);
+  }
+  await setPlants(`normal ${seed}`);
+  await setCamera(page, 'top', middle.x, middle.y + 2000, 2600, Math.PI, 0.9);
+  const on = (await read(points)).values;
+  for (const i of [0, 1, 2]) {
+    expect(on[i], `plants on: the house's shadow ${DISTANCES[i]} cm away (${on[i].toFixed(1)}) is kept (plants off: ${off[i].toFixed(1)})`).toBeLessThanOrEqual(off[i] * 1.05 + 1);
+  }
+  await page.evaluate(`(() => { const environment = ${HOME}.getEnvironment(); environment.setGroundTexture(window.groundBefore); })()`);
+});
+
 test('S7: the plants add at most 9 draw calls at Medium and 6 at Low, 10 camera moves compile no program, and the large home\'s layout takes under a second', async () => {
   await clearHome();
   await page.evaluate(BUILD_HOUSE);
