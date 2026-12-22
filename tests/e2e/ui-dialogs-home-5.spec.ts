@@ -19,12 +19,19 @@ let page: Page;
 let guards: Guards;
 let expectNative: ReturnType<typeof watchNativeDialogs>;
 let dataBefore: Set<string>;
+let listing: 'mine' | 'none' = 'mine';
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
+  // the data directory is shared with the other specs of the shard (some leave their homes): the list shows only this spec's homes, sorted, or none
+  await page.route('**/listHomes.php*', async (route) => {
+    const names: unknown = await (await route.fetch()).json();
+    const mine = Array.isArray(names) ? names.filter((name): name is string => typeof name === 'string' && name.startsWith('ui-inventory ')) : [];
+    await route.fulfill({ json: listing === 'none' ? [] : mine.sort() });
+  });
   expectNative = watchNativeDialogs(page, guards);
   await buildSelectionHome(page);
 });
@@ -54,8 +61,9 @@ async function saveAs(name: string): Promise<void> {
 }
 
 test('open with no stored home says so', async () => {
-  expect([...dataBefore].filter((name) => name.endsWith('.sh3x')), 'homes left in the data directory by another spec').toEqual([]);
+  listing = 'none';
   const said = await expectNative('dismiss', () => toolbarButton(page, 'Open a home').click());
+  listing = 'mine';
   expect(said).toEqual({ type: 'alert', message: 'No home to open.', defaultValue: '' });
 });
 
@@ -102,7 +110,7 @@ test('open dialog and its delete question', async () => {
   await expectDialogChrome(dialog, { ok: 'Open', middle: 'Delete...', cancel: 'Cancel' });
   await expect(dialog.getByText('Choose a home:', { exact: true })).toBeVisible();
   const items = dialog.locator('.home-list .item');
-  await expect(items).toHaveText([TWO, ONE]);
+  await expect(items).toHaveText([ONE, TWO]);
   for (const item of [items.nth(0), items.nth(1)]) await expectShown(item, 'a stored home');
   const open = dialog.locator('.dialog-ok-button');
   const remove = dialog.getByRole('button', { name: 'Delete...', exact: true });
@@ -110,10 +118,10 @@ test('open dialog and its delete question', async () => {
   await expect(open).toBeDisabled();
   await expect(remove).toBeDisabled();
   // the home being edited can be opened again but not deleted; another one can be both
-  await items.nth(0).click();
+  await items.filter({ hasText: TWO }).click();
   await expect(open).toBeEnabled();
   await expect(remove).toBeDisabled();
-  await items.nth(1).click();
+  await items.filter({ hasText: ONE }).click();
   await expect(open).toBeEnabled();
   await expect(remove).toBeEnabled();
   // Delete... asks; the cancelling answer keeps the home
@@ -125,7 +133,7 @@ test('open dialog and its delete question', async () => {
   await expect(dialogBody(question)).toContainText(`Do you really want to delete the home "${ONE}"?`);
   await expect(dialogBody(question)).toContainText("Once deleted, a home can't be recovered.");
   await answerDialog(question, 'Do not delete');
-  await expect(items).toHaveText([TWO, ONE]);
+  await expect(items).toHaveText([ONE, TWO]);
   expect(stored(ONE)).toBe(true);
   // the other answer deletes it from the server and from the list
   await remove.click();
