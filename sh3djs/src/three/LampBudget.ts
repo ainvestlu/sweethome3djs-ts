@@ -22,7 +22,7 @@ namespace LampBudget {
     /** The light slots of each quality (section 8). */
     export const SLOTS: Readonly<Record<LightingSettings.Level, number>> = {low: 0, medium: 4, high: 8};
     /** The intensity of a lamp of power 1 with one source (section 6; scene units are centimetres). */
-    export const LAMP_INTENSITY = 80000;
+    export const LAMP_INTENSITY = 120000;
     /** The radius (cm) of the sphere around a lamp that must meet the camera's frustum for the lamp to take a slot. */
     export const REACH = 600;
     /** The exposure the night had when section 6's intensities were sized: a white wall 1.5 m from a lamp of power 0.5 showed about 186. */

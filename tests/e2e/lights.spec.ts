@@ -190,7 +190,7 @@ test('(b) 01:00, Medium: a lamp of power 0.5 in room A lights A\'s floor at leas
   await guards.expectClean();
 });
 
-test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm under a lamp of power 0.5 is about 186 (within 15), not clipped', async ({ page }) => {
+test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm under a lamp of power 0.5 is about 229 (within 15; BI-1 raised it from 186), not clipped', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await setLightingSettings(page, MEDIUM);
   await openEditor(page);
@@ -203,7 +203,8 @@ test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm un
   const under = rgb(shot, Math.round(x), Math.round(y));
   for (let k = 0; k < 3; k++) {
     expect(under[k], `the floor under the lamp ${under}`).toBeLessThan(255);
-    expect(Math.abs(under[k] - 186), `the floor under the lamp ${under}`).toBeLessThanOrEqual(15);
+    // BI-1 (the owner's decision of 2026-12-22): 229 (measured 229,230,230), was 186; the lamp is 1.5 times brighter
+    expect(Math.abs(under[k] - 229), `the floor under the lamp ${under}`).toBeLessThanOrEqual(15);
   }
   await guards.expectClean();
 });
