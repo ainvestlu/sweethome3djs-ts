@@ -39,6 +39,11 @@ namespace VegetationLayout {
         tint: number;
         /** The hash of the nearest patch node for a flower (its colour, section 4.1), 0 for the other kinds. */
         patch: number;
+        /**
+         * For a tree: its clearance, the largest crown radius (cm) it could have at this spot and height with both the margin rule (twice its height and the crown from the
+         * nearest built point) and the solstice noon shadows' rule still passing (ruling GL-1); at least {@link TREE_CROWN} x its height. 0 for the other kinds.
+         */
+        room: number;
     }
 
     /**
@@ -97,8 +102,8 @@ namespace VegetationLayout {
     /** The distance (cm) from a built polygon within which a bush keeps out of the equator quarter too (a bush's shadow at winter noon, ruling V17). */
     const BUSH_QUARTER_DISTANCE = 600;
     /**
-     * The widest crown of a tree allowed, as a share of its height: its radius (the made-in-code trees reach 0.32 to 0.36, and an asset tree wider than twice this is
-     * left out, HomeVegetation.assetPieces; ruling FW-3).
+     * The crown radius the layout keeps a tree's place for, as a share of its height (the made-in-code trees reach 0.32 to 0.36): a tree is placed where this crown passes
+     * both rules; a wider crown (an asset model) is drawn only where the tree's {@link Placement.room} allows it (ruling GL-1, which replaced FW-3's cut-off).
      */
     export const TREE_CROWN = 0.45;
     /** The widest crown of a bush, as a share of its height: the radius of the made-in-code bush (VegetationModels.HALF_WIDTH). */
@@ -496,17 +501,19 @@ namespace VegetationLayout {
     }
 
     /**
-     * Tells whether the shadow of a plant at (x, y), its crown of radius <code>crown</code> included, cast along <code>shadow</code> (<code>[dx, dy, length]</code>,
-     * {@link noonShadowsOf}) over <code>length x height</code> from its foot, reaches one of the polygons: the segment of the shadow comes nearer to one than the crown,
-     * or ends inside one (section 3.5, ruling FW-4). <code>boxes</code> holds each polygon's box, which spares the polygons out of reach.
+     * Returns how wide a crown the shadow of a plant at (x, y) can have without reaching a polygon: the shadow is cast along <code>shadow</code> (<code>[dx, dy, length]</code>,
+     * {@link noonShadowsOf}) over <code>length x height</code> from the foot, and it reaches a polygon when it ends inside one or crosses an edge (<code>-1</code>: no crown
+     * passes), else when the crown is wider than the nearest distance between the shadow's segment and an edge (section 3.5, ruling FW-4). The result is at most
+     * <code>limit</code>, which spares the polygons whose box is out of its reach; <code>boxes</code> holds each polygon's box.
      */
-    function shades(x: number, y: number, height: number, crown: number, shadow: number[], polygons: number[][][], boxes: number[][]): boolean {
+    function shadeReach(x: number, y: number, height: number, shadow: number[], polygons: number[][][], boxes: number[][], limit: number): number {
         const endX = x + shadow[0] * shadow[2] * height;
         const endY = y + shadow[1] * shadow[2] * height;
-        const minX = Math.min(x, endX) - crown;
-        const minY = Math.min(y, endY) - crown;
-        const maxX = Math.max(x, endX) + crown;
-        const maxY = Math.max(y, endY) + crown;
+        const minX = Math.min(x, endX) - limit;
+        const minY = Math.min(y, endY) - limit;
+        const maxX = Math.max(x, endX) + limit;
+        const maxY = Math.max(y, endY) + limit;
+        let reach = limit;
         for (let k = 0; k < polygons.length; k++) {
             const box = boxes[k];
             if (box[0] > maxX || box[1] > maxY || box[2] < minX || box[3] < minY) {
@@ -514,20 +521,44 @@ namespace VegetationLayout {
             }
             const polygon = polygons[k];
             if (inside(endX, endY, polygon)) {
-                return true;
+                return -1;
             }
             for (let a = 0, b = polygon.length - 1; a < polygon.length; b = a++) {
                 const ax = polygon[a][0];
                 const ay = polygon[a][1];
                 const bx = polygon[b][0];
                 const by = polygon[b][1];
-                if (crosses(x, y, endX, endY, ax, ay, bx, by) || segmentDistance(ax, ay, x, y, endX, endY) < crown || segmentDistance(bx, by, x, y, endX, endY) < crown
-                        || segmentDistance(x, y, ax, ay, bx, by) < crown || segmentDistance(endX, endY, ax, ay, bx, by) < crown) {
-                    return true;
+                if (crosses(x, y, endX, endY, ax, ay, bx, by)) {
+                    return -1;
                 }
+                reach = Math.min(reach, segmentDistance(ax, ay, x, y, endX, endY), segmentDistance(bx, by, x, y, endX, endY), segmentDistance(x, y, ax, ay, bx, by),
+                    segmentDistance(endX, endY, ax, ay, bx, by));
             }
         }
-        return false;
+        return reach;
+    }
+
+    /** Tells whether the shadow of a plant at (x, y), its crown of radius <code>crown</code> included, reaches one of the polygons (see {@link shadeReach}). */
+    function shades(x: number, y: number, height: number, crown: number, shadow: number[], polygons: number[][][], boxes: number[][]): boolean {
+        return shadeReach(x, y, height, shadow, polygons, boxes, crown) < crown;
+    }
+
+    /**
+     * Returns the clearance of a tree of <code>height</code> at (x, y): the largest crown radius for which the margin rule (twice the height and the crown from the nearest
+     * built point, <code>gap</code> away) and every noon shadow's rule pass; the rules of {@link plantsOf}, which keeps a tree only where {@link TREE_CROWN} x height fits.
+     */
+    function roomOf(x: number, y: number, height: number, gap: number, input: Input, boxes: number[][]): number {
+        let room = gap - 2 * height;
+        for (const shadow of input.noonShadows) {
+            room = Math.min(room, shadeReach(x, y, height, shadow, input.built, boxes, room));
+        }
+        return room;
+    }
+
+    /** Returns the clearance ({@link Placement.room}) of a tree of <code>height</code> at (x, y) of the home's <code>input</code>, negative (at least <code>-1</code>) when no crown fits there, inside a built polygon included; the layout places no tree where it is below {@link TREE_CROWN} x <code>height</code>. */
+    export function treeRoom(input: Input, x: number, y: number, height: number): number {
+        const gap = nearestOf(x, y, input.built)[0];
+        return gap < 0 ? -1 : Math.max(-1, roomOf(x, y, height, gap, input, boxesOf(input.built)));
     }
 
     /** Returns the box <code>[minX, minY, maxX, maxY]</code> of each polygon. */
@@ -587,11 +618,13 @@ namespace VegetationLayout {
                     continue;
                 }
                 const height = info.minHeight + hash(seed, number, 3, i, j) * (info.maxHeight - info.minHeight);
-                const margin = kind === "tree" ? TREE_MARGIN_FACTOR * height : info.margin;
+                // a tree keeps twice its height from the house here; its crown's share of the margin is part of its clearance, below
+                const margin = kind === "tree" ? 2 * height : info.margin;
                 const gap = clearance(x, y, index.near(x, y));
                 if (gap < 0 || gap < margin) {
                     continue;
                 }
+                let room = 0;
                 if (kind === "tree" || (kind === "bush" && gap < BUSH_QUARTER_DISTANCE)) {
                     // a tree may stand farther than the index reaches: its nearest built point is looked for among all of them
                     const nearest = nearestOf(x, y, kind === "tree" ? input.built : index.near(x, y));
@@ -600,8 +633,13 @@ namespace VegetationLayout {
                     if (inQuarter(x - fromX, y - fromY, input.equator)) {
                         continue;
                     }
-                    const crown = (kind === "tree" ? TREE_CROWN : BUSH_CROWN) * height;
-                    if (input.noonShadows.some((shadow: number[]): boolean => shades(x, y, height, crown, shadow, input.built, boxes))) {
+                    if (kind === "tree") {
+                        // the clearance counts from the true nearest distance (the index reaches the margin only)
+                        room = roomOf(x, y, height, nearest[0], input, boxes);
+                        if (room < TREE_CROWN * height) {
+                            continue;
+                        }
+                    } else if (input.noonShadows.some((shadow: number[]): boolean => shades(x, y, height, BUSH_CROWN * height, shadow, input.built, boxes))) {
                         continue;
                     }
                 }
@@ -609,7 +647,7 @@ namespace VegetationLayout {
                     placement: {
                         kind: kind, x: x, y: y, height: height, angle: hash(seed, number, 4, i, j) * 2 * Math.PI, variant: hash(seed, number, 5, i, j),
                         tint: hash(seed, number, 6, i, j),
-                        patch: kind === "flower" ? hash(seed, PATCH_KIND, 1, Math.round(x / PATCH_CELL), Math.round(y / PATCH_CELL)) : 0
+                        patch: kind === "flower" ? hash(seed, PATCH_KIND, 1, Math.round(x / PATCH_CELL), Math.round(y / PATCH_CELL)) : 0, room: room
                     },
                     key: distance + ORDER_JITTER * (hash(seed, number, 7, i, j) - 0.5)
                 });
