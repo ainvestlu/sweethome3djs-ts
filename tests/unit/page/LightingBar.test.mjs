@@ -93,7 +93,7 @@ function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(),
     // the lighting settings' radios; the vegetation group's are `vegetation.radios` (the home's property, not the lighting's settings)
     radios: all(element).filter((e) => e.type === 'radio' && !e.name.endsWith('-vegetation')),
     allRadios: all(element).filter((e) => e.type === 'radio'),
-    vegetation: { fieldset: one(element, 'lighting-bar-vegetation'), radios: all(element).filter((e) => e.type === 'radio' && e.name.endsWith('-vegetation')), newLayout: one(element, 'lighting-bar-new-layout') },
+    vegetation: { fieldset: one(element, 'lighting-bar-vegetation'), radios: all(element).filter((e) => e.type === 'radio' && e.name.endsWith('-vegetation')), newLayout: one(element, 'lighting-bar-new-layout'), woody: one(element, 'lighting-bar-woody') },
     pin: one(element, 'lighting-bar-location'), place: one(element, 'lighting-bar-place'), panel: one(element, 'lighting-bar-location-panel'),
     latitude: one(element, 'lighting-bar-latitude'), longitude: one(element, 'lighting-bar-longitude'),
     zone: one(element, 'lighting-bar-time-zone'),
@@ -144,7 +144,7 @@ test('S9: the menu holds four radio groups, quality, tone mapping, sky and veget
   assert.deepEqual(groups.map((g) => g.children[0].tagName + ':' + g.children[0].textContent), ['LEGEND:Quality', 'LEGEND:Tone mapping', 'LEGEND:Sky', 'LEGEND:Vegetation']);
   const options = groups.map((g) => g.children.slice(1).filter((label) => label.tagName === 'LABEL').map((label) => `${label.children[0].value}:${label.children[1].textContent}`));
   assert.deepEqual(options, [['auto:Auto', 'low:Low', 'medium:Medium', 'high:High'], ['neutral:Neutral', 'aces:ACES'], ['realistic:Realistic sky', 'plain:Plain colour'],
-    ['off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense']]);
+    ['off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'undefined:Trees and bushes']]);
   assert.equal(radios.length, 8);
   assert.equal(allRadios.length, 12);
   assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);
@@ -612,4 +612,35 @@ test('vegetation S2: a change of the property from elsewhere (a reopened home) c
   bar.dispose();
   home.setProperty(PROPERTY, 'dense 9');
   assert.deepEqual(chosen(vegetation.radios), ['off'], 'left as it was');
+});
+
+test('ruling GW-1: the "Trees and bushes" box shows the home\'s woody state, is disabled at None, writes the setting with the density and seed kept, and follows a reopened home', () => {
+  const { home, vegetation } = barOf();
+  const woody = vegetation.woody;
+  assert.ok(woody !== undefined && woody.tagName === 'INPUT' && woody.type === 'checkbox');
+  assert.equal(woody.parentNode.children[1].textContent, 'Trees and bushes');
+  assert.equal(woody.checked, false);
+  assert.equal(woody.disabled, true, 'None: disabled');
+  home.setProperty(PROPERTY, 'dense 123');
+  assert.equal(woody.disabled, false);
+  assert.equal(woody.checked, false, 'a home of before the option: grass and flowers only');
+  home.setModified(false);
+  woody.checked = true;
+  fire(woody, 'change');
+  assert.equal(home.getProperty(PROPERTY), 'dense 123 woody');
+  assert.equal(home.isModified(), true);
+  // a density change keeps the box, New layout keeps it and changes the seed
+  fire(vegetation.radios.find((r) => r.value === 'sparse'), 'change');
+  assert.equal(home.getProperty(PROPERTY), 'sparse 123 woody');
+  fire(vegetation.newLayout, 'click');
+  assert.match(home.getProperty(PROPERTY), /^sparse [1-9][0-9]* woody$/);
+  assert.notEqual(home.getProperty(PROPERTY), 'sparse 123 woody');
+  woody.checked = false;
+  fire(woody, 'change');
+  assert.match(home.getProperty(PROPERTY), /^sparse [1-9][0-9]*$/);
+  // a reopened home
+  home.setProperty(PROPERTY, 'normal 9 woody');
+  assert.equal(woody.checked, true);
+  home.setProperty(PROPERTY, 'off 9 woody');
+  assert.equal(woody.disabled, true);
 });

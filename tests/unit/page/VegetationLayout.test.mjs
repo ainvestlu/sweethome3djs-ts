@@ -72,34 +72,53 @@ const boxOf = (built) => {
 };
 const distanceToBox = (box, x, y) => Math.hypot(Math.max(box.minX - x, 0, x - box.maxX), Math.max(box.minY - y, 0, y - box.maxY));
 const byKind = (placements, kind) => placements.filter((p) => p.kind === kind);
-const planOf = (input, seed, density, quality) => plain(VegetationLayout.plan(input, seed, density, quality));
+// the plans of these tests have the trees and bushes the rules are about (ruling GW-1): woody on unless a test says otherwise
+const planOf = (input, seed, density, quality, woody = true) => plain(VegetationLayout.plan(input, seed, density, quality, woody));
 
 // ----- the setting (S2)
 
 test('S2: a missing, empty or malformed property reads as off with no seed; a good one reads back', () => {
   const home = new Home();
-  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: null });
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: null, woody: false });
   assert.equal(VegetationLayout.PROPERTY, 'sweethome3djs-ts.vegetation');
-  for (const bad of ['', 'normal', 'normal 0', 'normal 012', 'normal 2147483648', 'Normal 5', 'normal 5 ', ' normal 5', 'normal  5', 'wild 5', 'normal 5\n']) {
+  for (const bad of ['', 'normal', 'normal 0', 'normal 012', 'normal 2147483648', 'Normal 5', 'normal 5 ', ' normal 5', 'normal  5', 'wild 5', 'normal 5\n', 'normal 5 wood', 'normal 5 woody ', 'normal 5  woody', 'normal 5 Woody', 'normal woody', 'normal 5 woody woody']) {
     home.setProperty(VegetationLayout.PROPERTY, bad);
-    assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: null }, JSON.stringify(bad));
+    assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: null, woody: false }, JSON.stringify(bad));
   }
   home.setProperty(VegetationLayout.PROPERTY, 'dense 2147483647');
-  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'dense', seed: 2147483647 });
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'dense', seed: 2147483647, woody: false });
   home.setProperty(VegetationLayout.PROPERTY, 'off 7');
-  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: 7 });
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: 7, woody: false });
+});
+
+test('ruling GW-1: the setting has an optional third word `woody`; a home saved before it (`normal 7`) reads as grass and flowers only', () => {
+  const home = new Home();
+  home.setProperty(VegetationLayout.PROPERTY, 'normal 7');
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'normal', seed: 7, woody: false });
+  home.setProperty(VegetationLayout.PROPERTY, 'normal 7 woody');
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'normal', seed: 7, woody: true });
+  home.setProperty(VegetationLayout.PROPERTY, 'off 9 woody');
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'off', seed: 9, woody: true });
+  assert.equal(VegetationLayout.format({ density: 'dense', seed: 5, woody: true }), 'dense 5 woody');
+  assert.equal(VegetationLayout.format({ density: 'dense', seed: 5, woody: false }), 'dense 5');
+  assert.equal(VegetationLayout.format({ density: 'dense', seed: null, woody: true }), null);
+  for (const woody of [false, true]) {
+    VegetationLayout.write(home, { density: 'sparse', seed: 99, woody });
+    assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'sparse', seed: 99, woody });
+  }
+  assert.equal(home.getProperty(VegetationLayout.PROPERTY), 'sparse 99 woody');
 });
 
 test('S2: format is "<density> <seed>", null without a seed; write then read gives the setting back and does not mark the home modified', () => {
-  assert.equal(VegetationLayout.format({ density: 'normal', seed: 42 }), 'normal 42');
-  assert.equal(VegetationLayout.format({ density: 'normal', seed: null }), null);
+  assert.equal(VegetationLayout.format({ density: 'normal', seed: 42, woody: false }), 'normal 42');
+  assert.equal(VegetationLayout.format({ density: 'normal', seed: null, woody: true }), null);
   const home = new Home();
   assert.equal(home.isModified(), false);
-  VegetationLayout.write(home, { density: 'sparse', seed: 99 });
+  VegetationLayout.write(home, { density: 'sparse', seed: 99, woody: false });
   assert.equal(home.getProperty(VegetationLayout.PROPERTY), 'sparse 99');
-  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'sparse', seed: 99 });
+  assert.deepEqual(plain(VegetationLayout.read(home)), { density: 'sparse', seed: 99, woody: false });
   assert.equal(home.isModified(), false);
-  VegetationLayout.write(home, { density: 'off', seed: null });
+  VegetationLayout.write(home, { density: 'off', seed: null, woody: false });
   assert.equal(home.getProperty(VegetationLayout.PROPERTY), null, 'no seed: the property is removed');
 });
 
@@ -251,6 +270,19 @@ test('S3.4: groundOf: green for the leafy grass and eTeks grass textures and for
   assert.equal(ground((e) => e.setGroundTexture(textured('polyhaven#gravel_floor'))), 'hard');
   assert.equal(ground((e) => e.setGroundTexture(textured('polyhaven#square_concrete_pavers'))), 'hard');
   assert.equal(ground((e) => e.setGroundTexture(textured(null))), 'hard', 'a texture with no catalogue id');
+});
+
+test('ruling GW-1: without woody the plan has no tree and no bush, and its tufts and flowers are those of the woody plan (same seed: the grass does not move)', () => {
+  for (const quality of ['low', 'medium', 'high']) {
+    for (const seed of [1, 7, 42]) {
+      const woody = planOf(HOUSE, seed, 'dense', quality, true);
+      const grass = planOf(HOUSE, seed, 'dense', quality, false);
+      assert.ok(woody.some((p) => p.kind === 'tree') && woody.some((p) => p.kind === 'bush'), 'the woody plan has both');
+      assert.ok(grass.length > 0 && grass.every((p) => p.kind === 'tuft' || p.kind === 'flower'));
+      assert.deepEqual(grass, woody.filter((p) => p.kind === 'tuft' || p.kind === 'flower'));
+    }
+  }
+  assert.deepEqual(planOf({ ...HOUSE, ground: 'bare' }, 3, 'dense', 'high', false), [], 'bare ground: no grass, so nothing');
 });
 
 test('S3.4: plan on green has the four kinds, on bare only bushes and trees, on hard nothing', () => {
@@ -689,12 +721,12 @@ test('ruling T1-B: a house larger than the grid (150 m wide) is still closed, wi
 
 test('ruling GL-1: a placed tree reports its room, at least TREE_CROWN x its height; the others report 0; the same layout twice reports the same rooms', () => {
   const input = VegetationLayout.inputOf(houseOf());
-  const list = VegetationLayout.plan(input, 777, 'dense', 'high');
+  const list = VegetationLayout.plan(input, 777, 'dense', 'high', true);
   const trees = list.filter((p) => p.kind === 'tree');
   assert.ok(trees.length > 0);
   for (const tree of trees) assert.ok(tree.room >= VegetationLayout.TREE_CROWN * tree.height - 1e-9, `${tree.room} < ${VegetationLayout.TREE_CROWN * tree.height}`);
   assert.ok(list.filter((p) => p.kind !== 'tree').every((p) => p.room === 0));
-  assert.deepEqual(plain(VegetationLayout.plan(input, 777, 'dense', 'high')), plain(list));
+  assert.deepEqual(plain(VegetationLayout.plan(input, 777, 'dense', 'high', true)), plain(list));
   // room is what treeRoom says of the spot
   for (const tree of trees) assert.equal(VegetationLayout.treeRoom(input, tree.x, tree.y, tree.height), tree.room);
 });

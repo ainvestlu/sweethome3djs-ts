@@ -100,7 +100,7 @@ namespace LightingBarModel {
         const code = languageOf(language);
         const texts = code === "es" ? SPANISH_VEGETATION : code === "fr" ? FRENCH_VEGETATION : ENGLISH_VEGETATION;
         return {label: texts[0], options: [{value: "off", label: texts[1]}, {value: "sparse", label: texts[2]}, {value: "normal", label: texts[3]}, {value: "dense", label: texts[4]}],
-            newLayout: texts[5]};
+            newLayout: texts[5], woody: texts[6]};
     }
 
     /** Returns the settings <code>values</code> with the option <code>value</code> of the group <code>group</code> chosen; any other group or value keeps them. */
@@ -220,6 +220,7 @@ namespace LightingBarModel {
         label: string;
         options: {value: VegetationLayout.Density; label: string}[];
         newLayout: string;
+        woody: string;
     }
 
     /** An option of a radio group: its value in the settings and its label. */
@@ -254,9 +255,9 @@ namespace LightingBarModel {
         high: "Haute", toneMapping: "Mappage des tons", neutral: "Neutre", aces: "ACES", sky: "Ciel", realistic: "Ciel réaliste", plain: "Couleur unie"};
 
     /** The vegetation group's texts: its label, None, Sparse, Normal, Dense, New layout. */
-    const ENGLISH_VEGETATION = ["Vegetation", "None", "Sparse", "Normal", "Dense", "New layout"];
-    const SPANISH_VEGETATION = ["Vegetación", "Ninguna", "Escasa", "Normal", "Densa", "Otra disposición"];
-    const FRENCH_VEGETATION = ["Végétation", "Aucune", "Clairsemée", "Normale", "Dense", "Autre disposition"];
+    const ENGLISH_VEGETATION = ["Vegetation", "None", "Sparse", "Normal", "Dense", "New layout", "Trees and bushes"];
+    const SPANISH_VEGETATION = ["Vegetación", "Ninguna", "Escasa", "Normal", "Densa", "Otra disposición", "Árboles y arbustos"];
+    const FRENCH_VEGETATION = ["Végétation", "Aucune", "Clairsemée", "Normale", "Dense", "Autre disposition", "Arbres et arbustes"];
 
     /** Returns the language code of the page language ("es" for "es_ES" or "es-ES"), in lower case. */
     function languageOf(language: string): string {

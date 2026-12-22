@@ -218,10 +218,10 @@ test('S9: one update per animation frame: the moves of a frame write once, the l
 });
 
 test('vegetation S2: vegetationMenuOf gives the group\'s label, its four densities (off, sparse, normal, dense) and the New layout label in en, es and fr; another language is English', () => {
-  const texts = (menu) => [menu.label, ...menu.options.map((o) => `${o.value}:${o.label}`), menu.newLayout];
-  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('en')), ['Vegetation', 'off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'New layout']);
-  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('es')), ['Vegetación', 'off:Ninguna', 'sparse:Escasa', 'normal:Normal', 'dense:Densa', 'Otra disposición']);
-  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('fr')), ['Végétation', 'off:Aucune', 'sparse:Clairsemée', 'normal:Normale', 'dense:Dense', 'Autre disposition']);
+  const texts = (menu) => [menu.label, ...menu.options.map((o) => `${o.value}:${o.label}`), menu.newLayout, menu.woody];
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('en')), ['Vegetation', 'off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'New layout', 'Trees and bushes']);
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('es')), ['Vegetación', 'off:Ninguna', 'sparse:Escasa', 'normal:Normal', 'dense:Densa', 'Otra disposición', 'Árboles y arbustos']);
+  assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('fr')), ['Végétation', 'off:Aucune', 'sparse:Clairsemée', 'normal:Normale', 'dense:Dense', 'Autre disposition', 'Arbres et arbustes']);
   assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('de')), texts(LightingBarModel.vegetationMenuOf('en')));
   assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('es_ES')), texts(LightingBarModel.vegetationMenuOf('es')));
   assert.deepEqual(texts(LightingBarModel.vegetationMenuOf('fr-CA')), texts(LightingBarModel.vegetationMenuOf('fr')));

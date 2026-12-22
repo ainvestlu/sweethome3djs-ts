@@ -28,16 +28,20 @@ L§10).
 - **Stored in the home** (V-B): one home property, `sweethome3djs-ts.vegetation` (`Home.setProperty`, written to `Home.xml` as a
   `<property>` and read back by the existing exporter and handler, kept by Java's Sweet Home 3D, which keeps unknown properties). Its value is
   `<density> <seed>`: density one of `off`, `sparse`, `normal`, `dense`; seed a whole number from 1 to 2147483647 in decimal, no leading
-  zero. A missing value, or one that does not match `^(off|sparse|normal|dense) ([1-9][0-9]*)$` with the seed in range, reads as off with
+  zero; then an optional ` woody` (trees and bushes too; owner's decision 2026-12-22, ruling GW-1). A missing value, or one that does not match
+  `^(off|sparse|normal|dense) ([1-9][0-9]*)( woody)?$` with the seed in range, reads as off with
   no seed. Turning off keeps the seed (`off 12345`), so turning on again gives the same garden. The lighting's own settings stay in
-  `localStorage` (L§8): they belong to the machine, the vegetation to the home.
+  `localStorage` (L§8): they belong to the machine, the vegetation to the home. Without the word `woody` the garden is grass and flowers only: no generated
+  tree and no generated bush (GW-1). A home saved before GW-1 (`normal 7`) therefore reads as grass and flowers only, its trees and bushes gone until the
+  "Trees and bushes" box is ticked; its tufts and flowers do not move (same seed, same places).
 - **Change:** not undoable (as the time of day, L-L); a choice in the menu sets the property and marks the home modified, and `HomeController` counts the
   property among its not undoable modifications, so an undo back to the saved state keeps the home modified (FW-5).
-- **Defaults** (V-C): a new home (`SweetHome3DJSApplication.createHome`) gets `normal` and a new seed (`VegetationLayout.newSeed(Math.random)`:
+- **Defaults** (V-C): a new home (`SweetHome3DJSApplication.createHome`) gets `normal` (grass and flowers, no `woody`, GW-1) and a new seed (`VegetationLayout.newSeed(Math.random)`:
   1 + floor(random × 2147483646)); setting the property does not mark the new home modified. A home opened without the property (every home
   saved before this step, every Java home) shows none until the user turns it on; turning on a home with no seed makes one.
 - **UI** (V-L): a fourth group in the bar's settings menu (L§9), "Vegetation" (es "Vegetación", fr "Végétation"), radios None, Sparse,
-  Normal, Dense (es Ninguna, Escasa, Normal, Densa; fr Aucune, Clairsemée, Normale, Dense), and a button "New layout" (es "Otra disposición",
+  Normal, Dense (es Ninguna, Escasa, Normal, Densa; fr Aucune, Clairsemée, Normale, Dense), a checkbox "Trees and bushes" (es "Árboles y arbustos", fr "Arbres et arbustes"; GW-1) under the radios, checked when the setting has `woody`, whose change writes
+  the setting with the same density and seed, disabled while None is chosen, and a button "New layout" (es "Otra disposición",
   fr "Autre disposition") that gives the home a new seed, disabled while None is chosen. The radios follow the property when it changes
   elsewhere (a reopened home). Switching the plants off is two clicks: the gear, then None.
 
@@ -60,6 +64,9 @@ L§10).
   on it (V-E).
 
 ### 3.2 The kinds (normal density)
+
+Owner's decision 2026-12-22, ruling GW-1: without `woody` in the setting `plan` places no bush and no tree; the tufts and the flowers are placed exactly as
+with it (same seed, same positions: the kinds are independent). The rest of this section and 3.5 describe the garden with `woody`.
 
 | Kind | Cell (cm) | Kept with probability | Margin from every built polygon (cm) | Outer extent: distance to B (cm) | Height (cm) | Caps Low / Medium / High |
 |---|---|---|---|---|---|---|
@@ -160,6 +167,7 @@ deep, so the bushes stay §4.1's (`docs/REFACTOR.md`, "Vegetation", "For the own
 
 ## 5. The drawing (rulings V-H to V-K)
 
+- **Grass-only gardens** (GW-1): without `woody` there is nothing to cast, and `HomeVegetation` asks for no model of the asset folder (§4.2), even at High.
 - **Instancing** (V-H): one `Three.InstancedMesh` per geometry (tufts, flower stems, flower heads, bushes, broadleaf trees, conifers: 6 draw
   calls at most, 3 more per shadow map), its instance matrices T(x, 0, y) · Ry(−angle) · S(height), its instance colours the tints; an asset
   model is one instanced mesh per mesh of the model (§4.2). They are children of one `Three.Group` added to the view's scene by

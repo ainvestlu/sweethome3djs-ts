@@ -8482,12 +8482,12 @@
   },
   "sh3djs/src/three/HomeVegetation.ts": {
     "lines": {
-      "covered": 669,
-      "total": 669
+      "covered": 670,
+      "total": 670
     },
     "branches": {
-      "covered": 192,
-      "total": 193
+      "covered": 193,
+      "total": 194
     },
     "functions": {
       "covered": 39,
@@ -8548,12 +8548,12 @@
   },
   "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 386,
-      "total": 386
+      "covered": 401,
+      "total": 401
     },
     "branches": {
-      "covered": 71,
-      "total": 72
+      "covered": 72,
+      "total": 73
     },
     "functions": {
       "covered": 27,
@@ -8581,8 +8581,8 @@
   },
   "sh3djs/src/three/LightingBarModel.ts": {
     "lines": {
-      "covered": 292,
-      "total": 292
+      "covered": 293,
+      "total": 293
     },
     "branches": {
       "covered": 72,
@@ -8977,12 +8977,12 @@
   },
   "sh3djs/src/three/VegetationLayout.ts": {
     "lines": {
-      "covered": 689,
-      "total": 689
+      "covered": 694,
+      "total": 694
     },
     "branches": {
-      "covered": 194,
-      "total": 194
+      "covered": 200,
+      "total": 200
     },
     "functions": {
       "covered": 32,

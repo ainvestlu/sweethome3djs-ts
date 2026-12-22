@@ -10,7 +10,7 @@
  * deterministic from the seed.
  */
 namespace VegetationLayout {
-    /** The home property that holds the setting: <code>&lt;density&gt; &lt;seed&gt;</code>. */
+    /** The home property that holds the setting: <code>&lt;density&gt; &lt;seed&gt;</code>, with <code> woody</code> after it for trees and bushes (ruling GW-1). */
     export const PROPERTY = "sweethome3djs-ts.vegetation";
 
     export type Density = "off" | "sparse" | "normal" | "dense";
@@ -18,10 +18,11 @@ namespace VegetationLayout {
     export type Ground = "green" | "bare" | "hard";
     export type Quality = "low" | "medium" | "high";
 
-    /** The setting of a home: the density and the seed (<code>null</code>: none yet). */
+    /** The setting of a home: the density, the seed (<code>null</code>: none yet) and whether trees and bushes are generated too (ruling GW-1; off by default). */
     export interface Setting {
         density: Density;
         seed: number | null;
+        woody: boolean;
     }
 
     /** One plant to draw, on the flat ground (plan centimetres; the plan's y is the scene's z). */
@@ -121,21 +122,21 @@ namespace VegetationLayout {
     const NOON_SEARCH = 30;
     /** The cosine of the half angle of the equator quarter. */
     const QUARTER_COSINE = Math.SQRT1_2;
-    const SETTING = /^(off|sparse|normal|dense) ([1-9][0-9]*)$/;
+    const SETTING = /^(off|sparse|normal|dense) ([1-9][0-9]*)( woody)?$/;
 
     /** Reads the setting of a home; a missing or bad value is off with no seed. */
     export function read(home: Home): Setting {
         const value = home.getProperty(PROPERTY);
         const match = value == null ? null : SETTING.exec(value);
         if (match != null && Number(match[2]) <= MAX_SEED) {
-            return {density: match[1] as Density, seed: Number(match[2])};
+            return {density: match[1] as Density, seed: Number(match[2]), woody: match[3] !== undefined};
         }
-        return {density: "off", seed: null};
+        return {density: "off", seed: null, woody: false};
     }
 
-    /** Returns the text of a setting (<code>"normal 42"</code>), or <code>null</code> when it has no seed. */
+    /** Returns the text of a setting (<code>"normal 42"</code>, <code>"normal 42 woody"</code>), or <code>null</code> when it has no seed. */
     export function format(setting: Setting): string | null {
-        return setting.seed == null ? null : setting.density + " " + setting.seed;
+        return setting.seed == null ? null : setting.density + " " + setting.seed + (setting.woody ? " woody" : "");
     }
 
     /** Writes the setting in the home. This does not mark the home modified: the caller decides. */
@@ -667,8 +668,9 @@ namespace VegetationLayout {
     /**
      * Returns the plants around a home, by kind (tufts, flowers, bushes, trees), each nearest to the house first, the first of the quality's cap (section 3.3).
      * Bushes also keep out of the equator quarter within 600 cm of a built polygon (ruling V17); trees, and those bushes, out of the noon shadows' reach (ruling FW-4).
+     * Without <code>woody</code> there are no bushes and no trees (ruling GW-1); the tufts and the flowers are the same either way.
      */
-    export function plan(input: Input, seed: number, density: Density, quality: Quality): Placement[] {
+    export function plan(input: Input, seed: number, density: Density, quality: Quality, woody: boolean): Placement[] {
         const factor = DENSITY[density];
         if (factor === 0 || input.ground === "hard") {
             return [];
@@ -678,6 +680,9 @@ namespace VegetationLayout {
         const result: Placement[] = [];
         for (const kind of KIND_ORDER) {
             if (input.ground === "bare" && (kind === "tuft" || kind === "flower")) {
+                continue;
+            }
+            if (!woody && (kind === "bush" || kind === "tree")) {
                 continue;
             }
             for (const placement of plantsOf(kind, input, box, boxes, seed, factor, Math.floor(KINDS[kind].caps[quality] * factor))) {
