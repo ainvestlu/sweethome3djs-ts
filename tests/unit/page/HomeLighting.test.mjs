@@ -1769,7 +1769,7 @@ test('vegetation S5, ruling V9: beforeRender updates the vegetation with the lev
       kit.restore();
     }
   }
-  const catalog = { name: 'a catalogue' };
+  const catalog = new page.FurnitureCatalog();
   const home = new page.Home();
   const lighting = new page.HomeLighting(home, null, null, catalog);
   assert.equal(lighting.getVegetation().furnitureCatalog, catalog);

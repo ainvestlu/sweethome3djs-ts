@@ -16,13 +16,21 @@ class HomeVegetation {
     /** The group of the plants, added to the view's scene by {@link HomeLighting#configure}. */
     public readonly group: ThreeTypes.Group = new Three.Group();
     private readonly home: Home;
-    /** The catalogue the models of the asset folder will be found in (it has no reader yet). */
+    /** The catalogue the models of the asset folder are found in (section 4.2). */
     private readonly furnitureCatalog: FurnitureCatalog | null;
+    /** The trees and bushes of the catalogue the asset folder's rules keep; <code>null</code> when the catalogue changed since they were read. */
+    private assetPieces: {trees: CatalogPieceOfFurniture[]; bushes: CatalogPieceOfFurniture[]} | null = null;
+    /** The models asked for, by catalogue id: the one of a materials' lifetime. */
+    private assetModels: Record<string, HomeVegetation.AssetModel> = {};
+    /** The ids of the models each kind draws with now (empty: the kind is made in code). */
+    private used: {trees: string[]; bushes: string[]} = {trees: [], bushes: []};
+    private usedKey = "";
+    private usesAssets = false;
     private materials: ThreeMaterials | null = null;
     private repaint: () => void = (): void => {};
     private sides: {double: ThreeTypes.MeshStandardMaterial; front: ThreeTypes.MeshStandardMaterial} | null = null;
-    /** The meshes drawn, each with whether it casts (the bushes and the trees). */
-    private meshes: {mesh: ThreeTypes.InstancedMesh; caster: boolean}[] = [];
+    /** The meshes drawn, each with whether it casts (the bushes and the trees) and, for a model of the asset folder, the mesh of the model's own scene it follows. */
+    private meshes: {mesh: ThreeTypes.InstancedMesh; caster: boolean; source: ThreeTypes.Mesh | null}[] = [];
     /** The placements drawn. */
     private placements: VegetationLayout.Placement[] = [];
     private bounds: number[] | null = null;
@@ -59,12 +67,20 @@ class HomeVegetation {
         this.listenToPiece(ev.getItem(), ev.getType() === CollectionEvent.Type.ADD);
         this.touched();
     };
+    /** A change of the furniture catalogue: its pieces are read again at the next frame. */
+    private readonly catalogListener = (): void => {
+        this.assetPieces = null;
+        this.repaint();
+    };
 
     /** Makes the vegetation of <code>home</code>; <code>furnitureCatalog</code> is the page's furniture catalogue, or <code>null</code>. */
     public constructor(home: Home, furnitureCatalog: FurnitureCatalog | null) {
         HomeVegetation.alive++;
         this.home = home;
         this.furnitureCatalog = furnitureCatalog;
+        if (furnitureCatalog != null) {
+            furnitureCatalog.addFurnitureListener(this.catalogListener);
+        }
         home.addPropertyChangeListener(VegetationLayout.PROPERTY, this.settingListener);
         for (const property of HomeVegetation.ENVIRONMENT_PROPERTIES) {
             home.getEnvironment().addPropertyChangeListener(property, this.touched);
@@ -113,6 +129,7 @@ class HomeVegetation {
         this.repaint = repaint;
         if (this.materials !== materials) {
             this.clear();
+            this.disposeAssets();
             this.disposeSides();
             this.materials = materials;
             this.forced = true;
@@ -147,6 +164,12 @@ class HomeVegetation {
         }
         const setting = VegetationLayout.read(this.home);
         const key = setting.density + " " + setting.seed + " " + quality;
+        this.used = this.assetsToUse(quality === "high" && setting.density !== "off" && setting.seed != null);
+        const usedKey = this.used.trees.join(",") + "|" + this.used.bushes.join(",");
+        if (usedKey !== this.usedKey) {
+            this.usedKey = usedKey;
+            this.forced = true;
+        }
         let rebuilt = false;
         if (key !== this.key || this.forced || (this.dirty && this.layoutAt + HomeVegetation.THROTTLE <= HomeVegetation.now())) {
             this.key = key;
@@ -169,7 +192,13 @@ class HomeVegetation {
             this.arm();
         }
         for (const entry of this.meshes) {
-            entry.mesh.castShadow = shadows && entry.caster;
+            const source = entry.source;
+            if (source != null) {
+                // a model of the asset folder follows its source mesh: a texture loaded later swaps the pooled material, and the materials say whether the mesh casts
+                entry.mesh.geometry = source.geometry;
+                entry.mesh.material = source.material as ThreeTypes.MeshStandardMaterial;
+            }
+            entry.mesh.castShadow = shadows && (source != null ? source.castShadow : entry.caster);
             entry.mesh.receiveShadow = shadows;
         }
         return rebuilt;
@@ -182,7 +211,7 @@ class HomeVegetation {
 
     /** Returns what is drawn and how often the layout and the meshes were made (a test reading, through <code>HTMLCanvas3D.getRenderInfo</code>). */
     public getInfo(): HomeVegetation.Info {
-        return {tufts: this.counts.tuft, flowers: this.counts.flower, bushes: this.counts.bush, trees: this.counts.tree, models: "procedural", layouts: this.layouts,
+        return {tufts: this.counts.tuft, flowers: this.counts.flower, bushes: this.counts.bush, trees: this.counts.tree, models: this.usesAssets ? "assets" : "procedural", layouts: this.layouts,
             rebuilds: this.rebuilds, layoutMs: this.layoutMs};
     }
 
@@ -192,8 +221,10 @@ class HomeVegetation {
         this.placements = placements;
         this.counts = {tuft: 0, flower: 0, bush: 0, tree: 0};
         const byName: Record<VegetationModels.Name, VegetationLayout.Placement[]> = {tuft: [], flowerStems: [], flowerHeads: [], bush: [], broadleaf: [], conifer: []};
+        const byModel: Record<string, VegetationLayout.Placement[]> = {};
         let lower: number[] | null = null;
         let upper: number[] | null = null;
+        this.usesAssets = this.used.trees.length > 0 || this.used.bushes.length > 0;
         for (const placement of placements) {
             this.counts[placement.kind]++;
             if (placement.kind === "tuft") {
@@ -202,10 +233,19 @@ class HomeVegetation {
                 byName.flowerStems.push(placement);
                 byName.flowerHeads.push(placement);
             } else {
-                const name = placement.kind === "bush" ? "bush" : placement.variant < VegetationLayout.CONIFER_BELOW ? "conifer" : "broadleaf";
-                byName[name].push(placement);
+                const ids = placement.kind === "bush" ? this.used.bushes : this.used.trees;
+                let reach: number;
+                if (ids.length > 0) {
+                    // a model of the asset folder: the plant is the model chosen by its variant
+                    const id = ids[Math.min(ids.length - 1, Math.floor(placement.variant * ids.length))];
+                    (byModel[id] = byModel[id] !== undefined ? byModel[id] : []).push(placement);
+                    reach = this.assetModels[id].reach * placement.height;
+                } else {
+                    const name = placement.kind === "bush" ? "bush" : placement.variant < VegetationLayout.CONIFER_BELOW ? "conifer" : "broadleaf";
+                    byName[name].push(placement);
+                    reach = VegetationModels.HALF_WIDTH[name] * placement.height;
+                }
                 // the box of the caster: its model's width and its height (the fit of the sun's shadow reads it, ruling V10)
-                const reach = VegetationModels.HALF_WIDTH[name] * placement.height;
                 const low = [placement.x - reach, 0, placement.y - reach];
                 const high = [placement.x + reach, placement.height, placement.y + reach];
                 lower = lower == null ? low : [Math.min(lower[0], low[0]), 0, Math.min(lower[2], low[2])];
@@ -245,10 +285,133 @@ class HomeVegetation {
                     mesh.layers.enable(ShadowRegion.LAYER);
                 }
                 this.group.add(mesh);
-                this.meshes.push({mesh: mesh, caster: caster});
+                this.meshes.push({mesh: mesh, caster: caster, source: null});
             }
         }
+        for (const id of Object.keys(byModel)) {
+            this.buildModel(this.assetModels[id], byModel[id]);
+        }
         this.group.updateMatrixWorld(true);
+    }
+
+    /** Makes one instanced mesh for each mesh of <code>model</code> (a model of the asset folder), its instances the <code>list</code> of placements that chose it (section 4.2). */
+    private buildModel(model: HomeVegetation.AssetModel, list: VegetationLayout.Placement[]): void {
+        const place = new Three.Matrix4();
+        const matrix = new Three.Matrix4();
+        for (const part of model.parts) {
+            const mesh = new Three.InstancedMesh(part.source.geometry, part.source.material as ThreeTypes.MeshStandardMaterial, list.length);
+            list.forEach((placement: VegetationLayout.Placement, i: number): void => {
+                // T(x, 0, y) . Ry(-angle) . S(height / the piece's height) . the piece's normalized transform . the mesh's world matrix in its model's scene
+                const cos = Math.cos(placement.angle) * placement.height / model.height;
+                const sin = Math.sin(placement.angle) * placement.height / model.height;
+                place.set(cos, 0, -sin, placement.x, 0, placement.height / model.height, 0, 0, sin, 0, cos, placement.y, 0, 0, 0, 1);
+                matrix.multiplyMatrices(place, part.local);
+                mesh.setMatrixAt(i, matrix);
+            });
+            mesh.computeBoundingSphere();
+            mesh.layers.enable(ShadowRegion.LAYER);
+            this.group.add(mesh);
+            this.meshes.push({mesh: mesh, caster: true, source: part.source});
+        }
+    }
+
+    /**
+     * Returns the ids of the models each kind draws with: when <code>wanted</code> (High, plants on), the models of the catalogue's trees and bushes (section 4.2) are asked
+     * for once each, and a kind uses them when every one of its models has answered and one of them loaded; else the kind's list is empty and it is made in code.
+     */
+    private assetsToUse(wanted: boolean): {trees: string[]; bushes: string[]} {
+        const catalog = this.furnitureCatalog;
+        if (!wanted || catalog == null) {
+            return {trees: [], bushes: []};
+        }
+        if (this.assetPieces == null) {
+            this.assetPieces = HomeVegetation.assetPieces(catalog);
+        }
+        return {trees: this.readyIds(this.assetPieces.trees), bushes: this.readyIds(this.assetPieces.bushes)};
+    }
+
+    /** Asks for the models of <code>pieces</code> not asked for yet and returns the ids of those that loaded, or none while one is still loading. */
+    private readyIds(pieces: CatalogPieceOfFurniture[]): string[] {
+        const ready: string[] = [];
+        let loading = false;
+        for (const piece of pieces) {
+            const id = piece.getId() as string;
+            if (this.assetModels[id] === undefined) {
+                this.request(id, piece);
+            }
+            const state = this.assetModels[id].state;
+            if (state === "ready") {
+                ready.push(id);
+            } else if (state === "loading") {
+                loading = true;
+            }
+        }
+        return loading ? [] : ready;
+    }
+
+    /** Asks for the model of <code>piece</code>; its answer is used if these materials still hold the request. */
+    private request(id: string, piece: CatalogPieceOfFurniture): void {
+        const model: HomeVegetation.AssetModel = {state: "loading", scene: null, parts: [], reach: 0, height: piece.getHeight()};
+        this.assetModels[id] = model;
+        HomeVegetation.loadModel(piece, (root: Node3D | null): void => {
+            if (!this.disposed && this.assetModels[id] === model) {
+                if (root == null || this.materials == null) {
+                    model.state = "failed";
+                } else {
+                    this.prepare(model, piece, root);
+                }
+                this.repaint();
+            }
+        });
+    }
+
+    /**
+     * Builds the model scene of <code>root</code> as {@link HomePieceOfFurniture3D} builds a piece's: the model in its normalized transform group, in a scene of its own with the
+     * view's materials; each mesh keeps the matrix that takes it to the piece's place (the normalized transform of the catalogue piece at 0, 0) and the model's reach.
+     */
+    private prepare(model: HomeVegetation.AssetModel, catalogPiece: CatalogPieceOfFurniture, root: Node3D): void {
+        const materials = this.materials as ThreeMaterials;
+        const manager = ModelManager.getInstance();
+        const piece = new HomePieceOfFurniture(catalogPiece);
+        piece.setX(0);
+        piece.setY(0);
+        const normalization = manager.getNormalizedTransformGroup(root, piece.getModelRotation(), 1, piece.isModelCenteredAtOrigin());
+        normalization.addChild(root);
+        const branch = new BranchGroup3D();
+        branch.addChild(normalization);
+        const scene = new ThreeScene(materials, this.repaint);
+        scene.setSceneLights(false);
+        scene.setRoot(branch);
+        const placed = new Three.Matrix4().fromArray(manager.getPieceOfFurnitureNormalizedModelTransformation(piece, normalization));
+        let radius = 0;
+        scene.scene.traverse((object: ThreeTypes.Object3D): void => {
+            if (object instanceof Three.Mesh) {
+                const mesh = object as ThreeTypes.Mesh;
+                materials.setFurniture(mesh, true);
+                const local = new Three.Matrix4().multiplyMatrices(placed, mesh.matrixWorld);
+                mesh.geometry.computeBoundingBox();
+                const box = new Three.Box3().copy(mesh.geometry.boundingBox as ThreeTypes.Box3).applyMatrix4(local);
+                const across = Math.max(-box.min.x, box.max.x);
+                const deep = Math.max(-box.min.z, box.max.z);
+                radius = Math.max(radius, Math.sqrt(across * across + deep * deep));
+                model.parts.push({source: mesh, local: local});
+            }
+        });
+        model.scene = scene;
+        model.reach = radius / model.height;
+        model.state = model.parts.length > 0 ? "ready" : "failed";
+    }
+
+    /** Frees the scenes of the models of the asset folder and forgets them (they are asked for again when High needs them). */
+    private disposeAssets(): void {
+        for (const id of Object.keys(this.assetModels)) {
+            const scene = this.assetModels[id].scene;
+            if (scene != null) {
+                scene.dispose();
+            }
+        }
+        this.assetModels = {};
+        this.usedKey = "";
     }
 
     /** Returns the two materials, made the first time: double-sided for the tufts and the flowers, front-sided for the rest; roughness 0.9, no metal, vertex colours. */
@@ -325,7 +488,11 @@ class HomeVegetation {
                 HomeVegetation.cancel(this.timer);
                 this.timer = null;
             }
+            if (this.furnitureCatalog != null) {
+                this.furnitureCatalog.removeFurnitureListener(this.catalogListener);
+            }
             this.clear();
+            this.disposeAssets();
             this.disposeSides();
             this.group.removeFromParent();
             HomeVegetation.alive--;
@@ -360,6 +527,63 @@ namespace HomeVegetation {
         rebuilds: number;
         layoutMs: number;
     }
+
+    /** A model of the asset folder as the vegetation holds it. */
+    export interface AssetModel {
+        state: "loading" | "ready" | "failed";
+        /** The model's scene (the view's materials), freed with the vegetation. */
+        scene: ThreeScene | null;
+        /** Each mesh of the model with the matrix from its own space to the placement's, at the catalogue piece's size. */
+        parts: {source: ThreeTypes.Mesh; local: ThreeTypes.Matrix4}[];
+        /** The distance from the axis of the farthest corner of the model's box, for a plant of height 1. */
+        reach: number;
+        /** The catalogue piece's height. */
+        height: number;
+    }
+
+    /**
+     * Returns the trees and bushes of the vegetation catalogue held by <code>catalog</code> that section 4.2 draws, sorted by id: the pieces of the category "Trees" whose id
+     * starts with <code>polyhaven#</code> and whose height is at least 300 cm; the pieces of "Shrubs and hedges" with that prefix, at most 250 cm wide and at most twice as wide
+     * as deep.
+     */
+    export function assetPieces(catalog: FurnitureCatalog): {trees: CatalogPieceOfFurniture[]; bushes: CatalogPieceOfFurniture[]} {
+        const trees: Record<string, CatalogPieceOfFurniture> = {};
+        const bushes: Record<string, CatalogPieceOfFurniture> = {};
+        for (const category of catalog.getCategories()) {
+            for (const piece of category.getFurniture()) {
+                const id = piece.getId();
+                if (id != null && id.indexOf("polyhaven#") === 0) {
+                    if (category.getName() === "Trees" && piece.getHeight() >= 300) {
+                        trees[id] = piece;
+                    } else if (category.getName() === "Shrubs and hedges" && piece.getWidth() <= 250 && piece.getWidth() <= 2 * piece.getDepth()) {
+                        bushes[id] = piece;
+                    }
+                }
+            }
+        }
+        // the ids in the order of their characters (a sort with no comparison function)
+        return {trees: Object.keys(trees).sort().map((id: string): CatalogPieceOfFurniture => trees[id]), bushes: Object.keys(bushes).sort().map((id: string): CatalogPieceOfFurniture => bushes[id])};
+    }
+
+    /**
+     * Asks for the model of <code>piece</code> through {@link ModelManager}, as any piece's, and calls <code>done</code> once with its root, or with <code>null</code> when it has no
+     * model to read or the model fails: a seam for the tests.
+     */
+    export let loadModel = (piece: CatalogPieceOfFurniture, done: (model: Node3D | null) => void): void => {
+        const model = piece.getModel();
+        let answered = false;
+        const answer = (root: Node3D | null): void => {
+            if (!answered) {
+                answered = true;
+                done(root);
+            }
+        };
+        if (model instanceof URLContent) {
+            ModelManager.getInstance().loadModel(model, {modelUpdated: answer, modelError: (): void => answer(null)});
+        } else {
+            answer(null);
+        }
+    };
 
     /** The clock and the timers of the throttle: seams for the tests. */
     export let now = (): number => Date.now();

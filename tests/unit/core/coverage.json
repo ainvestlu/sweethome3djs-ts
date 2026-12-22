@@ -8482,16 +8482,16 @@
   },
   "sh3djs/src/three/HomeVegetation.ts": {
     "lines": {
-      "covered": 368,
-      "total": 368
+      "covered": 592,
+      "total": 592
     },
     "branches": {
-      "covered": 106,
-      "total": 107
+      "covered": 176,
+      "total": 177
     },
     "functions": {
-      "covered": 25,
-      "total": 25
+      "covered": 36,
+      "total": 36
     },
     "setAside": {
       "branches": {
@@ -8849,8 +8849,8 @@
       "total": 757
     },
     "branches": {
-      "covered": 236,
-      "total": 237
+      "covered": 237,
+      "total": 238
     },
     "functions": {
       "covered": 40,

@@ -426,6 +426,53 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
   await page.evaluate(`(() => { const environment = ${HOME}.getEnvironment(); environment.setGroundTexture(window.groundBefore); })()`);
 });
 
+test('S4.2, V22: with a catalogue of trees and bushes served (the editor-config routed to a fixture on the committed hedge model), the hedge model is not requested at Medium and is at High, where the instanced meshes of its meshes replace the procedural trees and bushes', async () => {
+  const CATALOGUE = 'assets/vegetation/VegetationCatalog.json';
+  const second = await context.newPage();
+  // the catalogue's localized variants do not exist, as the default catalogue's French and German ones do not either
+  const secondGuards = await attachGuards(second, [...EN_404_PATHS, '/assets/vegetation/VegetationCatalog_en_US.json', '/assets/vegetation/VegetationCatalog_en.json']);
+  const hedge: string[] = [];
+  second.on('request', (request) => { if (request.url().includes('hedge.zip')) hedge.push(request.url()); });
+  await second.route('**/' + CATALOGUE, async (route) => {
+    await route.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(__dirname, 'fixtures', 'vegetation', 'VegetationCatalog.json'), 'utf8') });
+  });
+  await second.route((url) => url.pathname === '/', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/(<script type="application\/json" id="editor-config">\s*)(\{[^}]*\})/, (_, open: string, json: string) =>
+      open + JSON.stringify({ ...JSON.parse(json), furnitureCatalogs: [CATALOGUE] }));
+    await route.fulfill({ response, body });
+  });
+  try {
+    await second.goto('/');
+    await expect(second.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+    const info = (): Promise<Render> => second.evaluate<Render>(`${VIEW}.canvas3D.getRenderInfo()`);
+    const quality = async (value: string): Promise<void> => {
+      await second.evaluate(`${VIEW}.lighting.applySettings({ quality: '${value}', toneMapping: 'neutral', sky: 'realistic' })`);
+      await nextFrames(second);
+    };
+    await expect.poll(() => second.evaluate(`window.application.getUserPreferences().getFurnitureCatalog().getPieceOfFurnitureWithId('polyhaven#fake_tree') !== null`), 'the fixture catalogue is read').toBe(true);
+    await quality('medium');
+    await expect.poll(async () => ((await info()).vegetation?.trees ?? 0), 'trees at Medium').toBeGreaterThan(0);
+    expect((await info()).vegetation?.models).toBe('procedural');
+    expect(hedge, 'the hedge model is not requested at Medium').toEqual([]);
+    await quality('high');
+    await expect.poll(async () => (await info()).vegetation?.models, 'the models arrive').toBe('assets');
+    expect(hedge.length, 'the hedge model is requested at High').toBeGreaterThan(0);
+    // the group holds the instanced meshes of the hedge's meshes (two pieces: a tree and a bush), and no procedural tree or bush
+    const own = await second.evaluate<number[]>(`(() => { const group = ${VIEW}.lighting.getVegetation().group;
+      const procedural = ['bush', 'broadleaf', 'conifer'].map((n) => VegetationModels.geometry(n));
+      return [group.children.filter((c) => c.isInstancedMesh && !['tuft', 'flowerStems', 'flowerHeads', 'bush', 'broadleaf', 'conifer'].some((n) => c.geometry === VegetationModels.geometry(n))).length,
+        group.children.filter((c) => procedural.includes(c.geometry)).length]; })()`);
+    expect(own[0], 'instanced meshes of the hedge model').toBeGreaterThanOrEqual(2);
+    expect(own[1], 'no procedural bush or tree').toBe(0);
+    await quality('medium');
+    await expect.poll(async () => (await info()).vegetation?.models, 'back at Medium').toBe('procedural');
+    await secondGuards.expectClean();
+  } finally {
+    await second.close();
+  }
+});
+
 test('S2, S6: the setting is saved with the home and read again by the radios and the counts; an old home with no setting opens with no plants and not modified', async ({}, testInfo) => {
   const dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
   const saved = `Jardin ${testInfo.workerIndex} ñ`;

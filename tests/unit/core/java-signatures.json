@@ -152,7 +152,7 @@
     "tested": 476,
     "awaiting": 0,
     "later": 2838,
-    "callsMatched": 2113,
+    "callsMatched": 2114,
     "callsDefect": 0,
     "callsUnverified": 47,
     "callsByName": 148,
@@ -1430,7 +1430,7 @@
     "implements": ["com.eteks.sweethome3d.model.PieceOfFurniture","com.eteks.sweethome3d.model.Selectable","com.eteks.sweethome3d.model.Elevatable"],
     "adapter": "kept",
     "members": [
-      {"id":"HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)","kind":"constructor","access":"public","line":375,"adapter":"kept","scope":"wave1","delegatesTo":["HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])","HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])"],"ts":"@java constructor overload 1","calls":2,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
+      {"id":"HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture)","kind":"constructor","access":"public","line":375,"adapter":"kept","scope":"wave1","delegatesTo":["HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])","HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])"],"ts":"@java constructor overload 1","calls":3,"tests":[{"file":"tests/unit/core/model/Home.test.mjs","test":"addPieceOfFurniture appends or inserts, deletePieceOfFurniture removes, with the index in the events"}]},
       {"id":"HomePieceOfFurniture(com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])","kind":"constructor","access":"public","line":386,"adapter":"kept","scope":"wave1","delegatesTo":["HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])"],"ts":"@java constructor overload 2","calls":1,"tests":[{"file":"tests/unit/core/model/HomePieceOfFurniture.test.mjs","test":"HomePieceOfFurniture(PieceOfFurniture, String[]) copies the piece and only the named properties"}]},
       {"id":"HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture)","kind":"constructor","access":"public","line":397,"adapter":"kept","scope":"wave1","delegatesTo":["HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])"],"ts":"@java constructor overload 3","calls":5,"tests":[{"file":"tests/unit/core/model/HomePieceOfFurniture.test.mjs","test":"HomePieceOfFurniture(String, PieceOfFurniture) keeps the id and copies no property"}]},
       {"id":"HomePieceOfFurniture(java.lang.String,com.eteks.sweethome3d.model.PieceOfFurniture,java.lang.String[])","kind":"constructor","access":"public","line":409,"adapter":"kept","scope":"wave1","ts":"@java constructor overload 4","calls":12,"tests":[{"file":"tests/unit/core/model/HomePieceOfFurniture.test.mjs","test":"HomePieceOfFurniture(String, PieceOfFurniture, String[]) keeps the id and copies the named properties"}]},
