@@ -64,7 +64,7 @@ namespace VegetationLayout {
     }
 
     export const KINDS: Record<Kind, KindInfo> = {
-        tuft: {cell: 50, probability: 0.6, margin: 25, extent: 1800, minHeight: 12, maxHeight: 28, caps: {low: 1500, medium: 5000, high: 12000}},
+        tuft: {cell: 50, probability: 0.6, margin: 25, extent: 1800, minHeight: 12, maxHeight: 28, caps: {low: 1500, medium: 3000, high: 12000}},
         flower: {cell: 120, probability: 0.8, margin: 50, extent: 1800, minHeight: 20, maxHeight: 40, caps: {low: 150, medium: 500, high: 1200}},
         bush: {cell: 300, probability: 0.35, margin: 150, extent: 1400, minHeight: 60, maxHeight: 160, caps: {low: 30, medium: 60, high: 120}},
         tree: {cell: 700, probability: 0.6, margin: 0, extent: 1400, minHeight: 400, maxHeight: 650, caps: {low: 8, medium: 16, high: 30}}

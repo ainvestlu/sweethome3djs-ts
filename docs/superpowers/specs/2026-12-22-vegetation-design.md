@@ -62,7 +62,7 @@ L§10).
 
 | Kind | Cell (cm) | Kept with probability | Margin from every built polygon (cm) | Outer extent: distance to B (cm) | Height (cm) | Caps Low / Medium / High |
 |---|---|---|---|---|---|---|
-| tuft | 50 | 0.6 | 25 | 1 800, fading over the last 500 | 12 to 28 | 1 500 / 5 000 / 12 000 |
+| tuft | 50 | 0.6 | 25 | 1 800, fading over the last 500 | 12 to 28 | 1 500 / 3 000 / 12 000 |
 | flower | 120 | 0.8 inside a patch, else 0 | 50 | 1 800, fading over the last 500 | 20 to 40 | 150 / 500 / 1 200 |
 | bush | 300 | 0.35 | 150 | 1 400 | 60 to 160 | 30 / 60 / 120 |
 | tree | 700 | 0.6 | 2 × its height | 1 400 | 400 to 650 | 8 / 16 / 30 |
@@ -179,7 +179,7 @@ Without the asset folder, nothing of it is asked for.
 
 ## 6. Speed (V-M)
 
-- Instances per quality: §3.2's caps; triangles at normal density about 71 000 at Low, 220 000 at Medium, 516 000 at High (§4.1's models).
+- Instances per quality: §3.2's caps; triangles at normal density about 71 000 at Low, 150 000 at Medium (220 000 with 5 000 tufts: lowered at the bench, §6), 516 000 at High (§4.1's models).
 - Budgets, measured once at the end with the large home of `tests/e2e/support/large-home.ts` (L§11), vegetation `normal` against the same
   home with it off, on llvmpipe: a frame at Low at most 1.15 ×, at Medium at most 1.25 ×; High reported, with and without the asset models.
   Above a budget the quality's caps are lowered (tufts first, then flowers) until it holds; each change is listed. No program is compiled
