@@ -56,7 +56,7 @@ namespace SkyModel {
     export const STARS_FULL = -12;
 
     /** The part of the light of the sky that surfaces inside a room take (section 5.1, interior fill; ruling L-I). */
-    export const INTERIOR_FILL = 0.6;
+    export const INTERIOR_FILL = 0.75;
 
     /** The moon's light: its colour (sRGB), its intensity at full moon high in the sky, and the elevation (degrees) under which it dims (section 5.1). */
     export const MOON_COLOR = 0x9fb4e6;

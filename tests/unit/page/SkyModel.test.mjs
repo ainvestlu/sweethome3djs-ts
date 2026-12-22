@@ -141,8 +141,9 @@ test('S5.1: the moon\'s light is 0.3 k clamp(sin e / sin 10 degrees, 0, 1): 0.3 
   assert.equal(SkyModel.moonLight(40 * RADIANS, 0), 0);
 });
 
-test('S5.1: the constants of the light: interior fill 0.6 (ruling L-I), the moon #9fb4e6, the night floor #8090b0', () => {
-  assert.equal(SkyModel.INTERIOR_FILL, 0.6);
+test('S5.1: the constants of the light: interior fill 0.75 (ruling L-I, amended by BI-1), the moon #9fb4e6, the night floor #8090b0', () => {
+  // BI-1 (the owner's decision of 2026-12-22): 0.75, was 0.6
+  assert.equal(SkyModel.INTERIOR_FILL, 0.75);
   assert.equal(SkyModel.MOON_COLOR, 0x9fb4e6);
   assert.equal(SkyModel.AMBIENT_COLOR, 0x8090b0);
   closeAll(SkyModel.linearColor(0x9fb4e6), linearOf('#9fb4e6'), 'linearColor');
@@ -161,11 +162,12 @@ function skyLight(e) {
   return Y([0, 1, 2].map((c) => value('environmentIntensity') * ((2 / 2.6) * mixed('zenith', k, f)[c] + (0.6 / 2.6) * mixed('horizon', k, f)[c])));
 }
 
-test('pre-review fix (b): the indoor exposure is the exposure of 10 degrees, the key over the light outdoors there; the light of a room (the sky\'s at the interior fill 0.6) is under it at every elevation, so the eye opens no further', () => {
+test('pre-review fix (b): the indoor exposure is the exposure of 10 degrees, the key over the light outdoors there; the light of a room (the sky\'s at the interior fill 0.75, BI-1; was 0.6) is under it at every elevation, so the eye opens no further', () => {
   close(SkyModel.indoorExposure(), KEY / horizontal(10), 'the key over the light at 10 degrees');
   close(SkyModel.indoorExposure(), SkyModel.exposureAt(10), 'exposureAt(10)');
   for (const e of [10, 15.1, 19.1, 26.1, 42.5, 57.3, 72, 90]) {
-    assert.ok(0.6 * skyLight(e) < horizontal(10), `a room's light at ${e} degrees (${0.6 * skyLight(e)}) under the light outdoors at 10 degrees (${horizontal(10)})`);
+    // BI-1 (the owner's decision of 2026-12-22): the fill is 0.75, was 0.6
+    assert.ok(SkyModel.INTERIOR_FILL * skyLight(e) < horizontal(10), `a room's light at ${e} degrees (${SkyModel.INTERIOR_FILL * skyLight(e)}) under the light outdoors at 10 degrees (${horizontal(10)})`);
     assert.ok(SkyModel.indoorExposure() >= SkyModel.exposureAt(e), `never darker than outdoors at ${e} degrees`);
   }
   // the opening at a winter noon (19.1 degrees, Madrid, 21 December 12:00) and a summer one (72 degrees)

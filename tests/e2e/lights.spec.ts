@@ -1,7 +1,7 @@
 // The lamps and the shadows of the 3D view (the lighting plan, Task 3, step 6), against the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md:
 // section 8 (the sun's shadow map at Medium, none at Low; the shadow maps drawn again only when the scene or a light changes; a lost context given back), section 6
 // (the lamps: the nearest ones in the slots of the quality, 4 at Medium; their power, amended by the controller's ruling after Task 2's review: a white surface 1.5 m
-// under a lamp of power 0.5 at night shows about 186) and section 7 (a lamp lights its own room). Ruling P-F13: the shadow probes are placed from
+// under a lamp of power 0.5 at night shows about 229; 186 before BI-1) and section 7 (a lamp lights its own room). Ruling P-F13: the shadow probes are placed from
 // Astronomy.sunDirection; the lamps of the row are 300 cm apart, and "the 6th lamp does not light" is the floor under it equal to the same picture without it.
 // Each test at a fixed clock (Madrid) and an explicit quality; the canvas is 400 x 300 (the viewport of the picture specs).
 import { test, expect, type Page } from '@playwright/test';
@@ -190,7 +190,7 @@ test('(b) 01:00, Medium: a lamp of power 0.5 in room A lights A\'s floor at leas
   await guards.expectClean();
 });
 
-test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm under a lamp of power 0.5 is about 186 (within 15), not clipped', async ({ page }) => {
+test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm under a lamp of power 0.5 is about 229 (within 15; BI-1 raised it from 186), not clipped', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   await setLightingSettings(page, MEDIUM);
   await openEditor(page);
@@ -203,7 +203,8 @@ test('ruling on the lamps\' power (S6 amended): at night a white floor 150 cm un
   const under = rgb(shot, Math.round(x), Math.round(y));
   for (let k = 0; k < 3; k++) {
     expect(under[k], `the floor under the lamp ${under}`).toBeLessThan(255);
-    expect(Math.abs(under[k] - 186), `the floor under the lamp ${under}`).toBeLessThanOrEqual(15);
+    // BI-1 (the owner's decision of 2026-12-22): 229 (measured 229,230,230), was 186; the lamp is 1.5 times brighter
+    expect(Math.abs(under[k] - 229), `the floor under the lamp ${under}`).toBeLessThanOrEqual(15);
   }
   await guards.expectClean();
 });

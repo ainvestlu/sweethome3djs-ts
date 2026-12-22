@@ -3534,8 +3534,12 @@ Each ruling states what it costs if wrong. The ones that amend the spec are stat
 - **L-F** procedural stars. Cost: a catalogue file.
 - **L-G** two sky modes, every feature kept: Realistic sky (default) and Plain colour. Cost: a setting.
 - **L-H** one directional light, the sun, else the moon. Cost: a second light.
-- **L-I** the hemisphere light folded into the environment map; interior fill 0.6; a night floor. Cost: constants.
-- **L-J** one slot per lamp at its sources' mean, 80 000 x power^2 x sources. Cost: constants.
+- **L-I** the hemisphere light folded into the environment map; interior fill 0.6 (0.75 since BI-1); a night floor. Cost: constants.
+- **L-J** one slot per lamp at its sources' mean, 80 000 x power^2 x sources (120 000 since BI-1). Cost: constants.
+- **BI-1** (2026-12-22, the owner's decision): lamps and rooms by day a little brighter. `LAMP_INTENSITY` 80 000 to 120 000 (lamps 1.5 times brighter) and
+  `INTERIOR_FILL` 0.6 to 0.75 (the part of the sky's light that surfaces inside a room take). Why: the owner said "in house lights might be a bit brighter it
+  feels", was served a probe with these two values and judged it "ok". Cost if wrong: rooms a little bright at noon; one constant each to turn back (`LampBudget.ts`,
+  `SkyModel.ts`). Tests that measure these values were updated with a comment citing BI-1 (`LampBudget`, `SkyModel`, `ThreeMaterials` suites).
 - **L-K** room tags by the room under the point; doors and windows lit by all lamps. Cost: the tag rules.
 - **L-L** time on both cameras, not undoable, marks the home modified. Cost: a few lines.
 - **L-M** settings in the bar and `localStorage`, not in the old preferences dialog. Cost: a move.
@@ -3705,8 +3709,8 @@ sun's map is drawn at each move) and 5.7 on SwiftShader, which counts frames whe
    and so did its furniture and the house walls facing it. Now only the rooms whose ceiling shows lose it (a `roomCovered` flag per material); FW-11 above.
 3. **Frames at Low (FW-9).** Frames tagged ALL (doors and windows) get no sun at Low in the visitor's view, even seen from outside.
 4. **The look's numbers.** M1: shadows are dark and bluish (about 7 % of the sunlit luminance; a clear-sky shadow is usually 12 to 20 % and greyer). M2: the
-   grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). Also the interior fill, the exposure, the lamp
-   power, the colour of moonlight under the white balance, and ACES against Neutral.
+   grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). The interior fill (0.75) and the lamp
+   power (120 000) were raised by ruling BI-1 above (Rulings). Also the exposure, the colour of moonlight under the white balance, and ACES against Neutral.
 5. **Which Poly Haven models are committed (M4).** The plan proposes 24 of 521 (about 40 MB; all 521 are 293 MB); until you choose they come from the asset folder
    and nothing of them is in the repository. Six packs (Shrub 01 to 04, Shrub Sorrel 01, Grass Medium 01) are rows of several plants with pale icons: leave
    them out or split them.
