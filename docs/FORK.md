@@ -32,9 +32,10 @@ the catalogues. The notice is `licenses/polyhaven/README` (copied to `dist/licen
   `square_concrete_pavers` (Paving) and `wood_floor_deck` (Decking), at `https://polyhaven.com/a/<id>`. Colour maps 1024 px, normal (OpenGL convention) and roughness
   maps 512 px, JPEG quality 85, in `sh3djs/resources/textures/natural/`; `SOURCES.json` there lists every original file name and size, and
   `sh3djs/resources/NaturalTexturesCatalog.json` is the textures catalogue ("Ground").
-- **Not in the repository:** the trees, shrubs and plants that `sh3djs/resources/vegetation-list.json` names (24 ids from the Poly Haven models, 293 MB for all 521), kept
-  in an asset folder outside the repository (`docs/INSTALL.md`, "Garden models: the asset folder and `--assets`"). The converted catalogue they come from is made
-  by a converter that is not part of this repository; `bin/lib/vegetation-catalog.mjs` builds the editor's catalogue from it.
+- **The models, in the repository (ruling AR-1, 2026-12-22):** all 521 Poly Haven models the converter made (CC0, 297 MB: 521 zipped OBJ models and 521 icons), in
+  `assets/polyhaven/` (`PolyHavenCatalog.json`, `models/<id>.zip`, `icons/<id>.png`), one catalogue with each id once; the 24 ids of
+  `sh3djs/resources/vegetation-list.json` carry its trees, shrubs and plants categories. The converter is not part of this repository; `bin/lib/vegetation-catalog.mjs`
+  writes the folder from its output (`docs/INSTALL.md`, "Garden models").
 - **Made in the repository:** the Hedge of `sh3djs/resources/GardenCatalog.json` (an OBJ box with a rounded top, GPL like the repository). Its leaves are a copy of Sweet
   Home 3D's own box tree texture (`textures/boxTree.jpg`, under the catalogue's GPL / CC-BY licence).
 

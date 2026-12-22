@@ -1,11 +1,13 @@
-// Unit tests of bin/lib/dev-config.mjs and of `bin/dev-serve --assets <dir>` (the lighting plan, Task 5; the lighting design, section 10: "bin/dev-serve --assets
-// <dir> serves it under assets/ and registers the catalogue. Without --assets nothing of it is served or asked for"; ruling P-F21: the rewrite of the editor's
-// configuration lives in bin/lib/dev-config.mjs, which dev-serve calls). With --assets, dev-serve copies <dir>/vegetation into $RUN/assets/vegetation and the
-// editor-config element of $RUN/index.html gains "furnitureCatalogs": ["assets/vegetation/VegetationCatalog.json"], which dev/main.js appends to the catalogues.
+// Unit tests of bin/lib/dev-config.mjs and of bin/dev-serve's serving of the committed catalogue assets/polyhaven/ (the assets-in-repo brief, ruling AR-1; before it
+// the catalogue came from `--assets <dir>`; the lighting plan, Task 5, ruling P-F21: the rewrite of the editor's configuration lives in bin/lib/dev-config.mjs, which
+// dev-serve calls). By default dev-serve links the repository's assets/polyhaven into the run directory as assets/polyhaven (a symbolic link: the 297 MB are never
+// copied, and the run directories of the e2e suite are in /tmp, a RAM disk) and the editor-config element of $RUN/index.html gains
+// "furnitureCatalogs": ["assets/polyhaven/PolyHavenCatalog.json"], which dev/main.js appends to the catalogues; `--no-polyhaven` serves and asks for nothing of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { get as httpGet } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -16,21 +18,21 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TOOL = join(ROOT, 'bin', 'lib', 'dev-config.mjs');
 const DEV_SERVE = join(ROOT, 'bin', 'dev-serve');
 const PAGE = readFileSync(join(ROOT, 'dev', 'index.html'), 'utf8');
-const VEGETATION = 'assets/vegetation/VegetationCatalog.json';
+const POLYHAVEN = 'assets/polyhaven/PolyHavenCatalog.json';
 
 test('the dev page\'s configuration is read from its editor-config element: the mode "server", no furniture catalogue of its own', () => {
   assert.deepEqual(editorConfigOf(PAGE), { mode: 'server' });
 });
 
 test('withFurnitureCatalogs adds the catalogues to the configuration and changes nothing else of the page', () => {
-  const rewritten = withFurnitureCatalogs(PAGE, [VEGETATION]);
-  assert.deepEqual(editorConfigOf(rewritten), { mode: 'server', furnitureCatalogs: [VEGETATION] });
+  const rewritten = withFurnitureCatalogs(PAGE, [POLYHAVEN]);
+  assert.deepEqual(editorConfigOf(rewritten), { mode: 'server', furnitureCatalogs: [POLYHAVEN] });
   const start = PAGE.indexOf('<script type="application/json" id="editor-config">');
   const end = PAGE.indexOf('</script>', start);
   assert.equal(rewritten.slice(0, start), PAGE.slice(0, start));
   assert.equal(rewritten.slice(rewritten.indexOf('</script>', start)), PAGE.slice(end));
   // twice: the catalogues are added to those already there, once each
-  assert.deepEqual(editorConfigOf(withFurnitureCatalogs(rewritten, [VEGETATION, 'x.json'])).furnitureCatalogs, [VEGETATION, 'x.json']);
+  assert.deepEqual(editorConfigOf(withFurnitureCatalogs(rewritten, [POLYHAVEN, 'x.json'])).furnitureCatalogs, [POLYHAVEN, 'x.json']);
 });
 
 test('withFurnitureCatalogs with no catalogue gives the page back unchanged', () => {
@@ -52,11 +54,11 @@ test('the command line rewrites the page file in place, and refuses bad argument
   try {
     const file = join(dir, 'index.html');
     writeFileSync(file, PAGE);
-    const result = spawnSync(process.execPath, [TOOL, file, VEGETATION], { encoding: 'utf8' });
+    const result = spawnSync(process.execPath, [TOOL, file, POLYHAVEN], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr);
-    assert.deepEqual(editorConfigOf(readFileSync(file, 'utf8')).furnitureCatalogs, [VEGETATION]);
+    assert.deepEqual(editorConfigOf(readFileSync(file, 'utf8')).furnitureCatalogs, [POLYHAVEN]);
     assert.equal(spawnSync(process.execPath, [TOOL], { encoding: 'utf8' }).status, 2);
-    assert.equal(spawnSync(process.execPath, [TOOL, join(dir, 'missing.html'), VEGETATION], { encoding: 'utf8' }).status, 1);
+    assert.equal(spawnSync(process.execPath, [TOOL, join(dir, 'missing.html'), POLYHAVEN], { encoding: 'utf8' }).status, 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -75,54 +77,105 @@ async function freePort() {
   throw new Error('no free port in 8330-8340');
 }
 
-/** Runs bin/dev-serve with <args> in a run directory under <dir> until it says it serves (then stops it); resolves to its exit code (null when it served) and its outputs. */
-async function devServe(dir, args) {
+/** Runs bin/dev-serve with <args>, waits until it serves, calls <inspect>(run directory, port), then stops it (by its own pid). Resolves to the exit code when it did not serve (null when it did), its outputs and what <inspect> returned. */
+async function devServe(dir, args, inspect) {
   const port = await freePort();
-  const child = spawn(DEV_SERVE, ['--port', String(port), ...args], { env: { ...process.env, RENDER_DEV_DIR: join(dir, 'render-dev-test') } });
+  const run = join(dir, 'render-dev-test');
+  const child = spawn(DEV_SERVE, ['--port', String(port), ...args], { env: { ...process.env, RENDER_DEV_DIR: run } });
   let stdout = '';
   let stderr = '';
   child.stderr.on('data', (chunk) => { stderr += chunk; });
   return new Promise((resolve) => {
+    let inspected;
     child.stdout.on('data', (chunk) => {
       stdout += chunk;
-      if (stdout.includes('dev-serve: http://')) child.kill('SIGTERM');
+      if (stdout.includes('dev-serve: http://') && inspected === undefined) {
+        inspected = Promise.resolve(inspect === undefined ? undefined : inspect(run, port)).finally(() => child.kill('SIGTERM'));
+      }
     });
-    child.on('exit', (code) => resolve({ code: stdout.includes('dev-serve: http://') ? null : code, stdout, stderr, run: join(dir, 'render-dev-test') }));
+    child.on('exit', async (code) => resolve({ code: stdout.includes('dev-serve: http://') ? null : code, stdout, stderr, run, inspected: await inspected }));
   });
 }
 
-test('bin/dev-serve --assets <dir>: the vegetation folder is served under assets/ and the page registers its catalogue; without it the page is the dev page as it is', async () => {
+test('bin/dev-serve serves the committed catalogue by default: assets/polyhaven is a link to the repository\'s folder, no copy, and the page registers its catalogue', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-serve-test-'));
   try {
-    const assets = join(dir, 'assets');
-    mkdirSync(join(assets, 'vegetation', 'models'), { recursive: true });
-    writeFileSync(join(assets, 'vegetation', 'VegetationCatalog.json'), '{"id": "test"}');
-    writeFileSync(join(assets, 'vegetation', 'models', 'a.zip'), 'zip');
-    const served = await devServe(dir, ['--assets', assets]);
+    const served = await devServe(dir, []);
     assert.equal(served.code, null, served.stderr);
-    assert.deepEqual(editorConfigOf(readFileSync(join(served.run, 'index.html'), 'utf8')), { mode: 'server', furnitureCatalogs: [VEGETATION] });
-    assert.equal(readFileSync(join(served.run, 'assets', 'vegetation', 'VegetationCatalog.json'), 'utf8'), '{"id": "test"}');
-    assert.equal(readFileSync(join(served.run, 'assets', 'vegetation', 'models', 'a.zip'), 'utf8'), 'zip');
-
-    const plain = await devServe(dir, []);
-    assert.equal(plain.code, null, plain.stderr);
-    assert.equal(readFileSync(join(plain.run, 'index.html'), 'utf8'), PAGE);
-    assert.ok(!existsSync(join(plain.run, 'assets')), 'nothing of the assets is served without --assets');
+    assert.deepEqual(editorConfigOf(readFileSync(join(served.run, 'index.html'), 'utf8')), { mode: 'server', furnitureCatalogs: [POLYHAVEN] });
+    assert.ok(lstatSync(join(served.run, 'assets', 'polyhaven')).isSymbolicLink(), 'a link, not a copy');
+    assert.equal(realpathSync(join(served.run, 'assets', 'polyhaven')), realpathSync(join(ROOT, 'assets', 'polyhaven')));
+    assert.ok(existsSync(join(served.run, 'assets', 'polyhaven', 'PolyHavenCatalog.json')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('bin/dev-serve --assets: a folder without vegetation/, or no folder named, stops it (exit 2) before anything is served', async () => {
+test('bin/dev-serve --no-polyhaven: the page is the dev page as it is and nothing of the catalogue is served', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'dev-serve-test-'));
   try {
-    const empty = join(dir, 'empty');
-    mkdirSync(empty);
-    const missing = await devServe(dir, ['--assets', empty]);
-    assert.equal(missing.code, 2);
-    assert.match(missing.stderr, /vegetation/);
-    const bare = await devServe(dir, ['--assets']);
-    assert.equal(bare.code, 2);
+    const plain = await devServe(dir, ['--no-polyhaven']);
+    assert.equal(plain.code, null, plain.stderr);
+    assert.equal(readFileSync(join(plain.run, 'index.html'), 'utf8'), PAGE);
+    assert.ok(!existsSync(join(plain.run, 'assets')), 'nothing of the catalogue is served with --no-polyhaven');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a model, an icon), nothing outside the folder is reachable through it, and the foreign-host guard applies to it', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dev-serve-test-'));
+  try {
+    const { code, stderr, inspected } = await devServe(dir, [], async (_run, port) => {
+      const get = (path, headers = {}) => new Promise((resolve, reject) => {
+        const request = httpGet({ host: '127.0.0.1', port, path, headers }, (response) => {
+          const chunks = [];
+          response.on('data', (chunk) => chunks.push(chunk));
+          response.on('end', () => resolve({ status: response.statusCode, body: Buffer.concat(chunks) }));
+        });
+        request.on('error', reject);
+      });
+      // the server prints its line just before it listens: ask again until it answers
+      let first;
+      for (let attempt = 0; first === undefined; attempt++) {
+        try {
+          first = await get('/assets/polyhaven/PolyHavenCatalog.json');
+        } catch (error) {
+          if (attempt >= 50) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+      return {
+        catalogue: first,
+        model: await get('/assets/polyhaven/models/shrub_01.zip'),
+        icon: await get('/assets/polyhaven/icons/shrub_01.png'),
+        missing: await get('/assets/polyhaven/models/no_such_piece.zip'),
+        up: await get('/assets/polyhaven/../../package.json'),
+        foreign: await get('/assets/polyhaven/PolyHavenCatalog.json', { Host: 'evil.example:80' }),
+        cross: await get('/assets/polyhaven/PolyHavenCatalog.json', { 'Sec-Fetch-Site': 'cross-site' }),
+      };
+    });
+    assert.equal(code, null, stderr);
+    assert.equal(inspected.catalogue.status, 200);
+    assert.deepEqual(inspected.catalogue.body, readFileSync(join(ROOT, 'assets', 'polyhaven', 'PolyHavenCatalog.json')));
+    assert.equal(inspected.model.status, 200);
+    assert.deepEqual(inspected.model.body, readFileSync(join(ROOT, 'assets', 'polyhaven', 'models', 'shrub_01.zip')));
+    assert.equal(inspected.icon.status, 200);
+    assert.equal(inspected.missing.status, 404);
+    assert.notEqual(inspected.up.status, 200, 'a ".." out of the folder, through the link, to the repository\'s package.json');
+    assert.equal(inspected.foreign.status, 403);
+    assert.equal(inspected.cross.status, 403);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('bin/dev-serve: --assets is gone (exit 2): the catalogue comes from the repository', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dev-serve-test-'));
+  try {
+    const gone = await devServe(dir, ['--assets', dir]);
+    assert.equal(gone.code, 2);
+    assert.match(gone.stderr, /--assets/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

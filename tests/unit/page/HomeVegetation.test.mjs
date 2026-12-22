@@ -586,6 +586,18 @@ test('S4.2, ruling GL-1: assetPieces keeps the polyhaven# trees of 300 cm or mor
   assert.equal(JSON.stringify(HomeVegetation.assetPieces(new FurnitureCatalog())), '{"trees":[],"bushes":[]}');
 });
 
+test('AR-1: assetPieces chooses by category, so a piece with the same id in another category (as two catalogues holding it would load it, the generic one first) does not hide the tree or the bush', () => {
+  const both = HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#shared_tree', 'Poly Haven - Trees', 100, 100, 500), assetPiece('polyhaven#shared_tree', TREES, 100, 100, 500),
+    assetPiece('polyhaven#shared_bush', 'Poly Haven - Plants', 100, 100, 100), assetPiece('polyhaven#shared_bush', BUSHES, 100, 100, 100)]));
+  assert.deepEqual(idsOf(both.trees), ['polyhaven#shared_tree']);
+  assert.deepEqual(idsOf(both.bushes), ['polyhaven#shared_bush']);
+  // the other order: the tree's own category first, the generic one after
+  const reversed = HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#shared_tree', TREES, 100, 100, 500), assetPiece('polyhaven#shared_tree', 'Poly Haven - Trees', 100, 100, 500)]));
+  assert.deepEqual(idsOf(reversed.trees), ['polyhaven#shared_tree']);
+  // and the generic category alone is not a tree: the ruling is the list's category, which the committed catalogue carries (tests/unit/vegetation-catalog.test.mjs)
+  assert.deepEqual(idsOf(HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#generic_tree', 'Poly Haven - Trees', 100, 100, 500)])).trees), []);
+});
+
 test('S4.2: nothing is loaded at Low or Medium or with the plants off; at High each chosen model is loaded once', () => {
   const loader = loaderStub();
   const kit = setup({ catalog: catalogOf(SPECS) });

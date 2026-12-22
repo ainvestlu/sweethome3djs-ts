@@ -491,7 +491,7 @@ garden is recorded (V-M): the picture specs turn the plants off, so no recorded 
 - **`vegetation.spec.ts`** (8 tests on one shared page, serial; 32 s alone): the bar's Vegetation group and its counts, a pick passes through the plants (a click with
   3D editing on selects nothing over a bush and the wall behind the plants, M2), a tree's shadow at Medium and none at Low, the house's own shadow at a sun of about 6.6
   degrees with the plants on (FW-2: three points of it no brighter than with the plants off; a mutant that drops the house from the sun's map fails it), the draw calls the plants add (at most 9 at Medium, 6 at Low), no program compiled while the camera moves, the large home's layout under a
-  second, the bioclimatic home (the floor lit through the south window equals the one without plants), the asset folder's trees at High (the page's editor-config is routed
+  second, the bioclimatic home (the floor lit through the south window equals the one without plants), the Poly Haven catalogue's trees at High (the e2e servers run `bin/dev-serve --no-polyhaven`; the page's editor-config is routed
   to `tests/e2e/fixtures/vegetation/VegetationCatalog.json`, three pieces on the committed hedge model and on `leaves.obj`, a tree with transparent leaves (FW-1: the
   view keeps drawing and the leaves are alpha-test cut-outs): `hedge.zip` is not requested at Medium and is at High, where the
   instanced meshes of its meshes replace the made-in-code bushes and trees; it opens a second page of the same context), and the setting saved with a home and read again

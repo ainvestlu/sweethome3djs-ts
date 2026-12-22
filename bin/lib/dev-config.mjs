@@ -1,6 +1,6 @@
 // bin/lib/dev-config.mjs: the editor's configuration in the dev page, the JSON of its <script type="application/json" id="editor-config"> element, which
-// dev/main.js reads (the lighting plan, Task 5, ruling P-F21). bin/dev-serve --assets calls it to register the vegetation catalogue of an asset folder
-// (the lighting design, section 10): the configuration gains "furnitureCatalogs", the paths of furniture catalogues (from the page's folder) that dev/main.js
+// dev/main.js reads (the lighting plan, Task 5, ruling P-F21). bin/dev-serve calls it to register the committed Poly Haven catalogue, assets/polyhaven
+// (the lighting design, section 10; the assets-in-repo brief, ruling AR-1): the configuration gains "furnitureCatalogs", the paths of furniture catalogues (from the page's folder) that dev/main.js
 // appends to the catalogues it loads. The element stays data: a path that holds "<" is refused, so it cannot close the element.
 //
 // Usage: node bin/lib/dev-config.mjs <page.html> <catalogue path>...   rewrites the page in place (exit 1 when it cannot be read or written, 2 on bad arguments)

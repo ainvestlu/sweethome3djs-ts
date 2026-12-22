@@ -113,7 +113,13 @@ if ($root !== false) {
     if ($real !== false && is_dir($real) && is_file($real . '/index.html')) {
         $real = realpath($real . '/index.html');
     }
-    if ($real === false || strpos($real, $root . DIRECTORY_SEPARATOR) !== 0 || !is_file($real)) {
+    // $root/assets/polyhaven is a symbolic link to the repository's catalogue (bin/dev-serve): a file reached through it resolves outside $root, so it is
+    // judged against that folder, which is the only place outside $root served
+    $linked = getenv('RENDER_DEV_POLYHAVEN');
+    $linkedRoot = $linked === false || $linked === '' ? false : realpath($linked);
+    $under = $real !== false && (strpos($real, $root . DIRECTORY_SEPARATOR) === 0
+        || ($linkedRoot !== false && strpos($path, '/assets/polyhaven/') === 0 && realpath($root . '/assets/polyhaven') === $linkedRoot && strpos($real, $linkedRoot . DIRECTORY_SEPARATOR) === 0));
+    if (!$under || !is_file($real)) {
         // not a file under the root: php -S would fall back to the nearest index.html, the editor page without its policy
         http_response_code(404);
         header('Content-Type: text/plain');

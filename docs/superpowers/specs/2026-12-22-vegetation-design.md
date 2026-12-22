@@ -3,8 +3,8 @@
 Date: 2026-12-22. Base: `main` after the merge of the branch `lighting`: the home's 3D view lit by the real sun, moon and sky
 (`HomeLighting`, `sh3djs/src/three/`), physically based materials, sun shadows at Medium and High with `ShadowRegion`, lamps limited to their
 room by room tags, the time and season bar with its settings menu (`LightingBar`), five natural ground textures with Grass for new homes
-(`NaturalGround`), a Hedge in the committed garden catalogue, and trees, shrubs and plants of the asset folder served behind
-`bin/dev-serve --assets`. Its design is `docs/superpowers/specs/2026-12-21-lighting-design.md` (cited as L§n).
+(`NaturalGround`), a Hedge in the committed garden catalogue, and trees, shrubs and plants of the committed Poly Haven catalogue (`assets/polyhaven/`, served by default by
+`bin/dev-serve`; AR-1). Its design is `docs/superpowers/specs/2026-12-21-lighting-design.md` (cited as L§n).
 
 The owner's decisions are binding: generated vegetation around the house is "a separate small step after the lighting plan", the 3D view is
 to look photorealistic, and no draft waits for the owner ("why draft to read? implement!"): every open choice is a ruling (V-A ...), listed at
@@ -149,8 +149,8 @@ Blade normals (tufts, stems) are normalize(face normal + 2 × up), so thin grass
 sun is behind it; the blobs have the normal of the sphere they come from. Each instance is scaled uniformly by its height, turned by its
 angle and tinted by brightness 0.85 + 0.3 × tint (tufts, bushes, trees; the flower heads take their patch's colour).
 
-### 4.2 From the asset folder (only when served; High only)
-When the furniture catalogue holds pieces of the vegetation catalogue (`bin/dev-serve --assets`, L§10), trees and bushes at High are drawn
+### 4.2 From the Poly Haven catalogue (only when its models are served; High only)
+When the furniture catalogue holds pieces of the vegetation catalogue (`assets/polyhaven/`, served by `bin/dev-serve` unless `--no-polyhaven`, L§10; AR-1), trees and bushes at High are drawn
 with them instead of §4.1's: trees are the pieces of category "Trees" whose id starts with `polyhaven#`, whose height is at least 300 cm
 (the saplings stay out) and whatever their width (GL-1, which replaced FW-3's cut-off); bushes the pieces of "Shrubs and hedges" whose id starts with `polyhaven#`, whose width is at most 250 cm and at most
 twice their depth (one plant, not a row of them). A bush takes the model `floor(variant × count)` of its kind (sorted by id); a tree reports its `room` (§3.5: the largest crown radius for which the margin and the noon-shadow rules still pass at its spot) and takes, among the models whose crown (half the greater of the piece's width and depth, scaled to the tree's height) is at most that room, the one `floor(variant × count)` picks; none fits: §4.1's tree. Scaled
@@ -159,15 +159,15 @@ them once every one of its models has loaded (§4.1's until then); a model that 
 §4.1's. Tufts and flowers are always §4.1's (an asset grass of thousands of triangles times thousands of tufts is out of every budget).
 Low and Medium always draw §4.1's: 30 asset trees of up to 50 000 triangles each, twice with the shadow pass, are High's cost only.
 
-Without the asset folder, nothing of it is asked for.
+Without that catalogue (`--no-polyhaven`), nothing of it is asked for.
 
-With the Poly Haven folder of 2026-12-22 all five trees of 300 cm or more are candidates (crown ratios, half the greater of width and depth over the height, 0.465 to
+With the Poly Haven catalogue of 2026-12-22 all five trees of 300 cm or more are candidates (crown ratios, half the greater of width and depth over the height, 0.465 to
 1.30); a broad one stands only where its tree's `room` allows (GL-1), the narrow ones nearer the house. None of its six shrubs is at most 250 cm wide and twice as wide as
 deep, so the bushes stay §4.1's (`docs/REFACTOR.md`, "Vegetation", "For the owner").
 
 ## 5. The drawing (rulings V-H to V-K)
 
-- **Grass-only gardens** (GW-1): without `woody` there is nothing to cast, and `HomeVegetation` asks for no model of the asset folder (§4.2), even at High.
+- **Grass-only gardens** (GW-1): without `woody` there is nothing to cast, and `HomeVegetation` asks for no model of the Poly Haven catalogue (§4.2), even at High.
 - **Instancing** (V-H): one `Three.InstancedMesh` per geometry (tufts, flower stems, flower heads, bushes, broadleaf trees, conifers: 6 draw
   calls at most, 3 more per shadow map), its instance matrices T(x, 0, y) · Ry(−angle) · S(height), its instance colours the tints; an asset
   model is one instanced mesh per mesh of the model (§4.2). They are children of one `Three.Group` added to the view's scene by

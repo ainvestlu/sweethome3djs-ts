@@ -12,8 +12,9 @@ sh3djs/resources/NaturalTexturesCatalog.json) are resized copies of Poly Haven t
 
 The original file names and sizes are listed in sh3djs/resources/textures/natural/SOURCES.json.
 
-The trees, shrubs and plants named in sh3djs/resources/vegetation-list.json are Poly Haven models too; they are not part of
-this repository (bin/lib/vegetation-catalog.mjs builds their catalogue into an asset folder, docs/INSTALL.md).
+The models in assets/polyhaven/ (521 pieces: models/<id>.zip, icons/<id>.png and PolyHavenCatalog.json, each model at
+https://polyhaven.com/a/<id>) are Poly Haven models converted to OBJ; the trees, shrubs and plants named in
+sh3djs/resources/vegetation-list.json are 24 of them (bin/lib/vegetation-catalog.mjs writes the folder, docs/INSTALL.md).
 
 Licence: every Poly Haven asset is published under CC0 1.0 Universal, a public domain dedication
 (https://polyhaven.com/license, https://creativecommons.org/publicdomain/zero/1.0/). No attribution is required;
