@@ -37,6 +37,8 @@ function ModelPreviewComponent(canvasId, pitchAndScaleChangeSupported, transform
   }
   this.canvas3D = new HTMLCanvas3D(canvasId);
   this.pickedMaterial = null;
+  // The colour the previewed piece gets (null: the model's own), kept across the models this component shows
+  this.modelColor = null;
   this.setDefaultTransform();
   
   if (pitchAndScaleChangeSupported) {
@@ -541,6 +543,8 @@ ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRota
     height = -1;
   }
   this.model = model;
+  // What the previewed piece is made with, once the model is read: the setters below change it, and the piece when it exists
+  this.modelState = {flags: modelFlags, rotation: modelRotation, width: width, depth: depth, height: height};
   this.canvas3D.clear();       
   if (typeof HomePieceOfFurniture !== "undefined") {
     this.previewedPiece = null;
@@ -553,20 +557,22 @@ ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRota
             if (model === previewComponent.model) {
               // Place model at origin in a box as wide as the canvas
               var modelManager = ModelManager.getInstance();
-              var size = width < 0
+              var state = previewComponent.modelState;
+              var size = state.width < 0
                   ? modelManager.getSize(modelRoot)
-                  : vec3.fromValues(width, height, depth); 
+                  : vec3.fromValues(state.width, state.height, state.depth); 
               var scaleFactor = 1.8 / Math.max(Math.max(size[0], size[2]), size[1]);
               
               var modelTransformGroup;
               if (typeof HomePieceOfFurniture !== "undefined") {
-                if (typeof modelFlags === "boolean") {
-                  modelFlags = modelFlags ? PieceOfFurniture.SHOW_BACK_FACE : 0;
+                var flags = state.flags;
+                if (typeof flags === "boolean") {
+                  flags = flags ? PieceOfFurniture.SHOW_BACK_FACE : 0;
                 }
                 previewComponent.previewedPiece = new HomePieceOfFurniture(
                     new CatalogPieceOfFurniture(null, null, model,
-                        size[0], size[2], size[1], 0, false, null, null, 
-                        modelRotation, modelFlags, null, null, 0, 0, 1, false));
+                        size[0], size[2], size[1], 0, false, null, previewComponent.modelColor, 
+                        state.rotation, flags, null, null, 0, 0, 1, false));
                 previewComponent.previewedPiece.setX(0);
                 previewComponent.previewedPiece.setY(0);
                 previewComponent.previewedPiece.setElevation(-previewComponent.previewedPiece.getHeight() / 2);
@@ -578,8 +584,8 @@ ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRota
                 var piece3D = new HomePieceOfFurniture3D(previewComponent.previewedPiece, null, true);
                 modelTransformGroup.addChild(piece3D);
               } else {
-                var modelTransform = modelRotation 
-                    ? modelManager.getRotationTransformation(modelRotation)  
+                var modelTransform = state.rotation 
+                    ? modelManager.getRotationTransformation(state.rotation)  
                     : mat4.create();
                 mat4.scale(modelTransform, modelTransform, vec3.fromValues(scaleFactor, scaleFactor, scaleFactor));
                 mat4.scale(modelTransform, modelTransform, size);
@@ -617,6 +623,100 @@ ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRota
           }
         });
   }
+}
+
+/**
+ * Sets the color of the previewed piece, <code>null</code> for the model's own colors.
+ * The color is kept for the models this component shows next.
+ * @param {number|null} color  an RGB or ARGB color
+ */
+ModelPreviewComponent.prototype.setModelColor = function(color) {
+  this.modelColor = color;
+  if (this.previewedPiece != null) {
+    this.previewedPiece.setColor(color);
+    this.getModelNode().update();
+  }
+}
+
+/**
+ * Sets the flags (<code>PieceOfFurniture.SHOW_BACK_FACE</code> and <code>HIDE_EDGE_COLOR_MATERIAL</code>) of the previewed piece.
+ * @param {number} modelFlags
+ */
+ModelPreviewComponent.prototype.setModelFlags = function(modelFlags) {
+  if (this.modelState != null) {
+    this.modelState.flags = modelFlags;
+  }
+  if (this.previewedPiece != null) {
+    this.previewedPiece.setModelFlags(modelFlags);
+    this.getModelNode().update();
+  }
+}
+
+/**
+ * Sets the rotation of the previewed model, with the size the piece has once it is turned.
+ * @param {Array} modelRotation  a 3x3 array describing how to transform the 3D model
+ * @param {number} width
+ * @param {number} depth
+ * @param {number} height
+ */
+ModelPreviewComponent.prototype.setModelRotationAndSize = function(modelRotation, width, depth, height) {
+  if (this.modelState != null) {
+    this.modelState.rotation = modelRotation;
+    this.modelState.width = width;
+    this.modelState.depth = depth;
+    this.modelState.height = height;
+  }
+  var piece = this.previewedPiece;
+  if (piece != null) {
+    piece.setModelRotation(modelRotation);
+    piece.setWidth(width);
+    piece.setDepth(depth);
+    piece.setHeight(height);
+    piece.setElevation(-piece.getHeight() / 2);
+    // The piece stays in a box as wide as the canvas, as when it was set
+    var scaleFactor = 1.8 / Math.max(piece.getWidth(), piece.getDepth(), piece.getHeight());
+    var modelTransform = mat4.create();
+    mat4.scale(modelTransform, modelTransform, vec3.fromValues(scaleFactor, scaleFactor, scaleFactor));
+    this.canvas3D.getScene().getChild(0).setTransform(modelTransform);
+    this.getModelNode().update();
+  }
+}
+
+/**
+ * Chooses between a perspective view (the default) and a parallel projection.
+ * @param {boolean} parallel  <code>true</code> for a parallel projection
+ */
+ModelPreviewComponent.prototype.setParallelProjection = function(parallel) {
+  this.canvas3D.setProjectionPolicy(parallel ? HTMLCanvas3D.PARALLEL_PROJECTION : HTMLCanvas3D.PERSPECTIVE_PROJECTION);
+}
+
+/**
+ * Returns the picture of this component as a data URL, drawn at once.
+ * @return {string}
+ */
+ModelPreviewComponent.prototype.getSnapshotNow = function() {
+  this.canvas3D.updateViewportSize();
+  // A frame is asked for and drawn at once: the picture of a canvas not drawn in the same task is empty
+  this.canvas3D.repaint();
+  return this.canvas3D.getImage().src;
+}
+
+/**
+ * Gives the picture of this component to <code>observer</code> once its textures are loaded, after 5 seconds at most
+ * (as the plan's picture waits).
+ * @param {function(string)} observer  receives the picture as a data URL
+ */
+ModelPreviewComponent.prototype.getSnapshot = function(observer) {
+  var previewComponent = this;
+  var start = Date.now();
+  var snapshotWhenReady = function() {
+    if (previewComponent.canvas3D.isLoadingCompleted() || Date.now() - start >= 5000) {
+      observer(previewComponent.getSnapshotNow());
+    } else {
+      setTimeout(snapshotWhenReady, 50);
+    }
+  };
+  snapshotWhenReady();
 }
 
 /**
@@ -806,15 +906,18 @@ ModelPreviewComponent.prototype.clear = function() {
  * This method should be called to free resources in the browser when this component is not needed anymore.
  */
 ModelPreviewComponent.prototype.dispose = function() {
-  if (OperatingSystem.isInternetExplorerOrLegacyEdge()
-      && window.PointerEvent) {
-    window.removeEventListener("pointermove", this.userActionsListener.windowPointerMoved);
-    window.removeEventListener("pointerup", this.userActionsListener.windowPointerReleased);
-  } else {
-    window.removeEventListener("mousemove", this.userActionsListener.windowMouseMoved);
-    window.removeEventListener("mouseup", this.userActionsListener.windowMouseReleased);
+  // A component made without pitch and scale changes has no listener on the window
+  if (this.userActionsListener !== undefined) {
+    if (OperatingSystem.isInternetExplorerOrLegacyEdge()
+        && window.PointerEvent) {
+      window.removeEventListener("pointermove", this.userActionsListener.windowPointerMoved);
+      window.removeEventListener("pointerup", this.userActionsListener.windowPointerReleased);
+    } else {
+      window.removeEventListener("mousemove", this.userActionsListener.windowMouseMoved);
+      window.removeEventListener("mouseup", this.userActionsListener.windowMouseReleased);
+    }
+    document.removeEventListener("visibilitychange", this.userActionsListener.visibilityChanged);
   }
-  document.removeEventListener("visibilitychange", this.userActionsListener.visibilityChanged);
   this.clear();
 }
 

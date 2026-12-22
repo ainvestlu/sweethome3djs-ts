@@ -497,6 +497,12 @@ garden is recorded (V-M): the picture specs turn the plants off, so no recorded 
   instanced meshes of its meshes replace the made-in-code bushes and trees; it opens a second page of the same context), and the setting saved with a home and read again
   (it opens other homes and stays last). Every test writes its own seed and the Grass ground, and waits on the vegetation's own counters, never on a delay (V18). The
   suite is 126 tests in 21 files with it (125 before the fix wave).
+- **The import wizard's four specs** (`docs/REFACTOR.md`, "Import furniture wizard"; fixtures made by the tests, `support/import-fixtures.ts` and `support/zip.ts`):
+  `import-furniture.spec.ts` (3 tests, 18.9 s: the toolbar button, the four steps, Finish into the home with one undo; the errors; Cancel, Escape and enough wizards to exceed
+  Chromium's 16 WebGL contexts without a warning), `import-furniture-catalog.spec.ts` (the catalogue popup, import and modify, the new piece selected and scrolled into view,
+  names as text; an Enter or a double click on Finish adds one piece, stored once: defect 855), `import-furniture-kept.spec.ts` (the catalogue piece and a home piece after a
+  reload, no `blob:` URL: defect 854) and `import-furniture-once.spec.ts` (the final review's fix wave: an Enter, a double click, or Finish then Enter during the fade import
+  one piece with one undo step, defect 855; a drop outside the drop zone is swallowed; a replaced or cancelled model's ZIP is released). The suite is 135 tests in 25 files with them.
 - **The speed bench** of this plan ran once, in Task 3 (`docs/REFACTOR.md`, "Vegetation", "Figures"); it is not a gate.
 
 ## The coverage record
@@ -748,7 +754,7 @@ What the tests found about the converted core, for whoever writes the page (`doc
 - Java comparisons of boxed `Float`/`Integer` values with `!=` are read by value in the JS, which is what the Java means.
 - For a font size call `deriveStyleWithFontSize`, for an alignment `deriveStyleWithAlignment`: `deriveStyle` takes a font name only
   (a size and an alignment are both numbers in the JS, so each Java `deriveStyle` shape has its own method).
-- The furniture import and modify wizard does not block, so nothing can wait for the pieces it adds; `getRecentHomes()` is always empty.
+- The furniture import and modify wizard does not block (`displayView` returns at once): queue what must follow it with `WizardController.afterViewClosed`, which `JSWizardDialog.close` runs through `viewClosed` (`docs/FEATURES.md`, Known limits); `getRecentHomes()` is always empty.
 
 ## Known npm advisories
 

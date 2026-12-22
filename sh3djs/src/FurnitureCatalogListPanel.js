@@ -150,6 +150,16 @@ FurnitureCatalogListPanel.prototype.createComponents = function (catalog, prefer
   
   // Create catalog
   this.resetFurnitureCatalog(catalog);
+  // The controller selects pieces too (after an import or a modification): the list shows its selection
+  this.selectionListener = {
+      selectionChanged: function(ev) {
+        // A selection the list itself makes (a click) is already visible: only the controller's own selections scroll, as Java's listener is off while the list changes it
+        if (!furnitureCatalogListPanel.changingSelection) {
+          furnitureCatalogListPanel.showSelectedFurniture(true);
+        }
+      }
+    };
+  controller.addSelectionListener(this.selectionListener);
   
   // Tooltip management
   var currentFurnitureContainer;
@@ -332,7 +342,7 @@ FurnitureCatalogListPanel.prototype.resetFurnitureCatalog = function(catalog) {
     var category = catalog.getCategories()[i];
     var categoryLabel = document.createElement("div");
     categoryLabel.className = "furniture-category-label";
-    categoryLabel.innerHTML = category.getName();
+    categoryLabel.textContent = category.getName();
     categoryLabel.category = category;
     furnitureCatalogList.appendChild(categoryLabel);
   
@@ -341,7 +351,10 @@ FurnitureCatalogListPanel.prototype.resetFurnitureCatalog = function(catalog) {
       var pieceContainer = document.createElement("div");
       pieceContainer.pieceOfFurniture = piece;
       pieceContainer.className = "furniture";
-      pieceContainer.innerHTML = '<div class="furniture-label">' + piece.getName() + '</div>';
+      var pieceLabel = document.createElement("div");
+      pieceLabel.className = "furniture-label";
+      pieceLabel.textContent = piece.getName();
+      pieceContainer.appendChild(pieceLabel);
       furnitureCatalogList.appendChild(pieceContainer);
       this.createPieceOfFurniturePanel(pieceContainer, piece);
       // Memorize piece & category for filtering
@@ -355,6 +368,48 @@ FurnitureCatalogListPanel.prototype.resetFurnitureCatalog = function(catalog) {
       categorySeparator.category = category;
       furnitureCatalogList.appendChild(categorySeparator);
     }
+  }
+  // A selection made before this rebuild (an import adds its piece, then selects it) had no container to scroll to
+  this.showSelectedFurniture(this.scrollPending === true);
+  this.scrollPending = false;
+}
+
+/**
+ * Marks the containers of the pieces the controller has selected (and clears the others).
+ * @param {boolean} scroll  <code>true</code> to scroll the first selected piece into view
+ * @private
+ */
+FurnitureCatalogListPanel.prototype.showSelectedFurniture = function(scroll) {
+  var selectedFurniture = this.controller.getSelectedFurniture();
+  var furnitureElements = this.container.querySelectorAll(".furniture");
+  var firstSelected = null;
+  for (var i = 0; i < furnitureElements.length; i++) {
+    var selected = selectedFurniture.indexOf(furnitureElements [i].piece) !== -1;
+    furnitureElements [i].classList.toggle("selected", selected);
+    if (selected && firstSelected === null) {
+      firstSelected = furnitureElements [i];
+    }
+  }
+  if (scroll) {
+    if (firstSelected !== null) {
+      firstSelected.scrollIntoView({block: "nearest"});
+    } else if (selectedFurniture.length > 0) {
+      // The piece is not in the list yet: the rebuild that follows scrolls to it
+      this.scrollPending = true;
+    }
+  }
+}
+
+/**
+ * Gives the controller the selection the user made in the list, which must not scroll it.
+ * @private
+ */
+FurnitureCatalogListPanel.prototype.setSelectedFurnitureFromList = function(selectedFurniture) {
+  this.changingSelection = true;
+  try {
+    this.controller.setSelectedFurniture(selectedFurniture);
+  } finally {
+    this.changingSelection = false;
   }
 }
 
@@ -374,7 +429,7 @@ FurnitureCatalogListPanel.prototype.createPieceOfFurniturePanel = function(piece
           furnitureElements[k].classList.remove("selected");
         }
         pieceContainer.classList.add("selected");
-        furnitureCatalogListPanel.controller.setSelectedFurniture([piece]);
+        furnitureCatalogListPanel.setSelectedFurnitureFromList([piece]);
         furnitureCatalogListPanel.hideTooltip();
       }
     });
@@ -391,7 +446,7 @@ FurnitureCatalogListPanel.prototype.createPieceOfFurniturePanel = function(piece
         }
         pieceContainer.classList.add("selected");
         furnitureCatalogListPanel.container.focus();
-        furnitureCatalogListPanel.controller.setSelectedFurniture([piece]);
+        furnitureCatalogListPanel.setSelectedFurnitureFromList([piece]);
       }
     };
   if (OperatingSystem.isInternetExplorerOrLegacyEdge()
@@ -437,7 +492,10 @@ FurnitureCatalogListPanel.prototype.showTooltip = function(pieceContainer, ev) {
     this.toolTipDiv.style.left = (ev.clientX + 10) + "px";
     this.toolTipDiv.style.top = (ev.clientY + 10) + "px";
     this.toolTipDiv.style.display = "block";
-    this.toolTipDiv.innerHTML = this.createCatalogItemTooltipText(pieceContainer.pieceOfFurniture);
+    while (this.toolTipDiv.firstChild !== null) {
+      this.toolTipDiv.removeChild(this.toolTipDiv.firstChild);
+    }
+    this.toolTipDiv.appendChild(this.createCatalogItemTooltipText(pieceContainer.pieceOfFurniture));
     var icon = this.toolTipDiv.querySelector("img");
     icon.src = pieceIcon.src;
     var toolTipBounds = this.toolTipDiv.getBoundingClientRect();
@@ -495,27 +553,40 @@ FurnitureCatalogListPanel.prototype.createCatalogItemTooltipText = function(piec
     }
   }
 
-  var tipText = "<center>";
-  tipText += "- <b>" + piece.getCategory().getName() + "</b> -<br>";
-  tipText += "<b>" + piece.getName() + "</b>";
-  if (tipTextDimensions != null) {
-    tipText += "<br>" + tipTextDimensions;
+  // The name, the category and the creator are text of the user: elements and text nodes, never HTML
+  var tipElement = document.createElement("center");
+  var appendText = function(text) {
+      tipElement.appendChild(document.createTextNode(text));
+    };
+  var appendBold = function(text) {
+      var bold = document.createElement("b");
+      bold.textContent = text;
+      tipElement.appendChild(bold);
+    };
+  appendText("- ");
+  appendBold(piece.getCategory().getName());
+  appendText(" -");
+  tipElement.appendChild(document.createElement("br"));
+  appendBold(piece.getName());
+  var lines = [tipTextDimensions, tipTextModelSize, tipTextCreator];
+  for (var i = 0; i < lines.length; i++) {
+    if (lines [i] != null) {
+      tipElement.appendChild(document.createElement("br"));
+      appendText(lines [i]);
+    }
   }
-  if (tipTextModelSize != null) {
-    tipText += "<br>" + tipTextModelSize;
-  }
-  if (tipTextCreator != null) {
-    tipText += "<br>" + tipTextCreator;
-  }
-  tipText += "<br/><img height='100px'/>";
-  tipText += "</center>";
-  return tipText;
+  tipElement.appendChild(document.createElement("br"));
+  var tipIcon = document.createElement("img");
+  tipIcon.setAttribute("height", "100px");
+  tipElement.appendChild(tipIcon);
+  return tipElement;
 } 
 
 /** 
  * Removes components added to this panel and their listeners.
  */
 FurnitureCatalogListPanel.prototype.dispose = function() {
+  this.controller.removeSelectionListener(this.selectionListener);
   this.preferences.removePropertyChangeListener("LANGUAGE", this.languageChangeListener);
   this.clearFurnitureCatalog();
   this.container.removeChild(document.getElementById("furniture-filter"));

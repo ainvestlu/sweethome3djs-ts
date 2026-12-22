@@ -279,6 +279,7 @@
   "sh3djs/src/view/DoubleMatrix.ts",
   "sh3djs/src/view/Ground3D.ts",
   "sh3djs/src/view/HomePieceOfFurniture3D.ts",
+  "sh3djs/src/view/ImportedFurniture.ts",
   "sh3djs/src/view/Label3D.ts",
   "sh3djs/src/view/Max3DSLoader.ts",
   "sh3djs/src/view/ModelLoader.ts",

@@ -6,8 +6,8 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { inflateRawSync } from 'node:zlib';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { zipEntries } from './support/zip';
 
 // The subset of upstream's API the tests read (sh3djs/src/*.js and the TypeScript core, sh3djs/src/core). Only used inside page.evaluate.
 interface UpstreamContent { getURL(): string }
@@ -136,40 +136,6 @@ async function listHomes(): Promise<string[]> {
     throw new Error(`listHomes.php did not answer an array of names: ${JSON.stringify(homes)}`);
   }
   return [...homes].sort();
-}
-
-/** The entries of a zip file (stored or deflated), from its central directory. */
-function zipEntries(zip: Buffer): Map<string, Buffer> {
-  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (end < 0) {
-    throw new Error('not a zip file: no end of central directory');
-  }
-  const entries = new Map<string, Buffer>();
-  const count = zip.readUInt16LE(end + 10);
-  let offset = zip.readUInt32LE(end + 16);
-  for (let i = 0; i < count; i++) {
-    if (zip.readUInt32LE(offset) !== 0x02014b50) {
-      throw new Error(`bad central directory entry at ${offset}`);
-    }
-    const method = zip.readUInt16LE(offset + 10);
-    const compressedSize = zip.readUInt32LE(offset + 20);
-    const nameLength = zip.readUInt16LE(offset + 28);
-    const extraLength = zip.readUInt16LE(offset + 30);
-    const commentLength = zip.readUInt16LE(offset + 32);
-    const localHeader = zip.readUInt32LE(offset + 42);
-    const name = zip.toString('utf8', offset + 46, offset + 46 + nameLength);
-    const dataStart = localHeader + 30 + zip.readUInt16LE(localHeader + 26) + zip.readUInt16LE(localHeader + 28);
-    const data = zip.subarray(dataStart, dataStart + compressedSize);
-    if (method === 0) {
-      entries.set(name, data);
-    } else if (method === 8) {
-      entries.set(name, inflateRawSync(data));
-    } else {
-      throw new Error(`zip entry ${name}: unsupported compression method ${method}`);
-    }
-    offset += 46 + nameLength + extraLength + commentLength;
-  }
-  return entries;
 }
 
 /** The home's floor texture file in data/, read from the saved Home.xml (the home references it by URL). */

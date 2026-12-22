@@ -4040,6 +4040,112 @@ The plan's list of open questions and what Task 3 adds, none decided here:
 18. **The time slider and the save prompt**: the slider's change is the cameras' `TIME`, which `HomeController` already counts as a not undoable modification (as Java
     does), so it needs no change; the bar's own `setModified(true)` after a drag is redundant and left alone.
 
+## Import furniture wizard: the four steps, into the home and into the catalogue
+
+Plan: `docs/superpowers/plans/2026-12-22-import-wizard.md` (Tasks 1 to 5); spec: `docs/superpowers/specs/2026-12-22-import-wizard-design.md` (sections cited as §n). Done
+2026-12-22, on the branch `import-wizard` off `main` at a6db68fd (the lighting's merge), with `main` merged in twice: 876cf7d9 after Task 1 (the vegetation), b13c3af6 after
+Task 4 (the brighter indoor light and the grass-and-flowers garden). Not merged: the merge waits for the owner's yes. Inherited rulings: those of the Three.js drawing, the lighting, the vegetation and the
+waves before it.
+
+### The account
+
+The page had the wizard's controller (`ImportedFurnitureWizardController`, stage 3) but no view for it, no button and no way to reach the catalogue path. A user now chooses a 3D
+model (one ZIP or KMZ, or an OBJ, DAE or 3DS file with its MTL and images chosen together; the 521 converted Poly Haven ZIPs are the case in mind), turns it upright, names and
+sizes it, picks its icon and presses Finish; the piece is in the home (selected, one undo "Import furniture") or in the furniture catalogue (selected there) and an imported
+catalogue piece is kept across a reload (server mode). What was built, by task:
+
+- **Task 1: the pure parts and the wizard's end** (95dc7f10, 8d78d597). `sh3djs/src/view/ImportedFurniture.ts` (strict, 100 %): file kinds, the model entry of an archive, the
+  presentation name, the archive built from chosen files and the paths their `mtllib` and map lines name, the entry URL, the turns, `sizeAfterRotation`, the edge-colour
+  check, the default category, the icon content. The core's one change (IW-G): `WizardController.afterViewClosed` queues a task and `viewClosed` runs the queue once, in
+  order; `FurnitureCatalogController.importFurniture` and `modifySelectedFurniture` queue their trailing selection step, and `JSWizardDialog.close` calls `viewClosed`
+  (defect 852).
+- **Task 2: the steps view, the button, the home import** (b69e8c6b, 708aa876). `JSViewFactory.createImportedFurnitureWizardStepsView`: the four steps; one live
+  `ModelPreviewComponent` moved through the model, rotation and attributes steps (IW-D), three still images from one parallel-projection component (IW-C), a 128 px icon
+  preview; `ModelPreviewComponent` gains colour, flags, rotation and size setters, a parallel projection and `getSnapshot`; the view releases its WebGL contexts at the close
+  (`WEBGL_lose_context`, IW-P2); Import furniture joins the `computer-files` group after Import texture (IW-E).
+- **Task 3: the catalogue's popup and list** (be7df7aa, ee38f680). Modify furniture..., a separator and Import furniture... in the catalogue popup (IW-F), `FurnitureCatalogListPanel`
+  marks the controller's selection and scrolls to it, also after a rebuild; names, categories and creators are shown as text (IW-I, defect 853).
+- **Task 4: persistence** (a0bb7890, a1b75c1f). `RecordedUserPreferences` writes and reads a modifiable piece with Java's 21 `furniture...#n` keys, uploading the icon and the
+  model's archive as the textures' images are (`uploadResource` takes an extension or a function of the blob); a home piece is saved and reopened. Defect 854 was found here.
+- **Task 5: the documents** (this section, `docs/FEATURES.md`, `docs/TESTING.md`, `docs/FORK.md`, the spec's amendments and `CLAUDE.md`).
+- **The final review's fix wave** (959dd736, bc34967c and the documents' commit; ruling IW-FW). F1, defect 855: one Enter on Finish (the document's Enter handler and the
+  browser's activation of the focused button), a double click on it, or Finish then Enter during the dialog's 500 ms fade ran `finish()` twice; `JSWizardDialog` closes once
+  and its buttons do nothing once it is closing, and the Enter handler leaves a closing dialog alone and cancels the browser's activation of a focused button
+  (`import-furniture-once.spec.ts`, and a test in `import-furniture-catalog.spec.ts`, which now restores `userPreferences.json`). F4: the steps view releases each ZIP it made
+  (blob URL revoked, URL contents, opened ZIP and loaded model forgotten) once its model is replaced, fails, or the wizard closes without Finish; a finished import's ZIP stays
+  (defect 854). F5: `WizardController.viewClosed` runs every task even when one throws, then throws the first error. F6: the wizard dialog cancels `dragover` and `drop`
+  outside its steps' drop zones. F2, F3 and F7: this section's rulings IW-K and IW-L, the merge count, spec §8's spec files. F8 is left (ruling IW-F8).
+
+### Rulings
+
+The spec's, IW-A to IW-J (§10): numbering from 852; several files zipped in the browser and a ZIP used as it is; three still images; one live preview for three steps; the
+button in the `computer-files` group; the catalogue actions page-only with upstream's strings; the core's `afterViewClosed` / `viewClosed`; imported furniture kept through
+`RecordedUserPreferences`; names shown as text; fixtures made by the tests. The plan's:
+- **IW-K** the e2e spec is serial and shares one page (`test.describe.configure({ mode: 'serial' })`, one `page` from `beforeAll`, as `computer-files.spec.ts`), so its tests
+  run in the order written and the file stays at or under 20 s. **IW-L** `zipEntries` and `makeZip` move from `computer-files.spec.ts` into `tests/e2e/support/zip.ts`
+  (exported, unchanged), shared by the specs.
+- **IW-P1** the existing `FurnitureCatalogController` tests that assert Java's blocking order stay; their wizard doubles call `viewClosed`. **IW-P2** the steps view releases its
+  three WebGL contexts and an e2e test proves none is left. **IW-P3** a loose-file archive stores each reference at the path as written, refusing `..` and absolute paths on a
+  normalised copy. **IW-P4** the e2e sets the length unit to centimetres. **IW-P5** a home import keeps the category null until "Add to catalog" is ticked (then "User").
+  **IW-P6** `uploadResource` takes an extension or a function of the blob. **IW-P7** defect 852's row is written in Task 1's commit. **IW-P8** the errors test is Task 2's.
+  **IW-P9** a citation corrected. **IW-P10** the real string counts (64 English `ImportedFurnitureWizardStepsPanel` keys, 58 in es, fr and de, no `TURN_*.ShortDescription`
+  keys) and each function's own parameter order. **IW-P11** the spec's matching rule wins for file names with spaces. **IW-P12** the project's trailer on every commit.
+  **IW-P13** one stricter `zipEntries` helper shared by the specs.
+- **IW-T1-M** Task 1's promoted minors (the real `finish()` in the catalogue tests, narrower ZIP catches, `atob`, `referencedPaths` unexported then removed, an `mtllib`
+  name stored as the loader looks it up, one `getFurnitureCatalog`, FORK 852's citation). **IW-E2E** every e2e run of every worktree goes through
+  `flock <scratch>/e2e.lock npm run e2e` (the worktrees share ports 8320-8323 and `/tmp/render-dev-e2e-<n>`).
+- **IW-T2-S1** the rotation tooltips follow Java (a turn resets the other angle, angles as Java's `%` gives them, Default orientation resets the buttons' tooltips).
+  **IW-T2-S2** the view keeps Java's `setReadingState` (the button disabled while reading): the spec's "the preview is empty" is amended. **IW-T2-M** Task 2's promoted minors
+  (a self-sufficient context test, the errors test seen failing, the catalogue-unchanged check by piece count, a transparent icon, the icon wheel lag, the colour button disposed,
+  stale comments). **IW-T2-R1** the icon wheel lag fix has no test: only Back after a zoom was affected, and the spec is at 18.9 of 20 s.
+- **IW-T3-A** test 3 moved to its own spec (the 20 s cap). **IW-T3-L** the popup label is `Modify furniture...`, Java's popup text. **IW-T3-S** the separator goes after Modify, as
+  desktop's `HomePane.java:3172`. **IW-T3-M** a user's own click does not scroll the list, a deterministic wait, Modify disabled for a piece that cannot be modified.
+- **IW-T4-A** test 5 in its own spec, `import-furniture-kept.spec.ts`. **IW-T4-M** the e2e pins defect 854, FORK row 854's wording, `getModelRotation` catches only the number-format error.
+- **IW-MAIN, IW-MAIN-2, IW-MAIN-3** `main` is merged into the branch once more, after Task 4 and before the documents, as it stood (without the assets-in-repo branch):
+  b13c3af6; the first merge, 876cf7d9 (the vegetation), came after Task 1.
+- **IW-FW** one fix wave for the final review's F1 (defect 855, with an e2e of Enter and a double click), F2, and the minors F3 to F7. **IW-F8** F8 (Modify leaves the old
+  icon's upload in `data/`) is left: the page has no safe delete, and the server-side storage belongs to Step 2's design. **IW-FW-T** every deferred task minor is left as the
+  final review triaged it (none must be fixed).
+
+### Defects
+
+852 (a catalogue import or modify selected nothing: `displayView` returns at once), 853 (the catalogue list read names, categories and creators as HTML), 854 (a home piece's
+model was saved as a `blob:` URL: `BlobURLContent.fromBlob` keeps the content among the URL contents) and 855 (the final review's F1: one Enter or a double click on Finish
+imported the piece twice), in `docs/FORK.md`. The final review's F4 to F6 are fixed without a number (resources released, an error not stopping the closing tasks, a drop
+swallowed: ruling IW-FW calls them minors).
+
+### Figures
+
+`npm test` 6 094 tests, coverage record 293 files, `npm run e2e` 135 tests in 25 files, `sh3djs/dist` 532 files and 11 766 574 bytes, 13 page `.js` files left (after the
+fix wave; 6 093, 131 in 24 and 11 765 345 bytes before it).
+The wizard's e2e: `import-furniture.spec.ts` (3 tests, 18.9 s), `import-furniture-catalog.spec.ts` (2, 12.7 s), `import-furniture-kept.spec.ts` (1, 13.1 s),
+`import-furniture-once.spec.ts` (3, 13.4 s; the fix wave's). In the unit suites
+`ImportedFurniture.ts` is at 100 % lines, branches and functions; `WizardController`, `FurnitureCatalogController` and `RecordedUserPreferences` carry the new cases, each citing its Java line.
+
+### The deferred minors
+
+Open, none blocking, listed for the owner (the ledger's `minor (deferred)` lines):
+- Task 1: `hasEdgeColorMaterial` repeats `ModelManager`'s walk (Java uses `getMaterials`); a `map_Kd` line with options and a spaced file name is a loader limit (the spec says so
+  now); two plain-object lookups would be safer with `Object.create(null)`; the old rotation is inverted in doubles where Java uses floats; the `ImportedFurniture` tests were
+  written after the code (no red run).
+- Task 2: a stills `getSnapshot` poll may run up to 5 s after the dispose (its result is discarded); no test checks what the three views or the icon show; no e2e clicks the
+  dialog's own close button (the code path is Cancel's).
+- Task 3: the own-click no-scroll has no test; `scrollPending` is not reset when the selection empties or no rebuild follows; no check that Modify turns off again when the
+  selection returns to a piece that cannot be modified.
+- Task 4: the null-on-bad-number departures from Java are documented in the code, the spec and `docs/FORK.md`; only the kept spec restores `userPreferences.json` (none leaves it
+  behind today); furniture upload retries are not counted (the code is shared with the textures'). Since the fix wave the catalogue spec restores it too.
+- Final review: F8, Modify leaves the old icon's upload in `data/` (Java's `deleteObsoleteContent` removes unused files; the textures leave theirs the same way), left by
+  ruling IW-F8 for Step 2's storage.
+
+### For the owner
+
+1. Imported catalogue furniture is kept across reloads in server mode (as imported textures are); in local-file mode neither is kept.
+2. Deleting an imported catalogue piece is not reachable from the page; a small later step (a Delete entry in the catalogue popup, with Java's confirmation) if you want it.
+3. The converted ZIPs import as they are: the name offered is the ZIP's file name without `.zip` (rename it in the attributes step), the category "User", the size the model's, in
+   centimetres.
+4. The wizard's layout follows the existing dialogs; its look moves with the later restyle.
+5. Nothing is merged: the branch holds the work and waits for your yes; `main` has been merged into it twice already, so the merge back should touch `sh3djs/dist` and the records only.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

@@ -5,10 +5,11 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { crc32, deflateSync, inflateRawSync } from 'node:zlib';
+import { crc32, deflateSync } from 'node:zlib';
 import { DEV_PORT } from './support/constants';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { fixtureBytes } from './support/home-fixture';
+import { makeZip, zipEntries } from './support/zip';
 
 interface PageHome {
   getName(): string | null;
@@ -95,31 +96,6 @@ test.afterEach(async () => {
   expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
-/** The entries of a zip file (stored or deflated), from its central directory. */
-function zipEntries(zip: Buffer): Map<string, Buffer> {
-  const end = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (end < 0) {
-    throw new Error('not a zip file: no end of central directory');
-  }
-  const entries = new Map<string, Buffer>();
-  const count = zip.readUInt16LE(end + 10);
-  let offset = zip.readUInt32LE(end + 16);
-  for (let i = 0; i < count; i++) {
-    const method = zip.readUInt16LE(offset + 10);
-    const compressedSize = zip.readUInt32LE(offset + 20);
-    const nameLength = zip.readUInt16LE(offset + 28);
-    const extraLength = zip.readUInt16LE(offset + 30);
-    const commentLength = zip.readUInt16LE(offset + 32);
-    const localHeader = zip.readUInt32LE(offset + 42);
-    const name = zip.toString('utf8', offset + 46, offset + 46 + nameLength);
-    const dataStart = localHeader + 30 + zip.readUInt16LE(localHeader + 26) + zip.readUInt16LE(localHeader + 28);
-    const data = zip.subarray(dataStart, dataStart + compressedSize);
-    entries.set(name, method === 8 ? inflateRawSync(data) : data);
-    offset += 46 + nameLength + extraLength + commentLength;
-  }
-  return entries;
-}
-
 function openDialog(extraClass = ''): Locator {
   return page.locator(`.dialog-container${extraClass}.visible:not(.closing)`);
 }
@@ -155,20 +131,21 @@ async function saveDownload(download: import('@playwright/test').Download, name:
   return fs.readFileSync(target);
 }
 
-test('the toolbar has the four buttons after the file buttons, each with a tooltip', async () => {
+test('the toolbar has the five buttons after the file buttons, each with a tooltip', async () => {
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   const ids = await page.locator('#home-pane-toolbar button').evaluateAll((buttons) => buttons.map((b) => b.id));
-  expect(ids.slice(0, 8)).toEqual([
+  expect(ids.slice(0, 9)).toEqual([
     'toolbar-button-NEW_HOME', 'toolbar-button-OPEN', 'toolbar-button-SAVE', 'toolbar-button-SAVE_AS',
-    'toolbar-button-OPEN_FROM_COMPUTER', 'toolbar-button-SAVE_TO_COMPUTER', 'toolbar-button-IMPORT_TEXTURE', 'toolbar-button-EXPORT_TO_CSV',
+    'toolbar-button-OPEN_FROM_COMPUTER', 'toolbar-button-SAVE_TO_COMPUTER', 'toolbar-button-IMPORT_TEXTURE',
+    'toolbar-button-IMPORT_FURNITURE', 'toolbar-button-EXPORT_TO_CSV',
   ]);
   const titles = await page.locator('#home-pane-toolbar button').evaluateAll(
-    (buttons) => buttons.slice(4, 8).map((b) => b instanceof HTMLButtonElement ? [b.title, b.disabled, b.style.backgroundImage] : []));
+    (buttons) => buttons.slice(4, 9).map((b) => b instanceof HTMLButtonElement ? [b.title, b.disabled, b.style.backgroundImage] : []));
   expect(titles.map((t) => t[0])).toEqual([
     'Open a home file from this computer (.sh3d, .sh3x)', 'Download the home as a .sh3d file with all its contents',
-    'Import texture', 'Export to CSV format',
+    'Import texture', 'Import furniture', 'Export to CSV format',
   ]);
   for (const [, disabled, icon] of titles) {
     expect(disabled).toBe(false);
@@ -336,46 +313,6 @@ test('the error message shows a hostile file name as text, not as HTML', async (
   await dialog.locator('.dialog-cancel-button').click();
   await expectNoDialog();
 });
-
-/** A zip with stored entries (what a Sweet Home 3D file needs: Home.xml and the contents it names). */
-function makeZip(entries: { name: string; data: Buffer }[]): Buffer {
-  const locals: Buffer[] = [];
-  const centrals: Buffer[] = [];
-  let offset = 0;
-  for (const { name, data } of entries) {
-    const nameBytes = Buffer.from(name, 'utf8');
-    const header = Buffer.alloc(30);
-    header.writeUInt32LE(0x04034b50, 0);
-    header.writeUInt16LE(20, 4);
-    header.writeUInt16LE(0x0800, 6);
-    header.writeUInt32LE(crc32(data), 14);
-    header.writeUInt32LE(data.length, 18);
-    header.writeUInt32LE(data.length, 22);
-    header.writeUInt16LE(nameBytes.length, 26);
-    const local = Buffer.concat([header, nameBytes, data]);
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt32LE(crc32(data), 16);
-    central.writeUInt32LE(data.length, 20);
-    central.writeUInt32LE(data.length, 24);
-    central.writeUInt16LE(nameBytes.length, 28);
-    central.writeUInt32LE(offset, 42);
-    centrals.push(Buffer.concat([central, nameBytes]));
-    locals.push(local);
-    offset += local.length;
-  }
-  const directory = Buffer.concat(centrals);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(directory.length, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...locals, directory, end]);
-}
 
 /** A small PNG (a flat colour), to tell two images apart byte for byte. */
 function pngOf(size: number, [r, g, b]: [number, number, number]): Buffer {

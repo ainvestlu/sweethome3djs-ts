@@ -265,16 +265,16 @@
   },
   "sh3djs/src/RecordedUserPreferences.ts": {
     "lines": {
-      "covered": 1007,
-      "total": 1007
+      "covered": 1229,
+      "total": 1229
     },
     "branches": {
-      "covered": 228,
-      "total": 228
+      "covered": 295,
+      "total": 295
     },
     "functions": {
-      "covered": 57,
-      "total": 57
+      "covered": 68,
+      "total": 68
     },
     "setAside": {
       "branches": {
@@ -368,8 +368,8 @@
       "total": 1056
     },
     "branches": {
-      "covered": 182,
-      "total": 182
+      "covered": 183,
+      "total": 183
     },
     "functions": {
       "covered": 93,
@@ -4163,8 +4163,8 @@
       "total": 180
     },
     "branches": {
-      "covered": 78,
-      "total": 78
+      "covered": 80,
+      "total": 80
     },
     "functions": {
       "covered": 9,
@@ -6535,12 +6535,12 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
     "lines": {
-      "covered": 265,
-      "total": 265
+      "covered": 277,
+      "total": 277
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 48,
+      "total": 49
     },
     "functions": {
       "covered": 19,
@@ -7690,16 +7690,16 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 340,
-      "total": 340
+      "covered": 377,
+      "total": 377
     },
     "branches": {
-      "covered": 59,
-      "total": 60
+      "covered": 65,
+      "total": 66
     },
     "functions": {
-      "covered": 39,
-      "total": 39
+      "covered": 41,
+      "total": 41
     },
     "setAside": {
       "branches": {
@@ -9047,8 +9047,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 525,
-      "total": 526
+      "covered": 526,
+      "total": 527
     },
     "functions": {
       "covered": 97,
@@ -9231,6 +9231,39 @@
     },
     "emitted": {
       "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/ImportedFurniture.ts": {
+    "lines": {
+      "covered": 408,
+      "total": 408
+    },
+    "branches": {
+      "covered": 138,
+      "total": 138
+    },
+    "functions": {
+      "covered": 24,
+      "total": 24
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
       "namespaceMerge": 0
     },
     "leftovers": {

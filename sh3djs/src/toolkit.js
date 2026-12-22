@@ -505,6 +505,7 @@ function JSWizardDialog(preferences, controller, title, behavior) {
   this.getHTMLElement().classList.add("wizard-dialog");
 
   this.controller = controller;
+  this.closed = false;
   this.stepIconPanel = this.findElement("[stepIcon]");
   this.stepViewPanel = this.findElement("[stepView]");
 
@@ -515,6 +516,18 @@ function JSWizardDialog(preferences, controller, title, behavior) {
 
   this.registerEventListener(this.cancelButton, "click", function(ev) {
       dialog.cancel();
+    });
+  // A file dropped on the dialog outside a drop zone of its steps is not opened or downloaded by the browser (the zones cancel the event first)
+  this.registerEventListener(this.getHTMLElement(), "dragover", function(ev) {
+      if (!ev.defaultPrevented) {
+        ev.preventDefault();
+        if (ev.dataTransfer != null) {
+          ev.dataTransfer.dropEffect = "none";
+        }
+      }
+    });
+  this.registerEventListener(this.getHTMLElement(), "drop", function(ev) {
+      ev.preventDefault();
     });
 
   this.backButton.disabled = !controller.isBackStepEnabled();
@@ -532,10 +545,16 @@ function JSWizardDialog(preferences, controller, title, behavior) {
       dialog.updateNextButtonText();
     });
 
+  // Once the dialog is closing (it fades out for 500 ms, still clickable), its buttons do nothing: a double click or Enter on Finish finishes once
   this.registerEventListener(this.backButton, "click", function(ev) {
-      controller.goBackToPreviousStep();
+      if (!dialog.closed) {
+        controller.goBackToPreviousStep();
+      }
     });
   this.registerEventListener(this.nextButton, "click", function(ev) {
+      if (dialog.closed) {
+        return;
+      }
       if (controller.isLastStep()) {
         controller.finish();
         if (dialog != null) {
@@ -562,6 +581,21 @@ function JSWizardDialog(preferences, controller, title, behavior) {
 }
 JSWizardDialog.prototype = Object.create(JSDialog.prototype);
 JSWizardDialog.prototype.constructor = JSWizardDialog;
+
+/**
+ * Closes the dialog (Finish, Cancel, the close button and Escape), then tells the controller its view is closed.
+ */
+JSWizardDialog.prototype.close = function() {
+  if (this.closed) {
+    // Closed once: the controller's closing tasks ran then
+    return;
+  }
+  this.closed = true;
+  JSDialog.prototype.close.call(this);
+  if (typeof this.controller.viewClosed === "function") {
+    this.controller.viewClosed();
+  }
+}
 
 /**
  * Append dialog buttons to given panel
@@ -1113,9 +1147,17 @@ if (!JSPopupMenu.globalCloserRegistered) {
           JSPopupMenu.closeOpenedMenu();
         }
       } else if (ev.keyCode == 13 && JSDialog.getTopMostDialog() != null) {
-        var defaultCapableButton = JSDialog.getTopMostDialog().findElement(".default-capable");
-        if (defaultCapableButton != null) {
-          defaultCapableButton.click();
+        var topMostDialog = JSDialog.getTopMostDialog();
+        if (ev.target instanceof HTMLButtonElement) {
+          // Enter means the default button: the browser's own activation of the focused button would click it (or another one) once more
+          ev.preventDefault();
+        }
+        // A closing dialog (fading out for 500 ms) has been answered already
+        if (!topMostDialog.getHTMLElement().classList.contains("closing")) {
+          var defaultCapableButton = topMostDialog.findElement(".default-capable");
+          if (defaultCapableButton != null) {
+            defaultCapableButton.click();
+          }
         }
       }
     });

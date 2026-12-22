@@ -191,3 +191,55 @@ test('The wizard controllers (WizardController\'s methods) throw Java\'s NullPoi
   assert.deepEqual(t.lines.filter((line) => !line.startsWith('F ')),
     javaActLines('NPL controllers', 'choice', (name) => /^(BackgroundImage|ImportedTexture|ImportedFurniture)WizardController (add|remove)$/.test(name)));
 });
+
+// afterViewClosed and viewClosed have no Java counterpart: Java's displayView blocks until the wizard is closed, so the code after it runs
+// then. The browser's returns at once; the wizard's dialog calls viewClosed when it closes (spec 2026-12-22-import-wizard-design.md, section 5).
+test('WizardController.afterViewClosed(task) queues a task that viewClosed() runs once, in order, and forgets (spec section 5)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  const log = [];
+  controller.viewClosed(); // nothing queued: nothing runs, no error
+  controller.afterViewClosed(() => log.push('first'));
+  controller.afterViewClosed(() => log.push('second'));
+  assert.deepEqual(log, []); // queued only
+  controller.viewClosed();
+  assert.deepEqual(log, ['first', 'second']);
+  controller.viewClosed(); // forgotten: a second close runs none
+  assert.deepEqual(log, ['first', 'second']);
+  controller.afterViewClosed(() => log.push('third')); // a later task is kept for the next close
+  controller.viewClosed();
+  assert.deepEqual(log, ['first', 'second', 'third']);
+});
+
+test('WizardController.viewClosed() runs every task even when one throws, then throws the first error; the queue is forgotten (spec section 5)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  const log = [];
+  const first = new Error('first');
+  controller.afterViewClosed(() => log.push('a'));
+  controller.afterViewClosed(() => { log.push('b'); throw first; });
+  controller.afterViewClosed(() => log.push('c'));
+  controller.afterViewClosed(() => { log.push('d'); throw new Error('second'); });
+  controller.afterViewClosed(() => log.push('e'));
+  // The catalogue's selection task comes before the steps view's disposal: an error in the first must not keep the second from running
+  assert.throws(() => controller.viewClosed(), (error) => error === first);
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e']);
+  controller.viewClosed(); // forgotten, the throwing ones too
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e']);
+  // A task that throws something that is not an Error (undefined included) is rethrown as it is
+  controller.afterViewClosed(() => { throw undefined; });
+  controller.afterViewClosed(() => log.push('f'));
+  assert.throws(() => controller.viewClosed(), (error) => error === undefined);
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e', 'f']);
+});
+
+test('WizardController.viewClosed() runs a task queued by a task of the same close at the next close, not in this one (spec section 5)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  const log = [];
+  controller.afterViewClosed(() => {
+    log.push('outer');
+    controller.afterViewClosed(() => log.push('inner'));
+  });
+  controller.viewClosed();
+  assert.deepEqual(log, ['outer']);
+  controller.viewClosed();
+  assert.deepEqual(log, ['outer', 'inner']);
+});

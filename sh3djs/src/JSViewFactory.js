@@ -746,8 +746,1043 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
   return new BackgroundImageWizardStepsView();
 }
 
-JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece, modelName, importHomePiece, preferences, importedFurnitureWizardController) {
-  return null;
+/**
+ * Returns the steps view of the wizard that imports a piece of furniture (docs/superpowers/specs/2026-12-22-import-wizard-design.md, section 3).
+ * @param {CatalogPieceOfFurniture} piece  the catalog piece to modify, or <code>null</code> to import a new one
+ * @param {string} modelName  the name of a model given to the wizard, if any
+ * @param {boolean} importHomePiece  <code>true</code> when the piece goes to the home (its category is then optional)
+ * @param {UserPreferences} preferences
+ * @param {ImportedFurnitureWizardController} controller
+ * @return {JSComponent} a view with <code>getIcon()</code>
+ */
+JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece, modelName, importHomePiece, preferences, controller) {
+  var MODEL_FILES_ACCEPT = ".obj,.dae,.3ds,.zip,.kmz,.mtl,.png,.jpg,.jpeg,.gif,.bmp";
+  var LIVE_PREVIEW_SIZE = 256;
+  var STILL_SIZE = 128;
+  var ICON_SIZE = 128;
+  var REPEAT_DELAY = 250;
+  var REPEAT_PERIOD = 40;
+  var CATEGORIES_LIST_ID = "imported-furniture-categories";
+  var IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  var DEFAULT_ICON_YAW = Math.PI / 8;
+  var DEFAULT_ICON_PITCH = -Math.PI / 16;
+  var STEP = ImportedFurnitureWizardController.Step;
+
+  function ImportedFurnitureWizardStepsView() {
+    JSComponent.call(this, preferences,
+          "<div modelStep>"
+        + "  <div description modelChoiceLabel>@{ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text}</div>"
+        + "  <div class='buttons'>"
+        + "    <button type='button' modelChoiceButton>@{ImportedFurnitureWizardStepsPanel.modelChoiceButton.text}</button>"
+        + "    <input type='file' modelFile multiple hidden accept='" + MODEL_FILES_ACCEPT + "' />"
+        + "  </div>"
+        + "  <div modelChoiceError hidden></div>"
+        + "  <div previewSlot></div>"
+        + "</div>"
+        + "<div rotationStep>"
+        + "  <div description>@{ImportedFurnitureWizardStepsPanel.orientationLabel.text}</div>"
+        + "  <div orientation>"
+        + "    <div perspective>"
+        + "      <div previewSlot></div>"
+        + "      <div>@{ImportedFurnitureWizardStepsPanel.perspectiveViewLabel.text}</div>"
+        + "      <div class='buttons'>"
+        + "        <button type='button' turnLeft></button>"
+        + "        <button type='button' turnRight></button>"
+        + "        <button type='button' turnUp></button>"
+        + "        <button type='button' turnDown></button>"
+        + "        <button type='button' defaultOrientation></button>"
+        + "      </div>"
+        + "    </div>"
+        + "    <div views>"
+        + "      <div><img frontView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.frontViewLabel.text}</div></div>"
+        + "      <div><img sideView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.sideViewLabel.text}</div></div>"
+        + "      <div><img topView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.topViewLabel.text}</div></div>"
+        + "    </div>"
+        + "  </div>"
+        + "  <div description>@{ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text}</div>"
+        + "  <div options>"
+        + "    <label><input type='checkbox' backFaceShown /> @{ImportedFurnitureWizardStepsPanel.backFaceShownCheckBox.text}</label>"
+        + "    <label><input type='checkbox' edgeColorMaterialHidden /> @{ImportedFurnitureWizardStepsPanel.edgeColorMaterialHiddenCheckBox.text}</label>"
+        + "  </div>"
+        + "</div>"
+        + "<div attributesStep>"
+        + "  <div description>@{ImportedFurnitureWizardStepsPanel.attributesLabel.text}</div>"
+        + "  <div form>"
+        + "    <div previewSlot></div>"
+        + "    <div>@{ImportedFurnitureWizardStepsPanel.nameLabel.text}</div>"
+        + "    <div><input type='text' pieceName /></div>"
+        + (importHomePiece
+              ? "    <div></div>"
+              + "    <div><label><input type='checkbox' addToCatalog /> @{ImportedFurnitureWizardStepsPanel.addToCatalogCheckBox.text}</label></div>"
+              : "")
+        + "    <div>@{ImportedFurnitureWizardStepsPanel.categoryLabel.text}</div>"
+        + "    <div><input type='text' category list='" + CATEGORIES_LIST_ID + "' /><datalist id='" + CATEGORIES_LIST_ID + "'></datalist></div>"
+        + "    <div>@{ImportedFurnitureWizardStepsPanel.creatorLabel.text}</div>"
+        + "    <div><input type='text' creator /></div>"
+        + "    <div widthLabel></div>"
+        + "    <div><span width></span></div>"
+        + "    <div depthLabel></div>"
+        + "    <div><span depth></span></div>"
+        + "    <div heightLabel></div>"
+        + "    <div><span height></span></div>"
+        + "    <div elevationLabel></div>"
+        + "    <div><span elevation></span></div>"
+        + "    <div></div>"
+        + "    <div><label><input type='checkbox' keepProportions /> @{ImportedFurnitureWizardStepsPanel.keepProportionsCheckBox.text}</label></div>"
+        + "    <div></div>"
+        + "    <div><label><input type='checkbox' movable /> @{ImportedFurnitureWizardStepsPanel.movableCheckBox.text}</label></div>"
+        + "    <div></div>"
+        + "    <div><label><input type='checkbox' doorOrWindow /> @{ImportedFurnitureWizardStepsPanel.doorOrWindowCheckBox.text}</label></div>"
+        + "    <div></div>"
+        + "    <div><label><input type='checkbox' staircase /> @{ImportedFurnitureWizardStepsPanel.staircaseCheckBox.text}</label></div>"
+        + "    <div>@{ImportedFurnitureWizardStepsPanel.colorLabel.text}</div>"
+        + "    <div><span colorButton></span> <button type='button' clearColor>@{ImportedFurnitureWizardStepsPanel.clearColorButton.text}</button></div>"
+        + "  </div>"
+        + "</div>"
+        + "<div iconStep>"
+        + "  <div description>@{ImportedFurnitureWizardStepsPanel.iconLabel.text}</div>"
+        + "  <div iconBox><canvas iconPreview width='" + ICON_SIZE + "' height='" + ICON_SIZE + "'></canvas></div>"
+        + "</div>");
+
+    this.controller = controller;
+    this.getHTMLElement().classList.add("imported-furniture-wizard");
+    // The model read by the wizard (a Node3D, to compute the size of a turned model), its content and the token of the last reading
+    this.modelNode = null;
+    this.modelContent = null;
+    this.readToken = 0;
+    this.disposed = false;
+    // The ZIPs this wizard made from the chosen files ({archiveURL, content, loading}), and the model the finished piece was made with:
+    // the ZIP of a model nobody uses is released (blob URL revoked, URL contents and caches emptied), the finished piece's is kept
+    this.ownArchives = [];
+    this.keptModel = null;
+    // The previews, made when they are first needed: a WebGL context each
+    this.livePreview = null;
+    this.stillsPreview = null;
+    this.stillsModel = null;
+    this.stillsGeneration = 0;
+    this.stillsTimer = null;
+    this.iconPreview = null;
+    this.horizontalAngle = 0;
+    this.verticalAngle = 0;
+    this.turnButtons = [];
+    this.repeatStoppers = [];
+
+    this.initComponents();
+
+    var component = this;
+    this.registerPropertyChangeListener(controller, "STEP", function(ev) {
+        component.updateStep();
+      });
+    // The previews and their WebGL contexts go with the dialog, however it is closed
+    controller.afterViewClosed(function() {
+        component.dispose();
+      });
+    this.updateStep();
+    if (piece != null) {
+      this.readPiece(piece);
+    }
+  }
+  ImportedFurnitureWizardStepsView.prototype = Object.create(JSComponent.prototype);
+  ImportedFurnitureWizardStepsView.prototype.constructor = ImportedFurnitureWizardStepsView;
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.initComponents = function() {
+    var component = this;
+    this.modelStepPanel = this.findElement("[modelStep]");
+    this.rotationStepPanel = this.findElement("[rotationStep]");
+    this.attributesStepPanel = this.findElement("[attributesStep]");
+    this.iconStepPanel = this.findElement("[iconStep]");
+
+    // Model step
+    this.modelChoiceButton = this.findElement("button[modelChoiceButton]");
+    this.modelFileInput = this.findElement("input[modelFile]");
+    this.modelChoiceLabel = this.findElement("[modelChoiceLabel]");
+    this.modelChoiceError = this.findElement("[modelChoiceError]");
+    if (piece != null) {
+      this.setModelChangeTexts();
+    }
+    this.registerEventListener(this.modelChoiceButton, "click", function(ev) {
+        component.modelFileInput.click();
+      });
+    this.registerEventListener(this.modelFileInput, "input", function(ev) {
+        var files = component.modelFileInput.files;
+        if (files != null && files.length > 0) {
+          component.readFiles(files);
+        }
+        // The same files may be chosen again
+        component.modelFileInput.value = "";
+      });
+    var modelSlot = this.findElement("[modelStep] [previewSlot]");
+    this.registerEventListener(modelSlot, "dragover", function(ev) {
+        ev.preventDefault();
+      });
+    this.registerEventListener(modelSlot, "drop", function(ev) {
+        ev.preventDefault();
+        if (ev.dataTransfer != null && ev.dataTransfer.files.length > 0) {
+          component.readFiles(ev.dataTransfer.files);
+        }
+      });
+
+    // The live preview, in the slot of the current step
+    var liveCanvas = document.createElement("canvas");
+    liveCanvas.width = LIVE_PREVIEW_SIZE;
+    liveCanvas.height = LIVE_PREVIEW_SIZE;
+    this.liveCanvas = liveCanvas;
+    this.livePreview = new ModelPreviewComponent(liveCanvas, true, false);
+    modelSlot.appendChild(liveCanvas);
+
+    // Rotation step
+    var turnButtons = [
+        ["button[turnLeft]", "TURN_LEFT", "Y", -90],
+        ["button[turnRight]", "TURN_RIGHT", "Y", 90],
+        ["button[turnUp]", "TURN_UP", "X", -90],
+        ["button[turnDown]", "TURN_DOWN", "X", 90]];
+    for (var i = 0; i < turnButtons.length; i++) {
+      var button = this.findElement(turnButtons[i][0]);
+      this.setButtonIcon(button, "ImportedFurnitureWizardStepsPanel." + turnButtons[i][1] + ".SmallIcon");
+      this.bindTurnButton(button, turnButtons[i][2], turnButtons[i][3]);
+      this.turnButtons.push({button: button, title: button.title});
+    }
+    this.defaultOrientationButton = this.findElement("button[defaultOrientation]");
+    this.setButtonIcon(this.defaultOrientationButton, "ImportedFurnitureWizardStepsPanel.DEFAULT_ORIENTATION.SmallIcon");
+    this.defaultOrientationButton.title = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "DEFAULT_ORIENTATION.ShortDescription");
+    this.registerEventListener(this.defaultOrientationButton, "click", function(ev) {
+        component.resetOrientation();
+      });
+    this.frontView = this.findElement("img[frontView]");
+    this.sideView = this.findElement("img[sideView]");
+    this.topView = this.findElement("img[topView]");
+    this.backFaceShownCheckBox = this.findElement("input[backFaceShown]");
+    this.edgeColorMaterialHiddenCheckBox = this.findElement("input[edgeColorMaterialHidden]");
+    this.edgeColorMaterialHiddenCheckBox.disabled = true;
+    this.registerEventListener(this.backFaceShownCheckBox, "change", function(ev) {
+        controller.setBackFaceShown(component.backFaceShownCheckBox.checked);
+      });
+    this.registerEventListener(this.edgeColorMaterialHiddenCheckBox, "change", function(ev) {
+        controller.setEdgeColorMaterialHidden(component.edgeColorMaterialHiddenCheckBox.checked);
+      });
+    this.registerPropertyChangeListener(controller, "BACK_FACE_SHOWN", function(ev) {
+        component.backFaceShownCheckBox.checked = controller.isBackFaceShown();
+        component.modelAppearanceChanged();
+      });
+    this.registerPropertyChangeListener(controller, "EDGE_COLOR_MATERIAL_HIDDEN", function(ev) {
+        component.edgeColorMaterialHiddenCheckBox.checked = controller.isEdgeColorMaterialHidden();
+        component.modelAppearanceChanged();
+      });
+    this.registerPropertyChangeListener(controller, "MODEL_ROTATION", function(ev) {
+        component.modelRotationChanged();
+      });
+
+    // Attributes step
+    this.initAttributes();
+
+    // Icon step
+    this.iconCanvas = this.findElement("canvas[iconPreview]");
+    var writeIconView = function(ev) {
+        component.writeIconView();
+      };
+    // The wheel listener of the icon preview is registered after this one: it zooms after it, so the zoom is read on the next task
+    this.registerEventListener(this.iconCanvas, "wheel", function(ev) {
+        setTimeout(writeIconView, 0);
+      });
+    this.registerEventListener(this.iconCanvas, "pointerup", writeIconView);
+    // A drag may end out of the canvas
+    this.registerEventListener(window, "pointerup", writeIconView);
+  }
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.initAttributes = function() {
+    var component = this;
+    var unit = preferences.getLengthUnit();
+    var unitName = unit.getName();
+    this.nameInput = this.findElement("input[pieceName]");
+    this.addToCatalogCheckBox = this.findElement("input[addToCatalog]");
+    this.categoryInput = this.findElement("input[category]");
+    this.creatorInput = this.findElement("input[creator]");
+    this.keepProportionsCheckBox = this.findElement("input[keepProportions]");
+    this.movableCheckBox = this.findElement("input[movable]");
+    this.doorOrWindowCheckBox = this.findElement("input[doorOrWindow]");
+    this.staircaseCheckBox = this.findElement("input[staircase]");
+
+    var labels = [["[widthLabel]", "widthLabel.text"], ["[depthLabel]", "depthLabel.text"],
+                  ["[heightLabel]", "heightLabel.text"], ["[elevationLabel]", "elevationLabel.text"]];
+    for (var i = 0; i < labels.length; i++) {
+      this.findElement(labels[i][0]).textContent = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", labels[i][1], [unitName]);
+    }
+    var createSpinner = function(selector, minimum, maximum) {
+        return new JSSpinner(preferences, component.findElement(selector),
+            {
+              format: unit.getFormat(),
+              minimum: minimum,
+              maximum: maximum,
+              stepSize: unit.getStepSize()
+            });
+      };
+    this.widthSpinner = createSpinner("span[width]", unit.getMinimumLength(), unit.getMaximumLength());
+    this.depthSpinner = createSpinner("span[depth]", unit.getMinimumLength(), unit.getMaximumLength());
+    this.heightSpinner = createSpinner("span[height]", unit.getMinimumLength(), unit.getMaximumLength());
+    this.elevationSpinner = createSpinner("span[elevation]", 0, unit.getMaximumElevation());
+
+    // The categories of the catalog, and the one of the user
+    var categoriesList = this.findElement("datalist");
+    var catalog = preferences.getFurnitureCatalog();
+    var categories = catalog.getCategories();
+    var userCategoryName = this.getUserCategoryName();
+    var names = [];
+    for (var i = 0; i < categories.length; i++) {
+      names.push(categories[i].getName());
+    }
+    if (names.indexOf(userCategoryName) < 0) {
+      names.push(userCategoryName);
+    }
+    for (var i = 0; i < names.length; i++) {
+      var option = document.createElement("option");
+      option.value = names[i];
+      categoriesList.appendChild(option);
+    }
+
+    // The name, the creator and the category are text of the user: set as values
+    this.registerEventListener(this.nameInput, "input", function(ev) {
+        controller.setName(component.nameInput.value.trim());
+      });
+    this.registerPropertyChangeListener(controller, "NAME", function(ev) {
+        var name = controller.getName();
+        if (component.nameInput.value.trim() != (name == null ? "" : name)) {
+          component.nameInput.value = name == null ? "" : name;
+        }
+      });
+    this.registerEventListener(this.creatorInput, "input", function(ev) {
+        var creator = component.creatorInput.value.trim();
+        controller.setCreator(creator.length > 0 ? creator : null);
+      });
+    this.registerPropertyChangeListener(controller, "CREATOR", function(ev) {
+        var creator = controller.getCreator();
+        if (component.creatorInput.value.trim() != (creator == null ? "" : creator)) {
+          component.creatorInput.value = creator == null ? "" : creator;
+        }
+      });
+    this.registerEventListener(this.categoryInput, "input", function(ev) {
+        component.categoryTyped();
+      });
+    this.registerPropertyChangeListener(controller, "CATEGORY", function(ev) {
+        var category = controller.getCategory();
+        var name = category == null ? "" : category.getName();
+        if (component.categoryInput.value.trim() != name) {
+          component.categoryInput.value = name;
+        }
+      });
+    if (this.addToCatalogCheckBox != null) {
+      this.categoryInput.disabled = true;
+      this.registerEventListener(this.addToCatalogCheckBox, "change", function(ev) {
+          component.categoryInput.disabled = !component.addToCatalogCheckBox.checked;
+          if (component.addToCatalogCheckBox.checked) {
+            if (component.categoryInput.value.trim().length == 0) {
+              component.categoryInput.value = userCategoryName;
+            }
+            component.categoryTyped();
+          } else {
+            controller.setCategory(null);
+          }
+        });
+    }
+
+    // The sizes follow the spinners and the controller
+    var bindSpinner = function(spinner, property, getter, setter) {
+        component.registerEventListener(spinner, "input", function(ev) {
+            var value = spinner.getValue();
+            if (value != null && !isNaN(value)) {
+              setter.call(controller, value);
+            }
+          });
+        component.registerPropertyChangeListener(controller, property, function(ev) {
+            var value = getter.call(controller);
+            if (spinner.getMinimum() != null && value < spinner.getMinimum()) {
+              spinner.setMinimum(value);
+            }
+            spinner.setValue(value);
+          });
+      };
+    bindSpinner(this.widthSpinner, "WIDTH", controller.getWidth, controller.setWidth);
+    bindSpinner(this.depthSpinner, "DEPTH", controller.getDepth, controller.setDepth);
+    bindSpinner(this.heightSpinner, "HEIGHT", controller.getHeight, controller.setHeight);
+    bindSpinner(this.elevationSpinner, "ELEVATION", controller.getElevation, controller.setElevation);
+
+    var bindCheckBox = function(checkBox, property, isChecked, setChecked) {
+        component.registerEventListener(checkBox, "change", function(ev) {
+            setChecked(checkBox.checked);
+          });
+        component.registerPropertyChangeListener(controller, property, function(ev) {
+            checkBox.checked = isChecked();
+            component.updateMovableEnabled();
+          });
+      };
+    bindCheckBox(this.keepProportionsCheckBox, "PROPORTIONAL", function() { return controller.isProportional(); },
+        function(checked) { controller.setProportional(checked); });
+    bindCheckBox(this.movableCheckBox, "MOVABLE", function() { return controller.isMovable(); },
+        function(checked) { controller.setMovable(checked); });
+    bindCheckBox(this.doorOrWindowCheckBox, "DOOR_OR_WINDOW", function() { return controller.isDoorOrWindow(); },
+        function(checked) { controller.setDoorOrWindow(checked); });
+    bindCheckBox(this.staircaseCheckBox, "STAIRCASE_CUT_OUT_SHAPE", function() { return controller.getStaircaseCutOutShape() != null; },
+        function(checked) { controller.setStaircaseCutOutShape(checked ? PieceOfFurniture.DEFAULT_CUT_OUT_SHAPE : null); });
+    this.updateMovableEnabled();
+
+    // The color
+    this.colorButton = new ColorButton(preferences,
+        {
+          colorChanged: function(color) {
+            controller.setColor(color);
+          }
+        });
+    this.colorButton.setColorDialogTitle(this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "colorDialog.title"));
+    var colorCell = this.findElement("span[colorButton]");
+    colorCell.appendChild(this.colorButton.getHTMLElement());
+    this.registerEventListener(this.findElement("button[clearColor]"), "click", function(ev) {
+        controller.setColor(null);
+      });
+    this.registerPropertyChangeListener(controller, "COLOR", function(ev) {
+        component.colorButton.setColor(controller.getColor());
+        component.livePreview.setModelColor(controller.getColor());
+      });
+  }
+
+  /**
+   * Returns the name of the category the pieces of the user go to.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.getUserCategoryName = function() {
+    return this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "userCategory");
+  }
+
+  /**
+   * Gives the controller the category named in the category field: the catalog's, else a new one; none for an empty name.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.categoryTyped = function() {
+    var name = this.categoryInput.value.trim();
+    if (name.length > 0) {
+      this.controller.setCategory(ImportedFurniture.defaultCategory(preferences.getFurnitureCatalog(), name));
+    } else {
+      this.controller.setCategory(null);
+    }
+  }
+
+  /**
+   * A piece that is a door or window, or a staircase, is not movable.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.updateMovableEnabled = function() {
+    this.movableCheckBox.disabled = this.controller.isDoorOrWindow() || this.controller.getStaircaseCutOutShape() != null;
+  }
+
+  /**
+   * Gives <code>button</code> the icon the localization names with <code>iconKey</code>.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.setButtonIcon = function(button, iconKey) {
+    var icon = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", iconKey.substring("ImportedFurnitureWizardStepsPanel.".length));
+    button.style.backgroundImage = "url('" + (icon.indexOf("://") === -1 ? ZIPTools.getScriptFolder() + icon : icon) + "')";
+  }
+
+  /**
+   * Turns the model by <code>degrees</code> about <code>axis</code> when <code>button</code> is clicked (1 degree with the Shift key),
+   * and again, every 40 ms after 250 ms, while the Shift key is down and the button pressed.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.bindTurnButton = function(button, axis, degrees) {
+    var component = this;
+    var delayId = null;
+    var intervalId = null;
+    var repeated = false;
+    var stop = function() {
+        clearTimeout(delayId);
+        clearInterval(intervalId);
+        delayId = null;
+        intervalId = null;
+      };
+    this.repeatStoppers.push(stop);
+    var step = function(shift) {
+        component.turnModel(axis, shift ? (degrees < 0 ? -1 : 1) : degrees, button);
+      };
+    this.registerEventListener(button, "pointerdown", function(ev) {
+        repeated = false;
+        stop();
+        if (ev.shiftKey) {
+          delayId = setTimeout(function() {
+              repeated = true;
+              step(true);
+              intervalId = setInterval(function() {
+                  step(true);
+                }, REPEAT_PERIOD);
+            }, REPEAT_DELAY);
+        }
+      });
+    this.registerEventListener(button, "pointerup", stop);
+    this.registerEventListener(button, "pointerleave", stop);
+    this.registerEventListener(button, "click", function(ev) {
+        if (repeated) {
+          // The press already turned the model
+          repeated = false;
+        } else {
+          step(ev.shiftKey);
+        }
+      });
+  }
+
+  /**
+   * Turns the model by <code>degrees</code> about <code>axis</code>: the new rotation and the size that follows it.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.turnModel = function(axis, degrees, button) {
+    if (this.modelNode == null) {
+      return;
+    }
+    var controller = this.controller;
+    var oldRotation = controller.getModelRotation() || IDENTITY;
+    var newRotation = ImportedFurniture.turn(oldRotation, axis, degrees);
+    // As Java: the angle of the axis turned (its % keeps the sign: -90 after one turn to the left), the other one back to 0
+    if (axis == "Y") {
+      this.horizontalAngle = (this.horizontalAngle + degrees) % 360;
+      this.verticalAngle = 0;
+    } else {
+      this.verticalAngle = (this.verticalAngle + degrees) % 360;
+      this.horizontalAngle = 0;
+    }
+    this.setRotation(oldRotation, newRotation);
+    var angle = axis == "Y" ? this.horizontalAngle : this.verticalAngle;
+    button.title = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "angleTooltipFeedback", [angle]);
+  }
+
+  /**
+   * Gives the model its default orientation.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.resetOrientation = function() {
+    if (this.modelNode != null) {
+      this.setRotation(this.controller.getModelRotation() || IDENTITY, IDENTITY);
+    }
+    this.horizontalAngle = 0;
+    this.verticalAngle = 0;
+    this.resetTurnTitles();
+  }
+
+  /**
+   * Gives the four turn buttons the tooltip they had before any turn.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.resetTurnTitles = function() {
+    for (var i = 0; i < this.turnButtons.length; i++) {
+      this.turnButtons[i].button.title = this.turnButtons[i].title;
+    }
+  }
+
+  /**
+   * Changes the rotation of the model from <code>oldRotation</code> to <code>newRotation</code>, its size following it.
+   * The sizes are set first, so that whoever listens to the rotation finds the size of the turned model.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.setRotation = function(oldRotation, newRotation) {
+    var controller = this.controller;
+    var size = ImportedFurniture.sizeAfterRotation(this.modelNode, oldRotation, newRotation,
+        controller.getWidth(), controller.getHeight(), controller.getDepth());
+    if (size != null) {
+      controller.setWidth(size[0]);
+      controller.setHeight(size[1]);
+      controller.setDepth(size[2]);
+    }
+    controller.setModelRotation(newRotation);
+  }
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.getModelFlags = function() {
+    return (this.controller.isBackFaceShown() ? PieceOfFurniture.SHOW_BACK_FACE : 0)
+        | (this.controller.isEdgeColorMaterialHidden() ? PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL : 0);
+  }
+
+  /**
+   * Shows the model in the previews that are made, with the rotation, the size, the flags and the color of the controller.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.showModel = function() {
+    var controller = this.controller;
+    if (this.modelContent != null) {
+      this.livePreview.setModelColor(controller.getColor());
+      this.livePreview.setModel(this.modelContent, this.getModelFlags(), controller.getModelRotation() || IDENTITY,
+          controller.getWidth(), controller.getDepth(), controller.getHeight(),
+          function(ex) {
+            console.warn("Error loading model: " + ex);
+          });
+      this.stillsModel = null;
+      this.scheduleStills();
+    }
+  }
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.modelRotationChanged = function() {
+    var controller = this.controller;
+    if (this.modelContent != null) {
+      this.livePreview.setModelRotationAndSize(controller.getModelRotation() || IDENTITY,
+          controller.getWidth(), controller.getDepth(), controller.getHeight());
+      this.scheduleStills();
+    }
+  }
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.modelAppearanceChanged = function() {
+    if (this.modelContent != null) {
+      this.livePreview.setModelFlags(this.getModelFlags());
+      this.scheduleStills();
+    }
+  }
+
+  /**
+   * Draws again the three views of the rotation step, once the changes of the moment are all made.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.scheduleStills = function() {
+    var component = this;
+    this.stillsDirty = true;
+    if (this.stillsTimer == null && this.controller.getStep() === STEP.ROTATION) {
+      this.stillsTimer = setTimeout(function() {
+          component.stillsTimer = null;
+          component.updateStills();
+        }, 0);
+    }
+  }
+
+  /**
+   * Draws the front, side and top views of the model on the images of the rotation step, one after the other.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.updateStills = function() {
+    var controller = this.controller;
+    if (this.disposed || !this.stillsDirty || this.modelContent == null) {
+      return;
+    }
+    this.stillsDirty = false;
+    if (this.stillsPreview == null) {
+      var canvas = document.createElement("canvas");
+      canvas.width = STILL_SIZE;
+      canvas.height = STILL_SIZE;
+      // The background of the views (a canvas that is not on the page has none of its own)
+      canvas.style.backgroundColor = "rgb(229, 229, 229)";
+      this.stillsPreview = new ModelPreviewComponent(canvas, false, false);
+      this.stillsPreview.setParallelProjection(true);
+    }
+    var stills = this.stillsPreview;
+    var rotation = controller.getModelRotation() || IDENTITY;
+    if (this.stillsModel !== this.modelContent) {
+      stills.setModel(this.modelContent, this.getModelFlags(), rotation, controller.getWidth(), controller.getDepth(), controller.getHeight());
+      this.stillsModel = this.modelContent;
+    } else {
+      stills.setModelFlags(this.getModelFlags());
+      stills.setModelRotationAndSize(rotation, controller.getWidth(), controller.getDepth(), controller.getHeight());
+    }
+    var sideYaw = Locales.getDefault() == "en_US" ? -Math.PI / 2 : Math.PI / 2;
+    var views = [[this.frontView, 0, 0], [this.sideView, sideYaw, 0], [this.topView, 0, -Math.PI / 2]];
+    var generation = ++this.stillsGeneration;
+    var component = this;
+    var draw = function(index) {
+        if (index < views.length && generation === component.stillsGeneration && !component.disposed) {
+          stills.setViewYaw(views[index][1]);
+          stills.setViewPitch(views[index][2]);
+          stills.getSnapshot(function(url) {
+              if (generation === component.stillsGeneration && !component.disposed) {
+                views[index][0].src = url;
+                draw(index + 1);
+              }
+            });
+        }
+      };
+    draw(0);
+  }
+
+  /**
+   * Shows the model in the icon preview, as the controller has it, turned as the icon is.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.enterIconStep = function() {
+    var controller = this.controller;
+    if (this.iconPreview == null) {
+      this.iconPreview = new ModelPreviewComponent(this.iconCanvas, true, false);
+    }
+    if (this.modelContent != null) {
+      this.iconPreview.setModelColor(controller.getColor());
+      this.iconPreview.setModel(this.modelContent, this.getModelFlags(), controller.getModelRotation() || IDENTITY,
+          controller.getWidth(), controller.getDepth(), controller.getHeight());
+      this.iconPreview.setViewYaw(controller.getIconYaw());
+      this.iconPreview.setViewPitch(controller.getIconPitch());
+      this.iconPreview.setViewScale(controller.getIconScale());
+    }
+  }
+
+  /**
+   * Writes the angle of view and the zoom of the icon preview in the controller.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.writeIconView = function() {
+    if (this.iconPreview != null && this.controller.getStep() === STEP.ICON) {
+      this.controller.setIconYaw(this.iconPreview.getViewYaw());
+      this.controller.setIconPitch(this.iconPreview.getViewPitch());
+      this.controller.setIconScale(this.iconPreview.getViewScale());
+    }
+  }
+
+  /**
+   * Returns the content of the icon: the picture of the icon preview, as it is now.
+   * @return {Content}
+   */
+  ImportedFurnitureWizardStepsView.prototype.getIcon = function() {
+    // Only the controller's finish asks for the icon: the piece it makes keeps the current model, so its ZIP stays
+    this.keptModel = this.controller.getModel();
+    this.writeIconView();
+    // The icon sits on any colour (a catalogue, a table, the plan): its background is transparent, not the preview's grey
+    var canvas = this.iconCanvas;
+    var background = canvas.style.backgroundColor;
+    canvas.style.backgroundColor = "rgba(0, 0, 0, 0)";
+    try {
+      return ImportedFurniture.iconContent(this.iconPreview.getSnapshotNow());
+    } finally {
+      canvas.style.backgroundColor = background;
+    }
+  }
+
+  /**
+   * Shows the panel of the current step, and the preview in its slot.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.updateStep = function() {
+    var step = this.controller.getStep();
+    var panels = [[STEP.MODEL, this.modelStepPanel], [STEP.ROTATION, this.rotationStepPanel],
+                  [STEP.ATTRIBUTES, this.attributesStepPanel], [STEP.ICON, this.iconStepPanel]];
+    for (var i = 0; i < panels.length; i++) {
+      panels[i][1].style.display = panels[i][0] === step ? "block" : "none";
+    }
+    if (step !== STEP.MODEL) {
+      this.livePreview.stopRotationAnimation();
+    }
+    if (step === STEP.MODEL || step === STEP.ROTATION || step === STEP.ATTRIBUTES) {
+      var panel = step === STEP.MODEL ? this.modelStepPanel : step === STEP.ROTATION ? this.rotationStepPanel : this.attributesStepPanel;
+      var slot = panel.querySelector("[previewSlot]");
+      if (this.liveCanvas.parentNode !== slot) {
+        slot.appendChild(this.liveCanvas);
+      }
+      // The canvas has the size of its slot now, and draws again after its move
+      this.livePreview.canvas3D.updateViewportSize();
+      this.livePreview.canvas3D.repaint();
+      if (step === STEP.MODEL && this.modelContent != null) {
+        this.livePreview.startRotationAnimation();
+      } else if (step !== STEP.MODEL) {
+        this.livePreview.setViewYaw(DEFAULT_ICON_YAW);
+        this.livePreview.setViewPitch(DEFAULT_ICON_PITCH);
+      }
+    }
+    if (step === STEP.ROTATION) {
+      this.scheduleStills();
+    } else if (step === STEP.ICON) {
+      this.enterIconStep();
+    }
+  }
+
+  /**
+   * Sets the texts of the model step once a model is chosen: the model can be changed.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.setModelChangeTexts = function() {
+    this.modelChoiceLabel.textContent = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "modelChangeLabel.text")
+        .replace(/^<html>/i, "").replace(/<br\s*\/?>/gi, " ");
+    this.modelChoiceButton.textContent = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "modelChangeButton.text");
+  }
+
+  /**
+   * Shows <code>error</code> ("format" or "read") under the choice button, and no model.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.showModelError = function(error) {
+    var text;
+    if (error === "format") {
+      text = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "modelChoiceFormatError")
+          .replace(/^<html>/i, "").replace(/<br\s*\/?>/gi, "\n");
+    } else {
+      text = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "modelChoiceErrorLabel.text");
+    }
+    this.modelChoiceError.textContent = text;
+    this.modelChoiceError.hidden = false;
+    this.modelNode = null;
+    this.modelContent = null;
+    this.stillsModel = null;
+    this.livePreview.stopRotationAnimation();
+    this.livePreview.setModel(null);
+    this.controller.setModel(null);
+    this.modelChoiceButton.disabled = false;
+    this.releaseUnusedArchives();
+  }
+
+  /**
+   * Reads the files the user chose, and shows the model they hold, or the error.
+   * @param {FileList} files
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.readFiles = function(files) {
+    var component = this;
+    var token = ++this.readToken;
+    var chosen = [];
+    var pending = files.length;
+    this.modelChoiceButton.disabled = true;
+    var oneRead = function() {
+        if (--pending === 0 && token === component.readToken && !component.disposed) {
+          var failed = false;
+          for (var i = 0; i < chosen.length; i++) {
+            failed = failed || chosen[i] == null;
+          }
+          var archive = failed ? "read" : ImportedFurniture.modelArchive(chosen, new Date());
+          if (typeof archive === "string") {
+            component.showModelError(archive);
+          } else {
+            component.loadArchive(archive, token);
+          }
+        }
+      };
+    Array.prototype.forEach.call(files, function(file, index) {
+        var reader = new FileReader();
+        // Use onload and onerror rather that addEventListener for Cordova support
+        reader.onload = function(ev) {
+            chosen[index] = {name: file.name, bytes: new Uint8Array(reader.result)};
+            oneRead();
+          };
+        reader.onerror = function(ev) {
+            chosen[index] = null;
+            oneRead();
+          };
+        reader.readAsArrayBuffer(file);
+      });
+  }
+
+  /**
+   * Loads the model of <code>archive</code> (a ZIP in memory), and gives the controller its default state once it is read.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.loadArchive = function(archive, token) {
+    var component = this;
+    // fromBlob keeps the content among the URL contents: the piece's model is a jar: URL of it, which the home recorder and the preferences find again with URLContent.fromURL
+    var archiveContent = BlobURLContent.fromBlob(new Blob([archive.bytes], {type: "application/zip"}));
+    var content = URLContent.fromURL(ImportedFurniture.entryURL(archiveContent.getURL(), archive.entry));
+    var ownArchive = {archiveURL: archiveContent.getURL(), content: content, loading: true};
+    this.ownArchives.push(ownArchive);
+    // Once read (and shown, or not), released if it is not the model shown: a later read came first, the read failed, the wizard closed without Finish
+    var loaded = function() {
+        ownArchive.loading = false;
+        component.releaseUnusedArchives();
+      };
+    ModelManager.getInstance().loadModel(content, false,
+        {
+          modelUpdated: function(model) {
+            if (token === component.readToken && !component.disposed) {
+              var size = component.checkedSize(model);
+              if (size == null) {
+                component.showModelError("read");
+              } else {
+                component.modelRead(content, model, size, archive.name, archive.bytes.length);
+              }
+            }
+            loaded();
+          },
+          modelError: function(ex) {
+            if (token === component.readToken && !component.disposed) {
+              console.warn("Error loading model: " + ex);
+              component.showModelError("read");
+            }
+            loaded();
+          }
+        });
+  }
+
+  /**
+   * Releases the ZIPs this wizard made whose model is neither the one shown (while the wizard is open) nor the one of the finished piece
+   * (once closed): the blob URL is revoked, and the URL contents, the opened ZIPs and the model manager forget it. A ZIP still being read
+   * is released when its read ends (revoking it under the reader would fail the read).
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.releaseUnusedArchives = function() {
+    var used = this.disposed ? this.keptModel : this.modelContent;
+    var kept = [];
+    for (var i = 0; i < this.ownArchives.length; i++) {
+      var ownArchive = this.ownArchives[i];
+      if (ownArchive.loading || ownArchive.content === used) {
+        kept.push(ownArchive);
+      } else {
+        ModelManager.getInstance().unloadModel(ownArchive.content, false);
+        ZIPTools.disposeZIP(ownArchive.archiveURL);
+        delete URLContent.urlContents[ownArchive.content.getURL()];
+        delete URLContent.urlContents[ownArchive.archiveURL];
+        URL.revokeObjectURL(ownArchive.archiveURL);
+      }
+    }
+    this.ownArchives = kept;
+  }
+
+  /**
+   * Returns the size (width, height, depth) of <code>model</code>, or <code>null</code> when the model is empty or has a size that is not a positive number.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.checkedSize = function(model) {
+    var modelManager = ModelManager.getInstance();
+    if (modelManager.getBounds(model).isEmpty()) {
+      return null;
+    }
+    var size = modelManager.getSize(model);
+    for (var i = 0; i < 3; i++) {
+      if (!isFinite(size[i]) || size[i] <= 0) {
+        return null;
+      }
+    }
+    return size;
+  }
+
+  /**
+   * Gives the controller the default state of a model just read (Java's <code>setDefaultStateAndInitializeReadModel</code>).
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.modelRead = function(content, model, size, name, modelSize) {
+    var controller = this.controller;
+    this.modelNode = model;
+    this.modelContent = content;
+    this.modelChoiceError.hidden = true;
+    this.modelChoiceButton.disabled = false;
+    this.setModelChangeTexts();
+    this.horizontalAngle = 0;
+    this.verticalAngle = 0;
+    this.resetTurnTitles();
+    var hasEdgeColorMaterial = ImportedFurniture.hasEdgeColorMaterial(model);
+    this.edgeColorMaterialHiddenCheckBox.disabled = !hasEdgeColorMaterial;
+    controller.setModelRotation(IDENTITY);
+    controller.setBackFaceShown(false);
+    controller.setEdgeColorMaterialHidden(hasEdgeColorMaterial);
+    controller.setName(name);
+    controller.setCreator(null);
+    if (this.addToCatalogCheckBox == null) {
+      controller.setCategory(ImportedFurniture.defaultCategory(preferences.getFurnitureCatalog(), this.getUserCategoryName()));
+    } else if (this.addToCatalogCheckBox.checked) {
+      this.categoryTyped();
+    }
+    controller.setWidth(size[0]);
+    controller.setDepth(size[2]);
+    controller.setHeight(size[1]);
+    controller.setElevation(0);
+    controller.setDoorOrWindow(false);
+    controller.setStaircaseCutOutShape(null);
+    controller.setMovable(true);
+    controller.setColor(null);
+    controller.setIconYaw(DEFAULT_ICON_YAW);
+    controller.setIconPitch(DEFAULT_ICON_PITCH);
+    controller.setIconScale(1);
+    controller.setProportional(true);
+    controller.setModelSize(modelSize);
+    controller.setModel(content);
+    this.showModel();
+    if (controller.getStep() === STEP.MODEL) {
+      this.livePreview.startRotationAnimation();
+    }
+  }
+
+  /**
+   * Shows the piece to modify: the controller takes its values (Java's <code>updateController(piece)</code>).
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.readPiece = function(piece) {
+    var component = this;
+    var token = ++this.readToken;
+    var content = piece.getModel();
+    ModelManager.getInstance().loadModel(content, false,
+        {
+          modelUpdated: function(model) {
+            if (token === component.readToken && !component.disposed) {
+              component.pieceRead(piece, content, model);
+            }
+          },
+          modelError: function(ex) {
+            if (token === component.readToken && !component.disposed) {
+              console.warn("Error loading model: " + ex);
+              component.showModelError("read");
+            }
+          }
+        });
+  }
+
+  /**
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.pieceRead = function(piece, content, model) {
+    var controller = this.controller;
+    this.modelNode = model;
+    this.modelContent = content;
+    this.edgeColorMaterialHiddenCheckBox.disabled = !ImportedFurniture.hasEdgeColorMaterial(model);
+    var flags = piece.getModelFlags();
+    controller.setModel(content);
+    controller.setModelRotation(piece.getModelRotation());
+    controller.setBackFaceShown((flags & PieceOfFurniture.SHOW_BACK_FACE) !== 0);
+    controller.setEdgeColorMaterialHidden((flags & PieceOfFurniture.HIDE_EDGE_COLOR_MATERIAL) !== 0);
+    controller.setName(piece.getName());
+    controller.setCreator(piece.getCreator());
+    controller.setCategory(piece.getCategory());
+    controller.setWidth(piece.getWidth());
+    controller.setDepth(piece.getDepth());
+    controller.setHeight(piece.getHeight());
+    controller.setElevation(piece.getElevation());
+    controller.setMovable(piece.isMovable());
+    controller.setDoorOrWindow(piece instanceof CatalogDoorOrWindow);
+    controller.setStaircaseCutOutShape(piece.getStaircaseCutOutShape());
+    controller.setColor(piece.getColor());
+    controller.setIconYaw(piece.getIconYaw());
+    controller.setIconPitch(piece.getIconPitch());
+    controller.setIconScale(piece.getIconScale());
+    controller.setProportional(piece.isProportional());
+    controller.setModelSize(piece.getModelSize() != null ? piece.getModelSize() : 0);
+    this.showModel();
+    if (controller.getStep() === STEP.MODEL) {
+      this.livePreview.startRotationAnimation();
+    }
+  }
+
+  /**
+   * Releases the previews and their WebGL contexts (the browser keeps 16 at most), the timers and the listeners.
+   */
+  ImportedFurnitureWizardStepsView.prototype.dispose = function() {
+    this.disposed = true;
+    this.readToken++;
+    this.releaseUnusedArchives();
+    this.stillsGeneration++;
+    clearTimeout(this.stillsTimer);
+    this.stillsTimer = null;
+    for (var i = 0; i < this.repeatStoppers.length; i++) {
+      this.repeatStoppers[i]();
+    }
+    this.colorButton.dispose();
+    JSComponent.prototype.dispose.call(this);
+    var previews = [this.livePreview, this.stillsPreview, this.iconPreview];
+    for (var i = 0; i < previews.length; i++) {
+      if (previews[i] != null) {
+        previews[i].dispose();
+        // A canvas that nobody uses keeps its context until the garbage collector comes: the context is given back now
+        var gl = previews[i].getHTMLElement().getContext("webgl2");
+        var loseContext = gl != null ? gl.getExtension("WEBGL_lose_context") : null;
+        if (loseContext != null && !gl.isContextLost()) {
+          loseContext.loseContext();
+        }
+      }
+    }
+  }
+
+  return new ImportedFurnitureWizardStepsView();
 }
 
 /**
