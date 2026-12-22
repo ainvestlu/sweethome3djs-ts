@@ -860,6 +860,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     this.iconPreview = null;
     this.horizontalAngle = 0;
     this.verticalAngle = 0;
+    this.turnButtons = [];
     this.repeatStoppers = [];
 
     this.initComponents();
@@ -938,6 +939,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
       var button = this.findElement(turnButtons[i][0]);
       this.setButtonIcon(button, "ImportedFurnitureWizardStepsPanel." + turnButtons[i][1] + ".SmallIcon");
       this.bindTurnButton(button, turnButtons[i][2], turnButtons[i][3]);
+      this.turnButtons.push({button: button, title: button.title});
     }
     this.defaultOrientationButton = this.findElement("button[defaultOrientation]");
     this.setButtonIcon(this.defaultOrientationButton, "ImportedFurnitureWizardStepsPanel.DEFAULT_ORIENTATION.SmallIcon");
@@ -977,7 +979,10 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     var writeIconView = function(ev) {
         component.writeIconView();
       };
-    this.registerEventListener(this.iconCanvas, "wheel", writeIconView);
+    // The wheel listener of the icon preview is registered after this one: it zooms after it, so the zoom is read on the next task
+    this.registerEventListener(this.iconCanvas, "wheel", function(ev) {
+        setTimeout(writeIconView, 0);
+      });
     this.registerEventListener(this.iconCanvas, "pointerup", writeIconView);
     // A drag may end out of the canvas
     this.registerEventListener(window, "pointerup", writeIconView);
@@ -1234,14 +1239,17 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     var controller = this.controller;
     var oldRotation = controller.getModelRotation() || IDENTITY;
     var newRotation = ImportedFurniture.turn(oldRotation, axis, degrees);
+    // As Java: the angle of the axis turned (its % keeps the sign: -90 after one turn to the left), the other one back to 0
     if (axis == "Y") {
-      this.horizontalAngle += degrees;
+      this.horizontalAngle = (this.horizontalAngle + degrees) % 360;
+      this.verticalAngle = 0;
     } else {
-      this.verticalAngle += degrees;
+      this.verticalAngle = (this.verticalAngle + degrees) % 360;
+      this.horizontalAngle = 0;
     }
     this.setRotation(oldRotation, newRotation);
     var angle = axis == "Y" ? this.horizontalAngle : this.verticalAngle;
-    button.title = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "angleTooltipFeedback", [((Math.round(angle) % 360) + 360) % 360]);
+    button.title = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "angleTooltipFeedback", [angle]);
   }
 
   /**
@@ -1254,6 +1262,17 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     }
     this.horizontalAngle = 0;
     this.verticalAngle = 0;
+    this.resetTurnTitles();
+  }
+
+  /**
+   * Gives the four turn buttons the tooltip they had before any turn.
+   * @private
+   */
+  ImportedFurnitureWizardStepsView.prototype.resetTurnTitles = function() {
+    for (var i = 0; i < this.turnButtons.length; i++) {
+      this.turnButtons[i].button.title = this.turnButtons[i].title;
+    }
   }
 
   /**
@@ -1420,7 +1439,15 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
    */
   ImportedFurnitureWizardStepsView.prototype.getIcon = function() {
     this.writeIconView();
-    return ImportedFurniture.iconContent(this.iconPreview.getSnapshotNow());
+    // The icon sits on any colour (a catalogue, a table, the plan): its background is transparent, not the preview's grey
+    var canvas = this.iconCanvas;
+    var background = canvas.style.backgroundColor;
+    canvas.style.backgroundColor = "rgba(0, 0, 0, 0)";
+    try {
+      return ImportedFurniture.iconContent(this.iconPreview.getSnapshotNow());
+    } finally {
+      canvas.style.backgroundColor = background;
+    }
   }
 
   /**
@@ -1593,6 +1620,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     this.setModelChangeTexts();
     this.horizontalAngle = 0;
     this.verticalAngle = 0;
+    this.resetTurnTitles();
     var hasEdgeColorMaterial = ImportedFurniture.hasEdgeColorMaterial(model);
     this.edgeColorMaterialHiddenCheckBox.disabled = !hasEdgeColorMaterial;
     controller.setModelRotation(IDENTITY);
@@ -1696,6 +1724,7 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     for (var i = 0; i < this.repeatStoppers.length; i++) {
       this.repeatStoppers[i]();
     }
+    this.colorButton.dispose();
     JSComponent.prototype.dispose.call(this);
     var previews = [this.livePreview, this.stillsPreview, this.iconPreview];
     for (var i = 0; i < previews.length; i++) {

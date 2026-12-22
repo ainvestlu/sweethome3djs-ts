@@ -36,7 +36,7 @@ export function zipEntries(zip: Buffer): Map<string, Buffer> {
   return entries;
 }
 
-/** A zip with stored entries (what a Sweet Home 3D file needs: Home.xml and the contents it names). */
+/** A zip with stored entries (a Sweet Home 3D file: Home.xml and the contents it names; or a model: an OBJ and its materials). */
 export function makeZip(entries: { name: string; data: Buffer }[]): Buffer {
   const locals: Buffer[] = [];
   const centrals: Buffer[] = [];
