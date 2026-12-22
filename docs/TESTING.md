@@ -464,6 +464,34 @@ facts (a shadow is darker, a lamp lights its room and not the next one, the nigh
 - **`HTMLCanvas3D.getRenderInfo()`** (ruling L-W) returns programs, shadow updates, environment maps and textures: the tests' only reading of the renderer.
 - **The speed bench** of this plan ran once, in Task 6 (`docs/REFACTOR.md`, "Lighting", "Figures"); it is not a gate.
 
+## The vegetation's tests (the vegetation plan)
+
+The generated garden is new and exists in no Java: its tests are written against its design (`docs/superpowers/specs/2026-12-22-vegetation-design.md`, sections cited as
+§n), in Node for what is pure and by counts and pixel probes in the browser. Pictures are taken at Madrid on 21 June at 12:00 as the lighting's are; no picture of the
+garden is recorded (V-M): the picture specs turn the plants off, so no recorded picture changed, and the garden is looked at by eye.
+
+- **`VegetationLayout.test.mjs`** (the layout, pure): the setting's text (`<density> <seed>`, bad or missing is off), the world grid and its hashed candidates, what grows
+  on which ground (§3.4), the built footprint with its margins and the walls' enclosed area, the equator quarter (§3.5), the caps by quality and the stability of a
+  garden under an edit (§3.3), run at High where a house reaches no cap and once at Low for the cap's known exception. Its random tuples come from a fixed sequence.
+- **`VegetationModels.test.mjs`** (the geometries made in code): triangle counts (§4.1's table), unit height, the half-widths the sun's fit reads, the tints, no seed and no
+  `Math.random`, the geometries kept and freed.
+- **`HomeVegetation.test.mjs`** (Three.js's real classes, no renderer): one `InstancedMesh` for each geometry with its matrices, colours and bounding sphere, the materials
+  by side and the outdoor patch, shadows and the `ShadowRegion` layer, the casters' box, the setting and the quality at the next frame, the 300 ms throttle on an injected
+  clock and timers (`HomeVegetation.now`, `schedule`, `cancel`), the home's walls, rooms and furniture listened to (a hidden level's included), `dispose`, and the asset
+  folder's trees and bushes (§4.2): `assetPieces`' rules, nothing loaded below High, each model loaded once, a kind procedural until all its models answered, the instance
+  matrices checked on points of the model's own box, the material and geometry taken from the source mesh each frame, the box of the casters by the model's width, a model
+  that fails or has no mesh, a catalogue read after the view, and `dispose` (model scenes freed, the catalogue listener removed). `HomeVegetation.loadModel` is the seam the
+  tests replace; its default body is tested against a replaced `ModelManager.loadModel`. `HomeLighting.test.mjs` and `HTMLCanvas3D.test.mjs` hold the hooks (the update
+  before the shadow fit, `getRenderInfo`'s calls, triangles and `vegetation`).
+- **`vegetation.spec.ts`** (7 tests on one shared page, serial; 31 s alone): the bar's Vegetation group and its counts, a pick passes through the plants, a tree's shadow
+  at Medium and none at Low, the draw calls the plants add (at most 9 at Medium, 6 at Low), no program compiled while the camera moves, the large home's layout under a
+  second, the bioclimatic home (the floor lit through the south window equals the one without plants), the asset folder's trees at High (the page's editor-config is routed
+  to `tests/e2e/fixtures/vegetation/VegetationCatalog.json`, two pieces on the committed hedge model: `hedge.zip` is not requested at Medium and is at High, where the
+  instanced meshes of its meshes replace the made-in-code bushes and trees; it opens a second page of the same context), and the setting saved with a home and read again
+  (it opens other homes and stays last). Every test writes its own seed and the Grass ground, and waits on the vegetation's own counters, never on a delay (V18). The
+  suite is 125 tests in 21 files with it.
+- **The speed bench** of this plan ran once, in Task 3 (`docs/REFACTOR.md`, "Vegetation", "Figures"); it is not a gate.
+
 ## The coverage record
 
 `tests/unit/core/coverage.json` holds, for every `.ts` file of the logic project, the core and the converted page files (`types/` excluded; keys are repo-relative paths, sorted), the

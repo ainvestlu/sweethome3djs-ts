@@ -3487,7 +3487,7 @@ owner's list below and in the lighting plan's speed bench.
 
 Plan: `docs/superpowers/plans/2026-12-21-lighting.md` (Tasks 1 to 6); spec: `docs/superpowers/specs/2026-12-21-lighting-design.md` (sections cited as
 §n). Done 2026-12-21, on the branch `lighting` off `main` at 361a51f0: 34 commits, c177e92b (the plan and the spec) to 537f7e07 (the last fix of the final
-review's wave), and this documents commit after it. Nothing is merged: the owner looks at the branch first (the open questions are at the end of this
+review's wave), and this documents commit after it. Merged into `main` as a6db68fd on 2026-12-22 (the open questions are at the end of this
 section). Inherited rulings: those of the Three.js drawing and the waves before it.
 
 ### The account
@@ -3724,6 +3724,188 @@ the views at the three qualities with Chrome's frame rendering stats on, drag th
 
 Items 123 to 127 of "Next: carried from the viewcontroller wave" (final review B's other minors, the deferred minors, `:has()`, the never-bound case, the owner
 notes).
+
+## Vegetation: generated grass, flowers, bushes and trees around the home
+
+Plan: `docs/superpowers/plans/2026-12-22-vegetation.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-22-vegetation-design.md` (sections cited as §n; the
+lighting design's as L§n). Done 2026-12-22, on the branch `vegetation` off `main` at a6db68fd (the lighting's merge): the commits from 0e14da98 (the spec and the
+plan) to the Task 3 commits and this documents commit. Not merged: the owner says when (the open questions are at the end of this section). Inherited rulings: those
+of the Three.js drawing, the lighting and the waves before it.
+
+### The account
+
+Around a home, the 3D view draws grass tufts, flowers, bushes and trees that nobody placed. The garden is a decoration of the view, not furniture (V-A): the plan
+and the furniture list stay what the user drew. One setting for each home, `sweethome3djs-ts.vegetation` = `<density> <seed>` (off, sparse, normal or dense, and a
+number), is kept in the saved home; the same home with the same seed shows the same garden each time. What was built, by task:
+
+- **Task 1: the layout and the setting** (98ec8459, 048a9a95, 41b44292). `VegetationLayout.ts` (pure): the setting read from and written to a home property, and the
+  placements, from a hashed world grid with one candidate for each cell of each kind (V-D), so an edit moves only the plants it touches; the home's built footprint
+  (walls, rooms, furniture, every level, hidden ones too, and the area that walls with no room enclose) with a margin for each kind and a spatial index of 500 cm
+  cells; the ground's kinds (§3.4); the bioclimatic rules (§3.5); the caps by quality, nearest to the house first (V-O); `createHome` writes `normal <random seed>` for
+  new homes. `VegetationModels.ts` (§4.1): the six geometries made in code, at unit height, with vertex colours and grass normals (a blade is lit like the ground
+  under it).
+- **Task 2: the drawing** (5b0239e9, 53e00894). `HomeVegetation.ts`: one `InstancedMesh` for each geometry (six draw calls at most, three more for each shadow map),
+  one group that `HomeLighting` adds to the view's scene and fits the sun's shadow to; outdoor-patched `MeshStandardMaterial`s; bushes and trees cast at Medium and High,
+  every plant receives, the casters keep the `ShadowRegion` layer; the setting and the quality at the next frame, the footprint, the ground and the compass at most every
+  300 ms; never picked (the pick draws only the scene's own meshes); the bar's "Vegetation" group (None, Sparse, Normal, Dense, New layout) in the settings menu;
+  `HTMLCanvas3D.getRenderInfo()` gains `calls`, `triangles` and `vegetation`. Fix round: the e2e spec in the brief's shape (the tree quarter, hard-ground pixels, picking,
+  a shadow control) and the clock of the V14 unit test injected.
+- **Task 3: the asset folder, the bench, the documents** (the feature commit after 53e00894, the caps and the documents after it). At High, with an asset folder served,
+  the trees (category "Trees", id `polyhaven#`, 300 cm or taller) and the bushes ("Shrubs and hedges", `polyhaven#`, at most 250 cm wide and at most twice as wide as deep)
+  of the furniture catalogue replace the made-in-code ones once every model of the kind has loaded (§4.2): each mesh of a model is an instanced mesh whose instances
+  are the placements that chose that model by `floor(variant x count)`, scaled to the placement's height, following its source mesh's geometry and material every frame;
+  tufts and flowers stay made in code. The seam `HomeVegetation.loadModel` (V8) reads a piece's model through `ModelManager` as any piece's.
+
+### Rulings
+
+The spec's V-A to V-O (§8) and the plan's V-P to V-S, then the rulings made during the work, each in plain words (the rulings of the pre-flight scan are numbered V1 to V23).
+
+- **V-A** The garden is a decoration of the view, not furniture. Why: the plan and the furniture list stay the user's drawing. Cost if wrong: a "plant them as furniture"
+  command that turns the placements into pieces, about a day.
+- **V-B** One home property holds the setting and the seed; a bad or missing value is off; it is not undoable and marks the home modified. Cost if wrong: an undoable
+  edit, a few lines.
+- **V-C** New homes start at normal with a random seed; homes without the property have no plants. Cost if wrong: one line in `createHome`.
+- **V-D** A world grid for each kind with a hashed candidate for each cell, so the garden is the seed's and an edit moves only what it touches. Cost if wrong: another
+  distribution behind the same interface.
+- **V-E** What grows where is §3's tables: every room excluded, every level counted, the ground flat at 0, the ground's kinds of §3.4. Cost if wrong: a table or a list of ids.
+- **V-F** Bioclimatic: trees at twice their height from the house or more, none in the quarter facing the equator, bushes at most 160 cm; all off in two clicks. Cost if
+  wrong: trees on the sunny side (one rule removed).
+- **V-G** Models made in code for every kind; the asset folder's trees and bushes at High when served; tufts and flowers always made in code; no wind. Cost if wrong: an asset
+  model at Medium is one constant; wind would need the view drawn every frame.
+- **V-H** One instanced mesh for each geometry, physical outdoor materials, a tint for each instance; tufts and flowers double-sided. Cost if wrong: constants.
+- **V-I** The sun's fit includes the casting plants; the casting plants are in every part drawing of `ShadowRegion`; a new set of plants redraws the whole map. Cost if wrong:
+  the fit kept to the house alone (one line), and the trees farther than the house's sphere then cast nothing.
+- **V-J** Never picked, by the pick's own rule (only the scene's pickable meshes are drawn). Cost if wrong: none expected.
+- **V-K** The setting and the quality at the next frame, the footprint at most every 300 ms; nothing made again for an unchanged layout. Cost if wrong: the plants lag an edit
+  by 0.3 s.
+- **V-L** The setting is in the bar's settings menu, with "New layout". Cost if wrong: a move at the restyle.
+- **V-M** The picture specs run with the plants off; the garden's pictures are by eye only; speed by draw calls, programs and a layout time in e2e, and the bench once at the
+  end with §6's budgets. Cost if wrong: one recorded picture added later.
+- **V-N** `IncrementalHomeRecorder`'s tracked properties are not extended: no page of this repository uses the incremental recorder. Cost if wrong: one line.
+- **V-O** The caps of §3.2, nearest to the house first. Cost if wrong: constants.
+- **V-P** Defects are numbered from the first free number of `docs/FORK.md`; none was found, so none is numbered.
+- **V-Q** No recorded picture changes: every spec that records or compares pictures of the home's view turns the plants off; a recorded picture that changed anyway would be a
+  bug of this step, not a re-record. None changed.
+- **V-R** One final review, not two: one reviewer in the browser and in the code, one fix wave, one re-review (the controller's, after Task 3).
+- **V-S** Test-only seams, as the lighting's: `HomeVegetation.now`, `schedule` and `cancel` (the 300 ms throttle's clock and timers) and `HomeVegetation.loadModel`
+  (the asset models' loader) are namespace `export let`s that the unit tests replace.
+
+Rulings of the pre-flight scan (all ruled as it proposed, P-V, but where said otherwise):
+
+- **V1** The stability, fade and sparse tests of the layout run at High and state their quality: at Low any home reaches the tuft cap, and a cap promotes the next-farthest tuft
+  when a wall removes a near one, which is a known exception of V-D with a test of its own. Cost if wrong: a test rewritten.
+- **V2** Sparse keeps a subset of normal's plants (the same hashed value below 0.3 against 0.6) and about half of them, within 0.5 plus or minus 0.1: deterministic, and what the
+  design implies. Cost if wrong: a flaky or wrong test.
+- **V3** (P-V3, ruled otherwise) The test "no tree within 800 cm of the origin of an empty home" is dropped: the spec has no such rule and inventing one is worse than one test
+  less.
+- **V4** A flower's colour is the hash of the nearest 600 cm node, `hash(seed, 4, 1, i, j)`, carried by the placement's `patch`, and the node's own value is `hash(seed, 4, 0, i, j)`:
+  one definition in the spec and the plan. Cost if wrong: another colour map, one function.
+- **V5** `imul` is declared in the `three` project's `es-floor.d.ts`. Cost if wrong: the first compile fails.
+- **V6** The `NewHome` test loads the page with Three.js so `createHome` may call `VegetationLayout` directly. Cost if wrong: a red step.
+- **V7** The tests that the drawing breaks (the bar's radios, `getRenderInfo`'s exact shape, the fake renderers) are changed in Task 2; the renderer's `info.autoReset` is
+  off and `info.reset()` runs at the start of each frame. Cost if wrong: eight failing tests that look like regressions.
+- **V8** `HomeVegetation.loadModel` and the catalogue field are declared where they are used: the constructor takes and keeps the catalogue in Task 2 and Task 3 reads it, so the
+  default body of the seam is covered at Task 3's commit. Cost if wrong: the 100 % function gate fails.
+- **V9** `update(level, shadows)` runs right after the lighting applies the level and before the sun's fit and the change count; the casters' box is folded into the fit. Cost if
+  wrong: one frame of stale fit, shadows cut at the map's edge.
+- **V10** The casters' half-widths are exported by `VegetationModels` (0.6, 0.36 and 0.32 of the height) and the fit and the geometries share them; the bounding sphere of each
+  instanced mesh is computed at each build, or frustum culling would use the geometry's alone. Cost if wrong: a model change leaves the fit wrong silently.
+- **V11** `HomeVegetation` has the clock and the two timer seams of `HomeLighting`, or "once 300 ms after the last change" could not be unit-tested. Cost if wrong: real timers.
+- **V12** The layout tests draw their "random" tuples from a fixed linear-congruential sequence. Cost if wrong: a red that cannot be reproduced.
+- **V13** Each vegetation e2e test writes its own `<density> <fixed seed>` and sets the ground to the catalogue's Grass. Cost if wrong: flaky tests and a layout time that
+  understates the real one.
+- **V14** The shadow test moves a piece at least twice the tree's height away whose shadow-map rectangle overlaps the tree's, and asserts the tree's shadow unchanged; the check
+  that a part drawing redraws the whole tree is a unit test with a recording renderer. Cost if wrong: a test that cannot pass or checks nothing.
+- **V15** Asset meshes have their own step 1 tests for each of the five facts that matter: the casters' box by the model's own width, `castShadow` and `receiveShadow` as for the
+  made-in-code kinds, the permanent `ShadowRegion` layer on the casting ones, a rebuild told by `update` so the lighting forgets the sun's map, and each instanced mesh's bounding
+  sphere. Cost if wrong: asset trees that cast no shadow in a part drawing, or are cut by the fit.
+- **V16** The bioclimatic test compares the window's mean luminance within 3 %, asserts no tree in the equator quarter by the layout, and keeps the exact pixel comparison for
+  the cases where nothing changes (plants off against plants on a hard ground). Cost if wrong: a red for a reason the owner already accepted (the sun's map is coarser with the
+  trees in it).
+- **V17** (P-V17) Bushes obey the trees' equator-quarter exclusion within 600 cm of any wall; the bioclimatic test uses latitude 49.6, longitude 0, UTC and claims no shading at
+  solar noon only. Why: a 160 cm bush under a 17 degree December sun shades a window, and the owner uses those shadows for the overhang check. Cost if wrong: fewer bushes.
+- **V18** The e2e specs wait on `getRenderInfo().vegetation.layouts` and `rebuilds` (and `nextFrames`), never a fixed delay. Cost if wrong: a banned sleep or a race.
+- **V19** The casting plants are also drawn into the lamps' cube maps at High, and that is accepted and reported: about 32 more draw calls (466 against 434) for a frame that
+  redraws every shadow map, and none for a steady frame. Excluding them would need a layer test on the lamp's shadow camera, which Three.js 0.187 does not offer. Cost if wrong:
+  High over budget, found at the bench.
+- **V20** A change of a quality's caps changes `KINDS`, the layout tests' constants that depend on them and the spec's table in the same commit, with its numbers in the message.
+- **V21** `HomeVegetation` also listens to the home's walls, rooms and furniture and their points (the throttle absorbs the volume), so an edit on a hidden level or of a hidden
+  piece lays the garden out again. Cost if wrong: a stale garden after such an edit.
+- **V22** The e2e test of the asset folder asserts that `hedge.zip` is not requested at Medium and is at High, not that nothing under `assets/` is: the catalogue file itself is
+  under `assets/` and loads at every quality. Cost if wrong: a red at Medium, or a check that proves nothing.
+- **V23** (P-V23) Every commit keeps the project's trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`, as the plan says, whichever model made it. Cost if wrong: a
+  trailer naming another model than the worker's.
+
+Rulings made during the work:
+
+- **T1-A** Trees are rare (6 to 10 at normal on a 40 by 30 m plot; Low's cap of 8 is not always reached): a look number for the owner, because the trees' 2 x height margin
+  protects the overhang check. Cost: a sparse-looking garden until the owner asks for more.
+- **T1-B** A home drawn with walls and no room grows no plant inside: the area the walls enclose counts as built (§3.1 amended). Cost if wrong: one more exclusion pass.
+- **T1-C** Flower heads stay in the stems' frame (their lowest point is about 0.6, not 0): both meshes share one instance matrix. Cost: none.
+- **T1-D** `java-signatures.json` changes (three call counts from `inputOf`): the inventory check needs it, and the plan's line "no `audit:signatures`" was wrong. Cost: none.
+- **T1-E** The tuft shape keeps its 0.35 half-width; the spec's text is amended to the leans and base width the code has. Cost: slightly narrower, straighter tufts.
+- **T1-F** A flower's head colour is picked by its patch, `floor(patch x 4)`, and Task 2 verifies it.
+- **T1-G** The strip beside a wall inside a walls-only home is built too (the enclosed area's wall cells are emitted as built), so no plant grows there at any grid offset.
+- **T2-I2** `vegetation.spec.ts` was 70 s and is 27 s (the fix round: one shared page, read from the drawing buffer); the global cap is 40 s of added e2e for all the plan, so
+  Task 3 got at most 13 s: its test takes 4.6 s, the spec is 31 s (`SPEC_SECONDS`).
+- **T2-M1** The V14 unit test of `HomeLighting` runs on an injected clock: a test that passes only if a render lands within 300 ms is fragile.
+- **T3-1** The model of an asset plant is scaled by `S(height / piece height)` times the catalogue piece's own normalized transform (the piece at 0, 0), so a model fills the box of
+  its catalogue piece and the placement's height replaces the piece's: the same plant as the one the catalogue shows. Cost if wrong: a scale in one function.
+- **T3-2** The casters' box of an asset model is the farthest corner of the model's box from its axis, which holds for any angle (a square of its width would cut a rotated model's
+  corner), at the placement's height. Cost if wrong: a slightly larger fit for the trees of a long model.
+- **T3-3** `models` in `getRenderInfo().vegetation` is "assets" when either kind draws with its models. A kind with one model failed or still loading stays made in code; the others
+  are unaffected.
+- **T3-4** Lighting merged into `main` as a6db68fd on 2026-12-22: the stale "nothing merged" lines of `CLAUDE.md`, `README.md` and "Lighting" are corrected; vegetation's own status is
+  "on the branch `vegetation`, not merged until the owner says so".
+
+### Figures
+
+Large home (`tests/e2e/support/large-home.ts`: 300 walls, 100 rooms, the pieces of the rooms and 20 lamps), Madrid, 21 June 10:00, plants `normal` against `off` on the same build, three runs alternating
+off and on, the median of each run's frames, then the median of the three; the visitor view and the aerial view, a piece moved and a wall edited (each with the following
+frames), the layout time, and 50 openings and closings of a home with WebGL objects counted at creation and deletion. Run on llvmpipe (Mesa, LLVM 19.1.7, under Xvfb, headed Chromium:
+`--use-gl=angle --use-angle=gl --ignore-gpu-blocklist --disable-gpu-driver-bug-workarounds --disable-software-rasterizer`) and on SwiftShader (the headless default). The
+budget of §6 is judged on llvmpipe, on a frame.
+
+| llvmpipe (ms, base to plants) | Visitor frame | Aerial frame | Piece moved | Wall edited | Budget (frame) |
+|---|---|---|---|---|---|
+| Low (1 500 tufts, 150 flowers, 30 bushes, 5 trees) | 52 to 55 = 1.06 | 177 to 183 = 1.03 | 173 to 215 = 1.24 | 179 to 213 = 1.19 | 1.15: holds |
+| Medium, caps of the spec (5 000 tufts) | 68 to 90 = 1.33 | 216 to 252 = 1.17 | 214 to 295 = 1.38 | 217 to 290 = 1.34 | 1.25: **over** |
+| Medium, tuft cap lowered to 3 000 | 68 to 82 = **1.21** | 218 to 242 = 1.11 | 222 to 277 = 1.24 | 215 to 280 = 1.30 | 1.25: holds |
+| High (12 000 tufts cap: 9 584 kept), made in code | 84 to 138 = 1.64 | 245 to 328 = 1.34 | 243 to 364 = 1.50 | 250 to 371 = 1.49 | reported |
+| High, with the 24 asset models | 89 to 183 = 2.06 | 251 to 384 = 1.53 | 243 to 442 = 1.82 | 252 to 424 = 1.68 | reported |
+
+SwiftShader, same method, before the Medium caps were lowered: Low visitor 283 to 307 ms = 1.08, aerial 454 to 478 = 1.05, piece 1.14, wall 1.13; Medium visitor 1.26,
+aerial 1.15, piece 1.22, wall 1.22; High visitor 1.46, aerial 1.26, piece 1.31, wall 1.32. Only llvmpipe was re-run after the lowering. Draw calls of a frame 7 105 to 7 111
+(six more) at every quality; triangles 1.022 million to 1.092 (Low), 1.238 (Medium at 5 000 tufts), 1.168 (Medium at 3 000) and 1.420 (High, made in code) and 1.558 (High with
+the models); the layout of the large home 28 to 40 ms (limit 1 000); 50 openings and closings of a home, plants off and plants on, twice each (High): **0 WebGL objects left**
+(textures, framebuffers, renderbuffers, buffers, programs, shaders and vertex arrays counted at creation and deletion; the models of the asset folder were not on the page for
+that run).
+
+What the bench says, in plain words: at Low the plants cost 3 to 6 % of a frame; at Medium, with the spec's caps, a visitor frame cost 33 % more than the 25 % budget allows,
+so the tuft cap of Medium went from 5 000 to 3 000 (tufts first, as §6 says; flowers untouched), which gives 21 %; at High the plants cost 1.3 to 1.6 times a frame made in code
+and up to twice with the models of the asset folder, which the spec said would be reported, not budgeted. Moving a piece or editing a wall costs more than a frame (a layout and the
+shadow map's redraw are in it): 1.24 and 1.19 at Low, 1.24 and 1.30 at Medium, within the noise of the large home at those qualities and not a budget of the spec. A real graphics
+card was not available: the figures are software renderers', as the lighting's were.
+
+**Caps lowered, the one change** (its own commit, V20: `KINDS`, the layout tests' constant and the spec's table in it): Medium's tufts 5 000 to 3 000, so the spec's Medium triangles
+go from about 220 000 to about 150 000.
+
+### For the owner
+
+The plan's list of open questions and what Task 3 adds, none decided here:
+
+1. **Looks to be seen.** The garden's pictures are by eye only (V-M): grass, flowers, bush and tree shapes and tints are a first setting. Open `bin/dev-serve` and walk the visitor view
+   at each quality and density.
+2. **Trees are rare** (T1-A): 6 to 10 at normal on a 40 by 30 m plot, and none in the quarter facing the equator; more trees need a smaller margin than twice their height, which
+   puts shadows on the overhang the owner checks.
+3. **Medium's tufts are 3 000** (the bench above): a denser meadow at Medium costs the visitor frame its 1.25 budget on a software renderer; on a real card it may cost nothing.
+4. **High with the asset models is up to twice a frame on software** (2.06 visitor, 1.53 aerial); on a real card unmeasured. Say if High should keep the made-in-code garden until
+   a card shows otherwise.
+5. **Plants and the lamps' shadows** (V19): at High the casting plants are also drawn into the lamps' cube maps, 32 more draw calls when those maps redraw.
+6. **The asset models' look**: the trees and bushes among the 24 Poly Haven pieces are drawn as the catalogue shows them at the placement's height; their licence and which are committed
+   are the lighting's open questions ("Lighting", "For the owner").
+7. **No wind, no seasons, no leaf fall**: V-G; a turning tree is a different step.
+8. **Not undoable, marks the home modified** (V-B): the setting is a property, not an edit; say if it should be an undoable edit.
 
 ## Next: carried from the viewcontroller wave
 
