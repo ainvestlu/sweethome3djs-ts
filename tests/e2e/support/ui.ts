@@ -700,6 +700,11 @@ export function wizardImages(dialog: Dialog, name: string): Locator {
   return dialog.locator(`[${name}] img`);
 }
 
+/** One of the three still pictures of the furniture wizard's orientation step, by the attribute the page gives it (`frontView`, `sideView`, `topView`). */
+export function wizardView(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`img[${name}]`);
+}
+
 /** The tiled preview the texture wizard's attributes step draws (a block whose background is the image, `backgroundImage` of its inline style). */
 export function wizardTexturePreview(dialog: Dialog, name: string): Locator {
   return dialog.locator(`[${name}] [preview] div`);

@@ -8,8 +8,8 @@ import { furnitureCount, homeModified } from './ui';
 /** A 64 x 64 PNG, the image the image wizards are given. */
 export const TEXTURE_PNG = { name: 'texture.png', mimeType: 'image/png', buffer: fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'texture.png')) };
 
-/** What a cancelled wizard must leave as it was: the number of textures of the textures catalogue and the names of the pieces of the furniture catalogue. */
-export interface Catalogues { readonly textures: number; readonly pieces: string[] }
+/** What a cancelled wizard must leave as it was: the id and name of every texture of the textures catalogue and the names of the pieces of the furniture catalogue. */
+export interface Catalogues { readonly textures: string[]; readonly pieces: string[] }
 
 /** The scale and the origin of a home's background image. */
 export interface Background { readonly scale: number; readonly x: number; readonly y: number }
@@ -17,7 +17,7 @@ export interface Background { readonly scale: number; readonly x: number; readon
 export async function catalogues(page: Page): Promise<Catalogues> {
   return page.evaluate(() => {
     const preferences = Reflect.get(window, 'application').getUserPreferences();
-    const textures: number = preferences.getTexturesCatalog().getCategories().reduce((sum: number, category: { getTexturesCount(): number }) => sum + category.getTexturesCount(), 0);
+    const textures: string[] = preferences.getTexturesCatalog().getCategories().flatMap((category: { getTextures(): { getId(): string | null; getName(): string | null }[] }) => category.getTextures().map((texture) => `${texture.getId()} ${texture.getName()}`));
     const pieces: string[] = preferences.getFurnitureCatalog().getCategories().flatMap((category: { getFurniture(): { getName(): string }[] }) => category.getFurniture().map((piece) => piece.getName()));
     return { textures, pieces };
   });

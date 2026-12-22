@@ -7,8 +7,9 @@ import type { Guards } from './support/guards';
 import { boxZip, file, BOX_OBJ } from './support/import-fixtures';
 import {
   buildSelectionHome, catalog, chooseFiles, chooseMenuItem, closeDialog, dialogByTitle, expectFieldList, expectImageLoaded, expectNothingOpen, expectShown, expectSteppers, expectWizardButtons,
-  expectWizardStep, fieldByLabel, fieldValue, labelOf, markUnmodified, openUi, popupMenu, rotationButtons, toolbarButton, wizardButtons, wizardCanvases, type Dialog,
+  expectWizardStep, fieldByLabel, fieldValue, labelOf, markUnmodified, openUi, popupMenu, rotationButtons, toolbarButton, wizardButtons, wizardCanvases, wizardView, type Dialog,
 } from './support/ui';
+import { storedPreferences } from './support/data-dir';
 import { catalogues, expectUntouched } from './support/wizards';
 
 test.describe.configure({ mode: 'serial' });
@@ -69,7 +70,7 @@ async function openFurnitureWizard(): Promise<Dialog> {
 
 /** The three views of the orientation step, which the wizard draws a moment after the model is read. */
 async function expectViewsDrawn(dialog: Dialog): Promise<void> {
-  for (const view of ['frontView', 'sideView', 'topView']) await expectImageLoaded(dialog.locator(`img[${view}]`), `the ${view} picture`);
+  for (const view of ['frontView', 'sideView', 'topView']) await expectImageLoaded(wizardView(dialog, view), `the ${view} picture`);
 }
 
 test('furniture wizard steps', async () => {
@@ -81,11 +82,14 @@ test('furniture wizard steps', async () => {
   await expectFurnitureStep(dialog, 'modelStep', FURNITURE_TEXTS.choose);
   await expectWizardButtons(dialog, 'off', 'off', 'Continue >');
   const choose = dialog.getByRole('button', { name: 'Choose model...', exact: true });
+  await expectShown(choose, 'the Choose model button');
   await expect(choose).toBeEnabled();
   await expectShown(wizardCanvases(dialog, 'modelStep'), 'the model preview');
   await chooseFiles(page, choose, file('box.obj', BOX_OBJ));
   await expectFurnitureStep(dialog, 'modelStep', FURNITURE_TEXTS.change);
-  await expect(dialog.getByRole('button', { name: 'Change model...', exact: true })).toBeEnabled();
+  const change = dialog.getByRole('button', { name: 'Change model...', exact: true });
+  await expectShown(change, 'the Change model button');
+  await expect(change).toBeEnabled();
   await expectWizardButtons(dialog, 'off', 'on', 'Continue >');
 
   // step 2: the orientation
@@ -151,6 +155,11 @@ test('furniture wizard steps', async () => {
   await fieldByLabel(dialog, 'Door or window').check();
   await expect(fieldByLabel(dialog, 'Movable'), 'a door or window is not movable').toBeDisabled();
   await fieldByLabel(dialog, 'Door or window').uncheck();
+  await expect(fieldByLabel(dialog, 'Movable'), 'unticking it frees Movable').toBeEnabled();
+  await fieldByLabel(dialog, 'Staircase').check();
+  await expect(fieldByLabel(dialog, 'Movable'), 'a staircase is not movable').toBeDisabled();
+  await fieldByLabel(dialog, 'Staircase').uncheck();
+  await expect(fieldByLabel(dialog, 'Movable'), 'unticking it frees Movable').toBeEnabled();
   await fieldByLabel(dialog, 'Width (cm):').fill('200');
   await expect.poll(() => fieldValue(fieldByLabel(dialog, 'Depth (cm):')), 'keep proportions').toBe('40');
 
@@ -183,6 +192,7 @@ async function openCatalogWizard(target: Locator, entry: string, title: string):
 
 test('furniture wizard from the catalogue menu', async () => {
   const before = await catalogues(page);
+  const storedBefore = storedPreferences();
   const dialog = await openCatalogWizard(catalog.piece(page, 'Bed'), 'Import furniture...', 'Furniture import wizard');
   const buttons = wizardButtons(dialog);
   await expectFurnitureStep(dialog, 'modelStep', FURNITURE_TEXTS.choose);
@@ -205,6 +215,7 @@ test('furniture wizard from the catalogue menu', async () => {
   await buttons.cancel.click();
   await expect(dialog).toBeHidden();
   await expectUntouched(page, before);
+  expect(storedPreferences(), 'the stored preferences').toBe(storedBefore);
 });
 
 test('furniture wizard modify steps', async () => {
@@ -221,12 +232,18 @@ test('furniture wizard modify steps', async () => {
   await markUnmodified(page);
   const before = await catalogues(page);
   expect(before.pieces).toContain('Wizard test box');
+  // the page writes the stored catalogue a moment after the import: wait until it holds the piece, then it is the value Cancel must leave
+  await expect.poll(() => storedPreferences() ?? '', 'the piece is stored').not.toBe('');
+  let storedBefore = storedPreferences();
+  await expect.poll(() => { const now = storedPreferences(); const same = now === storedBefore; storedBefore = now; return same; }, 'the stored preferences settle').toBe(true);
 
   const dialog = await openCatalogWizard(catalog.piece(page, 'Wizard test box'), 'Modify furniture...', 'Furniture modification wizard');
   const buttons = wizardButtons(dialog);
   // step 1 offers to change the model; the wizard has read the piece, so Next is enabled
   await expectFurnitureStep(dialog, 'modelStep', FURNITURE_TEXTS.change);
-  await expect(dialog.getByRole('button', { name: 'Change model...', exact: true })).toBeEnabled();
+  const change = dialog.getByRole('button', { name: 'Change model...', exact: true });
+  await expectShown(change, 'the Change model button');
+  await expect(change).toBeEnabled();
   await expectWizardButtons(dialog, 'off', 'on', 'Continue >');
   await buttons.next.click();
   await expectFurnitureStep(dialog, 'rotationStep', FURNITURE_TEXTS.rotation);
@@ -241,6 +258,10 @@ test('furniture wizard modify steps', async () => {
     ['Width (cm):', 0, '100', 'on'], ['Depth (cm):', 0, '20', 'on'], ['Height (cm):', 0, '50', 'on'], ['Elevation (cm):', 0, '0', 'on'],
     ['Keep proportions', 0, 'checked', 'on'], ['Movable', 0, 'checked', 'on'], ['Door or window', 0, 'unchecked', 'on'], ['Staircase', 0, 'unchecked', 'on'],
   ]);
+  const clear = dialog.getByRole('button', { name: 'Clear color', exact: true });
+  await expectShown(clear, 'the Clear color button');
+  await expect(clear).toBeEnabled();
+  await expectShown(fieldByLabel(dialog, 'Color:'), 'the color button');
   await fieldByLabel(dialog, 'Name:').fill('Renamed by the wizard');
   await buttons.next.click();
   await expectFurnitureStep(dialog, 'iconStep', FURNITURE_TEXTS.icon);
@@ -251,5 +272,6 @@ test('furniture wizard modify steps', async () => {
   await buttons.cancel.click();
   await expect(dialog).toBeHidden();
   await expectUntouched(page, before);
+  expect(storedPreferences(), 'the stored preferences').toBe(storedBefore);
   await expectShown(catalog.piece(page, 'Wizard test box'), 'the piece, still named as it was');
 });

@@ -22,3 +22,9 @@ export function snapshotDataDir(): () => void {
     }
   };
 }
+
+/** The bytes of the stored user preferences (the catalogue the page keeps), or null when the file does not exist: a missing file is a value to compare too. */
+export function storedPreferences(): string | null {
+  const file = path.join(DATA_DIR, 'userPreferences.json');
+  return fs.existsSync(file) ? fs.readFileSync(file).toString('base64') : null;
+}

@@ -108,6 +108,7 @@ test('background image wizard steps', async () => {
   await expectBackgroundStep(dialog, 'choiceStep', BACKGROUND_TEXTS.choose);
   await expectWizardButtons(dialog, 'off', 'off', 'Continue >');
   const choose = dialog.getByRole('button', { name: 'Choose image...', exact: true });
+  await expectShown(choose, 'the Choose image button');
   await expect(choose).toBeEnabled();
   await chooseFiles(page, choose, TEXTURE_PNG);
   await expectBackgroundStep(dialog, 'choiceStep', BACKGROUND_TEXTS.change);
@@ -125,15 +126,17 @@ test('background image wizard steps', async () => {
   await expectZoom(dialog, 'scaleStep');
   await length.fill('100');
   await expectWizardButtons(dialog, 'on', 'on', 'Continue >');
+  // clearing the field afterwards leaves Continue enabled: the field keeps its last value
+  await length.fill('');
+  await expectWizardButtons(dialog, 'on', 'on', 'Continue >');
+  await length.fill('100');
   // the end points of the drawn line move with the mouse: the drawing changes. The line starts at 10 % and 90 % of the image's width, half way down
   const scaleCanvas = wizardCanvases(dialog, 'scaleStep');
   const scaleBefore = await canvasBitmap(scaleCanvas);
   const box = await scaleCanvas.boundingBox();
   if (box === null) throw new Error('the scale picture has no box');
-  const size = await scaleCanvas.evaluate((element) => (element instanceof HTMLCanvasElement ? { width: element.width, height: element.height } : { width: 1, height: 1 }));
   const endX = box.x + box.width * 0.9;
   const endY = box.y + box.height * 0.5;
-  expect(size.width).toBeGreaterThan(0);
   await page.mouse.move(endX, endY);
   await page.mouse.down();
   await page.mouse.move(endX - 40, endY - 40);
@@ -191,8 +194,9 @@ test('background image wizard modify steps', async () => {
     await expect(dialogTitle(dialog)).toHaveText('Background image wizard');
     // step 1 offers to change the image; Next is enabled once the wizard has read the home's image
     await expectBackgroundStep(dialog, 'choiceStep', BACKGROUND_TEXTS.change);
-    await expect(dialog.getByRole('button', { name: 'Change image...', exact: true })).toBeEnabled();
-    await expect(buttons.next).toBeEnabled();
+    const change = dialog.getByRole('button', { name: 'Change image...', exact: true });
+    await expectShown(change, 'the Change image button');
+    await expect(change).toBeEnabled();
     await expectWizardButtons(dialog, 'off', 'on', 'Continue >');
     await expectImageLoaded(wizardImages(dialog, 'choiceStep'), 'the home\'s image');
     await buttons.next.click();
@@ -235,13 +239,17 @@ test('texture wizard steps', async () => {
   // step 1: choose the image; "Find images..." opens a web page, which the test does not follow
   await expectTextureStep(dialog, 'imageStep', TEXTURE_TEXTS.choose);
   await expectWizardButtons(dialog, 'off', 'off', 'Continue >');
-  await expect(dialog.getByRole('button', { name: 'Choose image...', exact: true })).toBeEnabled();
+  const choose = dialog.getByRole('button', { name: 'Choose image...', exact: true });
+  await expectShown(choose, 'the Choose image button');
+  await expect(choose).toBeEnabled();
   const find = dialog.getByRole('button', { name: 'Find images...', exact: true });
   await expectShown(find, 'the Find images button');
   await expect(find).toBeEnabled();
-  await chooseFiles(page, dialog.getByRole('button', { name: 'Choose image...', exact: true }), TEXTURE_PNG);
+  await chooseFiles(page, choose, TEXTURE_PNG);
   await expectTextureStep(dialog, 'imageStep', TEXTURE_TEXTS.change);
-  await expect(dialog.getByRole('button', { name: 'Change image...', exact: true })).toBeEnabled();
+  const change = dialog.getByRole('button', { name: 'Change image...', exact: true });
+  await expectShown(change, 'the Change image button');
+  await expect(change).toBeEnabled();
   await expectImageLoaded(wizardImages(dialog, 'imageStep'), 'the chosen image');
   await expectWizardButtons(dialog, 'off', 'on', 'Continue >');
 
@@ -284,8 +292,9 @@ test('texture wizard from the picker', async () => {
     const image = construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
     catalogOfTextures.add(catalogOfTextures.getCategories()[0], construct('CatalogTexture', 'ui-inventory-wizard-id', 'Imported by setup', image, 30, 40, null, true));
   }, [...TEXTURE_PNG.buffer]);
+  await markUnmodified(page);
+  const before = await catalogues(page);
   try {
-    const before = await catalogues(page);
     await popupMenu(page, view3D.canvas(page));
     await chooseMenuItem(page, 'Modify 3D view...');
     const outer = dialogByTitle(page, 'Modify 3D view');
@@ -325,7 +334,7 @@ test('texture wizard from the picker', async () => {
     await expect(textureChooser(picker).items.filter({ hasText: 'Renamed by the wizard' })).toHaveCount(0);
     await closeDialog(picker, 'Cancel');
     await closeDialog(outer, 'Cancel');
-    expect(await catalogues(page)).toEqual(before);
+    await expectUntouched(page, before);
   } finally {
     // whatever happened, the catalogue is back to what it was
     await page.evaluate(() => {
@@ -334,7 +343,6 @@ test('texture wizard from the picker', async () => {
         for (const texture of category.getTextures()) if (texture.getName() === 'Imported by setup') catalogOfTextures.delete(texture);
       }
     });
-    await markUnmodified(page);
   }
 });
 
