@@ -31,7 +31,7 @@ dialogs, home dialogs, wizards), each at most 20 s. The document's rows name the
 - Setup (building a home with a wall, a room and a piece; selecting them) may use `page.evaluate` on the page's
   `application`; the control under test is always reached through the UI (click, keyboard, right-click).
 - Gates of a commit (`CLAUDE.md`): no `bin/build` needed (no source change); `bin/check-build` once; then
-  `flock <scratch>/e2e.lock npm run e2e`. No gate type-checks `tests/e2e` (Playwright strips
+  `npm run e2e` (under the shared e2e lock when several runs share the machine). No gate type-checks `tests/e2e` (Playwright strips
   the types; `npx tsc -p tsconfig.json` fails today on the missing Node types of every spec): write no `any`, and check that
   `npx tsc --noEmit -p tsconfig.json` reports no error in the new files other than the Node-types ones (TS2307 `node:*`,
   TS2580/TS2304 `process`, `Buffer`, `__dirname`, `require`).

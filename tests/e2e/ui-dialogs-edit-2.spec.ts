@@ -2,12 +2,12 @@
 // for the compass, text (label) and polyline dialogs, the title, every field (label, starting value, enabled or not) and the dialog's buttons; and a Cancel test and an OK test that
 // change the same field. The tests share one page and run in order; each OK test undoes its edit. The wall and room dialogs are in ui-dialogs-edit.spec.ts, the dimension
 // and level dialogs in ui-dialogs-edit-3.spec.ts, the furniture dialog, the close "x" and the baseboard dialogs in ui-dialogs-edit-4.spec.ts, the choice panels and the plan
-// menu's Modify entries in ui-dialogs-edit-5.spec.ts. The observer camera dialog is in ui-dialogs-home-2.spec.ts.
+// menu's Modify entries in ui-dialogs-edit-5.spec.ts, the model transformations dialog in ui-dialogs-edit-6.spec.ts. The observer camera dialog is in ui-dialogs-home-2.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel, openUi,
-  plan, planEmptyPoint, planPoint, popupMenu, select, type Dialog,
+  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel, openByDoubleClick, openUi,
+  plan, planEmptyPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -44,17 +44,8 @@ async function openCompass(): Promise<Dialog> {
   return dialog;
 }
 
-/** Opens the dialog of the item drawn at the model point (x, y) of the plan, by a double-click on it (nothing selected first). */
-async function openByDoubleClick(title: string, x: number, y: number): Promise<Dialog> {
-  await select(page, 'nothing');
-  await plan.canvas(page).dblclick({ position: await planPoint(page, x, y) });
-  const dialog = dialogByTitle(page, title);
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
-const openLabel = (): Promise<Dialog> => openByDoubleClick('Modify text', 100, -100);
-const openPolyline = (): Promise<Dialog> => openByDoubleClick('Modify polylines', 275, -100);
+const openLabel = (): Promise<Dialog> => openByDoubleClick(page, 'Modify text', 100, -100);
+const openPolyline = (): Promise<Dialog> => openByDoubleClick(page, 'Modify polylines', 275, -100);
 const northDegrees = (): Promise<number> => page.evaluate(() => Math.round(Reflect.get(window, 'application').getHomes()[0].getCompass().getNorthDirection() * 180 / Math.PI));
 const labelText = (): Promise<string> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getLabels()[0].getText());
 const polylineThickness = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getPolylines()[0].getThickness());

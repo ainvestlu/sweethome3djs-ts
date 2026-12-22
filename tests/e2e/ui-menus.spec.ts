@@ -87,7 +87,7 @@ test('plan menu on a piece', async () => {
 
 test('3D view menu', async () => {
   await select(page, 'nothing');
-  const entries = await popupMenu(page, view3D.canvas(page), { x: 100, y: 100 });
+  const entries = await popupMenu(page, view3D.canvas(page));
   expect(labels(entries)).toEqual(['Aerial view', 'Virtual visit', 'Store point of view...', SEPARATOR, 'Modify 3D view...']);
   expect(checkedLabels(entries)).toEqual(['Aerial view']);
   // the two radios are checkable, the other entries are not

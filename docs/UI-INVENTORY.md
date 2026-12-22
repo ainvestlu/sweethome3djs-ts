@@ -5,11 +5,31 @@ Every control of the editor page, grouped by place, with the test that reaches i
 A control is found by what the user sees (tooltip, role, label, header text, placeholder); the few class names and ids the tests need
 are read only in `tests/e2e/support/ui.ts`. A change to a row here is a change to the page: the restyle keeps every row.
 
-**Using this document at the restyle.** The tests are `tests/e2e/ui-*.spec.ts` (15 files, 69 tests); each row below names its exact test, and no control is
-listed without one. They check what a user sees and does (labels, tooltips, which control is shown or disabled, what a click changes), never a colour, a size or a
-position, so a restyle that keeps every control passes them **unedited**. A test that fails after the restyle means a control was lost, renamed or moved out of reach:
-restore it. A test is never edited, weakened or skipped to make the restyle pass. A control the restyle **adds** gets its row here and its test in the same
-commit. A page defect found while writing a test is not fixed by it: it is listed in "Defects found" at the end.
+**Using this document at the restyle.** The tests are `tests/e2e/ui-*.spec.ts` (16 files, 73 tests); each row below names its exact test, and every row names
+one (a row that says "none" is a control the page does not have today). The inventory lists what is **covered**; what is **not covered** is listed just below, so nothing is
+claimed that is not tested. Each control's shown label or tooltip is its description: the tables carry no separate "what it does" column. The tests check what a user sees
+and does (labels, tooltips, which control is shown or disabled, what a click changes), never a colour, a size or a position, so a restyle that keeps every control passes them
+**unedited**. A test that fails after the restyle means a control was lost, renamed or moved out of reach: restore it. A test is never edited, weakened or skipped to make the
+restyle pass; the one sanctioned edit is the test a defect's row in "Defects found" names, when that defect is fixed. A control the restyle **adds** gets its row here and its test
+in the same commit. A page defect found while writing a test is not fixed by it: it is listed in "Defects found" at the end.
+
+What a restyle must keep so that the tests can tell a lost control from a restyled one:
+- Every control is **shown**: not removed, not `display: none`, not `visibility: hidden`, not at opacity 0 (hover-revealed or fading controls fail).
+- **Native controls are restyled in place** (`appearance: none` and a drawn look on the control itself), never hidden behind drawn ones: a check box, radio button or select
+  with `opacity: 0` and a `label::before` in its place fails every "fields" test. The one exception is the browser's colour input over the custom colour preview of the colour picker
+  (row "Preview" of "Pickers"), which is transparent today on purpose.
+- Icons are background images (`content: ""` on a pseudo-element), as the page does today: a font icon through `content: "\e..."` changes the accessible names of "Choose image...",
+  "Delete..." and the like, which the tests find by role and name.
+- Text is read from the DOM (`textContent`), so `text-transform` is free; a label's words are not.
+
+**Not covered** (stated so that nobody relies on it; a restyle may break these without a test failing):
+- The furniture dialog's "Price:" and "Sales tax %:" shown once a currency is chosen in Preferences (the tests assert them hidden with the default preferences).
+- A click on a furniture list column header (sorting) and the catalogue category selector changing the list (the tests assert the selector and its "All" option only).
+- The application menu of touch screens (`#application-menu-toolbar`, not shown at desktop widths).
+- "Modify openings...", the label the furniture dialog gives to the model transformations button of a deformable door or window (the dialog behind it is the one tested for the Mannequin).
+- What the model transformations dialog's preview draws and what "Reset shape", "Front view", "Side view" and "Top view" do to it (a WebGL drawing the page does not keep): the
+  tests assert they are shown and enabled, and that a preset shape reads back on the piece.
+- The actions of the right-click menu entries that open dialogs beyond opening them, and every drawing (plan, 3D view, previews).
 
 ## Toolbar
 
@@ -62,12 +82,12 @@ Notes:
 - Undo's tooltip is "Undo Cut" after a Cut (Redo "Redo Cut" after the Undo), "Can't Undo" and "Can't Redo" otherwise; the test matches the prefix.
 - A piece selected enables the text-size and style buttons too (they act on the piece's name text).
 - Paste stays disabled until something is cut or copied; "Add catalog selected furniture to home" needs a piece selected in the catalogue.
-- "Show application menu" (`#application-menu-toolbar`) is not shown at desktop widths; it belongs to the menus (Task 2).
+- "Show application menu" (`#application-menu-toolbar`) is not shown at desktop widths and is not covered (see "Not covered" above).
 - The Undo of a Cut brings the home back to unmodified.
 
 ## Panes
 
-Test (every row): "panes are present" (`ui-toolbar.spec.ts`).
+Test (every row but the level selector): "panes are present" (`ui-toolbar.spec.ts`); the level selector's tests are in `ui-dialogs-edit-3.spec.ts`.
 
 | Pane | Control | How it is found | Test |
 |---|---|---|---|
@@ -78,7 +98,7 @@ Test (every row): "panes are present" (`ui-toolbar.spec.ts`).
 | Furniture list | column headers Name, Width, Depth, Height, Visible | header text | "panes are present" |
 | Furniture list | a row once a piece is in the home | the piece's name | "panes are present" |
 | Plan | drawing canvas | the canvas inside `#home-plan` | "panes are present" |
-| Plan | level selector | none: shown only when the home has levels (not tested here) | none |
+| Plan | level selector (the drop-down list over the plan's top right corner) | the select `#level-selector`: hidden while the home has fewer than two levels; then shown, enabled, with one option per level in order ("Level 0", "Level 1") and the selected level chosen; choosing "Level 0" selects that level of the home, choosing "Level 1" puts it back (`HomePane.js:113-139`) | `ui-dialogs-edit-3`: "level selector is hidden without levels"; "level selector" |
 | Plan | rulers | none in this page | none |
 | 3D view | drawing canvas | `#home-3D-view` | "panes are present" |
 
@@ -120,7 +140,7 @@ The gear menu, one row per entry in order (the test compares the whole list):
 ## Right-click menus
 
 Tests: `tests/e2e/ui-menus.spec.ts` ("plan menu on empty space", "plan menu on a wall", "plan menu on a room", "plan menu on a piece", "3D view menu",
-"furniture list menu", "furniture list menu on a row", "catalogue menu on a piece", "a menu entry acts"). The menus are built in `sh3djs/src/HomePane.js`
+"furniture list menu", "furniture list menu on a row", "catalogue menu on a piece", "a menu entry acts", "a sub-menu entry acts"; the menu of a piece of the user's own: `ui-wizards-2` "furniture wizard modify steps"). The menus are built in `sh3djs/src/HomePane.js`
 (`createPopupMenus`) with `JSPopupMenu`; four `.popup-menu` elements always exist and one is open while it has the class `visible`. **The page leaves a disabled action out of a menu
 instead of greying it**, so every entry listed is enabled, and an entry absent from a list is one that is disabled with that selection (Undo, Redo, Paste, Paste style, Select all at all
 levels, Group, Ungroup, Join walls, ... need a history, a clipboard, several items or several levels; Modify furniture... is not offered on a default catalogue piece). The
@@ -258,14 +278,26 @@ Reached by: a piece clicked in the catalogue, right-click on it. Test: "catalogu
 | # | Entry | What it does | Test |
 |---|---|---|---|
 | 71 | Delete selection (plan menu on a piece) | removes the selected piece from the home; the test then undoes it with the toolbar Undo and the piece is back | "a menu entry acts" |
+| 72 | Display column ▸ Name (furniture list menu) | hides the Name column (its header leaves the list); choosing it again shows it; "Name" of "Sort by" is not the one clicked | "a sub-menu entry acts" |
 
-Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths) and the other entries' actions (they open dialogs: "Dialogs: editing", "Dialogs: home and program"); the menu of an imported catalogue piece is Task 5's.
+### Catalogue, on a piece of the user's own
+
+Reached by: a piece imported through the furniture wizard (here "Wizard test box", which the test imports first), right-click on it in the catalogue. Test: `ui-wizards-2: "furniture wizard modify steps"` (it asserts the whole list, then chooses "Modify furniture...").
+
+| # | Entry | State | Test |
+|---|---|---|---|
+| 73 | Add to home | enabled | "furniture wizard modify steps" |
+| 74 | Modify furniture... | enabled (opens the furniture modification wizard, "Wizards") | "furniture wizard modify steps" |
+| 75 | — | separator | "furniture wizard modify steps" |
+| 76 | Import furniture... | enabled | "furniture wizard modify steps" |
+
+Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths) and the other entries' actions beyond the ones above (they open dialogs: "Dialogs: editing", "Dialogs: home and program").
 
 The tests read each entry as shown (a hidden entry, separator or sub-menu fails) and each checkable entry's state (`li.checkable`, `li.selected`); an entry without an icon (Sort by, Display column) must show its "✓" when checked. **The restyle must keep a visible mark on a checked entry** (`.checkable.selected`): the icon entries (Aerial view, Virtual visit) show it only as a highlight of their icon, which the tests cannot assert without asserting a colour.
 
 ## Dialogs: editing
 
-Tests: `tests/e2e/ui-dialogs-edit.spec.ts` (wall, room), `-2` (compass, text, polyline), `-3` (dimension, level), `-4` (furniture, the close "×", the baseboard dialogs) and `-5` (the choice panels, the plan menu's Modify entries): five files so that each stays under 20 s.
+Tests: `tests/e2e/ui-dialogs-edit.spec.ts` (wall, room), `-2` (compass, text, polyline), `-3` (dimension, level), `-4` (furniture, the close "×", the baseboard dialogs), `-5` (the choice panels, the plan menu's Modify entries) and `-6` (the model transformations dialog): six files so that each stays under 20 s. The plan's level selector is in `-3` ("Panes").
 Every dialog is a `JSDialog` (`.dialog-container.visible`, the title in its `.title`, a close "×" in its top bar, OK and Cancel in its buttons panel); its template is in `dev/index.html`.
 The selection home holds one wall (0,0)-(400,0), one room 400x300 and one Bed; the label "Kitchen" (100,-100), the polyline (200,-100)-(350,-100) and the dimension line (0,400)-(400,400) with an offset of 50 are added by setup.
 A field is found by its label text (`fieldByLabel`; the page has no `for`/`id` link between a label and its field): "occurrence" is which of the equal texts of the dialog it is, in document order (a CSS restyle cannot change it).
@@ -381,7 +413,6 @@ Reached by: a piece selected: double-click its row in the furniture list, or the
 | Section title | Shininess | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Section title | Vertical rotation around Z axis | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Section title | Horizontal rotation around | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
-| Button | Modify... (materials button) | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Name: | Bed | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
 | Check box or radio | Display name in plan | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Description: | empty | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
@@ -395,7 +426,10 @@ Reached by: a piece selected: double-click its row in the furniture list, or the
 | Check box or radio | Texture: | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Check box or radio | Materials: | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Angle (°): | 0 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
-| Check box or radio | X axis (°): | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | X axis (°): | unchecked | always (shown while the roll can be edited) | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | rotation angle (°) typed after "X axis (°):" (`roll-input`, a number field) | 0 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Y axis (°): | unchecked | always (shown while the pitch can be edited) | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | rotation angle (°) typed after "Y axis (°):" (`pitch-input`, a number field) | 0 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Width (cm): | 144.6 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Depth (cm): | 193.1 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Height (cm): | 52.8 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
@@ -410,6 +444,26 @@ Reached by: a piece selected: double-click its row in the furniture list, or the
 | Close | × | shown, reads "×" | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Button | OK | applies the changes, closes | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
 | Button | Cancel | closes without applying | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
+
+### Model transformations: furniture dialog button "Modify posture..."
+
+Reached by: a piece with a deformable model (the default catalogue's "Mannequin", which the test adds at (600, 150)): double-click its row in the furniture list, then the button "Modify posture..." of the furniture dialog (a deformable door or window shows "Modify openings..." in its place: not covered). It opens a second dialog over the furniture dialog: "Modify deformation". Tests: ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" (the field changed: the preset shape "Sitting"). OK in this dialog only chooses the shape: the piece changes when the furniture dialog is applied too.
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Button | Modify posture... (in "Modify furniture") | shown | always, but shown only when the model has deformable parts (`JSViewFactory.js:3583-3601`); "Modify openings..." (the Bed has neither) stays hidden | Modify furniture | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
+| Title | Modify deformation | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Text | "Drag and drop parts of the 3D model below to move them, or click in the background to change of point of view." | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Picture | the model preview (a canvas) | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Button | Reset shape | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Text | Preset shapes: | shown | always (label and list hidden when the model has no preset shapes; the Mannequin has 13) | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Select | Preset shapes: | Select... (13 more options: Standing, Standing with arms folded, Standing cross-legged, Walking, Running, Jumping, Dancing, Sitting, Sitting cross-legged, Cross-legged, Lying down, Lying on the back, Lying on the stomach) | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
+| Button | Front view | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Button | Side view | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Button | Top view | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Close | × | shown, reads "×" | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Button | OK | applies the shape to the furniture dialog, closes | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
 
 ### Compass: "Modify compass"
 
@@ -558,7 +612,7 @@ A button that opens a panel of drawn choices (`JSComboBox`: a `.combo-box` holdi
 Notes:
 - A number field has "+" and "-" step buttons beside it; the tests assert them shown for the wall thickness, the room baseboard height, the compass diameter and the level elevation.
 - A double-click in the plan opens the dialog of the item selected under the pointer: with the room selected, a double-click on the Bed opens the room's dialog (the selected item wins), so the furniture test uses the Bed's row in the furniture list.
-- The furniture dialog's "Price:" and "Sales tax %:" exist but are hidden; "Modify openings..." is hidden for a piece that is not a door or window. The tests assert they are hidden (a restyle must not start showing them).
+- The furniture dialog's "Price:" and "Sales tax %:" exist but are hidden with the default preferences, and "Modify openings..." is hidden for a piece that is not a deformable door or window. That is the page's state today, which the tests assert; the states where they are shown are not covered ("Not covered" above).
 - The colour, texture and materials pickers and the observer camera dialog are below ("Pickers", "Dialogs: home and program").
 
 ## Dialogs: home and program
@@ -773,7 +827,7 @@ the wizard, to have one to modify; the page writes it to the dev server's data d
 
 | # | Where | What | Reproduce |
 |---|---|---|---|
-| D1 | About dialog | the message string (`HomePane.about.message`, `sh3djs/resources/localization.json`) carries an inline `style` attribute; the page's CSP (`style-src 'self'`) blocks it (`style-src-attr`, raised by `lib/sweethome3d.min.js`), so the title loses its bold, large style. Each opening gives exactly 1 browser event and 1 console error ("Applying inline style violates ... 'style-src 'self''"), and the collector gets 1 report on the first opening only (the browser reports once). "About fields" waits for exactly those counts, matches each against that script, removes only those, and so fails on a second violation of any source or kind. Not fixed here. | open About; read the CSP reports |
-| D2 | Every wizard | the button that cancels reads "Close": `JSWizardDialog.appendButtons` (`sh3djs/src/toolkit.js`) takes its text from `InternalFrameTitlePane.closeButtonAccessibleName`, while the unused `WizardPane.cancelOption` says "Cancel", the word the other dialogs and desktop Sweet Home 3D use. It does cancel; the tests assert "Close". | open any wizard, read its last button |
-| D3 | Background image wizard, steps 2 and 3 | the zoom in and zoom out controls are `<div>`s with a background image: no text, no tooltip, no role, so a keyboard or screen reader user cannot reach them. | Plan menu, Import background image..., choose an image, Continue >: try to reach the two zoom icons below the image with the Tab key or read them with a screen reader |
-| D4 | Furniture wizard, step 2 | the four turn buttons have an empty `title` until they are used (the tooltip then shows only the angle), so they have no accessible name; the reset button has one. | Import furniture, choose a model, Continue >: hover or Tab to the four arrow buttons: no tooltip, no name; turn one and its tooltip shows only the angle |
+| D1 | About dialog | the message string (`HomePane.about.message`, `sh3djs/resources/localization.json`) carries an inline `style` attribute; the page's CSP (`style-src 'self'`) blocks it (`style-src-attr`, raised by `lib/sweethome3d.min.js`), so the title loses its bold, large style. Each opening gives exactly 1 browser event and 1 console error ("Applying inline style violates ... 'style-src 'self''"), and the collector gets 1 report on the first opening only (the browser reports once). "About fields" waits for exactly those counts, matches each against that script, removes only those, and so fails on a second violation of any source or kind. Not fixed here. | open About; read the CSP reports. **Fixing it edits** `takeKnownAboutViolations` and its two calls in `ui-dialogs-home-2.spec.ts` ("About fields"): the test then expects no violation |
+| D2 | Every wizard | the button that cancels reads "Close": `JSWizardDialog.appendButtons` (`sh3djs/src/toolkit.js`) takes its text from `InternalFrameTitlePane.closeButtonAccessibleName`, while the unused `WizardPane.cancelOption` says "Cancel", the word the other dialogs and desktop Sweet Home 3D use. It does cancel; the tests assert "Close". | open any wizard, read its last button. **Fixing it edits** the `'Close'` of `expectWizardButtons` in `tests/e2e/support/ui.ts` (every wizard test goes through it) |
+| D3 | Background image wizard, steps 2 and 3 | the zoom in and zoom out controls are `<div>`s with a background image: no text, no tooltip, no role, so a keyboard or screen reader user cannot reach them. | Plan menu, Import background image..., choose an image, Continue >: try to reach the two zoom icons below the image with the Tab key or read them with a screen reader. **Fixing it edits** `expectZoom` of `ui-wizards.spec.ts` ("background image wizard steps"), which finds the two controls by their marks and reads their inline background images |
+| D4 | Furniture wizard, step 2 | the four turn buttons have an empty `title` until they are used (the tooltip then shows only the angle), so they have no accessible name; the reset button has one. | Import furniture, choose a model, Continue >: hover or Tab to the four arrow buttons: no tooltip, no name; turn one and its tooltip shows only the angle. **Fixing it edits** the turn-button checks of `ui-wizards-2.spec.ts` ("furniture wizard steps": the `title` assertions after `rotationButtons`) |

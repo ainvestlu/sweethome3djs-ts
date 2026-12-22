@@ -1,20 +1,17 @@
 // The interface inventory, the pickers, part 3 of 6 (docs/UI-INVENTORY.md, "Pickers"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the colour picker and the texture picker
 // opened from the ground's buttons of "Modify 3D view", the texture picker's delete question, and the furniture materials dialog opened from the furniture dialog. Each is opened from its
 // button, shows its controls, and Cancel leaves what the button showed. The tests share one page and run in order.
-import fs from 'node:fs';
-import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
-import { snapshotDataDir } from './support/data-dir';
+import { snapshotDataDir, storedPreferencesText } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
-  buildSelectionHome, buttonColor, buttonTexture, chooseMenuItem, closeDialog, colorChooser, dialogByTitle, expectAllShown, expectDialogChrome, expectFields, expectNothingOpen, expectShown,
-  expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, fieldByName, fieldValue, furnitureList, homeModified, itemAt, inlineStyle, markUnmodified, materialsList, openUi, popupMenu,
-  slotButton, textureChooser, view3D, watchNativeDialogs, type Dialog,
+  buildSelectionHome, buttonColor, buttonTexture, closeDialog, colorChooser, dialogByTitle, expectAllShown, expectDialogChrome, expectFields, expectNothingOpen, expectShown,
+  expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, fieldByName, fieldValue, homeModified, itemAt, inlineStyle, markUnmodified, materialsList, open3DViewDialog, openPieceDialog, openUi,
+  slotButton, textureChooser, watchNativeDialogs, type Dialog,
 } from './support/ui';
+import { addImportedTexture, removeImportedTexture } from './support/wizards';
 
 test.describe.configure({ mode: 'serial' });
-
-const TEXTURE_PNG = fs.readFileSync(path.join(__dirname, 'fixtures', 'texture.png'));
 
 let page: Page;
 let guards: Guards;
@@ -31,9 +28,14 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 });
 
 test.afterAll(async () => {
-  await page.context().close();
-  // adding a texture to the catalogue makes the page write its preferences (and the texture's image) to the dev server's data directory: put it back as found
-  restoreData();
+  // the page writes its preferences a moment after a change: wait until the last write (the setup texture removed) has landed, so that it cannot come after the restore below
+  try {
+    await expect.poll(storedPreferencesText, 'the last preferences write').not.toContain('Imported by setup');
+  } finally {
+    await page.context().close();
+    // adding a texture to the catalogue makes the page write its preferences (and the texture's image) to the dev server's data directory: put it back as found
+    restoreData();
+  }
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -45,23 +47,8 @@ test.afterEach(async ({}, testInfo) => {
   await guards.expectClean();
 });
 
-/** Opens "Modify 3D view" from the 3D view's menu. */
-async function open3DView(): Promise<Dialog> {
-  await popupMenu(page, view3D.canvas(page));
-  await chooseMenuItem(page, 'Modify 3D view...');
-  const dialog = dialogByTitle(page, 'Modify 3D view');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
-/** Opens the furniture dialog of the Bed from its row in the furniture list. */
-async function openPiece(): Promise<Dialog> {
-  await furnitureList.row(page, 'Bed').dblclick();
-  const dialog = dialogByTitle(page, 'Modify furniture');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
+const open3DView = (): Promise<Dialog> => open3DViewDialog(page);
+const openPiece = (): Promise<Dialog> => openPieceDialog(page);
 const groundColor = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getEnvironment().getGroundColor());
 const groundTexture = (): Promise<string> => page.evaluate(() => String(Reflect.get(window, 'application').getHomes()[0].getEnvironment().getGroundTexture()));
 const bedMaterials = (): Promise<string> => page.evaluate(() => String(Reflect.get(window, 'application').getHomes()[0].getFurniture()[0].getModelMaterials()));
@@ -153,13 +140,7 @@ test('texture picker opens and cancels', async () => {
 
 test('texture delete asks', async () => {
   // an imported texture (the one kind the picker can delete): a catalogue texture added by the setup, as the import wizard adds one
-  await page.evaluate((bytes) => {
-    const read = (name: string): unknown => Reflect.get(window, name);
-    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
-    const catalog = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
-    const image = construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
-    catalog.add(catalog.getCategories()[0], construct('CatalogTexture', 'ui-inventory-id', 'Imported by setup', image, 20, 20, null, true));
-  }, [...TEXTURE_PNG]);
+  await addImportedTexture(page, 'ui-inventory-id', 20, 20);
   const texturesCount = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog().getCategories().reduce((sum: number, category: { getTexturesCount(): number }) => sum + category.getTexturesCount(), 0));
   const before = await texturesCount();
   try {
@@ -187,12 +168,7 @@ test('texture delete asks', async () => {
     await closeDialog(outer, 'Cancel');
   } finally {
     // whatever happened, the catalogue is back to what it was
-    await page.evaluate(() => {
-      const catalog = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
-      for (const category of catalog.getCategories()) {
-        for (const texture of category.getTextures()) if (texture.getName() === 'Imported by setup') catalog.delete(texture);
-      }
-    });
+    await removeImportedTexture(page);
   }
   expect(await texturesCount()).toBe(before - 1);
   await markUnmodified(page);

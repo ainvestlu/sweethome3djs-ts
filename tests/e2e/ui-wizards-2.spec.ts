@@ -9,7 +9,7 @@ import {
   buildSelectionHome, catalog, chooseFiles, chooseMenuItem, closeDialog, dialogByTitle, expectFieldList, expectImageLoaded, expectNothingOpen, expectShown, expectSteppers, expectWizardButtons,
   expectWizardStep, fieldByLabel, fieldValue, labelOf, markUnmodified, openUi, popupMenu, rotationButtons, toolbarButton, wizardButtons, wizardCanvases, wizardView, type Dialog,
 } from './support/ui';
-import { storedPreferences } from './support/data-dir';
+import { storedPreferences, storedPreferencesText } from './support/data-dir';
 import { catalogues, expectUntouched } from './support/wizards';
 
 test.describe.configure({ mode: 'serial' });
@@ -181,9 +181,10 @@ test('furniture wizard steps', async () => {
   await expectUntouched(page, before);
 });
 
-/** Opens the furniture wizard from the catalogue's menu on `target`. */
-async function openCatalogWizard(target: Locator, entry: string, title: string): Promise<Dialog> {
-  await popupMenu(page, target);
+/** Opens the furniture wizard from the catalogue's menu on `target`; with `menu`, asserts first the entries of that menu ("—" for a separator). */
+async function openCatalogWizard(target: Locator, entry: string, title: string, menu?: readonly string[]): Promise<Dialog> {
+  const entries = await popupMenu(page, target);
+  if (menu !== undefined) expect(entries.map((item) => ('separator' in item ? '\u2014' : item.label))).toEqual(menu);
   await chooseMenuItem(page, entry);
   const dialog = dialogByTitle(page, title);
   await expect(dialog).toBeVisible();
@@ -233,11 +234,11 @@ test('furniture wizard modify steps', async () => {
   const before = await catalogues(page);
   expect(before.pieces).toContain('Wizard test box');
   // the page writes the stored catalogue a moment after the import: wait until it holds the piece, then it is the value Cancel must leave
-  await expect.poll(() => storedPreferences() ?? '', 'the piece is stored').not.toBe('');
-  let storedBefore = storedPreferences();
-  await expect.poll(() => { const now = storedPreferences(); const same = now === storedBefore; storedBefore = now; return same; }, 'the stored preferences settle').toBe(true);
+  await expect.poll(storedPreferencesText, 'the piece is stored').toContain('Wizard test box');
+  const storedBefore = storedPreferences();
 
-  const dialog = await openCatalogWizard(catalog.piece(page, 'Wizard test box'), 'Modify furniture...', 'Furniture modification wizard');
+  // a piece of the user's own: its menu also offers to modify it
+  const dialog = await openCatalogWizard(catalog.piece(page, 'Wizard test box'), 'Modify furniture...', 'Furniture modification wizard', ['Add to home', 'Modify furniture...', '\u2014', 'Import furniture...']);
   const buttons = wizardButtons(dialog);
   // step 1 offers to change the model; the wizard has read the piece, so Next is enabled
   await expectFurnitureStep(dialog, 'modelStep', FURNITURE_TEXTS.change);

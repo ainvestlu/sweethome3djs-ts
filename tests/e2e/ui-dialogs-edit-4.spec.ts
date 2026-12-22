@@ -1,11 +1,11 @@
-// The interface inventory, the dialogs that edit a selected item, part 4 of 5 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// The interface inventory, the dialogs that edit a selected item, part 4 of 6 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // the furniture dialog (fields, Cancel and OK), the dialog's close "x" (a changed field is dropped), and the two baseboard dialogs the wall dialog opens (fields, and a Cancel that
 // leaves the wall without a baseboard). The tests share one page and run in order.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
   baseboardButtons, buildSelectionHome, cancelThenOk, closeDialog, closeWithX, dialogByTitle, expectFields, expectNothingOpen, expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, fieldValue,
-  furnitureList, homeModified, inputAfter, markUnmodified, openUi, planPoint, plan, select, type Dialog,
+  homeModified, inputAfter, markUnmodified, openPieceDialog, openUi, openWallDialog, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -31,24 +31,8 @@ test.afterEach(async ({}, testInfo) => {
   await guards.expectClean();
 });
 
-/** Opens the wall dialog: the wall selected, a double-click on it in the plan. */
-async function openWall(): Promise<Dialog> {
-  await select(page, 'wall');
-  await plan.canvas(page).dblclick({ position: await planPoint(page, 100, 0) });
-  const dialog = dialogByTitle(page, 'Modify walls');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
-/** Opens the furniture dialog: the piece selected, a double-click on its row in the furniture list. */
-async function openPiece(): Promise<Dialog> {
-  await select(page, 'piece');
-  await furnitureList.row(page, 'Bed').dblclick();
-  const dialog = dialogByTitle(page, 'Modify furniture');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
+const openWall = (): Promise<Dialog> => openWallDialog(page);
+const openPiece = (): Promise<Dialog> => openPieceDialog(page);
 const wallThickness = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getWalls()[0].getThickness());
 const pieceName = (): Promise<string> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getFurniture()[0].getName());
 /** Whether the wall has a baseboard on its left side and on its right side. */

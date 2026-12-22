@@ -2,14 +2,14 @@
 // and to modify) and the texture wizard (from the toolbar, and from the texture picker, to import and to modify). Every step's controls, texts and button states, Back once, then Cancel
 // ("Close"): the home and the catalogues are as they were. Finish is in the import specs, not repeated here. The tests share one page and run in order.
 import { test, expect, type Page } from '@playwright/test';
-import { snapshotDataDir } from './support/data-dir';
+import { snapshotDataDir, storedPreferencesText } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   buildSelectionHome, canvasBitmap, canvasWidth, chooseFiles, chooseMenuItem, closeDialog, closeWithX, dialogByTitle, dialogTitle, expectFieldList, expectImageLoaded, expectNothingOpen, expectShown,
-  expectSteppers, expectWizardButtons, expectWizardStep, fieldByLabel, fieldValue, inlineStyle, markUnmodified, openUi, optionsOf, plan, planEmptyPoint, popupMenu, slotButton, textureChooser,
-  toolbarButton, view3D, wizardButtons, wizardCanvases, wizardImages, wizardMark, wizardTexturePreview, type Dialog,
+  expectSteppers, expectWizardButtons, expectWizardStep, fieldByLabel, fieldValue, inlineStyle, markUnmodified, open3DViewDialog, openUi, optionsOf, plan, planEmptyPoint, popupMenu, slotButton, textureChooser,
+  toolbarButton, wizardButtons, wizardCanvases, wizardImages, wizardMark, wizardTexturePreview, type Dialog,
 } from './support/ui';
-import { backgroundImage, catalogues, expectUntouched, TEXTURE_PNG } from './support/wizards';
+import { addImportedTexture, backgroundImage, catalogues, expectUntouched, removeImportedTexture, TEXTURE_PNG } from './support/wizards';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -26,9 +26,14 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 });
 
 test.afterAll(async () => {
-  await page.context().close();
-  // the picker test adds a texture to the catalogue, which makes the page write its preferences to the dev server's data directory: put it back as found
-  restoreData();
+  // the page writes its preferences a moment after a change: wait until the last write (the setup texture removed) has landed, so that it cannot come after the restore below
+  try {
+    await expect.poll(storedPreferencesText, 'the last preferences write').not.toContain('Imported by setup');
+  } finally {
+    await page.context().close();
+    // the picker test adds a texture to the catalogue, which makes the page write its preferences to the dev server's data directory: put it back as found
+    restoreData();
+  }
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -285,20 +290,11 @@ test('texture wizard steps', async () => {
 
 test('texture wizard from the picker', async () => {
   // an imported texture, added by the setup as the wizard adds one: the picker's Modify... needs it
-  await page.evaluate((bytes) => {
-    const read = (name: string): unknown => Reflect.get(window, name);
-    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
-    const catalogOfTextures = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
-    const image = construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
-    catalogOfTextures.add(catalogOfTextures.getCategories()[0], construct('CatalogTexture', 'ui-inventory-wizard-id', 'Imported by setup', image, 30, 40, null, true));
-  }, [...TEXTURE_PNG.buffer]);
+  await addImportedTexture(page, 'ui-inventory-wizard-id', 30, 40);
   await markUnmodified(page);
   const before = await catalogues(page);
   try {
-    await popupMenu(page, view3D.canvas(page));
-    await chooseMenuItem(page, 'Modify 3D view...');
-    const outer = dialogByTitle(page, 'Modify 3D view');
-    await expect(outer).toBeVisible();
+    const outer = await open3DViewDialog(page);
     await slotButton(outer, 'ground-texture-component').click();
     const picker = dialogByTitle(page, 'Ground texture');
     await expect(picker).toBeVisible();
@@ -337,12 +333,7 @@ test('texture wizard from the picker', async () => {
     await expectUntouched(page, before);
   } finally {
     // whatever happened, the catalogue is back to what it was
-    await page.evaluate(() => {
-      const catalogOfTextures = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
-      for (const category of catalogOfTextures.getCategories()) {
-        for (const texture of category.getTextures()) if (texture.getName() === 'Imported by setup') catalogOfTextures.delete(texture);
-      }
-    });
+    await removeImportedTexture(page);
   }
 });
 

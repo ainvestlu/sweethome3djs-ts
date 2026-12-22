@@ -1,11 +1,12 @@
-// The interface inventory, the dialogs that edit a selected item, part 5 of 5 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// The interface inventory, the dialogs that edit a selected item, part 5 of 6 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // the choice panels of the wall dialog (Pattern in plan) and the polyline dialog (Arrows, Join style, Dash style): each opens, lists its choices, closes with Escape and leaves the
-// item as it was; and the Modify entries the plan's menu offers for a selected text, polyline or dimension line. The tests share one page and run in order.
+// item as it was; and the Modify entries the plan's menu offers for a selected text, polyline or dimension line. The tests share one page and run in order. The model transformations
+// dialog is in ui-dialogs-edit-6.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
   addAnnotations, buildSelectionHome, chooseMenuItem, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectNothingOpen, expectShown, fieldByLabel, markUnmodified,
-  openUi, plan, planPoint, popupMenu, select, type Dialog,
+  openByDoubleClick, openUi, openWallDialog, plan, planPoint, popupMenu,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -43,20 +44,9 @@ const polylineStyles = (): Promise<string> => page.evaluate(() => {
   return [polyline.getStartArrowStyle(), polyline.getEndArrowStyle(), polyline.getJoinStyle(), polyline.getDashStyle()].map(String).join(' ');
 });
 
-async function openByDoubleClick(title: string, x: number, y: number): Promise<Dialog> {
-  await select(page, 'nothing');
-  await plan.canvas(page).dblclick({ position: await planPoint(page, x, y) });
-  const dialog = dialogByTitle(page, title);
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
 test('wall pattern choice panel', async () => {
   await markUnmodified(page);
-  await select(page, 'wall');
-  await plan.canvas(page).dblclick({ position: await planPoint(page, 100, 0) });
-  const dialog = dialogByTitle(page, 'Modify walls');
-  await expect(dialog).toBeVisible();
+  const dialog = await openWallDialog(page);
   // the starting choice is the hatch drawn rising to the right
   const pattern = fieldByLabel(dialog, 'Pattern in plan:');
   await expectShown(pattern);
@@ -70,7 +60,7 @@ test('wall pattern choice panel', async () => {
 
 test('polyline choice panels', async () => {
   await markUnmodified(page);
-  const dialog = await openByDoubleClick('Modify polylines', 275, -100);
+  const dialog = await openByDoubleClick(page, 'Modify polylines', 275, -100);
   expect(await polylineStyles()).toBe('0 0 1 0');
   await expectChoicePanel(dialog, 'Arrows:', 16);
   await expectChoicePanel(dialog, 'Dash style:', 5);

@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  buildSelectionHome, catalog, expectButtonState, expectNothingOpen, furnitureCount, furnitureList, homeModified, lightingBar, openUi, plan, select, toolbarButton,
+  buildSelectionHome, catalog, expectButtonState, expectNothingOpen, expectShown, furnitureCount, furnitureList, homeModified, lightingBar, openUi, plan, select, toolbarButton,
   toolbarButtonStarting, toolbarTooltips, view3D, type Selection,
 } from './support/ui';
 
@@ -130,43 +130,43 @@ test('undo after an edit', async () => {
 
 test('panes are present', async () => {
   // catalogue
-  await expect(catalog.categorySelect(page)).toBeVisible();
+  await expectShown(catalog.categorySelect(page), 'the category selector');
   await expect(catalog.categoryOption(page, 'All')).toHaveCount(1);
-  await expect(catalog.searchField(page)).toBeVisible();
-  await expect(catalog.categoryHeader(page, 'Bathroom')).toBeVisible();
-  await expect(catalog.piece(page, 'Bath')).toBeVisible();
+  await expectShown(catalog.searchField(page));
+  await expectShown(catalog.categoryHeader(page, 'Bathroom'));
+  await expectShown(catalog.piece(page, 'Bath'));
   // the search field filters
   await catalog.searchField(page).fill('Bed');
-  await expect(catalog.piece(page, 'Bed')).toBeVisible();
+  await expectShown(catalog.piece(page, 'Bed'));
   await expect(catalog.piece(page, 'Bath')).toBeHidden();
   await catalog.searchField(page).fill('');
-  await expect(catalog.piece(page, 'Bath')).toBeVisible();
+  await expectShown(catalog.piece(page, 'Bath'));
   // furniture list
   for (const header of ['Name', 'Width', 'Depth', 'Height', 'Visible']) {
-    await expect(furnitureList.header(page, header)).toBeVisible();
+    await expectShown(furnitureList.header(page, header));
   }
-  await expect(furnitureList.row(page, 'Bed')).toBeVisible();
+  await expectShown(furnitureList.row(page, 'Bed'));
   // plan and 3D view
-  await expect(plan.canvas(page)).toBeVisible();
-  await expect(view3D.canvas(page)).toBeVisible();
+  await expectShown(plan.canvas(page));
+  await expectShown(view3D.canvas(page));
 });
 
 test('lighting bar controls', async () => {
-  await expect(lightingBar.time(page)).toBeVisible();
-  await expect(lightingBar.date(page)).toBeVisible();
-  await expect(lightingBar.placeButton(page)).toBeVisible();
-  await expect(lightingBar.gearButton(page)).toBeVisible();
+  await expectShown(lightingBar.time(page));
+  await expectShown(lightingBar.date(page));
+  await expectShown(lightingBar.placeButton(page));
+  await expectShown(lightingBar.gearButton(page));
   // the place button opens the place panel; Escape closes it
   await lightingBar.placeButton(page).click();
-  await expect(lightingBar.placePanel(page)).toBeVisible();
+  await expectShown(lightingBar.placePanel(page));
   for (const field of ['Latitude', 'Longitude', 'Time zone']) {
-    await expect(lightingBar.placePanel(page).getByLabel(field)).toBeVisible();
+    await expectShown(lightingBar.placePanel(page).getByLabel(field));
   }
   await page.keyboard.press('Escape');
   await expect(lightingBar.placePanel(page)).toBeHidden();
   // the gear opens its menu
   await lightingBar.gearButton(page).click();
-  await expect(lightingBar.gearMenu(page)).toBeVisible();
+  await expectShown(lightingBar.gearMenu(page));
   expect(await lightingBar.gearEntries(page)).toEqual(GEAR_MENU);
   await page.keyboard.press('Escape');
   await expect(lightingBar.gearMenu(page)).toBeHidden();

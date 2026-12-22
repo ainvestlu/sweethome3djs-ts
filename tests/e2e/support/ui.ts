@@ -7,8 +7,19 @@ import { gotoEditor } from './scene-page';
 /**
  * One entry of a menu (the application menu, a popup menu, the gear menu): its label and whether it can be chosen, or a separator. `checked` is present only on a
  * checkable entry of a popup menu (a radio or a check box: `li.checkable`), true when it is marked (`li.selected`); a plain entry has no `checked` key.
+ * `enabled` is always true: the page leaves a disabled action out of its menus, so every entry listed is one that can be chosen.
  */
 export type MenuEntry = { readonly label: string; readonly enabled: boolean; readonly checked?: boolean } | { readonly separator: true };
+
+/** `text` with every character that means something in a regular expression escaped. */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** The regular expression that matches `text` exactly (the whole string, every special character literal). */
+export function exact(text: string): RegExp {
+  return new RegExp(`^${escapeRegExp(text)}$`);
+}
 
 /** What `select` can select: the wall, the room or the piece `buildSelectionHome` made. */
 export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
@@ -74,9 +85,9 @@ export function toolbarTooltips(page: Page): Promise<readonly (string | '|')[]> 
   });
 }
 
-/** Asserts the button is shown, then that it is enabled or disabled (a button that is missing fails the first assertion, never the second). */
+/** Asserts the button is shown (not hidden, not transparent), then that it is enabled or disabled (a button that is missing fails the first assertion, never the second). */
 export async function expectButtonState(button: Locator, enabled: boolean): Promise<void> {
-  await expect(button).toBeVisible();
+  await expectShown(button, 'the button');
   if (enabled) await expect(button).toBeEnabled();
   else await expect(button).toBeDisabled();
 }
@@ -96,7 +107,7 @@ export function homeModified(page: Page): Promise<boolean> {
 
 /** The toolbar button whose tooltip starts with `prefix` (for a tooltip that changes with the state: "Undo Cut", "Can't Undo"). */
 export function toolbarButtonStarting(page: Page, prefix: string): Locator {
-  return page.locator('#home-pane-toolbar').getByTitle(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  return page.locator('#home-pane-toolbar').getByTitle(new RegExp(`^${escapeRegExp(prefix)}`));
 }
 
 /** The number of pieces of furniture in the home. */
@@ -134,7 +145,11 @@ export const furnitureList = {
 };
 
 /** The plan pane's drawing and the 3D view's. */
-export const plan = { canvas: (page: Page): Locator => page.locator('#home-plan canvas') };
+export const plan = {
+  canvas: (page: Page): Locator => page.locator('#home-plan canvas'),
+  /** The drop-down list of the home's levels over the plan (`<select id="level-selector">`, dev/index.html): the page shows it once the home has two levels. */
+  levelSelector: (page: Page): Locator => page.locator('#level-selector'),
+};
 export const view3D = { canvas: (page: Page): Locator => page.locator('#home-3D-view') };
 
 /** The time and season bar over the 3D view. */
@@ -145,10 +160,14 @@ export const lightingBar = {
   placePanel: (page: Page): Locator => page.getByRole('group', { name: 'Location' }),
   gearButton: (page: Page): Locator => page.getByRole('button', { name: 'Light settings' }),
   gearMenu: (page: Page): Locator => page.getByRole('group', { name: 'Light settings' }),
-  /** The gear menu's entries in order, as the user reads them: each group's name, then its options and buttons. */
+  /** The gear menu's entries in order, as the user reads them: each group's name, then its options and buttons. It throws on an entry that is not shown (hidden, or at opacity 0). */
   gearEntries: (page: Page): Promise<readonly string[]> =>
     page.getByRole('group', { name: 'Light settings' }).evaluate((menu) =>
-      Array.from(menu.querySelectorAll('legend, .lighting-bar-option-text, button')).map((element) => (element.textContent ?? '').trim())),
+      Array.from(menu.querySelectorAll('legend, .lighting-bar-option-text, button')).map((element) => {
+        const text = (element.textContent ?? '').trim();
+        if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) throw new Error(`a gear menu entry is not shown: ${text}`);
+        return text;
+      })),
 };
 
 // The popup menus (JSPopupMenu, toolkit.js): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
@@ -180,7 +199,7 @@ async function openMenuEntries(page: Page, subMenu?: string): Promise<readonly M
   const menu = page.locator('.popup-menu.visible');
   await expect(menu).toBeVisible();
   if (subMenu !== undefined) {
-    const entry = menu.locator('li.item.sub-menu > span').filter({ hasText: new RegExp(`^${subMenu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+    const entry = menu.locator('li.item.sub-menu > span').filter({ hasText: exact(subMenu) });
     await entry.click();
     await expect(entry.locator('xpath=..').locator(':scope > ul.items')).toBeVisible();
   }
@@ -224,7 +243,6 @@ export function popupSubMenu(page: Page, label: string): Promise<readonly MenuEn
  * "Display column"): give `subMenu` (the label of the entry that owns the sub-menu, which must be open) to click that sub-menu's entry only.
  */
 export async function chooseMenuItem(page: Page, label: string, subMenu?: string): Promise<void> {
-  const exact = (text: string): RegExp => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
   const menu = page.locator('.popup-menu.visible');
   const scope = subMenu === undefined
     ? menu.locator('li.item > span:visible')
@@ -239,7 +257,7 @@ export async function chooseMenuItem(page: Page, label: string, subMenu?: string
 
 /** The open dialog whose title is exactly `title`. */
 export function dialogByTitle(page: Page, title: string): Locator {
-  return page.locator('.dialog-container.visible').filter({ has: page.locator('.title').filter({ hasText: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
+  return page.locator('.dialog-container.visible').filter({ has: page.locator('.title').filter({ hasText: exact(title) }) });
 }
 
 const CONTROL = 'self::input or self::select or self::textarea or self::button';
@@ -361,7 +379,7 @@ export type Dialog = Locator;
 export type Field = readonly [label: string, occurrence: number, start: string, state: 'on' | 'off'];
 
 /** The labels of a dialog's buttons when they are not "OK" and "Cancel": the answer that applies (`.dialog-ok-button`), the one that cancels (`.dialog-cancel-button`) and, between them, an extra button. */
-export interface ButtonLabels { readonly ok: string; readonly cancel: string; readonly middle?: string }
+interface ButtonLabels { readonly ok: string; readonly cancel: string; readonly middle?: string }
 
 /** The dialog's own chrome: its close "×" and its buttons (OK and Cancel unless `labels` says otherwise), each shown. */
 export async function expectDialogChrome(dialog: Dialog, labels: ButtonLabels = { ok: 'OK', cancel: 'Cancel' }): Promise<void> {
@@ -483,8 +501,78 @@ export async function closeWithX(dialog: Dialog): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
+/** Opens the wall dialog: the wall selected, a double-click on it in the plan. */
+export async function openWallDialog(page: Page): Promise<Dialog> {
+  await select(page, 'wall');
+  await plan.canvas(page).dblclick({ position: await planPoint(page, 100, 0) });
+  const dialog = dialogByTitle(page, 'Modify walls');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Opens the furniture dialog of the Bed: the piece selected, a double-click on its row in the furniture list. */
+export async function openPieceDialog(page: Page): Promise<Dialog> {
+  await select(page, 'piece');
+  await furnitureList.row(page, 'Bed').dblclick();
+  const dialog = dialogByTitle(page, 'Modify furniture');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Opens "Modify 3D view" from the 3D view's menu. */
+export async function open3DViewDialog(page: Page): Promise<Dialog> {
+  await popupMenu(page, view3D.canvas(page));
+  await chooseMenuItem(page, 'Modify 3D view...');
+  const dialog = dialogByTitle(page, 'Modify 3D view');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Opens the dialog titled `title` of the item drawn at the model point (x, y) of the plan, by a double-click on it (nothing selected first). */
+export async function openByDoubleClick(page: Page, title: string, x: number, y: number): Promise<Dialog> {
+  await select(page, 'nothing');
+  await plan.canvas(page).dblclick({ position: await planPoint(page, x, y) });
+  const dialog = dialogByTitle(page, title);
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/**
+ * Setup: adds the default catalogue's "Mannequin" (a deformable model) to the open home at (600, 150), selects it and leaves the home unmodified. The furniture dialog of a
+ * deformable piece shows the button that opens the model transformations dialog.
+ */
+export async function addMannequin(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const application = Reflect.get(window, 'application');
+    const home = application.getHomes()[0];
+    const pieces: { getName(): string }[] = [];
+    for (const category of application.getUserPreferences().getFurnitureCatalog().getCategories()) pieces.push(...category.getFurniture());
+    const mannequin = pieces.find((piece) => piece.getName() === 'Mannequin');
+    if (mannequin === undefined) throw new Error('the default catalogue has no Mannequin');
+    const piece = new (Reflect.get(window, 'HomePieceOfFurniture'))(mannequin);
+    piece.setX(600);
+    piece.setY(150);
+    home.addPieceOfFurniture(piece);
+    home.setSelectedItems([piece]);
+    home.setModified(false);
+  });
+}
+
+/** The parts of the model transformations dialog ("Modify deformation", `JSViewFactory.js`): its explanation, the model preview, the reset and view buttons and the preset shapes list. */
+export function modelTransformations(dialog: Dialog): { explanation: Locator; canvas: Locator; reset: Locator; presets: Locator; front: Locator; side: Locator; top: Locator } {
+  return {
+    explanation: dialog.locator('[data-name="label-panel"]'),
+    canvas: dialog.locator('[data-name="preview-panel"] canvas'),
+    reset: dialog.getByRole('button', { name: 'Reset shape', exact: true }),
+    presets: fieldByLabel(dialog, 'Preset shapes:'),
+    front: dialog.getByRole('button', { name: 'Front view', exact: true }),
+    side: dialog.getByRole('button', { name: 'Side view', exact: true }),
+    top: dialog.getByRole('button', { name: 'Top view', exact: true }),
+  };
+}
+
 /** What a combo box (Pattern, Arrows, Join style, Dash style) shows of its current choice: the preview inside its button (the page fills it). */
-export function comboPreview(button: Locator): Locator {
+function comboPreview(button: Locator): Locator {
   return button.locator('.preview');
 }
 
@@ -574,7 +662,7 @@ export function materialsList(dialog: Dialog): { items: Locator; selected: Locat
 }
 
 /** What a native browser dialog (alert, confirm, prompt) said. */
-export interface NativeDialog { readonly type: string; readonly message: string; readonly defaultValue: string }
+interface NativeDialog { readonly type: string; readonly message: string; readonly defaultValue: string }
 
 /**
  * Installs the page's one handler of native dialogs and returns the function that expects one: `expectNative(answer, act, promptText?)` runs `act` (which opens the dialog),
@@ -600,9 +688,13 @@ export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept
   const expectNative = async (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string): Promise<NativeDialog> => {
     const want: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } = { answer, promptText };
     waiting.want = want;
-    await act();
-    await expect.poll(() => want.seen, 'a native browser dialog came').not.toBeUndefined();
-    waiting.want = undefined;
+    try {
+      await act();
+      await expect.poll(() => want.seen, 'a native browser dialog came').not.toBeUndefined();
+    } finally {
+      // a dialog that came after a failed `act` is nobody's expected one: it reaches the guard
+      waiting.want = undefined;
+    }
     const seen = want.seen;
     if (seen === undefined) throw new Error('no native dialog came');
     return seen;
@@ -616,7 +708,7 @@ const nativeWatchers = new WeakMap<Page, NativeExpecter>();
 
 /** Clicks the button of `dialog` whose text is exactly `label` (a confirmation's "Do not save", "Delete") and waits until the dialog is hidden. */
 export async function answerDialog(dialog: Dialog, label: string): Promise<void> {
-  const button = dialogButtons(dialog).filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+  const button = dialogButtons(dialog).filter({ hasText: exact(label) });
   await expectShown(button, `the button ${label}`);
   await button.click();
   await expect(dialog).toBeHidden();
@@ -681,17 +773,12 @@ export function wizardButtons(dialog: Dialog): { back: Locator; next: Locator; c
 }
 
 /** The step panel the page marks with the attribute `name` (`scaleStep`). */
-export function wizardPanel(dialog: Dialog, name: string): Locator {
+function wizardPanel(dialog: Dialog, name: string): Locator {
   return dialog.locator(`[${name}]`);
 }
 
-/** What the wizard shows of its current step: the area of the step view (the panels that are not the current one are not displayed, so their texts are not part of it). */
-export function wizardStepView(dialog: Dialog): Locator {
-  return dialog.locator('[stepView]');
-}
-
 /** The picture of the wizard's left band. */
-export function wizardStepIcon(dialog: Dialog): Locator {
+function wizardStepIcon(dialog: Dialog): Locator {
   return dialog.locator('[stepIcon] img');
 }
 
@@ -755,7 +842,18 @@ export async function expectWizardStep(dialog: Dialog, current: string, panels: 
   const image = wizardStepIcon(dialog);
   await expectImageLoaded(image, 'the step icon');
   await expect(image).toHaveAttribute('src', new RegExp(`/${icon}$`));
-  await expect(wizardStepView(dialog)).toHaveText(text, { useInnerText: true });
+  // the panel's text content, not `innerText`: CSS (`text-transform`) changes the second, so a restyle that only uppercases a label must not change what is compared. A line break (<br>)
+  // and each button and option (the "+" and "-" of a number field touch; so do the options of a list) read as separated by a space; whitespace is normalised.
+  await expect.poll(() => wizardPanel(dialog, current).evaluate((panel) => {
+    const copy = panel.cloneNode(true);
+    if (!(copy instanceof Element)) throw new Error('the step panel cannot be copied');
+    for (const lineBreak of Array.from(copy.querySelectorAll('br'))) lineBreak.replaceWith(' ');
+    for (const item of Array.from(copy.querySelectorAll('button, option'))) {
+      item.before(' ');
+      item.after(' ');
+    }
+    return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }), `the text of the ${current} step`).toBe(text);
 }
 
 /** Clicks `button` (which opens the browser's file chooser) and gives the chooser `files`. */

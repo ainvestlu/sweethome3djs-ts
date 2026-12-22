@@ -2,12 +2,12 @@
 // for the dimension and level dialogs, the title, every field (label, starting value, enabled or not) and the dialog's buttons; and a Cancel test and an OK test that change the same
 // field. The tests share one page and run in order; each OK test undoes its edit. The level tests run last (they add a level). The wall and room dialogs are in
 // ui-dialogs-edit.spec.ts, the compass, text and polyline dialogs in ui-dialogs-edit-2.spec.ts, the furniture dialog, the close "x" and the baseboard dialogs in
-// ui-dialogs-edit-4.spec.ts, the choice panels and the plan menu's Modify entries in ui-dialogs-edit-5.spec.ts. The observer camera dialog is in ui-dialogs-home-2.spec.ts.
+// ui-dialogs-edit-4.spec.ts, the choice panels and the plan menu's Modify entries in ui-dialogs-edit-5.spec.ts, the model transformations dialog in ui-dialogs-edit-6.spec.ts. The observer camera dialog is in ui-dialogs-home-2.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
   addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, dialogByTitle, elevationIndexButtons, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel,
-  expectShown, fieldValue, levelsTable, markUnmodified, openUi, plan, planEmptyPoint, planPoint, popupMenu, select, type Dialog,
+  expectShown, fieldValue, levelsTable, markUnmodified, openUi, optionsOf, plan, planEmptyPoint, planPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -83,6 +83,11 @@ test('dimension Cancel and OK', async () => {
   await cancelThenOk(page, openDimension, 'Extension lines (cm):', '80', dimensionOffset, 50, 80);
 });
 
+test('level selector is hidden without levels', async () => {
+  // a home with no level (or one) has nothing to choose: the page does not show the drop-down list over the plan
+  await expect(plan.levelSelector(page)).toBeHidden();
+});
+
 test('level fields', async () => {
   const dialog = await openLevel();
   await expectFields(dialog, [
@@ -107,4 +112,21 @@ test('level fields', async () => {
 
 test('level Cancel and OK', async () => {
   await cancelThenOk(page, openLevel, 'Name:', 'Upper', levelName, 'Level 1', 'Upper');
+});
+
+test('level selector', async () => {
+  await ensureLevel();
+  const selector = plan.levelSelector(page);
+  await expectShown(selector, 'the level selector');
+  await expect(selector).toBeEnabled();
+  await expect(optionsOf(selector)).toHaveText(['Level 0', 'Level 1']);
+  expect(await fieldValue(selector)).toBe('Level 1');
+  // choosing "Level 0" selects that level of the home; choosing "Level 1" puts it back
+  await selector.selectOption({ label: 'Level 0' });
+  await expect.poll(levelName).toBe('Level 0');
+  expect(await fieldValue(selector)).toBe('Level 0');
+  await selector.selectOption({ label: 'Level 1' });
+  await expect.poll(levelName).toBe('Level 1');
+  expect(await fieldValue(selector)).toBe('Level 1');
+  await markUnmodified(page);
 });

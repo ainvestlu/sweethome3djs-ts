@@ -7,7 +7,8 @@ const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
 if (RUN_DIR === undefined || RUN_DIR === '') {
   throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
 }
-const DATA_DIR = path.join(RUN_DIR, 'data');
+/** The run's data directory. */
+export const DATA_DIR = path.join(RUN_DIR, 'data');
 
 /** Records the files of the run's data directory with their contents and returns the function that puts the directory back: new files removed, changed files rewritten, deleted files restored. */
 export function snapshotDataDir(): () => void {
@@ -27,4 +28,9 @@ export function snapshotDataDir(): () => void {
 export function storedPreferences(): string | null {
   const file = path.join(DATA_DIR, 'userPreferences.json');
   return fs.existsSync(file) ? fs.readFileSync(file).toString('base64') : null;
+}
+
+/** The stored user preferences as text ("" when the file does not exist): for a spec that waits until the page's last write has landed (the page writes a moment after the change). */
+export function storedPreferencesText(): string {
+  return Buffer.from(storedPreferences() ?? '', 'base64').toString();
 }

@@ -4,11 +4,11 @@
 // back. The virtual visitor's dialog and About are in ui-dialogs-home-2.spec.ts, the colour, texture and materials pickers in ui-dialogs-home-3.spec.ts, the confirmations in
 // ui-dialogs-home-4.spec.ts, the file dialogs in ui-dialogs-home-5.spec.ts and the save question in ui-dialogs-home-6.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
-import { snapshotDataDir } from './support/data-dir';
+import { snapshotDataDir, storedPreferencesText } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
-  cancelThenOk, chooseMenuItem, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts,
-  fieldByLabel, fieldByName, fieldValue, homeModified, labelOf, openUi, optionsOf, popupMenu, toolbarButton, view3D, type Dialog,
+  cancelThenOk, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts,
+  fieldByLabel, fieldByName, fieldValue, homeModified, labelOf, open3DViewDialog, openUi, optionsOf, toolbarButton, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -25,9 +25,14 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 });
 
 test.afterAll(async () => {
-  await page.context().close();
-  // the preferences are written to the dev server's data directory: leave it as this file found it
-  restoreData();
+  // the page writes its preferences a moment after the change: wait until the last write (the thickness put back) has landed, so that it cannot come after the restore below
+  try {
+    await expect.poll(storedPreferencesText, 'the last preferences write').toContain('"newWallThickness":"7.5"');
+  } finally {
+    await page.context().close();
+    // the preferences are written to the dev server's data directory: leave it as this file found it
+    restoreData();
+  }
 });
 
 test.afterEach(async ({}, testInfo) => {
@@ -45,15 +50,7 @@ async function openPreferences(): Promise<Dialog> {
   return dialog;
 }
 
-/** Opens "Modify 3D view" from the 3D view's menu. */
-async function open3DView(): Promise<Dialog> {
-  await popupMenu(page, view3D.canvas(page));
-  await chooseMenuItem(page, 'Modify 3D view...');
-  const dialog = dialogByTitle(page, 'Modify 3D view');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
+const open3DView = (): Promise<Dialog> => open3DViewDialog(page);
 const newWallThickness = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getUserPreferences().getNewWallThickness());
 /** The walls' transparency as the slider counts it (0 to 255): the home keeps it as a 32-bit float. */
 const wallsAlpha = (): Promise<number> => page.evaluate(() => Math.round(Reflect.get(window, 'application').getHomes()[0].getEnvironment().getWallsAlpha() * 255));

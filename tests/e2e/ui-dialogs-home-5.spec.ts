@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
-import { snapshotDataDir } from './support/data-dir';
+import { DATA_DIR, snapshotDataDir } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   answerDialog, buildSelectionHome, closeButton, closeDialog, closeWithX, dialogBody, dialogButtons, dialogByTitle, expectDialogChrome, expectNothingOpen, expectShown, homeList, itemAt, okButton, openUi,
@@ -13,7 +13,6 @@ import {
 
 test.describe.configure({ mode: 'serial' });
 
-const DATA_DIR = path.join(process.env.RENDER_E2E_RUN_DIR ?? '', 'data');
 const ONE = 'ui-inventory one';
 const TWO = 'ui-inventory two';
 

@@ -1,12 +1,12 @@
-// The interface inventory, the dialogs that edit a selected item, part 1 of 5 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// The interface inventory, the dialogs that edit a selected item, part 1 of 6 (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // for the wall and room dialogs, the title, every field (label, starting value, enabled or not), the colour and texture buttons and the dialog's buttons; and a Cancel test
 // and an OK test that change the same field. The tests share one page and run in order; each OK test undoes its edit. The compass, text and polyline dialogs are in
 // ui-dialogs-edit-2.spec.ts, the dimension and level dialogs in ui-dialogs-edit-3.spec.ts, the furniture dialog, the close "x" and the baseboard dialogs in ui-dialogs-edit-4.spec.ts, the
-// choice panels and the plan menu's Modify entries in ui-dialogs-edit-5.spec.ts.
+// choice panels and the plan menu's Modify entries in ui-dialogs-edit-5.spec.ts, the model transformations dialog in ui-dialogs-edit-6.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  baseboardButtons, buildSelectionHome, cancelThenOk, closeDialog, dialogByTitle, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, openUi, planPoint, plan, select,
+  baseboardButtons, buildSelectionHome, cancelThenOk, closeDialog, dialogByTitle, expectFields, expectNothingOpen, expectShown, expectSlotButtons, expectSteppers, expectTexts, fieldByLabel, openUi, openWallDialog, planPoint, plan, select,
   type Dialog,
 } from './support/ui';
 
@@ -33,15 +33,6 @@ test.afterEach(async ({}, testInfo) => {
   await guards.expectClean();
 });
 
-/** Opens the wall dialog: the wall selected, a double-click on it in the plan. */
-async function openWall(): Promise<Dialog> {
-  await select(page, 'wall');
-  await plan.canvas(page).dblclick({ position: await planPoint(page, 100, 0) });
-  const dialog = dialogByTitle(page, 'Modify walls');
-  await expect(dialog).toBeVisible();
-  return dialog;
-}
-
 /** Opens the room dialog: the room selected, a double-click on it in the plan. */
 async function openRoom(): Promise<Dialog> {
   await select(page, 'room');
@@ -51,6 +42,7 @@ async function openRoom(): Promise<Dialog> {
   return dialog;
 }
 
+const openWall = (): Promise<Dialog> => openWallDialog(page);
 const wallThickness = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getWalls()[0].getThickness());
 const roomName = (): Promise<string> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getRooms()[0].getName() ?? '');
 

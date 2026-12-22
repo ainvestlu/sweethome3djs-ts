@@ -38,3 +38,27 @@ export async function expectUntouched(page: Page, before: Catalogues, image: Bac
   expect(await furnitureCount(page), 'the home furniture').toBe(1);
   expect(await homeModified(page), 'the home is modified').toBe(false);
 }
+
+/**
+ * Setup: adds to the first category of the textures catalogue an imported texture named "Imported by setup" (as the texture wizard adds one: its image is the 64 x 64 PNG),
+ * `width` x `height` cm. The test that calls it removes it with `removeImportedTexture`.
+ */
+export async function addImportedTexture(page: Page, id: string, width: number, height: number): Promise<void> {
+  await page.evaluate((texture) => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
+    const catalog = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
+    const image = construct('BlobURLContent', new Blob([new Uint8Array(texture.bytes)], { type: 'image/png' }));
+    catalog.add(catalog.getCategories()[0], construct('CatalogTexture', texture.id, 'Imported by setup', image, texture.width, texture.height, null, true));
+  }, { bytes: [...TEXTURE_PNG.buffer], id, width, height });
+}
+
+/** Setup: removes every texture "Imported by setup" from the textures catalogue. */
+export async function removeImportedTexture(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const catalog = Reflect.get(window, 'application').getUserPreferences().getTexturesCatalog();
+    for (const category of catalog.getCategories()) {
+      for (const texture of category.getTextures()) if (texture.getName() === 'Imported by setup') catalog.delete(texture);
+    }
+  });
+}
