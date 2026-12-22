@@ -181,7 +181,8 @@ Without the asset folder, nothing of it is asked for.
 
 - Instances per quality: §3.2's caps; triangles at normal density about 71 000 at Low, 150 000 at Medium (220 000 with 5 000 tufts: lowered at the bench, §6), 516 000 at High (§4.1's models).
 - Budgets, measured once at the end with the large home of `tests/e2e/support/large-home.ts` (L§11), vegetation `normal` against the same
-  home with it off, on llvmpipe: a frame at Low at most 1.15 ×, at Medium at most 1.25 ×; High reported, with and without the asset models.
+  home with it off, on llvmpipe: a steady frame of a still view at Low at most 1.15 ×, at Medium at most 1.25 ×; High reported, with and without the asset models.
+  The frames of an edit (a piece moved, a wall edited) are reported, not budgeted (fix round 1 of Task 3).
   Above a budget the quality's caps are lowered (tufts first, then flowers) until it holds; each change is listed. No program is compiled
   while the camera moves; no graphics memory is left after 50 openings and closings.
 - The layout: a spatial index of the built polygons for each kind (500 cm cells, each polygon's box widened by its kind's largest margin), so a candidate

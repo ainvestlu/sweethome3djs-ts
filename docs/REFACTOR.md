@@ -3750,7 +3750,7 @@ number), is kept in the saved home; the same home with the same seed shows the s
   300 ms; never picked (the pick draws only the scene's own meshes); the bar's "Vegetation" group (None, Sparse, Normal, Dense, New layout) in the settings menu;
   `HTMLCanvas3D.getRenderInfo()` gains `calls`, `triangles` and `vegetation`. Fix round: the e2e spec in the brief's shape (the tree quarter, hard-ground pixels, picking,
   a shadow control) and the clock of the V14 unit test injected.
-- **Task 3: the asset folder, the bench, the documents** (the feature commit after 53e00894, the caps and the documents after it). At High, with an asset folder served,
+- **Task 3: the asset folder, the bench, the documents** (dea13d93 the asset trees and bushes, 46d38583 the Medium tuft cap, 7b63eadb the documents). At High, with an asset folder served,
   the trees (category "Trees", id `polyhaven#`, 300 cm or taller) and the bushes ("Shrubs and hedges", `polyhaven#`, at most 250 cm wide and at most twice as wide as deep)
   of the furniture catalogue replace the made-in-code ones once every model of the kind has loaded (§4.2): each mesh of a model is an instanced mesh whose instances
   are the placements that chose that model by `floor(variant x count)`, scaled to the placement's height, following its source mesh's geometry and material every frame;
@@ -3872,20 +3872,25 @@ budget of §6 is judged on llvmpipe, on a frame.
 | Medium, caps of the spec (5 000 tufts) | 68 to 90 = 1.33 | 216 to 252 = 1.17 | 214 to 295 = 1.38 | 217 to 290 = 1.34 | 1.25: **over** |
 | Medium, tuft cap lowered to 3 000 | 68 to 82 = **1.21** | 218 to 242 = 1.11 | 222 to 277 = 1.24 | 215 to 280 = 1.30 | 1.25: holds |
 | High (12 000 tufts cap: 9 584 kept), made in code | 84 to 138 = 1.64 | 245 to 328 = 1.34 | 243 to 364 = 1.50 | 250 to 371 = 1.49 | reported |
-| High, with the 24 asset models | 89 to 183 = 2.06 | 251 to 384 = 1.53 | 243 to 442 = 1.82 | 252 to 424 = 1.68 | reported |
+| High, with the 24 asset models (2 runs) | 89 to 183 = 2.06 | 251 to 384 = 1.53 | 243 to 442 = 1.82 | 252 to 424 = 1.68 | reported |
 
 SwiftShader, same method, before the Medium caps were lowered: Low visitor 283 to 307 ms = 1.08, aerial 454 to 478 = 1.05, piece 1.14, wall 1.13; Medium visitor 1.26,
 aerial 1.15, piece 1.22, wall 1.22; High visitor 1.46, aerial 1.26, piece 1.31, wall 1.32. Only llvmpipe was re-run after the lowering. Draw calls of a frame 7 105 to 7 111
 (six more) at every quality; triangles 1.022 million to 1.092 (Low), 1.238 (Medium at 5 000 tufts), 1.168 (Medium at 3 000) and 1.420 (High, made in code) and 1.558 (High with
-the models); the layout of the large home 28 to 40 ms (limit 1 000); 50 openings and closings of a home, plants off and plants on, twice each (High): **0 WebGL objects left**
-(textures, framebuffers, renderbuffers, buffers, programs, shaders and vertex arrays counted at creation and deletion; the models of the asset folder were not on the page for
-that run).
+the models); the layout of the large home 28 to 40 ms (limit 1 000); 50 openings and closings of a home at High, with the asset folder served and its models drawn (all 50 homes with plants on showed them: `models` "assets"), plants off and
+plants on, twice each: **0 WebGL objects left** (textures, framebuffers, renderbuffers, buffers, programs, shaders and vertex arrays counted at creation and deletion; with and without
+three frames and a wait after each close: the same). That covers the one disposal path this plan added, one `ThreeScene` for each asset model. An earlier probe of the first bench
+pass, which counted its objects the same way but through the bench's own page, found about 136 objects left for each opening with the plants off as well (82 framebuffers,
+18 buffers, 13 textures, 9 vertex arrays, 8 programs, 6 renderbuffers), and 25 buffers, 3 programs and 7 vertex arrays more with them on. Because the plants-off count was
+already that high it measured something other than the vegetation (the bench page keeps a closed home's canvas in the page); this run, on a plain page, finds none and the probe was
+not reproduced; its cause is not identified beyond that.
 
 What the bench says, in plain words: at Low the plants cost 3 to 6 % of a frame; at Medium, with the spec's caps, a visitor frame cost 33 % more than the 25 % budget allows,
 so the tuft cap of Medium went from 5 000 to 3 000 (tufts first, as §6 says; flowers untouched), which gives 21 %; at High the plants cost 1.3 to 1.6 times a frame made in code
 and up to twice with the models of the asset folder, which the spec said would be reported, not budgeted. Moving a piece or editing a wall costs more than a frame (a layout and the
-shadow map's redraw are in it): 1.24 and 1.19 at Low, 1.24 and 1.30 at Medium, within the noise of the large home at those qualities and not a budget of the spec. A real graphics
-card was not available: the figures are software renderers', as the lighting's were.
+shadow map's redraw are in it): 1.24 and 1.19 at Low, 1.24 and 1.30 at Medium (1.50 and 1.49 at High). The controller's ruling (fix round 1): §6's "a frame" is the steady
+frame of a still view; the frames of an edit are reported, not budgeted (see "For the owner", item 9). The spread of the three runs is not given: their raw files were removed
+after the table was made. A real graphics card was not available: the figures are software renderers', as the lighting's were.
 
 **Caps lowered, the one change** (its own commit, V20: `KINDS`, the layout tests' constant and the spec's table in it): Medium's tufts 5 000 to 3 000, so the spec's Medium triangles
 go from about 220 000 to about 150 000.
@@ -3898,14 +3903,28 @@ The plan's list of open questions and what Task 3 adds, none decided here:
    at each quality and density.
 2. **Trees are rare** (T1-A): 6 to 10 at normal on a 40 by 30 m plot, and none in the quarter facing the equator; more trees need a smaller margin than twice their height, which
    puts shadows on the overhang the owner checks.
-3. **Medium's tufts are 3 000** (the bench above): a denser meadow at Medium costs the visitor frame its 1.25 budget on a software renderer; on a real card it may cost nothing.
-4. **High with the asset models is up to twice a frame on software** (2.06 visitor, 1.53 aerial); on a real card unmeasured. Say if High should keep the made-in-code garden until
+3. **No tree on the sunny side** (V-F): the quarter facing the equator is kept clear and trees stand at twice their height from the house, so the overhang check is never
+   spoiled. Say so if you want trees there.
+4. **Medium's tufts are 3 000** (the bench above): a denser meadow at Medium costs the visitor frame its 1.25 budget on a software renderer; on a real card it may cost nothing.
+5. **High with the asset models is up to twice a frame on software** (2.06 visitor, 1.53 aerial); on a real card unmeasured. Say if High should keep the made-in-code garden until
    a card shows otherwise.
-5. **Plants and the lamps' shadows** (V19): at High the casting plants are also drawn into the lamps' cube maps, 32 more draw calls when those maps redraw.
-6. **The asset models' look**: the trees and bushes among the 24 Poly Haven pieces are drawn as the catalogue shows them at the placement's height; their licence and which are committed
+6. **Plants and the lamps' shadows** (V19): at High the casting plants are also drawn into the lamps' cube maps, 32 more draw calls when those maps redraw.
+7. **The asset models' look**: the trees and bushes among the 24 Poly Haven pieces are drawn as the catalogue shows them at the placement's height; their licence and which are committed
    are the lighting's open questions ("Lighting", "For the owner").
-7. **No wind, no seasons, no leaf fall**: V-G; a turning tree is a different step.
-8. **Not undoable, marks the home modified** (V-B): the setting is a property, not an edit; say if it should be an undoable edit.
+8. **No wind, no seasons, no leaf fall**: V-G; a turning tree is a different step.
+9. **Frames of an edit** (ruling of fix round 1: §6 budgets the steady frame of a still view only). Moving a piece or editing a wall costs, on llvmpipe, 1.24 and 1.19 times the
+   base's frame at Low, 1.24 and 1.30 at Medium and 1.50 and 1.49 at High (1.82 and 1.68 with the asset models): an edit lays the garden out again (about 30 ms on the large home)
+   and redraws the shadow maps whole (V-I), which a still view never does. Lowering the caps moves them little (with 2 000 tufts fewer at Medium the wall edit went 1.34 to 1.30; the piece
+   move 1.38 to 1.24, a difference for which no spread of runs is kept to judge by), so no cap was lowered for them. Say if an edit frame should be budgeted too.
+10. **On by default for new homes** (V-C): every new home has a normal garden; a home saved before this has none until it is turned on (gear menu, Vegetation).
+11. **The house's shadows are a little softer with plants** (V-I): the sun's map holds the trees too, about 2.7 cm a texel at Medium instead of 0.7 for a 10 by 8 m house (1.3 instead
+    of 0.36 at High). Say "house only" and the trees farther out cast no shadow instead.
+12. **The asset folder's trees and bushes only at High** (V-G); Low and Medium draw the ones made in code. One constant opens Medium.
+13. **What grows on which ground** (§3.4): grass grows on Grass (and a green plain colour), only bushes and trees on soil and on the old default colour, nothing on gravel, paving,
+    decking or stone. Rooms stay as drawn: a garden drawn as a room gets no generated plants.
+14. **The numbers** (§3.2: cells, densities, sizes, caps, the 18 m reach) are a first setting: "denser grass", "bigger trees", "farther out" each change one table.
+15. **The plants are not furniture** (V-A): one tree cannot be moved or deleted; "New layout" reshuffles all. A "plant them as furniture" command is about a day.
+16. **Not undoable, marks the home modified** (V-B): the setting is a property, not an edit; say if it should be an undoable edit.
 
 ## Next: carried from the viewcontroller wave
 

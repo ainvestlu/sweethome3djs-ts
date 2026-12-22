@@ -87,7 +87,7 @@ category of the list, models at `assets/vegetation/models/<id>.zip!/model.obj`, 
 files. It replaces that folder at each run and leaves the rest of `<out>` alone. It exits 1, writing nothing, when a listed id is not in the
 catalogue or its model or icon is missing (naming it), and 2 on a bad argument.
 
-With the quality at High, the trees (height 300 cm or more) and bushes (at most 250 cm wide) of this catalogue also replace the made-in-code ones of the generated vegetation (`docs/REFACTOR.md`, "Vegetation"); Low and Medium never load them.
+With the quality at High, the trees (height 300 cm or more) and bushes (at most 250 cm wide and at most twice as wide as deep) of this catalogue also replace the made-in-code ones of the generated vegetation (`docs/REFACTOR.md`, "Vegetation"); Low and Medium never load them.
 
 `bin/dev-serve --assets <dir>` copies `<dir>/vegetation` into the run directory's `assets/vegetation` (hard links when it can) and adds
 `"furnitureCatalogs": ["assets/vegetation/VegetationCatalog.json"]` to the editor configuration of its `index.html` (`bin/lib/dev-config.mjs`);
