@@ -451,6 +451,9 @@ test('S4.2, V22: with a catalogue of trees and bushes served (the editor-config 
       await nextFrames(second);
     };
     await expect.poll(() => second.evaluate(`window.application.getUserPreferences().getFurnitureCatalog().getPieceOfFurnitureWithId('polyhaven#fake_tree') !== null`), 'the fixture catalogue is read').toBe(true);
+    // ruling V13: this home writes its own setting and has the Grass ground, as the shared page's tests do
+    await expect.poll(() => second.evaluate(`(() => { const t = ${HOME}.getEnvironment().getGroundTexture(); return t === null ? null : t.getCatalogId(); })()`), 'the Grass ground of a new home').toBe('polyhaven#leafy_grass');
+    await second.evaluate(`${HOME}.setProperty(${JSON.stringify(PROPERTY)}, 'normal 7')`);
     await quality('medium');
     await expect.poll(async () => ((await info()).vegetation?.trees ?? 0), 'trees at Medium').toBeGreaterThan(0);
     expect((await info()).vegetation?.models).toBe('procedural');

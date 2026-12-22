@@ -772,6 +772,32 @@ test('S4.2: a model that fails is left out of its kind; a kind with none left is
   }
 });
 
+test('S4.2: a model whose preparation throws ends as failed (left out; a kind with none left is procedural)', () => {
+  const loader = loaderStub();
+  const kit = setup({ catalog: catalogOf(SPECS) });
+  try {
+    const { vegetation } = kit;
+    vegetation.update('high', true);
+    // a degenerate model: the normalization throws inside the loader's callback
+    const manager = page.ModelManager.getInstance();
+    const normalize = manager.getNormalizedTransformGroup;
+    manager.getNormalizedTransformGroup = () => { throw new Error('degenerate model'); };
+    try {
+      loader.calls.forEach((c) => { if (c.id === 'polyhaven#tree_a') c.done(boxModel().root); else loader.answer(c.id, true); });
+    } finally {
+      manager.getNormalizedTransformGroup = normalize;
+    }
+    assert.doesNotThrow(() => vegetation.update('high', true));
+    assert.equal(vegetation.getInfo().models, 'procedural', 'every model failed or threw: nothing is loading for ever');
+    assert.equal(instancedOf(vegetation).length, 0);
+    assert.ok(meshOf(vegetation, 'broadleaf') !== undefined, 'the made-in-code trees');
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
+    loader.restore();
+  }
+});
+
 test('S4.2, V8: a catalogue read after the view is used once it holds the pieces (the catalogue\'s furniture listener asks a frame); a model that arrives late and one that arrives after dispose or after other materials are ignored', () => {
   const loader = loaderStub();
   const catalog = new FurnitureCatalog();

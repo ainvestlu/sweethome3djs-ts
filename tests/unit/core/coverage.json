@@ -8482,12 +8482,12 @@
   },
   "sh3djs/src/three/HomeVegetation.ts": {
     "lines": {
-      "covered": 592,
-      "total": 592
+      "covered": 597,
+      "total": 597
     },
     "branches": {
-      "covered": 176,
-      "total": 177
+      "covered": 177,
+      "total": 178
     },
     "functions": {
       "covered": 36,

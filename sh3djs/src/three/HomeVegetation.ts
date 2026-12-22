@@ -358,7 +358,12 @@ class HomeVegetation {
                 if (root == null || this.materials == null) {
                     model.state = "failed";
                 } else {
-                    this.prepare(model, piece, root);
+                    try {
+                        this.prepare(model, piece, root);
+                    } catch (error) {
+                        // a degenerate model: it is left out, as one that failed to load
+                        model.state = "failed";
+                    }
                 }
                 this.repaint();
             }
@@ -381,6 +386,7 @@ class HomeVegetation {
         branch.addChild(normalization);
         const scene = new ThreeScene(materials, this.repaint);
         scene.setSceneLights(false);
+        model.scene = scene;
         scene.setRoot(branch);
         const placed = new Three.Matrix4().fromArray(manager.getPieceOfFurnitureNormalizedModelTransformation(piece, normalization));
         let radius = 0;
@@ -397,7 +403,6 @@ class HomeVegetation {
                 model.parts.push({source: mesh, local: local});
             }
         });
-        model.scene = scene;
         model.reach = radius / model.height;
         model.state = model.parts.length > 0 ? "ready" : "failed";
     }
