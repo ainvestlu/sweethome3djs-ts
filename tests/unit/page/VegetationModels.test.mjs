@@ -59,7 +59,7 @@ test('S4.1: unit normals, colours in [0, 1]; the normals of the blades and the s
   }
 });
 
-test('S4.1: the colours of the table: the tuft from #2e4a1b (low) to #86a84e (high), the heads white, the stems #3c5a24, linear RGB', () => {
+test('S4.1: the colours of the table: the tuft from #2e4a1b (low) to #86a84e (high), the heads white, the stems #3c5a24, the bush within #355626 to #6a8a3c and green, linear RGB', () => {
   const linear = (rgb) => Array.from(SkyModel.linearColor(rgb));
   const colorAt = (name, wantTop) => {
     const [positions, , colors] = arrays(name);
@@ -77,8 +77,14 @@ test('S4.1: the colours of the table: the tuft from #2e4a1b (low) to #86a84e (hi
   // the trunks are brown and the crowns green: the conifer's low colour is its trunk's
   close(colorAt('conifer', false), linear(0x5A4633));
   close(colorAt('broadleaf', false), linear(0x5A4633));
+  // the bush: every vertex between #355626 and #6a8a3c, the mix's noise at most 8 % either way (VegetationModels.ts, makeBush), and green over red and blue
   const [, , bushColors] = arrays('bush');
-  assert.ok(bushColors.some((c, i) => i % 3 === 1 && c > bushColors[(i % 3) + 0] * 0), 'the bush has colour');
+  const [low, high] = [linear(0x355626), linear(0x6A8A3C)];
+  for (let i = 0; i < bushColors.length; i += 3) {
+    const [r, g, b] = bushColors.slice(i, i + 3);
+    assert.ok(g > r && g > b, `bush vertex ${i / 3}: green leads (${r}, ${g}, ${b})`);
+    [r, g, b].forEach((c, k) => assert.ok(c >= low[k] * 0.92 - 1e-6 && c <= high[k] * 1.08 + 1e-6, `bush vertex ${i / 3}, channel ${k}: ${c}`));
+  }
 });
 
 test('S4.1: the same geometry object twice; two fresh makings give equal arrays (no seed, no Math.random); dispose frees them and the next call makes them again', () => {

@@ -211,7 +211,7 @@ test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and Ne
   await page.keyboard.press('Escape');
 });
 
-test('S5: a pick passes through the plants: over a bush the aerial pick answers the ground and a click selects nothing; over a tree it answers the box behind it', async () => {
+test('S5: a pick passes through the plants: over a bush the aerial pick answers the ground and a click with 3D editing on selects nothing (one on the wall behind the plants selects it); over a tree it answers the box behind it', async () => {
   await clearHome();
   await page.evaluate(BUILD_HOUSE);
   await setPlants('dense 3');
@@ -237,10 +237,23 @@ test('S5: a pick passes through the plants: over a bush the aerial pick answers 
   const withoutBush = (await read([onBush])).values[0];
   expect(Math.abs(withBush - withoutBush), `the bush is drawn at the probed pixel (${withBush.toFixed(1)} with, ${withoutBush.toFixed(1)} without)`).toBeGreaterThan(8);
   await setPlants('dense 3');
+  // a click selects in the 3D view only with 3D editing on (ruling M2 of the final review): the preference is saved by the editor to the server's data folder,
+  // which the next spec would read, so the save is answered here, not made, and the preference is put back after
+  const SAVE = /writeData\.php\?path=userPreferences\.json/;
+  await page.route(SAVE, (route) => route.fulfill({ status: 200, body: '' }));
+  await page.evaluate(() => { Reflect.get(window, 'application').getUserPreferences().setEditingIn3DViewEnabled(true); });
   await page.evaluate(`${HOME}.setSelectedItems([])`);
   await page.mouse.click(onBush.x, onBush.y);
   await nextFrames(page);
-  expect(await page.evaluate(`${HOME}.getSelectedItems().length`), 'a click on the bush selects nothing').toBe(0);
+  expect(await page.evaluate(`${HOME}.getSelectedItems().length`), 'a click on the bush over the ground selects nothing').toBe(0);
+  // the control: the same click on the house's south wall, through the plants in front of it, selects that wall
+  const onWall = await project(300, 125, 405);
+  await page.mouse.click(onWall.x, onWall.y);
+  await nextFrames(page);
+  expect(await page.evaluate(`${HOME}.getSelectedItems().map((item) => item.constructor.name)`), 'a click on the wall selects it').toEqual(['Wall']);
+  await page.evaluate(`${HOME}.setSelectedItems([])`);
+  await page.evaluate(() => { Reflect.get(window, 'application').getUserPreferences().setEditingIn3DViewEnabled(false); });
+  await page.unroute(SAVE);
   // aerial camera low behind the tree line: the ray through the tree's body reaches the ground beyond it, where the box stands
   await setCamera(page, 'top', tree.x, tree.y + 2500, 800, Math.PI, 0.31);
   const body = await project(tree.x, tree.height * 0.6, tree.y);

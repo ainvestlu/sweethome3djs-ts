@@ -833,7 +833,7 @@ test('S4.2: a model that fails is left out of its kind; a kind with none left is
   }
 });
 
-test('S4.2: a model whose preparation throws ends as failed (left out; a kind with none left is procedural)', () => {
+test('S4.2: a model whose preparation throws ends as failed (left out, with a console warning; a kind with none left is procedural)', () => {
   const loader = loaderStub();
   const kit = setup({ catalog: catalogOf(SPECS) });
   try {
@@ -843,11 +843,17 @@ test('S4.2: a model whose preparation throws ends as failed (left out; a kind wi
     const manager = page.ModelManager.getInstance();
     const normalize = manager.getNormalizedTransformGroup;
     manager.getNormalizedTransformGroup = () => { throw new Error('degenerate model'); };
+    const warnings = [];
+    const pageConsole = page.console;
+    page.console = { warn: (...args) => { warnings.push(args.map(String).join(' ')); } };
     try {
       loader.calls.forEach((c) => { if (c.id === 'polyhaven#tree_a') c.done(boxModel().root); else loader.answer(c.id, true); });
     } finally {
       manager.getNormalizedTransformGroup = normalize;
+      page.console = pageConsole;
     }
+    // the reason is told on the console, with the piece's id (the vegetation fix wave's ledger)
+    assert.deepEqual(warnings, ['Vegetation model polyhaven#tree_a left out: Error: degenerate model']);
     assert.doesNotThrow(() => vegetation.update('high', true));
     assert.equal(vegetation.getInfo().models, 'procedural', 'every model failed or threw: nothing is loading for ever');
     assert.equal(instancedOf(vegetation).length, 0);

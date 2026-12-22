@@ -396,3 +396,21 @@ test('the editor undoes and redoes a wall drawn, then moved, through its undo ma
   assert.deepEqual(wallX(), [10]);
   assert.equal(controller.undoManager.canRedo(), false);
 });
+
+test('a change of the home\'s vegetation property is a modification that no undo takes back, as a stored camera is (HC:693-701; the vegetation fix wave, ruling FW-5)', () => {
+  // the page writes the vegetation setting into this home property (sh3djs/src/three/VegetationLayout.ts, PROPERTY); Java has no such property: the
+  // fork registers it beside Java's not undoable properties, so that undoing back to the saved state keeps the home modified
+  const { controller, home } = dropContext();
+  controller.getView(); // the listeners come with the view (HC:377, 460-471)
+  assert.equal(home.isModified(), false);
+  home.setProperty('sweethome3djs-ts.vegetation', 'dense 12');
+  assert.equal(home.isModified(), true);
+  controller.drop(pageArray(page, [piece('Dropped')]), 30, 40);
+  controller.undo(); // HC:1040 in the TypeScript: modified = saveUndoLevel != 0 || notUndoableModifications
+  assert.equal(home.isModified(), true, 'the vegetation change still needs a save');
+  // another home property stays outside, as in Java
+  const other = dropContext();
+  other.controller.getView();
+  other.home.setProperty('someProperty', 'x');
+  assert.equal(other.home.isModified(), false);
+});

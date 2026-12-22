@@ -368,7 +368,8 @@ class HomeVegetation {
                     try {
                         this.prepare(model, piece, root);
                     } catch (error) {
-                        // a degenerate model: it is left out, as one that failed to load
+                        // a degenerate model: it is left out, as one that failed to load, and the console says why
+                        console.warn("Vegetation model " + id + " left out: " + String(error));
                         model.state = "failed";
                     }
                 }

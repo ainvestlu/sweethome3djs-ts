@@ -6700,12 +6700,12 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2075,
-      "total": 2075
+      "covered": 2078,
+      "total": 2078
     },
     "branches": {
-      "covered": 539,
-      "total": 545
+      "covered": 538,
+      "total": 544
     },
     "functions": {
       "covered": 139,
@@ -7232,8 +7232,8 @@
       "total": 14942
     },
     "branches": {
-      "covered": 3465,
-      "total": 3531
+      "covered": 3466,
+      "total": 3532
     },
     "functions": {
       "covered": 1036,
@@ -8482,8 +8482,8 @@
   },
   "sh3djs/src/three/HomeVegetation.ts": {
     "lines": {
-      "covered": 654,
-      "total": 654
+      "covered": 655,
+      "total": 655
     },
     "branches": {
       "covered": 186,
