@@ -288,13 +288,20 @@ export function steppers(field: Locator): Locator {
   return field.locator('xpath=following-sibling::button');
 }
 
-/** Asserts a number field's two step buttons are shown (not hidden, not transparent) and read "+" and "-". */
-export async function expectSteppers(field: Locator): Promise<void> {
+/**
+ * Asserts a number field's two step buttons are shown (not hidden, not transparent), read "+" and "-", and are enabled (`enabled` true, the default: the field is on) or
+ * disabled (the field is off: the page disables the spinner's input and both buttons together).
+ */
+export async function expectSteppers(field: Locator, enabled = true): Promise<void> {
   const buttons = steppers(field);
   await expect(buttons).toHaveCount(2);
   await expectShown(buttons.nth(0), 'the "+" step button');
   await expectShown(buttons.nth(1), 'the "-" step button');
   await expect(buttons).toHaveText(['+', '-']);
+  for (const i of [0, 1]) {
+    if (enabled) await expect(buttons.nth(i), `step button ${i + 1} is enabled`).toBeEnabled();
+    else await expect(buttons.nth(i), `step button ${i + 1} is disabled`).toBeDisabled();
+  }
 }
 
 /**
@@ -351,15 +358,23 @@ export type Dialog = Locator;
  */
 export type Field = readonly [label: string, occurrence: number, start: string, state: 'on' | 'off'];
 
-/** The dialog's own chrome: its close "×" and its OK and Cancel buttons, each shown. */
-export async function expectDialogChrome(dialog: Dialog): Promise<void> {
+/** The labels of a dialog's buttons when they are not "OK" and "Cancel": the answer that applies (`.dialog-ok-button`), the one that cancels (`.dialog-cancel-button`) and, between them, an extra button. */
+export interface ButtonLabels { readonly ok: string; readonly cancel: string; readonly middle?: string }
+
+/** The dialog's own chrome: its close "×" and its buttons (OK and Cancel unless `labels` says otherwise), each shown. */
+export async function expectDialogChrome(dialog: Dialog, labels: ButtonLabels = { ok: 'OK', cancel: 'Cancel' }): Promise<void> {
   const close = dialog.locator('.dialog-close-button');
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
-  for (const name of ['OK', 'Cancel']) {
-    const button = dialog.locator(name === 'OK' ? '.dialog-ok-button' : '.dialog-cancel-button');
-    await expectShown(button, `the ${name} button`);
-    await expect(button).toHaveText(name);
+  for (const [text, selector] of [[labels.ok, '.dialog-ok-button'], [labels.cancel, '.dialog-cancel-button']] as const) {
+    const button = dialog.locator(selector);
+    await expectShown(button, `the ${text} button`);
+    await expect(button).toHaveText(text);
+  }
+  if (labels.middle !== undefined) {
+    const middle = dialog.locator('.dialog-buttons button').filter({ hasText: labels.middle });
+    await expectShown(middle, `the ${labels.middle} button`);
+    await expect(middle).toHaveText(labels.middle);
   }
 }
 
@@ -410,9 +425,9 @@ export async function expectChoicePanel(dialog: Dialog, label: string, choices: 
   await expect(dialog).toBeVisible();
 }
 
-/** Asserts each text is shown in the dialog (a section title, a button's label). */
+/** Asserts each text is shown in the dialog (a section title, a button's label): visible and not transparent. */
 export async function expectTexts(dialog: Dialog, texts: readonly string[]): Promise<void> {
-  for (const text of texts) await expect(dialog.getByText(text, { exact: true }).first(), text).toBeVisible();
+  for (const text of texts) await expectShown(dialog.getByText(text, { exact: true }).first(), text);
 }
 
 /**
@@ -467,8 +482,129 @@ export function comboPreview(button: Locator): Locator {
   return button.locator('.preview');
 }
 
+/** The image a combo box's preview shows, read from the inline style the page's code sets on it (`background-image: url("...")`), not from the computed style. */
+export function comboImage(button: Locator): Promise<string> {
+  return comboPreview(button).evaluate((preview) => {
+    if (!(preview instanceof HTMLElement)) throw new Error('the combo box preview is not an HTML element');
+    return preview.style.backgroundImage;
+  });
+}
+
 /** The wall dialog's two "Modify baseboard..." buttons, the left side's and the right side's. */
 export function baseboardButtons(dialog: Dialog): { left: Locator; right: Locator } {
   const buttons = dialog.getByRole('button', { name: 'Modify baseboard...' });
   return { left: buttons.first(), right: buttons.last() };
+}
+
+// The home and program dialogs, the pickers and the confirmations (docs/UI-INVENTORY.md, "Dialogs: home and program", "Pickers", "Confirmations").
+
+/** The control of a dialog template that has the given `name` attribute (dev/index.html): for a control whose label text shares its parent with other controls ("Icon size:"). */
+export function fieldByName(dialog: Dialog, name: string): Locator {
+  return dialog.locator(`[name="${name}"]`);
+}
+
+/** The body of a dialog: the message of a confirmation or the content of a message dialog. */
+export function dialogBody(dialog: Dialog): Locator {
+  return dialog.locator('.dialog-body');
+}
+
+/** Asserts every element `locator` matches is shown (not removed, hidden or transparent), and that there are `count` of them (every one is read, not a sample). */
+export async function expectAllShown(locator: Locator, count: number, what: string): Promise<void> {
+  await expect(locator, `${what}: how many`).toHaveCount(count);
+  const hidden = await locator.evaluateAll((elements) => elements.filter((element) => !element.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
+  expect(hidden, `${what}: how many are not shown`).toBe(0);
+}
+
+/** A value of the inline style the page's JavaScript sets on an element (`element.style`), not the computed style. */
+export function inlineStyle(target: Locator, property: 'backgroundColor' | 'backgroundImage'): Promise<string> {
+  return target.evaluate((element, name) => {
+    if (!(element instanceof HTMLElement)) throw new Error('not an HTML element');
+    return element.style[name];
+  }, property);
+}
+
+/** What a colour button (the slot's button) shows: the inline background colour of its preview. */
+export function buttonColor(dialog: Dialog, slot: string): Promise<string> {
+  return inlineStyle(slotButton(dialog, slot).locator('.color-preview'), 'backgroundColor');
+}
+
+/** What a texture button shows: the inline background image of its preview ("none" without a texture). */
+export function buttonTexture(dialog: Dialog, slot: string): Promise<string> {
+  return inlineStyle(slotButton(dialog, slot).locator('.texture-preview'), 'backgroundImage');
+}
+
+/** The parts of the colour picker dialog (`ColorButton.js`): the swatches, the hexadecimal field, the custom colour preview with the browser's own colour input, the current colour and the recent colours. */
+export function colorChooser(dialog: Dialog): { tiles: Locator; selectedTiles: Locator; hex: Locator; customPreview: Locator; nativeInput: Locator; currentPreview: Locator; recentTiles: Locator } {
+  const chooser = dialog.locator('.color-chooser');
+  return {
+    tiles: chooser.locator('.picker > div'),
+    selectedTiles: chooser.locator('.picker > div.selected'),
+    hex: chooser.locator('.custom-color-editor input[type="text"]'),
+    customPreview: chooser.locator('.custom-color-preview'),
+    nativeInput: chooser.locator('.custom-color-preview input[type="color"]'),
+    currentPreview: chooser.locator('.current-color-preview'),
+    recentTiles: chooser.locator('.recent-colors > div'),
+  };
+}
+
+/** The parts of the texture picker dialog (`TextureChoiceComponent.js`): the search field, the catalogue items, the recent textures, the preview of the selected texture. */
+export function textureChooser(dialog: Dialog): { search: Locator; items: Locator; selectedItems: Locator; recentItems: Locator; preview: Locator } {
+  return {
+    search: dialog.locator('.texture-search input'),
+    items: dialog.locator('.texture-catalog-list .item'),
+    selectedItems: dialog.locator('.texture-catalog-list .item.selected'),
+    recentItems: dialog.locator('.recent-textures .item'),
+    preview: dialog.locator('.selected-texture-preview > div'),
+  };
+}
+
+/** The list of materials of the furniture materials dialog (`ModelMaterialsComponent.js`): one entry per material, the selected one has the class the page sets. */
+export function materialsList(dialog: Dialog): { items: Locator; selected: Locator; canvas: Locator } {
+  return {
+    items: dialog.locator('[data-name="materials-list"] > div'),
+    selected: dialog.locator('[data-name="materials-list"] > div.selected'),
+    canvas: dialog.locator('[data-name="preview-panel"] canvas'),
+  };
+}
+
+/** What a native browser dialog (alert, confirm, prompt) said. */
+export interface NativeDialog { readonly type: string; readonly message: string; readonly defaultValue: string }
+
+/**
+ * Installs the page's one handler of native dialogs and returns the function that expects one: `expectNative(answer, act, promptText?)` runs `act` (which opens the dialog),
+ * answers the dialog that comes ('accept' with `promptText` for a prompt, or 'dismiss') and returns what it said. A dialog nobody expected goes to `guards.dialogs` (the guard
+ * fails the test) and is dismissed. Waits for the dialog: `act` that opens none fails.
+ */
+export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog> {
+  const waiting: { want?: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } } = {};
+  page.on('dialog', async (dialog) => {
+    const want = waiting.want;
+    if (want === undefined) {
+      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+      await dialog.dismiss();
+      return;
+    }
+    waiting.want = undefined;
+    want.seen = { type: dialog.type(), message: dialog.message(), defaultValue: dialog.defaultValue() };
+    if (want.answer === 'accept') await dialog.accept(want.promptText);
+    else await dialog.dismiss();
+  });
+  return async (answer, act, promptText) => {
+    const want: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } = { answer, promptText };
+    waiting.want = want;
+    await act();
+    await expect.poll(() => want.seen, 'a native browser dialog came').not.toBeUndefined();
+    waiting.want = undefined;
+    const seen = want.seen;
+    if (seen === undefined) throw new Error('no native dialog came');
+    return seen;
+  };
+}
+
+/** Clicks the button of `dialog` whose text is exactly `label` (a confirmation's "Do not save", "Delete") and waits until the dialog is hidden. */
+export async function answerDialog(dialog: Dialog, label: string): Promise<void> {
+  const button = dialog.locator('.dialog-buttons button').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+  await expectShown(button, `the button ${label}`);
+  await button.click();
+  await expect(dialog).toBeHidden();
 }

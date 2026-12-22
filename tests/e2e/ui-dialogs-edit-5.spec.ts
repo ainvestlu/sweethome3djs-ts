@@ -4,7 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  addAnnotations, buildSelectionHome, chooseMenuItem, closeDialog, comboPreview, dialogByTitle, expectChoicePanel, expectNothingOpen, expectShown, fieldByLabel, markUnmodified,
+  addAnnotations, buildSelectionHome, chooseMenuItem, closeDialog, comboImage, dialogByTitle, expectChoicePanel, expectNothingOpen, expectShown, fieldByLabel, markUnmodified,
   openUi, plan, planPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
@@ -60,9 +60,9 @@ test('wall pattern choice panel', async () => {
   // the starting choice is the hatch drawn rising to the right
   const pattern = fieldByLabel(dialog, 'Pattern in plan:');
   await expectShown(pattern);
-  await expect(comboPreview(pattern)).toHaveCSS('background-image', /hatchUp\.png/);
+  expect(await comboImage(pattern)).toMatch(/hatchUp\.png/);
   await expectChoicePanel(dialog, 'Pattern in plan:', 8);
-  await expect(comboPreview(pattern)).toHaveCSS('background-image', /hatchUp\.png/);
+  expect(await comboImage(pattern)).toMatch(/hatchUp\.png/);
   await closeDialog(dialog, 'OK');
   expect(await wallPattern()).toMatch(/hatchUp\.png$/);
   await markUnmodified(page);

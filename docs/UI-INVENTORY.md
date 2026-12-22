@@ -253,7 +253,7 @@ Reached by: a piece clicked in the catalogue, right-click on it. Test: "catalogu
 |---|---|---|---|
 | 71 | Delete selection (plan menu on a piece) | removes the selected piece from the home; the test then undoes it with the toolbar Undo and the piece is back | "a menu entry acts" |
 
-Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths) and the other entries' actions (they open dialogs: Tasks 3 and 4); the menu of an imported catalogue piece is Task 5's.
+Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths) and the other entries' actions (they open dialogs: "Dialogs: editing", "Dialogs: home and program"); the menu of an imported catalogue piece is Task 5's.
 
 The tests read each entry as shown (a hidden entry, separator or sub-menu fails) and each checkable entry's state (`li.checkable`, `li.selected`); an entry without an icon (Sort by, Display column) must show its "✓" when checked. **The restyle must keep a visible mark on a checked entry** (`.checkable.selected`): the icon entries (Aerial view, Virtual visit) show it only as a highlight of their icon, which the tests cannot assert without asserting a colour.
 
@@ -265,7 +265,7 @@ The selection home holds one wall (0,0)-(400,0), one room 400x300 and one Bed; t
 A field is found by its label text (`fieldByLabel`; the page has no `for`/`id` link between a label and its field): "occurrence" is which of the equal texts of the dialog it is, in document order (a CSS restyle cannot change it).
 A label that names no control of its own finds nothing (the test fails) instead of taking the next field. Each "fields" test asserts, for every control listed, that its label is shown and the control is shown (not removed, `display: none`, `visibility: hidden` or opacity 0), then reads its start value, then that it is enabled or disabled as the column says;
 and that the dialog's close "×", OK and Cancel are shown. A disabled control must stay shown (and styled as disabled). Each "Cancel and OK" test types a new value in the field named below, Cancel (item unchanged, home unmodified), again and OK (item changed, home modified), then undoes it with the toolbar.
-The observer camera dialog (the visitor's) is Task 4's (ruling UI-P1); the colour, texture and materials pickers the buttons below lead to are Task 4's too.
+The observer camera dialog (the visitor's) is in "Dialogs: home and program" below (ruling UI-P1); the colour, texture and materials pickers the buttons below lead to are in "Pickers".
 
 ### Wall: "Modify walls"
 
@@ -279,7 +279,7 @@ Reached by: a wall selected: double-click it in the plan, or the plan menu "Modi
 | Section title | Right side | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
 | Section title | Pattern and color of the top | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
 | Section title | Height | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
-| Section title | Modify baseboard... | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | Modify baseboard... (one for the left side, one for the right) | shown; opens the baseboard dialog | always | Modify walls | ui-dialogs-edit: "wall fields" |
 | Field | X (cm): | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
 | Field | Y (cm): | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
 | Field | X (cm): (occurrence 2) | 400 | always | Modify walls | ui-dialogs-edit: "wall fields" |
@@ -337,7 +337,7 @@ Reached by: a room selected: double-click it in the plan, or the plan menu "Modi
 | Check box or radio | Flat ceiling only | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Check box or radio | Matt (occurrence 2) | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Check box or radio | Shiny (occurrence 2) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
-| Check box or radio | Recompute walls | unchecked | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Recompute walls | unchecked | follows `controller.isSplitSurroundingWallsNeeded()` (the walls around the room, `JSViewFactory.js:4526`); disabled for the test room | Modify rooms | ui-dialogs-edit: "room fields" |
 | Check box or radio | Color: (occurrence 3) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Check box or radio | Texture: (occurrence 3) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Check box or radio | Matt (occurrence 3) | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
@@ -356,7 +356,7 @@ Reached by: a room selected: double-click it in the plan, or the plan menu "Modi
 | Button | texture button beside "Texture:" (wall sides) (`wall-sides-texture-component`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Button | colour button beside "Color:" (baseboard) (`baseboard-color-button`) | shown | never at the start (disabled until Add baseboard) | Modify rooms | ui-dialogs-edit: "room fields" |
 | Button | texture button beside "Texture:" (baseboard) (`baseboard-texture-component`) | shown | never at the start (disabled until Add baseboard) | Modify rooms | ui-dialogs-edit: "room fields" |
-| Step buttons | "+" and "-" beside Height (cm): (baseboard) | shown, read "+" and "-" | with Add baseboard | Modify rooms | ui-dialogs-edit: "room fields" |
+| Step buttons | "+" and "-" beside Height (cm): (baseboard) | disabled at start, enabled once Add baseboard is ticked (both states asserted); read "+" and "-" | with Add baseboard | Modify rooms | ui-dialogs-edit: "room fields" |
 | Close | × | shown, reads "×" | always | Modify rooms | ui-dialogs-edit: "room fields" |
 | Button | OK | applies the changes, closes | always | Modify rooms | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
 | Button | Cancel | closes without applying | always | Modify rooms | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
@@ -375,7 +375,7 @@ Reached by: a piece selected: double-click its row in the furniture list, or the
 | Section title | Shininess | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Section title | Vertical rotation around Z axis | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Section title | Horizontal rotation around | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
-| Section title | Modify... | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Button | Modify... (materials button) | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Name: | Bed | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
 | Check box or radio | Display name in plan | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
 | Field | Description: | empty | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
@@ -457,7 +457,7 @@ Reached by: a polyline drawn in the plan: double-click it, or the plan menu "Mod
 |---|---|---|---|---|---|
 | Field | Thickness (cm): | 1 | always | Modify polylines | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
 | Button | Arrows: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
-| Button | Join style: | button | never at the start (disabled; the page enables it from another control) | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Button | Join style: | button | only when the polyline has more than 2 points (`JSViewFactory.js:4819-4823`); disabled for the test polyline | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
 | Button | Dash style: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
 | Field | Dash offset (%): | 0 | never at the start (disabled; the page enables it from another control) | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
 | Button | Color: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
@@ -504,7 +504,7 @@ Reached by: the plan menu "Modify selected level..." once a level exists ("Add l
 | Check box or radio | Viewable | checked | always | Modify level | ui-dialogs-edit-3: "level fields" |
 | Field | Name: | Level 1 | always | Modify level | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
 | Field | Elevation (cm): | 262 | always | Modify level | ui-dialogs-edit-3: "level fields" |
-| Field | Floor thickness (cm): | 12 | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Field | Floor thickness (cm): | 12 | unless the level is at the lowest level's elevation (`JSViewFactory.js:2875-2881`) | Modify level | ui-dialogs-edit-3: "level fields" |
 | Field | Height (cm): | 250 | always | Modify level | ui-dialogs-edit-3: "level fields" |
 | Table | Levels summary: columns Name, Elevation, Floor thickness, Height; rows Level 1 / 262 / 12 / 250 and Level 0 / 0 / (empty) / 250 | shown | always | Modify level | ui-dialogs-edit-3: "level fields" |
 | Button | move level up (no text, `increase-elevation-index-button`) | shown | disabled with no other level at the same elevation | Modify level | ui-dialogs-edit-3: "level fields" |
@@ -553,8 +553,128 @@ Notes:
 - A number field has "+" and "-" step buttons beside it; the tests assert them shown for the wall thickness, the room baseboard height, the compass diameter and the level elevation.
 - A double-click in the plan opens the dialog of the item selected under the pointer: with the room selected, a double-click on the Bed opens the room's dialog (the selected item wins), so the furniture test uses the Bed's row in the furniture list.
 - The furniture dialog's "Price:" and "Sales tax %:" exist but are hidden; "Modify openings..." is hidden for a piece that is not a door or window. The tests assert they are hidden (a restyle must not start showing them).
-- Not covered here: the colour, texture and materials pickers (Task 4), the observer camera dialog (Task 4).
+- The colour, texture and materials pickers and the observer camera dialog are below ("Pickers", "Dialogs: home and program").
+
+## Dialogs: home and program
+
+Tests: `tests/e2e/ui-dialogs-home.spec.ts` (preferences, 3D view), `-2` (virtual visitor, About). Same conventions as "Dialogs: editing" (each control proved shown, opacity included; "occurrence" is the position among equal texts; the close "x", OK and Cancel asserted;
+Cancel and OK tests change a field, Cancel leaves the home and the preferences as they were, OK applies it, then the test restores the value). Preferences tests restore what they change (the dev server keeps preferences between specs).
+
+### Preferences: toolbar "Edit preferences"
+
+Reached by: the toolbar button "Edit preferences". Tests: "preferences fields"; "preferences Cancel and OK" (the field changed: "New walls thickness:", 7.5 to 20; read back from the preferences). Title "User preferences"; buttons OK and Cancel; close "x".
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Select | Language: | English; 19 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Select | Unit: | Centimeter; 7 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Select | Currency: | Ignore prices; 157 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Use sales tax | unchecked | only once a currency is chosen (EUR enables it) | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Visible (3D navigation arrows) | unchecked (occurrence 0) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Enabled: editing in 3D / aerial view centred / select visitor / magnetism | unchecked / checked / checked / checked (occurrences 0 to 3) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Visible (grid) | checked (occurrence 2) | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Select | Default font: | System default | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Catalog icons | unchecked | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Top view | checked | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Select | Icon size | 128x128; 4 options | disabled while Catalog icons is on; Top view enables it again | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Monochrome | unchecked | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Checkbox | Floor color or texture | checked | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Number | New walls thickness: | 7.5, with steppers | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Number | New walls height: | 250, with steppers | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Number | New levels floor thickness: | 12, with steppers | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Combo | New wall pattern | hatchUp.png; choice panel of 8 | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Hidden on purpose | Furniture catalog view:, Rulers:, Category folders, Searchable list, the rulers box | hidden (a restyle must not show them) | never | Edit preferences | ui-dialogs-home: "preferences fields" |
+
+### 3D view: 3D view menu "Modify 3D view..."
+
+Reached by: right-click in the 3D view, "Modify 3D view...". Tests: "3D view fields"; "3D view Cancel and OK" (the field changed: "Walls transparency:", 0 to 128, read from the home's environment).
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Section title | Ground, Sky, 3D rendering | shown | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Radio | Color: (ground) | checked (occurrence 0) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Radio | Texture: (ground) | unchecked (occurrence 0) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Button | ground colour button, ground texture button | shown; open the pickers (Pickers below) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Checkbox | Background image | unchecked | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Radio | Color: / Texture: (sky) | checked / unchecked (occurrence 1) | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Button | sky colour button, sky texture button | shown; open the pickers | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Slider | Light brightness (Dark ... Bright) | 208 | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+| Slider | Walls transparency (Opaque ... Invisible) | 0 | always | Modify 3D view... | ui-dialogs-home: "3D view fields" |
+
+### Virtual visitor: 3D menu "Modify virtual visitor..."
+
+Reached by: the toolbar button "View from a human observer point of view", then the 3D view menu "Modify virtual visitor..." (the entry exists only in virtual-visit mode; it is not in the plan's menu). Tests: "virtual visitor fields"; "virtual visitor Cancel and OK" (the field changed: "X (cm):", 50 to 120; the home stays unmodified because desktop Sweet Home 3D applies observer camera changes with no undo and does not mark the home modified); "virtual visitor with a level" (the level box).
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Section title | Location, Angles | shown | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | X (cm): | 50, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | Y (cm): | 50, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | Eyes elevation (cm): | 170, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | Body angle (degrees): | 315, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | Head angle (degrees): | 11.3, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Number | Field of view (degrees): | 63, with steppers | always | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+| Checkbox | Adjust eyes elevation according to selected level | hidden without a level; checked once the home has one | a level exists | Modify virtual visitor... | ui-dialogs-home-2: "virtual visitor fields" |
+
+### About: toolbar "Display information about Sweet Home 3D"
+
+Reached by: that toolbar button. Test: "About fields" (opened twice: Close, then the close "x").
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Title | About Sweet Home 3D | shown | always | About | ui-dialogs-home-2: "About fields" |
+| Text | Sweet Home 3D, Version 7.5.2 JS, Distributed under ... | shown | always | About | ui-dialogs-home-2: "About fields" |
+| Image | the logo | loaded (natural width above 0) | always | About | ui-dialogs-home-2: "About fields" |
+| Links | 11 links | each shown, each with an href | always | About | ui-dialogs-home-2: "About fields" |
+| Button | Close (the only button; no OK) | shown | always | About | ui-dialogs-home-2: "About fields" |
+
+## Pickers
+
+Tests: `tests/e2e/ui-dialogs-home-3.spec.ts`. Each is opened from its button, shows its controls, and Cancel leaves the button's value as it was.
+
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
+|---|---|---|---|---|---|
+| Dialog | Ground color (from the ground colour button of Modify 3D view) | title, close x, OK, Cancel shown | always | the button | ui-dialogs-home-3: "colour picker opens and cancels" |
+| Swatches | 212 colour tiles | all shown; none selected for A8A8A8; a click selects one and writes its colour in the field | always | the button | ui-dialogs-home-3: "colour picker opens and cancels" |
+| Text | colour field (hexadecimal) | A8A8A8; typing FF0000 shows rgb(255, 0, 0) in the custom preview | always | the button | ui-dialogs-home-3: "colour picker opens and cancels" |
+| Preview | custom colour preview, with the browser's colour input over it | shown (the input is present, transparent on purpose) | always | the button | ui-dialogs-home-3: "colour picker opens and cancels" |
+| Preview | current colour preview, recent colours | shown | always | the button | ui-dialogs-home-3: "colour picker opens and cancels" |
+| Dialog | Ground texture (from the ground texture button) | title, close x, OK, Cancel shown | always | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Text | Search | placeholder Search; a word with no match hides every texture | always | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| List | 31 catalogue textures, recent textures | all shown; a click selects and shows it in the preview | always | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Number | X offset (%), Y offset (%), Angle, Scale (%) | 0, 0, 0, 100, each with steppers | always | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Button | Import... | shown | always | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Button | Modify... | shown | only for an imported (modifiable) texture | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Button | Delete... | shown; asks (Confirmations) | only for an imported texture | the button | ui-dialogs-home-3: "texture picker opens and cancels" |
+| Dialog | Furniture materials (from the Materials button of Modify furniture, here the Bed) | title, close x, OK, Cancel shown | always | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| Text | Preview:, Model materials:, Color and texture:, Shininess:, Matt, Shiny | shown | always | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| List | 5 materials of the Bed | flgrey, flltbrown, flwhite, ltgrey, sand_stone; the first selected | always | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| Radio | Unchanged, Invisible, Color:, Texture: | checked, unchecked, unchecked, unchecked | a material is selected | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| Buttons | colour and texture buttons | shown | a material is selected | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| Slider | shininess | 1 | a material is selected | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+| Preview | 3D preview canvas | shown | always | the button | ui-dialogs-home-3: "materials dialog opens and cancels" |
+
+## Confirmations
+
+Tests: `tests/e2e/ui-dialogs-home-4.spec.ts` (what loses work) and `-5` (file dialogs). A "dialog" is the page's own `JSDialog`; a "browser" one is a native alert, confirm or prompt (the tests answer it through `watchNativeDialogs`; an unexpected one fails the test). The cancelling answer changes nothing.
+
+| Question | Kind and text (en-US) | Buttons | Asked when | Test |
+|---|---|---|---|---|
+| Save the home? | dialog "Close": "Do you want to save home ...?" / "Modifications will be lost if you don't save them." | Save, Do not save, Cancel, x | New home, Open a home, or Open from this computer, on a modified home | ui-dialogs-home-4: "save confirmation asks" (Cancel and x, three entries); "save confirmation Do not save"; ui-dialogs-home-5: "save confirmation Save" |
+| Name of a point of view | browser prompt "Give a name to the current point of view:" (default: today's date) | OK stores, Cancel stores nothing | 3D menu "Store point of view..." | ui-dialogs-home-4: "store point of view asks" |
+| Points of view to delete | dialog "Delete points of view": "Points of view to delete:", a box per view | OK, Cancel, x | 3D menu "Delete points of view..." (only with a stored view) | ui-dialogs-home-4: "delete points of view asks" |
+| Delete the points of view? | dialog "Delete points of view": "Do you really want to delete the selected points of view?" | Delete, Do not delete, x | OK with a view ticked | ui-dialogs-home-4: "delete points of view asks" |
+| Delete a level | none: the page deletes at once, as desktop Sweet Home 3D does | | plan menu "Delete selected level" | ui-dialogs-home-4: "delete level asks nothing" |
+| Home name | browser prompt "Home name:" (default empty, then the current name) | OK saves, Cancel saves nothing | toolbar "Save home in a different file" | ui-dialogs-home-5: "save asks for a name" |
+| Overwrite | dialog "Save": `File "<name>" already exists. Do you want to overwrite it?` | Overwrite, Cancel, x | saving under a stored name | ui-dialogs-home-5: "overwrite asks" |
+| Open a home | dialog "Open": "Choose a home:", the stored homes; Open disabled with nothing selected; Delete... disabled with nothing selected or the current home selected | Open, Delete..., Cancel, x | toolbar "Open a home" | ui-dialogs-home-5: "open dialog and its delete question" |
+| No home to open | browser alert "No home to open." | OK | "Open a home" with no stored home | ui-dialogs-home-5: "open with no stored home says so" |
+| Delete the home? | dialog "Delete home": `Do you really want to delete the home "<name>"?` / "Once deleted, a home can't be recovered." | Delete, Do not delete, x | Delete... in the Open dialog | ui-dialogs-home-5: "open dialog and its delete question" |
+| Delete the texture? | browser confirm "Do you really want to delete the selected imported texture? The deleted texture won't appear in the list anymore." | OK deletes, Cancel keeps | Delete... in the texture picker | ui-dialogs-home-3: "texture delete asks" |
+| File is not a home | dialog "Error": `Can't open home "<file>"` and the reason; the only button Close | Close, x | Open from this computer with a non-home file; the home stays | ui-dialogs-home-5: "failed open asks" |
 
 ## Defects found
 
-None so far.
+| # | Where | What | Reproduce |
+|---|---|---|---|
+| D1 | About dialog | its message string (`HomePane.about.message`, `sh3djs/resources/localization.json`) carries inline `style` attributes; the page's CSP (`style-src 'self'`) blocks them, so the title loses its bold, large style and the browser logs CSP violations (2 events, 1 report and 2 console errors per opening). The About test consumes exactly those and fails on any other. Not fixed here. | open About; read the CSP reports |

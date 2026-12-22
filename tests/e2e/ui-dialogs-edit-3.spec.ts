@@ -1,8 +1,8 @@
 // The interface inventory, the dialogs that edit a selected item, third part (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
 // for the dimension and level dialogs, the title, every field (label, starting value, enabled or not) and the dialog's buttons; and a Cancel test and an OK test that change the same
-// field. The tests share one page and run in order; each OK test undoes its edit. The level tests run last (they add a level). The wall, room and furniture dialogs are in
-// ui-dialogs-edit.spec.ts, the compass, text and polyline dialogs in ui-dialogs-edit-2.spec.ts, the close "x", the baseboard dialogs, the choice panels and the plan menu's Modify
-// entries in ui-dialogs-edit-4.spec.ts. The observer camera dialog is not here (Task 4).
+// field. The tests share one page and run in order; each OK test undoes its edit. The level tests run last (they add a level). The wall and room dialogs are in
+// ui-dialogs-edit.spec.ts, the compass, text and polyline dialogs in ui-dialogs-edit-2.spec.ts, the furniture dialog, the close "x" and the baseboard dialogs in
+// ui-dialogs-edit-4.spec.ts, the choice panels and the plan menu's Modify entries in ui-dialogs-edit-5.spec.ts. The observer camera dialog is in ui-dialogs-home.spec.ts.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {

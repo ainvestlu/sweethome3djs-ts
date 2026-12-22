@@ -96,7 +96,12 @@ test('room fields', async () => {
     ['floor-color-button', 'on'], ['floor-texture-component', 'on'], ['ceiling-color-button', 'on'], ['ceiling-texture-component', 'on'],
     ['wall-sides-color-button', 'on'], ['wall-sides-texture-component', 'on'], ['baseboard-color-button', 'off'], ['baseboard-texture-component', 'off'],
   ]);
-  await expectSteppers(fieldByLabel(dialog, 'Height (cm):'));
+  // the baseboard height is off until "Add baseboard" is ticked: its step buttons are disabled with it
+  await expectSteppers(fieldByLabel(dialog, 'Height (cm):'), false);
+  // ticking "Add baseboard" enables the height and its step buttons; Cancel drops the change
+  await fieldByLabel(dialog, 'Add baseboard').check();
+  await expect(fieldByLabel(dialog, 'Height (cm):')).toBeEnabled();
+  await expectSteppers(fieldByLabel(dialog, 'Height (cm):'), true);
   await closeDialog(dialog, 'Cancel');
 });
 

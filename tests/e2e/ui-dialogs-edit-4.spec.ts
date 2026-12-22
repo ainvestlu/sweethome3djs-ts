@@ -106,7 +106,7 @@ test('wall baseboard dialogs', async () => {
     await expect(baseboard).toBeVisible();
     await expectFields(baseboard, baseboardFields);
     await expectSlotButtons(baseboard, [['baseboard-color-button', 'off'], ['baseboard-texture-component', 'off']]);
-    await expectSteppers(fieldByLabel(baseboard, 'Height (cm):'));
+    await expectSteppers(fieldByLabel(baseboard, 'Height (cm):'), false);
     // ticking "Add baseboard" enables the rest; Cancel drops it
     await fieldByLabel(baseboard, 'Add baseboard').check();
     await expect(fieldByLabel(baseboard, 'Height (cm):')).toBeEnabled();
