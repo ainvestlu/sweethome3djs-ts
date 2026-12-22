@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit 46d385836662 (with uncommitted changes) on 2026-12-22. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 2a11b82ae66d (with uncommitted changes) on 2026-12-22. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -13,7 +13,7 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
 | `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5560 | 2038 | 37 % |
 | `compiled recorder project` | `recorderworker.min.js` | 212 | 88 | 42 % |
-| `compiled three project` | `sweethome3d.min.js` | 603 | 459 | 76 % |
+| `compiled three project` | `sweethome3d.min.js` | 616 | 467 | 76 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
 | `compiled view project` | `sweethome3d.min.js` | 636 | 350 | 55 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
@@ -30,7 +30,7 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
 | `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
 
-Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3679 of 9205 (40 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3687 of 9218 (40 %); 0 reached V8 functions matched no source function (not counted).
 
 
 ## Unit coverage and branch counts (R6)

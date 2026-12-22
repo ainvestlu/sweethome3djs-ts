@@ -31,7 +31,8 @@ L§10).
   zero. A missing value, or one that does not match `^(off|sparse|normal|dense) ([1-9][0-9]*)$` with the seed in range, reads as off with
   no seed. Turning off keeps the seed (`off 12345`), so turning on again gives the same garden. The lighting's own settings stay in
   `localStorage` (L§8): they belong to the machine, the vegetation to the home.
-- **Change:** not undoable (as the time of day, L-L); a choice in the menu sets the property and marks the home modified.
+- **Change:** not undoable (as the time of day, L-L); a choice in the menu sets the property and marks the home modified, and `HomeController` counts the
+  property among its not undoable modifications, so an undo back to the saved state keeps the home modified (FW-5).
 - **Defaults** (V-C): a new home (`SweetHome3DJSApplication.createHome`) gets `normal` and a new seed (`VegetationLayout.newSeed(Math.random)`:
   1 + floor(random × 2147483646)); setting the property does not mark the new home modified. A home opened without the property (every home
   saved before this step, every Java home) shows none until the user turns it on; turning on a home with no seed makes one.
@@ -65,7 +66,7 @@ L§10).
 | tuft | 50 | 0.6 | 25 | 1 800, fading over the last 500 | 12 to 28 | 1 500 / 3 000 / 12 000 |
 | flower | 120 | 0.8 inside a patch, else 0 | 50 | 1 800, fading over the last 500 | 20 to 40 | 150 / 500 / 1 200 |
 | bush | 300 | 0.35 | 150 | 1 400 | 60 to 160 | 30 / 60 / 120 |
-| tree | 700 | 0.6 | 2 × its height | 1 400 | 400 to 650 | 8 / 16 / 30 |
+| tree | 700 | 0.6 | 2.45 × its height (2 × plus the widest crown, 0.45 ×: FW-3) | 1 400 | 400 to 650 | 8 / 16 / 30 |
 
 - **Density** multiplies the probability (capped at 1) and the caps (rounded down): sparse 0.5, normal 1, dense 1.5; off draws nothing.
 - **Fade:** past 1 300 cm from B a tuft's or flower's probability is multiplied by (1 800 − d) / 500, so the grass thins out instead of ending
@@ -101,15 +102,25 @@ The plants follow the home's ground (`HomeEnvironment`):
 | bare: the texture `polyhaven#dry_ground_01`, or no texture and any other colour (the default ground colour of old homes) | bushes and trees |
 | hard: any other texture (gravel, paving, decking, stone, an imported texture) | none |
 
-### 3.5 The bioclimatic check (V-F)
+### 3.5 The bioclimatic check (V-F; amended by the fix wave, rulings FW-3 and FW-4)
 The owner judges roof overhangs over windows by the sun's shadows. The generated plants must not hide that:
-- a tree stands at least twice its height from every wall, room and piece, so its shadow reaches a wall only when the sun is under 26.6°
-  (tan = 1/2), and a window's sill later still;
-- no tree stands in the quarter facing the equator: the 90° sector around the equator direction from B's centre (in the plan,
-  (−sin n, cos n) for a latitude ≥ 0 and its opposite below, n the compass's north direction: Java's south when n = 0 is +y, as
-  `Astronomy.sunDirection` gives it), so the sunny façade is never shaded by a generated tree at solar noon (a tree just outside the quarter can still shade it on a winter morning or evening);
+- a tree's trunk stands at least 2.45 times its height from every wall, room and piece: twice its height from the edge of the widest crown
+  drawn (a radius of 0.45 × its height, `VegetationLayout.TREE_CROWN`, which §4.2 holds every asset tree to), so its shadow reaches a wall only
+  when the sun is under 26.6° (tan = 1/2), and a window's sill later still (FW-3; the layout stays the same at every quality);
+- no tree stands in the quarter facing the equator, seen from the built point nearest the tree (FW-4; B's centre in a home with no built point):
+  the 90° sector around the equator direction (in the plan, (−sin n, cos n) for a latitude ≥ 0 and its opposite below, n the compass's north
+  direction: Java's south when n = 0 is +y, as `Astronomy.sunDirection` gives it). Seen from B's centre, as before the fix wave, a long façade
+  facing the equator kept the trees in front of its ends (17 in front of a 40 m south façade at 50° N, final review I3);
+- no tree, and no bush within 600 cm of a built polygon, stands where its noon shadow at a solstice reaches a built polygon (FW-4): the shadow
+  is the segment from the plant away from the sun, height / tan(elevation) long, widened by the plant's crown (0.45 × its height for a tree,
+  `BUSH_CROWN` 0.6 for a bush); it reaches a polygon when its end is inside it or the segment comes nearer to an edge than the crown. The sun
+  is `Compass`'s at the home's latitude (longitude 0, UTC; the solar noon is the minute of the highest sun within 30 minutes of 12:00 UTC on
+  21 June and on 21 December 2026), turned into the plan by `Astronomy.direction` with the compass's north. Only a noon sun on the equator's
+  side counts: both solstices beyond the tropics, within them the one whose noon sun stands on that side, none at a sun at the zenith or
+  under the horizon (a polar night). Beyond the quarter and the margin this rule bites where several buildings or a concave footprint face
+  the plant, and at high latitudes, where the December shadow is long; a change of the compass's latitude or north lays the garden out again (§5);
 - bushes are at most 160 cm high, 150 cm or more from the walls, and within 600 cm of any wall, room or piece they also keep out of that equator
-  quarter (a bush of 160 cm throws a shadow of 520 cm at 17° of sun, a December noon at 49.6° N; ruling V17);
+  quarter, seen from the nearest built point (a bush of 160 cm throws a shadow of 520 cm at 17° of sun, a December noon at 49.6° N; ruling V17);
 - the setting is two clicks on the bar (§2).
 
 ## 4. The models (ruling V-G)
@@ -133,8 +144,9 @@ angle and tinted by brightness 0.85 + 0.3 × tint (tufts, bushes, trees; the flo
 
 ### 4.2 From the asset folder (only when served; High only)
 When the furniture catalogue holds pieces of the vegetation catalogue (`bin/dev-serve --assets`, L§10), trees and bushes at High are drawn
-with them instead of §4.1's: trees are the pieces of category "Trees" whose id starts with `polyhaven#` and whose height is at least 300 cm
-(the saplings stay out); bushes the pieces of "Shrubs and hedges" whose id starts with `polyhaven#`, whose width is at most 250 cm and at most
+with them instead of §4.1's: trees are the pieces of category "Trees" whose id starts with `polyhaven#`, whose height is at least 300 cm
+(the saplings stay out) and whose width and depth are at most 0.9 times their height (twice `TREE_CROWN`: the crown §3.5's margins assume;
+ruling FW-3); bushes the pieces of "Shrubs and hedges" whose id starts with `polyhaven#`, whose width is at most 250 cm and at most
 twice their depth (one plant, not a row of them). A placement takes the model `floor(variant × count)` of its kind (sorted by id), scaled
 uniformly to the placement's height. A model is loaded only when High draws vegetation, through `ModelManager` as any piece; a kind uses
 them once every one of its models has loaded (§4.1's until then); a model that fails to load is left out, and a kind with none left keeps
@@ -142,6 +154,10 @@ them once every one of its models has loaded (§4.1's until then); a model that 
 Low and Medium always draw §4.1's: 30 asset trees of up to 50 000 triangles each, twice with the shadow pass, are High's cost only.
 
 Without the asset folder, nothing of it is asked for.
+
+With the Poly Haven folder of 2026-12-22 no piece passes these rules: its five trees of 300 cm or more are 0.93 (depth), 0.94, 1.24, 1.24 and
+2.59 times as wide as high, and none of its six shrubs is at most 250 cm wide and twice as wide as deep, so High draws §4.1's models with it
+(the fix wave's report; a ratio is the owner's to change, `docs/REFACTOR.md`, "Vegetation", "For the owner").
 
 ## 5. The drawing (rulings V-H to V-K)
 
@@ -180,6 +196,8 @@ Without the asset folder, nothing of it is asked for.
 ## 6. Speed (V-M)
 
 - Instances per quality: §3.2's caps; triangles at normal density about 71 000 at Low, 150 000 at Medium (220 000 with 5 000 tufts: lowered at the bench, §6), 516 000 at High (§4.1's models).
+- The fix wave (FW-1) re-ran High with the asset folder, three runs with their spread, at its C1 commit (the last that drew the asset trees) and
+  at its end (`docs/REFACTOR.md`, "Vegetation", "Figures").
 - Budgets, measured once at the end with the large home of `tests/e2e/support/large-home.ts` (L§11), vegetation `normal` against the same
   home with it off, on llvmpipe: a steady frame of a still view at Low at most 1.15 ×, at Medium at most 1.25 ×; High reported, with and without the asset models.
   The frames of an edit (a piece moved, a wall edited) are reported, not budgeted (fix round 1 of Task 3).
