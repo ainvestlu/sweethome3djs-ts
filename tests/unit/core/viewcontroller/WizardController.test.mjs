@@ -210,6 +210,27 @@ test('WizardController.afterViewClosed(task) queues a task that viewClosed() run
   assert.deepEqual(log, ['first', 'second', 'third']);
 });
 
+test('WizardController.viewClosed() runs every task even when one throws, then throws the first error; the queue is forgotten (spec section 5)', () => {
+  const controller = new TestWizard(preferences, recordingViewFactory());
+  const log = [];
+  const first = new Error('first');
+  controller.afterViewClosed(() => log.push('a'));
+  controller.afterViewClosed(() => { log.push('b'); throw first; });
+  controller.afterViewClosed(() => log.push('c'));
+  controller.afterViewClosed(() => { log.push('d'); throw new Error('second'); });
+  controller.afterViewClosed(() => log.push('e'));
+  // The catalogue's selection task comes before the steps view's disposal: an error in the first must not keep the second from running
+  assert.throws(() => controller.viewClosed(), (error) => error === first);
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e']);
+  controller.viewClosed(); // forgotten, the throwing ones too
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e']);
+  // A task that throws something that is not an Error (undefined included) is rethrown as it is
+  controller.afterViewClosed(() => { throw undefined; });
+  controller.afterViewClosed(() => log.push('f'));
+  assert.throws(() => controller.viewClosed(), (error) => error === undefined);
+  assert.deepEqual(log, ['a', 'b', 'c', 'd', 'e', 'f']);
+});
+
 test('WizardController.viewClosed() runs a task queued by a task of the same close at the next close, not in this one (spec section 5)', () => {
   const controller = new TestWizard(preferences, recordingViewFactory());
   const log = [];

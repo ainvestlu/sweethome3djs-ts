@@ -110,12 +110,28 @@ abstract class WizardController<P extends string = never,
         this.closedTasks.push(task);
     }
 
-    /** Runs the queued tasks once, in order, then forgets them (called by the view when its dialog is closed). */
+    /**
+     * Runs the queued tasks once, in order, then forgets them (called by the view when its dialog is closed). A task that throws
+     * does not keep the next ones from running (the steps view's release comes after the catalogue's selection): the first error is
+     * thrown once every task has run.
+     */
     public viewClosed(): void {
         const tasks = this.closedTasks;
         this.closedTasks = [];
+        let failed = false;
+        let firstError: unknown = null;
         for (const task of tasks) {
-            task();
+            try {
+                task();
+            } catch (ex) {
+                if (!failed) {
+                    failed = true;
+                    firstError = ex;
+                }
+            }
+        }
+        if (failed) {
+            throw firstError;
         }
     }
 
