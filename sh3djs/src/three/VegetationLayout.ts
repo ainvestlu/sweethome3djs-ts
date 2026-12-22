@@ -555,7 +555,7 @@ namespace VegetationLayout {
         return room;
     }
 
-    /** Returns the clearance ({@link Placement.room}) of a tree of <code>height</code> at (x, y) of the home's <code>input</code>, <code>-1</code> when it cannot stand there at all. */
+    /** Returns the clearance ({@link Placement.room}) of a tree of <code>height</code> at (x, y) of the home's <code>input</code>, negative (at least <code>-1</code>) when no crown fits there, inside a built polygon included; the layout places no tree where it is below {@link TREE_CROWN} x <code>height</code>. */
     export function treeRoom(input: Input, x: number, y: number, height: number): number {
         const gap = nearestOf(x, y, input.built)[0];
         return gap < 0 ? -1 : Math.max(-1, roomOf(x, y, height, gap, input, boxesOf(input.built)));

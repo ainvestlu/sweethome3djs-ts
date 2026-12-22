@@ -66,7 +66,7 @@ L§10).
 | tuft | 50 | 0.6 | 25 | 1 800, fading over the last 500 | 12 to 28 | 1 500 / 3 000 / 12 000 |
 | flower | 120 | 0.8 inside a patch, else 0 | 50 | 1 800, fading over the last 500 | 20 to 40 | 150 / 500 / 1 200 |
 | bush | 300 | 0.35 | 150 | 1 400 | 60 to 160 | 30 / 60 / 120 |
-| tree | 700 | 0.6 | 2.45 × its height (2 × plus the widest crown, 0.45 ×: FW-3) | 1 400 | 400 to 650 | 8 / 16 / 30 |
+| tree | 700 | 0.6 | 2.45 × its height (2 × plus the widest crown, 0.45 × is the crown the layout reserves, FW-3; a wider asset crown stands only where the tree's `room` allows, GL-1) | 1 400 | 400 to 650 | 8 / 16 / 30 |
 
 - **Density** multiplies the probability (capped at 1) and the caps (rounded down): sparse 0.5, normal 1, dense 1.5; off draws nothing.
 - **Fade:** past 1 300 cm from B a tuft's or flower's probability is multiplied by (1 800 − d) / 500, so the grass thins out instead of ending
@@ -102,7 +102,7 @@ The plants follow the home's ground (`HomeEnvironment`):
 | bare: the texture `polyhaven#dry_ground_01`, or no texture and any other colour (the default ground colour of old homes) | bushes and trees |
 | hard: any other texture (gravel, paving, decking, stone, an imported texture) | none |
 
-### 3.5 The bioclimatic check (V-F; amended by the fix wave, rulings FW-3 and FW-4)
+### 3.5 The bioclimatic check (V-F; amended by the fix wave, rulings FW-3 and FW-4 and the garden look's GL-1)
 The owner judges roof overhangs over windows by the sun's shadows. The generated plants must not hide that:
 - a tree's trunk stands at least 2.45 times its height from every wall, room and piece: twice its height from the edge of the widest crown
   drawn (a radius of 0.45 × its height, `VegetationLayout.TREE_CROWN`; a wider asset crown is drawn only where the tree's clearance `room` allows, GL-1 and §4.2), so its shadow reaches a wall only
@@ -154,9 +154,9 @@ Low and Medium always draw §4.1's: 30 asset trees of up to 50 000 triangles eac
 
 Without the asset folder, nothing of it is asked for.
 
-With the Poly Haven folder of 2026-12-22 no piece passes these rules: its five trees of 300 cm or more are 0.93 (depth), 0.94, 1.24, 1.24 and
-2.59 times as wide as high, and none of its six shrubs is at most 250 cm wide and twice as wide as deep, so High draws §4.1's models with it
-(the fix wave's report; a ratio is the owner's to change, `docs/REFACTOR.md`, "Vegetation", "For the owner").
+With the Poly Haven folder of 2026-12-22 all five trees of 300 cm or more are candidates (crown ratios, half the greater of width and depth over the height, 0.465 to
+1.30); a broad one stands only where its tree's `room` allows (GL-1), the narrow ones nearer the house. None of its six shrubs is at most 250 cm wide and twice as wide as
+deep, so the bushes stay §4.1's (`docs/REFACTOR.md`, "Vegetation", "For the owner").
 
 ## 5. The drawing (rulings V-H to V-K)
 

@@ -960,7 +960,7 @@ test('ruling GL-1: treeModel gives a tree the model its variant picks among thos
   }
 });
 
-test('ruling GL-1: at High a tree takes the model its room allows: the broad model stands only where its crown fits, narrow ones elsewhere; the code-made tree stays where none fits; the same home draws the same trees twice', () => {
+test('ruling GL-1: at High a tree takes the model its room allows: the broad model stands only where its crown fits, narrow ones elsewhere; the same home draws the same trees twice', () => {
   const loader = loaderStub();
   // crown ratios 0.05 (100 wide) and 1.5 (1500 wide) of the height 500; no bush asset
   const catalog = catalogOf([assetPiece('polyhaven#t_narrow', TREES, 50, 50, 500), assetPiece('polyhaven#t_broad', TREES, 1500, 1500, 500)]);

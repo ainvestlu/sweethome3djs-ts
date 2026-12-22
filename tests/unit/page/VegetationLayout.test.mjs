@@ -705,10 +705,10 @@ test('ruling GL-1: the margin case: with no shadows the room is the distance to 
   // 2000 cm east of the house's east edge
   const room = VegetationLayout.treeRoom(input, 3000, 400, height);
   assert.equal(room, 2000 - 2 * height);
-  // the margin rule is: nearest built point at least 2 x height + crown away
-  const gap = 2000;
-  assert.ok(gap >= 2 * height + (room - 0.001));
-  assert.ok(!(gap >= 2 * height + (room + 0.001)));
+  // placement is room >= TREE_CROWN x height: a tree 2.45 x its height away is just kept, one a hair nearer is not
+  const kept = (gap) => VegetationLayout.treeRoom(input, 1000 + gap, 400, height) >= VegetationLayout.TREE_CROWN * height;
+  assert.ok(kept(2.45 * height));
+  assert.ok(!kept(2.45 * height - 0.01));
   // inside the house: no room
   assert.equal(VegetationLayout.treeRoom(input, 500, 400, height), -1);
 });
