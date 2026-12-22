@@ -31,11 +31,12 @@ test.afterEach(async () => {
 
 const SEPARATOR = '—';
 
-/** The entries as the inventory writes them: the labels, "—" for a separator; a sub-menu is its label. */
+/** The labels of the entries that are marked (checked) among `entries`. */
 function checkedLabels(entries: readonly MenuEntry[]): readonly string[] {
   return entries.flatMap((entry) => ('label' in entry && entry.checked === true ? [entry.label] : []));
 }
 
+/** The entries as the inventory writes them: the labels, "—" for a separator, "(disabled)" after a disabled entry; a sub-menu is its label. */
 function labels(entries: readonly MenuEntry[]): readonly string[] {
   return entries.map((entry) => ('separator' in entry ? SEPARATOR : entry.enabled ? entry.label : `${entry.label} (disabled)`));
 }

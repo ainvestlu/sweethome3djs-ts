@@ -1,0 +1,103 @@
+// The interface inventory, the dialogs that edit a selected item, second part (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
+// for the compass, text (label) and polyline dialogs, the title, every field (label, starting value) and the buttons; and a Cancel test and an OK test that change the same field.
+// The tests share one page and run in order; each OK test undoes its edit. The wall, room and furniture dialogs are in ui-dialogs-edit.spec.ts, the dimension and level dialogs in
+// ui-dialogs-edit-3.spec.ts. The observer camera dialog is not here (the 3D view's, Task 4).
+import { test, expect, type Page } from '@playwright/test';
+import type { Guards } from './support/guards';
+import {
+  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectTexts, fieldByLabel, openUi,
+  plan, planEmptyPoint, planPoint, popupMenu, select, steppers, type Dialog,
+} from './support/ui';
+
+test.describe.configure({ mode: 'serial' });
+
+let page: Page;
+let guards: Guards;
+
+test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
+  const context = await browser.newContext({ baseURL, locale, viewport });
+  page = await context.newPage();
+  guards = await openUi(page);
+  await buildSelectionHome(page);
+  await addAnnotations(page);
+});
+
+test.afterAll(async () => {
+  await page.context().close();
+});
+
+test.afterEach(async ({}, testInfo) => {
+  // a failed test leaves its dialog open: close it so that the failure is the test's own, not the next one's
+  if (testInfo.status !== testInfo.expectedStatus) await page.keyboard.press('Escape');
+  await expectNothingOpen(page);
+  await guards.expectClean();
+});
+
+/** Opens the compass dialog: nothing selected, right-click on empty plan space, "Modify compass...". */
+async function openCompass(): Promise<Dialog> {
+  await select(page, 'nothing');
+  await popupMenu(page, plan.canvas(page), await planEmptyPoint(page));
+  await chooseMenuItem(page, 'Modify compass...');
+  const dialog = dialogByTitle(page, 'Modify compass');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Opens the dialog of the item drawn at the model point (x, y) of the plan, by a double-click on it (nothing selected first). */
+async function openByDoubleClick(title: string, x: number, y: number): Promise<Dialog> {
+  await select(page, 'nothing');
+  await plan.canvas(page).dblclick({ position: await planPoint(page, x, y) });
+  const dialog = dialogByTitle(page, title);
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+const openLabel = (): Promise<Dialog> => openByDoubleClick('Modify text', 100, -100);
+const openPolyline = (): Promise<Dialog> => openByDoubleClick('Modify polylines', 275, -100);
+const northDegrees = (): Promise<number> => page.evaluate(() => Math.round(Reflect.get(window, 'application').getHomes()[0].getCompass().getNorthDirection() * 180 / Math.PI));
+const labelText = (): Promise<string> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getLabels()[0].getText());
+const polylineThickness = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getPolylines()[0].getThickness());
+
+test('compass fields', async () => {
+  const dialog = await openCompass();
+  await expectTexts(dialog, ['Compass rose', 'Geographic location']);
+  await expectFields(dialog, [
+    ['X (cm):', 0, '-100'], ['Y (cm):', 0, '50'], ['Diameter (cm):', 0, '100'], ['Visible in plan', 0, 'checked'],
+    ['Latitude (°):', 0, '0.000'], ['North direction (°):', 0, '0'], ['Longitude (°):', 0, '0.000'], ['Time zone:', 0, 'UTC'],
+  ]);
+  await expect(compassPreview(dialog)).toBeVisible();
+  await expect(steppers(fieldByLabel(dialog, 'Diameter (cm):'))).toHaveText(['+', '-']);
+  await closeDialog(dialog, 'Cancel');
+});
+
+test('compass Cancel and OK', async () => {
+  await cancelThenOk(page, openCompass, 'North direction (°):', '90', northDegrees, 0, 90);
+});
+
+test('text fields', async () => {
+  const dialog = await openLabel();
+  await expectTexts(dialog, ['Text and style', '3D rendering']);
+  await expectFields(dialog, [
+    ['Text:', 0, 'Kitchen'], ['Left', 0, 'unchecked'], ['Center', 0, 'checked'], ['Right', 0, 'unchecked'], ['Font:', 0, 'System default'], ['Size (cm):', 0, '18'],
+    ['Color:', 0, 'button'], ['Visible in 3D view', 0, 'unchecked'], ['Horizontal', 0, 'unchecked'], ['Vertical', 0, 'unchecked'], ['Elevation (cm):', 0, '0'],
+  ]);
+  await closeDialog(dialog, 'Cancel');
+});
+
+test('text Cancel and OK', async () => {
+  await cancelThenOk(page, openLabel, 'Text:', 'Pantry', labelText, 'Kitchen', 'Pantry');
+});
+
+test('polyline fields', async () => {
+  const dialog = await openPolyline();
+  await expectFields(dialog, [
+    ['Thickness (cm):', 0, '1'], ['Arrows:', 0, 'button'], ['Join style:', 0, 'button'], ['Dash style:', 0, 'button'], ['Dash offset (%):', 0, '0'], ['Color:', 0, 'button'],
+    ['Visible in 3D view', 0, 'unchecked'],
+  ]);
+  await closeDialog(dialog, 'Cancel');
+});
+
+test('polyline Cancel and OK', async () => {
+  await cancelThenOk(page, openPolyline, 'Thickness (cm):', '4', polylineThickness, 1, 4);
+});
+

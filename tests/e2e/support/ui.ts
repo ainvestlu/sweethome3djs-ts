@@ -118,10 +118,12 @@ export const furnitureList = {
   header: (page: Page, name: string): Locator => page.locator('#furniture-view [header="true"] [cell="true"]', { hasText: name }),
   row: (page: Page, name: string): Locator => page.locator('#furniture-view [body="true"] [row="true"]').filter({ has: page.getByText(name, { exact: true }) }),
   pane: (page: Page): Locator => page.locator('#furniture-view'),
+  /** Every row of the list (a piece's row, whatever its name). */
+  rows: (page: Page): Locator => page.locator('#furniture-view [body="true"] [row="true"]'),
   /** A position of the pane just below its last row, where no row is drawn. */
   emptyPoint: async (page: Page): Promise<{ x: number; y: number }> => {
-    const pane = await page.locator('#furniture-view').boundingBox();
-    const last = await page.locator('#furniture-view [body="true"] [row="true"]').last().boundingBox();
+    const pane = await furnitureList.pane(page).boundingBox();
+    const last = await furnitureList.rows(page).last().boundingBox();
     if (pane === null || last === null) throw new Error('the furniture list or its last row is not shown');
     const y = last.y + last.height + 15 - pane.y;
     if (y >= pane.height) throw new Error('no empty space below the last row of the furniture list');
@@ -181,7 +183,7 @@ async function openMenuEntries(page: Page, subMenu?: string): Promise<readonly M
     await expect(entry.locator('xpath=..').locator(':scope > ul.items')).toBeVisible();
   }
   return menu.evaluate((root, subMenuLabel) => {
-    const shown = (element: Element): boolean => element.checkVisibility({ visibilityProperty: true });
+    const shown = (element: Element): boolean => element.checkVisibility({ visibilityProperty: true, opacityProperty: true });
     let list: Element | undefined = root.querySelector('ul.items') ?? undefined;
     if (subMenuLabel !== undefined) {
       const owner = Array.from(root.querySelectorAll('li.item.sub-menu')).filter((item) => Array.from(item.children).some((child) => child.tagName === 'SPAN' && child.textContent?.trim() === subMenuLabel))[0];
@@ -215,8 +217,151 @@ export function popupSubMenu(page: Page, label: string): Promise<readonly MenuEn
   return openMenuEntries(page, label);
 }
 
-/** Clicks the shown entry `label` of the open popup menu (a sub-menu's too, when it is open); the menu closes. */
-export async function chooseMenuItem(page: Page, label: string): Promise<void> {
-  await page.locator('.popup-menu.visible li.item > span:visible').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
-  await expect(page.locator('.popup-menu.visible')).toHaveCount(0);
+/**
+ * Clicks the shown entry `label` of the open popup menu; the menu closes. Two click-opened sub-menus can both show an entry of the same label ("Name" in "Sort by" and in
+ * "Display column"): give `subMenu` (the label of the entry that owns the sub-menu, which must be open) to click that sub-menu's entry only.
+ */
+export async function chooseMenuItem(page: Page, label: string, subMenu?: string): Promise<void> {
+  const exact = (text: string): RegExp => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+  const menu = page.locator('.popup-menu.visible');
+  const scope = subMenu === undefined
+    ? menu.locator('li.item > span:visible')
+    : menu.locator('li.item.sub-menu').filter({ has: page.locator(':scope > span').filter({ hasText: exact(subMenu) }) }).locator(':scope > ul.items > li.item > span:visible');
+  await scope.filter({ hasText: exact(label) }).click();
+  await expect(menu).toHaveCount(0);
+}
+
+// The dialogs (JSDialog, toolkit.js): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
+// `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (dev/index.html `*-dialog-template`), and the field is the first
+// control inside that text's own `<label>` or the `<label>` around it (a check box, a radio button), or else the first control after it in the document.
+
+/** The open dialog whose title is exactly `title`. */
+export function dialogByTitle(page: Page, title: string): Locator {
+  return page.locator('.dialog-container.visible').filter({ has: page.locator('.title').filter({ hasText: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
+}
+
+/**
+ * The control the label `label` names in `dialog`: the input, select, text area or button (a check box or a radio button when the label wraps one). `label` is the text as
+ * shown, with or without its colon. When the same text appears several times in the dialog ("X (cm):" for the start and the end point), `occurrence` (0 for the first, in the
+ * order the dialog shows them) picks one. It is a locator: assert it is visible before reading it.
+ */
+export function fieldByLabel(dialog: Locator, label: string, occurrence = 0): Locator {
+  if (label.includes('"')) throw new Error(`a label with a double quote: ${label}`);
+  const anchor = `(.//*[text()[normalize-space(.)="${label}" or normalize-space(.)="${label}:"]])[${occurrence + 1}]`;
+  const control = 'descendant::*[self::input or self::select or self::textarea or self::button]';
+  const next = 'following::*[self::input or self::select or self::textarea or self::button]';
+  const wrapper = 'ancestor::label[1]/descendant::*[self::input or self::select or self::textarea or self::button]';
+  return dialog.locator(`xpath=(${anchor}/${control} | ${anchor}/${wrapper} | ${anchor}/${next})[1]`);
+}
+
+/** The text input that follows `field` (a radio button whose label is followed by its number field: "X axis (°):"). */
+export function inputAfter(field: Locator): Locator {
+  return field.locator('xpath=following::input[@type="text"][1]');
+}
+
+/** The "+" and "-" step buttons of a number field, the two buttons that follow it. */
+export function steppers(field: Locator): Locator {
+  return field.locator('xpath=following-sibling::button');
+}
+
+/**
+ * What the user sees of a field, after asserting it is shown (not hidden, not transparent): "checked" or "unchecked" for a check box or a radio button, the selected option's text for a select, "button"
+ * for a button, else the text typed in it.
+ */
+export async function fieldValue(field: Locator): Promise<string> {
+  await expect(field).toBeVisible();
+  // Playwright counts a field at opacity 0 as visible: the user cannot see it
+  await expect.poll(() => field.evaluate((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }))).toBe(true);
+  return field.evaluate((element) => {
+    if (element instanceof HTMLSelectElement) return element.selectedOptions[0]?.text ?? '';
+    if (element instanceof HTMLButtonElement) return 'button';
+    if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) return element.checked ? 'checked' : 'unchecked';
+    return (element as HTMLInputElement | HTMLTextAreaElement).value;
+  });
+}
+
+/** Clicks the dialog's OK or Cancel button and waits until the dialog is hidden (it fades out for about 500 ms). */
+export async function closeDialog(dialog: Locator, button: 'OK' | 'Cancel'): Promise<void> {
+  const target = dialog.locator(button === 'OK' ? '.dialog-ok-button' : '.dialog-cancel-button');
+  await expect(target).toBeVisible();
+  await expect(target).toHaveText(button);
+  await target.click();
+  await expect(dialog).toBeHidden();
+}
+
+/** Setup: adds to the home a label "Kitchen" (100,-100), a polyline (200,-100)-(350,-100) and a dimension line (0,400)-(400,400) with an offset of 50; nothing selected, home unmodified. */
+export async function addAnnotations(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const home = Reflect.get(window, 'application').getHomes()[0];
+    home.addLabel(new (Reflect.get(window, 'Label'))('Kitchen', 100, -100));
+    home.addPolyline(new (Reflect.get(window, 'Polyline'))([[200, -100], [350, -100]]));
+    home.addDimensionLine(new (Reflect.get(window, 'DimensionLine'))(0, 400, 400, 400, 50));
+    home.setSelectedItems([]);
+    home.setModified(false);
+  });
+}
+
+/** Setup: nothing selected, home unmodified (after an OK and its undo). */
+export async function markUnmodified(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const home = Reflect.get(window, 'application').getHomes()[0];
+    home.setSelectedItems([]);
+    home.setModified(false);
+  });
+}
+
+/** An open dialog, as `dialogByTitle` finds it. */
+export type Dialog = Locator;
+
+/** A field of a dialog as the inventory lists it: its label as shown, which occurrence of that text it is (0 = the first), and what it shows at the start. */
+export type Field = readonly [label: string, occurrence: number, start: string];
+
+/** Asserts every field of `fields` shows its starting value (each one first asserted shown). */
+export async function expectFields(dialog: Dialog, fields: readonly Field[]): Promise<void> {
+  for (const [label, occurrence, start] of fields) {
+    expect(await fieldValue(fieldByLabel(dialog, label, occurrence)), `${label} (${occurrence})`).toBe(start);
+  }
+}
+
+/** Asserts each text is shown in the dialog (a section title, a button's label). */
+export async function expectTexts(dialog: Dialog, texts: readonly string[]): Promise<void> {
+  for (const text of texts) await expect(dialog.getByText(text, { exact: true }).first(), text).toBeVisible();
+}
+
+/**
+ * The Cancel test and the OK test of one field: with `open` (which opens the dialog and returns it), set `typed` in the field `label`, Cancel, the item is read back as `before`
+ * and the home is unmodified; open again, set it, OK, the item reads `after` and the home is modified; the toolbar's Undo puts it back to `before`.
+ */
+export async function cancelThenOk(page: Page, open: () => Promise<Dialog>, label: string, typed: string, read: () => Promise<string | number>, before: string | number, after: string | number): Promise<void> {
+  await markUnmodified(page);
+  expect(await read()).toEqual(before);
+  const cancelled = await open();
+  await fieldByLabel(cancelled, label).fill(typed);
+  await closeDialog(cancelled, 'Cancel');
+  expect(await read()).toEqual(before);
+  expect(await homeModified(page)).toBe(false);
+  const confirmed = await open();
+  await fieldByLabel(confirmed, label).fill(typed);
+  await closeDialog(confirmed, 'OK');
+  await expect.poll(read).toEqual(after);
+  expect(await homeModified(page)).toBe(true);
+  await toolbarButtonStarting(page, 'Undo').click();
+  await expect.poll(read).toEqual(before);
+  await markUnmodified(page);
+}
+
+/** The compass dialog's preview of the north direction (a canvas the template names `compass-preview`). */
+export function compassPreview(dialog: Dialog): Locator {
+  return dialog.locator('canvas[data-name="compass-preview"]');
+}
+
+/** The level dialog's summary table: its header cells and the cells of each row (`table[data-name="levels-table"]`, the template's own). */
+export function levelsTable(dialog: Dialog): { headers: Locator; rows: Locator } {
+  const table = dialog.locator('table[data-name="levels-table"]');
+  return { headers: table.locator('thead th'), rows: table.locator('tbody tr') };
+}
+
+/** The level dialog's two buttons that move the level up or down the list (the template names them; they carry an icon and no text). */
+export function elevationIndexButtons(dialog: Dialog): { increase: Locator; decrease: Locator } {
+  return { increase: dialog.locator('button[name="increase-elevation-index-button"]'), decrease: dialog.locator('button[name="decrease-elevation-index-button"]') };
 }
