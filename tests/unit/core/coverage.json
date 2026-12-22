@@ -4163,8 +4163,8 @@
       "total": 180
     },
     "branches": {
-      "covered": 78,
-      "total": 78
+      "covered": 79,
+      "total": 79
     },
     "functions": {
       "covered": 9,
@@ -6535,12 +6535,12 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureCatalogController.ts": {
     "lines": {
-      "covered": 265,
-      "total": 265
+      "covered": 277,
+      "total": 277
     },
     "branches": {
-      "covered": 45,
-      "total": 46
+      "covered": 48,
+      "total": 49
     },
     "functions": {
       "covered": 19,
@@ -7690,16 +7690,16 @@
   },
   "sh3djs/src/core/viewcontroller/WizardController.ts": {
     "lines": {
-      "covered": 340,
-      "total": 340
+      "covered": 361,
+      "total": 361
     },
     "branches": {
-      "covered": 59,
-      "total": 60
+      "covered": 62,
+      "total": 63
     },
     "functions": {
-      "covered": 39,
-      "total": 39
+      "covered": 41,
+      "total": 41
     },
     "setAside": {
       "branches": {
@@ -8948,8 +8948,8 @@
       "total": 1693
     },
     "branches": {
-      "covered": 525,
-      "total": 526
+      "covered": 526,
+      "total": 527
     },
     "functions": {
       "covered": 97,
@@ -9132,6 +9132,39 @@
     },
     "emitted": {
       "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/view/ImportedFurniture.ts": {
+    "lines": {
+      "covered": 425,
+      "total": 425
+    },
+    "branches": {
+      "covered": 145,
+      "total": 145
+    },
+    "functions": {
+      "covered": 25,
+      "total": 25
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
       "namespaceMerge": 0
     },
     "leftovers": {

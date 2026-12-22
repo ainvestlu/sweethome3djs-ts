@@ -153,6 +153,11 @@ export function tracer(page) {
                 if (hooks.wizard != null) {
                   hooks.wizard();
                 }
+                // Java's displayView blocks until the wizard is closed; the browser's returns at once and the dialog's close tells the
+                // controller (WizardController.viewClosed, spec 2026-12-22 section 5): the double closes the wizard when it is displayed
+                if (typeof args[1].viewClosed === 'function') {
+                  args[1].viewClosed();
+                }
               };
             }
             return t.label(view, `${name.replace('create', '').replace('View', '')}-view`);

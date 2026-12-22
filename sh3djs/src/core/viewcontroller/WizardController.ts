@@ -64,6 +64,9 @@ abstract class WizardController<P extends string = never,
 
     private resizable = false;
 
+    /** The tasks to run once the wizard's view is closed (no Java counterpart, see {@link #afterViewClosed}). */
+    private closedTasks: (() => void)[] = [];
+
     public constructor(preferences: UserPreferences, viewFactory: ViewFactory) {
         this.preferences = preferences;
         this.viewFactory = viewFactory;
@@ -96,6 +99,24 @@ abstract class WizardController<P extends string = never,
     /** Displays the view controlled by this controller. */
     public displayView(parentView: View): void {
         this.getView().displayView(parentView);
+    }
+
+    /**
+     * Queues <code>task</code> to run when the view is closed. No Java counterpart: Java's <code>displayView</code> blocks until
+     * the wizard is closed, so the code after it runs then; in the browser <code>displayView</code> returns at once and the view
+     * calls {@link #viewClosed()} when its dialog closes.
+     */
+    public afterViewClosed(task: () => void): void {
+        this.closedTasks.push(task);
+    }
+
+    /** Runs the queued tasks once, in order, then forgets them (called by the view when its dialog is closed). */
+    public viewClosed(): void {
+        const tasks = this.closedTasks;
+        this.closedTasks = [];
+        for (const task of tasks) {
+            task();
+        }
     }
 
     /** Adds the property change <code>listener</code> in parameter to this controller. */

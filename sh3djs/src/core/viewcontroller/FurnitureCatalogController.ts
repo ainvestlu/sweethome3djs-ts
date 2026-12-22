@@ -136,9 +136,15 @@ class FurnitureCatalogController implements Controller {
                 if (piece.isModifiable()) {
                     const addedFurnitureListener = new FurnitureCatalogController.AddedFurnitureSelector(this);
                     this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
-                    new ImportedFurnitureWizardController(piece, this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
-                    addedFurnitureListener.selectAddedFurniture();
-                    this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener);
+                    const catalog = this.preferences.getFurnitureCatalog();
+                    const wizard = new ImportedFurnitureWizardController(piece, this.preferences, this.viewFactory, this.contentManager);
+                    // Java's displayView blocks: the browser's returns at once, so the two statements that follow it in Java run when the
+                    // wizard is closed (queued before displayView, so that a view that closes at once runs them too)
+                    wizard.afterViewClosed(() => {
+                        addedFurnitureListener.selectAddedFurniture();
+                        catalog.removeFurnitureListener(addedFurnitureListener);
+                    });
+                    wizard.displayView(this.getView());
                 }
             }
         }
@@ -149,9 +155,15 @@ class FurnitureCatalogController implements Controller {
         if (this.preferences != null) {
             const addedFurnitureListener = new FurnitureCatalogController.AddedFurnitureSelector(this);
             this.preferences.getFurnitureCatalog().addFurnitureListener(addedFurnitureListener);
-            new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager).displayView(this.getView());
-            addedFurnitureListener.selectAddedFurniture();
-            this.preferences.getFurnitureCatalog().removeFurnitureListener(addedFurnitureListener);
+            const catalog = this.preferences.getFurnitureCatalog();
+            const wizard = new ImportedFurnitureWizardController(this.preferences, this.viewFactory, this.contentManager);
+            // Java's displayView blocks: the browser's returns at once, so the two statements that follow it in Java run when the
+            // wizard is closed (queued before displayView, so that a view that closes at once runs them too)
+            wizard.afterViewClosed(() => {
+                addedFurnitureListener.selectAddedFurniture();
+                catalog.removeFurnitureListener(addedFurnitureListener);
+            });
+            wizard.displayView(this.getView());
         }
     }
 

@@ -564,6 +564,16 @@ JSWizardDialog.prototype = Object.create(JSDialog.prototype);
 JSWizardDialog.prototype.constructor = JSWizardDialog;
 
 /**
+ * Closes the dialog (Finish, Cancel, the close button and Escape), then tells the controller its view is closed.
+ */
+JSWizardDialog.prototype.close = function() {
+  JSDialog.prototype.close.call(this);
+  if (typeof this.controller.viewClosed === "function") {
+    this.controller.viewClosed();
+  }
+}
+
+/**
  * Append dialog buttons to given panel
  * @param {HTMLElement} buttonsPanel Dialog buttons panel
  * @protected
