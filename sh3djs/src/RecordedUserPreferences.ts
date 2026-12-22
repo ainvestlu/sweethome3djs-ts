@@ -657,7 +657,10 @@ class RecordedUserPreferences extends UserPreferences {
                     const floats = values.map((value: string): number => Floats.parseFloat(value));
                     return [[floats[0], floats[1], floats[2]], [floats[3], floats[4], floats[5]], [floats[6], floats[7], floats[8]]];
                 } catch (ex) {
-                    // Floats.parseFloat throws only a NumberFormatException for a text: the identity
+                    // Java catches only the NumberFormatException (FUP:843): the identity
+                    if (!(ex instanceof NumberFormatError)) {
+                        throw ex;
+                    }
                 }
             }
         }

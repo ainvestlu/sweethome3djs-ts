@@ -13,6 +13,7 @@ import { zipEntries } from './support/zip';
 interface PagePiece {
   getName(): string;
   getModel(): unknown;
+  getIcon(): unknown;
 }
 interface PageApplication {
   getHomes(): { getName(): string | null; getFurniture(): PagePiece[] }[];
@@ -143,6 +144,14 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
   await openDialog.locator('.dialog-ok-button').click();
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
   expect(await page.evaluate(() => application.getHomes()[0].getFurniture().map((furniture) => furniture.getName()))).toEqual(['Kept box']);
+  // Defect 854: the piece holds no blob: URL (the archive's blob is still alive in this page, so a load alone would not tell), nor does the saved home's entry
+  const urls = await page.evaluate(() => {
+    const furniture = application.getHomes()[0].getFurniture()[0];
+    return [String(Reflect.get(furniture.getModel() as object, 'url')), String(Reflect.get(furniture.getIcon() as object, 'url'))];
+  });
+  expect(urls[0]).toMatch(/^jar:.+!\/box\.obj$/);
+  expect(urls.join(' ')).not.toContain('blob:');
+  expect(fs.readFileSync(path.join(DATA_DIR, `${HOME_NAME}.sh3x`)).toString('latin1')).not.toContain('blob:');
   // Its model loads
   const loaded = await page.evaluate(() => new Promise<boolean>((resolve) => ModelManager.getInstance().loadModel(
     application.getHomes()[0].getFurniture()[0].getModel(), false, { modelUpdated: () => resolve(true), modelError: () => resolve(false) })));

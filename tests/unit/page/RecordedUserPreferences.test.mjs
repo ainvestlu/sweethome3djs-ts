@@ -1076,3 +1076,27 @@ test('a piece whose icon and model are saved elsewhere or in the storage of the 
   assert.equal(document['furnitureModel#2'], 'localstorage://model');
   assert.equal(page.server.posts.length, 0);
 });
+
+test('a rotation that is not 9 floats is the identity only for a NumberFormatException; any other error of the parse is not swallowed (FUP:843 catches NumberFormatException only)', () => {
+  const stored = (rotation) => ({ 'furnitureName#1': 'Turned', 'furnitureIcon#1': 'https://t.test/i.png', 'furnitureModel#1': 'https://t.test/m.obj', 'furnitureModelRotation#1': rotation });
+  const turned = (page) => plain(furniturePreferences(page).getFurnitureCatalog().getCategories()).flatMap((category) => plain(category.getFurniture()))
+    .filter((piece) => piece.isModifiable()).map((piece) => piece.getName());
+  const page = fresh();
+  const parse = page.Floats.parseFloat;
+  // the default catalogue reads its numbers with the same function: only this text fails
+  page.Floats.parseFloat = (text) => {
+    if (text === 'boom') {
+      throw new TypeError('not a number error');
+    }
+    return parse(text);
+  };
+  try {
+    page.localStorage.setItem('prefs', JSON.stringify(stored('1 0 0 0 1 0 0 0 x')));
+    assert.deepEqual(turned(page), ['Turned']); // a NumberFormatException: the identity, the piece is read
+    page.localStorage.setItem('prefs', JSON.stringify(stored('1 0 0 0 1 0 0 0 boom')));
+    // any other error stops the reading of the preferences, as Java's does for the exception it does not catch: the piece is not read
+    assert.deepEqual(turned(page), []);
+  } finally {
+    page.Floats.parseFloat = parse;
+  }
+});

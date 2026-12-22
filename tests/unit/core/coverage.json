@@ -265,12 +265,12 @@
   },
   "sh3djs/src/RecordedUserPreferences.ts": {
     "lines": {
-      "covered": 1226,
-      "total": 1226
+      "covered": 1229,
+      "total": 1229
     },
     "branches": {
-      "covered": 290,
-      "total": 290
+      "covered": 295,
+      "total": 295
     },
     "functions": {
       "covered": 68,
@@ -368,8 +368,8 @@
       "total": 1056
     },
     "branches": {
-      "covered": 182,
-      "total": 182
+      "covered": 183,
+      "total": 183
     },
     "functions": {
       "covered": 93,
