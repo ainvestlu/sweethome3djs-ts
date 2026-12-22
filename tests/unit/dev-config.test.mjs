@@ -10,7 +10,7 @@ import { existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { get as httpGet } from 'node:http';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { editorConfigOf, withFurnitureCatalogs } from '../../bin/lib/dev-config.mjs';
 
@@ -151,6 +151,11 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
         icon: await get('/assets/polyhaven/icons/shrub_01.png'),
         missing: await get('/assets/polyhaven/models/no_such_piece.zip'),
         up: await get('/assets/polyhaven/../../package.json'),
+        upEncoded: await get('/assets/polyhaven/%2e%2e/%2e%2e/package.json'),
+        reenter: await get(`/assets/polyhaven/../../../${basename(ROOT)}/assets/polyhaven/icons/shrub_01.png`),
+        reenterEncoded: await get(`/assets/polyhaven/%2E%2E/%2E%2E/%2E%2E/${basename(ROOT)}/assets/polyhaven/icons/shrub_01.png`),
+        dot: await get('/assets/polyhaven/./icons/shrub_01.png'),
+        dotEncoded: await get('/assets/polyhaven/%2e/icons/shrub_01.png'),
         foreign: await get('/assets/polyhaven/PolyHavenCatalog.json', { Host: 'evil.example:80' }),
         cross: await get('/assets/polyhaven/PolyHavenCatalog.json', { 'Sec-Fetch-Site': 'cross-site' }),
       };
@@ -162,7 +167,9 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
     assert.deepEqual(inspected.model.body, readFileSync(join(ROOT, 'assets', 'polyhaven', 'models', 'shrub_01.zip')));
     assert.equal(inspected.icon.status, 200);
     assert.equal(inspected.missing.status, 404);
-    assert.notEqual(inspected.up.status, 200, 'a ".." out of the folder, through the link, to the repository\'s package.json');
+    for (const name of ['up', 'upEncoded', 'reenter', 'reenterEncoded', 'dot', 'dotEncoded']) {
+      assert.equal(inspected[name].status, 404, `${name}: a "." or ".." segment under assets/polyhaven/ is refused (the router must judge the file php -S serves)`);
+    }
     assert.equal(inspected.foreign.status, 403);
     assert.equal(inspected.cross.status, 403);
   } finally {

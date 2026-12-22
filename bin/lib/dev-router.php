@@ -107,6 +107,15 @@ $policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'sel
     . "worker-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "
     . "report-uri /__csp-report";
 $path = $decodedPath;
+// Under the linked catalogue the router judges realpath() of the path, which resolves the link first and applies ".." to its target, while php -S applies ".." to the URL
+// text: the two can name different files (a ".." that climbs out of the link and goes back in), and php -S then falls back to index.html. So no "." or ".." segment is
+// accepted there (decoded once, as php -S decodes), and only one resolver is left to disagree with.
+if (strpos($path, '/assets/polyhaven/') === 0 && count(array_intersect(explode('/', $path), ['.', '..'])) > 0) {
+    http_response_code(404);
+    header('Content-Type: text/plain');
+    echo "404 dev-serve: not found\n";
+    return true;
+}
 $root = realpath($_SERVER['DOCUMENT_ROOT']);
 if ($root !== false) {
     $real = realpath($root . $path);

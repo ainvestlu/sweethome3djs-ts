@@ -1,7 +1,7 @@
 {
   "id": "sweethome3djs-ts#VegetationFixture",
   "name": "Vegetation fixture",
-  "description": "Three pieces for the vegetation spec (the shape of the catalogue bin/lib/vegetation-catalog.mjs builds): a tree and a bush on the committed hedge model, opaque, and a tree on the transparent fixture model leaves/ (zipped by the spec)",
+  "description": "Three pieces for the vegetation spec (the shape of the committed Poly Haven catalogue assets/polyhaven/PolyHavenCatalog.json): a tree and a bush on the committed hedge model, opaque, and a tree on the transparent fixture model leaves/ (zipped by the spec)",
   "license": "GNU GPL",
   "version": "1",
   "id#1": "polyhaven#fake_tree",

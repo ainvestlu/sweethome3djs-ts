@@ -188,6 +188,41 @@ test('a piece whose id is not polyhaven# and a plain name, or whose model entry 
   }
 });
 
+test('a piece whose id has capitals (the converter has 34, ArmChair_01) is kept, its files are copied and its paths written', () => {
+  const { dir, list, out } = scratchWithList({ Trees: ['alpha_tree'] });
+  try {
+    const catalogue = editedCatalogue(dir, (document) => ({ ...document, 'id#3': 'polyhaven#Gamma_Chair_01', 'model#3': 'polyhaven/models/Gamma_Chair_01.zip!/model.obj', 'icon#3': 'polyhaven/icons/Gamma_Chair_01.png' }));
+    writeFileSync(join(catalogue, 'models', 'Gamma_Chair_01.zip'), readFileSync(join(FIXTURE, 'models', 'gamma_chair.zip')));
+    writeFileSync(join(catalogue, 'icons', 'Gamma_Chair_01.png'), readFileSync(join(FIXTURE, 'icons', 'gamma_chair.png')));
+    const { code, stderr } = run(['--catalogue', catalogue, '--out', out, '--list', list]);
+    assert.equal(code, 0, stderr);
+    const written = JSON.parse(readFileSync(join(out, 'PolyHavenCatalog.json'), 'utf8'));
+    assert.equal(written['id#3'], 'polyhaven#Gamma_Chair_01');
+    assert.equal(written['model#3'], 'assets/polyhaven/models/Gamma_Chair_01.zip!/model.obj');
+    assert.equal(written['icon#3'], 'assets/polyhaven/icons/Gamma_Chair_01.png');
+    assert.ok(existsSync(join(out, 'models', 'Gamma_Chair_01.zip')) && existsSync(join(out, 'icons', 'Gamma_Chair_01.png')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--out equal to, inside or around --catalogue: exit 2 before anything is deleted', () => {
+  const { dir, list } = scratchWithList({ Trees: ['alpha_tree'] });
+  try {
+    const catalogue = editedCatalogue(dir, (document) => document);
+    mkdirSync(join(catalogue, 'inner'));
+    for (const out of [catalogue, join(catalogue, 'inner'), join(catalogue, 'models'), dir, join(catalogue, '..', 'catalogue', '.')]) {
+      const { code, stderr } = run(['--catalogue', catalogue, '--out', out, '--list', list]);
+      assert.equal(code, 2, out);
+      assert.match(stderr, /--out/);
+      assert.ok(existsSync(join(catalogue, 'models', 'alpha_tree.zip')), `${out}: the source is intact`);
+      assert.ok(existsSync(join(catalogue, 'icons', 'alpha_tree.png')));
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('an id twice in the list, or a category that is not one of the three: exit 1 naming it', () => {
   for (const [categories, named] of [
     [{ Trees: ['alpha_tree'], Plants: ['alpha_tree'] }, /alpha_tree/],

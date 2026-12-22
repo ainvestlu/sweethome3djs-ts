@@ -62,8 +62,9 @@ COPY="$(mktemp -d "${TMPDIR:-/tmp}/render-check.XXXXXX")"
 trap 'rm -rf "$COPY"' EXIT
 
 # Tracked files as they are in the working tree (a tracked file deleted from it is skipped)
-# assets/polyhaven/ (the 521 Poly Haven models, 297 MB of binaries, ruling AR-1) is NOT copied: /tmp is a RAM disk and no gate reads those bytes. It is linked, like
-# node_modules, so the two unit suites that look at the committed catalogue (vegetation-catalog, dev-config) see it as it is in the working tree.
+# assets/polyhaven/ (the 521 Poly Haven models, 297 MB of binaries, ruling AR-1) is NOT copied: /tmp is a RAM disk and only the two unit suites that check the committed catalogue
+# (vegetation-catalog, dev-config) read it, so it is linked, like node_modules, and they see the working tree's folder. Nothing writes there: a test that wrote under
+# <copy>/assets/polyhaven would write into the real working tree.
 git ls-files -z -- . ':(exclude)assets/polyhaven' | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar -xf - -C "$COPY" || true
 [ -e "$ROOT/node_modules" ] && ln -s "$ROOT/node_modules" "$COPY/node_modules"
 if [ -d "$ROOT/assets/polyhaven" ]; then mkdir -p "$COPY/assets" && ln -s "$ROOT/assets/polyhaven" "$COPY/assets/polyhaven"; fi

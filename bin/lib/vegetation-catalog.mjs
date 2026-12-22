@@ -56,8 +56,25 @@ function piecesOf(document) {
   return [...pieces.entries()].sort((a, b) => Number(a[0]) - Number(b[0])).map(([, piece]) => piece);
 }
 
+/** The real path of <target>, which may not exist yet: its nearest existing ancestor made real, the rest appended. */
+function realPathOf(target) {
+  const absolute = path.resolve(target);
+  const rest = [];
+  let existing = absolute;
+  while (!fs.existsSync(existing)) {
+    rest.unshift(path.basename(existing));
+    existing = path.dirname(existing);
+  }
+  return path.join(fs.realpathSync(existing), ...rest);
+}
+
 function main() {
   const { catalogue, out, list } = parseArguments(process.argv.slice(2));
+  // the tool deletes <out>/models and <out>/icons before copying: never when they could be the converter's own files
+  const [from, to] = [realPathOf(catalogue), realPathOf(out)];
+  if (from === to || to.startsWith(from + path.sep) || from.startsWith(to + path.sep)) {
+    usage(`--out ${out} and --catalogue ${catalogue} must be two separate folders (neither inside the other)`);
+  }
   const listed = JSON.parse(fs.readFileSync(list, 'utf8')).categories;
   const source = JSON.parse(fs.readFileSync(path.join(catalogue, 'PolyHavenCatalog.json'), 'utf8'));
   const problems = [];

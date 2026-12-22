@@ -509,7 +509,7 @@ test('setMaterials: other materials make the meshes again at the next update; be
   }
 });
 
-// ---- Task 3: the trees and bushes of the asset folder at High (design section 4.2; rulings V8, V15 and V-S of the vegetation plan) ----------------------------------------------
+// ---- Task 3: the trees and bushes of the Poly Haven catalogue at High (design section 4.2; rulings V8, V15 and V-S of the vegetation plan) ----------------------------------------------
 
 /** A catalogue piece of the vegetation catalogue: `id`, `category`, and its width x depth x height in centimetres. */
 const assetPiece = (id, category, width, depth, height) => ({ id, category, width, depth, height });
@@ -623,7 +623,7 @@ test('S4.2: nothing is loaded at Low or Medium or with the plants off; at High e
   }
 });
 
-test('ruling GW-1: a grass-only setting draws tufts and flowers and no bush or tree, and asks for no model of the asset folder even at High; ticking woody draws them and asks', () => {
+test('ruling GW-1: a grass-only setting draws tufts and flowers and no bush or tree, and asks for no model of the Poly Haven catalogue even at High; ticking woody draws them and asks', () => {
   const loader = loaderStub();
   const kit = setup({ property: `normal ${SEED}`, catalog: catalogOf(SPECS) });
   try {
