@@ -36,6 +36,9 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
 
 ## Known limits
 
+- **Vegetation: trees and bushes are an option, off by default (ruling GW-1).** The generated garden is grass and flowers; "Trees and bushes" (gear menu, Vegetation)
+  turns on the generated trees and bushes (`<density> <seed> woody`). A home saved before this (`normal 7`) opens as grass and flowers until the box is ticked (its
+  tufts and flowers keep their places; the trees and bushes come back in the same places). The box is disabled while Vegetation is None.
 - **The upstream PHP is unsafe and localhost only.** `dev/writeData.php`, `dev/deleteHome.php` and `dev/listHomes.php` come from
   upstream: path traversal allows an arbitrary file write, delete is a GET, there is no authentication. The only guard is
   `bin/lib/dev-router.php`, which accepts only `127.0.0.1`/`localhost` and same-origin requests, `writeData.php` only by POST and

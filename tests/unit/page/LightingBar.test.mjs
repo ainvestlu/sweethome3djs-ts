@@ -142,9 +142,9 @@ test('S9: the menu holds four radio groups, quality, tone mapping, sky and veget
   const groups = menu.children;
   assert.deepEqual(groups.map((g) => g.tagName), ['FIELDSET', 'FIELDSET', 'FIELDSET', 'FIELDSET']);
   assert.deepEqual(groups.map((g) => g.children[0].tagName + ':' + g.children[0].textContent), ['LEGEND:Quality', 'LEGEND:Tone mapping', 'LEGEND:Sky', 'LEGEND:Vegetation']);
-  const options = groups.map((g) => g.children.slice(1).filter((label) => label.tagName === 'LABEL').map((label) => `${label.children[0].value}:${label.children[1].textContent}`));
+  const options = groups.map((g) => g.children.slice(1).filter((label) => label.tagName === 'LABEL').map((label) => `${label.children[0].type === 'checkbox' ? 'checkbox' : label.children[0].value}:${label.children[1].textContent}`));
   assert.deepEqual(options, [['auto:Auto', 'low:Low', 'medium:Medium', 'high:High'], ['neutral:Neutral', 'aces:ACES'], ['realistic:Realistic sky', 'plain:Plain colour'],
-    ['off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'undefined:Trees and bushes']]);
+    ['off:None', 'sparse:Sparse', 'normal:Normal', 'dense:Dense', 'checkbox:Trees and bushes']]);
   assert.equal(radios.length, 8);
   assert.equal(allRadios.length, 12);
   assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['auto', 'neutral', 'realistic']);

@@ -105,8 +105,8 @@ const addBox = (x: number, y: number): Promise<unknown> => page.evaluate(`(() =>
   box.setX(${x}); box.setY(${y}); home.addPieceOfFurniture(box); })()`);
 
 /** The plants the layout gives for the home now, at `quality` (the view draws exactly these). */
-const planOf = (seed: number, density: string, quality: string): Promise<Plant[]> =>
-  page.evaluate(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), ${seed}, '${density}', '${quality}', true)`);
+const planOf = (seed: number, density: string, quality: string, woody = true): Promise<Plant[]> =>
+  page.evaluate(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), ${seed}, '${density}', '${quality}', ${woody})`);
 
 /** The client point of the world point (plan x, height, plan y) in the picture last drawn. */
 const project = (x: number, up: number, y: number): Promise<Point> => page.evaluate(`(() => {
@@ -181,7 +181,13 @@ test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and Ne
   await woodyBox.check();
   expect(await settingText()).toBe('normal 1 woody');
   await expect.poll(async () => (await vegetation()).trees).toBeGreaterThan(0);
-  expect((await vegetation()).tufts, 'the grass did not move').toBe(grass.tufts);
+  // the grass did not move: the grass-only plan is the woody plan's tufts and flowers, place for place, and the counts drawn are theirs
+  const grassPlan = await planOf(1, 'normal', 'low', false);
+  expect(grassPlan.length).toBeGreaterThan(0);
+  expect((await planOf(1, 'normal', 'low', true)).filter((p) => p.kind === 'tuft' || p.kind === 'flower')).toEqual(grassPlan);
+  const woodyCounts = await vegetation();
+  expect([woodyCounts.tufts, woodyCounts.flowers]).toEqual([grassPlan.filter((p) => p.kind === 'tuft').length, grassPlan.filter((p) => p.kind === 'flower').length]);
+  expect([grass.tufts, grass.flowers]).toEqual([woodyCounts.tufts, woodyCounts.flowers]);
   const normal = await vegetation();
   expect([normal.tufts, normal.flowers, normal.bushes, normal.trees].every((n) => n > 0), 'every kind grows at Low').toBe(true);
   expect(normal.tufts).toBeLessThanOrEqual(1500);

@@ -241,7 +241,7 @@ class LightingBar {
         }
     }
 
-    /** Checks the vegetation radio of the home's density; the new layout button waits for a density other than None. */
+    /** Checks the vegetation radio of the home's density and the Trees and bushes box of its setting; the new layout button and the box wait for a density other than None. */
     private updateVegetation(): void {
         const setting = VegetationLayout.read(this.home);
         for (const radio of this.vegetationRadios) {
@@ -349,7 +349,7 @@ class LightingBar {
             this.create("span", "lighting-bar-option-text", label).textContent = option.label;
         }
         const woodyLabel = this.create("label", "lighting-bar-option", fieldset);
-        const woody = this.create("input", "lighting-bar-radio lighting-bar-woody", woodyLabel);
+        const woody = this.create("input", "lighting-bar-check lighting-bar-woody", woodyLabel);
         woody.type = "checkbox";
         woody.addEventListener("change", (): void => {
             this.setVegetation(VegetationLayout.read(this.home).density, false, woody.checked);
