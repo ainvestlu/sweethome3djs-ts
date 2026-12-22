@@ -79,6 +79,17 @@ async function catalogMenu(target: Locator, item: string): Promise<void> {
 }
 
 test('Import furniture into the catalogue from its popup menu: a door or window, selected after Finish, shown as text; Modify renames it; Cancel keeps the selection', async () => {
+  // Modify furniture... is not offered for a piece of the default catalogue (not modifiable); Import furniture... is
+  const defaultPiece = page.locator('#furniture-catalog .furniture').first();
+  await defaultPiece.click();
+  await defaultPiece.click({ button: 'right' });
+  await expect(page.locator('.popup-menu .item', { hasText: 'Import furniture...' })).toBeVisible();
+  await expect(page.locator('.popup-menu .item', { hasText: 'Modify furniture...' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.popup-menu .item')).toHaveCount(0);
+  // The list is at its top: the new piece is in a category below the first screen
+  await page.locator('#furniture-catalog .furniture-catalog-list').evaluate((list) => { list.scrollTop = 0; });
+
   // Import furniture... from the catalogue's popup menu
   await catalogMenu(page.locator('#furniture-catalog'), 'Import furniture...');
   let dialog = wizard();
@@ -118,15 +129,16 @@ test('Import furniture into the catalogue from its popup menu: a door or window,
   expect(await categoryLabel.evaluate((element) => element.children.length)).toBe(0);
   // The tooltip names it as typed
   const piece = page.locator('#furniture-catalog .furniture.selected');
-  await piece.scrollIntoViewIfNeeded();
   const box = await piece.boundingBox();
-  if (box === null) throw new Error('the piece has no box');
+  const listBox = await page.locator('#furniture-catalog .furniture-catalog-list').boundingBox();
+  if (box === null || listBox === null) throw new Error('the piece or the list has no box');
+  expect(box.y).toBeGreaterThanOrEqual(listBox.y);
+  expect(box.y + box.height).toBeLessThanOrEqual(listBox.y + listBox.height);
   const tooltip = page.locator('.furniture-tooltip');
-  await expect(async () => {
-    await page.mouse.move(box.x + 5, box.y + 5);
-    await page.mouse.move(box.x + 8, box.y + 8);
-    await expect(tooltip).toBeVisible({ timeout: 1500 });
-  }).toPass({ timeout: 10000 });
+  // One hover over the piece (the page's tooltip shows 1 s after the pointer stops)
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.move(box.x + 8, box.y + 8);
+  await expect(tooltip).toBeVisible({ timeout: 3000 });
   await expect(tooltip.locator('b')).toHaveText(['Imports', MARKUP_NAME]);
   expect(await tooltip.evaluate((element) => element.querySelectorAll('b b, b i, b u').length)).toBe(0);
   await page.mouse.move(2, 2);

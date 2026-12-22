@@ -153,7 +153,10 @@ FurnitureCatalogListPanel.prototype.createComponents = function (catalog, prefer
   // The controller selects pieces too (after an import or a modification): the list shows its selection
   this.selectionListener = {
       selectionChanged: function(ev) {
-        furnitureCatalogListPanel.showSelectedFurniture(true);
+        // A selection the list itself makes (a click) is already visible: only the controller's own selections scroll, as Java's listener is off while the list changes it
+        if (!furnitureCatalogListPanel.changingSelection) {
+          furnitureCatalogListPanel.showSelectedFurniture(true);
+        }
       }
     };
   controller.addSelectionListener(this.selectionListener);
@@ -366,7 +369,9 @@ FurnitureCatalogListPanel.prototype.resetFurnitureCatalog = function(catalog) {
       furnitureCatalogList.appendChild(categorySeparator);
     }
   }
-  this.showSelectedFurniture(false);
+  // A selection made before this rebuild (an import adds its piece, then selects it) had no container to scroll to
+  this.showSelectedFurniture(this.scrollPending === true);
+  this.scrollPending = false;
 }
 
 /**
@@ -385,8 +390,26 @@ FurnitureCatalogListPanel.prototype.showSelectedFurniture = function(scroll) {
       firstSelected = furnitureElements [i];
     }
   }
-  if (scroll && firstSelected !== null) {
-    firstSelected.scrollIntoView({block: "nearest"});
+  if (scroll) {
+    if (firstSelected !== null) {
+      firstSelected.scrollIntoView({block: "nearest"});
+    } else if (selectedFurniture.length > 0) {
+      // The piece is not in the list yet: the rebuild that follows scrolls to it
+      this.scrollPending = true;
+    }
+  }
+}
+
+/**
+ * Gives the controller the selection the user made in the list, which must not scroll it.
+ * @private
+ */
+FurnitureCatalogListPanel.prototype.setSelectedFurnitureFromList = function(selectedFurniture) {
+  this.changingSelection = true;
+  try {
+    this.controller.setSelectedFurniture(selectedFurniture);
+  } finally {
+    this.changingSelection = false;
   }
 }
 
@@ -406,7 +429,7 @@ FurnitureCatalogListPanel.prototype.createPieceOfFurniturePanel = function(piece
           furnitureElements[k].classList.remove("selected");
         }
         pieceContainer.classList.add("selected");
-        furnitureCatalogListPanel.controller.setSelectedFurniture([piece]);
+        furnitureCatalogListPanel.setSelectedFurnitureFromList([piece]);
         furnitureCatalogListPanel.hideTooltip();
       }
     });
@@ -423,7 +446,7 @@ FurnitureCatalogListPanel.prototype.createPieceOfFurniturePanel = function(piece
         }
         pieceContainer.classList.add("selected");
         furnitureCatalogListPanel.container.focus();
-        furnitureCatalogListPanel.controller.setSelectedFurniture([piece]);
+        furnitureCatalogListPanel.setSelectedFurnitureFromList([piece]);
       }
     };
   if (OperatingSystem.isInternetExplorerOrLegacyEdge()

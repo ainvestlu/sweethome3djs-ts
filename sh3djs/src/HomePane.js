@@ -1239,8 +1239,8 @@ HomePane.prototype.createPopupMenus = function(home, preferences) {
           function(builder) {
             homePane.addActionToMenu(ActionType.ADD_HOME_FURNITURE, builder);
             homePane.addActionToMenu(ActionType.ADD_FURNITURE_TO_GROUP, builder);
-            builder.addSeparator();
             homePane.addActionToMenu("MODIFY_CATALOG_FURNITURE", builder);
+            builder.addSeparator();
             homePane.addActionToMenu("IMPORT_FURNITURE_TO_CATALOG", builder);
           });
     }
