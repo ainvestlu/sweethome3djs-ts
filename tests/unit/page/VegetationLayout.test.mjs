@@ -514,6 +514,22 @@ test('ruling T1-B, S3.1: a home of walls with no room grows nothing inside the w
   assert.ok(input.built.slice(4).every((polygon) => polygon.length === 4));
 });
 
+test('ruling T1-G, S3.1: a walls-only house grows nothing from the walls inner face inward, whatever the grid offset and the size (the strip beside the wall is closed too)', () => {
+  // 1000 x 800 (cells of 25 cm), 8000 x 3000 (cells of 31.5 cm) and 15000 x 3000 (cells of 59 cm: the strip beside the wall is the widest)
+  for (const [width, depth, seeds] of [[1000, 800, [1, 2, 3]], [8000, 3000, [1]], [15000, 3000, [1]]]) {
+    // a short wall away from the house moves the bounds the grid of the enclosed area is laid on: so the walls meet it at another offset each time
+    for (const step of [0, 7, 13, 19, 29, 41, 53]) {
+      const dx = (step * 3) % 60;
+      const dy = (step * 11) % 60;
+      const square = [[0, 0, width, 0], [width, 0, width, depth], [width, depth, 0, depth], [0, depth, 0, 0], [-dx - 100, -dy - 100, -dx - 90, -dy - 100]];
+      const home = wallsOf(square);
+      // the walls are 20 cm thick: the inner faces are at 10 cm from the axes
+      const strays = insideOf(home, [10, 10, width - 10, depth - 10], seeds);
+      assert.deepEqual(strays, [], width + ' wide, offset ' + dx + ',' + dy);
+    }
+  }
+});
+
 test('ruling T1-B, S3.1: a U of three walls (the courtyard open on a side 400 cm wide) still grows plants inside; a home with a room and no walls is as before', () => {
   const u = wallsOf([[0, 0, 0, 800], [0, 800, 1000, 800], [1000, 800, 1000, 0], [0, 0, 300, 0], [700, 0, 1000, 0]]);
   assert.ok(insideOf(u, [60, 60, 940, 740]).length > 50, 'the courtyard is garden');

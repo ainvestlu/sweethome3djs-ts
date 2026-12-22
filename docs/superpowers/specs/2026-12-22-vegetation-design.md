@@ -52,7 +52,8 @@ L§10).
 - **What the walls enclose is built** (T1-B): a home drawn with walls and no room grows nothing inside them. The walls of every level are drawn on a
   grid of 25 cm cells over their bounds (a coarser grid when the home is wider than 256 cells), a cell counting as wall when its centre is within
   its half diagonal plus 10 cm of a wall (walls that do not quite meet, up to about 50 cm apart, still close); the outside is flooded from the
-  border, and every cell neither reached nor a wall's is enclosed: one more built rectangle for each run of such cells in a row, added to the
+  border, and every cell neither reached nor a wall's is enclosed, and so is each wall's cell that touches an enclosed one (T1-G: the strip beside the wall, wide when the
+  grid is coarse): one more built rectangle for each run of such cells in a row, added to the
   polygons of `inputOf` (so B is unchanged). A courtyard open on a side wider than that gap is not enclosed and grows plants.
 - **Every room is excluded**, whatever its level and ceiling: a terrace, a patio or a garden drawn as a room keeps exactly what the user put
   on it (V-E).

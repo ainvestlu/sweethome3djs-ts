@@ -200,7 +200,7 @@ namespace VegetationLayout {
     /**
      * Returns the area the walls enclose as rectangles (ruling T1-B, section 3.1): the walls are drawn on a grid over their bounds (a cell is a wall's when its centre is
      * within its half diagonal and {@link ENCLOSED_GAP} of a wall), the outside is flooded from the border, and every cell the flood did not reach and that is no wall's
-     * is enclosed, one rectangle for each run of such cells in a row. A courtyard open on a side wider than the gap is not enclosed.
+     * is enclosed, one rectangle for each run of such cells in a row, with the wall's cells that touch an enclosed one (ruling T1-G). A courtyard open on a side wider than the gap is not enclosed.
      */
     export function enclosedOf(walls: number[][][]): number[][][] {
         if (walls.length === 0) {
@@ -259,11 +259,25 @@ namespace VegetationLayout {
             reach(column, row - 1);
             reach(column, row + 1);
         }
+        // a wall's cell next to an enclosed one is built too (ruling T1-G): the strip between a wall's face and the first enclosed cell, which a plant's margin alone
+        // does not cover when the cells are coarse
+        const touches = (column: number, row: number): boolean => {
+            for (let dc = -1; dc <= 1; dc++) {
+                for (let dr = -1; dr <= 1; dr++) {
+                    const c = column + dc;
+                    const r = row + dr;
+                    if (c >= 0 && c < columns && r >= 0 && r < rows && !outside[r * columns + c]) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
         const rectangles: number[][][] = [];
         for (let row = 0; row < rows; row++) {
             let start = -1;
             for (let column = 0; column <= columns; column++) {
-                const enclosed = column < columns && !outside[row * columns + column];
+                const enclosed = column < columns && (!outside[row * columns + column] || (wall[row * columns + column] && touches(column, row)));
                 if (enclosed && start < 0) {
                     start = column;
                 } else if (!enclosed && start >= 0) {
