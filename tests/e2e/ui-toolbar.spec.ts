@@ -115,15 +115,15 @@ for (const { name, what, column } of SELECTIONS) {
 
 test('undo after an edit', async () => {
   await select(page, 'piece');
-  expect(await furnitureCount(page)).toBe(1);
+  await expect.poll(() => furnitureCount(page)).toBe(1);
   await toolbarButton(page, 'Cut').click();
-  expect(await furnitureCount(page)).toBe(0);
+  await expect.poll(() => furnitureCount(page)).toBe(0);
   expect(await homeModified(page)).toBe(true);
   const undo = toolbarButtonStarting(page, 'Undo');
   await expectButtonState(undo, true);
   await expect(undo).toHaveAttribute('title', /^Undo /);
   await undo.click();
-  expect(await furnitureCount(page)).toBe(1);
+  await expect.poll(() => furnitureCount(page)).toBe(1);
   await expectButtonState(toolbarButtonStarting(page, 'Redo'), true);
   expect(await homeModified(page)).toBe(false);
 });
@@ -131,7 +131,7 @@ test('undo after an edit', async () => {
 test('panes are present', async () => {
   // catalogue
   await expect(catalog.categorySelect(page)).toBeVisible();
-  await expect(catalog.categorySelect(page).locator('option', { hasText: 'All' })).toHaveCount(1);
+  await expect(catalog.categoryOption(page, 'All')).toHaveCount(1);
   await expect(catalog.searchField(page)).toBeVisible();
   await expect(catalog.categoryHeader(page, 'Bathroom')).toBeVisible();
   await expect(catalog.piece(page, 'Bath')).toBeVisible();

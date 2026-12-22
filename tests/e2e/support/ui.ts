@@ -2,7 +2,7 @@
 // they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
 import { expect, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS, type Guards } from './guards';
-import { noVegetation, plainGround } from './scene-page';
+import { gotoEditor } from './scene-page';
 
 /** One entry of a menu (the application menu, a popup menu, the gear menu): its label and whether it can be chosen, or a separator. */
 export type MenuEntry = { readonly label: string; readonly enabled: boolean } | { readonly separator: true };
@@ -10,14 +10,10 @@ export type MenuEntry = { readonly label: string; readonly enabled: boolean } | 
 /** What `select` can select: the wall, the room or the piece `buildSelectionHome` made. */
 export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
 
-/** Opens the editor as `openEditor` does, but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). */
+/** Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). */
 export async function openUi(page: Page): Promise<Guards> {
   const guards = await attachGuards(page, EN_404_PATHS);
-  await page.goto('/');
-  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
-  await plainGround(page);
-  await noVegetation(page);
+  await gotoEditor(page);
   return guards;
 }
 
@@ -80,10 +76,12 @@ export async function expectButtonState(button: Locator, enabled: boolean): Prom
   else await expect(button).toBeDisabled();
 }
 
-/** Asserts no dialog and no popup menu is shown. */
+/** Asserts no dialog, no popup menu, and neither the lighting bar's gear menu nor its place panel is shown. */
 export async function expectNothingOpen(page: Page): Promise<void> {
   await expect(page.locator('.dialog-container.visible')).toHaveCount(0);
   await expect(page.locator('.popup-menu.visible')).toHaveCount(0);
+  await expect(lightingBar.gearMenu(page)).toBeHidden();
+  await expect(lightingBar.placePanel(page)).toBeHidden();
 }
 
 /** Whether the home has unsaved changes. */
@@ -93,7 +91,7 @@ export function homeModified(page: Page): Promise<boolean> {
 
 /** The toolbar button whose tooltip starts with `prefix` (for a tooltip that changes with the state: "Undo Cut", "Can't Undo"). */
 export function toolbarButtonStarting(page: Page, prefix: string): Locator {
-  return page.locator(`#home-pane-toolbar button[title^="${prefix}"]`);
+  return page.locator('#home-pane-toolbar').getByTitle(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
 }
 
 /** The number of pieces of furniture in the home. */
@@ -106,6 +104,7 @@ export function furnitureCount(page: Page): Promise<number> {
 /** The catalogue pane: the category selector, the search field, the list, a category's header, a piece by its name. */
 export const catalog = {
   categorySelect: (page: Page): Locator => page.locator('#furniture-category-select'),
+  categoryOption: (page: Page, name: string): Locator => page.locator('#furniture-category-select').getByRole('option', { name, exact: true }),
   searchField: (page: Page): Locator => page.getByPlaceholder('Search', { exact: true }),
   categoryHeader: (page: Page, name: string): Locator => page.locator('#furniture-catalog-list .furniture-category-label', { hasText: name }),
   piece: (page: Page, name: string): Locator => page.locator('#furniture-catalog-list .furniture').filter({ has: page.getByText(name, { exact: true }) }),
