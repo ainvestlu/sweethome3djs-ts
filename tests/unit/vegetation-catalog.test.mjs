@@ -241,6 +241,29 @@ test('--out whose models or icons folder is, or leads into, the catalogue\'s (a 
   }
 });
 
+test('--out whose models or icons folder is where the catalogue\'s own models or icons link to (the dangerous direction): exit 2, every source file intact', () => {
+  const { dir, list } = scratchWithList({ Trees: ['alpha_tree'] });
+  try {
+    for (const sub of ['models', 'icons']) {
+      const base = join(dir, sub);
+      mkdirSync(base);
+      const catalogue = editedCatalogue(base, (document) => document);
+      const out = join(base, 'out');
+      mkdirSync(join(out, sub), { recursive: true });
+      const before = readdirSync(join(catalogue, sub)).sort();
+      rmSync(join(catalogue, sub), { recursive: true });
+      symlinkSync(join(out, sub), join(catalogue, sub));
+      for (const name of before) writeFileSync(join(out, sub, name), readFileSync(join(FIXTURE, sub, name)));
+      const { code, stderr } = run(['--catalogue', catalogue, '--out', out, '--list', list]);
+      assert.equal(code, 2, sub);
+      assert.match(stderr, /--out/);
+      assert.deepEqual(readdirSync(join(out, sub)).sort(), before, `${sub}: every source file is still there`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('an id twice in the list, or a category that is not one of the three: exit 1 naming it', () => {
   for (const [categories, named] of [
     [{ Trees: ['alpha_tree'], Plants: ['alpha_tree'] }, /alpha_tree/],

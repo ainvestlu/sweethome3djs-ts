@@ -161,6 +161,9 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
         lead3: await get(`/./assets/polyhaven/../../../${basename(run)}/listHomes.php`),
         mid: await get('/assets/./polyhaven/icons/shrub_01.png'),
         plain: await get('/lib/../index.html'),
+        climb1: await get(`/./assets/polyhaven/${'../'.repeat(40)}${realpathSync(run).slice(1)}/editor.css`),
+        climb2: await get(`/lib/../assets/polyhaven/${'../'.repeat(40)}${realpathSync(run).slice(1)}/main.js`),
+        climb3: await get(`/assets/polyhaven/${'../'.repeat(40)}${realpathSync(run).slice(1)}/index.html`),
         foreign: await get('/assets/polyhaven/PolyHavenCatalog.json', { Host: 'evil.example:80' }),
         cross: await get('/assets/polyhaven/PolyHavenCatalog.json', { 'Sec-Fetch-Site': 'cross-site' }),
       };
@@ -172,7 +175,7 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
     assert.deepEqual(inspected.model.body, readFileSync(join(ROOT, 'assets', 'polyhaven', 'models', 'shrub_01.zip')));
     assert.equal(inspected.icon.status, 200);
     assert.equal(inspected.missing.status, 404);
-    for (const name of ['up', 'upEncoded', 'reenter', 'reenterEncoded', 'dot', 'dotEncoded', 'lead1', 'lead2', 'lead3', 'mid', 'plain']) {
+    for (const name of ['up', 'upEncoded', 'reenter', 'reenterEncoded', 'dot', 'dotEncoded', 'lead1', 'lead2', 'lead3', 'mid', 'plain', 'climb1', 'climb2', 'climb3']) {
       assert.equal(inspected[name].status, 404, `${name}: a "." or ".." segment anywhere in the path is refused (the router must judge the file php -S serves)`);
     }
     assert.equal(inspected.foreign.status, 403);
