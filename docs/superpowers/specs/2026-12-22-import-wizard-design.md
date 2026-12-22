@@ -197,11 +197,20 @@ after it rebuilds the list, which it does on every catalogue change; until now o
   once the view is closed, and Cancel leaves the selection and no listener.
 - Unit (page): `RecordedUserPreferences` writes the keys of §6 for a modifiable piece and a door or window, uploads icon and model, removes
   obsolete keys, and reads them back into an equal piece (expected texts from the Java lines cited).
-- e2e, `tests/e2e/import-furniture.spec.ts`, at most 20 s, with a box OBJ + MTL in a ZIP built by the test and a bare OBJ:
-  1. toolbar → the four steps → Finish: one piece in the home with the typed name and size, selected; undo removes it;
-  2. catalogue popup → import, door or window ticked → Finish: the piece is in the catalogue, selected, a door or window; Modify renames it;
-  3. a broken ZIP and an empty OBJ show the error text and Next stays disabled;
-  4. persistence: the catalogue piece after a reload; the home piece after Save and reopen, and inside a Save to computer file.
+- e2e, in four spec files of at most 20 s each (each file's own page; fixtures built by the tests, `tests/e2e/support/import-fixtures.ts`: a box OBJ + MTL,
+  a ZIP of both, a broken ZIP, an empty OBJ). The tests were planned as one file; the 20 s cap moved the catalogue and the persistence tests to their own files
+  (rulings IW-T3-A and IW-T4-A), and the final review's fix wave added the fourth:
+  - `tests/e2e/import-furniture.spec.ts` proves the home import: toolbar → the four steps → Finish: one piece in the home with the typed name and size, selected;
+    undo removes it; Cancel and Escape add nothing and release the wizard's WebGL contexts; a broken ZIP, an empty OBJ and two models show the error text and
+    Next stays disabled;
+  - `tests/e2e/import-furniture-catalog.spec.ts` proves the catalogue import: catalogue popup → import, door or window ticked → Finish: the piece is in the
+    catalogue, selected, a door or window, shown as text (defects 852, 853); Modify renames it; Cancel keeps the selection; an Enter or a double click on Finish
+    adds one piece, stored once (defect 855);
+  - `tests/e2e/import-furniture-kept.spec.ts` proves persistence: the catalogue piece after a reload; the home piece after Save and reopen, and inside a Save to
+    computer file, with no `blob:` URL (defect 854);
+  - `tests/e2e/import-furniture-once.spec.ts` proves the wizard ends once and lets go: an Enter, a double click, or Finish then Enter during the fade each import
+    one piece with one undo step (defect 855); a file dropped on the dialog outside its drop zone is swallowed and the zone still reads one; the ZIP of a
+    replaced or cancelled model is released and a finished import's is kept.
 - `tests/e2e/computer-files.spec.ts`: the toolbar order and titles with Import furniture.
 
 ## 9. Known limits after this work
