@@ -351,12 +351,23 @@ class HTMLCanvas3D {
             if (!this.offscreen) {
                 requestAnimationFrame((): void => {
                     if (this.canvasNeededRepaint) {
-                        this.drawScene();
-                        this.canvasNeededRepaint = false;
+                        this.drawPending();
                         this.afterFrame();
                     }
                 });
             }
+        }
+    }
+
+    /**
+     * Draws the frame a repaint asked for. The flag is cleared whatever the frame does: a frame that throws must not leave it set, or no repaint would ever ask a frame
+     * again and the view would stay as it is for good (the vegetation fix wave, ruling FW-1).
+     */
+    private drawPending(): void {
+        try {
+            this.drawScene();
+        } finally {
+            this.canvasNeededRepaint = false;
         }
     }
 
@@ -390,8 +401,7 @@ class HTMLCanvas3D {
     public getImage(observer?: (image: HTMLImageElement) => void): HTMLImageElement {
         // Return image with possible missing texture images
         if (this.canvasNeededRepaint) {
-            this.drawScene();
-            this.canvasNeededRepaint = false;
+            this.drawPending();
         }
         const image = new Image();
         image.crossOrigin = "anonymous";
@@ -661,24 +671,51 @@ class HTMLCanvas3D {
     }
 
     /**
-     * Returns the depth of the centre of the bounds of the shape of <code>object</code> in the view of the frame being drawn (HTMLCanvas3D.js 1139-1158).
+     * Returns the depth of the centre of the bounds of the shape of <code>object</code> in the view of the frame being drawn (HTMLCanvas3D.js 1139-1158). An object that is
+     * not one of the scene's own (an instanced mesh of the vegetation) has no shape: the centre of its bounding sphere is taken, an instanced mesh's over its instances,
+     * else its origin (the vegetation fix wave, ruling FW-1: the sort used to throw, every frame, and the view drew nothing more).
      */
     private zOrderOf(object: ThreeTypes.Object3D): number {
         let zOrder = this.zOrders[object.id];
         if (zOrder === undefined) {
-            const bounds = this.threeScene.getNode(object).getBounds();
-            const lower = vec3.create();
-            const upper = vec3.create();
-            bounds.getLower(lower);
-            bounds.getUpper(upper);
+            const centre = HTMLCanvas3D.centreOf(object, this.threeScene.nodeOf(object));
             const world = mat4.mul(mat4.create(), this.viewInverse, object.matrixWorld.elements);
-            const x = (lower[0] + upper[0]) / 2;
-            const y = (lower[1] + upper[1]) / 2;
-            const z = (lower[2] + upper[2]) / 2;
+            const x = centre[0];
+            const y = centre[1];
+            const z = centre[2];
             zOrder = world[2] * x + world[6] * y + world[10] * z + world[14];
             this.zOrders[object.id] = zOrder;
         }
         return zOrder;
+    }
+
+    /**
+     * Returns the centre, in the object's own space, of the bounds of <code>node</code>, the shape <code>object</code> shows, or for none of the bounding sphere of
+     * <code>object</code>: an instanced mesh's (its instances), else its geometry's (computed when it has none), else the origin.
+     */
+    private static centreOf(object: ThreeTypes.Object3D, node: Shape3D | null): number[] {
+        if (node != null) {
+            const bounds = node.getBounds();
+            const lower = vec3.create();
+            const upper = vec3.create();
+            bounds.getLower(lower);
+            bounds.getUpper(upper);
+            return [(lower[0] + upper[0]) / 2, (lower[1] + upper[1]) / 2, (lower[2] + upper[2]) / 2];
+        }
+        let sphere: ThreeTypes.Sphere | null = null;
+        if (object instanceof Three.InstancedMesh) {
+            if (object.boundingSphere == null) {
+                object.computeBoundingSphere();
+            }
+            sphere = object.boundingSphere;
+        } else if (object instanceof Three.Mesh) {
+            const geometry = object.geometry;
+            if (geometry.boundingSphere == null) {
+                geometry.computeBoundingSphere();
+            }
+            sphere = geometry.boundingSphere;
+        }
+        return sphere != null ? [sphere.center.x, sphere.center.y, sphere.center.z] : [0, 0, 0];
     }
 
     private setCamera(projection: Float32Array, view: Float32Array, viewInverse: Float32Array): void {

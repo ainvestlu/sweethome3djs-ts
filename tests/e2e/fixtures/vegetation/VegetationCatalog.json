@@ -1,7 +1,7 @@
 {
   "id": "sweethome3djs-ts#VegetationFixture",
   "name": "Vegetation fixture",
-  "description": "Two pieces on the committed hedge model, for the vegetation spec (the shape of the catalogue bin/lib/vegetation-catalog.mjs builds)",
+  "description": "Three pieces for the vegetation spec (the shape of the catalogue bin/lib/vegetation-catalog.mjs builds): a tree and a bush on the committed hedge model, opaque, and a tree on the transparent fixture model leaves/ (zipped by the spec)",
   "license": "GNU GPL",
   "version": "1",
   "id#1": "polyhaven#fake_tree",
@@ -31,5 +31,19 @@
   "doorOrWindow#2": "false",
   "resizable#2": "true",
   "creator#2": "sweethome3djs-ts",
-  "license#2": "GNU GPL"
+  "license#2": "GNU GPL",
+  "id#3": "polyhaven#fake_leafy_tree",
+  "name#3": "Fake leafy tree",
+  "category#3": "Trees",
+  "tags#3": "fixture",
+  "icon#3": "lib/resources/garden/hedge.png",
+  "model#3": "assets/vegetation/leaves.zip!/leaves.obj",
+  "width#3": "100",
+  "depth#3": "100",
+  "height#3": "500",
+  "movable#3": "true",
+  "doorOrWindow#3": "false",
+  "resizable#3": "true",
+  "creator#3": "sweethome3djs-ts",
+  "license#3": "GNU GPL"
 }

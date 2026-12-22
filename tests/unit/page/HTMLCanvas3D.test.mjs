@@ -816,6 +816,82 @@ test('the transparent order of a frame is computed with the view of that frame, 
   assert.ok(record.length > 0);
 });
 
+test('vegetation fix wave, C1 (ruling FW-1): a transparent object that is not one of the scene\'s (the vegetation\'s instanced meshes, added by the lighting) is ordered by the centre of its bounding sphere, an instanced mesh\'s over its instances, and the sort never throws', () => {
+  const { page, last, runFrames, runTimers } = setup();
+  const kit = sceneKit(page);
+  const { Three } = page;
+  const view = new page.HTMLCanvas3D('view');
+  const appearance = new kit.Appearance3D();
+  appearance.setTransparency(0.5);
+  view.setScene(kit.branch(kit.moved(0, 0, -20, kit.shape(appearance, kit.triangles()))));
+  runFrames();
+  runTimers();
+  let pane = null;
+  view.threeScene.scene.traverse((o) => { if (o.isMesh) pane = o; });
+  // an instanced mesh of one unit triangle, its two instances at z = -9 and -11: the centre of its sphere is at z = -10, nearer than the pane at -20
+  const triangle = () => {
+    const made = new Three.BufferGeometry();
+    made.setAttribute('position', new Three.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0]), 3));
+    return made;
+  };
+  const geometry = triangle();
+  const near = new Three.InstancedMesh(geometry, new Three.MeshStandardMaterial({ transparent: true }), 2);
+  near.setMatrixAt(0, new Three.Matrix4().makeTranslation(0, 0, -9));
+  near.setMatrixAt(1, new Three.Matrix4().makeTranslation(0, 0, -11));
+  near.computeBoundingSphere();
+  // a plain mesh with no bounding sphere yet, moved to z = -30 by its own matrix: farther than the pane
+  const far = new Three.Mesh(triangle(), new Three.MeshStandardMaterial({ transparent: true }));
+  assert.equal(far.geometry.boundingSphere, null);
+  far.position.set(0, 0, -30);
+  far.updateMatrixWorld(true);
+  view.viewInverse = page.mat4.create();
+  view.zOrders = {};
+  const items = [{ id: 1, object: near }, { id: 2, object: pane }, { id: 3, object: far }];
+  const sorted = items.slice().sort(last().transparentSort).map((item) => item.id);
+  assert.deepEqual(sorted, [3, 2, 1], 'from the farthest: the plain mesh at -30, the pane at -20, the instances around -10');
+  assert.ok(Math.abs(view.zOrderOf(near) - -10) < 1e-6, `the instances' centre: ${view.zOrderOf(near)}`);
+  assert.ok(Math.abs(view.zOrderOf(far) - -30) < 1e-6, `the plain mesh's own sphere (computed when it has none), moved: ${view.zOrderOf(far)}`);
+  // again in another frame: the spheres computed are kept and read
+  view.zOrders = {};
+  assert.equal(view.zOrderOf(far), -30);
+  // an instanced mesh whose sphere was never computed gets it computed
+  const fresh = new Three.InstancedMesh(geometry, new Three.MeshStandardMaterial({ transparent: true }), 1);
+  fresh.setMatrixAt(0, new Three.Matrix4().makeTranslation(0, 0, -7));
+  assert.equal(fresh.boundingSphere, null);
+  assert.ok(Math.abs(view.zOrderOf(fresh) - -7) < 1e-6, `${view.zOrderOf(fresh)}`);
+  // an object with no geometry at all is ordered by its origin
+  const empty = new Three.Group();
+  empty.position.set(0, 0, -5);
+  empty.updateMatrixWorld(true);
+  assert.equal(view.zOrderOf(empty), -5);
+});
+
+test('vegetation fix wave, C1 (ruling FW-1): a frame that throws clears the repaint flag, so the next repaint asks a frame again (one bad frame never stops the view for good); getImage too', () => {
+  const { page, canvas, last, runFrames, frames } = setup();
+  const view = new page.HTMLCanvas3D('view');
+  runFrames();
+  const original = last().clear;
+  let throwing = true;
+  // the first bad frame: the drawing throws (as the transparent sort did on an object of no shape)
+  last().clear = (...args) => { if (throwing) throw new Error('a bad frame'); return original(...args); };
+  view.repaint();
+  assert.equal(frames.length, 1);
+  assert.throws(() => runFrames(), /a bad frame/);
+  view.repaint();
+  assert.equal(frames.length, 1, 'the repaint after the bad frame asks a frame');
+  throwing = false;
+  assert.equal(runFrames(), 1);
+  // the offscreen path: getImage draws the pending frame; a throw there leaves it to be drawn again by the next image
+  last().clear = original;
+  const offscreen = new page.HTMLCanvas3D(canvas, true);
+  const own = last().clear;
+  last().clear = () => { throw new Error('a bad frame'); };
+  offscreen.repaint();
+  assert.throws(() => offscreen.getImage(), /a bad frame/);
+  assert.equal(offscreen.canvasNeededRepaint, false, 'the flag is cleared even though the frame threw');
+  last().clear = own;
+});
+
 // --- Picking ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 /** A view of three shapes (a mesh, a line, a mesh drawn on both sides) with the pixel the recording renderer will answer. */

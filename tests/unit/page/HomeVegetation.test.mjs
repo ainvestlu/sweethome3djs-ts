@@ -532,10 +532,14 @@ const SPECS = [
   assetPiece('polyhaven#row', BUSHES, 400, 80, 120), assetPiece('polyhaven#wide', BUSHES, 200, 90, 120),
 ];
 /** The model of the stubs: one triangle pair, x 0..2, y 0..4, z 0..3, with an appearance whose diffuse colour a test can change. */
-function boxModel() {
+function boxModel(transparency = null) {
   const appearance = new Appearance3D();
   appearance.setDiffuseColor([0.2, 0.4, 0.6]);
-  const shape = new Shape3D(new IndexedTriangleArray3D([[0, 0, 0], [2, 0, 0], [0, 4, 0], [2, 4, 3]], [0, 1, 2, 1, 3, 2]), appearance);
+  if (transparency !== null) appearance.setTransparency(transparency);
+  // with a transparency (the fix wave's test), a lit shape: normals, so that physical materials make it a MeshStandardMaterial with the room-tag patch
+  const geometry = transparency === null ? new IndexedTriangleArray3D([[0, 0, 0], [2, 0, 0], [0, 4, 0], [2, 4, 3]], [0, 1, 2, 1, 3, 2])
+    : new IndexedTriangleArray3D([[0, 0, 0], [2, 0, 0], [0, 4, 0], [2, 4, 3]], [0, 1, 2, 1, 3, 2], undefined, undefined, [[0, 0, 1]], [0, 0, 0, 0, 0, 0]);
+  const shape = new Shape3D(geometry, appearance);
   const root = new BranchGroup3D();
   root.addChild(shape);
   return { root, appearance };
@@ -551,9 +555,9 @@ function loaderStub() {
   HomeVegetation.loadModel = (piece, done) => { calls.push({ id: piece.getId(), done }); };
   return {
     calls, models,
-    answer(id, fail = false) {
+    answer(id, fail = false, transparency = null) {
       const call = calls.find((c) => c.id === id);
-      const model = fail ? null : boxModel();
+      const model = fail ? null : boxModel(transparency);
       models[id] = model;
       call.done(model === null ? null : model.root);
     },
@@ -728,6 +732,58 @@ test('V15, S5: the asset meshes cast and receive as the procedural kinds do (cas
     close(bounds[4], Math.max(...plan.map((p) => p.height)), 'max y', 1e-2);
     assert.equal(bounds[1], 0);
     assert.notDeepEqual(bounds, proceduralBounds);
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
+    loader.restore();
+  }
+});
+
+test('vegetation fix wave, C1 (ruling FW-1): an asset mesh draws on a clone of its source mesh\'s material, which keeps the room-tag program; a transparent source (leaves) becomes an alpha-tested cut-out that is not transparent and casts; the source\'s own material is left as it is; the clones are freed with the meshes', () => {
+  const loader = loaderStub();
+  const kit = setup({ catalog: catalogOf(SPECS) });
+  try {
+    const { vegetation } = kit;
+    // the home's view at Medium and High draws physical materials
+    kit.materials.setPhysical(true);
+    vegetation.update('high', true);
+    // the trees have transparent leaves (the asset tree searsia_burchellii's are), the bushes are opaque (lit too, with a transparency of 0)
+    loader.answer('polyhaven#tree_a', false, 0.5);
+    loader.answer('polyhaven#tree_b', false, 0.5);
+    loader.answer('polyhaven#bush_a', false, 0);
+    loader.answer('polyhaven#bush_b', false, 0);
+    assert.equal(vegetation.update('high', true), true);
+    const parts = vegetation.meshes.filter((entry) => entry.source !== null);
+    assert.equal(parts.length, 4);
+    const disposed = [];
+    for (const { mesh, source } of parts) {
+      const leaves = source.material.transparent;
+      assert.notEqual(mesh.material, source.material, 'a clone, not the pooled material of the model\'s scene');
+      assert.equal(mesh.material.type, 'MeshStandardMaterial');
+      assert.equal(source.material.type, 'MeshStandardMaterial');
+      assert.equal(source.material.customProgramCacheKey(), 'standard-room-tag');
+      assert.equal(mesh.material.onBeforeCompile, source.material.onBeforeCompile, 'the room-tag patch (outdoors) is kept');
+      assert.equal(mesh.material.customProgramCacheKey(), source.material.customProgramCacheKey());
+      assert.equal(mesh.material.transparent, false, 'never in the transparent list');
+      assert.equal(mesh.material.alphaTest, leaves ? page.ThreeMaterials.CUTOUT_ALPHA_TEST : source.material.alphaTest, leaves ? 'a cut-out' : 'an opaque part as it was');
+      assert.equal(mesh.material.premultipliedAlpha, false);
+      assert.equal(mesh.castShadow, true, leaves ? 'a cut-out casts, as ThreeMaterials\' cut-outs do' : 'an opaque part casts');
+      mesh.material.addEventListener('dispose', () => disposed.push(mesh.material));
+    }
+    assert.equal(parts.filter((p) => p.source.material.transparent).length, 2, 'the trees\' sources stay transparent');
+    assert.ok(parts.every((p) => p.source.castShadow === !p.source.material.transparent), 'the sources keep what ThreeMaterials gave them');
+    // the next frames keep the same clones; a material swapped in the model's scene (a texture loaded) gives a new clone and frees the old one
+    const clones = parts.map((p) => p.mesh.material);
+    vegetation.update('high', true);
+    assert.deepEqual(parts.map((p) => p.mesh.material), clones);
+    Object.values(loader.models).forEach((m) => m.appearance.setDiffuseColor([0.9, 0.1, 0.1]));
+    vegetation.update('high', true);
+    assert.ok(parts.every((p, i) => p.mesh.material !== clones[i]), 'new clones');
+    assert.equal(disposed.length, 4, 'the old clones are freed');
+    for (const { mesh } of parts) mesh.material.addEventListener('dispose', () => disposed.push(mesh.material));
+    // back to Medium: the meshes go and so do their clones
+    vegetation.update('medium', true);
+    assert.equal(disposed.length, 8);
   } finally {
     kit.vegetation.dispose();
     kit.restore();

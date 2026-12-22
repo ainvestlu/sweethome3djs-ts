@@ -15,7 +15,7 @@ declare namespace ThreeTypes {
     type AmbientLight = import("three").AmbientLight;
     type DirectionalLight = import("three").DirectionalLight;
     type FogExp2 = import("three").FogExp2;
-    type InstancedMesh = import("three").InstancedMesh<BufferGeometry, MeshStandardMaterial>;
+    type InstancedMesh = import("three").InstancedMesh<BufferGeometry, Material>;
     type LineBasicMaterial = import("three").LineBasicMaterial;
     type LineSegments = import("three").LineSegments<BufferGeometry, Material>;
     type Material = import("three").Material;
@@ -33,6 +33,7 @@ declare namespace ThreeTypes {
     type RenderItem = import("three").RenderItem;
     type Scene = import("three").Scene;
     type Side = import("three").Side;
+    type Sphere = import("three").Sphere;
     type Texture = import("three").Texture;
     type WebGLRenderer = import("three").WebGLRenderer;
     type WebGLRenderTarget = import("three").WebGLRenderTarget;

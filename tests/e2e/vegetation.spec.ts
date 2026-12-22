@@ -7,7 +7,7 @@ import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { fixtureBytes } from './support/home-fixture';
+import { fixtureBytes, zipOf } from './support/home-fixture';
 import { LOW, nextFrames, setCamera, setLightingSettings, setSkyClock, type Place } from './support/scene-page';
 
 const VIEW = 'window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView()';
@@ -426,13 +426,21 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
   await page.evaluate(`(() => { const environment = ${HOME}.getEnvironment(); environment.setGroundTexture(window.groundBefore); })()`);
 });
 
-test('S4.2, V22: with a catalogue of trees and bushes served (the editor-config routed to a fixture on the committed hedge model), the hedge model is not requested at Medium and is at High, where the instanced meshes of its meshes replace the procedural trees and bushes', async () => {
+test('S4.2, V22, FW-1: with a catalogue of trees and bushes served (the editor-config routed to a fixture on the committed hedge model and a transparent leafy tree), the models are not requested at Medium and are at High, where the instanced meshes of their meshes replace the procedural trees and bushes; the leafy tree\'s transparent leaves are drawn as cut-outs and the view keeps drawing', async () => {
   const CATALOGUE = 'assets/vegetation/VegetationCatalog.json';
   const second = await context.newPage();
   // the catalogue's localized variants do not exist, as the default catalogue's French and German ones do not either
   const secondGuards = await attachGuards(second, [...EN_404_PATHS, '/assets/vegetation/VegetationCatalog_en_US.json', '/assets/vegetation/VegetationCatalog_en.json']);
   const hedge: string[] = [];
-  second.on('request', (request) => { if (request.url().includes('hedge.zip')) hedge.push(request.url()); });
+  const leaves: string[] = [];
+  second.on('request', (request) => {
+    if (request.url().includes('hedge.zip')) hedge.push(request.url());
+    if (request.url().includes('leaves.zip')) leaves.push(request.url());
+  });
+  // the transparent fixture model (two leaf materials with a dissolve of 0.6, as the asset tree searsia_burchellii's leaves are transparent: ruling FW-1)
+  await second.route('**/assets/vegetation/leaves.zip', async (route) => {
+    await route.fulfill({ contentType: 'application/zip', body: zipOf(path.join(__dirname, 'fixtures', 'vegetation', 'leaves'), ['leaves.obj', 'leaves.mtl']) });
+  });
   await second.route('**/' + CATALOGUE, async (route) => {
     await route.fulfill({ contentType: 'application/json', body: fs.readFileSync(path.join(__dirname, 'fixtures', 'vegetation', 'VegetationCatalog.json'), 'utf8') });
   });
@@ -458,15 +466,30 @@ test('S4.2, V22: with a catalogue of trees and bushes served (the editor-config 
     await expect.poll(async () => ((await info()).vegetation?.trees ?? 0), 'trees at Medium').toBeGreaterThan(0);
     expect((await info()).vegetation?.models).toBe('procedural');
     expect(hedge, 'the hedge model is not requested at Medium').toEqual([]);
+    expect(leaves, 'the leafy model is not requested at Medium').toEqual([]);
     await quality('high');
     await expect.poll(async () => (await info()).vegetation?.models, 'the models arrive').toBe('assets');
     expect(hedge.length, 'the hedge model is requested at High').toBeGreaterThan(0);
-    // the group holds the instanced meshes of the hedge's meshes (two pieces: a tree and a bush), and no procedural tree or bush
+    expect(leaves.length, 'the leafy model is requested at High').toBeGreaterThan(0);
+    // FW-1: the trees are the two fixture trees sorted by id (the leafy one first): this seed places the leafy one, whose two transparent parts are drawn as
+    // alpha-tested cut-outs on clones of their materials (before the fix they went into the transparent list, whose sort threw on every frame: the view froze)
+    const trees = await second.evaluate<Plant[]>(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), 7, 'normal', 'high')`);
+    expect(trees.filter((p) => p.kind === 'tree' && p.variant < 0.5).length, 'leafy trees placed at seed 7').toBeGreaterThan(0);
+    // the view keeps drawing: frames asked after the models arrived are drawn whole (a frozen view stays at the sky's 3 calls, ruling FW-1)
+    await second.evaluate(`(() => { const c = ${HOME}.getTopCamera(); c.setYaw(c.getYaw() + 0.3); ${HOME}.setCamera(c); })()`);
+    await nextFrames(second);
+    await nextFrames(second);
+    expect((await info()).calls, 'a whole frame: sky, ground, plants and their shadow maps').toBeGreaterThan(10);
+    const leafy = await second.evaluate<{ source: boolean; drawn: boolean; alphaTest: number; casts: boolean }[]>(`${VIEW}.lighting.getVegetation().meshes
+      .filter((e) => e.source !== null && e.source.material.transparent)
+      .map((e) => ({ source: e.source.material.transparent, drawn: e.mesh.material.transparent, alphaTest: e.mesh.material.alphaTest, casts: e.mesh.castShadow }))`);
+    expect(leafy, 'the leafy model\'s two transparent parts, drawn as cut-outs that cast').toEqual([1, 2].map(() => ({ source: true, drawn: false, alphaTest: 0.5, casts: true })));
+    // the group holds the instanced meshes of the models' meshes (three pieces: two trees and a bush), and no procedural tree or bush
     const own = await second.evaluate<number[]>(`(() => { const group = ${VIEW}.lighting.getVegetation().group;
       const procedural = ['bush', 'broadleaf', 'conifer'].map((n) => VegetationModels.geometry(n));
       return [group.children.filter((c) => c.isInstancedMesh && !['tuft', 'flowerStems', 'flowerHeads', 'bush', 'broadleaf', 'conifer'].some((n) => c.geometry === VegetationModels.geometry(n))).length,
         group.children.filter((c) => procedural.includes(c.geometry)).length]; })()`);
-    expect(own[0], 'instanced meshes of the hedge model').toBeGreaterThanOrEqual(2);
+    expect(own[0], 'instanced meshes of the hedge and leafy models').toBeGreaterThanOrEqual(4);
     expect(own[1], 'no procedural bush or tree').toBe(0);
     await quality('medium');
     await expect.poll(async () => (await info()).vegetation?.models, 'back at Medium').toBe('procedural');

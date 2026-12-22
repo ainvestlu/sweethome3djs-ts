@@ -29,8 +29,11 @@ class HomeVegetation {
     private materials: ThreeMaterials | null = null;
     private repaint: () => void = (): void => {};
     private sides: {double: ThreeTypes.MeshStandardMaterial; front: ThreeTypes.MeshStandardMaterial} | null = null;
-    /** The meshes drawn, each with whether it casts (the bushes and the trees) and, for a model of the asset folder, the mesh of the model's own scene it follows. */
-    private meshes: {mesh: ThreeTypes.InstancedMesh; caster: boolean; source: ThreeTypes.Mesh | null}[] = [];
+    /**
+     * The meshes drawn, each with whether it casts (the bushes and the trees) and, for a model of the asset folder, the mesh of the model's own scene it follows, the
+     * material of that mesh its own material is a clone of, and whether the clone is a cut-out (the vegetation fix wave, ruling FW-1).
+     */
+    private meshes: HomeVegetation.Drawn[] = [];
     /** The placements drawn. */
     private placements: VegetationLayout.Placement[] = [];
     private bounds: number[] | null = null;
@@ -194,11 +197,12 @@ class HomeVegetation {
         for (const entry of this.meshes) {
             const source = entry.source;
             if (source != null) {
-                // a model of the asset folder follows its source mesh: a texture loaded later swaps the pooled material, and the materials say whether the mesh casts
+                // a model of the asset folder follows its source mesh: a texture loaded later swaps the pooled material (a new clone is made of it), and the materials say
+                // whether the mesh casts; a cut-out casts too, as ThreeMaterials' cut-outs do
                 entry.mesh.geometry = source.geometry;
-                entry.mesh.material = source.material as ThreeTypes.MeshStandardMaterial;
+                HomeVegetation.follow(entry, source);
             }
-            entry.mesh.castShadow = shadows && (source != null ? source.castShadow : entry.caster);
+            entry.mesh.castShadow = shadows && (source != null ? source.castShadow || entry.cutout : entry.caster);
             entry.mesh.receiveShadow = shadows;
         }
         return rebuilt;
@@ -285,7 +289,7 @@ class HomeVegetation {
                     mesh.layers.enable(ShadowRegion.LAYER);
                 }
                 this.group.add(mesh);
-                this.meshes.push({mesh: mesh, caster: caster, source: null});
+                this.meshes.push({mesh: mesh, caster: caster, source: null, drawn: null, cutout: false});
             }
         }
         for (const id of Object.keys(byModel)) {
@@ -299,7 +303,10 @@ class HomeVegetation {
         const place = new Three.Matrix4();
         const matrix = new Three.Matrix4();
         for (const part of model.parts) {
-            const mesh = new Three.InstancedMesh(part.source.geometry, part.source.material as ThreeTypes.MeshStandardMaterial, list.length);
+            const entry: HomeVegetation.Drawn = {mesh: new Three.InstancedMesh(part.source.geometry, part.source.material, list.length), caster: true, source: part.source, drawn: null,
+                cutout: false};
+            HomeVegetation.follow(entry, part.source);
+            const mesh = entry.mesh;
             list.forEach((placement: VegetationLayout.Placement, i: number): void => {
                 // T(x, 0, y) . Ry(-angle) . S(height / the piece's height) . the piece's normalized transform . the mesh's world matrix in its model's scene
                 const cos = Math.cos(placement.angle) * placement.height / model.height;
@@ -311,7 +318,7 @@ class HomeVegetation {
             mesh.computeBoundingSphere();
             mesh.layers.enable(ShadowRegion.LAYER);
             this.group.add(mesh);
-            this.meshes.push({mesh: mesh, caster: true, source: part.source});
+            this.meshes.push(entry);
         }
     }
 
@@ -430,11 +437,14 @@ class HomeVegetation {
         return this.sides as {double: ThreeTypes.MeshStandardMaterial; front: ThreeTypes.MeshStandardMaterial};
     }
 
-    /** Takes the meshes out of the group and frees their instance buffers. */
+    /** Takes the meshes out of the group and frees their instance buffers and the clones of the asset meshes' materials. */
     private clear(): void {
         for (const entry of this.meshes) {
             entry.mesh.removeFromParent();
             entry.mesh.dispose();
+            if (entry.drawn != null) {
+                entry.mesh.material.dispose();
+            }
         }
         this.meshes = [];
         this.placements = [];
@@ -531,6 +541,51 @@ namespace HomeVegetation {
         layouts: number;
         rebuilds: number;
         layoutMs: number;
+    }
+
+    /** A mesh the vegetation draws (the field <code>meshes</code>). */
+    export interface Drawn {
+        mesh: ThreeTypes.InstancedMesh;
+        caster: boolean;
+        source: ThreeTypes.Mesh | null;
+        /** The source's material its own material is a clone of (<code>null</code> for a procedural kind, which draws the vegetation's own materials). */
+        drawn: ThreeTypes.Material | null;
+        cutout: boolean;
+    }
+
+    /**
+     * Gives the asset mesh of <code>entry</code> a clone of the material <code>source</code> has now, unless it has one of it already (the clone it had is freed): an asset
+     * mesh never draws the pooled material of its model's scene itself (the vegetation fix wave, ruling FW-1).
+     */
+    export function follow(entry: Drawn, source: ThreeTypes.Mesh): void {
+        const material = source.material;
+        if (entry.drawn !== material) {
+            if (entry.drawn != null) {
+                entry.mesh.material.dispose();
+            }
+            entry.drawn = material;
+            entry.cutout = material.transparent;
+            entry.mesh.material = cutoutOf(material);
+        }
+    }
+
+    /**
+     * Returns a clone of <code>material</code> that keeps its program (the room-tag patch of {@link ThreeMaterials}: <code>onBeforeCompile</code> and
+     * <code>customProgramCacheKey</code> are its own functions, which a clone does not copy) and, when it is transparent (the leaves of an asset tree), is an
+     * alpha-tested cut-out instead ({@link ThreeMaterials.CUTOUT_ALPHA_TEST}): never in the renderer's transparent list, cheaper, nothing to sort, and it casts its
+     * leaves' shadow (the vegetation fix wave, ruling FW-1: the tree searsia_burchellii's leaves made the transparent sort throw).
+     */
+    export function cutoutOf(material: ThreeTypes.Material): ThreeTypes.Material {
+        const clone = material.clone();
+        clone.onBeforeCompile = material.onBeforeCompile;
+        clone.customProgramCacheKey = material.customProgramCacheKey;
+        if (material.transparent) {
+            clone.transparent = false;
+            clone.premultipliedAlpha = false;
+            clone.depthWrite = true;
+            clone.alphaTest = ThreeMaterials.CUTOUT_ALPHA_TEST;
+        }
+        return clone;
     }
 
     /** A model of the asset folder as the vegetation holds it. */

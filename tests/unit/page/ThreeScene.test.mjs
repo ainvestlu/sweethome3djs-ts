@@ -213,6 +213,9 @@ test('a background is a scene of its own; the objects of the scene are the only 
   threeScene.forEachPickable((object, node) => pickable.push(node));
   assert.deepEqual(pickable, [ground]);
   assert.throws(() => threeScene.getNode(new Three.Group()), /Not an object of the scene/);
+  // vegetation fix wave, C1 (ruling FW-1): nodeOf answers null for an object that is not the scene's own (a vegetation's instanced mesh), where getNode throws
+  assert.equal(threeScene.nodeOf(meshesOf(threeScene.scene)[0]), ground);
+  assert.equal(threeScene.nodeOf(new Three.Mesh()), null);
 });
 
 test('a shape that is not visible, or not pickable, is not visited by forEachPickable (HC3D:1584-1587)', () => {
