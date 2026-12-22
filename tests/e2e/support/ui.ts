@@ -240,18 +240,42 @@ export function dialogByTitle(page: Page, title: string): Locator {
   return page.locator('.dialog-container.visible').filter({ has: page.locator('.title').filter({ hasText: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }) });
 }
 
+const CONTROL = 'self::input or self::select or self::textarea or self::button';
+
+function labelPattern(label: string, occurrence: number, root: string): string {
+  if (label.includes('"')) throw new Error(`a label with a double quote: ${label}`);
+  return `(${root}//*[text()[normalize-space(.)="${label}" or normalize-space(.)="${label}:"]])[${occurrence + 1}]`;
+}
+
 /**
- * The control the label `label` names in `dialog`: the input, select, text area or button (a check box or a radio button when the label wraps one). `label` is the text as
- * shown, with or without its colon. When the same text appears several times in the dialog ("X (cm):" for the start and the end point), `occurrence` (0 for the first, in the
- * order the dialog shows them) picks one. It is a locator: assert it is visible before reading it.
+ * The element that carries the text of the label `label` in `dialog` (the span or the label that holds the words). `label` is the text as shown, with or without its colon.
+ * When the same text appears several times in the dialog ("X (cm):" for the start and the end point), `occurrence` (0 for the first, in document order, which no CSS can change)
+ * picks one.
+ */
+export function labelOf(dialog: Locator, label: string, occurrence = 0): Locator {
+  return dialog.locator(`xpath=${labelPattern(label, occurrence, '.')}`);
+}
+
+/**
+ * The control the label `label` names in `dialog`: the input, select, text area or button (a check box or a radio button when the label wraps one or sits in one). It is the
+ * first control inside or around the label's own `<label>`, else the first control after the label's text with no other text between them: a label whose control is missing
+ * names nothing (the locator matches no element) instead of taking the next field. `label` and `occurrence` as for `labelOf`. It is a locator: assert it is shown before reading it.
  */
 export function fieldByLabel(dialog: Locator, label: string, occurrence = 0): Locator {
-  if (label.includes('"')) throw new Error(`a label with a double quote: ${label}`);
-  const anchor = `(.//*[text()[normalize-space(.)="${label}" or normalize-space(.)="${label}:"]])[${occurrence + 1}]`;
-  const control = 'descendant::*[self::input or self::select or self::textarea or self::button]';
-  const next = 'following::*[self::input or self::select or self::textarea or self::button]';
-  const wrapper = 'ancestor::label[1]/descendant::*[self::input or self::select or self::textarea or self::button]';
-  return dialog.locator(`xpath=(${anchor}/${control} | ${anchor}/${wrapper} | ${anchor}/${next})[1]`);
+  const anchor = labelPattern(label, occurrence, '.');
+  const inside = `descendant::*[${CONTROL}]`;
+  const wrapper = `ancestor::label[1]/descendant::*[${CONTROL}]`;
+  // the first control after the label's text that is not the check box or radio button of a label of its own, kept only when there is no text after the label (other than a button's or an option's) or the first one comes after that control
+  const control = `following::*[${CONTROL}][not(ancestor::label)][1]`;
+  const nextText = 'following::text()[normalize-space(.)!=""][not(parent::button or parent::option)][1]';
+  const next = `${anchor}[not(${nextText}) or not(count(${nextText} | ${control}/preceding::text()) = count(${control}/preceding::text()))]/${control}`;
+  return dialog.locator(`xpath=(${anchor}/${inside} | ${anchor}/${wrapper} | ${next})[1]`);
+}
+
+/** Asserts `target` is shown to the user: not removed, not `display: none`, not `visibility: hidden`, not at opacity 0 (Playwright counts opacity 0 as visible). */
+export async function expectShown(target: Locator, what = 'the control'): Promise<void> {
+  await expect(target, `${what} is not shown`).toBeVisible();
+  await expect.poll(() => target.evaluate((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true })), `${what} is not shown (opacity)`).toBe(true);
 }
 
 /** The text input that follows `field` (a radio button whose label is followed by its number field: "X axis (°):"). */
@@ -264,19 +288,27 @@ export function steppers(field: Locator): Locator {
   return field.locator('xpath=following-sibling::button');
 }
 
+/** Asserts a number field's two step buttons are shown (not hidden, not transparent) and read "+" and "-". */
+export async function expectSteppers(field: Locator): Promise<void> {
+  const buttons = steppers(field);
+  await expect(buttons).toHaveCount(2);
+  await expectShown(buttons.nth(0), 'the "+" step button');
+  await expectShown(buttons.nth(1), 'the "-" step button');
+  await expect(buttons).toHaveText(['+', '-']);
+}
+
 /**
  * What the user sees of a field, after asserting it is shown (not hidden, not transparent): "checked" or "unchecked" for a check box or a radio button, the selected option's text for a select, "button"
  * for a button, else the text typed in it.
  */
 export async function fieldValue(field: Locator): Promise<string> {
-  await expect(field).toBeVisible();
-  // Playwright counts a field at opacity 0 as visible: the user cannot see it
-  await expect.poll(() => field.evaluate((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }))).toBe(true);
+  await expectShown(field);
   return field.evaluate((element) => {
     if (element instanceof HTMLSelectElement) return element.selectedOptions[0]?.text ?? '';
     if (element instanceof HTMLButtonElement) return 'button';
     if (element instanceof HTMLInputElement && (element.type === 'checkbox' || element.type === 'radio')) return element.checked ? 'checked' : 'unchecked';
-    return (element as HTMLInputElement | HTMLTextAreaElement).value;
+    if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) return element.value;
+    throw new Error(`not a field: ${element.tagName}`);
   });
 }
 
@@ -313,14 +345,69 @@ export async function markUnmodified(page: Page): Promise<void> {
 /** An open dialog, as `dialogByTitle` finds it. */
 export type Dialog = Locator;
 
-/** A field of a dialog as the inventory lists it: its label as shown, which occurrence of that text it is (0 = the first), and what it shows at the start. */
-export type Field = readonly [label: string, occurrence: number, start: string];
+/**
+ * A field of a dialog as the inventory lists it: its label as shown, which occurrence of that text it is (0 = the first), what it shows at the start, and whether it can be
+ * used then ('on') or is disabled ('off').
+ */
+export type Field = readonly [label: string, occurrence: number, start: string, state: 'on' | 'off'];
 
-/** Asserts every field of `fields` shows its starting value (each one first asserted shown). */
-export async function expectFields(dialog: Dialog, fields: readonly Field[]): Promise<void> {
-  for (const [label, occurrence, start] of fields) {
-    expect(await fieldValue(fieldByLabel(dialog, label, occurrence)), `${label} (${occurrence})`).toBe(start);
+/** The dialog's own chrome: its close "×" and its OK and Cancel buttons, each shown. */
+export async function expectDialogChrome(dialog: Dialog): Promise<void> {
+  const close = dialog.locator('.dialog-close-button');
+  await expectShown(close, 'the close button');
+  await expect(close).toHaveText('\u00d7');
+  for (const name of ['OK', 'Cancel']) {
+    const button = dialog.locator(name === 'OK' ? '.dialog-ok-button' : '.dialog-cancel-button');
+    await expectShown(button, `the ${name} button`);
+    await expect(button).toHaveText(name);
   }
+}
+
+/** Asserts the dialog's chrome and, for every field of `fields`, that its label is shown, that it shows its starting value (shown first) and that it is enabled or disabled as listed. */
+export async function expectFields(dialog: Dialog, fields: readonly Field[]): Promise<void> {
+  await expectDialogChrome(dialog);
+  for (const [label, occurrence, start, state] of fields) {
+    await expectShown(labelOf(dialog, label, occurrence), `the label "${label}" (${occurrence})`);
+    const field = fieldByLabel(dialog, label, occurrence);
+    expect(await fieldValue(field), `${label} (${occurrence})`).toBe(start);
+    if (state === 'on') await expect(field, `${label} (${occurrence}) is enabled`).toBeEnabled();
+    else await expect(field, `${label} (${occurrence}) is disabled`).toBeDisabled();
+  }
+}
+
+/** A button of a template slot (`data-name`), such as the colour and texture buttons of the wall, room and furniture dialogs; it is one that the dialog's own JavaScript fills. */
+export function slotButton(dialog: Dialog, slot: string): Locator {
+  return dialog.locator(`[data-name="${slot}"] button`);
+}
+
+/** Asserts each template slot of `slots` holds one shown button, enabled or disabled as given (`[slot, 'on' | 'off']`). */
+export async function expectSlotButtons(dialog: Dialog, slots: readonly (readonly [slot: string, state: 'on' | 'off'])[]): Promise<void> {
+  for (const [slot, state] of slots) {
+    const button = slotButton(dialog, slot);
+    await expect(button, slot).toHaveCount(1);
+    await expectShown(button, `the button of ${slot}`);
+    if (state === 'on') await expect(button, slot).toBeEnabled();
+    else await expect(button, slot).toBeDisabled();
+  }
+}
+
+/**
+ * Opens the choice panel of the combo box (Pattern, Arrows, Join style, Dash style) whose label is `label`, asserts every choice of the panel is shown, that there are
+ * `choices` of them, closes it with Escape (the dialog stays open) and asserts it is hidden.
+ */
+export async function expectChoicePanel(dialog: Dialog, label: string, choices: number): Promise<void> {
+  const button = fieldByLabel(dialog, label);
+  await expectShown(button, label);
+  const panel = button.locator('xpath=following-sibling::div[contains(concat(" ", normalize-space(@class), " "), " selection-panel ")]');
+  await expect(panel).toBeHidden();
+  await button.click();
+  await expect(panel).toBeVisible();
+  const items = panel.locator(':scope > div');
+  await expect(items).toHaveCount(choices);
+  for (let i = 0; i < choices; i++) await expectShown(items.nth(i), `choice ${i + 1} of ${label}`);
+  await dialog.page().keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(dialog).toBeVisible();
 }
 
 /** Asserts each text is shown in the dialog (a section title, a button's label). */
@@ -356,12 +443,32 @@ export function compassPreview(dialog: Dialog): Locator {
 }
 
 /** The level dialog's summary table: its header cells and the cells of each row (`table[data-name="levels-table"]`, the template's own). */
-export function levelsTable(dialog: Dialog): { headers: Locator; rows: Locator } {
+export function levelsTable(dialog: Dialog): { headers: Locator; rows: Locator; cells: (row: number) => Locator } {
   const table = dialog.locator('table[data-name="levels-table"]');
-  return { headers: table.locator('thead th'), rows: table.locator('tbody tr') };
+  const rows = table.locator('tbody tr');
+  return { headers: table.locator('thead th'), rows, cells: (row) => rows.nth(row).locator('td') };
 }
 
 /** The level dialog's two buttons that move the level up or down the list (the template names them; they carry an icon and no text). */
 export function elevationIndexButtons(dialog: Dialog): { increase: Locator; decrease: Locator } {
   return { increase: dialog.locator('button[name="increase-elevation-index-button"]'), decrease: dialog.locator('button[name="decrease-elevation-index-button"]') };
+}
+
+/** Clicks the dialog's close "×" and waits until the dialog is hidden. */
+export async function closeWithX(dialog: Dialog): Promise<void> {
+  const close = dialog.locator('.dialog-close-button');
+  await expectShown(close, 'the close button');
+  await close.click();
+  await expect(dialog).toBeHidden();
+}
+
+/** What a combo box (Pattern, Arrows, Join style, Dash style) shows of its current choice: the preview inside its button (the page fills it). */
+export function comboPreview(button: Locator): Locator {
+  return button.locator('.preview');
+}
+
+/** The wall dialog's two "Modify baseboard..." buttons, the left side's and the right side's. */
+export function baseboardButtons(dialog: Dialog): { left: Locator; right: Locator } {
+  const buttons = dialog.getByRole('button', { name: 'Modify baseboard...' });
+  return { left: buttons.first(), right: buttons.last() };
 }

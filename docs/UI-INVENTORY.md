@@ -259,239 +259,301 @@ The tests read each entry as shown (a hidden entry, separator or sub-menu fails)
 
 ## Dialogs: editing
 
-Tests: `tests/e2e/ui-dialogs-edit.spec.ts` (wall, room, furniture), `tests/e2e/ui-dialogs-edit-2.spec.ts` (compass, text, polyline) and `tests/e2e/ui-dialogs-edit-3.spec.ts` (dimension, level):
-three files so that each stays under 20 s. Every dialog is a `JSDialog` (`.dialog-container.visible`, the title in its `.title`, OK and Cancel in its buttons panel, a close "×" in its top bar); its template is in `dev/index.html`.
-The selection home holds one wall (0,0)-(400,0), one room 400x300 and one Bed; the label "Kitchen" (100,-100), the polyline (200,-100)-(350,-100) and the dimension line (0,400)-(400,400) with an offset of 50 are added by setup. A field is found by its label text
-(`fieldByLabel`; the page has no `for`/`id` link between a label and its field): "occurrence" is which of the equal texts of the dialog it is, in the order shown. Each "fields" test asserts the field is shown (not `display: none`, `visibility: hidden` or opacity 0) before it reads its start value.
-Each "Cancel and OK" test types a new value in the field named below, Cancel (item unchanged, home unmodified), again and OK (item changed, home modified), then undoes it with the toolbar. Every dialog also shows OK and Cancel (every test clicks them; each is asserted to read exactly "OK" / "Cancel"). The dialog's close "×" is part of the widget, covered by Task 4.
-The observer camera dialog (the 3D view menu's "Modify 3D view..." is not it; the visitor's) belongs to Task 4 (ruling UI-P1).
+Tests: `tests/e2e/ui-dialogs-edit.spec.ts` (wall, room), `-2` (compass, text, polyline), `-3` (dimension, level), `-4` (furniture, the close "×", the baseboard dialogs) and `-5` (the choice panels, the plan menu's Modify entries): five files so that each stays under 20 s.
+Every dialog is a `JSDialog` (`.dialog-container.visible`, the title in its `.title`, a close "×" in its top bar, OK and Cancel in its buttons panel); its template is in `dev/index.html`.
+The selection home holds one wall (0,0)-(400,0), one room 400x300 and one Bed; the label "Kitchen" (100,-100), the polyline (200,-100)-(350,-100) and the dimension line (0,400)-(400,400) with an offset of 50 are added by setup.
+A field is found by its label text (`fieldByLabel`; the page has no `for`/`id` link between a label and its field): "occurrence" is which of the equal texts of the dialog it is, in document order (a CSS restyle cannot change it).
+A label that names no control of its own finds nothing (the test fails) instead of taking the next field. Each "fields" test asserts, for every control listed, that its label is shown and the control is shown (not removed, `display: none`, `visibility: hidden` or opacity 0), then reads its start value, then that it is enabled or disabled as the column says;
+and that the dialog's close "×", OK and Cancel are shown. A disabled control must stay shown (and styled as disabled). Each "Cancel and OK" test types a new value in the field named below, Cancel (item unchanged, home unmodified), again and OK (item changed, home modified), then undoes it with the toolbar.
+The observer camera dialog (the visitor's) is Task 4's (ruling UI-P1); the colour, texture and materials pickers the buttons below lead to are Task 4's too.
 
 ### Wall: "Modify walls"
 
-Reached by: a wall selected: double-click it in the plan; or the plan menu "Modify walls...". Tests: ui-dialogs-edit: "wall fields"; "wall Cancel and OK" (the field changed: "Thickness (cm):").
+Reached by: a wall selected: double-click it in the plan, or the plan menu "Modify walls...". Tests: ui-dialogs-edit: "wall fields"; "wall Cancel and OK" (the field changed: "Thickness (cm):").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Start point | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | X (cm): | starts as: 0 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Y (cm): | starts as: 0 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Section | End point | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | X (cm): (occurrence 2) | starts as: 400 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Y (cm): (occurrence 2) | starts as: 0 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Distance between end points (cm): | starts as: 400 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Section | Left side | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Color: | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Texture: | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Matt | starts as: radio, checked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Shiny | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Button | Modify baseboard... (left) | starts as: button | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Section | Right side | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Color: (occurrence 2) | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Texture: (occurrence 2) | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Matt (occurrence 2) | starts as: radio, checked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Shiny (occurrence 2) | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Button | Modify baseboard... (right) | starts as: button | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Section | Pattern and color of the top | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Button | Pattern in plan: | starts as: button | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Default | starts as: radio, checked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Color: (occurrence 3) | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Section | Height | groups the fields below | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Rectangular wall | starts as: radio, checked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Height (cm): | starts as: 250 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Choice | Sloping wall | starts as: radio, unchecked | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Height at start: | starts as: 250 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Height at end: | starts as: 250 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Field | Thickness (cm): | starts as: 10 | Modify walls | always | ui-dialogs-edit: "wall fields"; "wall Cancel and OK" |
-| Field | Arc extent (°): | starts as: 0 | Modify walls | always | ui-dialogs-edit: "wall fields" |
-| Button | OK | applies the changes, closes | Modify walls | always | ui-dialogs-edit: "wall Cancel and OK" |
-| Button | Cancel | closes without applying | Modify walls | always | ui-dialogs-edit: "wall fields"; "wall Cancel and OK" |
+| Section title | Start point | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | End point | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | Left side | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | Right side | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | Pattern and color of the top | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | Height | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Section title | Modify baseboard... | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | X (cm): | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Y (cm): | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | X (cm): (occurrence 2) | 400 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Y (cm): (occurrence 2) | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Distance between end points (cm): | 400 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Color: | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Texture: | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Matt | checked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Shiny | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Color: (occurrence 2) | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Texture: (occurrence 2) | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Matt (occurrence 2) | checked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Shiny (occurrence 2) | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | Pattern in plan: | button | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Default | checked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Color: (occurrence 3) | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Rectangular wall | checked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Height (cm): | 250 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Check box or radio | Sloping wall | unchecked | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Height at start: | 250 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Height at end: | 250 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Field | Thickness (cm): | 10 | always | Modify walls | ui-dialogs-edit: "wall fields"; "wall Cancel and OK" |
+| Field | Arc extent (°): | 0 | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | colour button beside "Color:" (left side) (`left-side-color-button`) | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | texture button beside "Texture:" (left side) (`left-side-texture-component`) | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | colour button beside "Color:" (right side) (`right-side-color-button`) | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | texture button beside "Texture:" (right side) (`right-side-texture-component`) | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Button | colour button beside "Color:" (top) (`top-color-button`) | shown | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Step buttons | "+" and "-" beside Thickness (cm): | shown, read "+" and "-" | always | Modify walls | ui-dialogs-edit: "wall fields" |
+| Close | × | shown, reads "×" | always | Modify walls | ui-dialogs-edit: "wall fields"; ui-dialogs-edit-4: "wall close button" |
+| Button | OK | applies the changes, closes | always | Modify walls | ui-dialogs-edit: "wall fields"; "wall Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify walls | ui-dialogs-edit: "wall fields"; "wall Cancel and OK" |
 
 ### Room: "Modify rooms"
 
-Reached by: a room selected: double-click it in the plan; or the plan menu "Modify rooms...". Tests: ui-dialogs-edit: "room fields"; "room Cancel and OK" (the field changed: "Name:").
+Reached by: a room selected: double-click it in the plan, or the plan menu "Modify rooms...". Tests: ui-dialogs-edit: "room fields"; "room Cancel and OK" (the field changed: "Name:").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Name and area | groups the fields below | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Field | Name: | starts as: empty | Modify rooms | always | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
-| Check box | Display area | starts as: checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Section | Floor | groups the fields below | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Check box | Display floor | starts as: checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Color: | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Texture: | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Matt | starts as: radio, checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Shiny | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Section | Ceiling | groups the fields below | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Check box | Display ceiling | starts as: checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Color: (occurrence 2) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Texture: (occurrence 2) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Check box | Flat ceiling only | starts as: checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Matt (occurrence 2) | starts as: radio, checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Shiny (occurrence 2) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Section | Wall sides around room | groups the fields below | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Check box | Recompute walls | starts as: unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Color: (occurrence 3) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Texture: (occurrence 3) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Matt (occurrence 3) | starts as: radio, checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Shiny (occurrence 3) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Section | Wall sides baseboard | groups the fields below | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Check box | Add baseboard | starts as: unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Wall side color/texture | starts as: radio, checked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Color: (occurrence 4) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Choice | Texture: (occurrence 4) | starts as: radio, unchecked | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Field | Height (cm): | starts as: 7 | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Field | Thickness (cm): | starts as: 1 | Modify rooms | always | ui-dialogs-edit: "room fields" |
-| Button | OK | applies the changes, closes | Modify rooms | always | ui-dialogs-edit: "room Cancel and OK" |
-| Button | Cancel | closes without applying | Modify rooms | always | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
+| Section title | Name and area | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Section title | Floor | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Section title | Ceiling | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Section title | Wall sides around room | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Section title | Wall sides baseboard | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Field | Name: | empty | always | Modify rooms | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
+| Check box or radio | Display area | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Display floor | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Color: | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Texture: | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Matt | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Shiny | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Display ceiling | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Color: (occurrence 2) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Texture: (occurrence 2) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Flat ceiling only | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Matt (occurrence 2) | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Shiny (occurrence 2) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Recompute walls | unchecked | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Color: (occurrence 3) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Texture: (occurrence 3) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Matt (occurrence 3) | checked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Shiny (occurrence 3) | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Add baseboard | unchecked | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Wall side color/texture | checked | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Color: (occurrence 4) | unchecked | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Check box or radio | Texture: (occurrence 4) | unchecked | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Field | Height (cm): | 7 | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Field | Thickness (cm): | 1 | never at the start (disabled; the page enables it from another control) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | colour button beside "Color:" (floor) (`floor-color-button`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | texture button beside "Texture:" (floor) (`floor-texture-component`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | colour button beside "Color:" (ceiling) (`ceiling-color-button`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | texture button beside "Texture:" (ceiling) (`ceiling-texture-component`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | colour button beside "Color:" (wall sides) (`wall-sides-color-button`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | texture button beside "Texture:" (wall sides) (`wall-sides-texture-component`) | shown | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | colour button beside "Color:" (baseboard) (`baseboard-color-button`) | shown | never at the start (disabled until Add baseboard) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | texture button beside "Texture:" (baseboard) (`baseboard-texture-component`) | shown | never at the start (disabled until Add baseboard) | Modify rooms | ui-dialogs-edit: "room fields" |
+| Step buttons | "+" and "-" beside Height (cm): (baseboard) | shown, read "+" and "-" | with Add baseboard | Modify rooms | ui-dialogs-edit: "room fields" |
+| Close | × | shown, reads "×" | always | Modify rooms | ui-dialogs-edit: "room fields" |
+| Button | OK | applies the changes, closes | always | Modify rooms | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify rooms | ui-dialogs-edit: "room fields"; "room Cancel and OK" |
 
 ### Furniture: "Modify furniture"
 
-Reached by: a piece selected: double-click its row in the furniture list; or the plan or list menu "Modify furniture...". Tests: ui-dialogs-edit: "furniture fields"; "furniture Cancel and OK" (the field changed: "Name:").
+Reached by: a piece selected: double-click its row in the furniture list, or the plan or list menu "Modify furniture...". Tests: ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" (the field changed: "Name:").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Name | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Name: | starts as: Bed | Modify furniture | always | ui-dialogs-edit: "furniture fields"; "furniture Cancel and OK" |
-| Check box | Display name in plan | starts as: unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Description: | starts as: empty | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Price: | starts as: not shown (price column off) | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Sales tax %: | starts as: not shown (price column off) | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Section | Location | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | X (cm): | starts as: 200 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Y (cm): | starts as: 150 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Elevation (cm): | starts as: 0 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Check box | Mirrored shape | starts as: unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Check box | Part of base plan | starts as: unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Section | Color and texture | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Unchanged | starts as: radio, checked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Color: | starts as: radio, unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Texture: | starts as: radio, unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Materials: | starts as: radio, unchecked (its "Modify..." button beside) | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Section | Orientation | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Angle (°): | starts as: 0 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | X axis (°): | starts as: radio, unchecked (number field beside: 0) | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Y axis (°): | starts as: radio, unchecked (number field beside: 0) | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Section | Size | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Width (cm): | starts as: 144.6 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Depth (cm): | starts as: 193.1 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Height (cm): | starts as: 52.8 | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Check box | Keep proportions | starts as: unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Field | Modify openings... (door or window only) | starts as: not shown for a bed | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Section | Shininess | groups the fields below | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Unchanged (occurrence 2) | starts as: radio, checked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Matt | starts as: radio, unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Choice | Shiny | starts as: radio, unchecked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Check box | Visible | starts as: checked | Modify furniture | always | ui-dialogs-edit: "furniture fields" |
-| Button | OK | applies the changes, closes | Modify furniture | always | ui-dialogs-edit: "furniture Cancel and OK" |
-| Button | Cancel | closes without applying | Modify furniture | always | ui-dialogs-edit: "furniture fields"; "furniture Cancel and OK" |
+| Section title | Name | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Location | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Color and texture | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Orientation | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Size | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Shininess | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Vertical rotation around Z axis | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Horizontal rotation around | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Section title | Modify... | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Name: | Bed | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
+| Check box or radio | Display name in plan | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Description: | empty | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | X (cm): | 200 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Y (cm): | 150 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Elevation (cm): | 0 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Mirrored shape | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Part of base plan | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Unchanged | checked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Color: | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Texture: | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Materials: | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Angle (°): | 0 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | X axis (°): | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Width (cm): | 144.6 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Depth (cm): | 193.1 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Field | Height (cm): | 52.8 | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Keep proportions | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Unchanged (occurrence 2) | checked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Matt | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Shiny | unchecked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Check box or radio | Visible | checked | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Button | colour button beside "Color:" (`color-button`) | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Button | texture button beside "Texture:" (`texture-component`) | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Button | "Modify..." button beside "Materials:" (`material-component`) | shown | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Close | × | shown, reads "×" | always | Modify furniture | ui-dialogs-edit-4: "furniture fields" |
+| Button | OK | applies the changes, closes | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify furniture | ui-dialogs-edit-4: "furniture fields"; "furniture Cancel and OK" |
 
 ### Compass: "Modify compass"
 
-Reached by: right-click on empty plan space, "Modify compass..." (nothing selected needed). Tests: ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" (the field changed: "North direction (°):").
+Reached by: right-click on empty plan space, "Modify compass...". Tests: ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" (the field changed: "North direction (°):").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Compass rose | groups the fields below | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | X (cm): | starts as: -100 | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | Y (cm): | starts as: 50 | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | Diameter (cm): | starts as: 100 | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Check box | Visible in plan | starts as: checked | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Section | Geographic location | groups the fields below | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | Latitude (°): | starts as: 0.000 | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | North direction (°): | starts as: 0 | Modify compass | always | ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" |
-| Field | (north direction preview) | starts as: canvas shown | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | Longitude (°): | starts as: 0.000 | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Field | Time zone: | starts as: UTC (a list of the time zones) | Modify compass | always | ui-dialogs-edit-2: "compass fields" |
-| Button | OK | applies the changes, closes | Modify compass | always | ui-dialogs-edit-2: "compass Cancel and OK" |
-| Button | Cancel | closes without applying | Modify compass | always | ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" |
+| Section title | Compass rose | shown | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Section title | Geographic location | shown | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | X (cm): | -100 | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | Y (cm): | 50 | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | Diameter (cm): | 100 | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Check box or radio | Visible in plan | checked | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | Latitude (°): | 0.000 | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | North direction (°): | 0 | always | Modify compass | ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" |
+| Field | Longitude (°): | 0.000 | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Field | Time zone: | UTC | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Step buttons | "+" and "-" beside Diameter (cm): | shown, read "+" and "-" | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Close | × | shown, reads "×" | always | Modify compass | ui-dialogs-edit-2: "compass fields" |
+| Button | OK | applies the changes, closes | always | Modify compass | ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify compass | ui-dialogs-edit-2: "compass fields"; "compass Cancel and OK" |
 
 ### Text (label): "Modify text"
 
-Reached by: a label drawn in the plan: double-click it. Tests: ui-dialogs-edit-2: "text fields"; "text Cancel and OK" (the field changed: "Text:").
+Reached by: a label drawn in the plan: double-click it, or the plan menu "Modify texts..." with it selected (ui-dialogs-edit-5: "plan menu Modify entries"). Tests: ui-dialogs-edit-2: "text fields"; "text Cancel and OK" (the field changed: "Text:").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Text and style | groups the fields below | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Field | Text: | starts as: Kitchen (a text area) | Modify text | always | ui-dialogs-edit-2: "text fields"; "text Cancel and OK" |
-| Choice | Left | starts as: radio, unchecked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Choice | Center | starts as: radio, checked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Choice | Right | starts as: radio, unchecked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Field | Font: | starts as: System default (a list of fonts) | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Field | Size (cm): | starts as: 18 | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Button | Color: | starts as: button | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Section | 3D rendering | groups the fields below | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Check box | Visible in 3D view | starts as: unchecked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Choice | Horizontal | starts as: radio, unchecked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Choice | Vertical | starts as: radio, unchecked | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Field | Elevation (cm): | starts as: 0 | Modify text | always | ui-dialogs-edit-2: "text fields" |
-| Button | OK | applies the changes, closes | Modify text | always | ui-dialogs-edit-2: "text Cancel and OK" |
-| Button | Cancel | closes without applying | Modify text | always | ui-dialogs-edit-2: "text fields"; "text Cancel and OK" |
+| Section title | Text and style | shown | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Section title | 3D rendering | shown | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Field | Text: | Kitchen | always | Modify text | ui-dialogs-edit-2: "text fields"; "text Cancel and OK" |
+| Check box or radio | Left | unchecked | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Check box or radio | Center | checked | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Check box or radio | Right | unchecked | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Field | Font: | System default | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Field | Size (cm): | 18 | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Button | Color: | button | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Check box or radio | Visible in 3D view | unchecked | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Check box or radio | Horizontal | unchecked | never at the start (disabled; the page enables it from another control) | Modify text | ui-dialogs-edit-2: "text fields" |
+| Check box or radio | Vertical | unchecked | never at the start (disabled; the page enables it from another control) | Modify text | ui-dialogs-edit-2: "text fields" |
+| Field | Elevation (cm): | 0 | never at the start (disabled; the page enables it from another control) | Modify text | ui-dialogs-edit-2: "text fields" |
+| Close | × | shown, reads "×" | always | Modify text | ui-dialogs-edit-2: "text fields" |
+| Button | OK | applies the changes, closes | always | Modify text | ui-dialogs-edit-2: "text fields"; "text Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify text | ui-dialogs-edit-2: "text fields"; "text Cancel and OK" |
 
 ### Polyline: "Modify polylines"
 
-Reached by: a polyline drawn in the plan: double-click it. Tests: ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" (the field changed: "Thickness (cm):").
+Reached by: a polyline drawn in the plan: double-click it, or the plan menu "Modify polylines..." with it selected (ui-dialogs-edit-5: "plan menu Modify entries"). Tests: ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" (the field changed: "Thickness (cm):").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Field | Thickness (cm): | starts as: 1 | Modify polylines | always | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
-| Button | Arrows: | starts as: button (a choice of arrow styles) | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Button | Join style: | starts as: button (a choice of join styles) | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Button | Dash style: | starts as: button (a choice of dash styles) | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Field | Dash offset (%): | starts as: 0 | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Button | Color: | starts as: button | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Check box | Visible in 3D view | starts as: unchecked | Modify polylines | always | ui-dialogs-edit-2: "polyline fields" |
-| Button | OK | applies the changes, closes | Modify polylines | always | ui-dialogs-edit-2: "polyline Cancel and OK" |
-| Button | Cancel | closes without applying | Modify polylines | always | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
+| Field | Thickness (cm): | 1 | always | Modify polylines | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
+| Button | Arrows: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Button | Join style: | button | never at the start (disabled; the page enables it from another control) | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Button | Dash style: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Field | Dash offset (%): | 0 | never at the start (disabled; the page enables it from another control) | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Button | Color: | button | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Check box or radio | Visible in 3D view | unchecked | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Close | × | shown, reads "×" | always | Modify polylines | ui-dialogs-edit-2: "polyline fields" |
+| Button | OK | applies the changes, closes | always | Modify polylines | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify polylines | ui-dialogs-edit-2: "polyline fields"; "polyline Cancel and OK" |
 
 ### Dimension: "Modify dimensions"
 
-Reached by: a dimension line drawn in the plan: double-click it. Tests: ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" (the field changed: "Extension lines (cm):").
+Reached by: a dimension line drawn in the plan: double-click it, or the plan menu "Modify dimensions..." with it selected (ui-dialogs-edit-5: "plan menu Modify entries"). Tests: ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" (the field changed: "Extension lines (cm):").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Section | Start point | groups the fields below | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | X (cm): | starts as: 0 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Y (cm): | starts as: 400 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Elevation (cm): | starts as: 0 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Section | End point | groups the fields below | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | X (cm): (occurrence 2) | starts as: 400 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Y (cm): (occurrence 2) | starts as: 400 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Distance between end points (cm): | starts as: 400 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Extension lines (cm): | starts as: 50 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" |
-| Choice | Plan dimension | starts as: radio, checked | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Choice | Elevation dimension | starts as: radio, unchecked | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Section | Style | groups the fields below | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Field | Font size (cm): | starts as: 18 | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Button | Color: | starts as: button | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Section | 3D rendering | groups the fields below | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Check box | Visible in 3D view | starts as: unchecked | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Choice | Label orientation: Horizontal | starts as: radio, checked | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Choice | Vertical | starts as: radio, unchecked | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields" |
-| Button | OK | applies the changes, closes | Modify dimensions | always | ui-dialogs-edit-3: "dimension Cancel and OK" |
-| Button | Cancel | closes without applying | Modify dimensions | always | ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" |
+| Section title | Start point | shown | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Section title | End point | shown | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Section title | Style | shown | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Section title | 3D rendering | shown | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | X (cm): | 0 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Y (cm): | 400 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Elevation (cm): | 0 | never at the start (disabled; the page enables it from another control) | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | X (cm): (occurrence 2) | 400 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Y (cm): (occurrence 2) | 400 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Distance between end points (cm): | 400 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Extension lines (cm): | 50 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" |
+| Check box or radio | Plan dimension | checked | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Check box or radio | Elevation dimension | unchecked | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Field | Font size (cm): | 18 | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Button | Color: | button | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Check box or radio | Visible in 3D view | unchecked | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Check box or radio | Horizontal | checked | never at the start (disabled; the page enables it from another control) | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Check box or radio | Vertical | unchecked | never at the start (disabled; the page enables it from another control) | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Close | × | shown, reads "×" | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields" |
+| Button | OK | applies the changes, closes | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify dimensions | ui-dialogs-edit-3: "dimension fields"; "dimension Cancel and OK" |
 
 ### Level: "Modify level"
 
 Reached by: the plan menu "Modify selected level..." once a level exists ("Add level" first). Tests: ui-dialogs-edit-3: "level fields"; "level Cancel and OK" (the field changed: "Name:").
 
-| Control | Label (en-US) | What it does | Reached by | Enabled when | Test |
+| Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Check box | Viewable | starts as: checked | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Field | Name: | starts as: Level 1 | Modify level | always | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
-| Field | Elevation (cm): | starts as: 262 | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Field | Floor thickness (cm): | starts as: 12 | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Field | Height (cm): | starts as: 250 | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Section | Levels summary (the edited level is selected): | groups the fields below | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Field | (levels table) | starts as: columns Name, Elevation, Floor thickness, Height; rows Level 1 / 262 / 12 / 250 and Level 0 / 0 / (empty) / 250 | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Button | (move level up) | starts as: button, no text (named increase-elevation-index-button) | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Button | (move level down) | starts as: button, no text (named decrease-elevation-index-button) | Modify level | always | ui-dialogs-edit-3: "level fields" |
-| Button | OK | applies the changes, closes | Modify level | always | ui-dialogs-edit-3: "level Cancel and OK" |
-| Button | Cancel | closes without applying | Modify level | always | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
+| Section title | Levels summary (the edited level is selected): | shown | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Check box or radio | Viewable | checked | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Field | Name: | Level 1 | always | Modify level | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
+| Field | Elevation (cm): | 262 | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Field | Floor thickness (cm): | 12 | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Field | Height (cm): | 250 | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Table | Levels summary: columns Name, Elevation, Floor thickness, Height; rows Level 1 / 262 / 12 / 250 and Level 0 / 0 / (empty) / 250 | shown | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Button | move level up (no text, `increase-elevation-index-button`) | shown | disabled with no other level at the same elevation | Modify level | ui-dialogs-edit-3: "level fields" |
+| Button | move level down (no text, `decrease-elevation-index-button`) | shown | disabled with no other level at the same elevation | Modify level | ui-dialogs-edit-3: "level fields" |
+| Step buttons | "+" and "-" beside Elevation (cm): | shown, read "+" and "-" | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Close | × | shown, reads "×" | always | Modify level | ui-dialogs-edit-3: "level fields" |
+| Button | OK | applies the changes, closes | always | Modify level | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
+| Button | Cancel | closes without applying | always | Modify level | ui-dialogs-edit-3: "level fields"; "level Cancel and OK" |
+
+### Wall: the baseboard dialogs ("Modify left baseboard", "Modify right baseboard")
+
+Reached by: the wall dialog's "Modify baseboard..." buttons (one per side, both shown by "wall fields"). Test: ui-dialogs-edit-4: "wall baseboard dialogs": both dialogs' fields, then "Add baseboard" ticked and Cancel on each, then OK on the wall dialog: the wall still has no baseboard.
+
+| Control | Label (en-US) | Starts as | Enabled when | Test |
+|---|---|---|---|---|
+| Field | Add baseboard | unchecked | always | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Choice | Wall side color/texture | checked | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Choice | Color: | unchecked | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Choice | Texture: | unchecked | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Button | colour button (`baseboard-color-button`) | shown | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Button | texture button (`baseboard-texture-component`) | shown | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Field | Height (cm): (with its "+" and "-") | 7 | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Field | Thickness (cm): | 1 | with Add baseboard | ui-dialogs-edit-4: "wall baseboard dialogs" |
+| Close, OK, Cancel | ×, OK, Cancel | shown | always | ui-dialogs-edit-4: "wall baseboard dialogs" |
+
+### Choice panels (combo boxes)
+
+A button that opens a panel of drawn choices (`JSComboBox`: a `.combo-box` holding the button and its `.selection-panel`). Each test opens the panel, asserts every choice shown and the count, closes it with Escape (the dialog stays open) and asserts the panel hidden; the item is unchanged after OK.
+
+| Control | Label | Choices | Starting choice | Enabled when | Test |
+|---|---|---|---|---|---|
+| Pattern in plan: (wall dialog) | Pattern in plan: | 8 | hatch rising to the right (hatchUp.png, read from the button's image) | always | ui-dialogs-edit-5: "wall pattern choice panel" |
+| Arrows: (polyline dialog) | Arrows: | 16 | no arrow at either end (start 0, end 0) | always | ui-dialogs-edit-5: "polyline choice panels" |
+| Join style: (polyline dialog) | Join style: | not opened | miter (1) | never for a two-point polyline | ui-dialogs-edit-5: "polyline choice panels" (asserted disabled) |
+| Dash style: (polyline dialog) | Dash style: | 5 | solid (0) | always | ui-dialogs-edit-5: "polyline choice panels" |
+
+### Plan menu entries that open these dialogs
+
+| Entry | Selection | Opens | Test |
+|---|---|---|---|
+| Modify texts... | a label | "Modify text" | ui-dialogs-edit-5: "plan menu Modify entries" |
+| Modify polylines... | a polyline | "Modify polylines" | ui-dialogs-edit-5: "plan menu Modify entries" |
+| Modify dimensions... | a dimension line | "Modify dimensions" | ui-dialogs-edit-5: "plan menu Modify entries" |
 
 Notes:
-- A number field has "+" and "-" step buttons beside it (the tests assert them for the wall thickness, the compass diameter and the level elevation).
+- A number field has "+" and "-" step buttons beside it; the tests assert them shown for the wall thickness, the room baseboard height, the compass diameter and the level elevation.
 - A double-click in the plan opens the dialog of the item selected under the pointer: with the room selected, a double-click on the Bed opens the room's dialog (the selected item wins), so the furniture test uses the Bed's row in the furniture list.
 - The furniture dialog's "Price:" and "Sales tax %:" exist but are hidden; "Modify openings..." is hidden for a piece that is not a door or window. The tests assert they are hidden (a restyle must not start showing them).
+- Not covered here: the colour, texture and materials pickers (Task 4), the observer camera dialog (Task 4).
 
 ## Defects found
 

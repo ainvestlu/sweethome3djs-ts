@@ -1,12 +1,13 @@
 // The interface inventory, the dialogs that edit a selected item, third part (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
-// for the dimension and level dialogs, the title, every field (label, starting value) and the buttons; and a Cancel test and an OK test that change the same field. The tests share
-// one page and run in order; each OK test undoes its edit. The level tests run last (they add a level). The wall, room and furniture dialogs are in ui-dialogs-edit.spec.ts, the
-// compass, text and polyline dialogs in ui-dialogs-edit-2.spec.ts. The observer camera dialog is not here (the 3D view's, Task 4).
+// for the dimension and level dialogs, the title, every field (label, starting value, enabled or not) and the dialog's buttons; and a Cancel test and an OK test that change the same
+// field. The tests share one page and run in order; each OK test undoes its edit. The level tests run last (they add a level). The wall, room and furniture dialogs are in
+// ui-dialogs-edit.spec.ts, the compass, text and polyline dialogs in ui-dialogs-edit-2.spec.ts, the close "x", the baseboard dialogs, the choice panels and the plan menu's Modify
+// entries in ui-dialogs-edit-4.spec.ts. The observer camera dialog is not here (Task 4).
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, dialogByTitle, elevationIndexButtons, expectFields, expectNothingOpen, expectTexts, fieldByLabel,
-  fieldValue, levelsTable, markUnmodified, openUi, plan, planEmptyPoint, planPoint, popupMenu, select, steppers, type Dialog,
+  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, dialogByTitle, elevationIndexButtons, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel,
+  expectShown, fieldValue, levelsTable, markUnmodified, openUi, plan, planEmptyPoint, planPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -27,7 +28,7 @@ test.afterAll(async () => {
 });
 
 test.afterEach(async ({}, testInfo) => {
-  // a failed test leaves its dialog open: close it so that the failure is the test's own, not the next one's
+  // a failed test leaves its dialog open (and the serial run skips the rest): close it so that expectNothingOpen adds no second error to the failure
   if (testInfo.status !== testInfo.expectedStatus) await page.keyboard.press('Escape');
   await expectNothingOpen(page);
   await guards.expectClean();
@@ -71,9 +72,9 @@ test('dimension fields', async () => {
   const dialog = await openDimension();
   await expectTexts(dialog, ['Start point', 'End point', 'Style', '3D rendering']);
   await expectFields(dialog, [
-    ['X (cm):', 0, '0'], ['Y (cm):', 0, '400'], ['Elevation (cm):', 0, '0'], ['X (cm):', 1, '400'], ['Y (cm):', 1, '400'], ['Distance between end points (cm):', 0, '400'],
-    ['Extension lines (cm):', 0, '50'], ['Plan dimension', 0, 'checked'], ['Elevation dimension', 0, 'unchecked'], ['Font size (cm):', 0, '18'], ['Color:', 0, 'button'],
-    ['Visible in 3D view', 0, 'unchecked'], ['Horizontal', 0, 'checked'], ['Vertical', 0, 'unchecked'],
+    ['X (cm):', 0, '0', 'on'], ['Y (cm):', 0, '400', 'on'], ['Elevation (cm):', 0, '0', 'off'], ['X (cm):', 1, '400', 'on'], ['Y (cm):', 1, '400', 'on'], ['Distance between end points (cm):', 0, '400', 'on'],
+    ['Extension lines (cm):', 0, '50', 'on'], ['Plan dimension', 0, 'checked', 'on'], ['Elevation dimension', 0, 'unchecked', 'on'], ['Font size (cm):', 0, '18', 'on'], ['Color:', 0, 'button', 'on'],
+    ['Visible in 3D view', 0, 'unchecked', 'on'], ['Horizontal', 0, 'checked', 'off'], ['Vertical', 0, 'unchecked', 'off'],
   ]);
   await closeDialog(dialog, 'Cancel');
 });
@@ -85,18 +86,21 @@ test('dimension Cancel and OK', async () => {
 test('level fields', async () => {
   const dialog = await openLevel();
   await expectFields(dialog, [
-    ['Viewable', 0, 'checked'], ['Name:', 0, 'Level 1'], ['Elevation (cm):', 0, '262'], ['Floor thickness (cm):', 0, '12'], ['Height (cm):', 0, '250'],
+    ['Viewable', 0, 'checked', 'on'], ['Name:', 0, 'Level 1', 'on'], ['Elevation (cm):', 0, '262', 'on'], ['Floor thickness (cm):', 0, '12', 'on'], ['Height (cm):', 0, '250', 'on'],
   ]);
   await expectTexts(dialog, ['Levels summary (the edited level is selected):']);
   const table = levelsTable(dialog);
   await expect(table.headers).toHaveText(['Name', 'Elevation', 'Floor thickness', 'Height']);
   await expect(table.rows).toHaveCount(2);
-  await expect(table.rows.nth(0).locator('td')).toHaveText(['Level 1', '262', '12', '250']);
-  await expect(table.rows.nth(1).locator('td')).toHaveText(['Level 0', '0', '', '250']);
+  await expect(table.cells(0)).toHaveText(['Level 1', '262', '12', '250']);
+  await expect(table.cells(1)).toHaveText(['Level 0', '0', '', '250']);
   const { increase, decrease } = elevationIndexButtons(dialog);
-  await expect(increase).toBeVisible();
-  await expect(decrease).toBeVisible();
-  await expect(steppers(fieldByLabel(dialog, 'Elevation (cm):'))).toHaveText(['+', '-']);
+  await expectShown(increase, 'the move-up button');
+  await expectShown(decrease, 'the move-down button');
+  // they move the level among levels at the same elevation: there is none here
+  await expect(increase).toBeDisabled();
+  await expect(decrease).toBeDisabled();
+  await expectSteppers(fieldByLabel(dialog, 'Elevation (cm):'));
   expect(await fieldValue(fieldByLabel(dialog, 'Name:'))).toBe('Level 1');
   await closeDialog(dialog, 'Cancel');
 });

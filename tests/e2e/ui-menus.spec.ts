@@ -140,3 +140,15 @@ test('a menu entry acts', async () => {
   await toolbarButtonStarting(page, 'Undo').click();
   await expect.poll(() => furnitureCount(page)).toBe(1);
 });
+
+test('a sub-menu entry acts', async () => {
+  // "Name" is an entry of both "Sort by" and "Display column": choosing it in "Display column" hides the Name column, and choosing it again shows it
+  await select(page, 'nothing');
+  await expect(furnitureList.header(page, 'Name')).toHaveCount(1);
+  for (const expected of [0, 1]) {
+    await popupMenu(page, furnitureList.pane(page), await furnitureList.emptyPoint(page));
+    await popupSubMenu(page, 'Display column');
+    await chooseMenuItem(page, 'Name', 'Display column');
+    await expect(furnitureList.header(page, 'Name')).toHaveCount(expected);
+  }
+});

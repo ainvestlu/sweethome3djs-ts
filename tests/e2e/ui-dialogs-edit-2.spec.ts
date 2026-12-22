@@ -1,12 +1,13 @@
 // The interface inventory, the dialogs that edit a selected item, second part (docs/UI-INVENTORY.md, "Dialogs: editing"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md):
-// for the compass, text (label) and polyline dialogs, the title, every field (label, starting value) and the buttons; and a Cancel test and an OK test that change the same field.
-// The tests share one page and run in order; each OK test undoes its edit. The wall, room and furniture dialogs are in ui-dialogs-edit.spec.ts, the dimension and level dialogs in
-// ui-dialogs-edit-3.spec.ts. The observer camera dialog is not here (the 3D view's, Task 4).
+// for the compass, text (label) and polyline dialogs, the title, every field (label, starting value, enabled or not) and the dialog's buttons; and a Cancel test and an OK test that
+// change the same field. The tests share one page and run in order; each OK test undoes its edit. The wall, room and furniture dialogs are in ui-dialogs-edit.spec.ts, the dimension
+// and level dialogs in ui-dialogs-edit-3.spec.ts, the close "x", the baseboard dialogs, the choice panels and the plan menu's Modify entries in ui-dialogs-edit-4.spec.ts. The
+// observer camera dialog is not here (Task 4).
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectTexts, fieldByLabel, openUi,
-  plan, planEmptyPoint, planPoint, popupMenu, select, steppers, type Dialog,
+  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel, openUi,
+  plan, planEmptyPoint, planPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -27,7 +28,7 @@ test.afterAll(async () => {
 });
 
 test.afterEach(async ({}, testInfo) => {
-  // a failed test leaves its dialog open: close it so that the failure is the test's own, not the next one's
+  // a failed test leaves its dialog open (and the serial run skips the rest): close it so that expectNothingOpen adds no second error to the failure
   if (testInfo.status !== testInfo.expectedStatus) await page.keyboard.press('Escape');
   await expectNothingOpen(page);
   await guards.expectClean();
@@ -62,11 +63,11 @@ test('compass fields', async () => {
   const dialog = await openCompass();
   await expectTexts(dialog, ['Compass rose', 'Geographic location']);
   await expectFields(dialog, [
-    ['X (cm):', 0, '-100'], ['Y (cm):', 0, '50'], ['Diameter (cm):', 0, '100'], ['Visible in plan', 0, 'checked'],
-    ['Latitude (°):', 0, '0.000'], ['North direction (°):', 0, '0'], ['Longitude (°):', 0, '0.000'], ['Time zone:', 0, 'UTC'],
+    ['X (cm):', 0, '-100', 'on'], ['Y (cm):', 0, '50', 'on'], ['Diameter (cm):', 0, '100', 'on'], ['Visible in plan', 0, 'checked', 'on'],
+    ['Latitude (°):', 0, '0.000', 'on'], ['North direction (°):', 0, '0', 'on'], ['Longitude (°):', 0, '0.000', 'on'], ['Time zone:', 0, 'UTC', 'on'],
   ]);
   await expect(compassPreview(dialog)).toBeVisible();
-  await expect(steppers(fieldByLabel(dialog, 'Diameter (cm):'))).toHaveText(['+', '-']);
+  await expectSteppers(fieldByLabel(dialog, 'Diameter (cm):'));
   await closeDialog(dialog, 'Cancel');
 });
 
@@ -78,8 +79,8 @@ test('text fields', async () => {
   const dialog = await openLabel();
   await expectTexts(dialog, ['Text and style', '3D rendering']);
   await expectFields(dialog, [
-    ['Text:', 0, 'Kitchen'], ['Left', 0, 'unchecked'], ['Center', 0, 'checked'], ['Right', 0, 'unchecked'], ['Font:', 0, 'System default'], ['Size (cm):', 0, '18'],
-    ['Color:', 0, 'button'], ['Visible in 3D view', 0, 'unchecked'], ['Horizontal', 0, 'unchecked'], ['Vertical', 0, 'unchecked'], ['Elevation (cm):', 0, '0'],
+    ['Text:', 0, 'Kitchen', 'on'], ['Left', 0, 'unchecked', 'on'], ['Center', 0, 'checked', 'on'], ['Right', 0, 'unchecked', 'on'], ['Font:', 0, 'System default', 'on'], ['Size (cm):', 0, '18', 'on'],
+    ['Color:', 0, 'button', 'on'], ['Visible in 3D view', 0, 'unchecked', 'on'], ['Horizontal', 0, 'unchecked', 'off'], ['Vertical', 0, 'unchecked', 'off'], ['Elevation (cm):', 0, '0', 'off'],
   ]);
   await closeDialog(dialog, 'Cancel');
 });
@@ -91,8 +92,8 @@ test('text Cancel and OK', async () => {
 test('polyline fields', async () => {
   const dialog = await openPolyline();
   await expectFields(dialog, [
-    ['Thickness (cm):', 0, '1'], ['Arrows:', 0, 'button'], ['Join style:', 0, 'button'], ['Dash style:', 0, 'button'], ['Dash offset (%):', 0, '0'], ['Color:', 0, 'button'],
-    ['Visible in 3D view', 0, 'unchecked'],
+    ['Thickness (cm):', 0, '1', 'on'], ['Arrows:', 0, 'button', 'on'], ['Join style:', 0, 'button', 'off'], ['Dash style:', 0, 'button', 'on'], ['Dash offset (%):', 0, '0', 'off'], ['Color:', 0, 'button', 'on'],
+    ['Visible in 3D view', 0, 'unchecked', 'on'],
   ]);
   await closeDialog(dialog, 'Cancel');
 });
