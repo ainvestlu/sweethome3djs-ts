@@ -289,6 +289,15 @@ test('modelArchive stores an mtllib file name with its blanks exactly as the OBJ
   assert.deepEqual(Object.keys(entries).sort(), ['m.obj', 'my  model.mtl', 'sub\\my  model.mtl']);
 });
 
+test('modelArchive reads the lines of an OBJ ended by CR or CRLF, and stores both files of an mtllib line that names two (Task 1 re-review)', () => {
+  const obj = 'mtllib sub/a.mtl sub/b.mtl\rmtllib x/c.mtl\r\nv 0 0 0\n';
+  const files = [{ name: 'm.obj', bytes: bytes(obj) }, { name: 'a.mtl', bytes: bytes('newmtl a\n') }, { name: 'b.mtl', bytes: bytes('newmtl b\n') },
+    { name: 'c.mtl', bytes: bytes('newmtl c\n') }];
+  const entries = entriesOf(ImportedFurniture.modelArchive(files, new Date(2026, 11, 22)).bytes);
+  assert.deepEqual(Object.keys(entries).sort(), ['a.mtl', 'b.mtl', 'c.mtl', 'm.obj', 'sub/a.mtl', 'sub/b.mtl', 'x/c.mtl']);
+  assert.equal(entries['sub/b.mtl'], 'newmtl b\n');
+});
+
 test('modelArchive reports "read" only for the ZIP library\'s own failures: any other error is thrown (a file with no bytes is a bug)', () => {
   assert.throws(() => ImportedFurniture.modelArchive([{ name: 'a.obj', bytes: null }], new Date(2026, 11, 22)), { name: 'TypeError' });
   assert.throws(() => ImportedFurniture.modelArchive([{ name: 'a.zip', bytes: null }], new Date(2026, 11, 22)), { name: 'TypeError' });

@@ -2388,3 +2388,103 @@ label {
   font-weight: bold;
   font-family: sans-serif;
 }
+
+/* The Import furniture wizard: the layout of its four steps (the previews are canvases of 256 and 128 CSS pixels, the three views 96) */
+.imported-furniture-wizard [description] {
+  margin-bottom: 1em;
+}
+
+.imported-furniture-wizard [modelStep] .buttons {
+  text-align: center;
+  margin: 1em 0;
+}
+
+.imported-furniture-wizard [modelChoiceError] {
+  color: #c00;
+  text-align: center;
+  white-space: pre-line;
+  margin-bottom: 1em;
+}
+
+.imported-furniture-wizard [previewSlot] {
+  text-align: center;
+}
+
+.imported-furniture-wizard [previewSlot] canvas {
+  width: 256px;
+  height: 256px;
+  background: #E5E5E5;
+}
+
+.imported-furniture-wizard [rotationStep] [orientation] {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1em;
+  margin: 1em 0;
+}
+
+.imported-furniture-wizard [rotationStep] [perspective] {
+  text-align: center;
+}
+
+.imported-furniture-wizard [rotationStep] [perspective] .buttons button {
+  width: 2.2em;
+  height: 2.2em;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 70%;
+}
+
+.imported-furniture-wizard [rotationStep] [views] > div {
+  text-align: center;
+  margin-bottom: .5em;
+}
+
+.imported-furniture-wizard [rotationStep] [views] img {
+  width: 96px;
+  height: 96px;
+  background: #E5E5E5;
+  display: block;
+  margin: 0 auto;
+}
+
+.imported-furniture-wizard [rotationStep] [options] label {
+  display: block;
+}
+
+.imported-furniture-wizard [attributesStep] [form] {
+  display: grid;
+  grid-template-columns: 17em 6em 1fr;
+  grid-gap: .5em 1em;
+  margin: 1em;
+  align-items: center;
+}
+
+.imported-furniture-wizard [attributesStep] [form] [previewSlot] {
+  grid-row: 1 / span 13;
+  grid-column: 1;
+}
+
+.imported-furniture-wizard [attributesStep] [form] > div:nth-child(even) {
+  grid-column: 2;
+}
+
+.imported-furniture-wizard [attributesStep] [form] > div:nth-child(odd):not(:first-child) {
+  grid-column: 3;
+}
+
+.imported-furniture-wizard [attributesStep] [form] input[type=text] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.imported-furniture-wizard [iconStep] [iconBox] {
+  text-align: center;
+}
+
+.imported-furniture-wizard [iconStep] canvas {
+  width: 128px;
+  height: 128px;
+  background: #E5E5E5;
+}

@@ -1136,6 +1136,10 @@ HomePane.prototype.createToolBar = function(home, preferences, controller) {
     this.addActionToToolBar("OPEN_FROM_COMPUTER", toolBar);
     this.addActionToToolBar("SAVE_TO_COMPUTER", toolBar);
     this.addActionToToolBar(HomeView.ActionType.IMPORT_TEXTURE, toolBar);
+    if (this.getAction(HomeView.ActionType.IMPORT_FURNITURE) != null) {
+      // The action exists with the 3D view, as in the base
+      this.addActionToToolBar(HomeView.ActionType.IMPORT_FURNITURE, toolBar);
+    }
     this.addActionToToolBar(HomeView.ActionType.EXPORT_TO_CSV, toolBar);
     this.addSeparator(toolBar);
   }
