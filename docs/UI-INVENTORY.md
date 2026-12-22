@@ -118,7 +118,7 @@ Tests: `tests/e2e/ui-menus.spec.ts` ("plan menu on empty space", "plan menu on a
 (`createPopupMenus`) with `JSPopupMenu`; four `.popup-menu` elements always exist and one is open while it has the class `visible`. **The page leaves a disabled action out of a menu
 instead of greying it**, so every entry listed is enabled, and an entry absent from a list is one that is disabled with that selection (Undo, Redo, Paste, Paste style, Select all at all
 levels, Group, Ungroup, Join walls, ... need a history, a clipboard, several items or several levels; Modify furniture... is not offered on a default catalogue piece). The
-selection is made through the model, then the menu is opened with a right click on the item (a right click does not itself change the selection). Escape closes a menu. The menu also
+selection is made through the model, then the menu is opened with a right click on the item (a right click selects nothing, as in desktop Sweet Home 3D, `PlanComponent.java:1279-1293`). Escape closes a menu. The menu also
 has a first "×" entry for touch screens (not shown at desktop widths; the test does not list it). The selection is the home of the toolbar tests: a wall, a room and a Bed.
 
 ### Plan, on empty space
@@ -210,7 +210,7 @@ Reached by: right-click on the 3D view. Test: "3D view menu".
 
 | # | Entry | State | Test |
 |---|---|---|---|
-| 56 | Aerial view (marked as the current one) | enabled | "3D view menu" |
+| 56 | Aerial view (checked; Virtual visit is not) | enabled | "3D view menu" |
 | 57 | Virtual visit | enabled | "3D view menu" |
 | 58 | Store point of view... | enabled | "3D view menu" |
 | 59 | — | separator | "3D view menu" |
@@ -222,8 +222,8 @@ Reached by: right-click below the rows, nothing selected. Test: "furniture list 
 
 | # | Entry | State | Test |
 |---|---|---|---|
-| 61 | Sort by ▸ (Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movability, Type, Visibility, —, Descending order) | enabled | "furniture list menu" |
-| 62 | Display column ▸ (Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movable, Door/Window, Visible) | enabled | "furniture list menu" |
+| 61 | Sort by ▸ (none checked in a new home, "Descending order" unchecked; the entries are Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movability, Type, Visibility, —, Descending order) | enabled | "furniture list menu" |
+| 62 | Display column ▸ (checked: Name, Width, Depth, Height, Visible; the entries are Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movable, Door/Window, Visible) | enabled | "furniture list menu" |
 
 ### Furniture list, on a row
 
@@ -253,7 +253,9 @@ Reached by: a piece clicked in the catalogue, right-click on it. Test: "catalogu
 |---|---|---|---|
 | 71 | Delete selection (plan menu on a piece) | removes the selected piece from the home; the test then undoes it with the toolbar Undo and the piece is back | "a menu entry acts" |
 
-Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths), the check marks of the 3D view and of the two furniture sub-menus, and the other entries' actions (they open dialogs: Tasks 3 and 4); the menu of an imported catalogue piece is Task 5's.
+Not covered here: the application menu of touch screens (`#application-menu-toolbar`, hidden at desktop widths) and the other entries' actions (they open dialogs: Tasks 3 and 4); the menu of an imported catalogue piece is Task 5's.
+
+The tests read each entry as shown (a hidden entry, separator or sub-menu fails) and each checkable entry's state (`li.checkable`, `li.selected`); an entry without an icon (Sort by, Display column) must show its "✓" when checked. **The restyle must keep a visible mark on a checked entry** (`.checkable.selected`): the icon entries (Aerial view, Virtual visit) show it only as a highlight of their icon, which the tests cannot assert without asserting a colour.
 
 ## Defects found
 

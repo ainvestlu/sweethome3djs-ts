@@ -4,8 +4,11 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
 
-/** One entry of a menu (the application menu, a popup menu, the gear menu): its label and whether it can be chosen, or a separator. */
-export type MenuEntry = { readonly label: string; readonly enabled: boolean } | { readonly separator: true };
+/**
+ * One entry of a menu (the application menu, a popup menu, the gear menu): its label and whether it can be chosen, or a separator. `checked` is present only on a
+ * checkable entry of a popup menu (a radio or a check box: `li.checkable`), true when it is marked (`li.selected`); a plain entry has no `checked` key.
+ */
+export type MenuEntry = { readonly label: string; readonly enabled: boolean; readonly checked?: boolean } | { readonly separator: true };
 
 /** What `select` can select: the wall, the room or the piece `buildSelectionHome` made. */
 export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
@@ -114,6 +117,16 @@ export const catalog = {
 export const furnitureList = {
   header: (page: Page, name: string): Locator => page.locator('#furniture-view [header="true"] [cell="true"]', { hasText: name }),
   row: (page: Page, name: string): Locator => page.locator('#furniture-view [body="true"] [row="true"]').filter({ has: page.getByText(name, { exact: true }) }),
+  pane: (page: Page): Locator => page.locator('#furniture-view'),
+  /** A position of the pane just below its last row, where no row is drawn. */
+  emptyPoint: async (page: Page): Promise<{ x: number; y: number }> => {
+    const pane = await page.locator('#furniture-view').boundingBox();
+    const last = await page.locator('#furniture-view [body="true"] [row="true"]').last().boundingBox();
+    if (pane === null || last === null) throw new Error('the furniture list or its last row is not shown');
+    const y = last.y + last.height + 15 - pane.y;
+    if (y >= pane.height) throw new Error('no empty space below the last row of the furniture list');
+    return { x: pane.width / 2, y };
+  },
 };
 
 /** The plan pane's drawing and the 3D view's. */
@@ -155,12 +168,20 @@ export async function planEmptyPoint(page: Page): Promise<{ x: number; y: number
   return { x: box.width - 30, y: box.height - 30 };
 }
 
-/** The entries of the open popup menu, or, with `subMenu`, of the sub-menu of that entry (opened by a click on it). Separators are `{ separator: true }`. */
+/**
+ * The entries of the open popup menu, or, with `subMenu`, of the sub-menu of that entry (opened by a click on it, which must show it). Every entry (label) and every
+ * separator returned is shown, and a marked entry without an icon shows its "✓". Separators are `{ separator: true }`.
+ */
 async function openMenuEntries(page: Page, subMenu?: string): Promise<readonly MenuEntry[]> {
   const menu = page.locator('.popup-menu.visible');
   await expect(menu).toBeVisible();
-  if (subMenu !== undefined) await menu.locator('li.item.sub-menu > span', { hasText: new RegExp(`^${subMenu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+  if (subMenu !== undefined) {
+    const entry = menu.locator('li.item.sub-menu > span').filter({ hasText: new RegExp(`^${subMenu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
+    await entry.click();
+    await expect(entry.locator('xpath=..').locator(':scope > ul.items')).toBeVisible();
+  }
   return menu.evaluate((root, subMenuLabel) => {
+    const shown = (element: Element): boolean => element.checkVisibility({ visibilityProperty: true });
     let list: Element | undefined = root.querySelector('ul.items') ?? undefined;
     if (subMenuLabel !== undefined) {
       const owner = Array.from(root.querySelectorAll('li.item.sub-menu')).filter((item) => Array.from(item.children).some((child) => child.tagName === 'SPAN' && child.textContent?.trim() === subMenuLabel))[0];
@@ -168,9 +189,17 @@ async function openMenuEntries(page: Page, subMenu?: string): Promise<readonly M
     }
     if (list === undefined) throw new Error('the menu has no such list');
     return Array.from(list.children).filter((item) => !item.classList.contains('back')).map((item) => {
+      if (!shown(item)) throw new Error(`a menu entry is not shown: ${item.textContent}`);
       if (item.classList.contains('separator')) return { separator: true as const };
       const spans = Array.from(item.children).filter((child) => child.tagName === 'SPAN');
-      return { label: (spans[spans.length - 1]?.textContent ?? '').trim(), enabled: true };
+      const label = spans[spans.length - 1];
+      if (label === undefined || !shown(label)) throw new Error(`a menu entry has no shown label: ${item.textContent}`);
+      const text = label.textContent?.trim() ?? '';
+      if (!item.classList.contains('checkable')) return { label: text, enabled: true };
+      const checked = item.classList.contains('selected');
+      const mark = spans.length > 1 ? spans[0] : undefined;
+      if (checked && mark !== undefined && (!shown(mark) || mark.textContent !== '\u2713')) throw new Error(`the marked entry "${text}" shows no check mark`);
+      return { label: text, enabled: true, checked };
     });
   }, subMenu);
 }
@@ -186,8 +215,8 @@ export function popupSubMenu(page: Page, label: string): Promise<readonly MenuEn
   return openMenuEntries(page, label);
 }
 
-/** Clicks the entry `label` of the open popup menu (a sub-menu's too, when it is open); the menu closes. */
+/** Clicks the shown entry `label` of the open popup menu (a sub-menu's too, when it is open); the menu closes. */
 export async function chooseMenuItem(page: Page, label: string): Promise<void> {
-  await page.locator('.popup-menu.visible li.item > span').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
+  await page.locator('.popup-menu.visible li.item > span:visible').filter({ hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).click();
   await expect(page.locator('.popup-menu.visible')).toHaveCount(0);
 }

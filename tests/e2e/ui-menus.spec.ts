@@ -32,6 +32,10 @@ test.afterEach(async () => {
 const SEPARATOR = '—';
 
 /** The entries as the inventory writes them: the labels, "—" for a separator; a sub-menu is its label. */
+function checkedLabels(entries: readonly MenuEntry[]): readonly string[] {
+  return entries.flatMap((entry) => ('label' in entry && entry.checked === true ? [entry.label] : []));
+}
+
 function labels(entries: readonly MenuEntry[]): readonly string[] {
   return entries.map((entry) => ('separator' in entry ? SEPARATOR : entry.enabled ? entry.label : `${entry.label} (disabled)`));
 }
@@ -82,21 +86,29 @@ test('plan menu on a piece', async () => {
 
 test('3D view menu', async () => {
   await select(page, 'nothing');
-  expect(labels(await popupMenu(page, view3D.canvas(page), { x: 100, y: 100 }))).toEqual([
-    'Aerial view', 'Virtual visit', 'Store point of view...', SEPARATOR, 'Modify 3D view...',
-  ]);
+  const entries = await popupMenu(page, view3D.canvas(page), { x: 100, y: 100 });
+  expect(labels(entries)).toEqual(['Aerial view', 'Virtual visit', 'Store point of view...', SEPARATOR, 'Modify 3D view...']);
+  expect(checkedLabels(entries)).toEqual(['Aerial view']);
+  // the two radios are checkable, the other entries are not
+  expect(entries.filter((entry) => 'checked' in entry).length).toBe(2);
   await closeWithEscape();
 });
 
 test('furniture list menu', async () => {
   await select(page, 'nothing');
-  const entries = await popupMenu(page, page.locator('#furniture-view'), { x: 100, y: 200 });
+  const entries = await popupMenu(page, furnitureList.pane(page), await furnitureList.emptyPoint(page));
   expect(labels(entries)).toEqual(['Sort by', 'Display column']);
-  expect(labels(await popupSubMenu(page, 'Sort by'))).toEqual([
+  const sortBy = await popupSubMenu(page, 'Sort by');
+  // a new home is not sorted, and its order is not descending
+  expect(checkedLabels(sortBy)).toEqual([]);
+  expect(sortBy[sortBy.length - 1]).toEqual({ label: 'Descending order', enabled: true, checked: false });
+  expect(labels(sortBy)).toEqual([
     'Name', 'Description', 'Creator', 'License', 'Width', 'Depth', 'Height', 'Abscissa', 'Ordinate', 'Elevation', 'Angle', 'Level', 'Model size', 'Color', 'Texture',
     'Movability', 'Type', 'Visibility', SEPARATOR, 'Descending order',
   ]);
-  expect(labels(await popupSubMenu(page, 'Display column'))).toEqual([
+  const displayColumn = await popupSubMenu(page, 'Display column');
+  expect(checkedLabels(displayColumn)).toEqual(['Name', 'Width', 'Depth', 'Height', 'Visible']);
+  expect(labels(displayColumn)).toEqual([
     'Name', 'Description', 'Creator', 'License', 'Width', 'Depth', 'Height', 'Abscissa', 'Ordinate', 'Elevation', 'Angle', 'Level', 'Model size', 'Color', 'Texture',
     'Movable', 'Door/Window', 'Visible',
   ]);
