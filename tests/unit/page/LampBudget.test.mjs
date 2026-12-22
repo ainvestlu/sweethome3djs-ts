@@ -1,7 +1,7 @@
 // LampBudget (sh3djs/src/three/LampBudget.ts: the lamp candidates and the slots of a frame; the lighting plan, Task 3, step 2), against the lighting design,
 // docs/superpowers/specs/2026-12-21-lighting-design.md, section 6 (cited S6: a HomeLight with power > 0 on a viewable and visible level is a candidate, at the mean of its sources' points
 // (x - 0.5, z - 0.5, 0.5 - y) transformed by ModelManager.getPieceOfFurnitureNormalizedModelTransformation(light, null), as PhotoRenderer.java:1420-1449; a light with no source but
-// light-source material names at its bounds' centre; the colour the mean of its sources' times the light colour / 0xD0; the intensity 80 000 × power² × sources; Low 0, Medium 4,
+// light-source material names at its bounds' centre; the colour the mean of its sources' times the light colour / 0xD0; the intensity 120 000 (BI-1; 80 000 before) × power² × sources; Low 0, Medium 4,
 // High 8 slots; the candidates whose 600 cm sphere meets the frustum, nearest first) and section 6 as amended by the controller's ruling after Task 2's review (the intensities
 // times 1.9 / SkyModel.exposureAt(SkyModel.EXPOSURE_FROM): the night's exposure the spec's powers were sized for, over the one the adaptive exposure holds at night), and the plan's
 // Review Focus 5 (a lamp on a hidden level does not light).
@@ -35,22 +35,25 @@ function cameraAt(eye = [0, 0, 0]) {
   return camera;
 }
 
-test('S6, S8: the slots (Low 0, Medium 4, High 8), the intensity of a lamp of power 1 (80 000), the reach (600 cm), and the scale of the ruling: 1.9 / the exposure at 10 degrees', () => {
+test('S6, S8: the slots (Low 0, Medium 4, High 8), the intensity of a lamp of power 1 (120 000: BI-1, the owner\'s decision of 2026-12-22; was 80 000), the reach (600 cm), and the scale of the ruling: 1.9 / the exposure at 10 degrees', () => {
   assert.deepEqual({ ...LampBudget.SLOTS }, { low: 0, medium: 4, high: 8 });
-  assert.equal(LampBudget.LAMP_INTENSITY, 80000);
+  // BI-1 (the owner's decision of 2026-12-22): 120000, was 80000
+  assert.equal(LampBudget.LAMP_INTENSITY, 120000);
   assert.equal(LampBudget.REACH, 600);
   assert.equal(LampBudget.SIZED_EXPOSURE, 1.9);
   assert.equal(LampBudget.POWER_SCALE, 1.9 / SkyModel.exposureAt(SkyModel.EXPOSURE_FROM));
   assert.ok(LampBudget.POWER_SCALE > 0.3 && LampBudget.POWER_SCALE < 0.45, `${LampBudget.POWER_SCALE}`);
-  // the night holds the exposure of 10 degrees: a white surface 150 cm from a lamp of power 0.5 at night is lit as section 6 sized it at exposure 1.9, 0.28 of white before it
+  // the night holds the exposure of 10 degrees: a white surface 150 cm from a lamp of power 0.5 at night is lit as section 6 sized it at exposure 1.9, 0.28 of white before it (0.42 since BI-1, the owner's decision of 2026-12-22: the lamp is 1.5 times brighter)
   const night = SkyModel.at(-20).exposure;
   assert.equal(night, SkyModel.exposureAt(SkyModel.EXPOSURE_FROM));
   const radiance = LampBudget.LAMP_INTENSITY * 0.25 * LampBudget.POWER_SCALE / (150 * 150) / Math.PI;
-  close(radiance * night, 0.2829 * 1.9, 'the exposed radiance of a white surface 1.5 m away');
-  // Three.js 0.187's Neutral (tonemapping_pars_fragment): minus 0.04 when the smallest channel is at least 0.08, no compression under 0.76; then the sRGB curve: about 186
+  // BI-1 (the owner's decision of 2026-12-22): 0.42442 (1.5 x 0.28294), was 0.2829
+  close(radiance * night, 0.42442 * 1.9, 'the exposed radiance of a white surface 1.5 m away');
+  // Three.js 0.187's Neutral (tonemapping_pars_fragment): minus 0.04 when the smallest channel is at least 0.08, no compression under 0.76; then the sRGB curve: about 227 (186 before BI-1)
   const neutral = radiance * night - 0.04;
   const shown = Math.round(255 * (1.055 * Math.pow(neutral, 1 / 2.4) - 0.055));
-  assert.ok(Math.abs(shown - 186) <= 1, `${shown}`);
+  // BI-1 (the owner's decision of 2026-12-22): 227, was 186 (the lamp is 1.5 times brighter; 0.766 is just above 0.76, where the compression is under a thousandth)
+  assert.ok(Math.abs(shown - 227) <= 1, `${shown}`);
 });
 
 test('S6, Review Focus 5: lampsOf takes the lights of power above 0 on no level or on a viewable and visible one, visible, a group\'s included', () => {
@@ -86,7 +89,7 @@ test('S6, Review Focus 5: lampsOf takes the lights of power above 0 on no level 
   assert.ok(!LampBudget.lampsOf(home, 0xD0D0D0).some((lamp) => lamp.light === upstairs));
 });
 
-test('S6: a lamp of two sources sits at their mean, with intensity 80 000 × power² × 2 (× the scale), the mean of their colours; the light colour 0xD0D0D0 leaves the colours as they are', () => {
+test('S6: a lamp of two sources sits at their mean, with intensity 120 000 (BI-1; was 80 000) × power² × 2 (× the scale), the mean of their colours; the light colour 0xD0D0D0 leaves the colours as they are', () => {
   const home = new Home();
   const light = lampOf({ x: 300, y: 200, power: 0.6, sources: [[0.25, 0.5, 1, 0xFF0000], [0.75, 0.5, 1, 0x0000FF]] });
   light.setElevation(100);
@@ -97,7 +100,8 @@ test('S6: a lamp of two sources sits at their mean, with intensity 80 000 × pow
   const [lamp] = LampBudget.lampsOf(home, 0xD0D0D0);
   // (x - 0.5, z - 0.5, 0.5 - y) of each source: (-0.25, 0.5, 0) and (0.25, 0.5, 0), times (100, 80, 50), at (300, 50 + 100 + 40, 200): the top of the lamp, its middle
   [300, 230, 200].forEach((v, i) => close(lamp.position[i], v, `position ${i}`));
-  close(lamp.intensity, 80000 * 0.36 * 2 * LampBudget.POWER_SCALE, 'intensity (the power is a float)', 0.01);
+  // BI-1 (the owner's decision of 2026-12-22): 120000, was 80000
+  close(lamp.intensity, 120000 * 0.36 * 2 * LampBudget.POWER_SCALE, 'intensity (the power is a float)', 0.01);
   assert.deepEqual([...lamp.color], [0.5, 0, 0.5]);
   assert.equal(lamp.tag, RoomTags.OUTDOORS, 'no tagger');
   // a light colour of 0x6868D0: the red and green halved
@@ -125,7 +129,8 @@ test('S6: a light with no source but light-source material names sits at its bou
   assert.equal(lamps.length, 1);
   assert.deepEqual([...lamps[0].position], [50, 60, 60]);
   assert.deepEqual([...lamps[0].color], [1, 1, 1]);
-  close(lamps[0].intensity, 80000 * 0.25 * LampBudget.POWER_SCALE, 'one source');
+  // BI-1 (the owner's decision of 2026-12-22): 120000, was 80000
+  close(lamps[0].intensity, 120000 * 0.25 * LampBudget.POWER_SCALE, 'one source');
   assert.equal(lamps[0].tag, 0);
 });
 

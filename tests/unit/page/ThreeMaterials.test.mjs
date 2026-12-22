@@ -890,7 +890,7 @@ test('S5.2, ruling L-A: setPhysical(false) gives back exactly the materials of t
   assert.deepEqual(meshes.map((m) => m.material), before);
 });
 
-test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.6, grey of its luminance (pre-review fix (c) of Task 3), for a mesh with a room tag of 0 or more or "all" (-2, ruling T3-R5), 1 outdoors (-1); the tags (up to 4, ruling T3-R4) are a vec4 uniform of the material, -1 and none (-3) by default, and one program serves every tag', () => {
+test('ruling P-F6: the physical materials scale the light of the sky (the environment map\'s irradiance and radiance) in the shader by the interior fill 0.75 (BI-1; was 0.6), grey of its luminance (pre-review fix (c) of Task 3), for a mesh with a room tag of 0 or more or "all" (-2, ruling T3-R5), 1 outdoors (-1); the tags (up to 4, ruling T3-R4) are a vec4 uniform of the material, -1 and none (-3) by default, and one program serves every tag', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const appearance = new Appearance3D();
@@ -925,8 +925,9 @@ test('ruling P-F6: the physical materials scale the light of the sky (the enviro
   // the pre-review fix (c) of Task 3: indoors the light of the sky is made grey of its luminance (Rec. 709) before the fill
   const scale = patched.indexOf('if ( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) {');
   assert.ok(patched.includes('const vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );'));
-  assert.ok(patched.includes('iblIrradiance = vec3( dot( iblIrradiance, luma ) * 0.600 );'));
-  assert.ok(patched.includes('radiance = vec3( dot( radiance, luma ) * 0.600 );'));
+  // BI-1 (the owner's decision of 2026-12-22): 0.750, was 0.600
+  assert.ok(patched.includes('iblIrradiance = vec3( dot( iblIrradiance, luma ) * 0.750 );'));
+  assert.ok(patched.includes('radiance = vec3( dot( radiance, luma ) * 0.750 );'));
   assert.ok(maps >= 0 && scale > maps && end > scale, 'the scale is set after the light of the environment is gathered, before it is used');
   assert.equal(patched.indexOf('uniform vec4 roomTags;'), patched.indexOf('#include <common>') + '#include <common>\n'.length, 'declared after the common chunk');
   assert.equal(outdoors.material.customProgramCacheKey(), indoors.material.customProgramCacheKey());

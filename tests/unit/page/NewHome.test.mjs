@@ -86,6 +86,8 @@ test('the vegetation design, section 2, ruling V-C: a new home grows `normal` wi
     const { home } = newHome([]);
     const setting = VegetationLayout.read(home);
     assert.equal(setting.density, 'normal');
+    assert.equal(setting.woody, false, 'ruling GW-1: grass and flowers, no trees and bushes');
+    assert.ok(!home.getProperty(VegetationLayout.PROPERTY).includes('woody'));
     assert.ok(Number.isInteger(setting.seed) && setting.seed >= 1 && setting.seed <= 2147483647);
     assert.equal(home.isModified(), false);
     seeds.add(setting.seed);

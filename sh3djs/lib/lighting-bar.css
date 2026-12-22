@@ -240,7 +240,8 @@
   cursor: pointer;
 }
 
-.lighting-bar-radio {
+.lighting-bar-radio,
+.lighting-bar-check {
   margin: 0;
   accent-color: #f0c070;
   cursor: pointer;

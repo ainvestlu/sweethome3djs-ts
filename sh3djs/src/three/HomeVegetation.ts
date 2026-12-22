@@ -166,8 +166,9 @@ class HomeVegetation {
             return false;
         }
         const setting = VegetationLayout.read(this.home);
-        const key = setting.density + " " + setting.seed + " " + quality;
-        this.used = this.assetsToUse(quality === "high" && setting.density !== "off" && setting.seed != null);
+        const key = VegetationLayout.format(setting) + " " + quality;
+        // a grass-only garden asks for no tree or bush model (ruling GW-1)
+        this.used = this.assetsToUse(quality === "high" && setting.density !== "off" && setting.seed != null && setting.woody);
         const usedKey = this.used.trees.join(",") + "|" + this.used.bushes.join(",");
         if (usedKey !== this.usedKey) {
             this.usedKey = usedKey;
@@ -182,7 +183,7 @@ class HomeVegetation {
             this.layouts++;
             let placements: VegetationLayout.Placement[] = [];
             if (setting.density !== "off" && setting.seed != null) {
-                placements = VegetationLayout.plan(VegetationLayout.inputOf(this.home), setting.seed, setting.density, quality);
+                placements = VegetationLayout.plan(VegetationLayout.inputOf(this.home), setting.seed, setting.density, quality, setting.woody);
             }
             this.layoutMs = HomeVegetation.now() - started;
             if (this.forced || !HomeVegetation.same(placements, this.placements)) {
@@ -237,11 +238,16 @@ class HomeVegetation {
                 byName.flowerStems.push(placement);
                 byName.flowerHeads.push(placement);
             } else {
-                const ids = placement.kind === "bush" ? this.used.bushes : this.used.trees;
                 let reach: number;
-                if (ids.length > 0) {
-                    // a model of the asset folder: the plant is the model chosen by its variant
-                    const id = ids[Math.min(ids.length - 1, Math.floor(placement.variant * ids.length))];
+                let id: string | null = null;
+                if (placement.kind === "bush") {
+                    const ids = this.used.bushes;
+                    id = ids.length > 0 ? ids[Math.min(ids.length - 1, Math.floor(placement.variant * ids.length))] : null;
+                } else {
+                    // a tree takes a model whose crown fits its clearance, chosen by its variant among those that do (ruling GL-1); none fits: made in code
+                    id = HomeVegetation.treeModel(this.used.trees.map((one: string): {id: string; crown: number} => ({id: one, crown: this.assetModels[one].crown})), placement);
+                }
+                if (id != null) {
                     (byModel[id] = byModel[id] !== undefined ? byModel[id] : []).push(placement);
                     reach = this.assetModels[id].reach * placement.height;
                 } else {
@@ -358,7 +364,7 @@ class HomeVegetation {
 
     /** Asks for the model of <code>piece</code>; its answer is used if these materials still hold the request. */
     private request(id: string, piece: CatalogPieceOfFurniture): void {
-        const model: HomeVegetation.AssetModel = {state: "loading", scene: null, parts: [], reach: 0, height: piece.getHeight()};
+        const model: HomeVegetation.AssetModel = {state: "loading", scene: null, parts: [], reach: 0, height: piece.getHeight(), crown: Math.max(piece.getWidth(), piece.getDepth()) / 2 / piece.getHeight()};
         this.assetModels[id] = model;
         HomeVegetation.loadModel(piece, (root: Node3D | null): void => {
             if (!this.disposed && this.assetModels[id] === model) {
@@ -470,7 +476,7 @@ class HomeVegetation {
             const p = a[i];
             const q = b[i];
             if (p.kind !== q.kind || p.x !== q.x || p.y !== q.y || p.height !== q.height || p.angle !== q.angle || p.variant !== q.variant || p.tint !== q.tint
-                || p.patch !== q.patch) {
+                || p.patch !== q.patch || p.room !== q.room) {
                 return false;
             }
         }
@@ -600,12 +606,23 @@ namespace HomeVegetation {
         reach: number;
         /** The catalogue piece's height. */
         height: number;
+        /** The radius of the model's crown for a plant of height 1: half of its piece's width or depth, the greater, over its height. */
+        crown: number;
+    }
+
+    /**
+     * Returns the id of the model a tree takes (ruling GL-1): among <code>models</code>, in order, those whose crown at the tree's height is at most the tree's
+     * {@link VegetationLayout.Placement.room}, the one its variant picks (<code>floor(variant x count)</code>: the same home and seed give the same trees); <code>null</code> when
+     * none fits, which leaves the tree made in code.
+     */
+    export function treeModel(models: {id: string; crown: number}[], tree: VegetationLayout.Placement): string | null {
+        const fitting = models.filter((model: {id: string; crown: number}): boolean => model.crown * tree.height <= tree.room);
+        return fitting.length === 0 ? null : fitting[Math.min(fitting.length - 1, Math.floor(tree.variant * fitting.length))].id;
     }
 
     /**
      * Returns the trees and bushes of the vegetation catalogue held by <code>catalog</code> that section 4.2 draws, sorted by id: the pieces of the category "Trees" whose id
-     * starts with <code>polyhaven#</code>, whose height is at least 300 cm and whose width and depth are at most 0.9 times it (twice {@link VegetationLayout.TREE_CROWN}, ruling
-     * FW-3); the pieces of "Shrubs and hedges" with that prefix, at most 250 cm wide and at most twice as wide as deep.
+     * starts with <code>polyhaven#</code>, whose height is at least 300 cm, whatever their width (each tree takes a model that fits its own clearance, {@link treeModel}, ruling GL-1); the pieces of "Shrubs and hedges" with that prefix, at most 250 cm wide and at most twice as wide as deep.
      */
     export function assetPieces(catalog: FurnitureCatalog): {trees: CatalogPieceOfFurniture[]; bushes: CatalogPieceOfFurniture[]} {
         const trees: Record<string, CatalogPieceOfFurniture> = {};
@@ -614,9 +631,7 @@ namespace HomeVegetation {
             for (const piece of category.getFurniture()) {
                 const id = piece.getId();
                 if (id != null && id.indexOf("polyhaven#") === 0) {
-                    // a tree's crown is at most the layout's widest (ruling FW-3): its margins from the house and its shadow assume no wider
-                    const crown = 2 * VegetationLayout.TREE_CROWN * piece.getHeight();
-                    if (category.getName() === "Trees" && piece.getHeight() >= 300 && piece.getWidth() <= crown && piece.getDepth() <= crown) {
+                    if (category.getName() === "Trees" && piece.getHeight() >= 300) {
                         trees[id] = piece;
                     } else if (category.getName() === "Shrubs and hedges" && piece.getWidth() <= 250 && piece.getWidth() <= 2 * piece.getDepth()) {
                         bushes[id] = piece;

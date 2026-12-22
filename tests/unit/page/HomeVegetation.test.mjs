@@ -17,7 +17,7 @@ const SEED = 1;
 const GREEN = 0x40A040;
 
 /** The plants the layout makes for the home, as the vegetation asks for them. */
-const planOf = (home, density = 'normal', quality = 'medium', seed = SEED) => VegetationLayout.plan(JSON.parse(JSON.stringify(VegetationLayout.inputOf(home))), seed, density, quality);
+const planOf = (home, density = 'normal', quality = 'medium', seed = SEED, woody = true) => VegetationLayout.plan(JSON.parse(JSON.stringify(VegetationLayout.inputOf(home))), seed, density, quality, woody);
 const close = (actual, expected, message, epsilon = 1e-4) => assert.ok(Math.abs(actual - expected) < epsilon, `${message}: ${actual} != ${expected}`);
 const pieceOf = (x, y) => {
   const piece = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Sofa', null, null, null, null, null, null, null, null, 100, 60, 80, 0, false, true, null, null, false, null, null,
@@ -31,7 +31,7 @@ const pieceOf = (x, y) => {
  * A home on a green ground with the setting `property`, its vegetation, materials and a repaint counter; a clock and timers run by hand (the seams of HomeVegetation).
  * `restore` puts the seams back.
  */
-function setup({ property = `normal ${SEED}`, prepare = () => {}, catalog = null } = {}) {
+function setup({ property = `normal ${SEED} woody`, prepare = () => {}, catalog = null } = {}) {
   const home = new Home();
   home.getEnvironment().setGroundColor(GREEN);
   if (property !== null) home.setProperty(VegetationLayout.PROPERTY, property);
@@ -206,7 +206,7 @@ test('V10, S5: getCasterBounds holds every bush and tree at its height and its m
     vegetation.update('medium', true);
     assert.equal(vegetation.getCasterBounds(), null);
     // a hard ground
-    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED}`);
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
     home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('eTeks#gravel', 'Gravel', new URLContent('http://x/g.jpg'), 200, 200, 'X')));
     kit.clock.now += 1000;
     vegetation.update('medium', true);
@@ -378,7 +378,7 @@ test('V21: the home\'s walls, rooms and pieces are listened to, a hidden level\'
     const asked = repaints.count;
     home.addWall(new Wall(0, 0, 10, 0, 20, 250));
     home.addRoom(new Room(pageArray(page, [[0, 0], [4, 0], [4, 4]].map((p) => pageArray(page, p)))));
-    home.setProperty(VegetationLayout.PROPERTY, 'sparse 5');
+    home.setProperty(VegetationLayout.PROPERTY, 'sparse 5 woody');
     home.getEnvironment().setGroundColor(0x112233);
     home.getCompass().setNorthDirection(Math.fround(1));
     assert.equal(repaints.count, asked, 'every listener removed');
@@ -441,7 +441,7 @@ test('S5: off draws nothing: the group is empty and every instance buffer of the
     assert.equal(vegetation.update('medium', true), false);
     assert.equal(meshesOf(vegetation).length, 0);
     // on again: the same garden
-    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED}`);
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
     vegetation.update('medium', true);
     assert.deepEqual(meshesOf(vegetation).map((mesh) => Array.from(mesh.instanceMatrix.array)), matrices);
   } finally {
@@ -569,7 +569,7 @@ function loaderStub() {
 const idsOf = (list) => Array.from(list, (p) => p.getId());
 const instancedOf = (vegetation) => meshesOf(vegetation).filter((m) => m.geometry !== VegetationModels.geometry('tuft') && !['flowerStems', 'flowerHeads', 'bush', 'broadleaf', 'conifer'].some((n) => m.geometry === VegetationModels.geometry(n)));
 
-test('S4.2, ruling FW-3: assetPieces keeps the polyhaven# trees of 300 cm or more and at most 0.9 x their height wide and deep, and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
+test('S4.2, ruling GL-1: assetPieces keeps the polyhaven# trees of 300 cm or more, whatever their width, and the polyhaven# bushes at most 250 wide and at most twice their depth, sorted by id; others stay out', () => {
   const { trees, bushes } = HomeVegetation.assetPieces(catalogOf(SPECS));
   assert.deepEqual(idsOf(trees), ['polyhaven#tree_a', 'polyhaven#tree_b']);
   assert.deepEqual(idsOf(bushes), ['polyhaven#bush_a', 'polyhaven#bush_b']);
@@ -579,10 +579,10 @@ test('S4.2, ruling FW-3: assetPieces keeps the polyhaven# trees of 300 cm or mor
     assetPiece('polyhaven#shrub_tree', 'Plants', 100, 100, 500), assetPiece('polyhaven#bush_in_trees', TREES, 100, 100, 100)]));
   assert.deepEqual(idsOf(edge.trees), ['polyhaven#t300', 'polyhaven#t400']);
   assert.deepEqual(idsOf(edge.bushes), ['polyhaven#b250', 'polyhaven#b2x']);
-  // the crown: a tree 0.9 x its height wide (or deep) stays, a hair wider (or deeper) goes, as a searsia 2.59 x its height wide does (ruling FW-3)
+  // no width cut-off (ruling GL-1, which replaced FW-3's 0.9 x height): a searsia 2.59 x its height wide stays, as a narrow one does
   const crowns = HomeVegetation.assetPieces(catalogOf([assetPiece('polyhaven#c_wide', TREES, 270, 100, 300), assetPiece('polyhaven#c_deep', TREES, 100, 270, 300),
-    assetPiece('polyhaven#c_wider', TREES, 270.5, 100, 300), assetPiece('polyhaven#c_deeper', TREES, 100, 270.5, 300), assetPiece('polyhaven#searsia', TREES, 832.6, 503.4, 321.3)]));
-  assert.deepEqual(idsOf(crowns.trees), ['polyhaven#c_deep', 'polyhaven#c_wide']);
+    assetPiece('polyhaven#searsia', TREES, 832.6, 503.4, 321.3), assetPiece('polyhaven#slim', TREES, 100, 100, 300)]));
+  assert.deepEqual(idsOf(crowns.trees), ['polyhaven#c_deep', 'polyhaven#c_wide', 'polyhaven#searsia', 'polyhaven#slim']);
   assert.equal(JSON.stringify(HomeVegetation.assetPieces(new FurnitureCatalog())), '{"trees":[],"bushes":[]}');
 });
 
@@ -607,6 +607,33 @@ test('S4.2: nothing is loaded at Low or Medium or with the plants off; at High e
     off.vegetation.dispose();
     kit.restore();
     off.restore();
+    loader.restore();
+  }
+});
+
+test('ruling GW-1: a grass-only setting draws tufts and flowers and no bush or tree, and asks for no model of the asset folder even at High; ticking woody draws them and asks', () => {
+  const loader = loaderStub();
+  const kit = setup({ property: `normal ${SEED}`, catalog: catalogOf(SPECS) });
+  try {
+    const { home, vegetation } = kit;
+    vegetation.update('high', true);
+    vegetation.update('high', true);
+    assert.equal(loader.calls.length, 0, 'no model asked for');
+    const info = vegetation.getInfo();
+    assert.equal(info.bushes + info.trees, 0);
+    assert.ok(info.tufts > 0 && info.flowers > 0);
+    assert.equal(info.models, 'procedural');
+    assert.equal(info.tufts, planOf(home, 'normal', 'high', SEED, false).filter((p) => p.kind === 'tuft').length);
+    assert.equal(vegetation.getCasterBounds(), null, 'nothing casts');
+    home.setProperty(VegetationLayout.PROPERTY, `normal ${SEED} woody`);
+    vegetation.update('high', true);
+    vegetation.update('high', true);
+    assert.equal(loader.calls.length, 4, 'the models are asked for now');
+    assert.ok(vegetation.getInfo().trees > 0 && vegetation.getInfo().bushes > 0);
+    assert.equal(vegetation.getInfo().tufts, info.tufts, 'the grass did not move');
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
     loader.restore();
   }
 });
@@ -935,5 +962,55 @@ test('S4.2: the default loadModel reads a piece\'s model through ModelManager, a
     assert.deepEqual(answers, [root, null, null], 'no model content');
   } finally {
     manager.loadModel = loadModel;
+  }
+});
+
+test('ruling GL-1: treeModel gives a tree the model its variant picks among those whose crown (half the width, over the height, times the tree\'s height) fits its room; none fits: null', () => {
+  // widths 0.5, 1.0 and 2.6 x the height: crown ratios 0.25, 0.5 and 1.3
+  const models = [{ id: 'narrow', crown: 0.25 }, { id: 'mid', crown: 0.5 }, { id: 'broad', crown: 1.3 }];
+  const tree = (height, room, variant) => ({ kind: 'tree', x: 0, y: 0, height, angle: 0, variant, tint: 0.5, patch: 0, room });
+  // a small room (0.3 x 1000 = 300 cm): only the narrow one, whatever the variant
+  for (const variant of [0, 0.5, 0.99]) assert.equal(HomeVegetation.treeModel(models, tree(1000, 300, variant)), 'narrow');
+  // a room of exactly the mid crown: narrow and mid; a large room: any of the three, the variant's choice
+  assert.deepEqual([0, 0.6].map((v) => HomeVegetation.treeModel(models, tree(1000, 500, v))), ['narrow', 'mid']);
+  assert.deepEqual([0, 0.4, 0.99].map((v) => HomeVegetation.treeModel(models, tree(1000, 5000, v))), ['narrow', 'mid', 'broad']);
+  // a room below the narrowest crown: made in code
+  assert.equal(HomeVegetation.treeModel(models, tree(1000, 249, 0.5)), null);
+  assert.equal(HomeVegetation.treeModel([], tree(1000, 5000, 0.5)), null);
+  // stable across two runs, and never a model whose crown exceeds the room, over many seeds
+  for (let i = 0; i < 2000; i++) {
+    const t = tree(300 + (i * 37) % 400, ((i * 7919) % 1000) * 2, ((i * 104729) % 1000) / 1000);
+    const id = HomeVegetation.treeModel(models, t);
+    assert.equal(HomeVegetation.treeModel(models, t), id);
+    if (id !== null) assert.ok(models.find((m) => m.id === id).crown * t.height <= t.room, id);
+    else assert.ok(models.every((m) => m.crown * t.height > t.room));
+  }
+});
+
+test('ruling GL-1: at High a tree takes the model its room allows: the broad model stands only where its crown fits, narrow ones elsewhere; the same home draws the same trees twice', () => {
+  const loader = loaderStub();
+  // crown ratios 0.05 (100 wide) and 1.5 (1500 wide) of the height 500; no bush asset
+  const catalog = catalogOf([assetPiece('polyhaven#t_narrow', TREES, 50, 50, 500), assetPiece('polyhaven#t_broad', TREES, 1500, 1500, 500)]);
+  const kit = setup({ catalog });
+  try {
+    const { home, vegetation } = kit;
+    vegetation.update('high', true);
+    loader.answerAll();
+    vegetation.update('high', true);
+    const trees = planOf(home, 'normal', 'high').filter((p) => p.kind === 'tree');
+    const models = [{ id: 'polyhaven#t_broad', crown: 1.5 }, { id: 'polyhaven#t_narrow', crown: 0.05 }];
+    const chosen = trees.map((t) => HomeVegetation.treeModel(models, t));
+    assert.ok(chosen.includes('polyhaven#t_narrow') && chosen.includes('polyhaven#t_broad'), 'a mix of broad and narrow trees at seed 1');
+    assert.ok(trees.every((t, i) => chosen[i] === null || models.find((m) => m.id === chosen[i]).crown * t.height <= t.room), 'no model wider than the room');
+    const counts = Array.from(instancedOf(vegetation), (m) => m.count).sort((a, b) => a - b);
+    const expected = ['polyhaven#t_narrow', 'polyhaven#t_broad'].map((id) => chosen.filter((c) => c === id).length).filter((n) => n > 0).sort((a, b) => a - b);
+    assert.deepEqual(counts, expected);
+    const again = Array.from(instancedOf(vegetation), (m) => m.count);
+    vegetation.update('high', true);
+    assert.deepEqual(Array.from(instancedOf(vegetation), (m) => m.count), again);
+  } finally {
+    kit.vegetation.dispose();
+    kit.restore();
+    loader.restore();
   }
 });

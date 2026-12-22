@@ -135,7 +135,7 @@ intensities are Three.js's (a white surface facing a light of intensity π shows
   environment intensity. It replaces Weatherglass's hemisphere light (same job, one mechanism). It is made again when the sun or the moon
   moves, at most every 150 ms during a drag and once at its end; the old one is disposed.
 - **Interior fill:** surfaces inside a room (section 7: a mesh with a room's tag), and the doors and windows (tag "all", Task 3's fix
-  round 1, ruling T3-R5), take the environment at 0.6 × (`INTERIOR_FILL`), so daylight rooms are dimmer
+  round 1, ruling T3-R5), take the environment at 0.75 × (`INTERIOR_FILL`; was 0.6, amended 2026-12-22 by the owner's decision BI-1), so daylight rooms are dimmer
   than outside but never black; the environment's light there is made grey of its luminance first (Rec. 709; Task 3's pre-review fix):
   light bounced indoors is neutral, not the sky's blue. A night floor: an `AmbientLight` of colour #8090b0 at π × the table's ambient fill.
 - **Haze:** `FogExp2` with the horizon radiance as colour and the table's density (100 m: 4 %, 500 m: 63 % at noon). Not on the sky.
@@ -175,13 +175,13 @@ through its holes (foliage; ruling L-R).
   (`(x - 0.5, z - 0.5, 0.5 - y)` of each source in the normalized model, transformed by
   `ModelManager.getPieceOfFurnitureNormalizedModelTransformation(light, null)`, as `PhotoRenderer.java:1420-1449`; a deformed lamp
   uses that undeformed transform). A light with no source but light-source material names sits at its bounds' centre. Colour: the mean
-  of its sources' colours × the home's light colour / 0xD0. Intensity: 80 000 × power² × number of sources (scene units are
-  centimetres: a 0.5 lamp gives a white wall 1.5 m away about 0.28 of white before exposure), decay 2, no cut-off distance.
+  of its sources' colours × the home's light colour / 0xD0. Intensity: 120 000 (was 80 000; amended 2026-12-22 by the owner's decision BI-1) × power² × number of sources (scene units are
+  centimetres: a 0.5 lamp gives a white wall 1.5 m away about 0.42 of white before exposure; 0.28 before BI-1), decay 2, no cut-off distance.
   *Amended by the controller's ruling after Task 2's review (lamp power):* those powers were sized for an exposure of 1.9, and the
   night now holds the sky model's exposure at 10 degrees (section 5.1, `SkyModel.exposureAt(SkyModel.EXPOSURE_FROM)`, about 5.15), so
   every intensity is multiplied by 1.9 / `SkyModel.exposureAt(SkyModel.EXPOSURE_FROM)` (`LampBudget.POWER_SCALE`, about 0.37, computed
   from the function, never written as a number): at night a white surface 1.5 m under a lamp of power 0.5 with a white source shows
-  about 186 (Neutral, sRGB), not clipped; by day the same lamp keeps that power under the day's lower exposure. A catalogue lamp's
+  about 227 (Neutral, sRGB; 186 before BI-1), not clipped; by day the same lamp keeps that power under the day's lower exposure. A catalogue lamp's
   source colour is part of its light (the Pendant lamp's #AA9770 gives about a third of a white source's).
 - **Budget per view** (fixed slot counts, so no shader is compiled again when the camera moves): Low 0, Medium 4, High 8 slots. Each
   frame the candidates whose sphere of 600 cm meets the camera's frustum are sorted by distance to the camera; the nearest fill the
@@ -313,8 +313,8 @@ stars), recorded pictures check the rest.
 - **L-G** Two sky modes, every feature kept: Realistic sky (default; the shader, or the home's sky texture) and Plain colour (today's
   sky: the user's colour or the texture). Cost if wrong: a setting.
 - **L-H** One directional light: sun, else moon. Cost if wrong: a second light.
-- **L-I** The hemisphere light folded into the environment map; interior fill 0.6; a night floor. Cost if wrong: constants.
-- **L-J** One slot per lamp at its sources' mean, 80 000 × power² × sources. Cost if wrong: constants.
+- **L-I** The hemisphere light folded into the environment map; interior fill 0.6 (0.75 since BI-1, the owner's decision of 2026-12-22); a night floor. Cost if wrong: constants.
+- **L-J** One slot per lamp at its sources' mean, 80 000 × power² × sources (120 000 since BI-1, the owner's decision of 2026-12-22). Cost if wrong: constants.
 - **L-K** Room tags by room under the point; doors and windows lit by all. Cost if wrong: the tag rules.
 - **L-L** Time on both cameras, not undoable, marks the home modified. Cost if wrong: a few lines.
 - **L-M** Settings in the bar and `localStorage`, not in the old preferences dialog (the restyle will place them). Cost if wrong: a move.

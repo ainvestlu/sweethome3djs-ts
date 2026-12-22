@@ -438,7 +438,7 @@ facts (a shadow is darker, a lamp lights its room and not the next one, the nigh
 - **Unit suites of the new files** (`tests/unit/page/`, the `three` project, Node with `loadCore({ three: true })`; each file 100 % in the coverage record):
   `SkyModel` (the table of section 5.1), `ThreeSky` (the sky scene, the environment map made from the PMREM of three weights, equivalence with Three.js's own PMREM),
   `LightingSettings` (`localStorage`, Auto), `RoomTags` (section 7: the tags of rooms, wall sides, pieces and lamps, the levels, the cache keys), `LampBudget` (the
-  slots, the power, 186 on screen), `HomeLighting` (listeners in pairs and removed at dispose, the quality table, the shadow fit and its stretch, the interior sun,
+  slots, the power, 227 on screen; 186 before BI-1), `HomeLighting` (listeners in pairs and removed at dispose, the quality table, the shadow fit and its stretch, the interior sun,
   the indoor exposure, the lamp POWER repaint, the 150 ms throttle with an injected clock, a lost context), `ShadowRegion` (the rectangle, the casters of a part, each
   input of a caster's depth, a sheared caster), `NaturalGround`, `LightingBarModel`, `LocationModel`, `LightingBar` (the bar's DOM on a test-local fake document, T4-D;
   the real DOM is the e2e's), `NewHome` (grass, 0/0/UTC) and `AutoRecoveryManager` (defects 850 and 851); changes in `ThreeMaterials`, `ThreeScene`, `ThreeTextures` and
@@ -450,7 +450,7 @@ facts (a shadow is darker, a lamp lights its room and not the next one, the nigh
     every season.
   - `lights.spec.ts` (7): the shadow of a 300 cm wall at noon at Medium and none at Low; at Low the visitor sees a room with its ceiling hidden in the sun and
     one with its ceiling shown without it, each within 10 % of Medium (FW-11); a lamp lights its own room and not the next one; a lamp's power draws about
-    186 on a white floor 150 cm under it; ten lamps in a row light the four nearest at Medium; no program is compiled and no shadow map drawn again while the camera
+    229 on a white floor (186 before BI-1) 150 cm under it; ten lamps in a row light the four nearest at Medium; no program is compiled and no shadow map drawn again while the camera
     moves; a lost and restored context at High gives the same picture with no console warning.
   - `lighting-bar.spec.ts` (7): the bar's place and a new home's time and date; dragging the time thumb; the arrow keys step 5 minutes and one day; Plain colour and
     High survive a reload; the time is saved on both cameras through Save to computer and Open; the place panel (latitude, longitude, zone; undo; Escape cancels what was

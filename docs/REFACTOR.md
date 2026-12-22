@@ -3534,8 +3534,12 @@ Each ruling states what it costs if wrong. The ones that amend the spec are stat
 - **L-F** procedural stars. Cost: a catalogue file.
 - **L-G** two sky modes, every feature kept: Realistic sky (default) and Plain colour. Cost: a setting.
 - **L-H** one directional light, the sun, else the moon. Cost: a second light.
-- **L-I** the hemisphere light folded into the environment map; interior fill 0.6; a night floor. Cost: constants.
-- **L-J** one slot per lamp at its sources' mean, 80 000 x power^2 x sources. Cost: constants.
+- **L-I** the hemisphere light folded into the environment map; interior fill 0.6 (0.75 since BI-1); a night floor. Cost: constants.
+- **L-J** one slot per lamp at its sources' mean, 80 000 x power^2 x sources (120 000 since BI-1). Cost: constants.
+- **BI-1** (2026-12-22, the owner's decision): lamps and rooms by day a little brighter. `LAMP_INTENSITY` 80 000 to 120 000 (lamps 1.5 times brighter) and
+  `INTERIOR_FILL` 0.6 to 0.75 (the part of the sky's light that surfaces inside a room take). Why: the owner said "in house lights might be a bit brighter it
+  feels", was served a probe with these two values and judged it "ok". Cost if wrong: rooms a little bright at noon; one constant each to turn back (`LampBudget.ts`,
+  `SkyModel.ts`). Tests that measure these values were updated with a comment citing BI-1 (`LampBudget`, `SkyModel`, `ThreeMaterials` suites).
 - **L-K** room tags by the room under the point; doors and windows lit by all lamps. Cost: the tag rules.
 - **L-L** time on both cameras, not undoable, marks the home modified. Cost: a few lines.
 - **L-M** settings in the bar and `localStorage`, not in the old preferences dialog. Cost: a move.
@@ -3705,8 +3709,8 @@ sun's map is drawn at each move) and 5.7 on SwiftShader, which counts frames whe
    and so did its furniture and the house walls facing it. Now only the rooms whose ceiling shows lose it (a `roomCovered` flag per material); FW-11 above.
 3. **Frames at Low (FW-9).** Frames tagged ALL (doors and windows) get no sun at Low in the visitor's view, even seen from outside.
 4. **The look's numbers.** M1: shadows are dark and bluish (about 7 % of the sunlit luminance; a clear-sky shadow is usually 12 to 20 % and greyer). M2: the
-   grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). Also the interior fill, the exposure, the lamp
-   power, the colour of moonlight under the white balance, and ACES against Neutral.
+   grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). The interior fill (0.75) and the lamp
+   power (120 000) were raised by ruling BI-1 above (Rulings). Also the exposure, the colour of moonlight under the white balance, and ACES against Neutral.
 5. **Which Poly Haven models are committed (M4).** The plan proposes 24 of 521 (about 40 MB; all 521 are 293 MB); until you choose they come from the asset folder
    and nothing of them is in the repository. Six packs (Shrub 01 to 04, Shrub Sorrel 01, Grass Medium 01) are rows of several plants with pale icons: leave
    them out or split them.
@@ -3958,6 +3962,24 @@ Fix-wave rulings, in plain words:
 - **FW-5** M1 to M3 and the ledger's minors are fixed in the wave. Why: each is small, and two were tests that proved nothing. Cost: a longer wave.
 - **FW-6** The wave ran on Opus. Cost: a dearer wave.
 
+**The garden look (2026-12-22, branch `garden-look`).**
+- **GL-1** (the owner's word, "in which natural landscape are all the trees identical?"; supersedes FW-3's cut-off and the rule of §4.2 that held every asset tree to a crown
+  of 0.9 times its height) No width cut-off for the Poly Haven trees: every `polyhaven#` tree of 300 cm or more is a candidate (the bushes keep their rule). The layout is
+  unchanged (pure, the same at every quality, tree margin 2.45 times its height, nearest-built-point quarter, solstice noon shadows) and now reports, for each tree, its
+  `room`: the largest crown radius for which the margin rule (twice its height and the crown from the nearest built point) and every noon shadow's rule still pass,
+  computed with the layout's own functions (`treeRoom`, `shadeReach`). At High each placed tree takes a model whose crown (half of the greater of its piece's width and
+  depth, scaled to the tree's height) is at most its room; among those that fit the tree's own `variant` picks (same home and seed, same trees); where none fits it stays
+  made in code. Why: the owner wants photo-real trees of every width, mixed, never growing into or shading the house. Cost if wrong: fewer broad trees near a small plot (they
+  stand only where there is room); a plot that leaves no room for the narrowest model keeps made-in-code trees. Below High nothing changes.
+
+**The woody option (2026-12-22, branch `garden-woody`).**
+- **GW-1** (the owner's word: "I don't need trees/shrubs in blank scene, ground with grass is enough... now I can add the trees in the project if needed"; asked, he chose
+  grass and flowers kept, trees and bushes kept as an option) The setting gains an optional third word, `<density> <seed> woody`; without it `VegetationLayout.plan` places
+  no bush and no tree (an input flag, the tufts and flowers unchanged: the same positions for the same seed) and `HomeVegetation` asks for no asset model. New homes start at
+  `normal <seed>` (grass and flowers). A home saved before this (`normal 7`) reads as grass and flowers only. The bar's vegetation group has a "Trees and bushes" checkbox under
+  the radios (writes the setting, same density and seed; disabled at None). Why: the owner's word. Cost if wrong: a bare garden (grass and flowers) until the box is ticked; a
+  home saved with trees loses them on opening (one tick brings them back, same places).
+
 **The fix wave's bench (FW-1).** High, the large home with the asset folder served, plants `normal 7` against `off 7` on the same page, three runs (the first and third
 measured on before off, the second off before on), each the median of its frames (visitor 50, aerial 15, 6 piece moves, 6 wall edits); the table gives the median of
 the three runs and, in brackets, their lowest and highest. Run on llvmpipe as above (headed Chromium under Xvfb, ANGLE on GL, viewport 1280 x 800), at the C1 commit
@@ -4001,7 +4023,7 @@ The plan's list of open questions and what Task 3 adds, none decided here:
    base's frame at Low, 1.24 and 1.30 at Medium and 1.50 and 1.49 at High (1.82 and 1.68 with the asset models): an edit lays the garden out again (about 30 ms on the large home)
    and redraws the shadow maps whole (V-I), which a still view never does. Lowering the caps moves them little (with 2 000 tufts fewer at Medium the wall edit went 1.34 to 1.30; the piece
    move 1.38 to 1.24, a difference for which no spread of runs is kept to judge by), so no cap was lowered for them. Say if an edit frame should be budgeted too.
-10. **On by default for new homes** (V-C): every new home has a normal garden; a home saved before this has none until it is turned on (gear menu, Vegetation).
+10. **On by default for new homes** (V-C, amended by GW-1): every new home has a normal garden of grass and flowers, without trees and bushes (gear menu, Vegetation, "Trees and bushes" turns them on); a home saved before the vegetation has none until it is turned on.
 11. **The house's shadows are a little softer with plants** (V-I): the sun's map holds the trees too, about 2.7 cm a texel at Medium instead of 0.7 for a 10 by 8 m house (1.3 instead
     of 0.36 at High). Say "house only" and the trees farther out cast no shadow instead.
 12. **The asset folder's trees and bushes only at High** (V-G); Low and Medium draw the ones made in code. One constant opens Medium.
@@ -4011,10 +4033,10 @@ The plan's list of open questions and what Task 3 adds, none decided here:
 15. **The plants are not furniture** (V-A): one tree cannot be moved or deleted; "New layout" reshuffles all. A "plant them as furniture" command is about a day.
 16. **Not undoable, marks the home modified** (V-B): the setting is a property, not an edit, and since the fix wave an undo no longer clears the modified mark it set
     (FW-5); say if it should be an undoable edit.
-17. **No Poly Haven tree or shrub is drawn with today's folder** (FW-3). The ruling's 0.9 times the height leaves out all five trees of 300 cm or more (0.93 by its depth,
+17. **Decided (GL-1, 2026-12-22): the trees of every width are drawn, each where its crown fits.** (Was: **No Poly Haven tree or shrub is drawn with today's folder** (FW-3). The ruling's 0.9 times the height leaves out all five trees of 300 cm or more (0.93 by its depth,
     0.94, 1.24, 1.24 and 2.59 times as wide as high), not searsia alone, and the bushes' rule of §4.2 already left out all six shrubs (one is 605 cm wide, the others
     more than twice as wide as deep). A ratio of 1.25 to 1.3 keeps four trees (searsia stays out) and needs the layout's crown radius at 0.65 times the height (a
-    margin of 2.65 times it: fewer trees again); or the shrubs' rule could allow a wider bush. Say which, or keep the made-in-code garden at High.
+    margin of 2.65 times it: fewer trees again); or the shrubs' rule could allow a wider bush. Say which, or keep the made-in-code garden at High.) The shrubs' rule is unchanged: none of today's six shrubs is drawn.
 18. **The time slider and the save prompt**: the slider's change is the cameras' `TIME`, which `HomeController` already counts as a not undoable modification (as Java
     does), so it needs no change; the bar's own `setModified(true)` after a drag is redundant and left alone.
 

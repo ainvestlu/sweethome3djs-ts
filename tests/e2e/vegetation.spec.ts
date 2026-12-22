@@ -105,8 +105,8 @@ const addBox = (x: number, y: number): Promise<unknown> => page.evaluate(`(() =>
   box.setX(${x}); box.setY(${y}); home.addPieceOfFurniture(box); })()`);
 
 /** The plants the layout gives for the home now, at `quality` (the view draws exactly these). */
-const planOf = (seed: number, density: string, quality: string): Promise<Plant[]> =>
-  page.evaluate(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), ${seed}, '${density}', '${quality}')`);
+const planOf = (seed: number, density: string, quality: string, woody = true): Promise<Plant[]> =>
+  page.evaluate(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), ${seed}, '${density}', '${quality}', ${woody})`);
 
 /** The client point of the world point (plan x, height, plan y) in the picture last drawn. */
 const project = (x: number, up: number, y: number): Promise<Point> => page.evaluate(`(() => {
@@ -164,14 +164,30 @@ const openSettings = async (): Promise<void> => {
 const vegetationRadio = (value: string): ReturnType<Page['locator']> => page.locator(`.lighting-bar-vegetation input[value="${value}"]`);
 const settingText = (): Promise<string | null> => page.evaluate(`${HOME}.getProperty(${JSON.stringify(PROPERTY)})`);
 
-test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and New layout, with the counts following (within Low\'s caps); the new home starts at Normal, not modified', async () => {
+test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and New layout, with the counts following (within Low\'s caps); the Trees and bushes box (ruling GW-1) is off for a new home and adds them; the new home starts at Normal, not modified', async () => {
   expect(await page.evaluate(`${HOME}.isModified()`), 'the default garden does not mark a new home modified').toBe(false);
-  expect(await settingText()).toMatch(/^normal [1-9][0-9]*$/);
+  expect(await settingText(), 'a new home: grass and flowers, no trees and bushes (ruling GW-1)').toMatch(/^normal [1-9][0-9]*$/);
   await page.evaluate(BUILD_HOUSE);
   await setPlants('normal 1');
   await openSettings();
   await expect(page.locator('.lighting-bar-vegetation legend')).toHaveText('Vegetation');
   await expect(vegetationRadio('normal')).toBeChecked();
+  const woodyBox = page.locator('.lighting-bar-woody');
+  await expect(page.locator('.lighting-bar-vegetation label', { has: woodyBox })).toHaveText('Trees and bushes');
+  await expect(woodyBox).not.toBeChecked();
+  await expect(woodyBox).toBeEnabled();
+  const grass = await vegetation();
+  expect([grass.tufts > 0, grass.flowers > 0, grass.bushes, grass.trees], 'grass and flowers only').toEqual([true, true, 0, 0]);
+  await woodyBox.check();
+  expect(await settingText()).toBe('normal 1 woody');
+  await expect.poll(async () => (await vegetation()).trees).toBeGreaterThan(0);
+  // the grass did not move: the grass-only plan is the woody plan's tufts and flowers, place for place, and the counts drawn are theirs
+  const grassPlan = await planOf(1, 'normal', 'low', false);
+  expect(grassPlan.length).toBeGreaterThan(0);
+  expect((await planOf(1, 'normal', 'low', true)).filter((p) => p.kind === 'tuft' || p.kind === 'flower')).toEqual(grassPlan);
+  const woodyCounts = await vegetation();
+  expect([woodyCounts.tufts, woodyCounts.flowers]).toEqual([grassPlan.filter((p) => p.kind === 'tuft').length, grassPlan.filter((p) => p.kind === 'flower').length]);
+  expect([grass.tufts, grass.flowers]).toEqual([woodyCounts.tufts, woodyCounts.flowers]);
   const normal = await vegetation();
   expect([normal.tufts, normal.flowers, normal.bushes, normal.trees].every((n) => n > 0), 'every kind grows at Low').toBe(true);
   expect(normal.tufts).toBeLessThanOrEqual(1500);
@@ -181,7 +197,7 @@ test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and Ne
   expect(normal.models).toBe('procedural');
   await vegetationRadio('dense').check();
   await expect.poll(async () => (await vegetation()).tufts).toBeGreaterThan(normal.tufts);
-  expect(await settingText()).toBe('dense 1');
+  expect(await settingText()).toBe('dense 1 woody');
   expect(await page.evaluate(`${HOME}.isModified()`)).toBe(true);
   await vegetationRadio('sparse').check();
   await expect.poll(async () => total(await vegetation())).toBeLessThan(total(normal));
@@ -196,25 +212,27 @@ test('S2: the bar\'s Vegetation group sets None, Sparse, Normal and Dense and Ne
   const first = await firstTuft(1);
   const layouts = (await vegetation()).layouts;
   await page.locator('.lighting-bar-new-layout').click();
-  await expect.poll(() => settingText()).toMatch(/^dense (?!1$)[1-9][0-9]*$/);
+  await expect.poll(() => settingText()).toMatch(/^dense (?!1 )[1-9][0-9]* woody$/);
   await expect.poll(async () => (await vegetation()).layouts).toBeGreaterThan(layouts);
   const seed = Number((await settingText())?.split(' ')[1]);
   expect(await firstTuft(seed), 'the first tuft moved with the seed').not.toEqual(first);
   // None: nothing is drawn, the seed is kept, the button is off
   await vegetationRadio('off').check();
   await expect.poll(async () => total(await vegetation())).toBe(0);
-  expect(await settingText()).toBe(`off ${seed}`);
+  expect(await settingText()).toBe(`off ${seed} woody`);
+  await expect(woodyBox).toBeDisabled();
   await expect(page.locator('.lighting-bar-new-layout')).toBeDisabled();
   await vegetationRadio('normal').check();
   await expect.poll(async () => total(await vegetation())).toBeGreaterThan(0);
-  expect(await settingText()).toBe(`normal ${seed}`);
+  expect(await settingText()).toBe(`normal ${seed} woody`);
+  await expect(woodyBox).toBeEnabled();
   await page.keyboard.press('Escape');
 });
 
 test('S5: a pick passes through the plants: over a bush the aerial pick answers the ground and a click with 3D editing on selects nothing (one on the wall behind the plants selects it); over a tree it answers the box behind it', async () => {
   await clearHome();
   await page.evaluate(BUILD_HOUSE);
-  await setPlants('dense 3');
+  await setPlants('dense 3 woody');
   const plan = await planOf(3, 'dense', 'low');
   const bush = plan.find((p) => p.kind === 'bush');
   const tree = plan.filter((p) => p.kind === 'tree').sort((a, b) => b.height - a.height)[0];
@@ -236,7 +254,7 @@ test('S5: a pick passes through the plants: over a bush the aerial pick answers 
   await setPlants('off 3');
   const withoutBush = (await read([onBush])).values[0];
   expect(Math.abs(withBush - withoutBush), `the bush is drawn at the probed pixel (${withBush.toFixed(1)} with, ${withoutBush.toFixed(1)} without)`).toBeGreaterThan(8);
-  await setPlants('dense 3');
+  await setPlants('dense 3 woody');
   // a click selects in the 3D view only with 3D editing on (ruling M2 of the final review): the preference is saved by the editor to the server's data folder,
   // which the next spec would read, so the save is answered here, not made, and the preference is put back after
   const SAVE = /writeData\.php\?path=userPreferences\.json/;
@@ -272,7 +290,7 @@ test('S5: a pick passes through the plants: over a bush the aerial pick answers 
   await setPlants('off 3');
   const withoutTree = (await read([body])).values[0];
   expect(Math.abs(withTree - withoutTree), `the tree is drawn at the probed pixel (${withTree.toFixed(1)} with, ${withoutTree.toFixed(1)} without)`).toBeGreaterThan(8);
-  await setPlants('dense 3');
+  await setPlants('dense 3 woody');
 });
 
 test('S5: at Medium a tree\'s shadow is at least 30 % darker than the ground 300 cm aside, at Low the two are within 5 %, and a piece added in the shadow leaves it as it was', async () => {
@@ -306,7 +324,7 @@ test('S5: at Medium a tree\'s shadow is at least 30 % darker than the ground 300
     plan = candidates;
   }
   if (tree === undefined) throw new Error('no seed of 1 to 40 gives a broadleaf tree with a clear shadow in the built area');
-  await setPlants(`dense ${seed}`);
+  await setPlants(`dense ${seed} woody`);
   const middle = reach(tree, 0.55);
   await setCamera(page, 'top', middle.x, middle.y + 1587, 2000, Math.PI, 0.9);
   const points = async (): Promise<Point[]> => Promise.all([...FRACTIONS.map((f) => reach(tree, f)), ...FRACTIONS.map((f) => reach(tree, f, 300))].map((p) => project(p.x, 0, p.y)));
@@ -386,7 +404,7 @@ test('S5, FW-2: at a grazing sun (Madrid, 21 June, 21:00, about 6° up) at Mediu
   for (const i of [0, 1, 2]) {
     expect(off[i], `plants off: the house's shadow ${DISTANCES[i]} cm away (${off[i].toFixed(1)}) against the ground aside (${off[i + 3].toFixed(1)})`).toBeLessThan(0.9 * off[i + 3]);
   }
-  await setPlants(`normal ${seed}`);
+  await setPlants(`normal ${seed} woody`);
   await setCamera(page, 'top', middle.x, middle.y + 2000, 2600, Math.PI, 0.9);
   const on = (await read(points)).values;
   for (const i of [0, 1, 2]) {
@@ -407,7 +425,7 @@ test('S7: the plants add at most 9 draw calls at Medium and 6 at Low, 10 camera 
   const added = async (): Promise<number> => {
     await setPlants('off 5');
     const without = await calls();
-    await setPlants('dense 5');
+    await setPlants('dense 5 woody');
     return (await calls()) - without;
   };
   await setQuality('medium');
@@ -436,7 +454,7 @@ test('S7: the plants add at most 9 draw calls at Medium and 6 at Low, 10 camera 
       home.addRoom(new Room([[x + 20, y + 20], [x + 380, y + 20], [x + 380, y + 380], [x + 20, y + 380]]));
     }
   })()`);
-  const counts = await setPlants('normal 9');
+  const counts = await setPlants('normal 9 woody');
   expect(total(counts), 'plants around the large home').toBeGreaterThan(0);
   expect(counts.layoutMs, 'the last layout took (ms)').toBeLessThan(1000);
 });
@@ -464,7 +482,7 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
     await setSkyClock(page, day, place);
     await setPlants('off 11');
     const bare = (await read([], FLOOR)).lum;
-    await setPlants('dense 11');
+    await setPlants('dense 11 woody');
     await expect.poll(async () => total(await vegetation())).toBeGreaterThan(0);
     await nextFrames(page);
     const planted = (await read([], FLOOR)).lum;
@@ -482,7 +500,7 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
     const gap = (x, y) => Math.min(...input.built.map((poly) => inside(x, y, poly) ? 0 : Math.min(...poly.map((p, i) => edge(x, y, p, poly[(i + 1) % poly.length])))));
     const found = [];
     for (const kind of ['tree', 'bush']) for (const seed of [11, 12]) for (const density of ['dense']) for (const q of ['medium'])
-      for (const p of VegetationLayout.plan(input, seed, density, q)) {
+      for (const p of VegetationLayout.plan(input, seed, density, q, true)) {
         if (p.kind !== kind) continue;
         const from = nearest(p.x, p.y);
         const dx = p.x - from[0], dy = p.y - from[1], l = Math.hypot(dx, dy);
@@ -496,7 +514,7 @@ test('S3.5, V16: a bioclimatic home (49.6 N, solar noon): the floor lit through 
     environment.setGroundTexture(new HomeTexture(textures.find((t) => t.getName() === 'Small bricks'))); })()`);
   await setPlants('off 11');
   const hardBare = (await read([])).digest;
-  await page.evaluate(`${HOME}.setProperty(${JSON.stringify(PROPERTY)}, 'dense 11')`);
+  await page.evaluate(`${HOME}.setProperty(${JSON.stringify(PROPERTY)}, 'dense 11 woody')`);
   await nextFrames(page);
   const hardPlanted = (await read([])).digest;
   expect(total(await vegetation()), 'a hard ground grows nothing').toBe(0);
@@ -539,7 +557,7 @@ test('S4.2, V22, FW-1: with a catalogue of trees and bushes served (the editor-c
     await expect.poll(() => second.evaluate(`window.application.getUserPreferences().getFurnitureCatalog().getPieceOfFurnitureWithId('polyhaven#fake_tree') !== null`), 'the fixture catalogue is read').toBe(true);
     // ruling V13: this home writes its own setting and has the Grass ground, as the shared page's tests do
     await expect.poll(() => second.evaluate(`(() => { const t = ${HOME}.getEnvironment().getGroundTexture(); return t === null ? null : t.getCatalogId(); })()`), 'the Grass ground of a new home').toBe('polyhaven#leafy_grass');
-    await second.evaluate(`${HOME}.setProperty(${JSON.stringify(PROPERTY)}, 'normal 7')`);
+    await second.evaluate(`${HOME}.setProperty(${JSON.stringify(PROPERTY)}, 'normal 7 woody')`);
     await quality('medium');
     await expect.poll(async () => ((await info()).vegetation?.trees ?? 0), 'trees at Medium').toBeGreaterThan(0);
     expect((await info()).vegetation?.models).toBe('procedural');
@@ -551,7 +569,7 @@ test('S4.2, V22, FW-1: with a catalogue of trees and bushes served (the editor-c
     expect(leaves.length, 'the leafy model is requested at High').toBeGreaterThan(0);
     // FW-1: the trees are the two fixture trees sorted by id (the leafy one first): this seed places the leafy one, whose two transparent parts are drawn as
     // alpha-tested cut-outs on clones of their materials (before the fix they went into the transparent list, whose sort threw on every frame: the view froze)
-    const trees = await second.evaluate<Plant[]>(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), 7, 'normal', 'high')`);
+    const trees = await second.evaluate<Plant[]>(`VegetationLayout.plan(VegetationLayout.inputOf(${HOME}), 7, 'normal', 'high', true)`);
     expect(trees.filter((p) => p.kind === 'tree' && p.variant < 0.5).length, 'leafy trees placed at seed 7').toBeGreaterThan(0);
     // the view keeps drawing: frames asked after the models arrived are drawn whole (a frozen view stays at the sky's 3 calls, ruling FW-1)
     await second.evaluate(`(() => { const c = ${HOME}.getTopCamera(); c.setYaw(c.getYaw() + 0.3); ${HOME}.setCamera(c); })()`);
@@ -584,7 +602,7 @@ test('S2, S6: the setting is saved with the home and read again by the radios an
   try {
     await clearHome();
     await page.evaluate(BUILD_HOUSE);
-    await setPlants('dense 7');
+    await setPlants('dense 7 woody');
     const made = await vegetation();
     expect(total(made)).toBeGreaterThan(0);
     // stored on the server (Save asks for the name); a home made before the vegetation is the bb90e71 fixture put there
@@ -602,10 +620,11 @@ test('S2, S6: the setting is saved with the home and read again by the radios an
       await nextFrames(page);
     };
     await openServerHome(saved);
-    expect(await settingText()).toBe('dense 7');
+    expect(await settingText()).toBe('dense 7 woody');
     await expect.poll(async () => total(await vegetation())).toBe(total(made));
     await openSettings();
     await expect(vegetationRadio('dense')).toBeChecked();
+    await expect(page.locator('.lighting-bar-woody'), 'a reopened home keeps its trees and bushes').toBeChecked();
     expect(await page.evaluate(`${HOME}.isModified()`), 'opened, not modified').toBe(false);
     await openServerHome(old);
     expect(await settingText(), 'an old home has no setting').toBeNull();
