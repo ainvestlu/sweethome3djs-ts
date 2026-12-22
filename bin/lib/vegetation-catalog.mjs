@@ -1,17 +1,19 @@
-// bin/lib/vegetation-catalog.mjs: builds the vegetation catalogue (the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, section 10, ruling
-// L-Q) into an asset folder, from the converted Poly Haven catalogue and the committed list sh3djs/resources/vegetation-list.json. The models stay outside the
-// repository: bin/dev-serve --assets <out> serves what this writes (docs/INSTALL.md).
+// bin/lib/vegetation-catalog.mjs: writes the committed Poly Haven catalogue, assets/polyhaven/ (the assets-in-repo brief, ruling AR-1; the lighting design,
+// docs/superpowers/specs/2026-12-21-lighting-design.md, section 10, ruling L-Q), from the output of the converter that makes the Poly Haven models (not part of this
+// repository) and the committed list sh3djs/resources/vegetation-list.json. The folder is ONE catalogue: the 24 listed pieces carry the list's category ("Trees",
+// "Shrubs and hedges", "Plants"), every other piece its own, and no id is twice in it (two catalogues with the same id load only the first, which hid the trees once).
+// bin/dev-serve serves the folder as assets/polyhaven (docs/INSTALL.md, "Garden models").
 //
 // Usage: node bin/lib/vegetation-catalog.mjs --catalogue <dir> --out <dir> [--list <file>]
-//   --catalogue <dir>  the converted catalogue: <dir>/PolyHavenCatalog.json (a furniture catalogue whose pieces have the ids polyhaven#<id>), <dir>/models/<id>.zip,
-//                      <dir>/icons/<id>.png
-//   --out <dir>        the asset folder: <dir>/vegetation/ is written again (VegetationCatalog.json, models/, icons/); nothing else of <dir> is touched
+//   --catalogue <dir>  the converter's output: <dir>/PolyHavenCatalog.json (a furniture catalogue whose pieces have the ids polyhaven#<id>), <dir>/models/<id>.zip,
+//                      <dir>/icons/<id>.png (anything else in <dir> is ignored)
+//   --out <dir>        the folder written (assets/polyhaven): PolyHavenCatalog.json, models/ and icons/ are written again; nothing else of <dir> is touched
 //   --list <file>      the list of ids by category (default: sh3djs/resources/vegetation-list.json)
-// VegetationCatalog.json holds the listed pieces only, in the order of the list, numbered from 1: every key of the piece as the catalogue has it, its id kept, its
-// category the list's, its model assets/vegetation/models/<id>.zip!/<entry> and its icon assets/vegetation/icons/<id>.png (paths read from the page's own folder).
-// Exit 1 naming every listed id that is missing (from the catalogue, or its model or icon file), an id listed twice, a category other than the three, or a name that
-// is not a plain id; nothing is written then. Exit 2 on bad arguments.
-// The catalogue's files are downloaded data: they are read as data and copied, never run; only plain ids ([a-z0-9_]) name files.
+// PolyHavenCatalog.json holds every piece in the converter's order, numbered from 1: every key of the piece as the converter has it and its id kept; the category is
+// the list's for a listed piece; the model is assets/polyhaven/models/<id>.zip!/<entry> and the icon assets/polyhaven/icons/<id>.png (paths read from the page's own folder).
+// Exit 1 naming every problem of the data (an id twice in the catalogue or in the list, a listed id that is not in the catalogue, a model or icon file that is missing,
+// a category other than the three, a name that is not a plain id, a model entry that is not a plain file name); nothing is written then. Exit 2 on bad arguments.
+// The converter's files are data: they are read and copied, never run; only plain ids ([A-Za-z0-9_]) name files.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +21,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DEFAULT_LIST = path.join(ROOT, 'sh3djs', 'resources', 'vegetation-list.json');
 export const CATEGORIES = ['Trees', 'Shrubs and hedges', 'Plants'];
-const PLAIN_ID = /^[a-z0-9_]+$/;
+const PLAIN_ID = /^[A-Za-z0-9_]+$/;
+const PREFIX = 'polyhaven#';
+/** Where the page serves the folder, from the page's own folder. */
+const SERVED = 'assets/polyhaven';
 
 function usage(message) {
   console.error(`vegetation-catalog: ${message}\nusage: node bin/lib/vegetation-catalog.mjs --catalogue <dir> --out <dir> [--list <file>]`);
@@ -38,7 +43,7 @@ function parseArguments(args) {
   return { catalogue: options.catalogue, out: options.out, list: options.list ?? DEFAULT_LIST };
 }
 
-/** The pieces of a furniture catalogue's JSON: index -> {key: value} of its keys ending with #<index>. */
+/** The pieces of a furniture catalogue's JSON, in the order of their numbers: [{key: value}] of the keys ending with #<number>. */
 function piecesOf(document) {
   const pieces = new Map();
   for (const [key, value] of Object.entries(document)) {
@@ -48,73 +53,98 @@ function piecesOf(document) {
       pieces.get(match[2])[match[1]] = value;
     }
   }
-  return pieces;
+  return [...pieces.entries()].sort((a, b) => Number(a[0]) - Number(b[0])).map(([, piece]) => piece);
+}
+
+/** The real path of <target>, which may not exist yet: its nearest existing ancestor made real, the rest appended. */
+function realPathOf(target) {
+  const absolute = path.resolve(target);
+  const rest = [];
+  let existing = absolute;
+  while (!fs.existsSync(existing)) {
+    rest.unshift(path.basename(existing));
+    existing = path.dirname(existing);
+  }
+  return path.join(fs.realpathSync(existing), ...rest);
 }
 
 function main() {
   const { catalogue, out, list } = parseArguments(process.argv.slice(2));
+  // the tool deletes <out>/models and <out>/icons before copying: never when they could be the converter's own files
+  const [from, to] = [realPathOf(catalogue), realPathOf(out)];
+  const overlap = (a, b) => a === b || a.startsWith(b + path.sep) || b.startsWith(a + path.sep);
+  // the two folders that are emptied are compared too: <out>/models or <out>/icons may be a link into the catalogue
+  const emptied = ['models', 'icons'].flatMap((name) => ['models', 'icons'].map((other) => [realPathOf(path.join(catalogue, name)), realPathOf(path.join(out, other))]));
+  if (overlap(from, to) || emptied.some(([source, target]) => overlap(source, target))) {
+    usage(`--out ${out} and --catalogue ${catalogue} must be two separate folders (neither inside the other)`);
+  }
   const listed = JSON.parse(fs.readFileSync(list, 'utf8')).categories;
   const source = JSON.parse(fs.readFileSync(path.join(catalogue, 'PolyHavenCatalog.json'), 'utf8'));
-  const byId = new Map([...piecesOf(source).values()].map((piece) => [piece.id, piece]));
   const problems = [];
-  const chosen = [];
-  const seen = new Set();
+  const categoryOf = new Map();
   for (const [category, ids] of Object.entries(listed)) {
     if (!CATEGORIES.includes(category)) problems.push(`category ${category} is not one of ${CATEGORIES.join(', ')}`);
     for (const id of ids) {
-      if (!PLAIN_ID.test(id)) {
-        problems.push(`${id} is not a plain id`);
-        continue;
-      }
-      if (seen.has(id)) problems.push(`${id} is listed twice`);
-      seen.add(id);
-      const piece = byId.get(`polyhaven#${id}`);
-      const model = path.join(catalogue, 'models', `${id}.zip`);
-      const icon = path.join(catalogue, 'icons', `${id}.png`);
-      if (piece === undefined) {
-        problems.push(`${id} is not in ${path.join(catalogue, 'PolyHavenCatalog.json')}`);
-      } else if (!fs.existsSync(model) || !fs.existsSync(icon)) {
-        problems.push(`${id}: ${!fs.existsSync(model) ? model : icon} is missing`);
-      } else {
-        // the entry of the model in its zip (model.obj in the converted catalogue)
-        const entry = String(piece.model).split('!/').pop();
-        if (!/^[A-Za-z0-9_.-]+$/.test(entry)) {
-          problems.push(`${id}: its model entry ${entry} is not a plain file name`);
-        } else {
-          chosen.push({ id, category, piece, model, icon, entry });
-        }
-      }
+      if (!PLAIN_ID.test(id)) problems.push(`${id} is not a plain id`);
+      else if (categoryOf.has(id)) problems.push(`${id} is listed twice`);
+      else categoryOf.set(id, category);
     }
+  }
+  const chosen = [];
+  const seen = new Set();
+  for (const piece of piecesOf(source)) {
+    const full = String(piece.id);
+    const id = full.startsWith(PREFIX) ? full.slice(PREFIX.length) : full;
+    if (!full.startsWith(PREFIX) || !PLAIN_ID.test(id)) {
+      problems.push(`${full} is not ${PREFIX} and a plain id`);
+      continue;
+    }
+    if (seen.has(id)) {
+      problems.push(`${id} is twice in the catalogue`);
+      continue;
+    }
+    seen.add(id);
+    const model = path.join(catalogue, 'models', `${id}.zip`);
+    const icon = path.join(catalogue, 'icons', `${id}.png`);
+    // the entry of the model in its zip (model.obj in the converted catalogue)
+    const entry = String(piece.model).split('!/').pop();
+    if (!fs.existsSync(model) || !fs.existsSync(icon)) {
+      problems.push(`${id}: ${!fs.existsSync(model) ? model : icon} is missing`);
+    } else if (!/^[A-Za-z0-9_.-]+$/.test(entry) || entry.startsWith('.')) {
+      problems.push(`${id}: its model entry ${entry} is not a plain file name`);
+    } else {
+      chosen.push({ id, piece, model, icon, entry });
+    }
+  }
+  for (const id of categoryOf.keys()) {
+    if (!seen.has(id)) problems.push(`${id} is not in ${path.join(catalogue, 'PolyHavenCatalog.json')}`);
   }
   if (problems.length > 0) {
     console.error(`vegetation-catalog: ${problems.join('\n')}`);
     process.exit(1);
   }
-  const document = {
-    provider: source.provider,
-    version: source.version,
-    name: 'Poly Haven vegetation',
-    description: 'Trees, shrubs and plants from Poly Haven (CC0), chosen in sh3djs/resources/vegetation-list.json',
-    id: 'PolyHaven#Vegetation',
-    license: source.license,
-  };
-  const vegetation = path.join(out, 'vegetation');
-  fs.rmSync(vegetation, { recursive: true, force: true });
-  fs.mkdirSync(path.join(vegetation, 'models'), { recursive: true });
-  fs.mkdirSync(path.join(vegetation, 'icons'), { recursive: true });
-  chosen.forEach(({ id, category, piece, model, icon, entry }, i) => {
+  const document = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (!/#\d+$/.test(key)) document[key] = value;
+  }
+  fs.mkdirSync(out, { recursive: true });
+  fs.rmSync(path.join(out, 'models'), { recursive: true, force: true });
+  fs.rmSync(path.join(out, 'icons'), { recursive: true, force: true });
+  fs.mkdirSync(path.join(out, 'models'));
+  fs.mkdirSync(path.join(out, 'icons'));
+  chosen.forEach(({ id, piece, model, icon, entry }, i) => {
     const index = i + 1;
     for (const key of Object.keys(piece)) {
       document[`${key}#${index}`] = piece[key];
     }
-    document[`category#${index}`] = category;
-    document[`model#${index}`] = `assets/vegetation/models/${id}.zip!/${entry}`;
-    document[`icon#${index}`] = `assets/vegetation/icons/${id}.png`;
-    fs.copyFileSync(model, path.join(vegetation, 'models', `${id}.zip`));
-    fs.copyFileSync(icon, path.join(vegetation, 'icons', `${id}.png`));
+    document[`category#${index}`] = categoryOf.get(id) ?? piece.category;
+    document[`model#${index}`] = `${SERVED}/models/${id}.zip!/${entry}`;
+    document[`icon#${index}`] = `${SERVED}/icons/${id}.png`;
+    fs.copyFileSync(model, path.join(out, 'models', `${id}.zip`));
+    fs.copyFileSync(icon, path.join(out, 'icons', `${id}.png`));
   });
-  fs.writeFileSync(path.join(vegetation, 'VegetationCatalog.json'), `${JSON.stringify(document, null, 2)}\n`);
-  console.log(`vegetation-catalog: ${chosen.length} pieces into ${vegetation}`);
+  fs.writeFileSync(path.join(out, 'PolyHavenCatalog.json'), `${JSON.stringify(document, null, 2)}\n`);
+  console.log(`vegetation-catalog: ${chosen.length} pieces into ${out}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

@@ -2,8 +2,8 @@
 // The dev page's bootstrap (it was an inline script of index.html): reads the application's configuration from the
 // <script type="application/json" id="editor-config"> element, which the browser does not execute. Its "mode" is "server"
 // (homes saved by the PHP scripts of this folder) or "local-file" (no server URL: Open and Save as work on files). Its optional "furnitureCatalogs" lists more
-// furniture catalogues (paths from this page's folder: bin/dev-serve --assets registers the vegetation catalogue of an asset folder there), loaded after the
-// default one and the garden catalogue; the natural ground textures come after the default textures (the lighting design, section 10).
+// furniture catalogues (paths from this page's folder: bin/dev-serve registers the committed Poly Haven catalogue, assets/polyhaven/PolyHavenCatalog.json, there unless
+// --no-polyhaven), loaded after the default one and the garden catalogue (so the trees, shrubs and plants it carries under those categories are the only copy of their ids); the natural ground textures come after the default textures (the lighting design, section 10).
 var application;
 (function() {
   var urlBase = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);

@@ -279,11 +279,11 @@ moves sun, moon, sky, light and shadows live (one update per animation frame). N
 - **New homes** get the Grass texture as ground texture (`SweetHome3DJSApplication.createHome`); existing homes keep their ground.
 - **Garden catalogue:** a committed furniture catalogue `sh3djs/resources/GardenCatalog.json` with a Hedge made in the repo (an OBJ box
   100 × 60 × 120 cm with a rounded top, the catalogue's box-tree texture, resizable, category "Shrubs and hedges").
-- **Vegetation from Poly Haven:** the models stay outside the repository (293 MB for all 521). A committed list,
-  `sh3djs/resources/vegetation-list.json`, names the chosen ids and their category ("Trees", "Shrubs and hedges", "Plants"); a tool
-  builds `VegetationCatalog.json` with the zips and icons into an asset folder from `<asset folder>/catalogue/`; `bin/dev-serve
-  --assets <dir>` serves it under `assets/` and registers the catalogue. Without `--assets` nothing of it is served or asked for. Which
-  models go into the repository is the owner's decision.
+- **Vegetation from Poly Haven:** (as designed on 2026-12-21 the models stayed outside the repository behind `bin/dev-serve --assets`; the owner decided on
+  2026-12-22, AR-1, that all 521 are committed.) The 521 converted models are in the repository, `assets/polyhaven/` (about 297 MB), one catalogue
+  `PolyHavenCatalog.json` with `models/` and `icons/`. A committed list, `sh3djs/resources/vegetation-list.json`, names the chosen ids and their category ("Trees",
+  "Shrubs and hedges", "Plants"), which those 24 pieces carry in the catalogue (every other piece keeps its own, so no id is twice); a tool, `bin/lib/vegetation-catalog.mjs`,
+  writes the folder from the converter's output; `bin/dev-serve` serves it as `assets/polyhaven` and registers the catalogue unless `--no-polyhaven`.
 
 ## 11. Speed
 
@@ -321,7 +321,7 @@ stars), recorded pictures check the rest.
 - **L-N** The light colour scales sun, moon and lamps (/0xD0); the ceiling light colour is not used. Cost if wrong: per-room fills.
 - **L-O** New homes: Java's `midday()` already gives 12:00 at the plot today; the grass ground set by the page's `createHome`.
 - **L-P** Natural textures in their own catalogue file, 1024 px colour, 512 px normal and roughness. Cost if wrong: re-export.
-- **L-Q** Poly Haven vegetation outside the repository behind `--assets`; the hedge in the repository. Cost if wrong: copy files in.
+- **L-Q** Poly Haven vegetation outside the repository behind `--assets`; the hedge in the repository. Cost if wrong: copy files in. (Superseded by AR-1, 2026-12-22: all 521 models are committed.)
 - **L-R** Binary-alpha textures are cutouts. Cost if wrong: a threshold.
 - **L-S** Auto quality by renderer, cores and a 12-frame probe. Cost if wrong: thresholds.
 - **L-T** Low draws at pixel ratio 1. Cost if wrong: one line.

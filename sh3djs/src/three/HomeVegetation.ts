@@ -16,9 +16,9 @@ class HomeVegetation {
     /** The group of the plants, added to the view's scene by {@link HomeLighting#configure}. */
     public readonly group: ThreeTypes.Group = new Three.Group();
     private readonly home: Home;
-    /** The catalogue the models of the asset folder are found in (section 4.2). */
+    /** The catalogue the models of the Poly Haven catalogue are found in (section 4.2). */
     private readonly furnitureCatalog: FurnitureCatalog | null;
-    /** The trees and bushes of the catalogue the asset folder's rules keep; <code>null</code> when the catalogue changed since they were read. */
+    /** The trees and bushes of the catalogue the Poly Haven rules keep; <code>null</code> when the catalogue changed since they were read. */
     private assetPieces: {trees: CatalogPieceOfFurniture[]; bushes: CatalogPieceOfFurniture[]} | null = null;
     /** The models asked for, by catalogue id: the one of a materials' lifetime. */
     private assetModels: Record<string, HomeVegetation.AssetModel> = {};
@@ -30,7 +30,7 @@ class HomeVegetation {
     private repaint: () => void = (): void => {};
     private sides: {double: ThreeTypes.MeshStandardMaterial; front: ThreeTypes.MeshStandardMaterial} | null = null;
     /**
-     * The meshes drawn, each with whether it casts (the bushes and the trees) and, for a model of the asset folder, the mesh of the model's own scene it follows, the
+     * The meshes drawn, each with whether it casts (the bushes and the trees) and, for a model of the Poly Haven catalogue, the mesh of the model's own scene it follows, the
      * material of that mesh its own material is a clone of, and whether the clone is a cut-out (the vegetation fix wave, ruling FW-1).
      */
     private meshes: HomeVegetation.Drawn[] = [];
@@ -198,7 +198,7 @@ class HomeVegetation {
         for (const entry of this.meshes) {
             const source = entry.source;
             if (source != null) {
-                // a model of the asset folder follows its source mesh: a texture loaded later swaps the pooled material (a new clone is made of it), and the materials say
+                // a model of the Poly Haven catalogue follows its source mesh: a texture loaded later swaps the pooled material (a new clone is made of it), and the materials say
                 // whether the mesh casts; a cut-out casts too, as ThreeMaterials' cut-outs do
                 entry.mesh.geometry = source.geometry;
                 HomeVegetation.follow(entry, source);
@@ -304,7 +304,7 @@ class HomeVegetation {
         this.group.updateMatrixWorld(true);
     }
 
-    /** Makes one instanced mesh for each mesh of <code>model</code> (a model of the asset folder), its instances the <code>list</code> of placements that chose it (section 4.2). */
+    /** Makes one instanced mesh for each mesh of <code>model</code> (a model of the Poly Haven catalogue), its instances the <code>list</code> of placements that chose it (section 4.2). */
     private buildModel(model: HomeVegetation.AssetModel, list: VegetationLayout.Placement[]): void {
         const place = new Three.Matrix4();
         const matrix = new Three.Matrix4();
@@ -421,7 +421,7 @@ class HomeVegetation {
         model.state = model.parts.length > 0 ? "ready" : "failed";
     }
 
-    /** Frees the scenes of the models of the asset folder and forgets them (they are asked for again when High needs them). */
+    /** Frees the scenes of the models of the Poly Haven catalogue and forgets them (they are asked for again when High needs them). */
     private disposeAssets(): void {
         for (const id of Object.keys(this.assetModels)) {
             const scene = this.assetModels[id].scene;
@@ -595,7 +595,7 @@ namespace HomeVegetation {
         return clone;
     }
 
-    /** A model of the asset folder as the vegetation holds it. */
+    /** A model of the Poly Haven catalogue as the vegetation holds it. */
     export interface AssetModel {
         state: "loading" | "ready" | "failed";
         /** The model's scene (the view's materials), freed with the vegetation. */

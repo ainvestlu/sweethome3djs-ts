@@ -5,7 +5,8 @@
 # files are not copied) into a temporary directory under ${TMPDIR:-/tmp}, runs bin/build there, and compares
 # sh3djs/dist of that copy with the one in the working tree. So during development it tells you
 # whether the output you are about to commit matches your sources; on a clean tree that is the same as checking HEAD.
-# node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools.
+# node_modules/ is shared with the repo (a symlink): the check is about sources -> output, not about tools. So is assets/polyhaven/ (the committed Poly Haven
+# models, 297 MB): it is left out of the copy, which is in RAM, and linked.
 # It also fails when the tree tracks any *.java, *.jar or build.xml file: the core is TypeScript, there is no Java or Ant.
 # The one exception: the originals of the ported upstream JUnit tests, tests/unit/upstream-junit/*.java, kept for reference
 # (docs/FORK.md, "Upstream JUnit tests"); nothing compiles or runs them. Exactly 10 .java files and resources/homeTest.xml, pinned
@@ -61,8 +62,12 @@ COPY="$(mktemp -d "${TMPDIR:-/tmp}/render-check.XXXXXX")"
 trap 'rm -rf "$COPY"' EXIT
 
 # Tracked files as they are in the working tree (a tracked file deleted from it is skipped)
-git ls-files -z | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar -xf - -C "$COPY" || true
+# assets/polyhaven/ (the 521 Poly Haven models, 297 MB of binaries, ruling AR-1) is NOT copied: /tmp is a RAM disk and only the two unit suites that check the committed catalogue
+# (vegetation-catalog, dev-config) read it, so it is linked, like node_modules, and they see the working tree's folder. Nothing writes there: a test that wrote under
+# <copy>/assets/polyhaven would write into the real working tree.
+git ls-files -z -- . ':(exclude)assets/polyhaven' | tar --null -T - --ignore-failed-read -cf - 2> /dev/null | tar -xf - -C "$COPY" || true
 [ -e "$ROOT/node_modules" ] && ln -s "$ROOT/node_modules" "$COPY/node_modules"
+if [ -d "$ROOT/assets/polyhaven" ]; then mkdir -p "$COPY/assets" && ln -s "$ROOT/assets/polyhaven" "$COPY/assets/polyhaven"; fi
 
 # No Java, JAR or Ant file may come back (names in the copy, which is the working tree's tracked files)
 # (-z and core.quotePath=false: a non-ASCII name is listed as it is, not as "\303\221.java"; grep's exit 1 = no match is fine, 2 = error)

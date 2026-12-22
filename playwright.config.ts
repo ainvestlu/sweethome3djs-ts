@@ -42,7 +42,7 @@ export default defineConfig({
     },
   }],
   webServer: {
-    command: `bin/dev-serve --port ${PORT}`,
+    command: `bin/dev-serve --port ${PORT} --no-polyhaven`,
     cwd: __dirname,
     env: { RENDER_DEV_DIR: RUN_DIR },
     url: `http://127.0.0.1:${PORT}/`,

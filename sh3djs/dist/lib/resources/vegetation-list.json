@@ -1,5 +1,5 @@
 {
-  "description": "The Poly Haven models of the vegetation catalogue, by category: bin/lib/vegetation-catalog.mjs builds it into an asset folder from the converted Poly Haven catalogue (docs/INSTALL.md). Left out: fir_tree_01, pine_tree_01, fir_sapling_medium, pine_sapling_medium (scenes of several trees, 15-24 m wide), trunks and stumps.",
+  "description": "The Poly Haven models of the vegetation catalogue, by category: these 24 ids carry these categories in the committed catalogue assets/polyhaven/, which bin/lib/vegetation-catalog.mjs writes from the converter's output (docs/INSTALL.md). Left out: fir_tree_01, pine_tree_01, fir_sapling_medium, pine_sapling_medium (scenes of several trees, 15-24 m wide), trunks and stumps.",
   "categories": {
     "Trees": ["jacaranda_tree", "island_tree_01", "island_tree_02", "island_tree_03", "tree_small_02", "searsia_lucida", "searsia_burchellii",
       "quiver_tree_01", "othonna_cerarioides", "fir_sapling", "pine_sapling_small"],

@@ -3711,8 +3711,8 @@ sun's map is drawn at each move) and 5.7 on SwiftShader, which counts frames whe
 4. **The look's numbers.** M1: shadows are dark and bluish (about 7 % of the sunlit luminance; a clear-sky shadow is usually 12 to 20 % and greyer). M2: the
    grass looks wet at a low sun or the moon (the roughness map averages 0.69 against 0.85 for plain materials). The interior fill (0.75) and the lamp
    power (120 000) were raised by ruling BI-1 above (Rulings). Also the exposure, the colour of moonlight under the white balance, and ACES against Neutral.
-5. **Which Poly Haven models are committed (M4).** The plan proposes 24 of 521 (about 40 MB; all 521 are 293 MB); until you choose they come from the asset folder
-   and nothing of them is in the repository. Six packs (Shrub 01 to 04, Shrub Sorrel 01, Grass Medium 01) are rows of several plants with pale icons: leave
+5. **Which Poly Haven models are committed (M4).** Answered by AR-1 (2026-12-22): all 521, in `assets/polyhaven/` (`docs/INSTALL.md`, "Garden models"). The plan had proposed
+   24 of 521 (about 40 MB; all 521 are 293 MB), kept outside the repository until you chose. Six packs (Shrub 01 to 04, Shrub Sorrel 01, Grass Medium 01) are rows of several plants with pale icons: leave
    them out or split them.
 6. **Bloom** is left out (L-B); about a day at High if wanted.
 7. **Open-plan rooms** drawn as two rooms with no wall between do not share their lamps (§7): draw them as one room.
@@ -4016,8 +4016,7 @@ The plan's list of open questions and what Task 3 adds, none decided here:
    1.32 visitor and 1.08 aerial with the asset trees against 1.30 and 0.98 made in code (the bench above); on a real card unmeasured. Today no asset model is drawn at all
    (item 17).
 6. **Plants and the lamps' shadows** (V19): at High the casting plants are also drawn into the lamps' cube maps, 32 more draw calls when those maps redraw.
-7. **The asset models' look**: the trees and bushes among the 24 Poly Haven pieces are drawn as the catalogue shows them at the placement's height; their licence and which are committed
-   are the lighting's open questions ("Lighting", "For the owner").
+7. **The asset models' look**: the trees and bushes among the 24 Poly Haven pieces are drawn as the catalogue shows them at the placement's height; their licence is CC0 and all 521 models are committed (AR-1).
 8. **No wind, no seasons, no leaf fall**: V-G; a turning tree is a different step.
 9. **Frames of an edit** (ruling of fix round 1: §6 budgets the steady frame of a still view only). Moving a piece or editing a wall costs, on llvmpipe, 1.24 and 1.19 times the
    base's frame at Low, 1.24 and 1.30 at Medium and 1.50 and 1.49 at High (1.82 and 1.68 with the asset models): an edit lays the garden out again (about 30 ms on the large home)

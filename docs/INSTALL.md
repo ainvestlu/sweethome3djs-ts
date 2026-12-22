@@ -56,9 +56,9 @@ files included, untracked files not) to `${TMPDIR:-/tmp}/render-check.XXXXXX`, s
 `bin/build` there and compares `sh3djs/dist` with the working tree's. Exit 0 when identical; exit 1
 listing the differing files. It runs the typing ratchet on the copy (`docs/TYPING.md`: `any` and `@ts-expect-error` counts must equal `sh3djs/typing-debt.json`, no `@ts-ignore`/`@ts-nocheck`) and exits 1 naming found vs allowed. It also runs `npm test` on the copy (the unit suites and the exact coverage record, `docs/TESTING.md`); a failing suite or a record that differs from the run exits 1 before the build. It regenerates the Java signature inventory from the copy (`java-signatures.mjs --check`, `docs/AUDIT.md`), runs the record check against the repository's history (`--check-record --git`), and requires `tests/unit/upstream-junit/` to hold exactly its 10 `.java` files and `resources/homeTest.xml`, each pinned by sha256. It also exits 1, before building, when the tree tracks any `*.java`, `*.jar` or `build.xml` file. On a clean tree this is the same as checking HEAD. The copy is deleted on every exit.
 
-`bin/dev-serve [--port N] [--keep] [--assets <asset folder>]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
+`bin/dev-serve [--port N] [--keep] [--no-polyhaven]` (`npm run dev`): assembles `${RENDER_DEV_DIR:-${TMPDIR:-/tmp}/render-dev}` from `dev/*` and
 `sh3djs/dist/*` and runs `php -S 127.0.0.1:N` there (default 8295, foreground, loopback only). Saved homes go to its `data/`
-(wiped at each start unless `--keep`). The directory name must start with `render-dev`, otherwise the script refuses before
+(wiped at each start unless `--keep`). It also serves the committed Poly Haven catalogue ("Garden models" below) unless `--no-polyhaven`. The directory name must start with `render-dev`, otherwise the script refuses before
 deleting anything. The PHP in `dev/` has no authentication: never expose it (`docs/FORK.md`). `bin/lib/dev-router.php` answers 403 to any request whose Host is not `127.0.0.1:N`/`localhost:N`, that is cross-site (`Sec-Fetch-Site`) or whose `Origin` is foreign, so a web page in your browser cannot reach the save scripts. The router serves every HTML page itself, under a strict Content-Security-Policy (`default-src 'self'`, no inline script or style; the e2e guard fails on any violation), answers 404 for a path that is no file and 400 for a control character in the path, serves `dev/main.js` and `dev/editor.css` (the editor starts from the JSON configuration in `index.html`) and collects the policy's `/__csp-report` reports in a private directory (`RENDER_DEV_REPORTS`, made by `bin/dev-serve`); still run it only while needed. A symlinked `RENDER_DEV_DIR` is refused.
 
 `npm run e2e` (`bin/lib/run-e2e.mjs`) starts its own four `bin/dev-serve` on ports 8320, 8321, 8322 and 8323, which must be free (it checks them first and never
@@ -66,29 +66,40 @@ reuses a running server); with arguments it runs one process on 8320 (`docs/TEST
 
 `bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.
 
-## Garden models: the asset folder and `--assets`
+## Garden models: the committed Poly Haven catalogue
 
 The build ships the garden that fits in the repository (the lighting design, `docs/superpowers/specs/2026-12-21-lighting-design.md`,
 section 10): the five natural ground textures of `sh3djs/resources/NaturalTexturesCatalog.json` (Poly Haven, CC0; their sources in
 `sh3djs/resources/textures/natural/SOURCES.json` and `licenses/polyhaven/README`), which a new home gets as its ground (Grass), and the
-Hedge of `sh3djs/resources/GardenCatalog.json` (zipped by `bin/lib/build-dist.mjs` into `dist/lib/resources/garden/hedge.zip`). The dev page
-always lists both catalogues.
+Hedge of `sh3djs/resources/GardenCatalog.json` (zipped by `bin/lib/build-dist.mjs` into `dist/lib/resources/garden/hedge.zip`).
 
-The trees, shrubs and plants are too large for the repository (tens of megabytes): they come from an **asset folder** kept outside it,
-whose `catalogue/` holds a furniture catalogue of Poly Haven models converted for the editor (`PolyHavenCatalog.json`, `models/<id>.zip`,
-`icons/<id>.png`; made by a converter that is not part of this repository). Its path is a parameter, never written into a tracked file.
+The Poly Haven models are in the repository too (ruling AR-1): `assets/polyhaven/` holds all 521 converted models (CC0), one furniture catalogue,
+`PolyHavenCatalog.json`, with `models/<id>.zip` and `icons/<id>.png` (about 297 MB; the zips and PNGs are marked binary in `.gitattributes`). Each
+id is in it once. The 24 ids of `sh3djs/resources/vegetation-list.json` carry that list's category ("Trees", "Shrubs and hedges", "Plants"), every other
+piece its own "Poly Haven - ..." category; model and icon paths are written as the page serves the folder (`assets/polyhaven/models/<id>.zip!/model.obj`,
+`assets/polyhaven/icons/<id>.png`). Two catalogues holding the same id would load only the first and hide the other, which is why there is one.
 
-    node bin/lib/vegetation-catalog.mjs --catalogue <asset folder>/catalogue --out <asset folder>
-    bin/dev-serve --assets <asset folder>
+    bin/dev-serve                       # serves assets/polyhaven and registers its catalogue
+    bin/dev-serve --no-polyhaven        # serves and asks for nothing of it (the e2e suite)
 
-`bin/lib/vegetation-catalog.mjs` keeps the pieces that `sh3djs/resources/vegetation-list.json` lists (24 ids, under "Trees", "Shrubs and
-hedges" and "Plants"; `--list <file>` reads another list), and writes `<out>/vegetation/`: `VegetationCatalog.json` (the ids kept, the
-category of the list, models at `assets/vegetation/models/<id>.zip!/model.obj`, icons at `assets/vegetation/icons/<id>.png`) and the copied
-files. It replaces that folder at each run and leaves the rest of `<out>` alone. It exits 1, writing nothing, when a listed id is not in the
-catalogue or its model or icon is missing (naming it), and 2 on a bad argument.
+`bin/dev-serve` links the folder into its run directory as `assets/polyhaven` (a symbolic link, never a copy: the e2e run directories are in `/tmp`, a RAM
+disk) and adds `"furnitureCatalogs": ["assets/polyhaven/PolyHavenCatalog.json"]` to the editor configuration of its `index.html`
+(`bin/lib/dev-config.mjs`); `dev/main.js` loads that catalogue after the default and garden ones. The router (`bin/lib/dev-router.php`) serves the files under
+the link and nothing else outside the run directory, with its foreign-host and cross-site refusals unchanged. The e2e suite starts every server with
+`--no-polyhaven`: a page that lists 521 more pieces fetches 521 icons, so `vegetation.spec.ts` routes its own small fixture catalogue
+(`tests/e2e/fixtures/vegetation/`). A deployment of the editor serves `assets/polyhaven/` under the page's folder and lists its catalogue in the page's
+configuration, as the dev page does.
 
-With the quality at High, the trees (height 300 cm or more, of any width: each tree takes a model whose crown fits the room its place leaves) and bushes (at most 250 cm wide and at most twice as wide as deep) of this catalogue also replace the made-in-code ones of the generated vegetation (`docs/REFACTOR.md`, "Vegetation"); Low and Medium never load them. A broad tree stands only where its crown fits (clear of the house and of the solstice noon shadows), narrower ones nearer the house; a tree with no model that fits stays made in code. A shrub outside the bushes' shape is left out (with the Poly Haven list of 2026-12-22 none of the shrubs qualifies, so the bushes stay made in code).
+**Refreshing the folder** from the output of the converter (a tool that is not part of this repository; its output is a `catalogue/` folder with
+`PolyHavenCatalog.json`, `models/` and `icons/`). The path is a parameter, never written into a tracked file:
 
-`bin/dev-serve --assets <dir>` copies `<dir>/vegetation` into the run directory's `assets/vegetation` (hard links when it can) and adds
-`"furnitureCatalogs": ["assets/vegetation/VegetationCatalog.json"]` to the editor configuration of its `index.html` (`bin/lib/dev-config.mjs`);
-`dev/main.js` loads those catalogues after the default and garden ones. Without `<dir>/vegetation/VegetationCatalog.json` it exits 2.
+    node bin/lib/vegetation-catalog.mjs --catalogue <converter output>/catalogue --out assets/polyhaven
+
+The tool checks every id is unique and a plain `polyhaven#<id>`, every model and icon exists, every id of the list is present and every category of the
+list is one of the three, rewrites the categories of the listed ids, writes the paths relative to the page, and replaces the catalogue, `models/` and `icons/`
+of `--out` (nothing else there). It writes nothing and exits 1 naming each problem of the data, and exits 2 on a bad argument. `--list <file>` reads another list.
+`tests/unit/vegetation-catalog.test.mjs` also checks the committed folder (521 pieces, no id twice, every file there, the 24 ids under their category).
+
+`bin/check-build` leaves `assets/polyhaven/` out of its RAM copy of the tracked files and links it in (like `node_modules`). Only the two suites that check the committed catalogue (`vegetation-catalog`, `dev-config`) look at it, through that link; no gate and no test writes there (their output folders are in the system temp directory).
+
+With the quality at High, the trees (height 300 cm or more, of any width: each tree takes a model whose crown fits the room its place leaves) and bushes (at most 250 cm wide and at most twice as wide as deep) of the categories "Trees" and "Shrubs and hedges" also replace the made-in-code ones of the generated vegetation when the option "Trees and bushes" is on (`docs/REFACTOR.md`, "Vegetation"); Low and Medium never load them. A broad tree stands only where its crown fits (clear of the house and of the solstice noon shadows), narrower ones nearer the house; a tree with no model that fits stays made in code. A shrub outside the bushes' shape is left out (with the Poly Haven list of 2026-12-22 none of the shrubs qualifies, so the bushes stay made in code).
