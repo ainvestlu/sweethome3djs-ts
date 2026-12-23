@@ -377,6 +377,10 @@ button:disabled {
     /* Cancel font size which may force a different width */
     font-size: 0; 
   }
+
+  .toolbar .toolbar-button::before {
+    background-size: 60%;
+  }
   
   @media (min-width: 940px) {
     .toolbar .toolbar-button-group {
@@ -766,6 +770,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   line-height: 1em;
   text-align: center;
   background-color: var(--wg-active);
+}
+
+/* a marked item whose icon is an image (the camera modes): the image is filtered, and the filter would invert its fill too, so the fill is the item's */
+.popup-menu .item.checkable.selected img.icon {
+  background-color: transparent;
+}
+
+.popup-menu .item.checkable.selected:has(> img.icon) {
+  background-color: var(--wg-active);
+  border-radius: var(--wg-radius);
 }
 
 .popup-menu .back {

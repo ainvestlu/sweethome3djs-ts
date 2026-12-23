@@ -109,6 +109,20 @@ test('the right-click menu reads', async () => {
   }
   // an icon is dark line art: it is drawn through the invert filter, so it shows light on the menu
   const icons = menu.locator('li.item img.visible');
-  if (await icons.count() > 0) expect(await computed(icons.first(), 'filter')).toContain('invert(1)');
+  expect(await icons.count()).toBeGreaterThan(0);
+  expect(await computed(icons.first(), 'filter')).toContain('invert(1)');
+  await page.keyboard.press('Escape');
+});
+
+test('the selected camera mode shows in the 3D view menu', async () => {
+  await popupMenu(page, page.locator('#home-3D-view'), { x: 100, y: 100 });
+  const menu = page.locator('.popup-menu.visible');
+  const selected = menu.locator('li.item.checkable.selected');
+  await expect(selected).toHaveCount(1);
+  expect(await selected.locator('span').last().textContent()).toBe('Aerial view');
+  // the fill is the item's own (a filtered image would invert it away): the active token composited over the menu is visibly lighter than the menu
+  const fill = await computed(selected, 'background-color');
+  const menuBackground = await computed(menu, 'background-color');
+  expect(contrast(fill, menuBackground), 'the selected item fill').toBeGreaterThanOrEqual(1.3);
   await page.keyboard.press('Escape');
 });
