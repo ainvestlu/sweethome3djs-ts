@@ -3,7 +3,10 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import { computed, contrast } from './support/look';
-import { buildSelectionHome, catalog, expectNothingOpen, openUi, plan, popupMenu, select } from './support/ui';
+import {
+  buildSelectionHome, cancelButton, catalog, colorChooser, dialogByTitle, expectNothingOpen, fieldByLabel, okButton, openByDoubleClick, openUi, openWallDialog, plan, popupMenu, select, slotButton, steppers,
+  textureChooser, toolbarButton, type Dialog,
+} from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -125,4 +128,125 @@ test('the selected camera mode shows in the 3D view menu', async () => {
   const menuBackground = await computed(menu, 'background-color');
   expect(contrast(fill, menuBackground), 'the selected item fill').toBeGreaterThanOrEqual(1.3);
   await page.keyboard.press('Escape');
+});
+
+// The dialogs and their fields (Weatherglass task 2). The surface of a dialog is `.dialog-content`; the chrome's own background is what a translucent surface is composited over.
+const CHROME = 'rgb(20, 26, 36)';
+
+const surfaceOf = (dialog: Dialog) => dialog.locator('.dialog-content');
+
+async function closeCancel(dialog: Dialog): Promise<void> {
+  await cancelButton(dialog).click();
+  await expect(dialog).toBeHidden();
+}
+
+test('dialog surface', async () => {
+  const dialog = await openWallDialog(page);
+  const surface = surfaceOf(dialog);
+  expect(await computed(surface, 'background-color')).toBe('rgba(20, 26, 36, 0.94)');
+  expect(await computed(surface, 'border-radius')).toBe('12px');
+  // the blur sits on a layer behind the surface (on the dialog itself it would move the combo boxes' fixed panels)
+  expect(await surface.evaluate((element) => getComputedStyle(element, '::before').backdropFilter)).toContain('blur(12px)');
+  expect(await computed(surface, 'backdrop-filter')).toBe('none');
+  expect(await computed(dialog.locator('.dialog-top'), 'background-color')).toBe(CHROME);
+  expect(await computed(okButton(dialog), 'background-color')).toBe('rgb(240, 192, 112)');
+  expect(await computed(okButton(dialog), 'color')).toBe('rgb(27, 20, 4)');
+  // the other button is outlined, not filled
+  expect(await computed(cancelButton(dialog), 'background-color')).toBe('rgba(0, 0, 0, 0)');
+  expect(await computed(cancelButton(dialog), 'border-top-color')).toBe('rgba(255, 255, 255, 0.1)');
+  await closeCancel(dialog);
+});
+
+test('dialog text contrast', async () => {
+  const dialog = await openWallDialog(page);
+  // the dialog fades in over 0.4 s: what is read below is what the user sees once it is there
+  await expect(surfaceOf(dialog)).toHaveCSS('opacity', '1');
+  // every visible text of the body (labels, headings, option texts) and every enabled field against the surface
+  const texts = await dialog.locator('.dialog-body *').evaluateAll((elements) => elements
+    .filter((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+      && Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== ''))
+    .map((element) => ({ text: (element.textContent ?? '').trim().slice(0, 30), color: getComputedStyle(element).color })));
+  expect(texts.length).toBeGreaterThan(10);
+  for (const { text, color } of texts) expect(contrast(color, CHROME), `label "${text}"`).toBeGreaterThanOrEqual(4.5);
+  const fields = await dialog.locator('input:enabled:not([type="checkbox"]):not([type="radio"]), select:enabled').evaluateAll((elements) => elements
+    .filter((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }))
+    .map((element) => ({ color: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor })));
+  expect(fields.length).toBeGreaterThan(3);
+  for (const { color, background } of fields) {
+    expect(contrast(color, CHROME), 'field text on the surface').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(color, background), 'field text on its own fill').toBeGreaterThanOrEqual(4.5);
+  }
+  await closeCancel(dialog);
+});
+
+test('spinner arrows', async () => {
+  const dialog = await openWallDialog(page);
+  const field = fieldByLabel(dialog, 'X (cm):', 0);
+  expect(await computed(field, 'appearance')).toBe('none');
+  const arrows = steppers(field);
+  await expect(arrows).toHaveCount(2);
+  for (const i of [0, 1]) expect((await arrows.nth(i).boundingBox())?.height ?? 0, `arrow ${i} height`).toBeGreaterThanOrEqual(12);
+  // the "+" button and ArrowUp step by the same amount
+  const before = Number(await field.inputValue());
+  await arrows.nth(0).click();
+  const step = Number(await field.inputValue()) - before;
+  expect(step).toBeGreaterThan(0);
+  await field.focus();
+  await page.keyboard.press('ArrowUp');
+  expect(Number(await field.inputValue())).toBeCloseTo(before + 2 * step, 6);
+  await closeCancel(dialog);
+});
+
+test('check boxes, radio buttons, selects and disabled fields', async () => {
+  const room = await openByDoubleClick(page, 'Modify rooms', 300, 250);
+  await expect(surfaceOf(room)).toHaveCSS('opacity', '1');
+  // a disabled field (the baseboard's height of a room, off until "Add baseboard" is ticked): still readable, at an opacity of at least 0.4
+  const disabled = room.locator('input:disabled[type="text"]').first();
+  await expect(disabled).toBeVisible();
+  const opacity = Number(await computed(disabled, 'opacity'));
+  expect(opacity).toBeGreaterThanOrEqual(0.4);
+  const [red, green, blue] = (await computed(disabled, 'color')).match(/\d+/g)?.map(Number) ?? [];
+  expect(contrast(`rgba(${red}, ${green}, ${blue}, ${opacity})`, CHROME), 'a disabled field').toBeGreaterThanOrEqual(3);
+  const box = room.locator('input[type="checkbox"]:checked').first();
+  expect(await computed(box, 'appearance')).toBe('none');
+  expect(await computed(box, 'background-color')).toBe('rgb(240, 192, 112)');
+  expect(await computed(box, 'background-image')).toContain('data:image/svg+xml');
+  const radio = room.locator('input[type="radio"]:checked').first();
+  expect(await computed(radio, 'appearance')).toBe('none');
+  expect(await computed(radio, 'background-image')).toContain('radial-gradient');
+  const unchecked = room.locator('input[type="radio"]:not(:checked)').first();
+  expect(await computed(unchecked, 'background-color')).toBe('rgb(34, 42, 56)');
+  await closeCancel(room);
+  await toolbarButton(page, 'Edit preferences').click();
+  const preferences = dialogByTitle(page, 'Preferences');
+  await expect(preferences).toBeVisible();
+  const language = preferences.locator('select').first();
+  expect(await computed(language, 'appearance')).toBe('none');
+  expect(await computed(language, 'background-color')).toBe('rgb(34, 42, 56)');
+  expect(await computed(language, 'background-image')).toContain('data:image/svg+xml');
+  await closeCancel(preferences);
+});
+
+test('the colour and texture pickers', async () => {
+  const dialog = await openWallDialog(page);
+  await slotButton(dialog, 'left-side-color-button').click();
+  const colour = page.locator('.color-chooser-dialog.visible');
+  await expect(colour).toBeVisible();
+  const chooser = colorChooser(colour);
+  await chooser.tiles.first().click();
+  await expect(chooser.selectedTiles).toHaveCount(1);
+  expect(await computed(chooser.selectedTiles, 'border-top-color'), 'the selected swatch is ringed').toBe('rgb(240, 192, 112)');
+  expect(await computed(chooser.hex, 'background-color')).toBe('rgb(34, 42, 56)');
+  await closeCancel(colour);
+  await slotButton(dialog, 'left-side-texture-component').click();
+  const texture = page.locator('.texture-chooser-dialog.visible');
+  await expect(texture).toBeVisible();
+  const search = textureChooser(texture).search;
+  expect(await computed(search, 'background-color'), 'the search field is dark like the others').toBe('rgb(34, 42, 56)');
+  // the magnifier is its own element (only it is inverted): the field itself carries no image and no filter
+  expect(await computed(search, 'background-image')).toBe('none');
+  expect(await computed(search, 'filter')).toBe('none');
+  expect(await search.evaluate((input) => getComputedStyle(input.parentElement ?? input, '::before').filter)).toBe('invert(1)');
+  await closeCancel(texture);
+  await closeCancel(dialog);
 });
