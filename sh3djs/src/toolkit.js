@@ -1104,6 +1104,9 @@ JSPopupMenu.prototype.initMenuBarItemElement = function(itemElement, itemIconEle
     var shortcutElement = document.createElement("span");
     shortcutElement.classList.add("shortcut");
     shortcutElement.textContent = item.shortcut;
+    // The shortcut is the item's ARIA key shortcut, not a part of its name
+    shortcutElement.setAttribute("aria-hidden", "true");
+    itemElement.setAttribute("aria-keyshortcuts", item.shortcut.replace("Ctrl", "Control").replace("\u2318", "Meta"));
     itemElement.appendChild(shortcutElement);
   }
 }

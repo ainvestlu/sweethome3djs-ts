@@ -1781,6 +1781,9 @@
   "HomePane.SAVE_TO_COMPUTER.Name": "Gravar no computador",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Transferir a casa como ficheiro .sh3d com todo o seu conteúdo",
   "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "UserPreferencesPanel.menusLabel.text": "Menus:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Moderno",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Clássico",
   "HomePane.menuBar.accessibleName": "Menus",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modificar peça do catálogo...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importar para o catálogo..."

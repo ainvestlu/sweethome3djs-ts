@@ -1706,6 +1706,9 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Mozgatható",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "N",
   "Home3DAttributesPanel.opaqueLabel.text": "Átlátszatlan",
+  "UserPreferencesPanel.menusLabel.text": "Menük:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Klasszikus",
   "HomePane.menuBar.accessibleName": "Menük",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Katalóguselem módosítása...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importálás a katalógusba..."

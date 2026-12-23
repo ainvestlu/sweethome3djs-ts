@@ -2331,7 +2331,10 @@ JSViewFactory.prototype.createUserPreferencesView = function(preferences, contro
 
   // MENUS (modern: a menu bar above the tool bar; legacy: the tool bar only)
   dialog.menusModernRadioButton = dialog.findElement("[name='menus-radio'][value='modern']");
-  dialog.findElement("[name='menus-radio'][value='" + MenuMode.getMenuMode() + "']").checked = true;
+  var menusRadioButton = dialog.findElement("[name='menus-radio'][value='" + MenuMode.getMenuMode() + "']");
+  if (menusRadioButton != null) {
+    menusRadioButton.checked = true;
+  }
 
   // LANGUAGE
   dialog.languageSelect = dialog.getElement("language-select");

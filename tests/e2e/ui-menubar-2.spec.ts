@@ -60,6 +60,7 @@ test('mode switch is exact: Preferences changes the mode at once, and the panes 
     await closeDialog(dialog, 'Cancel');
     await expectNothingOpen(page);
     await fresh.modern.guards.expectClean();
+    await fresh.legacy.guards.expectClean();
   } finally {
     await fresh.legacy.page.context().close();
     await fresh.modern.page.context().close();

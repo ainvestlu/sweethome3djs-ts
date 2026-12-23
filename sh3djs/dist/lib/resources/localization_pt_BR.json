@@ -1754,6 +1754,9 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Móvel",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
   "Home3DAttributesPanel.opaqueLabel.text": "Opaco",
+  "UserPreferencesPanel.menusLabel.text": "Menus:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Moderno",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Clássico",
   "HomePane.menuBar.accessibleName": "Menus",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modificar peça do catálogo...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importar para o catálogo..."

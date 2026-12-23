@@ -1714,6 +1714,9 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Κινητικότητα",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "P",
   "Home3DAttributesPanel.opaqueLabel.text": "Αδιαφανής",
+  "UserPreferencesPanel.menusLabel.text": "Μενού:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Σύγχρονο",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Κλασικό",
   "HomePane.menuBar.accessibleName": "Μενού",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Τροποποίηση αντικειμένου καταλόγου...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Εισαγωγή στον κατάλογο..."

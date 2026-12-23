@@ -1726,6 +1726,9 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Beweegbaar",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
   "Home3DAttributesPanel.opaqueLabel.text": "Ondoorzichtig",
+  "UserPreferencesPanel.menusLabel.text": "Menu's:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Klassiek",
   "HomePane.menuBar.accessibleName": "Menu's",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Cataloguselement wijzigen...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importeren in de catalogus..."

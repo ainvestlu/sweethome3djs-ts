@@ -68,6 +68,11 @@ function HomePane(containerId, home, preferences, controller) {
         // ignore keystrokes when dialog is displayed
         return;
       }
+      if (JSPopupMenu.current != null && ev.target instanceof Node
+          && JSPopupMenu.current.getHTMLElement().contains(ev.target)) {
+        // a key pressed in an open menu is the menu's: Delete or Ctrl+Z there must not reach the plan
+        return;
+      }
 
       var keyStroke = KeyStrokes.getKeyStrokeForEvent(ev);
       if (keyStroke !== undefined) {
@@ -1489,12 +1494,12 @@ HomePane.prototype.addMenuModeListener = function(home, preferences, controller)
     this.createMenuBar(home, preferences, controller);
   }
   this.menuModeStopListening = MenuMode.onMenuModeChange(function(mode) {
-      if (mode == "modern") {
-        homePane.createMenuBar(home, preferences, controller);
-      } else {
-        homePane.removeMenuBar();
+      var changed = mode == "modern"
+          ? homePane.createMenuBar(home, preferences, controller)
+          : homePane.removeMenuBar();
+      if (changed) {
+        homePane.layoutChanged();
       }
-      homePane.layoutChanged();
     });
 }
 
@@ -1526,12 +1531,13 @@ HomePane.prototype.layoutChanged = function() {
  * @param {Home} home
  * @param {UserPreferences} preferences
  * @param {HomeController} controller
+ * @return {boolean} <code>true</code> if the bar was created, <code>false</code> if the page was left as it was
  */
 HomePane.prototype.createMenuBar = function(home, preferences, controller) {
   var menuBar = document.getElementById("home-pane-menubar");
   if (menuBar == null || this.menuBarMenus != null
       || window.matchMedia("(hover: none), (pointer: coarse)").matches) {
-    return;
+    return false;
   }
   var homePane = this;
   var MenuActionType = HomePane.MenuActionType;
@@ -1557,6 +1563,7 @@ HomePane.prototype.createMenuBar = function(home, preferences, controller) {
       var button = document.createElement("button");
       button.type = "button";
       button.classList.add("menubar-button");
+      button.id = "home-pane-menubar-button-" + index;
       button.textContent = homePane.getMenuAction(menuType).getValue(AbstractAction.NAME);
       button.setAttribute("role", "menuitem");
       button.setAttribute("aria-haspopup", "menu");
@@ -1628,18 +1635,21 @@ HomePane.prototype.createMenuBar = function(home, preferences, controller) {
       button.addEventListener("mouseleave", function() {
           menu.openedByPointer = false;
         });
+      menu.popupMenu.getHTMLElement().setAttribute("aria-labelledby", button.id);
       homePane.menuBarMenus.push(menu);
       menuBar.appendChild(button);
     });
   menuBar.parentElement.classList.add("menubar-on");
+  return true;
 }
 
 /**
  * Removes the menu bar of the Modern menu mode with its menus and their listeners. Does nothing when there is none.
+ * @return {boolean} <code>true</code> if the bar was removed
  */
 HomePane.prototype.removeMenuBar = function() {
   if (this.menuBarMenus == null) {
-    return;
+    return false;
   }
   var menuBar = document.getElementById("home-pane-menubar");
   for (var i = 0; i < this.menuBarMenus.length; i++) {
@@ -1654,6 +1664,7 @@ HomePane.prototype.removeMenuBar = function() {
   this.menuBarMenus = null;
   menuBar.removeAttribute("aria-label");
   menuBar.parentElement.classList.remove("menubar-on");
+  return true;
 }
 
 /**
@@ -1795,6 +1806,10 @@ HomePane.prototype.initSplitters = function() {
       homePropertyName: HomePane.MAIN_PANE_DIVIDER_LOCATION_VISUAL_PROPERTY,
       firstGroupElement: document.getElementById("catalog-furniture-pane"),
       secondGroupElement: document.getElementById("plan-3D-view-pane"),
+      // In the Modern menu mode the menu bar starts at this splitter's right side: the six buttons must stay inside the window
+      reservedAfter: function() {
+        return homePane.getMenuBarMinWidth();
+      },
       isDisplayed: function() {
         return furniturePlanSplitterElement && furniturePlanSplitterElement.clientWidth > 0;
       },
@@ -1867,6 +1882,25 @@ HomePane.prototype.updateSplitters = function() {
 }
 
 /**
+ * Returns the width the menu bar needs to show its six buttons, which is what the column's splitter leaves to the right of it in the Modern menu mode.
+ * @return {number} 0 without a menu bar
+ * @private
+ */
+HomePane.prototype.getMenuBarMinWidth = function() {
+  if (this.menuBarMenus == null) {
+    return 0;
+  }
+  var menuBar = document.getElementById("home-pane-menubar");
+  var style = window.getComputedStyle(menuBar);
+  var width = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  var gap = parseFloat(style.columnGap) || 0;
+  this.menuBarMenus.forEach(function(menu, index) {
+      width += menu.button.offsetWidth + (index > 0 ? gap : 0);
+    });
+  return Math.ceil(width);
+}
+
+/**
  * Tells the style sheet where the left column ends and where the tool bar ends: in the Modern menu mode (the class <code>menubar-on</code> of
  * <code>#home-pane</code>) the column runs the full height, the menu bar and the tool bar start at the right side of the column's splitter
  * (<code>--column-edge</code>) and the tool bar, narrower than the window by the column, may need a second row, below which the plan and the 3D view start
@@ -1875,7 +1909,7 @@ HomePane.prototype.updateSplitters = function() {
  * @private
  */
 HomePane.prototype.updateColumnEdge = function() {
-  var homePaneElement = document.getElementById("home-pane");
+  var homePaneElement = this.container;
   var toolBar = document.getElementById("home-pane-toolbar");
   var before = homePaneElement.style.getPropertyValue("--toolbar-bottom");
   var splitter = this.furniturePlanSplitter.element;
@@ -1958,14 +1992,19 @@ HomePane.prototype.updateSplitter = function(splitter) {
             ? ev.touches[0] : ev;
         return pointerCoordinatesObject[pointerPositionProperty] - offsetParent[offsetProperty];
       },
+      getLimit: function() {
+        var reserved = splitter.reservedAfter !== undefined ? splitter.reservedAfter() : 0;
+        return Math.max(offsetTopFirst, offsetParent[dimensionProperty] - splitter.element[dimensionProperty] - reserved);
+      },
       setSplitterPosition: function(relativePosition) {
         // Prevent from moving splitter beyond limit (before first elements) 
         if (relativePosition < offsetTopFirst) {
           relativePosition = offsetTopFirst;
         }
         // Prevent from moving splitter beyond limit (farther than parents width or height) 
-        if (relativePosition > offsetParent[dimensionProperty] - splitter.element[dimensionProperty]) {
-          relativePosition = offsetParent[dimensionProperty] - splitter.element[dimensionProperty];
+        var limit = mouseListener.getLimit();
+        if (relativePosition > limit) {
+          relativePosition = limit;
         }
         // Elements in first groups grow or shrink
         splitter.firstGroupElement.style[dimensionStyleProperty] = (relativePosition - offsetTopFirst) + "px";
@@ -2011,8 +2050,8 @@ HomePane.prototype.updateSplitter = function(splitter) {
           splitterPosition = "0px";
         }
         splitterPosition = splitterPosition.substring(0, splitterPosition.length - 2);
-        if (splitterPosition > offsetParent[dimensionProperty] - splitter.element[dimensionProperty]) {
-          mouseListener.setSplitterPosition(offsetParent[dimensionProperty] - splitter.element[dimensionProperty]);
+        if (splitterPosition > mouseListener.getLimit()) {
+          mouseListener.setSplitterPosition(mouseListener.getLimit());
         } 
       }
     };
@@ -2055,10 +2094,10 @@ HomePane.prototype.addOrientationChangeListener = function() {
   this.resizeListener = function(ev) {
       // after the splitters' own resize listeners, which may move the column's splitter back inside the window
       window.requestAnimationFrame(function() {
-          var edge = document.getElementById("home-pane").style.getPropertyValue("--column-edge");
+          var edge = homePane.container.style.getPropertyValue("--column-edge");
           var changed = homePane.updateColumnEdge();
-          if (edge != document.getElementById("home-pane").style.getPropertyValue("--column-edge") && JSPopupMenu.current != null) {
-            // the column moved with the window: a menu of the bar left open would stay where the bar was
+          if (edge != homePane.container.style.getPropertyValue("--column-edge") && JSPopupMenu.current != null) {
+            // the column moved with the window: any popup menu open (the bar's or a right-click one) closes, as it would stay where the column was
             JSPopupMenu.closeOpenedMenu();
             // the open menu, wider than the window now, may have scrolled the page sideways
             document.body.scrollLeft = 0;
@@ -3247,6 +3286,8 @@ HomePane.prototype.dispose = function() {
   
   this.menuModeStopListening();
   this.removeMenuBar();
+  this.container.style.removeProperty("--column-edge");
+  this.container.style.removeProperty("--toolbar-bottom");
   window.removeEventListener("resize", this.resizeListener);
   var splitters = [this.catalogFurnitureSplitter, this.furniturePlanSplitter, this.plan3DViewSplitter];
   for (var i = 0; i < splitters.length; i++) {

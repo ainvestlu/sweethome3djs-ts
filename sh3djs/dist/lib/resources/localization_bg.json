@@ -1704,6 +1704,9 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Подвижно",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "R",
   "Home3DAttributesPanel.opaqueLabel.text": "Непрозрачни",
+  "UserPreferencesPanel.menusLabel.text": "Менюта:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Модерен",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Класически",
   "HomePane.menuBar.accessibleName": "Менюта",
   "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Промяна на модел от каталога...",
   "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Внасяне в каталога..."
