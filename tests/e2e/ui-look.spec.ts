@@ -3,7 +3,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import { computed, contrast } from './support/look';
-import { buildSelectionHome, expectNothingOpen, openUi, select } from './support/ui';
+import { buildSelectionHome, catalog, expectNothingOpen, openUi, plan, popupMenu, select } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -81,4 +81,34 @@ test('plan colours', async () => {
   const plan = page.locator('#home-plan');
   expect(await computed(plan, 'background-color')).toBe('rgb(247, 248, 250)');
   expect(await plan.evaluate((element) => getComputedStyle(element, '::selection').backgroundColor)).toBe('rgb(201, 138, 26)');
+});
+
+test('the catalogue tooltip reads', async () => {
+  // its children (<center>, <b>) are coloured by the page's global rule unless the tooltip passes its colour on
+  await catalog.piece(page, 'Bed').hover();
+  const tooltip = page.locator('.furniture-tooltip');
+  await expect(tooltip).toBeVisible();
+  const background = await computed(tooltip, 'background-color');
+  const texts = tooltip.locator('b, center, center *');
+  expect(await texts.count()).toBeGreaterThan(0);
+  for (let i = 0; i < await texts.count(); i++) {
+    expect(contrast(await computed(texts.nth(i), 'color'), background), `tooltip text ${i}`).toBeGreaterThanOrEqual(4.5);
+  }
+  await page.mouse.move(700, 500);
+  await expect(tooltip).toBeHidden();
+});
+
+test('the right-click menu reads', async () => {
+  await popupMenu(page, plan.canvas(page), { x: 100, y: 100 });
+  const menu = page.locator('.popup-menu.visible');
+  const background = await computed(menu, 'background-color');
+  const items = menu.locator('li.item > span:visible');
+  expect(await items.count()).toBeGreaterThan(2);
+  for (let i = 0; i < await items.count(); i++) {
+    expect(contrast(await computed(items.nth(i), 'color'), background), `menu item ${i}`).toBeGreaterThanOrEqual(4.5);
+  }
+  // an icon is dark line art: it is drawn through the invert filter, so it shows light on the menu
+  const icons = menu.locator('li.item img.visible');
+  if (await icons.count() > 0) expect(await computed(icons.first(), 'filter')).toContain('invert(1)');
+  await page.keyboard.press('Escape');
 });

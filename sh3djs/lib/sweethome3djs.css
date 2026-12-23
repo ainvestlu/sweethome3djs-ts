@@ -214,7 +214,7 @@ button:disabled {
 /*
  * HomePane tool bar
  */
-#toolbar-button-SHOW_APPLICATION_MENU {
+#toolbar-button-SHOW_APPLICATION_MENU::before {
   background-size: 85%;
 }
 
@@ -243,25 +243,40 @@ button:disabled {
 }
 
 /*
- * The icons are dark line art on the button's own background image: filter: invert(1) hue-rotate(180deg) shows them light on the dark chrome and keeps
- * their hues. The filter acts on the whole button, its background fill and border included, so those are written PRE-INVERTED: a colour drawn here
- * is shown as its inverse. A fill of rgba(0, 0, 0, a) is shown as white at a; rgba(102, 54, 0, 0.18) is shown as the amber of --wg-active.
+ * The icon is the button's own background image, set by the page's code (HomePane.js). It is dark line art, so it is drawn again on ::before (the button's
+ * own image is cancelled with background-size: 0 0) and only that copy takes filter: invert(1) hue-rotate(180deg), which shows it light on the dark chrome and
+ * keeps its hues. The button itself carries no filter: its border, fill and focus ring have their real token colours.
  */
 .toolbar .toolbar-button {
+  position: relative;
   margin-top: 2px;
   margin-bottom: 2px;
   height: 22px;
   border-radius: 0px;
-  border: solid 1px rgba(0, 0, 0, 0.10); /* shown as --wg-line */
+  border: solid 1px var(--wg-line);
   border-right: none;
   text-align: center;
   overflow:hidden;
   background-color: transparent;
   width: 28px;
-  background-size: 60%; 
+  background-size: 0 0;
   opacity: 1;
-  filter: invert(1) hue-rotate(180deg);
   cursor: pointer;
+}
+
+.toolbar .toolbar-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-image: inherit;
+  background-size: 60%;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: invert(1) hue-rotate(180deg);
+  pointer-events: none;
 }
 
 .toolbar .toolbar-button:first-child {
@@ -269,7 +284,7 @@ button:disabled {
 }
 
 .toolbar .toolbar-button:last-child {
-  border-right: solid 1px rgba(0, 0, 0, 0.10);
+  border-right: solid 1px var(--wg-line);
   border-radius: 0px var(--wg-radius) var(--wg-radius) 0px;
 }
 
@@ -278,25 +293,23 @@ button:disabled {
 }
 
 .toolbar .toolbar-button:hover {
-  border-color: rgba(0, 0, 0, 0.18);
-  background-color: rgba(0, 0, 0, 0.14); /* shown as a light veil */
+  border-color: var(--wg-muted);
+  background-color: var(--wg-line);
 } 
 
 .toolbar .selected, .toolbar .selected:hover {
-  background-color: rgba(102, 54, 0, 0.18); /* shown as --wg-active */
+  background-color: var(--wg-active);
 }
 
 .toolbar .toolbar-button:disabled  {
-  border-color: rgba(0, 0, 0, 0.10);
+  border-color: var(--wg-line);
   background-color: transparent;
-  filter: invert(1) hue-rotate(180deg) grayscale(100%);
   opacity: 0.45;
   cursor: default;
 }
 
-/* The ring is drawn by the filtered button, so it is shown inverted too (a dark amber); the light tile under it is what the eye finds first. */
-.toolbar .toolbar-button:focus-visible {
-  background-color: rgba(0, 0, 0, 0.25);
+.toolbar .toolbar-button:disabled::before {
+  filter: invert(1) hue-rotate(180deg) grayscale(100%);
 }
 
 @media (min-width: 940px) {
@@ -326,6 +339,9 @@ button:disabled {
 @media (max-width: 940px) {
   .toolbar .toolbar-button  {
     width: 24px;
+  }
+
+  .toolbar .toolbar-button::before {
     background-size: 65%; 
   }
 
@@ -358,7 +374,6 @@ button:disabled {
 
   .toolbar .toolbar-button {
     width: 32px;
-    background-size: 60%;
     /* Cancel font size which may force a different width */
     font-size: 0; 
   }
@@ -517,6 +532,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   pointer-events: none;
 }
 
+.furniture-tooltip * {
+  color: inherit;
+}
+
 .furniture-tooltip {
   background-color: var(--wg-chrome);
   padding: 4px 6px;
@@ -548,8 +567,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   left: 0;
   background: url(search.gif) no-repeat scroll;
   background-position: left center;
-  background-color: var(--wg-panel-2);
-  color: var(--wg-text);
+  /* search.gif is a black magnifier drawn on the field itself (it cannot be filtered alone), so the field stays light with dark text */
+  background-color: var(--wg-text);
+  color: var(--wg-accent-text);
   border: 1px solid var(--wg-line);
   border-radius: var(--wg-radius);
   padding-left: 20px;
@@ -726,6 +746,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   overflow: auto;
   white-space: nowrap;
   margin: 0.2em 0.2em;
+}
+
+/* the actions' small icons are dark line art, like the toolbar's: shown light on the dark menu (the icon only, not the label) */
+.popup-menu .item img {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 .popup-menu .item .icon {
@@ -2571,4 +2596,17 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   width: 128px;
   height: 128px;
   background: #E5E5E5;
+}
+
+/* the furniture list's sort arrows and group triangles are dark images drawn on pseudo-elements: shown light on the dark header and rows */
+.tree-table [header] [cell].sort:not(:hover):after,
+.tree-table [header] [cell]:hover:not(.sort.descending):after,
+.tree-table [header] [cell].sort:not(.descending):hover:after,
+.tree-table [header] [cell].sort.descending:after,
+.tree-table .group [cell].main:before {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+#catalog-furniture-pane #furniture-search-field {
+  color: var(--wg-accent-text);
 }
