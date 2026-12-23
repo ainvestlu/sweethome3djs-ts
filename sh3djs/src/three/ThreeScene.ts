@@ -458,6 +458,7 @@ class ThreeScene {
             ThreeScene.disposeOwn(entry.own, entry.buffers.refs === 1);
         }
         delete this.meshes[mesh.id];
+        delete this.shadowOnly[mesh.id];
         const list = entry.background ? this.backgroundMeshes : this.pickables;
         list.splice(list.indexOf(entry), 1);
         this.releaseBuffers(entry.buffers);

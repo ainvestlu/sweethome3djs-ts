@@ -55,7 +55,9 @@ class ShadowRegion {
             mesh.layers.disable(ShadowRegion.LAYER);
         }
         this.flagged = [];
+        // the meshes of the levels the view hides are on a layer of their own, which only the sun's shadow camera draws (the main camera never does)
         shadow.camera.layers.set(0);
+        shadow.camera.layers.enable(ShadowRegion.SHADOW_ONLY_LAYER);
         const map = shadow.map instanceof Three.WebGLRenderTarget ? shadow.map : null;
         if (map != null) {
             map.scissorTest = false;
@@ -327,6 +329,8 @@ class ShadowRegion {
 }
 
 namespace ShadowRegion {
+    /** The layer of the meshes of the levels the view hides: they leave layer 0, so the view's camera never draws them, and the sun's shadow camera enables this one. */
+    export const SHADOW_ONLY_LAYER = 30;
     /** The layer of the casters a drawing of a part draws: the shadow camera sees it alone then; the view's camera sees layer 0, which every mesh keeps. */
     export const LAYER = 31;
     /** The pixels added around a caster's rectangle. */

@@ -183,7 +183,15 @@ test('sun accuracy (the audit\'s defect D9): no direct sun while the apparent el
   assert.ok(Math.abs(SkyModel.refraction(-0.5667) - 34.4 / 60) < 0.002, String(SkyModel.refraction(-0.5667)));
   assert.ok(Math.abs(SkyModel.apparentElevation(-0.5667)) < 0.01, 'the sun touches the apparent horizon at -0.5667 degrees');
   assert.ok(Math.abs(SkyModel.refraction(17) - 0.054) < 0.002, String(SkyModel.refraction(17)));
-  assert.equal(SkyModel.apparentElevation(-3), -3);
+  // under -1 degree the refraction is the one of -1 degree: no jump there (the formula has a pole at -5.11)
+  assert.equal(SkyModel.refraction(-5), SkyModel.refraction(-1));
+  assert.ok(Math.abs(SkyModel.refraction(-1.0001) - SkyModel.refraction(-0.9999)) < 1e-3);
+  assert.equal(SkyModel.apparentElevation(-3), -3 + SkyModel.refraction(-1));
+  // the refracted direction: the azimuth is kept, the elevation is the apparent one (17 degrees: 0.054 degrees up)
+  const flat = Math.cos(17 * Math.PI / 180);
+  const raised = SkyModel.refractedDirection([flat, Math.sin(17 * Math.PI / 180), 0]);
+  assert.ok(Math.abs(Math.asin(raised[1]) * 180 / Math.PI - SkyModel.apparentElevation(17)) < 1e-9 && raised[2] === 0 && raised[0] > 0);
+  assert.deepEqual(SkyModel.refractedDirection([0, 1, 0]), [0, 1, 0]);
   // the intensity rises from the apparent horizon (about -0.57 degrees geometric), never decreasing
   let last = 0;
   for (let e = -1; e <= 6; e += 0.05) {

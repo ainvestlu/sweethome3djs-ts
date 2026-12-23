@@ -245,6 +245,16 @@ test('floor-shadow fix: a mesh set shadow-only (a level the view hides) is not v
   assert.deepEqual(visited(), [first, second]);
 });
 
+test('sun accuracy review: the shadow-only record of a mesh is dropped with the mesh (a root set again leaves no entry behind)', () => {
+  const { threeScene } = setup();
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  const [mesh] = meshesOf(threeScene.scene);
+  threeScene.setShadowOnly(mesh, true);
+  assert.equal(threeScene.shadowOnly[mesh.id], true);
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  assert.deepEqual(Object.keys(threeScene.shadowOnly), []);
+});
+
 test('the lights: a directional light shines along its direction through the transformations above it, in the scene and in the background; the ambient lights add up for the materials (HC3D:1063-1098)', () => {
   const { threeScene } = setup();
   const lit = new Appearance3D();

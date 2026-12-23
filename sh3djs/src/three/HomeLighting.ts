@@ -359,7 +359,7 @@ class HomeLighting {
         }
         if (this.materials != null) {
             // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
-            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as Medium's shadows do
+            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as the shadow maps do
             this.materials.setInteriorSun(level !== "low" || aerial);
         }
         let direction = look.toSun;
@@ -565,6 +565,14 @@ class HomeLighting {
             const hidden = HomeLighting.isHiddenLevel(owner.item);
             materials.setShadowOnly(mesh, hidden);
             threeScene.setShadowOnly(mesh, hidden);
+            // and on a layer only the sun's shadow camera sees, so that the main pass does not even walk them
+            if (hidden) {
+                mesh.layers.disable(0);
+                mesh.layers.enable(ShadowRegion.SHADOW_ONLY_LAYER);
+            } else {
+                mesh.layers.enable(0);
+                mesh.layers.disable(ShadowRegion.SHADOW_ONLY_LAYER);
+            }
             // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
             materials.setFurniture(mesh, owner.item instanceof HomePieceOfFurniture);
             let glow: ThreeMaterials.Glow | null = null;
@@ -667,7 +675,9 @@ class HomeLighting {
             }
             for (const room of this.home.getRooms()) {
                 if (shown(room.getLevel())) {
-                    add(room.getPoints(), elevationOf(room.getLevel()), elevationOf(room.getLevel()));
+                    // a room with a visible ceiling casts it: its level's height holds a pergola, a carport or a room with no wall (the ceiling of a room is its level's height up)
+                    const level = room.getLevel();
+                    add(room.getPoints(), elevationOf(level), elevationOf(level) + (room.isCeilingVisible() ? (level != null ? level.getHeight() : this.home.getWallHeight()) : 0));
                 }
             }
             for (const piece of this.home.getFurniture()) {
@@ -868,9 +878,11 @@ class HomeLighting {
     private lookNow(key: string): HomeLighting.Look {
         const compass = this.home.getCompass();
         const time = this.home.getCamera().getTime();
-        const toSun = Astronomy.sunDirection(compass, time);
+        // the light and the shadows take the apparent sun (refraction: 0.05 degrees at 17, 0.57 at the horizon), as the horizon gate does; the table is read at the geometric elevation
+        const geometric = Astronomy.sunDirection(compass, time);
+        const toSun = SkyModel.refractedDirection(geometric);
         const moon = Astronomy.moon(compass, time);
-        const elevation = Math.asin(Math.max(-1, Math.min(1, toSun[1]))) * 180 / Math.PI;
+        const elevation = Math.asin(Math.max(-1, Math.min(1, geometric[1]))) * 180 / Math.PI;
         const state = SkyModel.at(elevation);
         this.sky.update(state, toSun, moon, Astronomy.siderealAngle(compass, time), compass.getLatitude(), compass.getNorthDirection());
         return {key: key, toSun: toSun, moon: moon, elevation: elevation, state: state};

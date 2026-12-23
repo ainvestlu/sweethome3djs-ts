@@ -95,8 +95,10 @@ function setup({ place = MADRID, time = wall(2026, 6, 21, 12), settings, north =
 /** The look the sky model gives for the sun of a home now. */
 function lookOf(home) {
   const time = home.getCamera().getTime();
-  const sun = Astronomy.sunDirection(home.getCompass(), time);
-  const elevation = Math.asin(sun[1]) * DEGREES;
+  const geometric = Astronomy.sunDirection(home.getCompass(), time);
+  // the light and the shadows take the apparent sun (refraction)
+  const sun = SkyModel.refractedDirection(geometric);
+  const elevation = Math.asin(geometric[1]) * DEGREES;
   return { sun, elevation, state: SkyModel.at(elevation), moon: Astronomy.moon(home.getCompass(), time) };
 }
 
@@ -1455,6 +1457,8 @@ test('floor-shadow fix: a room of a level the view hides is drawn for the shadow
     level.setVisible(false);
     kit.render();
     assert.ok(floors.every((m) => !m.material.colorWrite && !m.material.depthWrite && m.visible && m.castShadow && !m.receiveShadow), 'shadow-only');
+    // sun accuracy review: on a layer only the sun's shadow camera draws, so the view's main pass does not walk them
+    assert.ok(floors.every((m) => !m.layers.isEnabled(0) && m.layers.isEnabled(page.ShadowRegion.SHADOW_ONLY_LAYER)), 'on the shadow-only layer, off layer 0');
     const picked = [];
     kit.threeScene.forEachPickable((object) => picked.push(object));
     assert.ok(floors.every((m) => !picked.includes(m)), 'not pickable');
@@ -1465,9 +1469,28 @@ test('floor-shadow fix: a room of a level the view hides is drawn for the shadow
     level.setVisible(true);
     kit.render();
     assert.ok(floors.every((m) => m.material.colorWrite && m.castShadow && m.receiveShadow));
+    assert.ok(floors.every((m) => m.layers.isEnabled(0) && !m.layers.isEnabled(page.ShadowRegion.SHADOW_ONLY_LAYER)), 'back on layer 0');
   } finally {
     kit.lighting.dispose();
     kit.restore();
+  }
+});
+
+test('sun accuracy review: a room with a visible ceiling and no wall (a pergola, a carport) keeps its ceiling inside the sun\'s fit: the fit reaches the home\'s wall height; with the ceiling hidden it stays on the floor', () => {
+  for (const [ceiling, y] of [[true, 125], [false, 0]]) {
+    const kit = setup({ settings: MEDIUM });
+    try {
+      const room = new Room(pageArray(page, [[0, 0], [400, 0], [400, 300], [0, 300]].map((p) => pageArray(page, p))));
+      room.setCeilingVisible(ceiling);
+      kit.home.addRoom(room);
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      kit.lighting.beforeRender(kit.renderer, kit.camera);
+      const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+      close(sun.target.position.y, y, `the centre's height, ceiling ${ceiling}`, 1e-3);
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
   }
 });
 

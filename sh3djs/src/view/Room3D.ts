@@ -540,7 +540,7 @@ class Room3D extends Object3DBranch {
             const pieceLevel = piece.getLevel();
             if (piece.isVisible()
                 && (pieceLevel == null
-                    || pieceLevel.isViewableAndVisible())) {
+                    || pieceLevel.isViewable())) {
                 if (piece instanceof HomeFurnitureGroup) {
                     for (const item of this.getVisibleStaircases(piece.getFurniture(), roomPart, roomLevel, firstLevel)) {
                         visibleStaircases.push(item);

@@ -64,15 +64,29 @@ namespace SkyModel {
      * horizon whatever the refraction.
      */
     export function refraction(elevationDegrees: number): number {
-        if (elevationDegrees < -1) {
-            return 0;
-        }
-        return 1.02 / Math.tan((elevationDegrees + 10.3 / (elevationDegrees + 5.11)) * TO_RADIANS) / 60;
+        // evaluated at -1 degree at the lowest: the formula has a pole at -5.11 and the sun is under the horizon whatever the refraction, with no jump at -1
+        const e = Math.max(elevationDegrees, -1);
+        return 1.02 / Math.tan((e + 10.3 / (e + 5.11)) * TO_RADIANS) / 60;
     }
 
     /** Returns the apparent elevation (degrees) of the sun's centre at the geometric elevation <code>elevationDegrees</code>: the one the horizon is judged by. */
     export function apparentElevation(elevationDegrees: number): number {
         return elevationDegrees + refraction(elevationDegrees);
+    }
+
+    /**
+     * Returns <code>direction</code>, the direction toward the sun at its geometric elevation, raised to its apparent elevation (the same azimuth): the direction the
+     * light and the shadows take, so that they agree with the horizon gate ({@link horizonFade}). A direction at the zenith or the nadir is returned as it is.
+     */
+    export function refractedDirection(direction: number[]): number[] {
+        const horizontal = Math.sqrt(direction[0] * direction[0] + direction[2] * direction[2]);
+        if (horizontal === 0) {
+            return direction;
+        }
+        const elevation = Math.asin(Math.max(-1, Math.min(1, direction[1]))) / TO_RADIANS;
+        const apparent = apparentElevation(elevation) * TO_RADIANS;
+        const scale = Math.cos(apparent) / horizontal;
+        return [direction[0] * scale, Math.sin(apparent), direction[2] * scale];
     }
 
     /**
