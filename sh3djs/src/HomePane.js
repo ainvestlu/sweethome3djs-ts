@@ -2055,7 +2055,16 @@ HomePane.prototype.addOrientationChangeListener = function() {
   this.resizeListener = function(ev) {
       // after the splitters' own resize listeners, which may move the column's splitter back inside the window
       window.requestAnimationFrame(function() {
-          if (homePane.updateColumnEdge()) {
+          var edge = document.getElementById("home-pane").style.getPropertyValue("--column-edge");
+          var changed = homePane.updateColumnEdge();
+          if (edge != document.getElementById("home-pane").style.getPropertyValue("--column-edge") && JSPopupMenu.current != null) {
+            // the column moved with the window: a menu of the bar left open would stay where the bar was
+            JSPopupMenu.closeOpenedMenu();
+            // the open menu, wider than the window now, may have scrolled the page sideways
+            document.body.scrollLeft = 0;
+            document.documentElement.scrollLeft = 0;
+          }
+          if (changed) {
             homePane.layoutChanged();
           }
         });

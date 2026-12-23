@@ -74,7 +74,9 @@ body {
   /* the tool bar is narrower than the window by the column: its groups of buttons go on a second row when they do not fit, and HomePane keeps the bottom of
      the tool bar in --toolbar-bottom for the panes below it (56px: bar and one row) */
   #home-pane.menubar-on #home-pane-toolbar {
+    display: flex;
     flex-wrap: wrap;
+    white-space: normal;
     height: auto;
     min-height: 30px;
   }
