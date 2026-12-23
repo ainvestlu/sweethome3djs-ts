@@ -256,7 +256,7 @@ class Compass extends HomeObject implements Selectable {
 
     /**
      * Returns the azimuth angle of the Sun in the sky in radians at a given <code>date</code> in milliseconds since the Epoch, a float:
-     * from north, clockwise (NaN where Java's <code>acos</code> leaves its domain, as at a pole or with the Sun at the zenith).
+     * from north, clockwise, by <code>atan2</code>: a number at a pole and at the zenith too (Java's <code>acos</code> gave NaN there, defect 856).
      * See <a href="http://en.wikipedia.org/wiki/Horizontal_coordinate_system">Sun azimuth and elevation angles</a> for more information.
      */
     public getSunAzimuth(date: number): number {
@@ -264,8 +264,9 @@ class Compass extends HomeObject implements Selectable {
     }
 
     /**
-     * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats (Java's <code>updateSunLocation</code>, Compass.java:346-392, without
-     * its cache: the same date always gives the same values). The fields of the date are read in the zone of this compass, with the proleptic Gregorian
+     * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats: Java's <code>updateSunLocation</code> (Compass.java:346-392, without
+     * its cache: the same date always gives the same values) with its hour angle replaced by the one of Meeus's Greenwich sidereal angle (defect 856: Java's is up to 1.47 degrees off NOAA's
+     * calculator, this one 0.026), Java's right ascension and declination kept. The fields of the date are read in the zone of this compass, with the proleptic Gregorian
      * calendar (Java's <code>GregorianCalendar</code> switches to the Julian calendar before 1582-10-15, a date no camera has). Java reads the zone's current raw
      * offset for every date and its offsets as <code>int</code> hours (<code>getRawOffset() / 3600000</code> and <code>DST_OFFSET / 3600000</code>, Compass.java:358-359),
      * which put the Sun of a zone with a fractional offset (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30) 15 to 45 minutes off, 3.75 to 11.25 degrees of

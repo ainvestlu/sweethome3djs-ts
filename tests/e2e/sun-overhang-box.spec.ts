@@ -3,7 +3,7 @@
 // above the window's head). Before the sun fixes it read 3 to 4 cm high in summer (the normal bias of 1.5 cm) and the sun itself was up to 1.5 degrees off.
 import { test, expect, type Page } from '@playwright/test';
 import { setSkyClock } from './support/scene-page';
-import { LUX, NOON, ANALYTIC, build, reset, shadowLine, openShared, type Shared } from './support/floor-shadow';
+import { LUX, NOON, ANALYTIC, OVERHANG_HOME, build, reset, shadowLine, openShared, type Shared } from './support/floor-shadow';
 
 let shared: Shared;
 let page: Page;
@@ -34,12 +34,22 @@ test('the same overhang as a 700 x 100 x 10 cm box at 250 cm gives the same line
 });
 
 test('with trees and bushes around the house (a shadow map 5 times wider before the fix, texels of 2.4 cm) the line keeps the house\'s resolution: within 2 cm at summer noon', async () => {
+  await reset(page);
   await setSkyClock(page, NOON.summer, LUX);
-  await build(page, `home.setProperty(VegetationLayout.PROPERTY, 'dense 1 woody');`);
+  await build(page, `${OVERHANG_HOME} home.setProperty(VegetationLayout.PROPERTY, 'dense 1 woody');`);
   const bounds = await page.evaluate<number[] | null>(`window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView().lighting.getVegetation().getCasterBounds()`);
   expect(bounds, 'trees and bushes are drawn').not.toBeNull();
   const texel = await page.evaluate<number>(`(() => { const s = window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView().lighting.sun.shadow; return 2 * s.camera.right / s.mapSize.x; })()`);
   expect(texel, `the map's texel is the house's (${texel} cm)`).toBeLessThanOrEqual(0.6);
   const measured = await shadowLine(page, 100, ANALYTIC.summer);
   expect(Math.abs(measured - ANALYTIC.summer), `with trees: the line is at ${measured} cm, the analytic ${ANALYTIC.summer}`).toBeLessThanOrEqual(2);
+});
+
+test('off noon the line is the analytic one too: Luxembourg, 21 June 15:00 (the sun 39 degrees from the south, 54.6 cm), within 2 cm', async () => {
+  await reset(page);
+  // NOAA: elevation 59.24 (apparent), azimuth 219.28; the line is 250 - 90 tan(elevation) / cos(azimuth - 180) = 54.60 cm
+  await setSkyClock(page, '2026-06-21T15:00:00', LUX);
+  await build(page, OVERHANG_HOME);
+  const measured = await shadowLine(page, 100, 54.6);
+  expect(Math.abs(measured - 54.6), `15:00: the line is at ${measured} cm, the analytic 54.60`).toBeLessThanOrEqual(2);
 });

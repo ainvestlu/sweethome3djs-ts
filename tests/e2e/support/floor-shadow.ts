@@ -161,7 +161,7 @@ export async function shadowLine(page: Page, x: number, near: number): Promise<n
   const elevations: number[] = [];
   for (let e = 6; e <= 246; e += 0.25) elevations.push(e);
   const pixels = await pixelsOf(page, elevations.map((e) => [x, e, 405.05]));
-  const values = pixels.map(([u, v]) => luminance(shot, Math.round(u), Math.round(v)));
+  const values = pixels.map(([u, v]) => luminance(shot, Math.floor(u), Math.floor(v)));
   const mean = (from: number, to: number): number => {
     const some = values.filter((_, i) => elevations[i] >= from && elevations[i] <= to);
     return some.reduce((sum, v) => sum + v, 0) / some.length;
@@ -179,3 +179,33 @@ export async function shadowLine(page: Page, x: number, near: number): Promise<n
 
 /** The home of the audit's section 7: a 600 x 400 box with white walls and a 90 cm overhang at 250 cm (the upper level's slab, 262 cm up with a 12 cm floor, from y -5 to 495). */
 export const OVERHANG_HOME = `box(false); home.getWalls().forEach((w) => { w.setLeftSideColor(0xFFFFFF); w.setRightSideColor(0xFFFFFF); }); windowSouth(90, 220); slab(-50, -5, 650, 495);`;
+
+/**
+ * Where the sunlit patch of the floor ends along the line x, in plan y (cm), from the top camera already set: the luminance along y is read each 0.25 cm; `lit` and `dark` are
+ * two plan-y ranges ([from, to], from < to) inside the sunlit patch and inside the shade beyond its edge; the edge is where the luminance crosses the mean of the two plateaus,
+ * between them (the edge is symmetric, so that is the geometry's line).
+ */
+export async function floorEdge(page: Page, x: number, lit: number[], dark: number[]): Promise<number> {
+  await page.evaluate(SETTLED);
+  const shot = await picture(page);
+  const ys: number[] = [];
+  for (let y = Math.min(lit[0], dark[0]) - 5; y <= Math.max(lit[1], dark[1]) + 5; y += 0.25) ys.push(y);
+  const pixels = await pixelsOf(page, ys.map((y) => [x, 0, y]));
+  const values = pixels.map(([u, v]) => luminance(shot, Math.floor(u), Math.floor(v)));
+  const mean = (range: number[]): number => {
+    const some = values.filter((_, i) => ys[i] >= range[0] && ys[i] <= range[1]);
+    return some.reduce((sum, v) => sum + v, 0) / some.length;
+  };
+  const litMean = mean(lit);
+  const darkMean = mean(dark);
+  const middle = (litMean + darkMean) / 2;
+  const from = lit[0] < dark[0] ? lit[1] : dark[1];
+  const to = lit[0] < dark[0] ? dark[0] : lit[0];
+  const sign = Math.sign(litMean - darkMean);
+  for (let i = 1; i < values.length; i++) {
+    if (ys[i - 1] >= from && ys[i] <= to && (values[i - 1] - middle) * sign >= 0 && (values[i] - middle) * sign < 0 || ys[i - 1] >= from && ys[i] <= to && (values[i - 1] - middle) * sign <= 0 && (values[i] - middle) * sign > 0) {
+      return ys[i - 1] + (middle - values[i - 1]) / (values[i] - values[i - 1]) * 0.25;
+    }
+  }
+  throw new Error(`no edge of the lit floor between y ${from} and ${to} (lit ${litMean}, dark ${darkMean}): ${ys.filter((_, i) => i % 16 === 0).map((y, i) => `${y}:${values[i * 16].toFixed(2)}`).join(' ')}`);
+}

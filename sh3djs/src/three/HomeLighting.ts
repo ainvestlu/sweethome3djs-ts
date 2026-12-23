@@ -359,7 +359,7 @@ class HomeLighting {
         }
         if (this.materials != null) {
             // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
-            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as the shadow maps do
+            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality (at Low, which has no shadow map, the sun then lights them unshadowed)
             this.materials.setInteriorSun(level !== "low" || aerial);
         }
         let direction = look.toSun;
