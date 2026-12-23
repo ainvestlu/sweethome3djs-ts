@@ -1743,5 +1743,7 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "可移动(M)",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
   "Home3DAttributesPanel.opaqueLabel.text": "不透明",
-  "HomePane.menuBar.accessibleName": "菜单"
+  "HomePane.menuBar.accessibleName": "菜单",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "修改目录中的家具...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "导入到目录..."
 }

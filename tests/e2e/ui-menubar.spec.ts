@@ -60,7 +60,7 @@ test('a menu opens from a click, one at a time, and closes on Escape and on a cl
 
 test('bad stored mode: a value that is neither mode starts Modern, with no error', async ({ browser, baseURL }) => {
   // set before the guards' own pin, which keeps a value that is there
-  const { page, guards } = await openIn(browser, baseURL, 'legacy', (p) => p.addInitScript((key) => { window.localStorage.setItem(key, 'x'); }, MENUS_KEY));
+  const { page, guards } = await openIn(browser, baseURL, 'legacy', async (p) => { await p.addInitScript((key) => { window.localStorage.setItem(key, 'x'); }, MENUS_KEY); });
   try {
     await expect(menuButtons(page)).toHaveText(MENUS);
     await guards.expectClean();

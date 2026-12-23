@@ -791,7 +791,7 @@ HomePane.prototype.addFocusListener = function() {
  * @param {Object} menuBuilder
  * @private
  */
-HomePane.prototype.addActionToMenu = function(actionType, menuBuilder) {
+HomePane.prototype.addActionToMenu = function(actionType, menuBuilder, label) {
   var action = this.getAction(actionType);
   if (action != null && action.getValue(AbstractAction.NAME) != null) {
     var itemCount = menuBuilder.items.length;
@@ -799,6 +799,9 @@ HomePane.prototype.addActionToMenu = function(actionType, menuBuilder) {
     if (menuBuilder.menuBar && menuBuilder.items.length > itemCount) {
       // The menu bar names the action of each item (the attribute data-action of the item)
       menuBuilder.items[itemCount].actionName = typeof actionType == "number" ? HomeView.ActionType[actionType] : String(actionType);
+      if (label != null) {
+        menuBuilder.items[itemCount].label = label;
+      }
     }
   }
 }
@@ -1710,7 +1713,10 @@ HomePane.prototype.buildMenuBarMenu = function(menuType, home, controller, build
       add(ActionType.EXPORT_TO_CSV);
       builder.addSeparator();
       // The two actions of the catalogue's right-click menu
-      addAll(["MODIFY_CATALOG_FURNITURE", "IMPORT_FURNITURE_TO_CATALOG"]);
+      // (they read as the home's Modify furniture... and Import furniture... in the catalogue's right-click menu: in the bar each item has its own text)
+      ["MODIFY_CATALOG_FURNITURE", "IMPORT_FURNITURE_TO_CATALOG"].forEach(function(catalogAction) {
+          homePane.addActionToMenu(catalogAction, builder, homePane.preferences.getLocalizedString("HomePane", catalogAction + ".Popup"));
+        });
       break;
     case HomePane.MenuActionType.PLAN_MENU:
       addAll([ActionType.SELECT, ActionType.PAN, ActionType.CREATE_WALLS, ActionType.CREATE_ROOMS, ActionType.CREATE_POLYLINES, 

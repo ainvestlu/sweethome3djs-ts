@@ -139,7 +139,7 @@ The gear menu, one row per entry in order (the test compares the whole list):
 
 ## Menu bar (Modern menu mode)
 
-Tests: `tests/e2e/ui-menubar.spec.ts` and `ui-menubar-2.spec.ts` (the bar and the mode, the switch in Preferences), `ui-menubar-3.spec.ts` (the contents), `ui-menubar-4.spec.ts` (every action once, disabled items, the bar follows the toolbar), `ui-menubar-5.spec.ts` (the keyboard) and `ui-menubar-6.spec.ts` (roles, right-click menus); none is one of the 16 inventory files, and every other
+Tests: `tests/e2e/ui-menubar.spec.ts` and `ui-menubar-2.spec.ts` (the bar and the mode, the switch in Preferences), `ui-menubar-3.spec.ts` (the contents), `ui-menubar-4.spec.ts` (every action once, disabled items, the bar follows the toolbar), `ui-menubar-5.spec.ts` (the keyboard) and `ui-menubar-6.spec.ts` (roles, right-click menus) and `ui-menubar-8.spec.ts` (labels, listeners, a chosen stale item, sub menus in 1024 by 768); none is one of the 16 inventory files, and every other
 spec runs in Legacy (`attachGuards` pins `localStorage` `sweethome3djs-ts.menus` to `legacy`), so this section is the Modern page only. The bar is `#home-pane-menubar` (`role="menubar"`, named "Menus" in the page's language
 by `HomePane.menuBar.accessibleName`): six buttons, each `role="menuitem"` with `aria-haspopup="menu"` and `aria-expanded`, in the tab order. A menu is a `JSPopupMenu` (`menuBar` option) built each time it opens from the same
 `Action` objects as the toolbar and the right-click menus, so an item is enabled, marked, labelled and drawn as its action is. What differs from the right-click menus (which stay as they are):
@@ -154,8 +154,7 @@ ArrowUp and ArrowDown move (round, over separators; a disabled item takes the fo
 menu on its first item), Enter and Space choose, Tab closes the menu, Escape closes it and gives the focus back to its button. Pointing at another button while a menu is open opens that one; one menu is open at a time. A right-click on a button opens nothing.
 The arrows of a menu are not seen by the plan (a selected wall does not move). Tests: "keyboard on the bar", "keyboard in a menu", "one menu at a time", "roles", "disabled items are drawn greyed and do nothing", "selection follows the toolbar".
 
-**Placement.** Every action of the toolbar (37 buttons) and of the four right-click menus is in exactly one item of the six menus (test "every toolbar and right-click action is in the bar, once"; the catalogue menu's "Modify furniture..." and "Import furniture..." have the labels
-of the home's two actions, so each label is twice in the bar, once for each action). It follows desktop Sweet Home 3D's menus (`HomePane.java`, `createMenuBar`) for the actions this page has: File (new, open, save, preferences; this page's two computer-file actions with open and save),
+**Placement.** Every action of the toolbar (37 buttons) and of the four right-click menus is in exactly one item of the six menus (test "every toolbar and right-click action is in the bar, once"; the catalogue menu's two actions read "Modify furniture..." and "Import furniture..." in that right-click menu, as the home's two do, so the bar gives them their own text, "Modify catalogue piece..." and "Import into catalogue..." (`HomePane.MODIFY_CATALOG_FURNITURE.Popup`, `HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup`): no two items of a bar menu share a label, test "no two items of a menu share a label"). It follows desktop Sweet Home 3D's menus (`HomePane.java`, `createMenuBar`) for the actions this page has: File (new, open, save, preferences; this page's two computer-file actions with open and save),
 Edit (undo and redo, the clipboard, delete and select), Furniture (add, modify, group, align, import furniture and textures, sort and display, CSV export), Plan (the modes, magnetism and lock, flip, the modify items and text style, background image, levels, zoom),
 3D view (the two cameras, visitor, points of view, levels shown, 3D attributes), Help (About). Where this page differs from desktop: flip, and the lock of the base plan and magnetism (a toolbar button here, a preference there), sit in Plan, with the lock, as on the toolbar; the
 levels items are flat as in the right-click menu (desktop has a Levels sub-menu); "Delete selection" is the toolbar's action (desktop's Delete is another action, not on this page); an action the page does not have (print, close, exit, help, photo and video creation,
@@ -219,8 +218,8 @@ Tests: "menus File, Edit and Furniture". The tests open each menu with each of t
 | 19 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
 | 20 | 12 | Export to CSV format... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 21 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
-| 22 | 13 | Modify furniture... (of the catalogue: needs a piece of the user's own selected in the catalogue) | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
-| 23 | 14 | Import furniture... (of the catalogue's menu: the same wizard as 8) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 22 | 13 | Modify catalogue piece... (the catalogue menu's action, which that right-click menu calls "Modify furniture..."; needs a piece of the user's own selected in the catalogue) | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 23 | 14 | Import into catalogue... (the catalogue menu's action, which that right-click menu calls "Import furniture..."; the same wizard as 8) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 
 ### Plan
 

@@ -1689,5 +1689,7 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Pohyblivost",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
   "Home3DAttributesPanel.opaqueLabel.text": "Neprůhledné",
-  "HomePane.menuBar.accessibleName": "Nabídky"
+  "HomePane.menuBar.accessibleName": "Nabídky",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Upravit položku katalogu...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importovat do katalogu..."
 }

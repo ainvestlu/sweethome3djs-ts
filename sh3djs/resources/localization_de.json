@@ -1752,5 +1752,7 @@
   "HomePane.SAVE_TO_COMPUTER.Name": "Auf dem Computer speichern",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Wohnung mit allen Inhalten als .sh3d-Datei herunterladen",
   "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
-  "HomePane.menuBar.accessibleName": "Menüs"
+  "HomePane.menuBar.accessibleName": "Menüs",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Katalogmöbel ändern...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "In den Katalog importieren..."
 }

@@ -39,7 +39,7 @@ test('the right-click menus are as they were in Modern: disabled actions left ou
     await expect(openPopupMenus(page).locator('[role], .disabled, .shortcut, [tabindex="-1"]')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expectNothingOpen(page);
-    // the keys of a right-click menu are the page's: Escape closes it (the arrows are not taken by it)
+    // the keys of a right-click menu are the page's: Escape closes it
     await openBarMenu(page, 'Edit');
     await page.keyboard.press('Escape');
     await expectNothingOpen(page);

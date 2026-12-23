@@ -54,9 +54,9 @@ test('every toolbar and right-click action is in the bar, once', async ({ browse
       expect(actions.filter((found) => key(found) === key(action)), `the toolbar button ${action} is once in the bar`).toHaveLength(1);
     }
     expect(new Set(actions).size, 'no action twice').toBe(actions.length);
-    // the right-click menus (catalogue, furniture list, plan and 3D view, with each selection): each entry once in the bar; the two labels two actions share (the home's
-    // Modify furniture... and Import furniture... and the catalogue menu's) are twice
-    const shared = ['Modify furniture...', 'Import furniture...'];
+    // the right-click menus (catalogue, furniture list, plan and 3D view, with each selection): each entry once in the bar. The catalogue menu's two actions read as the home's
+    // Modify furniture... and Import furniture... in that right-click menu, and have their own text in the bar (checked below)
+    expect(labels.filter((found) => found === 'Modify catalogue piece...' || found === 'Import into catalogue...')).toHaveLength(2);
     const rightClick: string[] = [];
     for (const [selection, x, y] of [['nothing', 380, 280], ['wall', 100, 0], ['room', 50, 250], ['piece', 200, 150]] as const) {
       await select(page, selection);
@@ -73,8 +73,7 @@ test('every toolbar and right-click action is in the bar, once', async ({ browse
     rightClick.push(...(await rightClickLabels(page, catalog.piece(page, 'Bed'), { x: 5, y: 5 })));
     expect(new Set(rightClick).size, 'the right-click menus gave their entries').toBeGreaterThan(50);
     for (const label of new Set(rightClick)) {
-      const expected = shared.includes(label) ? 2 : 1;
-      expect(labels.filter((found) => found === label), `the right-click entry "${label}" is ${expected} time(s) in the bar`).toHaveLength(expected);
+      expect(labels.filter((found) => found === label), `the right-click entry "${label}" is once in the bar`).toHaveLength(1);
     }
     await guards.expectClean();
   } finally {

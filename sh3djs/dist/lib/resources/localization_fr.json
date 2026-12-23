@@ -1773,5 +1773,7 @@
   "HomePane.SAVE_TO_COMPUTER.Name": "Enregistrer sur l'ordinateur",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Télécharger le logement en fichier .sh3d avec tout son contenu",
   "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
-  "HomePane.menuBar.accessibleName": "Menus"
+  "HomePane.menuBar.accessibleName": "Menus",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modifier l'élément du catalogue...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importer dans le catalogue..."
 }

@@ -1746,5 +1746,7 @@
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Flyttbar",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
   "Home3DAttributesPanel.opaqueLabel.text": "Ogenomskinliga",
-  "HomePane.menuBar.accessibleName": "Menyer"
+  "HomePane.menuBar.accessibleName": "Menyer",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Ändra katalogobjekt...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importera till katalogen..."
 }

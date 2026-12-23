@@ -906,7 +906,7 @@ JSPopupMenu.prototype.createMenuElement = function(items, zIndex) {
   if (this.menuBar) {
     backElement.setAttribute("aria-hidden", "true");
   }
-  this.registerEventListener(backElement, "click", function(ev) {
+  this.registerMenuListener(backElement, "click", function(ev) {
       var isRootMenu = menuElement.parentElement.tagName.toLowerCase() != "li";
       if (isRootMenu) {
         JSPopupMenu.closeOpenedMenu();
@@ -982,23 +982,26 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
       itemElement.appendChild(subMenuElement);
       return;
     }
-    this.registerEventListener(itemElement, "click", function(ev) {
+    this.registerMenuListener(itemElement, "click", function(ev) {
         subMenuElement.classList.add("visible");
       });
-    this.registerEventListener(itemElement, "mouseover", function(ev) {
+    this.registerMenuListener(itemElement, "mouseover", function(ev) {
         var itemRect = itemElement.getBoundingClientRect();
         subMenuElement.style.position = "fixed";
         var anchorX = itemRect.left + itemElement.clientWidth;
-        if (subMenuElement.clientWidth > window.innerWidth) {
+        // In the menu bar the size counts the borders (clientHeight leaves them out: a sub menu overflowed the window by 2 px)
+        var subMenuWidth = popupMenu.menuBar ? subMenuElement.getBoundingClientRect().width : subMenuElement.clientWidth;
+        var subMenuHeight = popupMenu.menuBar ? subMenuElement.getBoundingClientRect().height : subMenuElement.clientHeight;
+        if (subMenuWidth > window.innerWidth) {
           anchorX = 0;
-        } else if (anchorX + subMenuElement.clientWidth > window.innerWidth) {
-          anchorX = window.innerWidth - subMenuElement.clientWidth;
+        } else if (anchorX + subMenuWidth > window.innerWidth) {
+          anchorX = window.innerWidth - subMenuWidth;
         }
         var anchorY = itemRect.top;
-        if (subMenuElement.clientHeight > window.innerHeight) {
+        if (subMenuHeight > window.innerHeight) {
           anchorY = 0;
-        } else if (anchorY + subMenuElement.clientHeight > window.innerHeight) {
-          anchorY = window.innerHeight - subMenuElement.clientHeight;
+        } else if (anchorY + subMenuHeight > window.innerHeight) {
+          anchorY = window.innerHeight - subMenuHeight;
         }
         // (the right-click menus have always given these two as numbers, which a style ignores: they stay as they are)
         var unit = popupMenu.menuBar ? "px" : "";
@@ -1023,6 +1026,20 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
         itemElement.removeEventListener("mouseup", listener);
       });
   }
+}
+
+/**
+ * Adds a listener that lasts until the menu closes: <code>close()</code> removes it (the menu's items are built again at each opening).
+ * @param {HTMLElement} element
+ * @param {string} eventName
+ * @param {function(Event)} listener
+ * @private
+ */
+JSPopupMenu.prototype.registerMenuListener = function(element, eventName, listener) {
+  element.addEventListener(eventName, listener, false);
+  this.menuItemListeners.push(function() {
+      element.removeEventListener(eventName, listener, false);
+    });
 }
 
 /**
@@ -1285,7 +1302,10 @@ JSPopupMenu.Builder.prototype.addMenuItem = function(actionOrIconPathOrLabel, it
       shortcut = JSPopupMenu.Builder.formatShortcut(action.getValue(AbstractAction.ACCELERATOR_KEY));
     }
     itemSelectedListener = function() {
-        action.actionPerformed();
+        // The action may have been disabled since the menu was built (a shortcut, a selection change while the menu stayed open)
+        if (action.isEnabled()) {
+          action.actionPerformed();
+        }
       };
   } else if (typeof itemSelectedListener == "function") {
     iconPath = actionOrIconPathOrLabel;

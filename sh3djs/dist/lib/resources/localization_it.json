@@ -1755,5 +1755,7 @@
   "HomePane.SAVE_TO_COMPUTER.Name": "Salva sul computer",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Scarica la casa come file .sh3d con tutti i suoi contenuti",
   "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
-  "HomePane.menuBar.accessibleName": "Menu"
+  "HomePane.menuBar.accessibleName": "Menu",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modifica elemento del catalogo...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importa nel catalogo..."
 }

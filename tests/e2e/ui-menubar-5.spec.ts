@@ -134,7 +134,7 @@ test('keyboard in a menu: arrows skip separators and wrap, a disabled item takes
     await expect(join).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Enter');
     await page.keyboard.press('Space');
-    await expect(openPopupMenu(page)).toBeVisible();
+    await expect(openPopupMenus(page)).toBeVisible();
     // the arrows of the menu did not move the selected wall
     expect(await wall()).toEqual(before);
     // Enter on an enabled item chooses it: the menu closes, the button has the focus again, and the toolbar shows the new mode
@@ -171,9 +171,3 @@ test('keyboard in a menu: arrows skip separators and wrap, a disabled item takes
     await page.context().close();
   }
 });
-
-/** The menu that is open. */
-function openPopupMenu(page: Page): Locator {
-  return openPopupMenus(page);
-}
-

@@ -33,7 +33,7 @@ const FURNITURE: Expected[] = [
   ['Sort by', 'eeee'], ...always(SORT_LABELS), '-', ['> Descending order', 'eeee'],
   ['Display column', 'eeee'], ...always(COLUMN_LABELS), '-',
   ['Export to CSV format...', 'eeee'], '-',
-  ['Modify furniture...', 'dddd'], ['Import furniture...', 'eeee'],
+  ['Modify catalogue piece...', 'dddd'], ['Import into catalogue...', 'eeee'],
 ];
 const PLAN: Expected[] = [
   ['Select [x]', 'eeee'], ['Pan', 'eeee'], ['Create walls', 'eeee'], ['Create rooms', 'eeee'], ['Create polylines', 'eeee'], ['Create dimensions', 'eeee'], ['Add texts', 'eeee'], '-',
