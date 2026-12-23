@@ -6,6 +6,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { zipEntries } from './support/zip';
 
@@ -59,7 +60,10 @@ const promptAnswers: string[] = [];
 let exportedHome: Buffer = Buffer.alloc(0);
 const texturesLoaded: { url: string; status: number }[] = [];
 
+let restoreData: () => void;
+
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -83,6 +87,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
+  // the homes it saved, the texture it imported and the preferences the page wrote are put back as found: later specs of the shard start from the same data
+  restoreData();
 });
 
 test.afterEach(async () => {

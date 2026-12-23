@@ -174,14 +174,19 @@ export async function noVegetation(page: Page): Promise<void> {
   await nextFrames(page);
 }
 
-/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}), the ground plain ({@link plainGround}) and no vegetation ({@link noVegetation}). */
-export async function openEditor(page: Page): Promise<void> {
-  await hideLightingBar(page);
+/** Loads the editor and returns when it is ready: its one new home open, the ground plain ({@link plainGround}) and no vegetation ({@link noVegetation}). The lighting bar is as the page shows it. */
+export async function gotoEditor(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
   await plainGround(page);
   await noVegetation(page);
+}
+
+/** Opens the editor with its one new home, the lighting bar hidden ({@link hideLightingBar}), the ground plain ({@link plainGround}) and no vegetation ({@link noVegetation}). */
+export async function openEditor(page: Page): Promise<void> {
+  await hideLightingBar(page);
+  await gotoEditor(page);
 }
 
 

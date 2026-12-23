@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { BOX_OBJ, boxZip, file, openAndChoose, catalogMenu, wizardDialog } from './support/import-fixtures';
+import { snapshotDataDir } from './support/data-dir';
 import { zipEntries } from './support/zip';
 
 interface PagePiece {
@@ -34,13 +35,11 @@ test.describe.configure({ mode: 'serial' });
 let page: Page;
 let guards: Guards;
 const promptAnswers: string[] = [];
-/** What data/ held before this file's tests: the other specs share the run's data/ and expect to find it as it was. */
-let dataBefore: Set<string>;
-let preferencesBefore: Buffer | null;
+/** Puts the run's data/ back as this file found it: the other specs share it and expect to find it as it was. */
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
-  preferencesBefore = fs.existsSync(PREFERENCES_FILE) ? fs.readFileSync(PREFERENCES_FILE) : null;
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport, acceptDownloads: true });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -59,14 +58,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
-  if (preferencesBefore !== null) {
-    fs.writeFileSync(PREFERENCES_FILE, preferencesBefore);
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {
