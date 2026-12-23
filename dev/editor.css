@@ -13,12 +13,16 @@ body {
   position: relative;
   margin: 0px;
   height: 100%;
+  font-family: var(--wg-font);
+  background-color: var(--wg-chrome);
+  color: var(--wg-text);
   -ms-user-select: none;       
   user-select: none;    
   touch-action: none;
 }
 
-#home-plan::selection { background: #0042E0; }
+/* read by PlanComponent through getComputedStyle: a deeper amber that reads on the light plan */
+#home-plan::selection { background: var(--wg-plan-selection); }
 
 #application-menu-toolbar, #home-pane-toolbar, 
 #catalog-furniture-pane, #furniture-catalog, #catalog-furniture-splitter, #furniture-view, 
@@ -101,10 +105,10 @@ body {
   width: 100%;
   height: calc(50% - 2px);
   font-family: sans-serif;
-  background-color: #FFFFFF;
+  background-color: var(--wg-plan);
   color: #000000;
-  border-top: 1px solid gray; 
-  border-bottom: 1px solid gray; 
+  border-top: 1px solid var(--wg-line); 
+  border-bottom: 1px solid var(--wg-line); 
 }
 
 #plan-3D-view-splitter {
@@ -118,6 +122,7 @@ body {
   width: 100%;
   height: calc(50% - 2px);
   background-color: #CCCCCC;
+  /* stays the base's opaque gray: the pixel specs compare screenshots of this element, its border row included */
   border-bottom: 1px solid gray; 
 }
 
@@ -210,20 +215,20 @@ body {
   }
   
   #catalog-furniture-pane {
-    border-bottom: 1px solid gray;
+    border-bottom: 1px solid var(--wg-line);
   }
   
   #home-plan {
     width: calc(100% - 1px);
     height: calc(50% - 4px);
-    border-right: 1px solid gray; 
+    border-right: 1px solid var(--wg-line); 
   }
   
   #home-3D-view {
     top: calc(50% + 4px);
     width: calc(100% - 1px);
     height: calc(50% - 4px);
-    border-right: 1px solid gray;
+    border-right: 1px solid var(--wg-line);
   }
 
   .popup-menu .item * {
@@ -274,7 +279,7 @@ body {
         top: 0;
         width: calc(100% - 2px);
         height: calc(50% - 2px - 4px);
-        border: 1px solid gray;
+        border: 1px solid var(--wg-line);
       }
   
       #plan-3D-view-splitter {
@@ -289,7 +294,7 @@ body {
         top: calc(50% - 1px + 4px);
         width: calc(100% - 2px);
         height: calc(50% - 4px);
-        border: 1px solid gray;
+        border: 1px solid var(--wg-line);
       }
       
       /* Funiture catalog horizontal layout */
@@ -366,7 +371,7 @@ body {
         top: 0;
         width: calc(50% - 4px);
         height: calc(100% - 2px);
-        border: 1px solid gray;
+        border: 1px solid var(--wg-line);
       }
   
       #plan-3D-view-splitter {
@@ -382,7 +387,7 @@ body {
         left: calc(50%  + 4px);
         width: calc(50% - 4px);
         height: calc(100% - 2px);
-        border: 1px solid gray; 
+        border: 1px solid var(--wg-line); 
         border-left: 0px; 
       }
     }

@@ -62,7 +62,7 @@ async function openMannequin(): Promise<Dialog> {
 test('posture dialog fields', async () => {
   await addMannequin(page);
   const { furniture, posture } = await openPosture();
-  // a deformable piece offers "Modify posture..." (a deformable door or window: "Modify openings..."); the Bed's dialog has neither
+  // a deformable piece offers "Modify posture..." (a deformable door or window: "Modify openings..."); this is the Mannequin's "Modify furniture" dialog (a deformable piece, not a door or window), so "Modify openings..." stays hidden (it is listed under "Not covered" in the inventory)
   await expect(furniture.getByRole('button', { name: 'Modify openings...' })).toBeHidden();
   await expectDialogChrome(posture);
   const parts = modelTransformations(posture);
@@ -93,6 +93,8 @@ test('posture dialog fields', async () => {
 test('posture Cancel and OK', async () => {
   await markUnmodified(page);
   expect(await mannequinPose()).toBe('none');
+  // Choosing a preset at once is safe: the select's change handler (JSViewFactory.js, the model transformations dialog) sets the transformations on the previewed piece synchronously,
+  // and the OK button reads them back from that piece (getModelTransformations), so nothing here waits for the WebGL drawing.
   // Cancel in the posture dialog, then in the furniture dialog: a chosen shape is dropped
   let { furniture, posture } = await openPosture();
   await modelTransformations(posture).presets.selectOption({ label: 'Sitting' });
@@ -112,6 +114,7 @@ test('posture Cancel and OK', async () => {
   await modelTransformations(posture).presets.selectOption({ label: 'Sitting' });
   await closeDialog(posture, 'OK');
   await closeDialog(furniture, 'OK');
+  // mannequinPose reads the number of transformed parts of the model as a string (what the Sitting preset turns); only "not none" is asserted because that count belongs to the model file, not to the page
   await expect.poll(mannequinPose).not.toBe('none');
   expect(await homeModified(page)).toBe(true);
   await toolbarButtonStarting(page, 'Undo').click();

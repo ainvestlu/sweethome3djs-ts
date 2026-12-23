@@ -451,9 +451,9 @@ Reached by: a piece with a deformable model (the default catalogue's "Mannequin"
 
 | Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Button | Modify posture... (in "Modify furniture") | shown | always, but shown only when the model has deformable parts (`JSViewFactory.js:3583-3601`); "Modify openings..." (the Bed has neither) stays hidden | Modify furniture | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
+| Button | Modify posture... (in "Modify furniture") | shown | always, but shown only when the model has deformable parts (`JSViewFactory.js:3583-3601`); "Modify openings..." (the Mannequin has neither) stays hidden | Modify furniture | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
 | Title | Modify deformation | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
-| Text | "Drag and drop parts of the 3D model below to move them, or click in the background to change of point of view." | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Text | "Drag and drop parts of the 3D model below to move them,or click in the background to change of point of view." | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Picture | the model preview (a canvas) | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Button | Reset shape | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Text | Preset shapes: | shown | always (label and list hidden when the model has no preset shapes; the Mannequin has 13) | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
