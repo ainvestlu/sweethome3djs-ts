@@ -112,6 +112,7 @@ test('furniture wizard steps', async () => {
   // after a turn the tooltip adds the angle turned about its axis so far; a turn about the other axis starts the angle of this one again
   await turn.left.click();
   await expect(turn.left, 'turn left shows its angle').toHaveAttribute('title', 'Turn left (-90\u00B0)');
+  await expect(dialog.getByRole('button', { name: 'Turn left', exact: true }), 'the accessible name stays plain after a turn').toHaveCount(1);
   await turn.right.click();
   await expect(turn.right, 'turn right undoes it').toHaveAttribute('title', 'Turn right (0\u00B0)');
   await turn.right.click();

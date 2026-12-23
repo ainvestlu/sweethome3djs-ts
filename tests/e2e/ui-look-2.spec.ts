@@ -50,16 +50,24 @@ async function cancel(dialog: Dialog): Promise<void> {
   await expect(dialog).toBeHidden();
 }
 
-/** Every visible text of the step shown, against its own fill (a button's) or else the surface: at least 4.5 (the disabled controls are dimmed by their opacity, which the other look tests pin). */
+/** Every visible text of the step shown, against the fill it sits on (a step's panel, a button's own) or else the surface: at least 4.5 (the disabled controls are dimmed by their opacity, which the other look tests pin). */
 async function expectLegible(dialog: Dialog, step: string): Promise<void> {
   // the dialog fades in over 0.4 s: what is read is what the user sees once it is there
   await expect(dialog.locator('.dialog-content')).toHaveCSS('opacity', '1');
   const texts = await dialog.locator('.dialog-content *').evaluateAll((elements) => elements
     .filter((element) => element.checkVisibility({ visibilityProperty: true, opacityProperty: true })
       && Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== ''))
-    .map((element) => ({ text: (element.textContent ?? '').trim().slice(0, 30), color: getComputedStyle(element).color, fill: getComputedStyle(element).backgroundColor })));
+    .map((element) => {
+      // the colour the text is really on: the nearest opaque fill at or above it (a step's panel, a button), else the translucent dialog surface (the caller composites that over the chrome)
+      let fill = '';
+      for (let node: Element | null = element; node !== null && fill === ''; node = node.parentElement) {
+        const colour = getComputedStyle(node).backgroundColor;
+        if (colour !== 'rgba(0, 0, 0, 0)' && !node.classList.contains('dialog-content')) fill = colour;
+      }
+      return { text: (element.textContent ?? '').trim().slice(0, 30), color: getComputedStyle(element).color, fill };
+    }));
   expect(texts.length, `${step}: texts found`).toBeGreaterThan(2);
-  for (const { text, color, fill } of texts) expect(contrast(color, fill === 'rgba(0, 0, 0, 0)' ? CHROME : fill), `${step}: "${text}"`).toBeGreaterThanOrEqual(4.5);
+  for (const { text, color, fill } of texts) expect(contrast(color, fill === '' ? CHROME : fill), `${step}: "${text}"`).toBeGreaterThanOrEqual(4.5);
 }
 
 test('wizard surface', async () => {
@@ -69,10 +77,10 @@ test('wizard surface', async () => {
   expect(await computed(surface, 'border-radius')).toBe('12px');
   expect(await computed(wizardButtons(dialog).next, 'background-color')).toBe('rgb(240, 192, 112)');
   expect(await computed(wizardButtons(dialog).cancel, 'background-color')).toBe('rgba(0, 0, 0, 0)');
-  // the step's picture is a coloured illustration: framed, never filtered
+  // the step's picture is a coloured illustration: its band rounded, never filtered
   const picture = dialog.locator('[stepIcon] img');
   expect(await computed(picture, 'filter')).toBe('none');
-  expect(await computed(picture, 'border-radius')).toBe('8px');
+  expect(await computed(dialog.locator('[stepIcon]'), 'border-radius')).toBe('8px');
   await cancel(dialog);
 });
 
@@ -134,7 +142,7 @@ test('turn and zoom icons', async () => {
   const turn = rotationButtons(furniture);
   for (const [name, button] of [['left', turn.left], ['right', turn.right], ['up', turn.up], ['down', turn.down]] as const) {
     const { filter, image, size, own } = await icon(button);
-    expect(filter, `turn ${name} icon`).toContain('invert(1)');
+    expect(filter, `turn ${name} icon`).toContain('invert(1) hue-rotate(180deg)');
     expect(image, `turn ${name} icon image`).toContain('.svg');
     expect(size, `turn ${name} own background size`).toBe('0px 0px');
     expect(own, `turn ${name} button filter`).toBe('none');
@@ -155,7 +163,7 @@ test('turn and zoom icons', async () => {
   for (const name of ['Zoom in', 'Zoom out']) {
     const button = background.getByRole('button', { name, exact: true });
     const { filter, image, size, own } = await icon(button);
-    expect(filter, `${name} icon`).toContain('invert(1)');
+    expect(filter, `${name} icon`).toContain('invert(1) hue-rotate(180deg)');
     expect(image, `${name} icon image`).toContain('plan-zoom');
     expect(size, `${name} own background size`).toBe('0px 0px');
     expect(own, `${name} button filter`).toBe('none');

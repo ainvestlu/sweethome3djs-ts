@@ -1306,6 +1306,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   min-width: 210px;
   max-width: 300px;
   overflow: hidden;
+  border-radius: var(--wg-radius);
 }
 
 .wizard [stepIcon] > div {
@@ -1318,9 +1319,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .wizard [stepIcon] img {
   width: 210px;
   height: auto;
-  border-radius: var(--wg-radius);
-  border: 1px solid var(--wg-line);
-  box-sizing: border-box;
 }
 
 @media (max-width: 800px) {
@@ -1333,6 +1331,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   flex-grow: 1;
   max-height: 100%;
   overflow: auto;
+  box-sizing: border-box;
+  padding: 0.75em;
+  background: var(--wg-panel);
+  border-radius: var(--wg-radius);
 }
 
 .imported-texture-wizard [imageStep] .buttons {
@@ -1453,6 +1455,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .background-image-wizard .preview-panel {
+  background: var(--wg-panel);
+  border-radius: var(--wg-radius);
   display: flex;
   flex-direction: row;
   flex-grow: 1;
@@ -1486,7 +1490,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background-size: 70%;
   background-position: center;
   background-repeat: no-repeat;
-  filter: invert(1);
+  filter: invert(1) hue-rotate(180deg);
   pointer-events: none;
 }
 

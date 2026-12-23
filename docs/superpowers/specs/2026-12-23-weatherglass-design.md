@@ -35,6 +35,8 @@ icons, the layout and every feature stay ("the icons are okay ... it keeps the u
 |---|---|
 | `--wg-chrome` (toolbar, menus, headers) | `#141a24` |
 | `--wg-panel`, `--wg-panel-2` (catalogue, list, dialog bodies) | `#1a212d`, `#222a38` |
+| `--wg-key` (spinner button fill) | `#323d51` |
+| `--wg-error` (error text on the dark surfaces) | `#ff9a9a` |
 | `--wg-line` (borders, separators) | `rgba(255,255,255,0.10)` |
 | `--wg-text`, `--wg-muted` | `#f2f4f8`, `rgba(242,244,248,0.62)` |
 | `--wg-accent`, `--wg-accent-text` (default button, focus, slider fill) | `#f0c070`, `#1b1404` |
