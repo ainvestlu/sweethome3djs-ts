@@ -44,22 +44,20 @@ async function openVisitor(): Promise<Dialog> {
 const visitorX = (): Promise<number> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getObserverCamera().getX());
 
 /**
- * Defect D1 (docs/UI-INVENTORY.md, "Defects found"): the About text carries one inline style attribute that the page's own policy blocks (`style-src-attr`, raised by the page's script
- * `lib/sweethome3d.min.js`). Each opening gives exactly one browser event and one console error; the collector gets one report, for the first opening only (the browser sends a
- * violation report once). They are waited for until the counts are exactly those, checked to be that violation from that script, and removed: a second violation, from any source,
- * stays and fails the test.
+ * Defect D1 (docs/UI-INVENTORY.md, "Defects found"), fixed in Weatherglass task 2: the About text used to carry an inline style attribute that the page's own policy blocks. Opening it now adds
+ * no browser event, no console error and no policy report, and its title ("Sweet Home 3D") is bold through the stylesheet.
  */
-async function takeKnownAboutViolations(firstOpen: boolean): Promise<void> {
-  const reports: string[] = [];
-  const inlineStyleError = /^Applying inline style violates the following Content Security Policy directive 'style-src 'self''\./;
-  const aboutEvent = /^style-src-attr blocked inline at http:\/\/[^/]+\/lib\/sweethome3d\.min\.js:\d+$/;
-  const aboutReport = /^report style-src-attr blocked inline in http:\/\/[^/]+\/ at http:\/\/[^/]+\/lib\/sweethome3d\.min\.js:\d+$/;
-  await expect.poll(() => guards.cspViolations.filter((text) => aboutEvent.test(text)).length, 'the browser event of the inline style').toBe(1);
-  await expect.poll(() => guards.consoleErrors.filter((text) => inlineStyleError.test(text)).length, 'the console error of the inline style').toBe(1);
-  await expect.poll(async () => { reports.push(...await takeCspReports()); return reports.filter((text) => aboutReport.test(text)).length; }, 'the policy report of the inline style').toBe(firstOpen ? 1 : 0);
-  expect(reports, 'any other policy report').toHaveLength(firstOpen ? 1 : 0);
-  guards.cspViolations.splice(guards.cspViolations.findIndex((text) => aboutEvent.test(text)), 1);
-  guards.consoleErrors.splice(guards.consoleErrors.findIndex((text) => inlineStyleError.test(text)), 1);
+async function expectAboutWithoutViolations(dialog: Dialog, before: { events: number; errors: number }): Promise<void> {
+  await expect(dialog.getByText('Sweet Home 3D', { exact: true }), 'the About title is bold').toHaveCSS('font-weight', '700');
+  expect(guards.cspViolations, 'a policy event of the About text').toHaveLength(before.events);
+  expect(guards.consoleErrors, 'a console error of the About text').toHaveLength(before.errors);
+  expect(await takeCspReports(), 'a policy report of the About text').toEqual([]);
+}
+
+/** What the guards hold now, before About is opened (the en-US page's allowed 404s are among the console errors). */
+async function aboutBaseline(): Promise<{ events: number; errors: number }> {
+  expect(await takeCspReports(), 'a policy report before About opens').toEqual([]);
+  return { events: guards.cspViolations.length, errors: guards.consoleErrors.length };
 }
 
 test('virtual visitor fields', async () => {
@@ -107,6 +105,7 @@ test('virtual visitor with a level', async () => {
 
 test('About fields', async () => {
   await toolbarButton(page, 'View from a top point of view').click();
+  const before = await aboutBaseline();
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
   const dialog = dialogByTitle(page, 'About Sweet Home 3D');
   await expect(dialog).toBeVisible();
@@ -114,7 +113,7 @@ test('About fields', async () => {
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
   await expectTexts(dialog, ['Sweet Home 3D']);
-  await takeKnownAboutViolations(true);
+  await expectAboutWithoutViolations(dialog, before);
   await expectShown(dialog.getByText('Version 7.5.2 JS'), 'the version');
   await expectShown(dialog.getByText('Distributed under'), 'the licence line');
   // the logo
@@ -140,9 +139,10 @@ test('About fields', async () => {
   await button.click();
   await expect(dialog).toBeHidden();
   // the close "x" closes it as well
+  const beforeAgain = await aboutBaseline();
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
   const again = dialogByTitle(page, 'About Sweet Home 3D');
   await expect(again).toBeVisible();
-  await takeKnownAboutViolations(false);
+  await expectAboutWithoutViolations(again, beforeAgain);
   await closeWithX(again);
 });

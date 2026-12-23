@@ -57,6 +57,7 @@ test('furniture fields', async () => {
   // the price fields exist but the page shows them only when the price column is on; "Modify openings..." only for a door or window
   await expect(fieldByLabel(dialog, 'Price:')).toBeHidden();
   await expect(fieldByLabel(dialog, 'Sales tax %:')).toBeHidden();
+  // near-vacuous on purpose: the Bed is no door or window, so this only proves the button is not offered here; the button itself is listed under "Not covered" in the inventory
   await expect(dialog.getByRole('button', { name: 'Modify openings...' })).toBeHidden();
   // the colour, texture and materials buttons (the materials one reads "Modify...")
   await expectSlotButtons(dialog, [['color-button', 'on'], ['texture-component', 'on'], ['material-component', 'on']]);

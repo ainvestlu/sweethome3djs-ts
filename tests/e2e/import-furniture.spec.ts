@@ -111,17 +111,17 @@ test('Import furniture from the toolbar: the four steps, Finish, the piece is in
   const titleBefore = await turnLeft.getAttribute('title');
   // As Java: the angle keeps its sign (one turn to the left is -90), and a turn about the other axis starts the angle of this one again
   await turnLeft.click();
-  await expect(turnLeft).toHaveAttribute('title', '-90\u00B0');
+  await expect(turnLeft).toHaveAttribute('title', 'Turn left (-90\u00B0)');
   await dialog.locator('button[turnUp]').click();
-  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', '-90\u00B0');
+  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', 'Turn up (-90\u00B0)');
   await turnLeft.click();
-  await expect(turnLeft).toHaveAttribute('title', '-90\u00B0');
+  await expect(turnLeft).toHaveAttribute('title', 'Turn left (-90\u00B0)');
   await dialog.locator('button[turnUp]').click();
-  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', '-90\u00B0');
+  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', 'Turn up (-90\u00B0)');
   // Default orientation gives the four buttons their first tooltip back
   await dialog.locator('button[defaultOrientation]').click();
   await expect(turnLeft).toHaveAttribute('title', titleBefore ?? '');
-  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', titleBefore ?? '');
+  await expect(dialog.locator('button[turnUp]')).toHaveAttribute('title', 'Turn up');
   await turnLeft.click();
   await next.click();
   const width = dialog.locator('span[width] input');

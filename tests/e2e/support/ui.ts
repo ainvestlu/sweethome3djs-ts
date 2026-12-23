@@ -765,9 +765,9 @@ export function optionsOf(select: Locator): Locator {
 }
 
 // The wizards (JSWizardDialog in toolkit.js; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
-// of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Close".
+// of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Cancel".
 
-/** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Close"). */
+/** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Cancel"). */
 export function wizardButtons(dialog: Dialog): { back: Locator; next: Locator; cancel: Locator } {
   return { back: dialog.locator('.wizard-back-button'), next: dialog.locator('.wizard-next-button'), cancel: dialog.locator('.wizard-cancel-button') };
 }
@@ -814,7 +814,7 @@ export async function expectImageLoaded(image: Locator, what: string): Promise<v
 }
 
 /**
- * Asserts the wizard's buttons: the "x" and "Close" are shown and enabled, "< Go back" and the Next button (its text is "Continue >", or "Finish" on the last step) are shown
+ * Asserts the wizard's buttons: the "x" and "Cancel" are shown and enabled, "< Go back" and the Next button (its text is "Continue >", or "Finish" on the last step) are shown
  * and enabled or disabled as given.
  */
 export async function expectWizardButtons(dialog: Dialog, back: 'on' | 'off', next: 'on' | 'off', nextText: 'Continue >' | 'Finish'): Promise<void> {
@@ -822,7 +822,7 @@ export async function expectWizardButtons(dialog: Dialog, back: 'on' | 'off', ne
   const close = closeButton(dialog);
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
-  for (const [name, button, text, state] of [['Back', buttons.back, '< Go back', back], ['Next', buttons.next, nextText, next], ['Cancel', buttons.cancel, 'Close', 'on']] as const) {
+  for (const [name, button, text, state] of [['Back', buttons.back, '< Go back', back], ['Next', buttons.next, nextText, next], ['Cancel', buttons.cancel, 'Cancel', 'on']] as const) {
     await expectShown(button, `the ${name} button`);
     await expect(button, `${name} text`).toHaveText(text);
     if (state === 'on') await expect(button, `${name} is enabled`).toBeEnabled();

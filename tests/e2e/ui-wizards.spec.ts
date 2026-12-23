@@ -1,13 +1,13 @@
 // The interface inventory, the wizards, part 1 of 2 (docs/UI-INVENTORY.md, "Wizards"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the background image wizard (to import
 // and to modify) and the texture wizard (from the toolbar, and from the texture picker, to import and to modify). Every step's controls, texts and button states, Back once, then Cancel
-// ("Close"): the home and the catalogues are as they were. Finish is in the import specs, not repeated here. The tests share one page and run in order.
+// (Cancel): the home and the catalogues are as they were. Finish is in the import specs, not repeated here. The tests share one page and run in order.
 import { test, expect, type Page } from '@playwright/test';
 import { snapshotDataDir, storedPreferencesText } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
   buildSelectionHome, canvasBitmap, canvasWidth, chooseFiles, chooseMenuItem, closeDialog, closeWithX, dialogByTitle, dialogTitle, expectFieldList, expectImageLoaded, expectNothingOpen, expectShown,
   expectSteppers, expectWizardButtons, expectWizardStep, fieldByLabel, fieldValue, inlineStyle, markUnmodified, open3DViewDialog, openUi, optionsOf, plan, planEmptyPoint, popupMenu, slotButton, textureChooser,
-  toolbarButton, wizardButtons, wizardCanvases, wizardImages, wizardMark, wizardTexturePreview, type Dialog,
+  toolbarButton, wizardButtons, wizardCanvases, wizardImages, wizardTexturePreview, type Dialog,
 } from './support/ui';
 import { addImportedTexture, backgroundImage, catalogues, expectUntouched, removeImportedTexture, TEXTURE_PNG } from './support/wizards';
 
@@ -88,10 +88,12 @@ async function expectTextureStep(dialog: Dialog, current: (typeof TEXTURE_PANELS
 /** Asserts the two zoom buttons of a step of the background image wizard are shown with their icons, and that they double and halve the step's picture. */
 async function expectZoom(dialog: Dialog, panel: string): Promise<void> {
   const canvas = wizardCanvases(dialog, panel);
-  const zoomIn = wizardMark(dialog, panel, 'previewZoomIn');
-  const zoomOut = wizardMark(dialog, panel, 'previewZoomOut');
+  const zoomIn = dialog.locator(`[${panel}]`).getByRole('button', { name: 'Zoom in' });
+  const zoomOut = dialog.locator(`[${panel}]`).getByRole('button', { name: 'Zoom out' });
   await expectShown(zoomIn, 'the zoom in button');
   await expectShown(zoomOut, 'the zoom out button');
+  await expect(zoomIn).toHaveAttribute('title', 'Zoom in');
+  await expect(zoomOut).toHaveAttribute('title', 'Zoom out');
   await expect.poll(() => inlineStyle(zoomIn, 'backgroundImage')).toContain('plan-zoom-in');
   await expect.poll(() => inlineStyle(zoomOut, 'backgroundImage')).toContain('plan-zoom-out');
   const width = await canvasWidth(canvas);
@@ -171,7 +173,7 @@ test('background image wizard steps', async () => {
   await expectWizardButtons(dialog, 'on', 'on', 'Continue >');
   expect(await fieldValue(length)).toBe('100');
 
-  // Cancel ("Close"): nothing was imported
+  // Cancel: nothing was imported
   await buttons.cancel.click();
   await expect(dialog).toBeHidden();
   await expectUntouched(page, before);
@@ -282,7 +284,7 @@ test('texture wizard steps', async () => {
   await expectTextureStep(dialog, 'attributesStep', TEXTURE_TEXTS.attributes);
   expect(await fieldValue(fieldByLabel(dialog, 'Name:'))).toBe('Typed texture');
 
-  // Cancel ("Close")
+  // Cancel
   await buttons.cancel.click();
   await expect(dialog).toBeHidden();
   await expectUntouched(page, before);

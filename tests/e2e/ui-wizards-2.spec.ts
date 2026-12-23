@@ -1,5 +1,5 @@
 // The interface inventory, the wizards, part 2 of 2 (docs/UI-INVENTORY.md, "Wizards"; spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the furniture wizard, from the toolbar, from the
-// catalogue's menu, and to modify a piece of the user's own. Every step's controls, texts and button states, Back once, then Cancel ("Close"): the home and the catalogues are as they were.
+// catalogue's menu, and to modify a piece of the user's own. Every step's controls, texts and button states, Back once, then Cancel: the home and the catalogues are as they were.
 // Finish is in the import specs (import-furniture*.spec.ts), not repeated here; the modify test imports one piece to have one to modify. The tests share one page and run in order.
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { snapshotDataDir } from './support/data-dir';
@@ -104,22 +104,27 @@ test('furniture wizard steps', async () => {
     await expect(button, name).toBeEnabled();
   }
   await expect(turn.reset).toHaveAttribute('title', 'Reset to default orientation');
-  // a turn button's tooltip is the angle turned about its axis so far; a turn about the other axis starts the angle of this one again
-  const titleBefore = await turn.left.getAttribute('title');
+  // each turn button has its name, as its tooltip and as its accessible name
+  for (const [name, button] of [['Turn left', turn.left], ['Turn right', turn.right], ['Turn up', turn.up], ['Turn down', turn.down]] as const) {
+    await expect(button, `${name} tooltip`).toHaveAttribute('title', name);
+    await expect(dialog.getByRole('button', { name, exact: true }), `${name} accessible name`).toHaveCount(1);
+  }
+  // after a turn the tooltip adds the angle turned about its axis so far; a turn about the other axis starts the angle of this one again
   await turn.left.click();
-  await expect(turn.left, 'turn left shows its angle').toHaveAttribute('title', '-90\u00B0');
+  await expect(turn.left, 'turn left shows its angle').toHaveAttribute('title', 'Turn left (-90\u00B0)');
+  await expect(dialog.getByRole('button', { name: 'Turn left', exact: true }), 'the accessible name stays plain after a turn').toHaveCount(1);
   await turn.right.click();
-  await expect(turn.right, 'turn right undoes it').toHaveAttribute('title', '0\u00B0');
+  await expect(turn.right, 'turn right undoes it').toHaveAttribute('title', 'Turn right (0\u00B0)');
   await turn.right.click();
-  await expect(turn.right, 'turn right shows its angle').toHaveAttribute('title', '90\u00B0');
+  await expect(turn.right, 'turn right shows its angle').toHaveAttribute('title', 'Turn right (90\u00B0)');
   await turn.up.click();
-  await expect(turn.up, 'turn up shows its angle').toHaveAttribute('title', '-90\u00B0');
+  await expect(turn.up, 'turn up shows its angle').toHaveAttribute('title', 'Turn up (-90\u00B0)');
   await turn.down.click();
   await turn.down.click();
-  await expect(turn.down, 'turn down shows its angle').toHaveAttribute('title', '90\u00B0');
+  await expect(turn.down, 'turn down shows its angle').toHaveAttribute('title', 'Turn down (90\u00B0)');
   await turn.reset.click();
-  await expect(turn.left, 'reset clears the angle').toHaveAttribute('title', titleBefore ?? '');
-  await expect(turn.down, 'reset clears every angle').toHaveAttribute('title', titleBefore ?? '');
+  await expect(turn.left, 'reset clears the angle').toHaveAttribute('title', 'Turn left');
+  await expect(turn.down, 'reset clears every angle').toHaveAttribute('title', 'Turn down');
   await expectFieldList(dialog, [['Invert back and front faces', 0, 'unchecked', 'on'], ['Hide model edges', 0, 'unchecked', 'off']]);
   await fieldByLabel(dialog, 'Invert back and front faces').check();
   await expect(fieldByLabel(dialog, 'Invert back and front faces')).toBeChecked();
@@ -175,7 +180,7 @@ test('furniture wizard steps', async () => {
   expect(await fieldValue(fieldByLabel(dialog, 'Name:'))).toBe('Typed piece');
   await expectWizardButtons(dialog, 'on', 'on', 'Continue >');
 
-  // Cancel ("Close")
+  // Cancel
   await buttons.cancel.click();
   await expect(dialog).toBeHidden();
   await expectUntouched(page, before);

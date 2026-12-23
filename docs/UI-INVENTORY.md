@@ -5,7 +5,7 @@ Every control of the editor page, grouped by place, with the test that reaches i
 A control is found by what the user sees (tooltip, role, label, header text, placeholder); the few class names and ids the tests need
 are read only in `tests/e2e/support/ui.ts`. A change to a row here is a change to the page: the restyle keeps every row.
 
-**Using this document at the restyle.** The tests are `tests/e2e/ui-*.spec.ts` (16 files, 73 tests); each row below names its exact test, and every row names
+**Using this document at the restyle.** The tests are the 16 inventory files `tests/e2e/ui-*.spec.ts` except `ui-look*.spec.ts` (73 tests; the two look specs read colours and sizes and are not inventory files); each row below names its exact test, and every row names
 one (a row that says "none" is a control the page does not have today). The inventory lists what is **covered**; what is **not covered** is listed just below, so nothing is
 claimed that is not tested. Each control's shown label or tooltip is its description: the tables carry no separate "what it does" column. The tests check what a user sees
 and does (labels, tooltips, which control is shown or disabled, what a click changes), never a colour, a size or a position, so a restyle that keeps every control passes them
@@ -451,9 +451,9 @@ Reached by: a piece with a deformable model (the default catalogue's "Mannequin"
 
 | Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
-| Button | Modify posture... (in "Modify furniture") | shown | always, but shown only when the model has deformable parts (`JSViewFactory.js:3583-3601`); "Modify openings..." (the Bed has neither) stays hidden | Modify furniture | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
+| Button | Modify posture... (in "Modify furniture") | shown | always, but shown only when the model has deformable parts (`JSViewFactory.js:3583-3601`); "Modify openings..." (the Mannequin is no door or window) stays hidden | Modify furniture | ui-dialogs-edit-6: "posture dialog fields"; "posture Cancel and OK" |
 | Title | Modify deformation | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
-| Text | "Drag and drop parts of the 3D model below to move them, or click in the background to change of point of view." | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
+| Text | "Drag and drop parts of the 3D model below to move them,or click in the background to change of point of view." | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Picture | the model preview (a canvas) | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Button | Reset shape | shown | always | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
 | Text | Preset shapes: | shown | always (label and list hidden when the model has no preset shapes; the Mannequin has 13) | Modify posture... | ui-dialogs-edit-6: "posture dialog fields" |
@@ -740,10 +740,10 @@ Tests: `tests/e2e/ui-dialogs-home-4.spec.ts` (points of view, level), `-5` (file
 
 Tests: `tests/e2e/ui-wizards.spec.ts` (background image, texture) and `ui-wizards-2.spec.ts` (furniture). A wizard is the page's `JSWizardDialog` (`toolkit.js`): a title,
 the close "x", a picture band on the left (the step icon, loaded in every step), one step panel at a time and three buttons: "< Go back", "Continue >" (on the last step
-"Finish") and "Close", which is the wizard's Cancel (D2). The title is the same in every step. Each test reads the whole text the step shows, proves each field shown
-before reading it, opens the wizard, goes through every step, goes Back once, then cancels ("Close", or the "x" in one test), and reads the home and both catalogues back
+"Finish") and "Cancel" (D2, fixed by Weatherglass task 3: it read "Close"). The title is the same in every step. Each test reads the whole text the step shows, proves each field shown
+before reading it, opens the wizard, goes through every step, goes Back once, then cancels ("Cancel", or the "x" in one test), and reads the home and both catalogues back
 unchanged (`isModified` false included). Cancel tests type into the fields an OK would apply. Finish is in `import-furniture*.spec.ts`. Sizes read in cm (the page's unit here).
-Back is disabled on the first step of every wizard; "Close" is always enabled.
+Back is disabled on the first step of every wizard; "Cancel" is always enabled.
 
 ### Background image wizard: plan menu "Import background image..." (empty space, wall, room, piece) / "Modify background image..." (with an image)
 
@@ -759,7 +759,7 @@ Title "Background image wizard". Tests: `ui-wizards: "background image wizard st
 | 2 | Text | "Define the scale of the image, by moving the end points of the drawn line in the image below, and entering the length of this line in the real life, at the current unit. You may use the zoom buttons or enlarge the size of this wizard to view the image at a larger size." | shown | | "background image wizard steps"; "background image wizard modify steps" |
 | 2 | Number | Length of drawn line (cm): | empty (import), 100 (modify: the image's scale), with "+" and "-" steppers | always | "background image wizard steps"; "background image wizard modify steps" |
 | 2 | Picture | the image with the drawn line | shown; dragging an end point of the line redraws it | always | "background image wizard steps" |
-| 2 | Zoom | zoom in, zoom out (two controls without a name or tooltip, D3; icons plan-zoom-in, plan-zoom-out) | shown; zoom in doubles the picture's width, zoom out halves it | always | "background image wizard steps" |
+| 2 | Zoom | "Zoom in", "Zoom out" (two `<button>`s with that name as tooltip and accessible name, D3 fixed; icons plan-zoom-in, plan-zoom-out) | shown; zoom in doubles the picture's width, zoom out halves it | always | "background image wizard steps" |
 | 2 | Button | < Go back | enabled | always | "background image wizard steps"; "background image wizard modify steps" |
 | 2 | Button | Continue > | disabled (import) | once a length is typed (clearing it afterwards leaves it enabled: the field keeps its last value) | "background image wizard steps" (both) |
 | 3 | Text | "Define the origin of the image in plan, by clicking at its location in the image below or by changing the values of X and Y." | shown | | "background image wizard steps"; "background image wizard modify steps" |
@@ -767,12 +767,12 @@ Title "Background image wizard". Tests: `ui-wizards: "background image wizard st
 | 3 | Picture | the image with the origin mark | shown; a click in it sets X and Y | always | "background image wizard steps" |
 | 3 | Zoom | zoom in, zoom out | as in step 2 | always | "background image wizard steps" |
 | 3 | Button | Finish (in place of Continue >), < Go back | enabled | always | "background image wizard steps"; "background image wizard modify steps" |
-| all | Button | Close (cancel) and the "x" | enabled; the home keeps no image (import) or its own image (modify) | always | "background image wizard steps" (Close); "background image wizard modify steps" (the "x") |
+| all | Button | Cancel and the "x" | enabled; the home keeps no image (import) or its own image (modify) | always | "background image wizard steps" (Cancel); "background image wizard modify steps" (the "x") |
 
 ### Texture wizard: toolbar "Import texture"; the texture picker's "Import..." and "Modify..."
 
 Title "Texture import wizard" (toolbar, Import...) or "Texture modification wizard" (Modify..., enabled in the picker for an imported texture only). Tests:
-`ui-wizards: "texture wizard steps"` (toolbar), `ui-wizards: "texture wizard from the picker"` (Import... opens the same wizard over the picker and Close returns to the picker; Modify... on an imported texture).
+`ui-wizards: "texture wizard steps"` (toolbar), `ui-wizards: "texture wizard from the picker"` (Import... opens the same wizard over the picker and Cancel returns to the picker; Modify... on an imported texture).
 
 | Step | Control | Label (en-US) | Starts as | Enabled when | Test |
 |---|---|---|---|---|---|
@@ -788,7 +788,7 @@ Title "Texture import wizard" (toolbar, Import...) or "Texture modification wiza
 | 2 | Number | Width (cm):, Height (cm): | 20 and 20 (modify: 30 and 40), each with "+" and "-" steppers | always | "texture wizard steps"; "texture wizard from the picker" |
 | 2 | Picture | the texture tiled over a block | shown, its background image set | always | "texture wizard steps" |
 | 2 | Button | < Go back, Finish (in place of Continue >) | enabled | always | "texture wizard steps"; "texture wizard from the picker" |
-| all | Button | Close (cancel) | enabled; the textures catalogue has the same textures | always | "texture wizard steps"; "texture wizard from the picker" |
+| all | Button | Cancel | enabled; the textures catalogue has the same textures | always | "texture wizard steps"; "texture wizard from the picker" |
 
 ### Furniture wizard: toolbar "Import furniture"; catalogue menu "Import furniture..." and "Modify furniture..." (a piece of the user's own)
 
@@ -804,7 +804,7 @@ the wizard, to have one to modify; the page writes it to the dev server's data d
 | 1 | Button | < Go back, Continue > | disabled, disabled (import); disabled, enabled (modify) | Continue > once a model is read | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
 | 2 | Text | "Check the model is correctly oriented. If it isn't, make it turn with the arrows below until the front view matches to the front part of the piece. Hold the Shift key down while clicking on an arrow to rotate the model at smaller steps." and "If the model rendering looks incorrect, check the following check box to invert its displayed faces." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
 | 2 | Picture | Perspective (3D canvas); Front view, Left view, Top view (three pictures, drawn a moment after the model is read) | shown, loaded | always | "furniture wizard steps" |
-| 2 | Buttons | turn left, turn right, turn up, turn down (arrow icons, no name until turned, D4); Reset to default orientation (tooltip) | shown; a turn shows the angle turned about its axis in its tooltip (-90°, 90°); Reset clears it | always | "furniture wizard steps"; "furniture wizard modify steps" (shown) |
+| 2 | Buttons | "Turn left", "Turn right", "Turn up", "Turn down" (arrow icons; each name is its tooltip and accessible name, D4 fixed); Reset to default orientation (tooltip) | shown; a turn adds the angle turned about its axis to its tooltip ("Turn left (-90°)", "Turn right (90°)"); Reset brings the plain names back | always | "furniture wizard steps"; "furniture wizard modify steps" (shown) |
 | 2 | Checkbox | Invert back and front faces | unchecked | always | "furniture wizard steps"; "furniture wizard modify steps" |
 | 2 | Checkbox | Hide model edges | unchecked | disabled for the test models (they have no edge colour) | "furniture wizard steps"; "furniture wizard modify steps" |
 | 3 | Text | "If the following information isn't correct, update it." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
@@ -821,13 +821,13 @@ the wizard, to have one to modify; the page writes it to the dev server's data d
 | 4 | Text | "The image below shows the icon used as piece icon in the catalog and the plan. If its angle of view isn't correct, make it turn with the mouse." | shown | | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
 | 4 | Picture | the icon preview (3D canvas); turning it with the mouse is not asserted: a WebGL canvas cannot be read back and the wizard exposes no state of it | shown | always | "furniture wizard steps" |
 | 4 | Button | < Go back, Finish (in place of Continue >) | enabled | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
-| all | Button | Close (cancel) | enabled; the home and the catalogue are as they were | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
+| all | Button | Cancel | enabled; the home and the catalogue are as they were | always | "furniture wizard steps"; "furniture wizard from the catalogue menu"; "furniture wizard modify steps" |
 
 ## Defects found
 
 | # | Where | What | Reproduce |
 |---|---|---|---|
-| D1 | About dialog | the message string (`HomePane.about.message`, `sh3djs/resources/localization.json`) carries an inline `style` attribute; the page's CSP (`style-src 'self'`) blocks it (`style-src-attr`, raised by `lib/sweethome3d.min.js`), so the title loses its bold, large style. Each opening gives exactly 1 browser event and 1 console error ("Applying inline style violates ... 'style-src 'self''"), and the collector gets 1 report on the first opening only (the browser reports once). "About fields" waits for exactly those counts, matches each against that script, removes only those, and so fails on a second violation of any source or kind. Not fixed here. | open About; read the CSP reports. **Fixing it edits** `takeKnownAboutViolations` and its two calls in `ui-dialogs-home-2.spec.ts` ("About fields"): the test then expects no violation |
-| D2 | Every wizard | the button that cancels reads "Close": `JSWizardDialog.appendButtons` (`sh3djs/src/toolkit.js`) takes its text from `InternalFrameTitlePane.closeButtonAccessibleName`, while the unused `WizardPane.cancelOption` says "Cancel", the word the other dialogs and desktop Sweet Home 3D use. It does cancel; the tests assert "Close". | open any wizard, read its last button. **Fixing it edits** the `'Close'` of `expectWizardButtons` in `tests/e2e/support/ui.ts` (every wizard test goes through it) |
-| D3 | Background image wizard, steps 2 and 3 | the zoom in and zoom out controls are `<div>`s with a background image: no text, no tooltip, no role, so a keyboard or screen reader user cannot reach them. | Plan menu, Import background image..., choose an image, Continue >: try to reach the two zoom icons below the image with the Tab key or read them with a screen reader. **Fixing it edits** `expectZoom` of `ui-wizards.spec.ts` ("background image wizard steps"), which finds the two controls by their marks and reads their inline background images |
-| D4 | Furniture wizard, step 2 | the four turn buttons have an empty `title` until they are used (the tooltip then shows only the angle), so they have no accessible name; the reset button has one. | Import furniture, choose a model, Continue >: hover or Tab to the four arrow buttons: no tooltip, no name; turn one and its tooltip shows only the angle. **Fixing it edits** the turn-button checks of `ui-wizards-2.spec.ts` ("furniture wizard steps": the `title` assertions after `rotationButtons`) |
+| D1 | About dialog | the message string (`HomePane.about.message`, `sh3djs/resources/localization*.json`) carried an inline `style` attribute that the page's CSP (`style-src 'self'`) blocked (`style-src-attr`, raised by `lib/sweethome3d.min.js`), so the title lost its bold, large style and each opening gave 1 browser event, 1 console error and (the first time) 1 report. **Fixed (Weatherglass task 2):** the 19 localization files that held it now carry `class="about-title"` and the stylesheet gives that class the size and weight. "About fields" now expects no event, no console error and no report from opening About, and the title's computed `font-weight` 700. | open About: no CSP event, console error or report; the title is bold and large |
+| D2 | Every wizard | the button that cancels reads "Close": `JSWizardDialog.appendButtons` (`sh3djs/src/toolkit.js`) takes its text from `InternalFrameTitlePane.closeButtonAccessibleName`, while `WizardPane.cancelOption` says "Cancel", the word the other dialogs and desktop Sweet Home 3D use. It does cancel; the tests asserted "Close". **Fixed (Weatherglass task 3):** the button takes `WizardPane.cancelOption`, "Cancel" in English (localized in 19 of the 22 localization files; the others fall back to English), and `expectWizardButtons` expects it. | open any wizard, read its last button (the one edit was the `'Close'` of `expectWizardButtons` in `tests/e2e/support/ui.ts`) |
+| D3 | Background image wizard, steps 2 and 3 | the zoom in and zoom out controls are `<div>`s with a background image: no text, no tooltip, no role, so a keyboard or screen reader user cannot reach them. **Fixed (Weatherglass task 3):** two `<button type='button' previewZoomIn / previewZoomOut>` named from `HomePane.ZOOM_IN.Name` / `ZOOM_OUT.Name` (title and `aria-label`, localized), the icon still the inline background image. | Plan menu, Import background image..., choose an image, Continue >: try to reach the two zoom icons below the image with the Tab key or read them with a screen reader. (the one edit was `expectZoom` of `ui-wizards.spec.ts`, which now finds the buttons by role and name) |
+| D4 | Furniture wizard, step 2 | the four turn buttons have an empty `title` until they are used (the tooltip then shows only the angle), so they have no accessible name; the reset button has one. **Fixed (Weatherglass task 3):** each turn button has `title` and `aria-label` "Turn left" / "Turn right" / "Turn up" / "Turn down" (new `ImportedFurnitureWizardStepsPanel.TURN_*.ShortDescription` keys in `localization.json`; the other languages fall back to that English text), and after a turn its tooltip is `<name> (<angle>°)`. | Import furniture, choose a model, Continue >: hover or Tab to the four arrow buttons: no tooltip, no name; turn one and its tooltip shows only the angle (the edits were the turn-button `title` checks of `ui-wizards-2.spec.ts`, "furniture wizard steps", and the four expected angle tooltips and the turnUp reset check of "the four steps" in `import-furniture.spec.ts`, which asserted the old bare angles) |

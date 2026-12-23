@@ -129,9 +129,9 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
         + "      <canvas />"
         + "    </div>"
         + "    <div class='preview-controls'>"
-        + "      <div previewZoomIn></div>"
+        + "      <button type='button' previewZoomIn></button>"
         + "      <br />"
-        + "      <div previewZoomOut></div>"
+        + "      <button type='button' previewZoomOut></button>"
         + "    </div>"
         + "  </div>"
         + "</div>"
@@ -150,9 +150,9 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
         + "      <canvas />"
         + "    </div>"
         + "    <div class='preview-controls'>"
-        + "      <div previewZoomIn></div>"
+        + "      <button type='button' previewZoomIn></button>"
         + "      <br />"
-        + "      <div previewZoomOut></div>"
+        + "      <button type='button' previewZoomOut></button>"
         + "    </div>"
         + "  </div>"
         + "</div>");
@@ -235,6 +235,17 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
   }
 
   /**
+   * Names a zoom button of the background image wizard (tooltip and accessible name, localized) and gives it its icon.
+   * @private
+   */
+  BackgroundImageWizardStepsView.prototype.setZoomButton = function(button, action, key) {
+    var name = this.getLocalizedLabelText("HomePane", key + ".Name");
+    button.title = name;
+    button.setAttribute("aria-label", name);
+    button.style.backgroundImage = "url('" + action.getURL(AbstractAction.SMALL_ICON) + "')";
+  }
+
+  /**
    * @private
    */
   BackgroundImageWizardStepsView.prototype.initScaleStep = function () {
@@ -274,12 +285,12 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
 
     var zoomInButtonAction = new ResourceAction(preferences, "BackgroundImageWizardStepsPanel", "ZOOM_IN", true);
     var zoomOutButtonAction = new ResourceAction(preferences, "BackgroundImageWizardStepsPanel", "ZOOM_OUT", true);
-    component.scaleStep.previewZoomIn.style.backgroundImage = "url('" + zoomInButtonAction.getURL(AbstractAction.SMALL_ICON) + "')";
+    component.setZoomButton(component.scaleStep.previewZoomIn, zoomInButtonAction, "ZOOM_IN");
     component.registerEventListener(component.scaleStep.previewZoomIn, "click", function(ev) {
         component.scaleStep.preview.width *= 2;
         component.repaintScaleCanvas();
       });
-    component.scaleStep.previewZoomOut.style.backgroundImage = "url('" + zoomOutButtonAction.getURL(AbstractAction.SMALL_ICON) + "')";
+    component.setZoomButton(component.scaleStep.previewZoomOut, zoomOutButtonAction, "ZOOM_OUT");
     component.registerEventListener(component.scaleStep.previewZoomOut, "click", function(ev) {
         component.scaleStep.preview.width /= 2;
         component.repaintScaleCanvas();
@@ -473,12 +484,12 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
 
     var zoomInButtonAction = new ResourceAction(preferences, "BackgroundImageWizardStepsPanel", "ZOOM_IN", true);
     var zoomOutButtonAction = new ResourceAction(preferences, "BackgroundImageWizardStepsPanel", "ZOOM_OUT", true);
-    this.originStep.previewZoomIn.style.backgroundImage = "url('" + zoomInButtonAction.getURL(AbstractAction.SMALL_ICON) + "')";
+    this.setZoomButton(this.originStep.previewZoomIn, zoomInButtonAction, "ZOOM_IN");
     this.registerEventListener(this.originStep.previewZoomIn, "click", function(ev) {
         component.originStep.preview.width *= 2;
         component.repaintOriginCanvas();
       });
-    this.originStep.previewZoomOut.style.backgroundImage = "url('" + zoomOutButtonAction.getURL(AbstractAction.SMALL_ICON) + "')";
+    this.setZoomButton(this.originStep.previewZoomOut, zoomOutButtonAction, "ZOOM_OUT");
     this.registerEventListener(this.originStep.previewZoomOut, "click", function(ev) {
         component.originStep.preview.width /= 2;
         component.repaintOriginCanvas();
@@ -943,7 +954,10 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
       var button = this.findElement(turnButtons[i][0]);
       this.setButtonIcon(button, "ImportedFurnitureWizardStepsPanel." + turnButtons[i][1] + ".SmallIcon");
       this.bindTurnButton(button, turnButtons[i][2], turnButtons[i][3]);
-      this.turnButtons.push({button: button, title: button.title});
+      var turnName = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", turnButtons[i][1] + ".ShortDescription");
+      button.title = turnName;
+      button.setAttribute("aria-label", turnName);
+      this.turnButtons.push({button: button, title: turnName});
     }
     this.defaultOrientationButton = this.findElement("button[defaultOrientation]");
     this.setButtonIcon(this.defaultOrientationButton, "ImportedFurnitureWizardStepsPanel.DEFAULT_ORIENTATION.SmallIcon");
@@ -1253,7 +1267,14 @@ JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece,
     }
     this.setRotation(oldRotation, newRotation);
     var angle = axis == "Y" ? this.horizontalAngle : this.verticalAngle;
-    button.title = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "angleTooltipFeedback", [angle]);
+    var turnButton = null;
+    for (var i = 0; i < this.turnButtons.length; i++) {
+      if (this.turnButtons[i].button === button) {
+        turnButton = this.turnButtons[i];
+      }
+    }
+    var feedback = this.getLocalizedLabelText("ImportedFurnitureWizardStepsPanel", "angleTooltipFeedback", [angle]);
+    button.title = (turnButton != null ? turnButton.title : "") + " (" + feedback + ")";
   }
 
   /**
