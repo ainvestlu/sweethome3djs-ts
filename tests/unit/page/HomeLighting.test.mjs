@@ -925,7 +925,7 @@ function lampKit(settings = MEDIUM) {
   return Object.assign(kit, { roomA, roomB, between, a, b, floor, bulbA, footA, bulbB, moving, camera, meshOf, slots, render });
 }
 
-test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias 1.5; High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
+test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias half a texel of the map (sun accuracy, defect D4: it was 1.5 cm); High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
   for (const [settings, count] of [[LOW, 0], [MEDIUM, 4], [HIGH, 8]]) {
     const kit = lampKit(settings);
     try {
@@ -944,7 +944,11 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
       assert.equal(objects(kit.threeScene.background, (o) => o.isDirectionalLight)[0].castShadow, false, 'the background\'s light casts nothing');
       if (settings === MEDIUM) {
         assert.ok(slots.every((light) => !light.castShadow));
-        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius, sun.shadow.normalBias], [2048, 2048, 1, 1.5]);
+        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius], [2048, 2048, 1]);
+        // sun accuracy (the audit's defect D4): half a texel of the map, the map's width over its size, not a constant 1.5 cm
+        close(sun.shadow.normalBias, HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS * 2 * sun.shadow.camera.right / 2048, 'the normal bias, in texels', 1e-9);
+        assert.equal(HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS, 0.5);
+        assert.ok(sun.shadow.normalBias < 1, `${sun.shadow.normalBias} cm`);
         // the bias -0.0005 of the unstretched depth 2r + 200 - near, the same length over the stretched one (ruling FW-1)
         const shadowCamera = sun.shadow.camera;
         close(sun.shadow.bias * (shadowCamera.far - 1), -0.0005 * (2 * shadowCamera.right + 200 - 1), 'the bias\'s length in the scene', 1e-9);
@@ -956,6 +960,7 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
           assert.deepEqual([shadow.mapSize.x, shadow.mapSize.y, shadow.camera.near, shadow.camera.far, shadow.bias, shadow.normalBias, shadow.radius], [512, 512, 5, 1000, -0.002, 2, 2]);
         }
         assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.radius], [4096, 3]);
+        close(sun.shadow.normalBias, 0.5 * 2 * sun.shadow.camera.right / 4096, 'the normal bias at High: half a texel of the 4096 map', 1e-9);
       }
     } finally {
       kit.lighting.dispose();
@@ -1848,7 +1853,7 @@ test('vegetation S5, V-I: new meshes (update answers true) forget what the sun\'
   }
 });
 
-test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 1 200 cm from a 1 000 x 800 house widens the sphere (its radius is that of the union of the boxes plus 100), the centre, the footprint and the top of the stretched far plane follow; with the plants off the fit is the lighting\'s alone', () => {
+test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants in depth only (sun accuracy, defect D5): a tree 1 200 cm from a 1 000 x 800 house leaves the map\'s width and centre the house\'s, so its texels stay the house\'s, and moves the light beyond the tree, the footprint and the top of the stretched far plane follow; with the plants off the fit is the lighting\'s alone', () => {
   /** The sun's shadow camera and target after a frame of a 1 000 x 800 house, the tree standing or not, then after the plants are switched off. */
   const run = (tree) => {
     const kit = setup({ settings: MEDIUM });
@@ -1857,7 +1862,7 @@ test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 
       if (tree) normalOn(kit.home);
       kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
       const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
-      const read = () => ({ right: sun.shadow.camera.right, far: sun.shadow.camera.far, target: sun.target.position.toArray() });
+      const read = () => ({ right: sun.shadow.camera.right, far: sun.shadow.camera.far, target: sun.target.position.toArray(), light: sun.position.distanceTo(sun.target.position), normalBias: sun.shadow.normalBias });
       withPlants(tree ? [treeAt(2200, 400, 600)] : [], () => kit.lighting.beforeRender(kit.renderer, kit.camera));
       const first = read();
       let off = null;
@@ -1879,13 +1884,16 @@ test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 
   const tree = { lower: [2008, 0, 208], upper: [2392, 600, 592] };
   const radius = (lower, upper) => Math.sqrt([0, 1, 2].reduce((sum, i) => sum + (upper[i] - lower[i]) ** 2, 0)) / 2 + 100;
   close(alone.right, radius(house.lower, house.upper), 'the home alone', 1e-6);
-  const lower = house.lower.map((v, i) => Math.min(v, tree.lower[i]));
-  const upper = house.upper.map((v, i) => Math.max(v, tree.upper[i]));
-  close(withTree.first.right, radius(lower, upper), 'the home and the tree', 1e-6);
-  assert.ok(withTree.first.right > alone.right + 500);
-  closeAll(withTree.first.target, [0, 1, 2].map((i) => (lower[i] + upper[i]) / 2), 'the centre of the union', 1e-6);
+  // the map's width and centre stay the house's: the texel does not grow with the tree (it was 5 times larger)
+  close(withTree.first.right, alone.right, 'the width of the map with the tree', 1e-9);
+  closeAll(withTree.first.target, alone.target, 'the centre is the house\'s', 1e-9);
+  close(withTree.first.normalBias, alone.normalBias, 'so is the texel, and the normal bias', 1e-12);
+  // the light sits beyond the tree's farthest corner (x 2392, y 600, z 592 from the centre (500, 125, 400)) and the margin, so that the near plane does not cut it
+  const corner = Math.sqrt((2392 - 500) ** 2 + (600 - 125) ** 2 + (592 - 400) ** 2);
+  assert.ok(withTree.first.light >= corner + 100 - 1e-6, `${withTree.first.light} beyond ${corner + 100}`);
+  assert.ok(alone.light < withTree.first.light);
   // the top of the casters is the tree's 600 cm, not the walls' 250: the far plane reaches as far as that shadow goes
-  assert.ok(withTree.first.far > 2 * withTree.first.right + 200 - 1e-6, 'not shorter than the sphere asks');
+  assert.ok(withTree.first.far > alone.far, 'a longer shadow stretches the far plane');
   // the plants off: the fit is the lighting's again, to the digit
   close(withTree.off.right, alone.right, 'the fit of the lighting alone', 1e-9);
   closeAll(withTree.off.target, alone.target, 'the same centre', 1e-9);

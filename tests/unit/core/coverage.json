@@ -8482,16 +8482,16 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 944,
-      "total": 944
+      "covered": 966,
+      "total": 966
     },
     "branches": {
-      "covered": 218,
-      "total": 219
+      "covered": 224,
+      "total": 225
     },
     "functions": {
-      "covered": 57,
-      "total": 57
+      "covered": 58,
+      "total": 58
     },
     "setAside": {
       "branches": {

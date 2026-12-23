@@ -494,7 +494,7 @@ class HomeLighting {
             }
             shadow.mapSize.set(sunShadow.size, sunShadow.size);
             shadow.radius = sunShadow.radius;
-            shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS;
+            this.setNormalBias(this.fit != null ? this.fit.radius : 0);
         }
         this.level = level;
         this.lampsKey = "";
@@ -628,6 +628,16 @@ class HomeLighting {
     }
 
     /**
+     * Sets the sun's normal bias to {@link HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS} texels of its map (sun accuracy, the audit's defect D4): a constant 1.5 cm moved
+     * every shadow edge 1 to 4 cm toward the light on a wall and up to 9 cm on a floor at low sun. The texel is the map's width over its size, for a map fitted to a
+     * sphere of <code>radius</code> (0 before the first fit: the bias then waits for it).
+     */
+    private setNormalBias(radius: number): void {
+        const shadow = this.sun.shadow;
+        shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS * 2 * radius / shadow.mapSize.x;
+    }
+
+    /**
      * Returns the fit of the sun's shadow to the home (section 8), computed again after a change of the scene: the sphere around the bounds of the walls, the rooms and
      * the visible furniture of the viewable and visible levels, its radius plus {@link HomeLighting.SHADOW_MARGIN}; the light at that radius plus the margin from the
      * centre, its orthographic camera from -r to r, near 1, far 2r + 2 × the margin.
@@ -665,19 +675,30 @@ class HomeLighting {
                     add(piece.getPoints(), piece.getGroundElevation(), piece.getGroundElevation() + piece.getHeightInPlan());
                 }
             }
-            // the plants that cast: their boxes widen the sphere and the footprint and the top the stretched far plane reads (ruling V9)
+            const empty = lower[0] > upper[0];
+            const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
+            // the shadow map's width is the home's alone (sun accuracy, the audit's defect D5): the plants that cast, which reach 25 m from the home, used to widen it
+            // five times, to texels of 2.4 cm at Medium. Their boxes only widen the depth range (the light sits beyond the farthest of them, so that the near plane
+            // does not cut a tree between the sun and the home) and the footprint and the top the stretched far plane reads (ruling V9). A plant outside the map's width
+            // casts no shadow; none that shades the home is, since the light is orthographic.
+            const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
+                + HomeLighting.SHADOW_MARGIN;
+            let reach = radius;
             const casters = this.vegetation.getCasterBounds();
             if (casters != null) {
+                for (const x of [casters[0], casters[3]]) {
+                    for (const y of [casters[1], casters[4]]) {
+                        for (const z of [casters[2], casters[5]]) {
+                            reach = Math.max(reach, Math.sqrt((x - center[0]) * (x - center[0]) + (y - center[1]) * (y - center[1]) + (z - center[2]) * (z - center[2])));
+                        }
+                    }
+                }
                 for (let i = 0; i < 3; i++) {
                     lower[i] = Math.min(lower[i], casters[i]);
                     upper[i] = Math.max(upper[i], casters[i + 3]);
                 }
             }
-            const empty = lower[0] > upper[0];
-            const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
-            const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
-                + HomeLighting.SHADOW_MARGIN;
-            fit = {center: center, radius: radius, distance: radius + HomeLighting.SHADOW_MARGIN, footprint: empty ? null : [lower[0], lower[2], upper[0], upper[2]],
+            fit = {center: center, radius: radius, distance: reach + HomeLighting.SHADOW_MARGIN, footprint: empty ? null : [lower[0], lower[2], upper[0], upper[2]],
                 top: empty ? 0 : Math.max(0, upper[1])};
             const camera = this.sun.shadow.camera;
             camera.left = -radius;
@@ -686,6 +707,7 @@ class HomeLighting {
             camera.bottom = -radius;
             camera.near = HomeLighting.SUN_SHADOW_NEAR;
             this.fit = fit;
+            this.setNormalBias(radius);
         }
         return fit;
     }
@@ -899,7 +921,7 @@ namespace HomeLighting {
     /** The sun's (or the moon's) shadow map at Medium and High (section 8). */
     export const SUN_SHADOW: Readonly<Record<"medium" | "high", {size: number; radius: number}>> = {medium: {size: 2048, radius: 1}, high: {size: 4096, radius: 3}};
     export const SUN_SHADOW_BIAS = -0.0005;
-    export const SUN_SHADOW_NORMAL_BIAS = 1.5;
+    export const SUN_SHADOW_NORMAL_BIAS_TEXELS = 0.5;
     export const SUN_SHADOW_NEAR = 1;
     /** What the sun's shadow camera takes around the home (cm, section 8). */
     export const SHADOW_MARGIN = 100;

@@ -132,3 +132,50 @@ export const deleteSlab = (page: Page): Promise<unknown> => page.evaluate(`(() =
   home.deleteRoom(home.getRooms().find((r) => r.getLevel() === home.getLevels()[1])); })()`);
 export const hideUpper = (page: Page): Promise<unknown> => page.evaluate(`(() => { const home = window.application.getHomes()[0];
   home.getEnvironment().setAllLevelsVisible(false); home.setSelectedLevel(home.getLevels()[0]); })()`);
+
+/** The solar noons of Luxembourg with their seconds (NOAA): the overhang's shadow lines of AUDIT section 7 are 66.79, 173.53 and 222.55 cm for a 90 cm overhang at 250 cm. */
+export const NOON = { summer: '2026-06-21T13:37:18', equinox: '2026-03-20T12:42:55', winter: '2026-12-21T12:33:33' };
+export const ANALYTIC = { summer: 66.79, equinox: 173.53, winter: 222.55 };
+
+/** The scene points' pixels (CSS pixels of the 3D view) in one call. */
+async function pixelsOf(page: Page, points: number[][]): Promise<number[][]> {
+  return page.evaluate<number[][]>(`(() => {
+    const canvas3D = ${VIEW}.canvas3D;
+    const element = canvas3D.getHTMLElement();
+    return ${JSON.stringify(points)}.map(([x, e, y]) => {
+      const point = new Three.Vector3(x, e, y).project(canvas3D.camera);
+      return [(point.x + 1) / 2 * element.clientWidth, (1 - point.y) / 2 * element.clientHeight];
+    });
+  })()`);
+}
+
+/**
+ * Where the shadow of the overhang ends on the outer face of the south wall (y 405), at the column x, in cm above the floor: the observer stands 360 cm south of the
+ * wall and looks at it; the lit part below the line and the shaded part above it are two plateaus of the luminance along the column, and the line is the elevation where
+ * it crosses their mean (the edge is symmetric, so the middle of the edge is the geometry's line). `near` is the analytic line, only to choose the plateaus.
+ */
+export async function shadowLine(page: Page, x: number, near: number): Promise<number> {
+  await setCamera(page, 'observer', x, 765, 125, Math.PI, 0);
+  await page.evaluate(SETTLED);
+  const shot = await picture(page);
+  const elevations: number[] = [];
+  for (let e = 6; e <= 246; e += 0.25) elevations.push(e);
+  const pixels = await pixelsOf(page, elevations.map((e) => [x, e, 405.05]));
+  const values = pixels.map(([u, v]) => luminance(shot, Math.round(u), Math.round(v)));
+  const mean = (from: number, to: number): number => {
+    const some = values.filter((_, i) => elevations[i] >= from && elevations[i] <= to);
+    return some.reduce((sum, v) => sum + v, 0) / some.length;
+  };
+  const lit = mean(8, Math.max(12, near - 10));
+  const shaded = mean(Math.min(244, near + 10), 244);
+  const middle = (lit + shaded) / 2;
+  for (let i = 1; i < values.length; i++) {
+    if (elevations[i] > near - 10 && values[i - 1] >= middle && values[i] < middle) {
+      return elevations[i - 1] + (values[i - 1] - middle) / (values[i - 1] - values[i]) * 0.25;
+    }
+  }
+  throw new Error(`no shadow line near ${near} (lit ${lit}, shaded ${shaded})`);
+}
+
+/** The home of the audit's section 7: a 600 x 400 box with white walls and a 90 cm overhang at 250 cm (the upper level's slab, 262 cm up with a 12 cm floor, from y -5 to 495). */
+export const OVERHANG_HOME = `box(false); home.getWalls().forEach((w) => { w.setLeftSideColor(0xFFFFFF); w.setRightSideColor(0xFFFFFF); }); windowSouth(90, 220); slab(-50, -5, 650, 495);`;
