@@ -1971,5 +1971,11 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Save to computer",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Download the home as a .sh3d file with all its contents",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "UserPreferencesPanel.menusLabel.text": "Menus:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Legacy",
+  "HomePane.menuBar.accessibleName": "Menus",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modify catalogue piece...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Import into catalogue..."
 }

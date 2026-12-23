@@ -314,6 +314,44 @@ button:disabled {
   filter: invert(1) hue-rotate(180deg) grayscale(100%);
 }
 
+/*
+ * HomePane menu bar (the Modern menu mode): six buttons over the tool bar, each opening a popup menu. Placed and shown by editor.css.
+ */
+#home-pane-menubar {
+  width: 100%;
+  height: 26px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  z-index: 21;
+  background-color: var(--wg-chrome);
+  border-bottom: 1px solid var(--wg-line);
+}
+
+.menubar-button {
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-family: var(--wg-font);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--wg-text);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--wg-radius);
+  cursor: pointer;
+}
+
+.menubar-button:hover {
+  background-color: var(--wg-line);
+}
+
+.menubar-button.open, .menubar-button.open:hover {
+  background-color: var(--wg-active);
+  border-color: var(--wg-line);
+}
+
 @media (min-width: 940px) {
   .toolbar {
     display: flex;
@@ -824,6 +862,46 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background-color: var(--wg-active);
   border-radius: var(--wg-radius);
   color: var(--wg-text);
+}
+
+/* The menu bar's menus: a keyboard-focused item looks like a pointed one, the shortcut of an action sits at the right edge, a disabled action is greyed and
+   does not react (menu bar only: the right-click menus leave a disabled action out) */
+/* a menu of the bar is a little smaller than a right-click menu (the Plan menu has 30 items) and its sub menus scroll when they do not fit */
+.popup-menu.menu-bar {
+  font-size: 14px;
+}
+
+.popup-menu.menu-bar .sub-menu > .items {
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+}
+
+.popup-menu .item:focus-visible {
+  background-color: var(--wg-active);
+  border-radius: var(--wg-radius);
+}
+
+.popup-menu .item .shortcut {
+  float: right;
+  margin-left: 2em;
+  color: var(--wg-muted);
+}
+
+.popup-menu .item.disabled {
+  color: var(--wg-muted);
+  cursor: default;
+}
+
+.popup-menu .item.disabled img.icon {
+  opacity: 0.45;
+}
+
+.popup-menu .item.disabled:hover {
+  background-color: transparent;
+}
+
+.popup-menu .sub-menu.disabled:hover > .items:not(.visible) {
+  display: none;
 }
 
 .popup-menu .item input[type='radio'],

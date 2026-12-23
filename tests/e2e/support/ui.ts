@@ -1,7 +1,7 @@
 // What the interface-inventory specs share (docs/UI-INVENTORY.md, spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the page opener, the small home
 // they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
-import { expect, type Locator, type Page } from '@playwright/test';
-import { attachGuards, EN_404_PATHS, type Guards } from './guards';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
+import { attachGuards, EN_404_PATHS, type GuardOptions, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
 
 /**
@@ -24,9 +24,12 @@ export function exact(text: string): RegExp {
 /** What `select` can select: the wall, the room or the piece `buildSelectionHome` made. */
 export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
 
-/** Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). */
-export async function openUi(page: Page): Promise<Guards> {
-  const guards = await attachGuards(page, EN_404_PATHS);
+/**
+ * Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). The page starts in
+ * the Legacy menu mode, as the whole suite does; `{ menus: 'modern' }` starts it in Modern (the menu bar).
+ */
+export async function openUi(page: Page, options: GuardOptions = {}): Promise<Guards> {
+  const guards = await attachGuards(page, EN_404_PATHS, options);
   // every ui spec records the browser's own dialogs: one nobody expected fails the guard instead of being dismissed silently
   watchNativeDialogs(page, guards);
   await gotoEditor(page);
@@ -882,4 +885,146 @@ export function canvasWidth(canvas: Locator): Promise<number> {
 /** The turn buttons of the furniture wizard's orientation step and the one that resets the orientation. */
 export function rotationButtons(dialog: Dialog): { left: Locator; right: Locator; up: Locator; down: Locator; reset: Locator } {
   return { left: dialog.locator('button[turnLeft]'), right: dialog.locator('button[turnRight]'), up: dialog.locator('button[turnUp]'), down: dialog.locator('button[turnDown]'), reset: dialog.locator('button[defaultOrientation]') };
+}
+
+// The menu bar (docs/superpowers/specs/2026-12-23-menu-bar-design.md): what ui-menubar.spec.ts and ui-menubar-2.spec.ts share.
+
+/** The six menus of the Modern bar, in order. */
+export const MENUS = ['File', 'Edit', 'Furniture', 'Plan', '3D view', 'Help'];
+/** The key of the menu mode in the page's local storage (sh3djs/src/MenuMode.ts). */
+export const MENUS_KEY = 'sweethome3djs-ts.menus';
+
+export interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+/** The bounding box of the element `selector` of `page`. */
+export async function box(page: Page, selector: string): Promise<Box> {
+  const found = await page.locator(selector).boundingBox();
+  if (found === null) throw new Error(`${selector} has no box`);
+  return found;
+}
+
+/** The right and the bottom edge of a box. */
+export const right = (b: Box): number => b.x + b.width;
+export const bottom = (b: Box): number => b.y + b.height;
+/** Whether two boxes share an area (touching edges and a half pixel do not count). */
+export const overlap = (a: Box, b: Box): boolean => a.x < right(b) - 0.5 && b.x < right(a) - 0.5 && a.y < bottom(b) - 0.5 && b.y < bottom(a) - 0.5;
+
+/** The boxes of the Modern layout (docs/UI-INVENTORY.md, "Menu bar"): the left column, its splitter, the bar, the toolbar, the plan and the 3D view. */
+export async function modernBoxes(page: Page) {
+  return {
+    column: await box(page, '#catalog-furniture-pane'),
+    catalog: await box(page, '#furniture-catalog'),
+    list: await box(page, '#furniture-view'),
+    splitter: await box(page, '#furniture-plan-splitter'),
+    bar: await box(page, '#home-pane-menubar'),
+    toolbar: await box(page, '#home-pane-toolbar'),
+    plan: await box(page, '#home-plan'),
+    view3D: await box(page, '#home-3D-view'),
+  };
+}
+
+/** Drags the centre of `selector` by (dx, dy) with the mouse. */
+export async function dragBy(page: Page, selector: string, dx: number, dy: number): Promise<void> {
+  const b = await box(page, selector);
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2);
+  await page.mouse.move(x + dx, y + dy);
+  await page.mouse.up();
+}
+
+/** Chooses the menu mode in the Preferences dialog (the page switches at once). */
+export async function chooseMenuMode(page: Page, mode: 'Modern' | 'Legacy'): Promise<void> {
+  await toolbarButton(page, 'Edit preferences').click();
+  const dialog = dialogByTitle(page, 'Preferences');
+  await expect(dialog).toBeVisible();
+  await fieldByLabel(dialog, mode).check();
+  await closeDialog(dialog, 'OK');
+}
+
+/** The menu bar's buttons (each has the role `menuitem` of a menu bar's children). */
+export function menuButtons(page: Page): Locator {
+  return page.getByRole('menubar').getByRole('menuitem');
+}
+
+/** The popup menus that are open (the page keeps one hidden element per menu in the body: `popupMenuElements`). */
+export function openPopupMenus(page: Page): Locator {
+  return page.locator('.popup-menu.visible');
+}
+
+/** The entries (labels) of an open popup menu. */
+export function popupEntries(menu: Locator): Locator {
+  return menu.locator('li.item > span');
+}
+
+/** How many popup menu elements the body holds, open or not: it grows if a switch of the menu mode leaves a menu behind. */
+export function popupMenuElements(page: Page): Promise<number> {
+  return page.locator('body > .popup-menu').count();
+}
+
+/** A page of its own context, opened in the menu mode `menus` (a `prepare` runs on the page first), with its guards. */
+export async function openIn(browser: Browser, baseURL: string | undefined, menus: 'legacy' | 'modern', prepare?: (page: Page) => Promise<void>): Promise<{ page: Page; guards: Guards }> {
+  const context = await browser.newContext({ baseURL, locale: 'en-US', viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  if (prepare !== undefined) await prepare(page);
+  return { page, guards: await openUi(page, { menus }) };
+}
+
+/** One row of an open menu of the bar, sub menu rows included (depth 1): a separator, or an item with what a user sees of it. */
+export type BarRow =
+  | { readonly separator: true }
+  | { readonly depth: number; readonly label: string; readonly disabled: boolean; readonly checked: boolean | null; readonly shortcut: string | null; readonly action: string | null; readonly role: string | null };
+
+/** The rows of the menu that is open, read from the page (a closed sub menu is read too: its rows are there, not shown). */
+export function barRows(page: Page): Promise<readonly BarRow[]> {
+  return openPopupMenus(page).evaluate((root) => {
+    const rows: BarRow[] = [];
+    const walk = (list: Element, depth: number): void => {
+      for (const item of Array.from(list.children)) {
+        if (item.classList.contains('back')) continue;
+        if (item.classList.contains('separator')) {
+          rows.push({ separator: true });
+          continue;
+        }
+        const labelElement = Array.from(item.children).find((child) => child.tagName === 'SPAN' && !child.classList.contains('shortcut') && !child.classList.contains('icon'));
+        const shortcutElement = item.querySelector(':scope > .shortcut');
+        const checked = item.getAttribute('aria-checked');
+        rows.push({
+          depth,
+          label: labelElement?.textContent ?? '',
+          disabled: item.getAttribute('aria-disabled') === 'true',
+          checked: checked === null ? null : checked === 'true',
+          shortcut: shortcutElement?.textContent ?? null,
+          action: item.getAttribute('data-action'),
+          role: item.getAttribute('role'),
+        });
+        const sub = item.querySelector(':scope > ul.items');
+        if (sub !== null) walk(sub, depth + 1);
+      }
+    };
+    const list = root.querySelector('ul.items');
+    if (list === null) throw new Error('the open menu has no list');
+    walk(list, 0);
+    return rows;
+  });
+}
+
+/** Opens the menu `name` of the bar with a click and returns its rows (the menu stays open). */
+export async function openBarMenu(page: Page, name: string): Promise<readonly BarRow[]> {
+  await menuButtons(page).filter({ hasText: exact(name) }).click();
+  await expect(openPopupMenus(page)).toHaveCount(1);
+  return barRows(page);
+}
+
+/** A row as one line: `> ` per level of depth, the label, `  <shortcut>`, ` [x]` for a marked item; a separator is `-`. */
+export function rowText(row: BarRow): string {
+  if ('separator' in row) return '-';
+  return `${'> '.repeat(row.depth)}${row.label}${row.shortcut === null ? '' : `  ${row.shortcut}`}${row.checked === true ? ' [x]' : ''}`;
+}
+
+/** The item of the open menu whose label is exactly `label` (the first one of the menu: a sub menu's item can share a label). */
+export function barItem(page: Page, label: string): Locator {
+  return openPopupMenus(page).locator('li.item > span:not(.shortcut):not(.icon)').filter({ hasText: exact(label) }).first().locator('xpath=..');
 }

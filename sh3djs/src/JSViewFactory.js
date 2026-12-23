@@ -2321,9 +2321,20 @@ JSViewFactory.prototype.createUserPreferencesView = function(preferences, contro
             controller.setNewFloorThickness(parseFloat(dialog.newFloorThicknessInput.getValue()));
           }
           controller.modifyUserPreferences();
+          // The menu mode is a choice of this browser, not a user preference of the home program: MenuMode keeps it
+          if (isElementVisible(dialog.menusModernRadioButton)) {
+            MenuMode.setMenuMode(dialog.menusModernRadioButton.checked ? "modern" : "legacy");
+          }
         }
       });
   
+
+  // MENUS (modern: a menu bar above the tool bar; legacy: the tool bar only)
+  dialog.menusModernRadioButton = dialog.findElement("[name='menus-radio'][value='modern']");
+  var menusRadioButton = dialog.findElement("[name='menus-radio'][value='" + MenuMode.getMenuMode() + "']");
+  if (menusRadioButton != null) {
+    menusRadioButton.checked = true;
+  }
 
   // LANGUAGE
   dialog.languageSelect = dialog.getElement("language-select");

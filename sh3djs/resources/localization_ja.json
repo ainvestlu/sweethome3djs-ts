@@ -1749,5 +1749,11 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "可動性(M)",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "不透過"
+  "Home3DAttributesPanel.opaqueLabel.text": "不透過",
+  "UserPreferencesPanel.menusLabel.text": "メニュー:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "モダン",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "レガシー",
+  "HomePane.menuBar.accessibleName": "メニュー",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "カタログの家具を変更...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "カタログに取り込む..."
 }

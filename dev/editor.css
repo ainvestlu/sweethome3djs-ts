@@ -43,6 +43,61 @@ body {
   white-space: nowrap;
 }
 
+/*
+ * The menu bar of the Modern menu mode (docs/superpowers/specs/2026-12-23-menu-bar-design.md): HomePane puts the class menubar-on on #home-pane while the bar is
+ * there, and the panes below start under it. Legacy (no class) is the layout above, unchanged. Not shown in the touch layout (the application menu is its entry).
+ */
+#home-pane-menubar {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media not ((hover: none) or (pointer: coarse)) {
+  #home-pane.menubar-on #home-pane-menubar {
+    display: flex;
+  }
+
+  #home-pane.menubar-on #home-pane-toolbar {
+    top: 26px;
+  }
+
+  /* Modern: the left column (catalogue, list and their splitter) runs the full height, and the bar and the toolbar start at its right edge, which HomePane keeps
+     in --column-edge (the splitter's right side) while the bar is there; 300px is the column's width before any splitter was moved */
+  #home-pane.menubar-on #home-pane-menubar,
+  #home-pane.menubar-on #home-pane-toolbar {
+    left: var(--column-edge, 300px);
+    width: calc(100% - var(--column-edge, 300px));
+  }
+
+  /* the tool bar is narrower than the window by the column: its groups of buttons go on a second row when they do not fit, and HomePane keeps the bottom of
+     the tool bar in --toolbar-bottom for the panes below it (56px: bar and one row) */
+  #home-pane.menubar-on #home-pane-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    white-space: normal;
+    height: auto;
+    min-height: 30px;
+  }
+
+  #home-pane.menubar-on #catalog-furniture-pane,
+  #home-pane.menubar-on #furniture-plan-splitter {
+    top: 0;
+    height: 100%;
+  }
+
+  /* the column's border inside its box: it ends at the window's bottom edge and at its splitter */
+  #home-pane.menubar-on #catalog-furniture-pane {
+    box-sizing: border-box;
+  }
+
+  #home-pane.menubar-on #plan-3D-view-pane {
+    top: var(--toolbar-bottom, 56px);
+    height: calc(100% - var(--toolbar-bottom, 56px));
+  }
+}
+
 #catalog-furniture-pane {
   top: 30px;
   left: 0;

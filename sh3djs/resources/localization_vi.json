@@ -1711,5 +1711,11 @@
   "VideoPanel.timeLabel.mnemonic": "G",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Tính khả chuyển",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Trong suốt"
+  "Home3DAttributesPanel.opaqueLabel.text": "Trong suốt",
+  "UserPreferencesPanel.menusLabel.text": "Menu:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Hiện đại",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Cổ điển",
+  "HomePane.menuBar.accessibleName": "Menu",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Sửa mục trong danh mục...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Nhập vào danh mục..."
 }

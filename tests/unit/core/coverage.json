@@ -263,6 +263,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/MenuMode.ts": {
+    "lines": {
+      "covered": 74,
+      "total": 74
+    },
+    "branches": {
+      "covered": 12,
+      "total": 12
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/RecordedUserPreferences.ts": {
     "lines": {
       "covered": 1229,

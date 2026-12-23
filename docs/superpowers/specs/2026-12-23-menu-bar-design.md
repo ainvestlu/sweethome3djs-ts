@@ -63,3 +63,10 @@ the toolbar; the Legacy mode keeps today's page (toolbar only) for those who kno
 
 The exact placement of each action in the six menus where desktop Sweet Home 3D's menus and this page's actions differ
 (written down in the inventory), separator positions, and the menu bar's height within the Weatherglass tokens.
+
+## Addendum 2026-12-23: full-height left column (Modern)
+
+The owner, confirmed on a sketch: "i'd prefer if the left menu went to the top, and the top menu started right of the
+left menu". In Modern the left column (catalogue above, furniture list below) runs the full window height, and the menu
+bar and toolbar sit to its right, above the plan and the 3D view only. Legacy and the touch layout are unchanged; the
+splitters keep working and the bar's left edge follows the column's splitter. Plan Task 3.

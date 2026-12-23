@@ -1708,5 +1708,11 @@
   "VideoPanel.timeLabel.mnemonic": "C",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Ruchomość",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "W",
-  "Home3DAttributesPanel.opaqueLabel.text": "Pełne"
+  "Home3DAttributesPanel.opaqueLabel.text": "Pełne",
+  "UserPreferencesPanel.menusLabel.text": "Menu:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Nowoczesne",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Klasyczne",
+  "HomePane.menuBar.accessibleName": "Menu",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Zmień element katalogu...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importuj do katalogu..."
 }

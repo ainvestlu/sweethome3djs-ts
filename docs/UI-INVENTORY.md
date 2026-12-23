@@ -137,6 +137,161 @@ The gear menu, one row per entry in order (the test compares the whole list):
 | 17 | Trees and bushes | checkbox | "lighting bar controls" |
 | 18 | New layout | button | "lighting bar controls" |
 
+## Menu bar (Modern menu mode)
+
+Tests: `tests/e2e/ui-menubar.spec.ts` and `ui-menubar-2.spec.ts` (the bar and the mode, the switch in Preferences), `ui-menubar-3.spec.ts` (the contents), `ui-menubar-4.spec.ts` (every action once, disabled items, the bar follows the toolbar), `ui-menubar-5.spec.ts` (the keyboard) and `ui-menubar-6.spec.ts` (roles, right-click menus), `ui-menubar-8.spec.ts` (labels, listeners, a chosen stale item, sub menus in 1024 by 768), `ui-menubar-7.spec.ts` and `ui-menubar-10.spec.ts` to `ui-menubar-13.spec.ts` (the layout, below) and `ui-menubar-14.spec.ts` (keys of an open menu, ARIA names); none is one of the 16 inventory files, and every other
+spec runs in Legacy (`attachGuards` pins `localStorage` `sweethome3djs-ts.menus` to `legacy`), so this section is the Modern page only. The bar is `#home-pane-menubar` (`role="menubar"`, named "Menus" in the page's language
+by `HomePane.menuBar.accessibleName`): six buttons, each `role="menuitem"` with `aria-haspopup="menu"` and `aria-expanded`, in the tab order. A menu is a `JSPopupMenu` (`menuBar` option) built each time it opens from the same
+`Action` objects as the toolbar and the right-click menus, so an item is enabled, marked, labelled and drawn as its action is. What differs from the right-click menus (which stay as they are):
+
+- **A disabled action is drawn greyed, not left out**; choosing it (click, Enter, Space) does nothing and leaves the menu open (`aria-disabled="true"`). A sub-menu whose items are all disabled is greyed too and does not open.
+- Items carry `role="menuitem"`, `menuitemradio` (the modes of the plan, Aerial view / Virtual visit, Display all / selected level, the sort by list) or `menuitemcheckbox` (Bold, Italic, Descending order, the display columns), with `aria-checked`.
+- An action's shortcut (Undo, Redo, Cut, Copy, Paste: the ones the page's actions have) is shown at the right edge.
+- Two actions that stand for each other are one item: magnetism (Disable / Enable), the lock of the base plan (Lock / Unlock), the background image (Import / Modify, Hide / Show: the first, unless it is disabled and the second is not).
+
+**Layout.** In Modern the left column (catalogue above, furniture list below, and their splitter) runs the full window height; the menu bar and the toolbar start at the right edge of the column's splitter (`--column-edge`, set on `#home-pane` by `HomePane.updateColumnEdge`, so they follow the splitter when it is dragged and when a stored divider position loads), above the plan and the 3D view only. The toolbar is narrower than the window by the column, so its groups of buttons go on a second row when they do not fit, at every window width (at 1280 by 800, 1024 by 768 and 800 by 600 they do; below 940 px the page's own rules make the toolbar a plain block, so Modern makes it a wrapping flex box itself, and no button is off-screen); the plan and the 3D view start below its last row (`--toolbar-bottom`). The two other splitters work as before. Legacy and the touch layout are today's (no bar, the column under the toolbar, the application menu at the bottom): both properties are removed outside Modern. The column never takes the room of the bar: its splitter stops short of the window's right edge by the width of the six buttons (`HomePane.getMenuBarMinWidth`), whether dragged, stored (`MainPaneDividerLocation`, kept as stored: Legacy reads it with its own limit) or squeezed by a narrower window (`ui-menubar-13.spec.ts`). A window resize that moves the column (a wide column in a window made narrower) closes a menu of the bar left open and puts the page back at its left edge. Tests: `ui-menubar-7.spec.ts` ("Modern 1280x800 / 1024x768 / 800x600: the column is full height, ...", every toolbar button inside the toolbar), `ui-menubar-10.spec.ts` ("the column splitter moves the bar and the toolbar with it, ...", nothing of Modern left on the page in Legacy, "a window resize that moves the column closes a menu ...") and `ui-menubar-11.spec.ts` / `ui-menubar-12.spec.ts` ("the other two splitters still move their panes in Modern", "Legacy after a dragged column is a fresh Legacy load, and the touch layout is the same in both modes").
+
+**Keys and names.** A key pressed while the focus is inside an open menu is the menu's: Delete and Ctrl+Z do not reach the plan (Escape closes it). Each button has an id (`home-pane-menubar-button-<n>`) its menu is `aria-labelledby`; an item with a shortcut has `aria-keyshortcuts` (`Control+Z`) and its shortcut text is `aria-hidden`, so the name reads "Undo" (`ui-menubar-14.spec.ts`).
+
+**Keyboard.** Tab reaches the six buttons (after the 3D view: the page's tab order); ArrowLeft and ArrowRight move along the closed bar, round; Enter, Space and ArrowDown open a menu on its first enabled item (ArrowUp on its last); inside a menu
+ArrowUp and ArrowDown move (round, over separators; a disabled item takes the focus), Home and End go to the ends, ArrowRight opens a sub-menu on its first item and ArrowLeft closes it (in the menu itself, ArrowLeft and ArrowRight open the previous and next
+menu on its first item), Enter and Space choose, Tab closes the menu, Escape closes it and gives the focus back to its button. Pointing at another button while a menu is open opens that one; one menu is open at a time. A right-click on a button opens nothing.
+The arrows of a menu are not seen by the plan (a selected wall does not move). Tests: "keyboard on the bar", "keyboard in a menu", "one menu at a time", "roles", "disabled items are drawn greyed and do nothing", "selection follows the toolbar".
+
+**Placement.** Every action of the toolbar (37 buttons) and of the four right-click menus is in exactly one item of the six menus (test "every toolbar and right-click action is in the bar, once"; the catalogue menu's two actions read "Modify furniture..." and "Import furniture..." in that right-click menu, as the home's two do, so the bar gives them their own text, "Modify catalogue piece..." and "Import into catalogue..." (`HomePane.MODIFY_CATALOG_FURNITURE.Popup`, `HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup`): no two items of a bar menu share a label, test "no two items of a menu share a label"). It follows desktop Sweet Home 3D's menus (`HomePane.java`, `createMenuBar`) for the actions this page has: File (new, open, save, preferences; this page's two computer-file actions with open and save),
+Edit (undo and redo, the clipboard, delete and select), Furniture (add, modify, group, align, import furniture and textures, sort and display, CSV export), Plan (the modes, magnetism and lock, flip, the modify items and text style, background image, levels, zoom),
+3D view (the two cameras, visitor, points of view, levels shown, 3D attributes), Help (About). Where this page differs from desktop: flip, and the lock of the base plan and magnetism (a toolbar button here, a preference there), sit in Plan, with the lock, as on the toolbar; the
+levels items are flat as in the right-click menu (desktop has a Levels sub-menu); "Delete selection" is the toolbar's action (desktop's Delete is another action, not on this page); an action the page does not have (print, close, exit, help, photo and video creation,
+export to SVG and OBJ, the library imports) is not drawn.
+
+### File
+
+Tests: "menus File, Edit and Furniture". The tests open each menu with each of the four selections and compare the whole list (text, order, state).
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | New | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 2 | 2 | Open... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 3 | 3 | Open from computer... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 4 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 5 | 4 | Save | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 6 | 5 | Save as... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 7 | 6 | Save to computer | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 8 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 9 | 7 | Preferences... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+
+### Edit
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | Undo (reads "Can't Undo", then "Undo <edit>"), shortcut Ctrl+Z | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 2 | 2 | Redo (reads "Can't Redo"), shortcut Ctrl+Y | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 3 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 4 | 3 | Cut, shortcut Ctrl+X | disabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 5 | 4 | Copy, shortcut Ctrl+C | disabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 6 | 5 | Paste, shortcut Ctrl+V | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 7 | 6 | Paste to group | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 8 | 7 | Paste style | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 9 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 10 | 8 | Delete selection | disabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 11 | 9 | Select all | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 12 | 10 | Select all at all levels | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+
+### Furniture
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | Add to home | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 2 | 2 | Add to group | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 3 | 3 | Modify furniture... | disabled | disabled | disabled | enabled | "menus File, Edit and Furniture" |
+| 4 | 4 | Group furniture | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 5 | 5 | Ungroup furniture | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 6 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 7 | 6 | Align or distribute furniture (sub-menu) | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 8 | 6.1-6.11 | sub-menu: Align on top, Align on bottom, Align on left, Align on right, Align on front side, Align on back side, Align on left side, Align on right side, Align side by side, Distribute horizontally, Distribute vertically | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 9 | 7 | Reset elevation | disabled | disabled | disabled | enabled | "menus File, Edit and Furniture" |
+| 10 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 11 | 8 | Import furniture... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 12 | 9 | Import texture... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 13 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 14 | 10 | Sort by (sub-menu) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 15 | 10.1-10.18 | sub-menu, radio buttons, none marked on a new home: Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movability, Type, Visibility | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 16 | 10.19 | sub-menu, after a separator: Descending order (check box, not marked) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 17 | 11 | Display column (sub-menu) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 18 | 11.1-11.18 | sub-menu, check boxes: Name, Description, Creator, License, Width, Depth, Height, Abscissa, Ordinate, Elevation, Angle, Level, Model size, Color, Texture, Movable, Door/Window, Visible; marked: Name, Width, Depth, Height, Visible | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 19 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 20 | 12 | Export to CSV format... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 21 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
+| 22 | 13 | Modify catalogue piece... (the catalogue menu's action, which that right-click menu calls "Modify furniture..."; needs a piece of the user's own selected in the catalogue) | disabled | disabled | disabled | disabled | "menus File, Edit and Furniture" |
+| 23 | 14 | Import into catalogue... (the catalogue menu's action, which that right-click menu calls "Import furniture..."; the same wizard as 8) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+
+### Plan
+
+Tests: "menus Plan, 3D view and Help".
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | Select (radio, marked) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 2 | 2 | Pan (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 3 | 3 | Create walls (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 4 | 4 | Create rooms (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 5 | 5 | Create polylines (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 6 | 6 | Create dimensions (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 7 | 7 | Add texts (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 8 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 9 | 8 | Disable magnetism (reads "Enable magnetism" once disabled) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 10 | 9 | Lock base plan (reads "Unlock base plan" once locked) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 11 | 10 | Flip horizontally | disabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 12 | 11 | Flip vertically | disabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 13 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 14 | 12 | Modify compass... | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 15 | 13 | Modify walls... | disabled | enabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 16 | 14 | Join walls | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 17 | 15 | Reverse walls direction | disabled | enabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 18 | 16 | Split wall | disabled | enabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 19 | 17 | Modify rooms... | disabled | disabled | enabled | disabled | "menus Plan, 3D view and Help" |
+| 20 | 18 | Modify polylines... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 21 | 19 | Modify dimensions... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 22 | 20 | Modify texts... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 23 | 21 | Modify text style (sub-menu) | disabled | disabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 24 | 21.1 | sub-menu: Increase size | disabled | disabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 25 | 21.2 | sub-menu: Decrease size | disabled | disabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 26 | 21.3 | sub-menu: Bold (check box) | disabled | disabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 27 | 21.4 | sub-menu: Italic (check box) | disabled | disabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 28 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 29 | 22 | Import background image... (reads "Modify background image..." once the home has one) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 30 | 23 | Hide background image (reads "Show background image" when it is hidden) | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 31 | 24 | Delete background image | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 32 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 33 | 25 | Add level | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 34 | 26 | Add level at same elevation | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 35 | 27 | Modify selected level... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 36 | 28 | Delete selected level | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 37 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 38 | 29 | Zoom in | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 39 | 30 | Zoom out | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+
+### 3D view
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | Aerial view (radio, marked) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 2 | 2 | Virtual visit (radio) | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 3 | 3 | Modify virtual visitor... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 4 | 4 | Store point of view... | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+| 5 | 5 | Go to point of view (sub-menu of the stored points of view: disabled, with nothing in it, while the home has none) | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 6 | 6 | Delete points of view... | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 7 | — | separator | — | — | — | — | "menus Plan, 3D view and Help" |
+| 8 | 7 | Display all levels (radio; needs levels) | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 9 | 8 | Display selected level (radio, marked) | disabled | disabled | disabled | disabled | "menus Plan, 3D view and Help" |
+| 10 | 9 | Modify 3D view... | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+
+### Help
+
+| # | Position | Item | Nothing | Wall | Room | Piece | Test |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | About... | enabled | enabled | enabled | enabled | "menus Plan, 3D view and Help" |
+
 ## Right-click menus
 
 Tests: `tests/e2e/ui-menus.spec.ts` ("plan menu on empty space", "plan menu on a wall", "plan menu on a room", "plan menu on a piece", "3D view menu",
@@ -628,6 +783,7 @@ Reached by: the toolbar button "Edit preferences". Tests: "preferences fields"; 
 |---|---|---|---|---|---|
 | Select | Language: | English; 19 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Select | Unit: | Centimeter; 7 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Radio | Modern, Legacy (under "Menus:") | Modern checked for a user (the suite pins Legacy, so Legacy is checked there); the choice is the browser's (`localStorage` `sweethome3djs-ts.menus`, applied at OK, no reload): Modern shows the menu bar above the toolbar, Legacy removes it | always | Edit preferences | ui-menubar-2: "mode switch is exact", "Cancel in Preferences leaves the mode as it was" |
 | Select | Currency: | Ignore prices; 157 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Use sales tax (`localization_en_US.json:27` overrides `localization.json:956`, "Use VAT", for en-US) | unchecked | only once a currency is chosen (EUR enables it) | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Visible, under "3D navigation arrows:" | unchecked (occurrence 0) | always | Edit preferences | ui-dialogs-home: "preferences fields" |

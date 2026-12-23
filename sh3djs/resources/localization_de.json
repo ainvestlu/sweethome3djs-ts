@@ -1751,5 +1751,11 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Auf dem Computer speichern",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Wohnung mit allen Inhalten als .sh3d-Datei herunterladen",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "UserPreferencesPanel.menusLabel.text": "Menüs:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Klassisch",
+  "HomePane.menuBar.accessibleName": "Menüs",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Katalogmöbel ändern...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "In den Katalog importieren..."
 }
