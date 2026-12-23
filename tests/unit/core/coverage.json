@@ -1457,8 +1457,8 @@
       "total": 356
     },
     "branches": {
-      "covered": 98,
-      "total": 98
+      "covered": 99,
+      "total": 99
     },
     "functions": {
       "covered": 12,
@@ -8449,16 +8449,16 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 928,
-      "total": 928
+      "covered": 941,
+      "total": 941
     },
     "branches": {
-      "covered": 213,
-      "total": 214
+      "covered": 218,
+      "total": 219
     },
     "functions": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "setAside": {
       "branches": {
@@ -8845,16 +8845,16 @@
   },
   "sh3djs/src/three/ThreeMaterials.ts": {
     "lines": {
-      "covered": 757,
-      "total": 757
+      "covered": 778,
+      "total": 778
     },
     "branches": {
-      "covered": 237,
-      "total": 238
+      "covered": 243,
+      "total": 244
     },
     "functions": {
-      "covered": 40,
-      "total": 40
+      "covered": 41,
+      "total": 41
     },
     "setAside": {
       "branches": {
@@ -8878,16 +8878,16 @@
   },
   "sh3djs/src/three/ThreeScene.ts": {
     "lines": {
-      "covered": 809,
-      "total": 809
+      "covered": 821,
+      "total": 821
     },
     "branches": {
-      "covered": 250,
-      "total": 251
+      "covered": 255,
+      "total": 256
     },
     "functions": {
-      "covered": 43,
-      "total": 43
+      "covered": 44,
+      "total": 44
     },
     "setAside": {
       "branches": {
@@ -9538,8 +9538,8 @@
   },
   "sh3djs/src/view/Room3D.ts": {
     "lines": {
-      "covered": 824,
-      "total": 824
+      "covered": 825,
+      "total": 825
     },
     "branches": {
       "covered": 255,
@@ -9604,8 +9604,8 @@
   },
   "sh3djs/src/view/Wall3D.ts": {
     "lines": {
-      "covered": 1352,
-      "total": 1352
+      "covered": 1353,
+      "total": 1353
     },
     "branches": {
       "covered": 318,

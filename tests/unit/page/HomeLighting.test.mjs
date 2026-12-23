@@ -1394,7 +1394,7 @@ function roomKit(settings = MEDIUM) {
   return Object.assign(kit, { room3D, observer, meshesOf });
 }
 
-test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts no shadow, its floor does; the virtual visitor\'s view gives the ceiling its shadow back; each switch draws the shadow maps again', () => {
+test('floor-shadow fix (supersedes the pre-review fix (a) of Task 3): a room\'s ceiling casts its shadow in the aerial view too, as its floor does, so a closed room is dark inside from above; the virtual visitor\'s view as well', () => {
   const kit = roomKit();
   try {
     assert.equal(kit.home.getCamera(), kit.home.getTopCamera(), 'the aerial view first');
@@ -1402,19 +1402,44 @@ test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts n
     const ceilings = kit.meshesOf(Room3D.CEILING_PART);
     const floors = kit.meshesOf(Room3D.FLOOR_PART);
     assert.ok(ceilings.length > 0 && floors.length > 0);
-    assert.ok(ceilings.every((m) => !m.castShadow && m.receiveShadow), 'the ceiling receives, never casts');
+    assert.ok(ceilings.every((m) => m.castShadow && m.receiveShadow), 'the aerial view\'s ceilings cast and receive');
     assert.ok(floors.every((m) => m.castShadow));
-    const updates = kit.lighting.getShadowUpdates();
     kit.home.setCamera(kit.home.getObserverCamera());
     kit.render();
     assert.ok(ceilings.every((m) => m.castShadow), 'the visitor\'s ceilings cast');
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 1);
-    kit.render();
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'nothing else changed');
     kit.home.setCamera(kit.home.getTopCamera());
     kit.render();
-    assert.ok(ceilings.every((m) => !m.castShadow));
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 2);
+    assert.ok(ceilings.every((m) => m.castShadow), 'and the aerial view\'s again');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('floor-shadow fix: a room of a level the view hides is drawn for the shadow maps only (no colour, no depth, casting, receiving nothing, not pickable); shown again it is drawn as before; an unviewable level is not a hidden one', () => {
+  const kit = roomKit();
+  const { Level } = page;
+  try {
+    const level = new Level('1', 0, 12, 250);
+    kit.home.addLevel(level);
+    kit.roomA.setLevel(level);
+    kit.render();
+    const floors = kit.meshesOf(Room3D.FLOOR_PART);
+    assert.ok(floors.length > 0);
+    assert.ok(floors.every((m) => m.material.colorWrite && m.castShadow && m.receiveShadow));
+    level.setVisible(false);
+    kit.render();
+    assert.ok(floors.every((m) => !m.material.colorWrite && !m.material.depthWrite && m.visible && m.castShadow && !m.receiveShadow), 'shadow-only');
+    const picked = [];
+    kit.threeScene.forEachPickable((object) => picked.push(object));
+    assert.ok(floors.every((m) => !picked.includes(m)), 'not pickable');
+    level.setViewable(false);
+    kit.render();
+    assert.ok(floors.every((m) => m.material.colorWrite && m.receiveShadow), 'an unviewable level is not drawn for the shadows either: the view builds nothing for it');
+    level.setViewable(true);
+    level.setVisible(true);
+    kit.render();
+    assert.ok(floors.every((m) => m.material.colorWrite && m.castShadow && m.receiveShadow));
   } finally {
     kit.lighting.dispose();
     kit.restore();
@@ -1568,8 +1593,9 @@ test('fix round 1 (review item 3): the sun\'s shadow fit follows the levels with
     assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'the shadows drawn again');
     upper.setViewable(true);
     close(centreX(), 1000, 'viewable again');
+    // a level the view hides still casts (shadow-only meshes): it stays in the fit; an unviewable one does not
     upper.setVisible(false);
-    close(centreX(), 200, 'hidden');
+    close(centreX(), 1000, 'hidden: still casting');
     upper.setVisible(true);
     close(centreX(), 1000, 'shown');
     // a level added and its wall: listened to as well

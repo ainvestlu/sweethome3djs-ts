@@ -17,11 +17,15 @@ test('every room case is built by Java and by the page, stage by stage', () => {
   assert.equal(diffs.size, 93);
 });
 
+// The stages where a level is hidden from the view: Java builds no geometry for its rooms, the page builds it (floor-shadow fix, the owner's decision of
+// 2026-12-23: a hidden level still shades the levels under it, HomeLighting draws its meshes for the shadow maps only). The page's extra shapes are what differs.
+const HIDDEN_LEVEL = { 'rm3.6': ['shape 6: triangles', 'shape 7: triangles'], 'rm9.0': ['shape 0: triangles', 'shape 1: triangles'] };
+
 for (const id of IDS) {
   test(`${id}: the page's room is Java's after every stage: the floor and the ceiling shapes, the triangles with their texture coordinates, the colours`, () => {
     for (const [key, found] of diffs) {
       if (key.startsWith(`${id}.`)) {
-        assert.deepEqual(found, [], key);
+        assert.deepEqual(found, HIDDEN_LEVEL[key] ?? [], key);
       }
     }
   });
