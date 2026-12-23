@@ -311,7 +311,7 @@ JSDialog.prototype.appendButtons = function(buttonsPanel) {
   var html;
   if (this.applier) {
     html = "<button class='dialog-ok-button default-capable'>@{OptionPane.okButton.textAndMnemonic}</button>"
-         + "<button class='dialog-cancel-button'>@{WizardPane.cancelOption}</button>";
+         + "<button class='dialog-cancel-button'>@{OptionPane.cancelButton.textAndMnemonic}</button>";
   } else {
     html = "<button class='dialog-cancel-button default-capable'>@{InternalFrameTitlePane.closeButtonAccessibleName}</button>";
   }
