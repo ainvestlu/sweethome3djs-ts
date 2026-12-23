@@ -56,7 +56,7 @@
   -ms-user-select:none;
   user-select:none;
   -webkit-tap-highlight-color:rgba(0,0,0,0);  
-  /* the dialogs and their fields keep this dark ink on their light surface until their own restyle; the chrome sets --wg-text on itself below */
+  /* the default ink; the chrome and the dialogs set --wg-text on themselves (the dialogs also give every descendant `color: inherit`) */
   color: #404040;
 }
 
@@ -556,6 +556,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 #furniture-filter {
   width: 100%;
+  position: relative;
+}
+
+/* search.gif is dark line art: drawn on its own element at the field's left edge so that only it is inverted (never the field) */
+#furniture-filter::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 14px;
+  height: 1.35em;
+  background: url(search.gif) no-repeat center / contain;
+  filter: invert(1);
+  pointer-events: none;
+  z-index: 3;
 }
 
 #furniture-filter > :first-child {
@@ -571,11 +586,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 #furniture-search-field {
   left: 0;
-  background: url(search.gif) no-repeat scroll;
-  background-position: left center;
-  /* search.gif is a black magnifier drawn on the field itself (it cannot be filtered alone), so the field stays light with dark text */
-  background-color: var(--wg-text);
-  color: var(--wg-accent-text);
+  background: var(--wg-panel-2);
+  color: var(--wg-text);
   border: 1px solid var(--wg-line);
   border-radius: var(--wg-radius);
   padding-left: 20px;
@@ -598,6 +610,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
         display: none;
       }
   
+      /* the field floats over the list here (its box has no height): the magnifier follows its top left corner */
+      #furniture-filter::after {
+        top: 3px;
+        bottom: auto;
+        left: 5px;
+        height: 20px;
+        width: 12px;
+      }
+
       #furniture-search-field {
         font-size: 0.8em;
         width: 25px;
@@ -1251,8 +1272,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color: var(--wg-accent-text);
 }
 
+/* a lighter amber (a fixed shade of --wg-accent) rather than a filter, which would also brighten the focus ring */
 .dialog-content .dialog-buttons button.default-capable:hover {
-  filter: brightness(1.08);
+  background-color: #f5d08e;
 }
 
 @media (max-width: 600px) {
@@ -1719,7 +1741,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background-size: 80%;
   background-position: center;
   background-repeat: no-repeat;
-  filter: invert(1);
+  filter: invert(1) hue-rotate(180deg);
   pointer-events: none;
 }
 
@@ -2729,7 +2751,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 #catalog-furniture-pane #furniture-search-field {
-  color: var(--wg-accent-text);
+  color: var(--wg-text);
+}
+
+#furniture-search-field::placeholder {
+  color: var(--wg-muted);
+  opacity: 1;
 }
 
 /*

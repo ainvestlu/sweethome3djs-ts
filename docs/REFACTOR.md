@@ -384,7 +384,45 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`## Weatherglass: the dark glass restyle of the editor page
+
+Plan: `docs/superpowers/plans/2026-12-23-weatherglass.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-23-weatherglass-design.md`. Done 2026-12-23 on the branch
+`weatherglass`. Not merged: the merge waits for the owner's yes.
+
+### The account
+
+- Task 1: the `--wg-*` tokens on `:root`, the page chrome (toolbar, menus, catalogue, list, splitters, frames, tooltips), the toolbar icons drawn on a `::before` and inverted, the focus ring.
+- Task 2: every dialog and its fields (surface, buttons, check boxes, radio buttons, selects, sliders, spinners); defect D1 (the About title no longer carries an inline `style`).
+- Task 3: the wizards; defects D2 (wizard button reads "Cancel"), D3 (named zoom buttons), D4 (named turn buttons); `ui-look.spec.ts` and `ui-look-2.spec.ts` read the computed look.
+- The final review's fixes: the level dialog's arrows keep their hue, the catalogue's search field on the dark tokens, the default button's hover without a filter.
+
+### Rulings
+
+- T1-1 (amended): the toolbar icon is drawn on the button's `::before` (`background-image: inherit`, the button's own size 0 0), so outline, hover and selected fills are the real tokens; no page code.
+- T1-2: toolbar buttons keep `tabIndex -1` (upstream); the focus test focuses by script.
+- T1-3: the look helpers live in `tests/e2e/support/look.ts`.
+- T1-4: the 3D view's gray border stays (the pixel specs record it).
+- T2-1: the 20 s per-spec cap outranks the file name: the wizard look tests are in `ui-look-2.spec.ts`.
+- T2-2: the wizard interior is Task 3's work, not a Task 2 fix round.
+- T2-3: Task 2's minors (About baseline, duplicate rules, spinner buttons, recent-textures border, the P1-FR-3 pointer) were folded into Task 3.
+- T3-1: the `import-furniture.spec.ts` tooltip strings changed with D4 (the same defect in a second file).
+- T3-2: D2 uses `WizardPane.cancelOption` (localized in 19 files, `OptionPane.cancelButton.textAndMnemonic` in 10); ordinary dialogs keep the OptionPane key.
+- T3-3: `--wg-key` and `--wg-error` are tokens.
+- T3-4: the unused `wizardMark` export of `tests/e2e/support/ui.ts` stays.
+
+### Deferred minors
+
+- The `.furniture-label` fill and shadows are not tokens.
+- The spinner's invalid red is set inline by `toolkit.js` (about 3.6:1 on the dark surface); a class and `--wg-error` would fix it (page code).
+- `wizardMark` is exported and unused.
+- The furniture dialog's "Visible" row sits under the button bar at 800 px (older than the restyle).
+
+### For the owner
+
+- The lighting bar's focus indicator is a white box-shadow, not the amber ring: the plan froze the bar's look.
+- The 3D view's gray bottom border is recorded by the pixel specs; changing it means re-recording the pictures after the owner's look.
+
+## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -4583,7 +4621,7 @@ dialogs are stubs: item 15)
     its false positives (a catch binding, a block `let`, a function-expression or class-expression name, a `typeof` guard, an ES2022 field) fail the build loudly and none occurs today: fix the first that does. *Narrowed in plan 3 (the final review): the bridges project exists and `core.js` is gone (P3-B), with (b)'s strict walk over both projects, the harness's `core.min.js` source and (c) for the bridges and `LengthUnit`; what is left is P3b's bundles (ruling P3-J): `Triangulator.js`, `graphics2d.js`, `URLContent.js` with `HomeRecorder.js` (the worker project, (a)), `CoreTools`, `ResourceAction` and `TextureManager`.* *Narrowed again in plan 3b (its close): `URLContent`, `CoreTools`, `graphics2d`, `ResourceAction` and `TextureManager` are converted, the table of projects (`PROJECTS`) holds the bridges, zip, recorder, logic, graphics2d and view projects with (a), (b) and (c) done for them, and what is left is `Triangulator.js` (its own plan, 3c: the Java3D 1.6.2 jars are fetched, P3b-X1) and `HomeRecorder.js` (the worker project's second part, P5).* *Narrowed again in plan 3c (Task 4): `Triangulator` is converted (the `triangulator` project, `triangulator.min.js`; the table of projects holds seven), and what is left is `HomeRecorder.js` alone (the worker project's second part, P5).* (Task 4 of plan 3b, ruling P3b-T4-9: `HomeRecorder.js:649`, the worker built when the page has no `#recorder-worker` element, still imports `URLContent.js`, a file that is no longer built; P5 converts `HomeRecorder.js` and drops or repoints that branch.)
 78. *(Page-code wave; ruling P1-FR-5.)* Give each `files` entry of the logic project its own part of the load-order check (`ts.transpileModule`, ES5, no module), so that a namespace reading at load a namespace listed later is caught at build time with both file names. *Done for the bridges project in plan 3, Task 2 (P3-T2-3) and for the zip, recorder, graphics2d and view projects in plan 3b (P3b-G; the worker's chain is a page of its own); the logic project in plan 3c, Task 2 (P3c-T2-1 to P3c-T2-4; `build: each file of the logic project is a part of the load-order check (P3c-T2)`): closed.*
 79. *(Page-code wave, P5; ruling P1-FR-4.) Done in plan 4, Task 6 (P4-T6-2; `tests/e2e/csp-guard.spec.ts` reads a violation inside the save worker).* When the recorder's worker is its own file, `bin/lib/dev-router.php` sends the policy with the worker script too, so that the guard sees a violation in it.
-80. *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
+80. *Closed by Weatherglass task 2 (defect D1, `docs/UI-INVENTORY.md`): the 19 localization files carry a class and the stylesheet gives it the size and weight.* *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
 81. *Done in plan 3 but for its last two clauses: the renamed bridges are read under their new names by `FOREIGN_SUPERCLASSES` and `TS_NAMES` (of the signature tables only `IllegalArgumentError`'s rows changed), `GeomInternalError` is made by `errorClass` in `core.min.js`, which loads first; the nine page JSDoc types and the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer` wait for the page file that reads them. Narrowed in plan 3b: the two `{java.awt.event.ActionEvent}` JSDoc types (`graphics2d.js`, `ResourceAction.js`) are the DOM `Event` of the converted files (P3b-A, P3b-J); the rest wait.* *(Page-code wave, P3; ruling P2-T6-2.)* A bridge of `core.js` that P3 renames (`IllegalArgumentException`, `EventObject`, the `javaException` family) is also renamed in `FOREIGN_SUPERCLASSES` and the `typeOf` switch of `bin/lib/java-signatures.mjs` (not in `TS_NAMES`), or the two tables are folded into one; `Path2DFloat` of `core.js` reads beside the DOM's `Path2D` and our `GeomPath2D.Float` and is a rename candidate; `GeomInternalError` and `IllegalPathStateException` are built at load by `core.js`'s `javaException`, so `core.min.js` loads before `sweethome3d.min.js`; nine page JSDoc types name non-library Java classes (a converted file gives them real types); converted page code does not reach the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer`.
 82. *Closed in plan 3b, Task 1 (P3b-J, P3b-T1-2).* *(Page-code wave, plan 3 or later; ruling P3-T2-5.)* Remove the seven `(Object as unknown as { setPrototypeOf(...) })` casts and their comments (`IllegalHomonymException.ts`, `RecorderException.ts`, `ZipException.ts`, `CannotUndoException.ts`, `CannotRedoException.ts`, `SAXException.ts`, `SvgPathParser.ts`): `es-floor.d.ts` declares `Object.setPrototypeOf`.
 83. *(Page-code wave, the plan that converts `HomeComponent3D`; ruling P3-T3-6.)* 16 keys of `HomeComponent3D.js`'s input map (lines 1554, 1556, 1558, 1559, 1565, 1567, 1569, 1570, 1577, 1581, 1582, 1588, 1592, 1593, 1597, 1601) list their modifiers in an order `KeyStrokes.getKeyStrokeForEvent` never writes (it writes control, alt, meta, shift), so they never match. Normalise the order (the keys, or the event's text when the map is read) and fix it as a numbered defect with a test of each of the 16 keys.

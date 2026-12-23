@@ -193,3 +193,17 @@ test('wizard spinner buttons', async () => {
   }
   await cancel(dialog);
 });
+
+test('catalogue search field', async () => {
+  const field = page.locator('#furniture-search-field');
+  await expect(field).toBeVisible();
+  // a dark field like the dialogs' (its magnifier is drawn on #furniture-filter::after, inverted alone)
+  expect(await computed(field, 'background-color')).toBe('rgb(34, 42, 56)');
+  expect(contrast(await computed(field, 'color'), await computed(field, 'background-color')), 'typed text').toBeGreaterThanOrEqual(4.5);
+  const placeholder = await field.evaluate((element) => getComputedStyle(element, '::placeholder').color);
+  expect(contrast(placeholder, await computed(field, 'background-color')), 'placeholder').toBeGreaterThanOrEqual(4.5);
+  const magnifier = await page.locator('#furniture-filter').evaluate((element) => ({ filter: getComputedStyle(element, '::after').filter, image: getComputedStyle(element, '::after').backgroundImage }));
+  expect(magnifier.filter).toBe('invert(1)');
+  expect(magnifier.image).toContain('search.gif');
+  expect(await computed(field, 'filter')).toBe('none');
+});
