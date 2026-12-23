@@ -1780,6 +1780,7 @@ HomePane.prototype.buildMenuBarMenu = function(menuType, home, controller, build
 HomePane.prototype.initSplitters = function() {
   var controller = this.controller;
 
+  var homePane = this;
   var furnitureCatalogView = controller.getFurnitureCatalogController().getView();
   var furnitureView = controller.getFurnitureController().getView();
   var planView = controller.getPlanController().getView();
@@ -1798,6 +1799,9 @@ HomePane.prototype.initSplitters = function() {
         return furniturePlanSplitterElement && furniturePlanSplitterElement.clientWidth > 0;
       },
       resizeListener: function(splitterPosition) {
+        if (homePane.updateColumnEdge()) {
+          homePane.updateSplitter(homePane.plan3DViewSplitter);
+        }
         // Refresh 2D/3D plan views on resize
         planView.revalidate();
         view3D.revalidate();
@@ -1856,6 +1860,34 @@ HomePane.prototype.updateSplitters = function() {
   this.updateSplitter(this.plan3DViewSplitter);
   this.updateSplitter(this.furniturePlanSplitter);
   this.updateSplitter(this.catalogFurnitureSplitter);
+  if (this.updateColumnEdge()) {
+    // the tool bar took another number of rows: the plan and the 3D view start elsewhere
+    this.updateSplitter(this.plan3DViewSplitter);
+  }
+}
+
+/**
+ * Tells the style sheet where the left column ends and where the tool bar ends: in the Modern menu mode (the class <code>menubar-on</code> of
+ * <code>#home-pane</code>) the column runs the full height, the menu bar and the tool bar start at the right side of the column's splitter
+ * (<code>--column-edge</code>) and the tool bar, narrower than the window by the column, may need a second row, below which the plan and the 3D view start
+ * (<code>--toolbar-bottom</code>). Both are removed when there is no menu bar.
+ * @return {boolean} <code>true</code> if the place of the panes below the tool bar changed
+ * @private
+ */
+HomePane.prototype.updateColumnEdge = function() {
+  var homePaneElement = document.getElementById("home-pane");
+  var toolBar = document.getElementById("home-pane-toolbar");
+  var before = homePaneElement.style.getPropertyValue("--toolbar-bottom");
+  var splitter = this.furniturePlanSplitter.element;
+  if (homePaneElement.classList.contains("menubar-on") && splitter.clientWidth > 0) {
+    homePaneElement.style.setProperty("--column-edge", (splitter.offsetLeft + splitter.offsetWidth) + "px");
+    // the tool bar's own width changed with the edge: read its height after that
+    homePaneElement.style.setProperty("--toolbar-bottom", (toolBar.offsetTop + toolBar.offsetHeight) + "px");
+  } else {
+    homePaneElement.style.removeProperty("--column-edge");
+    homePaneElement.style.removeProperty("--toolbar-bottom");
+  }
+  return before != homePaneElement.style.getPropertyValue("--toolbar-bottom");
 }
 
 /**
@@ -2021,6 +2053,12 @@ HomePane.prototype.addOrientationChangeListener = function() {
         }, 100);
     };
   this.resizeListener = function(ev) {
+      // after the splitters' own resize listeners, which may move the column's splitter back inside the window
+      window.requestAnimationFrame(function() {
+          if (homePane.updateColumnEdge()) {
+            homePane.layoutChanged();
+          }
+        });
       if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
         orientationListener(ev);
       }

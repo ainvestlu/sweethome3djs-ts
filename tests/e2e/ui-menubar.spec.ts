@@ -13,7 +13,9 @@ test('bar in Modern: six menu buttons, in order, in a menubar above the toolbar'
     const barBox = await box(page, '#home-pane-menubar');
     const toolbar = await box(page, '#home-pane-toolbar');
     expect(barBox.y + barBox.height).toBeLessThanOrEqual(toolbar.y + 0.5);
-    expect((await box(page, '#catalog-furniture-pane')).y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 0.5);
+    // Task 3: the left column runs the full height (its own checks are in ui-menubar-7.spec.ts); the bar and the toolbar start at its right edge
+    expect((await box(page, '#catalog-furniture-pane')).y).toBeLessThanOrEqual(0.5);
+    expect(barBox.x).toBeGreaterThanOrEqual((await box(page, '#catalog-furniture-pane')).width - 0.5);
     expect((await box(page, '#plan-3D-view-pane')).y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height - 0.5);
     await expectNothingOpen(page);
     await guards.expectClean();
@@ -49,7 +51,8 @@ test('a menu opens from a click, one at a time, and closes on Escape and on a cl
     await expect(openMenu).toHaveCount(0);
     await menuButtons(page).filter({ hasText: 'Edit' }).click();
     await expect(openMenu).toHaveCount(1);
-    await page.locator('#home-plan').click({ position: { x: 60, y: 60 } });
+    // (Task 3: the menus start at the column's right edge now, so a point near the plan's corner is under the Edit menu)
+    await page.locator('#home-plan').click({ position: { x: 600, y: 60 } });
     await expect(openMenu).toHaveCount(0);
     await expectNothingOpen(page);
     await guards.expectClean();

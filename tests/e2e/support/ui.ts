@@ -903,6 +903,47 @@ export async function box(page: Page, selector: string): Promise<Box> {
   return found;
 }
 
+/** The right and the bottom edge of a box. */
+export const right = (b: Box): number => b.x + b.width;
+export const bottom = (b: Box): number => b.y + b.height;
+/** Whether two boxes share an area (touching edges and a half pixel do not count). */
+export const overlap = (a: Box, b: Box): boolean => a.x < right(b) - 0.5 && b.x < right(a) - 0.5 && a.y < bottom(b) - 0.5 && b.y < bottom(a) - 0.5;
+
+/** The boxes of the Modern layout (docs/UI-INVENTORY.md, "Menu bar"): the left column, its splitter, the bar, the toolbar, the plan and the 3D view. */
+export async function modernBoxes(page: Page) {
+  return {
+    column: await box(page, '#catalog-furniture-pane'),
+    catalog: await box(page, '#furniture-catalog'),
+    list: await box(page, '#furniture-view'),
+    splitter: await box(page, '#furniture-plan-splitter'),
+    bar: await box(page, '#home-pane-menubar'),
+    toolbar: await box(page, '#home-pane-toolbar'),
+    plan: await box(page, '#home-plan'),
+    view3D: await box(page, '#home-3D-view'),
+  };
+}
+
+/** Drags the centre of `selector` by (dx, dy) with the mouse. */
+export async function dragBy(page: Page, selector: string, dx: number, dy: number): Promise<void> {
+  const b = await box(page, selector);
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, y + dy / 2);
+  await page.mouse.move(x + dx, y + dy);
+  await page.mouse.up();
+}
+
+/** Chooses the menu mode in the Preferences dialog (the page switches at once). */
+export async function chooseMenuMode(page: Page, mode: 'Modern' | 'Legacy'): Promise<void> {
+  await toolbarButton(page, 'Edit preferences').click();
+  const dialog = dialogByTitle(page, 'Preferences');
+  await expect(dialog).toBeVisible();
+  await fieldByLabel(dialog, mode).check();
+  await closeDialog(dialog, 'OK');
+}
+
 /** The menu bar's buttons (each has the role `menuitem` of a menu bar's children). */
 export function menuButtons(page: Page): Locator {
   return page.getByRole('menubar').getByRole('menuitem');
