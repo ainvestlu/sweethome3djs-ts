@@ -1,7 +1,7 @@
 // What the interface-inventory specs share (docs/UI-INVENTORY.md, spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the page opener, the small home
 // they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
 import { expect, type Locator, type Page } from '@playwright/test';
-import { attachGuards, EN_404_PATHS, type Guards } from './guards';
+import { attachGuards, EN_404_PATHS, type GuardOptions, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
 
 /**
@@ -24,9 +24,12 @@ export function exact(text: string): RegExp {
 /** What `select` can select: the wall, the room or the piece `buildSelectionHome` made. */
 export type Selection = 'nothing' | 'wall' | 'room' | 'piece';
 
-/** Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). */
-export async function openUi(page: Page): Promise<Guards> {
-  const guards = await attachGuards(page, EN_404_PATHS);
+/**
+ * Opens the editor as `openEditor` does (`gotoEditor`), but with the lighting bar shown, and attaches the guards (the 404s of the en-US page allowed). The page starts in
+ * the Legacy menu mode, as the whole suite does; `{ menus: 'modern' }` starts it in Modern (the menu bar).
+ */
+export async function openUi(page: Page, options: GuardOptions = {}): Promise<Guards> {
+  const guards = await attachGuards(page, EN_404_PATHS, options);
   // every ui spec records the browser's own dialogs: one nobody expected fails the guard instead of being dismissed silently
   watchNativeDialogs(page, guards);
   await gotoEditor(page);

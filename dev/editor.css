@@ -43,6 +43,34 @@ body {
   white-space: nowrap;
 }
 
+/*
+ * The menu bar of the Modern menu mode (docs/superpowers/specs/2026-12-23-menu-bar-design.md): HomePane puts the class menubar-on on #home-pane while the bar is
+ * there, and the panes below start under it. Legacy (no class) is the layout above, unchanged. Not shown in the touch layout (the application menu is its entry).
+ */
+#home-pane-menubar {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+@media not ((hover: none) or (pointer: coarse)) {
+  #home-pane.menubar-on #home-pane-menubar {
+    display: flex;
+  }
+
+  #home-pane.menubar-on #home-pane-toolbar {
+    top: 26px;
+  }
+
+  #home-pane.menubar-on #catalog-furniture-pane, 
+  #home-pane.menubar-on #furniture-plan-splitter, 
+  #home-pane.menubar-on #plan-3D-view-pane {
+    top: 56px;
+    height: calc(100% - 56px);
+  }
+}
+
 #catalog-furniture-pane {
   top: 30px;
   left: 0;

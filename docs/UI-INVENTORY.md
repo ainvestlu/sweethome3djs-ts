@@ -628,6 +628,7 @@ Reached by: the toolbar button "Edit preferences". Tests: "preferences fields"; 
 |---|---|---|---|---|---|
 | Select | Language: | English; 19 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Select | Unit: | Centimeter; 7 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
+| Radio | Modern, Legacy (under "Menus:") | Modern checked for a user (the suite pins Legacy, so Legacy is checked there); the choice is the browser's (`localStorage` `sweethome3djs-ts.menus`, applied at OK, no reload): Modern shows the menu bar above the toolbar, Legacy removes it | always | Edit preferences | ui-menubar-2: "mode switch is exact", "Cancel in Preferences leaves the mode as it was" |
 | Select | Currency: | Ignore prices; 157 options | always | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Use sales tax (`localization_en_US.json:27` overrides `localization.json:956`, "Use VAT", for en-US) | unchecked | only once a currency is chosen (EUR enables it) | Edit preferences | ui-dialogs-home: "preferences fields" |
 | Checkbox | Visible, under "3D navigation arrows:" | unchecked (occurrence 0) | always | Edit preferences | ui-dialogs-home: "preferences fields" |

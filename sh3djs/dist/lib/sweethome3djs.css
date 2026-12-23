@@ -314,6 +314,44 @@ button:disabled {
   filter: invert(1) hue-rotate(180deg) grayscale(100%);
 }
 
+/*
+ * HomePane menu bar (the Modern menu mode): six buttons over the tool bar, each opening a popup menu. Placed and shown by editor.css.
+ */
+#home-pane-menubar {
+  width: 100%;
+  height: 26px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  z-index: 21;
+  background-color: var(--wg-chrome);
+  border-bottom: 1px solid var(--wg-line);
+}
+
+.menubar-button {
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  font-family: var(--wg-font);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--wg-text);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--wg-radius);
+  cursor: pointer;
+}
+
+.menubar-button:hover {
+  background-color: var(--wg-line);
+}
+
+.menubar-button.open, .menubar-button.open:hover {
+  background-color: var(--wg-active);
+  border-color: var(--wg-line);
+}
+
 @media (min-width: 940px) {
   .toolbar {
     display: flex;

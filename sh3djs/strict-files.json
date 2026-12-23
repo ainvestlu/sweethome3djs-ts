@@ -7,6 +7,7 @@
   "sh3djs/src/DefaultUserPreferences.ts",
   "sh3djs/src/DirectHomeRecorder.ts",
   "sh3djs/src/LengthUnit.ts",
+  "sh3djs/src/MenuMode.ts",
   "sh3djs/src/RecordedUserPreferences.ts",
   "sh3djs/src/ResourceBundleTools.ts",
   "sh3djs/src/ShapeTools.ts",

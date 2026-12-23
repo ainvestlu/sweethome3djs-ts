@@ -46,7 +46,23 @@ const CSP_LISTENER = (reporter: string): void => {
 /** The title of the test whose guard read last, to name the test a leftover report came from. */
 let previousTitle = 'the start of the run';
 
-export async function attachGuards(page: Page, allowed404: readonly string[]): Promise<Guards> {
+/** The key of the menu mode in the page's local storage (sh3djs/src/MenuMode.ts). */
+const MENUS_KEY = 'sweethome3djs-ts.menus';
+
+/**
+ * Runs in every page before its own scripts: keeps the menu mode in local storage unless a value is there already. The suite runs in Legacy (the page's menus as they were
+ * before the menu bar, so no recorded picture and no inventory row changes); `tests/e2e/ui-menubar.spec.ts` asks for Modern.
+ */
+const PIN_MENUS = ([key, mode]: readonly [string, string]): void => {
+  if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, mode);
+};
+
+/** What `attachGuards` can be asked: the menu mode the page starts in (Legacy by default). */
+export interface GuardOptions {
+  readonly menus?: 'legacy' | 'modern';
+}
+
+export async function attachGuards(page: Page, allowed404: readonly string[], options: GuardOptions = {}): Promise<Guards> {
   const allowed = new Set(allowed404);
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
@@ -55,6 +71,7 @@ export async function attachGuards(page: Page, allowed404: readonly string[]): P
   const cspViolations: string[] = [];
   await page.exposeFunction(CSP_REPORTER, (text: string) => cspViolations.push(text));
   await page.addInitScript(CSP_LISTENER, CSP_REPORTER);
+  await page.addInitScript(PIN_MENUS, [MENUS_KEY, options.menus ?? 'legacy'] as const);
   // A report left by an earlier test (it came after that test's last read) is a violation of that test: it fails this one, named
   for (const leftover of await takeCspReports()) {
     cspViolations.push(`from ${previousTitle}: ${leftover}`);
