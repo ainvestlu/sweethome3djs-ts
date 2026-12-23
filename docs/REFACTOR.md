@@ -384,45 +384,7 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Weatherglass: the dark glass restyle of the editor page
-
-Plan: `docs/superpowers/plans/2026-12-23-weatherglass.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-23-weatherglass-design.md`. Done 2026-12-23 on the branch
-`weatherglass`. Not merged: the merge waits for the owner's yes.
-
-### The account
-
-- Task 1: the `--wg-*` tokens on `:root`, the page chrome (toolbar, menus, catalogue, list, splitters, frames, tooltips), the toolbar icons drawn on a `::before` and inverted, the focus ring.
-- Task 2: every dialog and its fields (surface, buttons, check boxes, radio buttons, selects, sliders, spinners); defect D1 (the About title no longer carries an inline `style`).
-- Task 3: the wizards; defects D2 (wizard button reads "Cancel"), D3 (named zoom buttons), D4 (named turn buttons); `ui-look.spec.ts` and `ui-look-2.spec.ts` read the computed look.
-- The final review's fixes: the level dialog's arrows keep their hue, the catalogue's search field on the dark tokens, the default button's hover without a filter.
-
-### Rulings
-
-- T1-1 (amended): the toolbar icon is drawn on the button's `::before` (`background-image: inherit`, the button's own size 0 0), so outline, hover and selected fills are the real tokens; no page code.
-- T1-2: toolbar buttons keep `tabIndex -1` (upstream); the focus test focuses by script.
-- T1-3: the look helpers live in `tests/e2e/support/look.ts`.
-- T1-4: the 3D view's gray border stays (the pixel specs record it).
-- T2-1: the 20 s per-spec cap outranks the file name: the wizard look tests are in `ui-look-2.spec.ts`.
-- T2-2: the wizard interior is Task 3's work, not a Task 2 fix round.
-- T2-3: Task 2's minors (About baseline, duplicate rules, spinner buttons, recent-textures border, the P1-FR-3 pointer) were folded into Task 3.
-- T3-1: the `import-furniture.spec.ts` tooltip strings changed with D4 (the same defect in a second file).
-- T3-2: D2 uses `WizardPane.cancelOption` (localized in 19 files, `OptionPane.cancelButton.textAndMnemonic` in 10); ordinary dialogs keep the OptionPane key.
-- T3-3: `--wg-key` and `--wg-error` are tokens.
-- T3-4: the unused `wizardMark` export of `tests/e2e/support/ui.ts` stays.
-
-### Deferred minors
-
-- The `.furniture-label` fill and shadows are not tokens.
-- The spinner's invalid red is set inline by `toolkit.js` (about 3.6:1 on the dark surface); a class and `--wg-error` would fix it (page code).
-- `wizardMark` is exported and unused.
-- The furniture dialog's "Visible" row sits under the button bar at 800 px (older than the restyle).
-
-### For the owner
-
-- The lighting bar's focus indicator is a white box-shadow, not the amber ring: the plan froze the bar's look.
-- The 3D view's gray bottom border is recorded by the pixel specs; changing it means re-recording the pictures after the owner's look.
-
-## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,
@@ -4182,6 +4144,48 @@ Open, none blocking, listed for the owner (the ledger's `minor (deferred)` lines
    centimetres.
 4. The wizard's layout follows the existing dialogs; its look moves with the later restyle.
 5. Nothing is merged: the branch holds the work and waits for your yes; `main` has been merged into it twice already, so the merge back should touch `sh3djs/dist` and the records only.
+
+## Weatherglass: the dark glass restyle of the editor page
+
+Plan: `docs/superpowers/plans/2026-12-23-weatherglass.md` (Tasks 1 to 3); spec: `docs/superpowers/specs/2026-12-23-weatherglass-design.md`. Done 2026-12-23 on the branch
+`weatherglass`. Not merged: the merge waits for the owner's yes.
+
+### The account
+
+- Task 1: the `--wg-*` tokens on `:root`, the page chrome (toolbar, menus, catalogue, list, splitters, frames, tooltips), the toolbar icons drawn on a `::before` and inverted, the focus ring.
+- Task 2: every dialog and its fields (surface, buttons, check boxes, radio buttons, selects, sliders, spinners); defect D1 (the About title no longer carries an inline `style`).
+- Task 3: the wizards; defects D2 (wizard button reads "Cancel"), D3 (named zoom buttons), D4 (named turn buttons); `ui-look.spec.ts` and `ui-look-2.spec.ts` read the computed look.
+- The final review's fixes: the level dialog's arrows keep their hue, the catalogue's search field on the dark tokens, the default button's hover without a filter.
+
+### Rulings
+
+- Preflight: implementers on sonnet, reviewers on opus (the owner's rule).
+- T1-1 (amended; its first form, a page-code custom property for the icon, was replaced by this one): the toolbar icon is drawn on the button's `::before` (`background-image: inherit`, the button's own size 0 0), so outline, hover and selected fills are the real tokens; no page code.
+- T1-2: toolbar buttons keep `tabIndex -1` (upstream); the focus test focuses by script.
+- T1-3: the look helpers live in `tests/e2e/support/look.ts`.
+- T1-4: the 3D view's gray border stays (the pixel specs record it).
+- T2-1: the 20 s per-spec cap outranks the file name: the wizard look tests are in `ui-look-2.spec.ts`.
+- T2-2: the wizard interior is Task 3's work, not a Task 2 fix round.
+- T2-3: Task 2's minors (About baseline, duplicate rules, spinner buttons, recent-textures border, the P1-FR-3 pointer) were folded into Task 3.
+- T3-1: the `import-furniture.spec.ts` tooltip strings changed with D4 (the same defect in a second file).
+- T3-2: D2 uses `WizardPane.cancelOption` (localized in 19 files, `OptionPane.cancelButton.textAndMnemonic` in 10); ordinary dialogs keep the OptionPane key.
+- T3-3: `--wg-key` and `--wg-error` are tokens.
+- T3-4: the unused `wizardMark` export of `tests/e2e/support/ui.ts` stays.
+
+### Deferred minors
+
+- The `.furniture-label` fill and shadows are not tokens.
+- The spinner's invalid red is set inline by `toolkit.js` (about 3.6:1 on the dark surface); a class and `--wg-error` would fix it (page code).
+- `wizardMark` is exported and unused.
+- `expectLegible` (`ui-look-2.spec.ts`) treats a translucent fill as opaque (it can only fail falsely).
+- The catalogue category select keeps the native chevron.
+- `JSViewFactory.js` `turnModel` holds a dead `turnButton != null ? ... : ""` branch.
+- The furniture dialog's "Visible" row sits under the button bar at 800 px (older than the restyle).
+
+### For the owner
+
+- The lighting bar's focus indicator is a white box-shadow, not the amber ring: the plan froze the bar's look.
+- The 3D view's gray bottom border is recorded by the pixel specs; changing it means re-recording the pictures after the owner's look.
 
 ## Next: carried from the viewcontroller wave
 
