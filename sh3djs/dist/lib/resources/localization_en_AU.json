@@ -26,5 +26,11 @@
   "HomePane.DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Display price GST included column",
   "UserPreferencesPanel.valueAddedTaxCheckBox.text": "Use GST",
   "FurnitureTable.valueAddedTaxPercentageColumn": "GST %",
-  "HomePane.SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Sort furniture by price GST included"
+  "HomePane.SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Sort furniture by price GST included",
+  "UserPreferencesPanel.menusLabel.text": "Menus:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Legacy",
+  "HomePane.menuBar.accessibleName": "Menus",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modify catalogue piece...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Import into catalogue..."
 }

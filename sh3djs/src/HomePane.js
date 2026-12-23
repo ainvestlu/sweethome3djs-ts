@@ -54,6 +54,8 @@ function HomePane(containerId, home, preferences, controller) {
   this.addFocusListener();
   this.createToolBar(home, preferences, controller);
   this.createPopupMenus(home, preferences);
+  // The menu bar before the splitters: they are measured in the geometry the mode gives the panes
+  this.addMenuModeListener(home, preferences, controller);
   this.initSplitters();
   this.addOrientationChangeListener();
   
@@ -64,6 +66,11 @@ function HomePane(containerId, home, preferences, controller) {
   this.keydownListener = function(ev) {
       if (JSDialog.getTopMostDialog() !== null) {
         // ignore keystrokes when dialog is displayed
+        return;
+      }
+      if (JSPopupMenu.current != null && ev.target instanceof Node
+          && JSPopupMenu.current.getHTMLElement().contains(ev.target)) {
+        // a key pressed in an open menu is the menu's: Delete or Ctrl+Z there must not reach the plan
         return;
       }
 
@@ -789,10 +796,18 @@ HomePane.prototype.addFocusListener = function() {
  * @param {Object} menuBuilder
  * @private
  */
-HomePane.prototype.addActionToMenu = function(actionType, menuBuilder) {
+HomePane.prototype.addActionToMenu = function(actionType, menuBuilder, label) {
   var action = this.getAction(actionType);
   if (action != null && action.getValue(AbstractAction.NAME) != null) {
+    var itemCount = menuBuilder.items.length;
     menuBuilder.addMenuItem(action);
+    if (menuBuilder.menuBar && menuBuilder.items.length > itemCount) {
+      // The menu bar names the action of each item (the attribute data-action of the item)
+      menuBuilder.items[itemCount].actionName = typeof actionType == "number" ? HomeView.ActionType[actionType] : String(actionType);
+      if (label != null) {
+        menuBuilder.items[itemCount].label = label;
+      }
+    }
   }
 }
 
@@ -1467,12 +1482,316 @@ HomePane.prototype.createPopupMenus = function(home, preferences) {
 }
 
 /**
+ * Shows the menu bar when the menu mode is Modern, and creates or removes it when the mode changes (the Preferences row "Menus:", <code>MenuMode</code>).
+ * @param {Home} home
+ * @param {UserPreferences} preferences
+ * @param {HomeController} controller
+ * @private
+ */
+HomePane.prototype.addMenuModeListener = function(home, preferences, controller) {
+  var homePane = this;
+  if (MenuMode.getMenuMode() == "modern") {
+    this.createMenuBar(home, preferences, controller);
+  }
+  this.menuModeStopListening = MenuMode.onMenuModeChange(function(mode) {
+      var changed = mode == "modern"
+          ? homePane.createMenuBar(home, preferences, controller)
+          : homePane.removeMenuBar();
+      if (changed) {
+        homePane.layoutChanged();
+      }
+    });
+}
+
+/**
+ * Lays the panes out again after the menu bar appeared or went: the same as a fresh load of that mode.
+ * @private
+ */
+HomePane.prototype.layoutChanged = function() {
+  var planView = this.controller.getPlanController().getView();
+  var view3D = this.controller.getHomeController3D().getView();
+  this.updateSplitters();
+  if (planView != null) {
+    planView.revalidate();
+  }
+  if (view3D != null) {
+    view3D.revalidate();
+  }
+  var resizeEvent = window.document.createEvent("UIEvents");
+  resizeEvent.initEvent("resize", true, true);
+  window.dispatchEvent(resizeEvent);
+}
+
+/**
+ * Creates the menu bar of the Modern menu mode: six buttons (File, Edit, Furniture, Plan, 3D view, Help) in <code>#home-pane-menubar</code>, above
+ * the tool bar, each opening a popup menu built from the same actions as the tool bar and the right-click menus. Does nothing when the bar exists
+ * already, when the page has no bar element, or in the touch layout (where the application menu button is the one entry point).
+ * The buttons are in the tab order; Enter, Space and the down arrow open a menu on its first item (the up arrow on its last), the left and right arrows
+ * go to the previous and next menu, Escape closes the menu and gives the focus back to its button (<code>JSPopupMenu</code> keyboard handling).
+ * @param {Home} home
+ * @param {UserPreferences} preferences
+ * @param {HomeController} controller
+ * @return {boolean} <code>true</code> if the bar was created, <code>false</code> if the page was left as it was
+ */
+HomePane.prototype.createMenuBar = function(home, preferences, controller) {
+  var menuBar = document.getElementById("home-pane-menubar");
+  if (menuBar == null || this.menuBarMenus != null
+      || window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+    return false;
+  }
+  var homePane = this;
+  var MenuActionType = HomePane.MenuActionType;
+  var menuTypes = [MenuActionType.FILE_MENU, MenuActionType.EDIT_MENU, MenuActionType.FURNITURE_MENU, 
+                   MenuActionType.PLAN_MENU, MenuActionType.VIEW_3D_MENU, MenuActionType.HELP_MENU];
+  this.menuBarMenus = [];
+  menuBar.setAttribute("aria-label", preferences.getLocalizedString("HomePane", "menuBar.accessibleName"));
+  // Opens a menu (the one that is open closes), at the bottom left of its button; with the keyboard, on one of its items
+  var openMenu = function(menu, focusItem) {
+      var buttonRect = menu.button.getBoundingClientRect();
+      menu.popupMenu.show(menu.button, buttonRect.left, buttonRect.bottom);
+      menu.button.classList.add("open");
+      menu.button.setAttribute("aria-expanded", "true");
+      if (focusItem !== undefined) {
+        menu.popupMenu.focusItem(focusItem == "last");
+      }
+    };
+  // The menu next to the one at <code>index</code> (-1 the previous, 1 the next), the bar being a ring
+  var neighbour = function(index, direction) {
+      return homePane.menuBarMenus[(index + direction + homePane.menuBarMenus.length) % homePane.menuBarMenus.length];
+    };
+  menuTypes.forEach(function(menuType, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.classList.add("menubar-button");
+      button.id = "home-pane-menubar-button-" + index;
+      button.textContent = homePane.getMenuAction(menuType).getValue(AbstractAction.NAME);
+      button.setAttribute("role", "menuitem");
+      button.setAttribute("aria-haspopup", "menu");
+      button.setAttribute("aria-expanded", "false");
+      var menu = {button: button};
+      menu.popupMenu = new JSPopupMenu(preferences, button, 
+          function(builder) {
+            homePane.buildMenuBarMenu(menuType, home, controller, builder);
+          }, 
+          {
+            menuBar: true,
+            // The menu closes in several ways (Escape, a click outside, an item, another menu): its button follows, and gets the focus back
+            // when the focus was in the menu
+            onClose: function(focusInside) {
+              menu.openedByPointer = false;
+              button.classList.remove("open");
+              button.setAttribute("aria-expanded", "false");
+              if (focusInside) {
+                button.focus();
+              }
+            },
+            onHorizontalKey: function(direction) {
+              openMenu(neighbour(index, direction), "first");
+            }
+          });
+      // The click is handled here alone: the page's click closer would close the menu just opened
+      button.addEventListener("click", function(ev) {
+          ev.stopPropagation();
+          if (menu.openedByPointer) {
+            // Pointing at the button opened this menu a moment ago: the click that follows keeps it open
+            menu.openedByPointer = false;
+          } else if (JSPopupMenu.current === menu.popupMenu) {
+            JSPopupMenu.closeOpenedMenu();
+          } else {
+            // A click made by the keyboard (Enter, Space) has no detail: it opens the menu on its first item
+            openMenu(menu, ev.detail === 0 ? "first" : undefined);
+          }
+        });
+      button.addEventListener("keydown", function(ev) {
+          if (ev.altKey || ev.ctrlKey || ev.metaKey) {
+            return;
+          }
+          var handled = true;
+          if (ev.key == "ArrowDown") {
+            openMenu(menu, "first");
+          } else if (ev.key == "ArrowUp") {
+            openMenu(menu, "last");
+          } else if (ev.key == "ArrowRight") {
+            neighbour(index, 1).button.focus();
+          } else if (ev.key == "ArrowLeft") {
+            neighbour(index, -1).button.focus();
+          } else {
+            handled = false;
+          }
+          if (handled) {
+            ev.preventDefault();
+            ev.stopPropagation();
+          }
+        });
+      // While a menu of the bar is open, pointing at another button opens that one
+      button.addEventListener("mouseenter", function() {
+          var current = JSPopupMenu.current;
+          if (current != null && current !== menu.popupMenu 
+              && homePane.menuBarMenus.some(function(other) { return other.popupMenu === current; })) {
+            openMenu(menu);
+            menu.openedByPointer = true;
+          }
+        });
+      button.addEventListener("mouseleave", function() {
+          menu.openedByPointer = false;
+        });
+      menu.popupMenu.getHTMLElement().setAttribute("aria-labelledby", button.id);
+      homePane.menuBarMenus.push(menu);
+      menuBar.appendChild(button);
+    });
+  menuBar.parentElement.classList.add("menubar-on");
+  return true;
+}
+
+/**
+ * Removes the menu bar of the Modern menu mode with its menus and their listeners. Does nothing when there is none.
+ * @return {boolean} <code>true</code> if the bar was removed
+ */
+HomePane.prototype.removeMenuBar = function() {
+  if (this.menuBarMenus == null) {
+    return false;
+  }
+  var menuBar = document.getElementById("home-pane-menubar");
+  for (var i = 0; i < this.menuBarMenus.length; i++) {
+    var menu = this.menuBarMenus[i];
+    if (JSPopupMenu.current === menu.popupMenu) {
+      JSPopupMenu.closeOpenedMenu();
+    }
+    menu.popupMenu.dispose();
+    document.body.removeChild(menu.popupMenu.getHTMLElement());
+    menuBar.removeChild(menu.button);
+  }
+  this.menuBarMenus = null;
+  menuBar.removeAttribute("aria-label");
+  menuBar.parentElement.classList.remove("menubar-on");
+  return true;
+}
+
+/**
+ * Builds the items of one menu of the menu bar, from the actions of the tool bar and of the right-click menus, placed as the menus of
+ * desktop Sweet Home 3D place them (<code>HomePane.java</code>, <code>createMenuBar</code>) for the actions this page has: every action of the 
+ * tool bar and of the four right-click menus is in exactly one menu (docs/UI-INVENTORY.md, "Menu bar"). The items of a disabled action are 
+ * drawn greyed and do nothing; an action the page does not have is not drawn.
+ * @param {HomePane.MenuActionType} menuType
+ * @param {Home} home
+ * @param {HomeController} controller
+ * @param {JSPopupMenu.Builder} builder
+ * @private
+ */
+HomePane.prototype.buildMenuBarMenu = function(menuType, home, controller, builder) {
+  var ActionType = HomeView.ActionType;
+  var homePane = this;
+  var add = function(actionType) {
+      homePane.addActionToMenu(actionType, builder);
+    };
+  var addAll = function(actionTypes) {
+      actionTypes.forEach(add);
+    };
+  // One item for two actions of which one stands for the other (Import / Modify the background image, Hide / Show it): 
+  // the first, unless it is disabled and the second is not
+  var addOneOf = function(first, second) {
+      var firstAction = homePane.getAction(first);
+      var secondAction = homePane.getAction(second);
+      add(firstAction != null && (firstAction.isEnabled() || secondAction == null || !secondAction.isEnabled()) ? first : second);
+    };
+  switch (menuType) {
+    case HomePane.MenuActionType.FILE_MENU:
+      addAll([ActionType.NEW_HOME, ActionType.OPEN, "OPEN_FROM_COMPUTER"]);
+      builder.addSeparator();
+      addAll([ActionType.SAVE, ActionType.SAVE_AS, "SAVE_TO_COMPUTER"]);
+      builder.addSeparator();
+      add(ActionType.PREFERENCES);
+      break;
+    case HomePane.MenuActionType.EDIT_MENU:
+      addAll([ActionType.UNDO, ActionType.REDO]);
+      builder.addSeparator();
+      addAll([ActionType.CUT, ActionType.COPY, ActionType.PASTE, ActionType.PASTE_TO_GROUP, ActionType.PASTE_STYLE]);
+      builder.addSeparator();
+      addAll([ActionType.DELETE_SELECTION, ActionType.SELECT_ALL, ActionType.SELECT_ALL_AT_ALL_LEVELS]);
+      break;
+    case HomePane.MenuActionType.FURNITURE_MENU:
+      addAll([ActionType.ADD_HOME_FURNITURE, ActionType.ADD_FURNITURE_TO_GROUP, ActionType.MODIFY_FURNITURE, 
+              ActionType.GROUP_FURNITURE, ActionType.UNGROUP_FURNITURE]);
+      builder.addSeparator();
+      this.createAlignOrDistributeMenu(builder);
+      add(ActionType.RESET_FURNITURE_ELEVATION);
+      builder.addSeparator();
+      addAll([ActionType.IMPORT_FURNITURE, ActionType.IMPORT_TEXTURE]);
+      builder.addSeparator();
+      this.createFurnitureSortMenu(home, builder);
+      this.createFurnitureDisplayPropertyMenu(home, builder);
+      builder.addSeparator();
+      add(ActionType.EXPORT_TO_CSV);
+      builder.addSeparator();
+      // The two actions of the catalogue's right-click menu
+      // (they read as the home's Modify furniture... and Import furniture... in the catalogue's right-click menu: in the bar each item has its own text)
+      ["MODIFY_CATALOG_FURNITURE", "IMPORT_FURNITURE_TO_CATALOG"].forEach(function(catalogAction) {
+          homePane.addActionToMenu(catalogAction, builder, homePane.preferences.getLocalizedString("HomePane", catalogAction + ".Popup"));
+        });
+      break;
+    case HomePane.MenuActionType.PLAN_MENU:
+      addAll([ActionType.SELECT, ActionType.PAN, ActionType.CREATE_WALLS, ActionType.CREATE_ROOMS, ActionType.CREATE_POLYLINES, 
+              ActionType.CREATE_DIMENSION_LINES, ActionType.CREATE_LABELS]);
+      builder.addSeparator();
+      add(this.preferences.isMagnetismEnabled() ? ActionType.DISABLE_MAGNETISM : ActionType.ENABLE_MAGNETISM);
+      add(home.isBasePlanLocked() ? ActionType.UNLOCK_BASE_PLAN : ActionType.LOCK_BASE_PLAN);
+      addAll([ActionType.FLIP_HORIZONTALLY, ActionType.FLIP_VERTICALLY]);
+      builder.addSeparator();
+      addAll([ActionType.MODIFY_COMPASS, ActionType.MODIFY_WALL, ActionType.JOIN_WALLS, ActionType.REVERSE_WALL_DIRECTION, ActionType.SPLIT_WALL,
+              ActionType.MODIFY_ROOM, ActionType.MODIFY_POLYLINE, ActionType.MODIFY_DIMENSION_LINE, ActionType.MODIFY_LABEL]);
+      builder.addSubMenu(this.getMenuAction(HomePane.MenuActionType.MODIFY_TEXT_STYLE), function(builder) {
+          homePane.addActionToMenu(ActionType.INCREASE_TEXT_SIZE, builder);
+          homePane.addActionToMenu(ActionType.DECREASE_TEXT_SIZE, builder);
+          // Bold and italic are on or off: check boxes, marked as the tool bar's buttons are
+          [ActionType.TOGGLE_BOLD_STYLE, ActionType.TOGGLE_ITALIC_STYLE].forEach(function(actionType) {
+              var itemCount = builder.items.length;
+              homePane.addActionToMenu(actionType, builder);
+              if (builder.items.length > itemCount) {
+                builder.items[itemCount].mode = "checkbox";
+                builder.items[itemCount].selected = homePane.getAction(actionType).getValue(AbstractAction.SELECTED_KEY) === true;
+              }
+            });
+        });
+      builder.addSeparator();
+      addOneOf(ActionType.IMPORT_BACKGROUND_IMAGE, ActionType.MODIFY_BACKGROUND_IMAGE);
+      addOneOf(ActionType.HIDE_BACKGROUND_IMAGE, ActionType.SHOW_BACKGROUND_IMAGE);
+      add(ActionType.DELETE_BACKGROUND_IMAGE);
+      builder.addSeparator();
+      addAll([ActionType.ADD_LEVEL, ActionType.ADD_LEVEL_AT_SAME_ELEVATION, ActionType.MODIFY_LEVEL, ActionType.DELETE_LEVEL]);
+      builder.addSeparator();
+      addAll([ActionType.ZOOM_IN, ActionType.ZOOM_OUT]);
+      break;
+    case HomePane.MenuActionType.VIEW_3D_MENU:
+      addAll([ActionType.VIEW_FROM_TOP, ActionType.VIEW_FROM_OBSERVER, ActionType.MODIFY_OBSERVER, ActionType.STORE_POINT_OF_VIEW]);
+      var goToPointOfViewAction = this.getMenuAction(HomePane.MenuActionType.GO_TO_POINT_OF_VIEW);
+      if (goToPointOfViewAction.getValue(AbstractAction.NAME) != null) {
+        builder.addSubMenu(goToPointOfViewAction, 
+            function(builder) {
+              home.getStoredCameras().forEach(function(camera) {
+                  builder.addMenuItem(camera.getName(), function() { 
+                      controller.getHomeController3D().goToCamera(camera);
+                    });
+                });
+            });
+      }
+      add(ActionType.DELETE_POINTS_OF_VIEW);
+      builder.addSeparator();
+      addAll([ActionType.DISPLAY_ALL_LEVELS, ActionType.DISPLAY_SELECTED_LEVEL, ActionType.MODIFY_3D_ATTRIBUTES]);
+      break;
+    case HomePane.MenuActionType.HELP_MENU:
+      add(ActionType.ABOUT);
+      break;
+  }
+}
+
+/**
  * Initializes pane splitters.
  * @private
  */
 HomePane.prototype.initSplitters = function() {
   var controller = this.controller;
 
+  var homePane = this;
   var furnitureCatalogView = controller.getFurnitureCatalogController().getView();
   var furnitureView = controller.getFurnitureController().getView();
   var planView = controller.getPlanController().getView();
@@ -1487,10 +1806,17 @@ HomePane.prototype.initSplitters = function() {
       homePropertyName: HomePane.MAIN_PANE_DIVIDER_LOCATION_VISUAL_PROPERTY,
       firstGroupElement: document.getElementById("catalog-furniture-pane"),
       secondGroupElement: document.getElementById("plan-3D-view-pane"),
+      // In the Modern menu mode the menu bar starts at this splitter's right side: the six buttons must stay inside the window
+      reservedAfter: function() {
+        return homePane.getMenuBarMinWidth();
+      },
       isDisplayed: function() {
         return furniturePlanSplitterElement && furniturePlanSplitterElement.clientWidth > 0;
       },
       resizeListener: function(splitterPosition) {
+        if (homePane.updateColumnEdge()) {
+          homePane.updateSplitter(homePane.plan3DViewSplitter);
+        }
         // Refresh 2D/3D plan views on resize
         planView.revalidate();
         view3D.revalidate();
@@ -1549,6 +1875,53 @@ HomePane.prototype.updateSplitters = function() {
   this.updateSplitter(this.plan3DViewSplitter);
   this.updateSplitter(this.furniturePlanSplitter);
   this.updateSplitter(this.catalogFurnitureSplitter);
+  if (this.updateColumnEdge()) {
+    // the tool bar took another number of rows: the plan and the 3D view start elsewhere
+    this.updateSplitter(this.plan3DViewSplitter);
+  }
+}
+
+/**
+ * Returns the width the menu bar needs to show its six buttons, which is what the column's splitter leaves to the right of it in the Modern menu mode.
+ * @return {number} 0 without a menu bar
+ * @private
+ */
+HomePane.prototype.getMenuBarMinWidth = function() {
+  if (this.menuBarMenus == null) {
+    return 0;
+  }
+  var menuBar = document.getElementById("home-pane-menubar");
+  var style = window.getComputedStyle(menuBar);
+  var width = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+  var gap = parseFloat(style.columnGap) || 0;
+  this.menuBarMenus.forEach(function(menu, index) {
+      width += menu.button.offsetWidth + (index > 0 ? gap : 0);
+    });
+  return Math.ceil(width);
+}
+
+/**
+ * Tells the style sheet where the left column ends and where the tool bar ends: in the Modern menu mode (the class <code>menubar-on</code> of
+ * <code>#home-pane</code>) the column runs the full height, the menu bar and the tool bar start at the right side of the column's splitter
+ * (<code>--column-edge</code>) and the tool bar, narrower than the window by the column, may need a second row, below which the plan and the 3D view start
+ * (<code>--toolbar-bottom</code>). Both are removed when there is no menu bar.
+ * @return {boolean} <code>true</code> if the place of the panes below the tool bar changed
+ * @private
+ */
+HomePane.prototype.updateColumnEdge = function() {
+  var homePaneElement = this.container;
+  var toolBar = document.getElementById("home-pane-toolbar");
+  var before = homePaneElement.style.getPropertyValue("--toolbar-bottom");
+  var splitter = this.furniturePlanSplitter.element;
+  if (homePaneElement.classList.contains("menubar-on") && splitter.clientWidth > 0) {
+    homePaneElement.style.setProperty("--column-edge", (splitter.offsetLeft + splitter.offsetWidth) + "px");
+    // the tool bar's own width changed with the edge: read its height after that
+    homePaneElement.style.setProperty("--toolbar-bottom", (toolBar.offsetTop + toolBar.offsetHeight) + "px");
+  } else {
+    homePaneElement.style.removeProperty("--column-edge");
+    homePaneElement.style.removeProperty("--toolbar-bottom");
+  }
+  return before != homePaneElement.style.getPropertyValue("--toolbar-bottom");
 }
 
 /**
@@ -1619,14 +1992,19 @@ HomePane.prototype.updateSplitter = function(splitter) {
             ? ev.touches[0] : ev;
         return pointerCoordinatesObject[pointerPositionProperty] - offsetParent[offsetProperty];
       },
+      getLimit: function() {
+        var reserved = splitter.reservedAfter !== undefined ? splitter.reservedAfter() : 0;
+        return Math.max(offsetTopFirst, offsetParent[dimensionProperty] - splitter.element[dimensionProperty] - reserved);
+      },
       setSplitterPosition: function(relativePosition) {
         // Prevent from moving splitter beyond limit (before first elements) 
         if (relativePosition < offsetTopFirst) {
           relativePosition = offsetTopFirst;
         }
         // Prevent from moving splitter beyond limit (farther than parents width or height) 
-        if (relativePosition > offsetParent[dimensionProperty] - splitter.element[dimensionProperty]) {
-          relativePosition = offsetParent[dimensionProperty] - splitter.element[dimensionProperty];
+        var limit = mouseListener.getLimit();
+        if (relativePosition > limit) {
+          relativePosition = limit;
         }
         // Elements in first groups grow or shrink
         splitter.firstGroupElement.style[dimensionStyleProperty] = (relativePosition - offsetTopFirst) + "px";
@@ -1672,8 +2050,8 @@ HomePane.prototype.updateSplitter = function(splitter) {
           splitterPosition = "0px";
         }
         splitterPosition = splitterPosition.substring(0, splitterPosition.length - 2);
-        if (splitterPosition > offsetParent[dimensionProperty] - splitter.element[dimensionProperty]) {
-          mouseListener.setSplitterPosition(offsetParent[dimensionProperty] - splitter.element[dimensionProperty]);
+        if (splitterPosition > mouseListener.getLimit()) {
+          mouseListener.setSplitterPosition(mouseListener.getLimit());
         } 
       }
     };
@@ -1714,6 +2092,21 @@ HomePane.prototype.addOrientationChangeListener = function() {
         }, 100);
     };
   this.resizeListener = function(ev) {
+      // after the splitters' own resize listeners, which may move the column's splitter back inside the window
+      window.requestAnimationFrame(function() {
+          var edge = homePane.container.style.getPropertyValue("--column-edge");
+          var changed = homePane.updateColumnEdge();
+          if (edge != homePane.container.style.getPropertyValue("--column-edge") && JSPopupMenu.current != null) {
+            // the column moved with the window: any popup menu open (the bar's or a right-click one) closes, as it would stay where the column was
+            JSPopupMenu.closeOpenedMenu();
+            // the open menu, wider than the window now, may have scrolled the page sideways
+            document.body.scrollLeft = 0;
+            document.documentElement.scrollLeft = 0;
+          }
+          if (changed) {
+            homePane.layoutChanged();
+          }
+        });
       if (window.matchMedia("(hover: none), (pointer: coarse)").matches) {
         orientationListener(ev);
       }
@@ -2891,6 +3284,10 @@ HomePane.prototype.dispose = function() {
   
   document.removeEventListener("keydown", this.keydownListener);
   
+  this.menuModeStopListening();
+  this.removeMenuBar();
+  this.container.style.removeProperty("--column-edge");
+  this.container.style.removeProperty("--toolbar-bottom");
   window.removeEventListener("resize", this.resizeListener);
   var splitters = [this.catalogFurnitureSplitter, this.furniturePlanSplitter, this.plan3DViewSplitter];
   for (var i = 0; i < splitters.length; i++) {

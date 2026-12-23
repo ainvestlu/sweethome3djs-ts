@@ -1753,5 +1753,11 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Guardar en el ordenador",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Descargar el documento como archivo .sh3d con todo su contenido",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "UserPreferencesPanel.menusLabel.text": "Menús:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Moderno",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Clásico",
+  "HomePane.menuBar.accessibleName": "Menús",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modificar pieza del catálogo...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importar al catálogo..."
 }

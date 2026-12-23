@@ -41,6 +41,7 @@
 <body>
 
 <div id="home-pane">
+  <div id="home-pane-menubar" role="menubar"></div>
   <div id="application-menu-toolbar" class="toolbar"></div><div id="home-pane-toolbar" class="toolbar new-home open save save-as computer-files"></div>
 
   <div id="catalog-furniture-pane">
@@ -847,6 +848,18 @@
     <div>@{UserPreferencesPanel.unitLabel.text}</div>
     <div>
       <select name="unit-select"></select>
+    </div>
+
+    <div>@{UserPreferencesPanel.menusLabel.text}</div>
+    <div>
+      <label>
+        <input type="radio" name="menus-radio" value="modern" />
+        @{UserPreferencesPanel.menusModernRadioButton.text}
+      </label>
+      <label>
+        <input type="radio" name="menus-radio" value="legacy" />
+        @{UserPreferencesPanel.menusLegacyRadioButton.text}
+      </label>
     </div>
     
     <div>@{UserPreferencesPanel.currencyLabel.text}</div>

@@ -1722,5 +1722,11 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Перемещаемость",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Непрозрачные"
+  "Home3DAttributesPanel.opaqueLabel.text": "Непрозрачные",
+  "UserPreferencesPanel.menusLabel.text": "Меню:",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Современное",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Классическое",
+  "HomePane.menuBar.accessibleName": "Меню",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Изменить элемент каталога...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Импортировать в каталог..."
 }

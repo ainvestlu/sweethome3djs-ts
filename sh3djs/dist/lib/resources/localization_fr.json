@@ -1772,5 +1772,11 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Enregistrer sur l'ordinateur",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Télécharger le logement en fichier .sh3d avec tout son contenu",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "UserPreferencesPanel.menusLabel.text": "Menus :",
+  "UserPreferencesPanel.menusModernRadioButton.text": "Moderne",
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Classique",
+  "HomePane.menuBar.accessibleName": "Menus",
+  "HomePane.MODIFY_CATALOG_FURNITURE.Popup": "Modifier l'élément du catalogue...",
+  "HomePane.IMPORT_FURNITURE_TO_CATALOG.Popup": "Importer dans le catalogue..."
 }
