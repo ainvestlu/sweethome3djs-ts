@@ -1,6 +1,6 @@
 // What the interface-inventory specs share (docs/UI-INVENTORY.md, spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the page opener, the small home
 // they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS, type GuardOptions, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
 
@@ -885,4 +885,48 @@ export function canvasWidth(canvas: Locator): Promise<number> {
 /** The turn buttons of the furniture wizard's orientation step and the one that resets the orientation. */
 export function rotationButtons(dialog: Dialog): { left: Locator; right: Locator; up: Locator; down: Locator; reset: Locator } {
   return { left: dialog.locator('button[turnLeft]'), right: dialog.locator('button[turnRight]'), up: dialog.locator('button[turnUp]'), down: dialog.locator('button[turnDown]'), reset: dialog.locator('button[defaultOrientation]') };
+}
+
+// The menu bar (docs/superpowers/specs/2026-12-23-menu-bar-design.md): what ui-menubar.spec.ts and ui-menubar-2.spec.ts share.
+
+/** The six menus of the Modern bar, in order. */
+export const MENUS = ['File', 'Edit', 'Furniture', 'Plan', '3D view', 'Help'];
+/** The key of the menu mode in the page's local storage (sh3djs/src/MenuMode.ts). */
+export const MENUS_KEY = 'sweethome3djs-ts.menus';
+
+export interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+/** The bounding box of the element `selector` of `page`. */
+export async function box(page: Page, selector: string): Promise<Box> {
+  const found = await page.locator(selector).boundingBox();
+  if (found === null) throw new Error(`${selector} has no box`);
+  return found;
+}
+
+/** The menu bar's buttons. */
+export function menuButtons(page: Page): Locator {
+  return page.locator('#home-pane-menubar').getByRole('button');
+}
+
+/** The popup menus that are open (the page keeps one hidden element per menu in the body: `popupMenuElements`). */
+export function openPopupMenus(page: Page): Locator {
+  return page.locator('.popup-menu.visible');
+}
+
+/** The entries (labels) of an open popup menu. */
+export function popupEntries(menu: Locator): Locator {
+  return menu.locator('li.item > span');
+}
+
+/** How many popup menu elements the body holds, open or not: it grows if a switch of the menu mode leaves a menu behind. */
+export function popupMenuElements(page: Page): Promise<number> {
+  return page.locator('body > .popup-menu').count();
+}
+
+/** A page of its own context, opened in the menu mode `menus` (a `prepare` runs on the page first), with its guards. */
+export async function openIn(browser: Browser, baseURL: string | undefined, menus: 'legacy' | 'modern', prepare?: (page: Page) => Promise<void>): Promise<{ page: Page; guards: Guards }> {
+  const context = await browser.newContext({ baseURL, locale: 'en-US', viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  if (prepare !== undefined) await prepare(page);
+  return { page, guards: await openUi(page, { menus }) };
 }

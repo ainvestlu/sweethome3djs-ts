@@ -54,9 +54,10 @@ function HomePane(containerId, home, preferences, controller) {
   this.addFocusListener();
   this.createToolBar(home, preferences, controller);
   this.createPopupMenus(home, preferences);
+  // The menu bar before the splitters: they are measured in the geometry the mode gives the panes
+  this.addMenuModeListener(home, preferences, controller);
   this.initSplitters();
   this.addOrientationChangeListener();
-  this.addMenuModeListener(home, preferences, controller);
   
   // Additional implementation for Sweet Home 3D JS
   

@@ -54,7 +54,11 @@ const MENUS_KEY = 'sweethome3djs-ts.menus';
  * before the menu bar, so no recorded picture and no inventory row changes); `tests/e2e/ui-menubar.spec.ts` asks for Modern.
  */
 const PIN_MENUS = ([key, mode]: readonly [string, string]): void => {
-  if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, mode);
+  try {
+    if (window.localStorage.getItem(key) === null) window.localStorage.setItem(key, mode);
+  } catch {
+    // a frame with an opaque origin has no local storage: nothing to pin there
+  }
 };
 
 /** What `attachGuards` can be asked: the menu mode the page starts in (Legacy by default). */

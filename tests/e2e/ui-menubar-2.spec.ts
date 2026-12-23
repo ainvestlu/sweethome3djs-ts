@@ -1,22 +1,7 @@
 // The menu bar, Task 1, the switch (docs/superpowers/plans/2026-12-23-menu-bar.md, Review Focus 1): Preferences changes the menu mode at once, with the panes exactly where a
 // fresh load of that mode puts them; Cancel changes nothing. The bar itself is in ui-menubar.spec.ts.
-import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
-import type { Guards } from './support/guards';
-import { closeDialog, dialogByTitle, expectNothingOpen, fieldByLabel, openUi, toolbarButton } from './support/ui';
-
-const MENUS = ['File', 'Edit', 'Furniture', 'Plan', '3D view', 'Help'];
-const MENUS_KEY = 'sweethome3djs-ts.menus';
-
-interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
-
-const bar = (page: Page): Locator => page.locator('#home-pane-menubar');
-const menuButtons = (page: Page): Locator => bar(page).getByRole('button');
-
-async function box(page: Page, selector: string): Promise<Box> {
-  const found = await page.locator(selector).boundingBox();
-  if (found === null) throw new Error(`${selector} has no box`);
-  return found;
-}
+import { test, expect, type Page } from '@playwright/test';
+import { box, closeDialog, dialogByTitle, expectNothingOpen, fieldByLabel, menuButtons, MENUS, MENUS_KEY, openIn, openPopupMenus, popupEntries, popupMenuElements, toolbarButton, type Box } from './support/ui';
 
 /** The boxes of the plan, the 3D view, the catalogue and the toolbar: what the mode moves. */
 async function layout(page: Page): Promise<readonly Box[]> {
@@ -31,14 +16,6 @@ async function chooseMenus(page: Page, mode: 'Modern' | 'Legacy'): Promise<void>
   await closeDialog(dialog, 'OK');
 }
 
-/** A page of its own context, opened in `menus`, with its guards. */
-async function openIn(browser: Browser, baseURL: string | undefined, menus: 'legacy' | 'modern', prepare?: (page: Page) => Promise<void>): Promise<{ page: Page; guards: Guards }> {
-  const context = await browser.newContext({ baseURL, locale: 'en-US', viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
-  if (prepare !== undefined) await prepare(page);
-  return { page, guards: await openUi(page, { menus }) };
-}
-
 test('mode switch is exact: Preferences changes the mode at once, and the panes are where a fresh load of that mode puts them', async ({ browser, baseURL }) => {
   const fresh = { legacy: await openIn(browser, baseURL, 'legacy'), modern: await openIn(browser, baseURL, 'modern') };
   try {
@@ -46,6 +23,8 @@ test('mode switch is exact: Preferences changes the mode at once, and the panes 
     const modernBoxes = await layout(fresh.modern.page);
     expect(modernBoxes[0].y).toBeGreaterThan(legacyBoxes[0].y);
     const page = fresh.modern.page;
+    const modernPopups = await popupMenuElements(page);
+    expect(await popupMenuElements(fresh.legacy.page)).toBeLessThan(modernPopups);
     await chooseMenus(page, 'Legacy');
     await expect(page.getByRole('menubar')).toHaveCount(0);
     await expect(menuButtons(page)).toHaveCount(0);
@@ -55,9 +34,25 @@ test('mode switch is exact: Preferences changes the mode at once, and the panes 
     await expect(menuButtons(page)).toHaveText(MENUS);
     await expect(page.getByRole('menubar')).toHaveCount(1);
     await expect.poll(() => layout(page)).toEqual(modernBoxes);
-    // the round trip left one bar, and the preferences dialog shows the mode that is on
-    await expect(page.locator('#home-pane-menubar')).toHaveCount(1);
+    // the round trip left no menu behind (the body holds as many popup menu elements as a fresh Modern page's) and one menu opens at a time
     await expect(menuButtons(page)).toHaveCount(6);
+    expect(await popupMenuElements(page)).toBe(modernPopups);
+    await menuButtons(page).filter({ hasText: 'Plan' }).click();
+    await expect(openPopupMenus(page)).toHaveCount(1);
+    await expect(popupEntries(openPopupMenus(page)).filter({ hasText: 'Create walls' })).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(openPopupMenus(page)).toHaveCount(0);
+    // a new home in the same page, then Legacy and Modern again: the same
+    await toolbarButton(page, 'Create a new home').click();
+    await expect(menuButtons(page)).toHaveCount(6);
+    await chooseMenus(page, 'Legacy');
+    await expect(menuButtons(page)).toHaveCount(0);
+    await chooseMenus(page, 'Modern');
+    await expect(menuButtons(page)).toHaveText(MENUS);
+    await menuButtons(page).filter({ hasText: 'Edit' }).click();
+    await expect(openPopupMenus(page)).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    // the preferences dialog shows the mode that is on
     await toolbarButton(page, 'Edit preferences').click();
     const dialog = dialogByTitle(page, 'Preferences');
     await expect(fieldByLabel(dialog, 'Modern')).toBeChecked();

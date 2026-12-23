@@ -39,7 +39,7 @@ namespace MenuMode {
         let stored: string | null = null;
         try {
             stored = localStorage.getItem(STORAGE_KEY);
-        } catch (ex) {
+        } catch {
             stored = null;
         }
         return stored === "legacy" ? "legacy" : "modern";
@@ -50,7 +50,7 @@ namespace MenuMode {
         const before = getMenuMode();
         try {
             localStorage.setItem(STORAGE_KEY, mode);
-        } catch (ex) {
+        } catch {
             return;
         }
         const after = getMenuMode();
