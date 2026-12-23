@@ -122,7 +122,8 @@ class Wall3D extends Object3DBranch {
                 }, 0);
             }
         } };
-        if (level == null || level.isViewableAndVisible()) {
+        // a level hidden from the view is still built: it casts its shadow (HomeLighting draws it for the shadow maps only); an unviewable one is not
+        if (level == null || level.isViewable()) {
             const wallGeometries: (IndexedGeometryArray3D | null)[][] = [[], [], [], []];
             this.createWallGeometries(wallGeometries[0], wallGeometries[2], wallGeometries[3], wallSide,
                 null, wallTexture, waitDoorOrWindowModelsLoadingEnd, requests);
@@ -536,7 +537,7 @@ class Wall3D extends Object3DBranch {
             const pieceLevel = piece.getLevel();
             if (piece.isVisible()
                 && (pieceLevel == null
-                    || pieceLevel.isViewableAndVisible())) {
+                    || pieceLevel.isViewable())) {
                 if (piece instanceof HomeFurnitureGroup) {
                     for (const item of this.getVisibleDoorsAndWindows(piece.getFurniture())) {
                         visibleDoorsAndWindows.push(item);

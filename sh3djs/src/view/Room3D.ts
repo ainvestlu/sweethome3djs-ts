@@ -108,7 +108,8 @@ class Room3D extends Object3DBranch {
         const currentGeometriesCount = roomShape.getGeometries().length;
         const room = this.getUserData() as Room;
         const level = room.getLevel();
-        if (level == null || level.isViewableAndVisible()) {
+        // a level hidden from the view is still built: it casts its shadow (HomeLighting draws it for the shadow maps only); an unviewable one is not
+        if (level == null || level.isViewable()) {
             const geometries = this.createRoomGeometries(roomPart, texture);
             for (let i = 0; i < geometries.length; i++) {
                 roomShape.addGeometry(geometries[i]);

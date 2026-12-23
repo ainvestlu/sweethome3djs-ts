@@ -58,7 +58,7 @@ class ThreeMaterials {
         const tags = ThreeMaterials.tagsOf([ThreeMaterials.OUTDOORS]);
         const made = this.resolve(appearance, geometry, depthBias, toneMapping, null, tags, false);
         this.unbound.push({kind: made.kind, appearance: appearance, geometry: geometry, depthBias: depthBias, toneMapping: toneMapping, shared: made.shared, mesh: null,
-            tags: tags, covered: false, glow: null, casting: true, furniture: false});
+            tags: tags, covered: false, glow: null, casting: true, furniture: false, shadowOnly: false});
         return made.shared.material;
     }
 
@@ -213,6 +213,18 @@ class ThreeMaterials {
         const entry = this.entryOf(mesh);
         if (entry !== undefined && entry.casting !== casting) {
             entry.casting = casting;
+            this.assign(entry);
+        }
+    }
+
+    /**
+     * Sets whether <code>mesh</code> is drawn for the shadow maps only: it belongs to a level the view hides (above the selected level), which still shades the
+     * levels under it, the sun not caring which level the editor shows. Its material writes no colour and no depth. A mesh the materials do not know changes nothing.
+     */
+    public setShadowOnly(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, shadowOnly: boolean): void {
+        const entry = this.entryOf(mesh);
+        if (entry !== undefined && entry.shadowOnly !== shadowOnly) {
+            entry.shadowOnly = shadowOnly;
             this.assign(entry);
         }
     }
@@ -532,7 +544,7 @@ class ThreeMaterials {
     /** Gives the entry the pooled material of the values its appearance, its mesh and the ambient light have now. */
     private assign(entry: ThreeMaterials.Entry): void {
         const mesh = entry.mesh;
-        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.covered, entry.glow, entry.furniture);
+        const made = this.resolve(entry.appearance, entry.geometry, entry.depthBias, entry.toneMapping, mesh, entry.tags, entry.covered, entry.glow, entry.furniture, entry.shadowOnly);
         entry.kind = made.kind;
         if (mesh != null) {
             // the shadows (section 8): an opaque mesh casts and receives them, a cutout too, a transparent one neither; the ground (the mesh drawn with a depth bias) and a
@@ -541,12 +553,14 @@ class ThreeMaterials {
             const opaque = !material.transparent && mesh instanceof Three.Mesh;
             const visible = entry.appearance.isVisible();
             const castShadow = opaque && !entry.depthBias && entry.glow == null && entry.casting;
-            if (mesh.visible !== visible || mesh.castShadow !== castShadow || mesh.receiveShadow !== opaque || made.shared !== entry.shared) {
+            // glass receives the shadows too (a shaded window looks shaded); it casts none, so the sun goes through it; a mesh the view hides receives none
+            const receiveShadow = mesh instanceof Three.Mesh && !entry.shadowOnly;
+            if (mesh.visible !== visible || mesh.castShadow !== castShadow || mesh.receiveShadow !== receiveShadow || made.shared !== entry.shared) {
                 this.changes++;
             }
             mesh.visible = visible;
             mesh.castShadow = castShadow;
-            mesh.receiveShadow = opaque;
+            mesh.receiveShadow = receiveShadow;
         }
         if (made.shared === entry.shared) {
             made.shared.uses--;
@@ -566,7 +580,7 @@ class ThreeMaterials {
      * but it never gave the ambient term to a geometry that has a texture (1217-1222).
      */
     private resolve(appearance: Appearance3D, geometry: IndexedGeometryArray3D, depthBias: boolean, toneMapping: boolean, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments | null,
-            tags: number[], covered: boolean, glow: ThreeMaterials.Glow | null = null, furniture = false): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
+            tags: number[], covered: boolean, glow: ThreeMaterials.Glow | null = null, furniture = false, shadowOnly = false): {kind: ThreeMaterials.Kind; shared: ThreeMaterials.Shared} {
         const kind = this.kindOf(appearance, geometry, toneMapping);
         const image = appearance.getTextureImage();
         const texture = image != null ? this.textures.acquire(image, appearance.getTextureTransform()) : null;
@@ -606,7 +620,7 @@ class ThreeMaterials {
         const toneMapped = lit && (geometry instanceof IndexedTriangleArray3D || (this.physical && toneMapping));
         const key = [kind, color, emissive, highlight, alpha, transparent, side, shown != null ? shown.id : texture != null ? "-" + texture.id : "", depthBias, toneMapped,
             physical != null ? [physical.roughness, physical.metalness, cutout, tags.join(","), covered, ThreeMaterials.glowKey(glow),
-                relief.map((map: ThreeTypes.Texture): number => map.id).join(","), furniture] : "physical:false"].join("|");
+                relief.map((map: ThreeTypes.Texture): number => map.id).join(","), furniture] : "physical:false", shadowOnly].join("|");
         let shared = this.pool[key];
         if (shared === undefined) {
             const material = this.instantiate(kind, tags, covered);
@@ -648,6 +662,11 @@ class ThreeMaterials {
             // A geometry that is completely transparent is not drawn
             material.visible = alpha > 0;
             material.side = side;
+            if (shadowOnly) {
+                // a mesh of a level the view hides: it writes neither colour nor depth in the picture, and casts its shadow all the same
+                material.colorWrite = false;
+                material.depthWrite = false;
+            }
             if (depthBias) {
                 material.polygonOffset = true;
                 material.polygonOffsetFactor = ThreeMaterials.DEPTH_BIAS_FACTOR;
@@ -753,5 +772,7 @@ namespace ThreeMaterials {
         casting: boolean;
         /** Whether the mesh belongs to a piece of furniture: it casts from both sides ({@link ThreeMaterials#setFurniture}). */
         furniture: boolean;
+        /** Whether the mesh is drawn for the shadow maps only ({@link ThreeMaterials#setShadowOnly}). */
+        shadowOnly: boolean;
     }
 }

@@ -559,8 +559,12 @@ class HomeLighting {
             const tags = this.tagger.tagsOfItem(owner.item, owner.wallSide);
             // under a shown ceiling: at Low the visitor's sun is kept off it (ruling FW-11)
             materials.setRoomTags(mesh, tags, this.tagger.isCovered(tags));
-            // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
-            materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
+            // every visible ceiling casts, the aerial view's included (a closed house is dark inside from above); a level the view hides (above the selected one)
+            // still casts, for the shadow maps only: the sun does not care which level the editor shows
+            materials.setCasting(mesh, true);
+            const hidden = HomeLighting.isHiddenLevel(owner.item);
+            materials.setShadowOnly(mesh, hidden);
+            threeScene.setShadowOnly(mesh, hidden);
             // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
             materials.setFurniture(mesh, owner.item instanceof HomePieceOfFurniture);
             let glow: ThreeMaterials.Glow | null = null;
@@ -576,6 +580,15 @@ class HomeLighting {
             materials.setGlow(mesh, glow);
         }
         return true;
+    }
+
+    /** Returns whether <code>item</code> is a wall, a room or a piece of furniture of a level that is viewable but hidden from the view. */
+    private static isHiddenLevel(item: object | null): boolean {
+        if (item instanceof Wall || item instanceof Room || item instanceof HomePieceOfFurniture) {
+            const level = item.getLevel();
+            return level != null && level.isViewable() && !level.isVisible();
+        }
+        return false;
     }
 
     /**
@@ -632,7 +645,7 @@ class HomeLighting {
                     }
                 }
             };
-            const shown = (level: Level | null): boolean => level == null || level.isViewableAndVisible();
+            const shown = (level: Level | null): boolean => level == null || level.isViewable();
             const elevationOf = (level: Level | null): number => level != null ? level.getElevation() : 0;
             for (const wall of this.home.getWalls()) {
                 if (shown(wall.getLevel())) {

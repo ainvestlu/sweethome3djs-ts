@@ -847,7 +847,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
         const level = piece.getLevel();
         return piece.isVisible()
             && (level == null
-                || level.isViewableAndVisible());
+                || level.isViewable());
     }
 
     /**
