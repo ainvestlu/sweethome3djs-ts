@@ -603,7 +603,7 @@ JSWizardDialog.prototype.close = function() {
  * @protected
  */
 JSWizardDialog.prototype.appendButtons = function(buttonsPanel) {
-  var cancelButton = "<button class='wizard-cancel-button'>@{InternalFrameTitlePane.closeButtonAccessibleName}</button>";
+  var cancelButton = "<button class='wizard-cancel-button'>@{OptionPane.cancelButton.textAndMnemonic}</button>";
   var backButton = "<button class='wizard-back-button'>@{WizardPane.backOptionButton.text}</button>";
   var nextButton = "<button class='wizard-next-button default-capable'></button>";
   var buttons = "<div class='dialog-buttons'>" 

@@ -26,6 +26,7 @@
   --wg-chrome: #141a24;
   --wg-panel: #1a212d;
   --wg-panel-2: #222a38;
+  --wg-key: #323d51;
   --wg-line: rgba(255, 255, 255, 0.10);
   --wg-text: #f2f4f8;
   --wg-muted: rgba(242, 244, 248, 0.62);
@@ -35,6 +36,7 @@
   --wg-plan: #f7f8fa;
   --wg-plan-selection: #c98a1a;
   --wg-dialog: rgba(20, 26, 36, 0.94);
+  --wg-error: #ff9a9a;
   --wg-radius: 8px;
   --wg-radius-lg: 12px;
   --wg-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -675,9 +677,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: block;
   width: 20px;
   height: 49%;
-  border: solid 1px var(--wg-line);
+  border: solid 1px var(--wg-muted);
   border-radius: 4px;
-  background: var(--wg-panel-2);
+  background: var(--wg-key);
   color: var(--wg-text);
   position: absolute;
   right: 0;
@@ -686,8 +688,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   cursor: pointer;
   padding: 0;
   line-height: 1;
-  font-size: 0.85rem;
-  font-weight: 500;
+  font-size: 0.95rem;
+  font-weight: 700;
   user-select: none;
 }
 
@@ -961,10 +963,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /* the global `* { color }` colours every element itself: the dialog's text reads from the dialog */
 .dialog-content * {
   color: inherit;
-}
-
-.dialog-content hr {
-  margin: .25em 0;
 }
 
 .dialog-container.closing  {
@@ -1320,6 +1318,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .wizard [stepIcon] img {
   width: 210px;
   height: auto;
+  border-radius: var(--wg-radius);
+  border: 1px solid var(--wg-line);
+  box-sizing: border-box;
 }
 
 @media (max-width: 800px) {
@@ -1466,10 +1467,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 
 .background-image-wizard [previewZoomIn],
 .background-image-wizard [previewZoomOut] {
-  width: 1.3em;
-  height: 1.3em;
+  position: relative;
+  width: 2em;
+  height: 2em;
+  padding: 0;
   cursor: pointer;
-  background-size: 100%;
+  /* the icon is the inline background-image, drawn on ::before (below) so that only it is inverted */
+  background-size: 0 0;
+}
+
+.background-image-wizard [previewZoomIn]::before,
+.background-image-wizard [previewZoomOut]::before,
+.imported-furniture-wizard [rotationStep] [perspective] .buttons button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: inherit;
+  background-size: 70%;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: invert(1);
+  pointer-events: none;
 }
 
 /*
@@ -2077,7 +2095,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .recent-textures .item {
-  border: solid 1px black;
+  border: solid 1px var(--wg-muted);
   width: 1.6em;
   height: 1.6em;
   margin: 0.1em;
@@ -2606,7 +2624,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .imported-furniture-wizard [modelChoiceError] {
-  color: #c00;
+  color: var(--wg-error);
   text-align: center;
   white-space: pre-line;
   margin-bottom: 1em;
@@ -2635,11 +2653,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .imported-furniture-wizard [rotationStep] [perspective] .buttons button {
+  position: relative;
   width: 2.2em;
   height: 2.2em;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 70%;
+  padding: 0;
+  cursor: pointer;
+  /* the icon is the inline background-image, drawn on ::before (with the zoom buttons') so that only it is inverted */
+  background-size: 0 0;
 }
 
 .imported-furniture-wizard [rotationStep] [views] > div {
@@ -2716,6 +2736,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 .dialog-content hr {
+  margin: .25em 0;
   border: none;
   border-top: 1px solid var(--wg-line);
 }
@@ -2879,10 +2900,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border: 2px solid var(--wg-chrome);
   border-radius: 50%;
   background: var(--wg-accent);
-}
-
-.dialog-content input[type="range"]:disabled {
-  opacity: 0.5;
 }
 
 /* the texture search: search.gif is dark line art, drawn here on its own element so that only it is inverted (never the field, its border or its focus ring) */

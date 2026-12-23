@@ -56,7 +56,7 @@ async function expectAboutWithoutViolations(dialog: Dialog, before: { events: nu
 
 /** What the guards hold now, before About is opened (the en-US page's allowed 404s are among the console errors). */
 async function aboutBaseline(): Promise<{ events: number; errors: number }> {
-  await takeCspReports();
+  expect(await takeCspReports(), 'a policy report before About opens').toEqual([]);
   return { events: guards.cspViolations.length, errors: guards.consoleErrors.length };
 }
 
