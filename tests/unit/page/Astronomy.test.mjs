@@ -1,8 +1,9 @@
 // Astronomy (sh3djs/src/three/Astronomy.ts: the sun's direction as Java computes it, the moon's place and phase; the lighting plan, Task 1;
 // docs/superpowers/specs/2026-12-21-lighting-design.md, sections 4.1 and 4.2).
-// The sun: tests/unit/fixtures/compass/sun-java-output.txt, printed by OpenJDK 21 running Compass.java and a copy of
-// AbstractPhotoRenderer.getSunDirection (AbstractPhotoRenderer.java:278-285 at bb90e71): the three floats for the north directions 0 and 1.2,
-// compared within one float, on the lines whose Java azimuth is not NaN (ruling P-F3; the fixture has none, so the NaN case is played on a compass double).
+// The sun: the places and times of tests/unit/fixtures/compass/sun-java-output.txt (printed by OpenJDK 21 running Compass.java) and NOAA's calculator
+// (tests/unit/support/noaa-sun.mjs): sunDirection is the direction of AbstractPhotoRenderer.getSunDirection (AbstractPhotoRenderer.java:278-285 at bb90e71, a copy of its
+// formula pinned by the "direction" test) built from NOAA's elevation and azimuth, within 0.1 degrees (sun accuracy, 2026-12-24: Java's hour angle is up to 1.47
+// degrees off, so Java's floats are no longer the sun's).
 // The moon: the published values of Meeus, Astronomical Algorithms (2nd edition), examples 47.a (the moon on 1992-04-12 0h TD), 48.a (its
 // illuminated fraction) and 13.b (Venus at Washington: elevation and azimuth from right ascension and declination), and the instants of the
 // phases printed by the U.S. Naval Observatory (ruling P-F2: the angle between the ecliptic longitudes of the moon and the sun).
@@ -10,6 +11,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadCore } from '../support/core.mjs';
+import { noaaSun } from '../support/noaa-sun.mjs';
 
 const page = loadCore({ three: true });
 const { Astronomy, Compass } = page;
@@ -47,24 +49,18 @@ function cameraTimeOf(zone, utc) {
   return utc + offset;
 }
 
-test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2: on a NaN azimuth the elevation-only vector at azimuth 0', () => {
+test('sunDirection is the direction of NOAA\'s sun, within 0.1 degrees, for the north directions 0 and 1.2, at every place and time of the fixture', () => {
   let compared = 0;
-  let nan = 0;
   let overlap = 0;
-  let notJava = 0;
+  let worst = 0;
   for (const line of lines) {
-    if (!line.javaIsReal) {
-      notJava++; // Java's columns are those of its truncated, current offsets: the defect 849 (CompassSun.test.mjs)
-      continue;
-    }
     const cameraTime = cameraTimeOf(line.zone, line.time);
     if (page.Camera.convertTimeToTimeZone(cameraTime, line.zone) !== line.time) {
       overlap++; // a wall time a daylight saving change repeats reads as the later of the two instants
       continue;
     }
-    const isNaN = Number.isNaN(line.azimuth);
-    nan += isNaN ? 1 : 0;
-    for (const [north, expected] of [[0, line.north0], [1.2, line.north12]]) {
+    const reference = noaaSun(line.time, line.latitude * DEGREES, line.longitude * DEGREES);
+    for (const north of [0, 1.2]) {
       const compass = new Compass(0, 0, 100);
       compass.setLatitude(line.latitude);
       compass.setLongitude(line.longitude);
@@ -72,16 +68,23 @@ test('sunDirection is Java\'s getSunDirection for the north directions 0 and 1.2
       compass.setNorthDirection(Math.fround(north));
       const actual = page.Astronomy.sunDirection(compass, cameraTime);
       assert.equal(actual.length, 3);
-      // P-F3: Java's vector is NaN where its azimuth is, and the drawing uses the vector of Java's elevation at azimuth 0
-      const wanted = isNaN ? Array.from(page.Astronomy.direction(line.elevation, 0, Math.fround(north))) : expected;
-      for (let i = 0; i < 3; i++) {
-        assert.ok(withinOneFloat(actual[i], wanted[i]), `${line.zone} ${line.time} north ${north}: ${actual[i]} is not ${wanted[i]}`);
-      }
+      const wanted = Array.from(page.Astronomy.direction(reference.elevation / DEGREES, reference.azimuth / DEGREES, Math.fround(north)));
+      const dot = actual[0] * wanted[0] + actual[1] * wanted[1] + actual[2] * wanted[2];
+      worst = Math.max(worst, Math.acos(Math.min(1, dot)) * DEGREES);
       compared++;
     }
   }
-  assert.equal(compared + 2 * (notJava + overlap), 2 * lines.length);
-  assert.ok(compared > 3000 && overlap < 20, `${compared} compared, ${overlap} in a repeated hour, ${nan} NaN azimuths`);
+  assert.equal(compared + 2 * overlap, 2 * lines.length);
+  assert.ok(compared > 5000 && overlap < 20, `${compared} compared, ${overlap} in a repeated hour`);
+  assert.ok(worst < 0.1, `worst angle ${worst}`);
+});
+
+test('direction is the formula of AbstractPhotoRenderer.getSunDirection (AbstractPhotoRenderer.java:278-285): (cos az cos el, sin el, sin az cos el) at the azimuth turned by the north and a quarter turn, as floats', () => {
+  const [x, y, z] = Astronomy.direction(0.4, 1.1, 0.3);
+  const turned = Math.fround(1.1 + (0.3 - Math.PI / 2));
+  assert.equal(x, Math.fround(Math.cos(turned) * Math.cos(0.4)));
+  assert.equal(y, Math.fround(Math.sin(0.4)));
+  assert.equal(z, Math.fround(Math.sin(turned) * Math.cos(0.4)));
 });
 
 test('sunDirection of a NaN azimuth is the elevation-only vector at azimuth 0 (Java gives NaN there)', () => {

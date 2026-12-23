@@ -1490,8 +1490,8 @@
       "total": 356
     },
     "branches": {
-      "covered": 99,
-      "total": 99
+      "covered": 98,
+      "total": 98
     },
     "functions": {
       "covered": 12,
@@ -4687,16 +4687,16 @@
   },
   "sh3djs/src/core/model/Compass.ts": {
     "lines": {
-      "covered": 447,
-      "total": 447
+      "covered": 443,
+      "total": 443
     },
     "branches": {
-      "covered": 68,
-      "total": 69
+      "covered": 67,
+      "total": 68
     },
     "functions": {
-      "covered": 34,
-      "total": 34
+      "covered": 33,
+      "total": 33
     },
     "setAside": {
       "branches": {
@@ -8449,8 +8449,8 @@
   },
   "sh3djs/src/three/HTMLCanvas3D.ts": {
     "lines": {
-      "covered": 1129,
-      "total": 1129
+      "covered": 1124,
+      "total": 1124
     },
     "branches": {
       "covered": 256,
@@ -8482,8 +8482,8 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 941,
-      "total": 941
+      "covered": 944,
+      "total": 944
     },
     "branches": {
       "covered": 218,
@@ -8647,12 +8647,12 @@
   },
   "sh3djs/src/three/LightingSettings.ts": {
     "lines": {
-      "covered": 129,
-      "total": 129
+      "covered": 131,
+      "total": 131
     },
     "branches": {
-      "covered": 41,
-      "total": 41
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 7,
@@ -8845,16 +8845,16 @@
   },
   "sh3djs/src/three/SkyModel.ts": {
     "lines": {
-      "covered": 196,
-      "total": 196
+      "covered": 226,
+      "total": 226
     },
     "branches": {
-      "covered": 21,
-      "total": 21
+      "covered": 26,
+      "total": 26
     },
     "functions": {
-      "covered": 13,
-      "total": 13
+      "covered": 16,
+      "total": 16
     },
     "setAside": {
       "branches": {

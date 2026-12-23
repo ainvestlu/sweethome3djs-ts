@@ -1419,10 +1419,10 @@ test('S8: the pixel ratio is 1 at Low and the screen\'s (up to 2) at Medium and 
 
 test('S8, ruling P-F7: setLighting tells the lighting the level of Auto of this graphics card: the unmasked renderer name, else the masked one, the cores and the largest texture', () => {
   const cases = [
-    [{ debugName: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', cores: 16 }, 'low'],
+    [{ debugName: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', cores: 16 }, 'medium'],
     [{ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 16384 }, 'high'],
     [{ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 8192 }, 'medium'],
-    [{ maskedName: 'llvmpipe (LLVM 15.0.6, 256 bits)', cores: 8 }, 'low'],
+    [{ maskedName: 'llvmpipe (LLVM 15.0.6, 256 bits)', cores: 8 }, 'medium'],
     [{ maskedName: 42, cores: 8, maxTextureSize: 'no' }, 'medium'],
   ];
   for (const [options, level] of cases) {
@@ -1525,7 +1525,7 @@ const keeping = () => { const map = new Map(); return { getItem: (k) => (map.has
 /** Runs the frames and timers the view asks until it asks none (at most `limit` rounds); returns the frames run. */
 const settle = (env, limit = 100) => { let frames = 0; for (let i = 0; i < limit; i++) { const run = env.runFrames() + env.runTimers(); frames += run; if (run === 0) return frames; } throw new Error('the view never settles'); };
 
-test('S8: with Auto, from the first complete frame 12 frames are drawn in a row; a median interval above 34 ms steps the level down, measured once more: 40 ms frames from High give Medium then Low, kept for the renderer\'s name', () => {
+test('S8: with Auto, from the first complete frame 12 frames are drawn in a row; a median interval above 34 ms steps High down to Medium, the floor of Auto (never Low, owner\'s decision 2026-12-23): 40 ms frames from High give Medium, kept for the renderer\'s name', () => {
   const storage = keeping();
   const env = litView({ debugName: 'NVIDIA GeForce RTX', cores: 8, maxTextureSize: 16384, storage });
   const { page, view, lighting, scene } = env;
@@ -1541,10 +1541,10 @@ test('S8: with Auto, from the first complete frame 12 frames are drawn in a row;
     lighting.addChangeListener(() => levels.push(lighting.getQuality()));
     view.setScene(scene);
     const frames = settle(env);
-    assert.deepEqual(levels.filter((level, i) => level !== levels[i - 1]), ['medium', 'low']);
-    assert.equal(lighting.getQuality(), 'low');
-    assert.ok(frames >= 2 * 13, `${frames} frames`);
-    assert.equal(storage.map.get('sweethome3d.lighting.auto.NVIDIA GeForce RTX'), 'low');
+    assert.deepEqual(levels.filter((level, i) => level !== levels[i - 1]), ['medium']);
+    assert.equal(lighting.getQuality(), 'medium');
+    assert.ok(frames >= 13, `${frames} frames`);
+    assert.equal(storage.map.get('sweethome3d.lighting.auto.NVIDIA GeForce RTX'), 'medium');
     // measured once: later frames are not measured
     const before = clock;
     view.repaint();
@@ -1600,7 +1600,7 @@ test('S8: 20 ms frames keep High (kept); a kept level is read before the measure
   assert.equal(readings, 0);
 });
 
-test('ruling T4-A (lighting plan, Task 4): Auto chosen again in the menu clears the level kept for this renderer and measures it again from the card\'s level (a wrong Low kept is recovered)', () => {
+test('ruling T4-A (lighting plan, Task 4): Auto chosen again in the menu clears the level kept for this renderer and measures it again from the card\'s level (a Low kept by an older page is read as Medium, the floor of Auto, and Auto chosen again measures from the card\'s level)', () => {
   const storage = keeping();
   storage.map.set('sweethome3d.lighting.auto.GPU', 'low');
   const env = litView({ debugName: 'GPU', cores: 8, maxTextureSize: 16384, storage });
@@ -1613,7 +1613,7 @@ test('ruling T4-A (lighting plan, Task 4): Auto chosen again in the menu clears 
     view.setLighting(lighting);
     view.setScene(scene);
     settle(env);
-    assert.equal(lighting.getQuality(), 'low', 'the level kept');
+    assert.equal(lighting.getQuality(), 'medium', 'the Low kept reads as Medium');
     assert.equal(readings, 0, 'not measured');
     lighting.applySettings({ quality: 'medium', toneMapping: 'neutral', sky: 'realistic' });
     settle(env);
@@ -1643,8 +1643,23 @@ test('S8: the measure waits for the first complete frame: while textures load, f
   complete = true;
   env.view.repaint();
   settle(env);
-  assert.equal(readings, 26);
-  assert.equal(env.lighting.getQuality(), 'low');
+  assert.equal(readings, 13);
+  assert.equal(env.lighting.getQuality(), 'medium');
+});
+
+test('Auto never goes below Medium: slow frames on a software renderer (SwiftShader, 16 cores) start at Medium, are not measured and keep Medium; a card that starts Medium is not measured either', () => {
+  for (const options of [{ debugName: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', cores: 16, maxTextureSize: 16384 }, { debugName: 'Intel Iris', cores: 4, maxTextureSize: 16384 }]) {
+    const storage = keeping();
+    const env = litView({ ...options, storage });
+    let readings = 0;
+    env.page.HTMLCanvas3D.now = () => { readings += 1; return readings * 500; };
+    env.view.setLighting(env.lighting);
+    env.view.setScene(env.scene);
+    settle(env);
+    assert.equal(env.lighting.getQuality(), 'medium', options.debugName);
+    assert.equal(readings, 0, `${options.debugName}: not measured`);
+    assert.equal(storage.map.size, 0, 'nothing kept');
+  }
 });
 
 test('lighting plan Task 3: the lighting is given the camera of the frame being drawn (the lamps nearest to it), not the one of the frame before; setLighting(null) turns the shadow maps off', () => {
@@ -1669,4 +1684,9 @@ test('lighting plan Task 3: the lighting is given the camera of the frame being 
   assert.equal(last().shadowMap.enabled, true);
   view.setLighting(null);
   assert.equal(last().shadowMap.enabled, false);
+});
+
+test('S8: the clock of the measure is the real one unless a test replaces it', () => {
+  const { page } = litView();
+  assert.ok(Math.abs(page.HTMLCanvas3D.now() - Date.now()) < 1000);
 });

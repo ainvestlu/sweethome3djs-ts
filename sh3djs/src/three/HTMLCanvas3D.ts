@@ -243,8 +243,10 @@ class HTMLCanvas3D {
 
     /** Starts a measure of Auto's level for the renderer named <code>rendererName</code>, from the card's level (section 8). */
     private measureAgain(lighting: HomeLighting, rendererName: string): void {
-        lighting.setAutoLevel(this.autoLevel(rendererName));
-        this.probe = {rendererName: rendererName, times: [], runs: 0};
+        const level = this.autoLevel(rendererName);
+        lighting.setAutoLevel(level);
+        // Auto never goes below Medium: only High is measured, to step down to Medium
+        this.probe = level === "high" ? {rendererName: rendererName, times: []} : null;
     }
 
     /** Draws the next frame of the measure of Auto's level, when the frame just drawn asked it. */
@@ -275,7 +277,7 @@ class HTMLCanvas3D {
 
     /**
      * Measures Auto's level after a frame (section 8): from the end of the home's first complete frame (a scene, its textures loaded), {@link HTMLCanvas3D.PROBE_FRAMES}
-     * frames are drawn in a row; when the median of their intervals is above {@link HTMLCanvas3D.PROBE_LIMIT} ms the level steps down one, and is measured once more.
+     * frames are drawn in a row; when the median of their intervals is above {@link HTMLCanvas3D.PROBE_LIMIT} ms High steps down to Medium, which is the floor of Auto.
      * The level found is kept for this renderer's name in the lighting's storage, which is read before the measure next time. A quality chosen by hand is not measured.
      */
     private measure(): void {
@@ -293,16 +295,11 @@ class HTMLCanvas3D {
         const intervals = probe.times.slice(1).map((time: number, i: number): number => time - probe.times[i]).sort((a: number, b: number): number => a - b);
         const middle = intervals.length / 2;
         const median = (intervals[middle - 1] + intervals[middle]) / 2;
-        probe.runs++;
         probe.times = [];
         let level = lighting.getQuality();
-        if (median > HTMLCanvas3D.PROBE_LIMIT && level !== "low") {
-            level = level === "high" ? "medium" : "low";
+        if (median > HTMLCanvas3D.PROBE_LIMIT && level === "high") {
+            level = "medium";
             lighting.setAutoLevel(level);
-            if (probe.runs < HTMLCanvas3D.PROBE_RUNS) {
-                this.probeFrame = true;
-                return;
-            }
         }
         lighting.writeAutoLevel(probe.rendererName, level);
         this.probe = null;
@@ -847,17 +844,15 @@ namespace HTMLCanvas3D {
         dispose(): void;
     }
 
-    /** The measure of Auto's level: the renderer's name it is kept under, the times of the frames measured so far, the measures made. */
+    /** The measure of Auto's level: the renderer's name it is kept under, the times of the frames measured so far. */
     export interface Probe {
         rendererName: string;
         times: number[];
-        runs: number;
     }
 
-    /** The frames drawn in a row after the first complete one to measure Auto's level, the median interval (ms) above which it steps down, the measures at most (section 8). */
+    /** The frames drawn in a row after the first complete one to measure Auto's level, the median interval (ms) above which it steps down (section 8). */
     export const PROBE_FRAMES = 12;
     export const PROBE_LIMIT = 34;
-    export const PROBE_RUNS = 2;
 
     /** The clock of the measure (ms): a seam for the tests. */
     export let now = (): number => Date.now();

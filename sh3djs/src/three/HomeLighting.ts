@@ -365,7 +365,7 @@ class HomeLighting {
         let direction = look.toSun;
         let color = state.sunColor;
         let intensity = state.sunIntensity;
-        if (look.elevation < HomeLighting.SUN_LIGHT_FROM) {
+        if (SkyModel.apparentElevation(look.elevation) < HomeLighting.SUN_LIGHT_FROM) {
             direction = look.moon.direction;
             color = SkyModel.linearColor(SkyModel.MOON_COLOR);
             intensity = SkyModel.moonLight(look.moon.elevation, look.moon.illuminated);
@@ -867,8 +867,11 @@ class HomeLighting {
 }
 
 namespace HomeLighting {
-    /** The sun's elevation (degrees) from which the light is the sun's (section 5.1); below, the moon's while it is up. */
-    export const SUN_LIGHT_FROM = -4;
+    /**
+     * The sun's apparent elevation (degrees, refraction included, {@link SkyModel.apparentElevation}) from which the light is the sun's (section 5.1); below, the
+     * moon's while it is up: the horizon (sun accuracy, 2026-12-24: the sun no longer shines from -4 degrees, from under the ground).
+     */
+    export const SUN_LIGHT_FROM = 0;
     /** The channel value of the home's light colour that leaves the light as it is (Java's default 0xD0D0D0, ruling L-N). */
     export const LIGHT_COLOR_UNIT = 0xD0;
     /**

@@ -36,14 +36,15 @@ test('S5.1: at each key of the table, every value is the table\'s, the colours a
   KEYS.forEach((key, k) => {
     const state = SkyModel.at(key);
     for (const name of COLOURS) closeAll(state[name], linearOf(TABLE[name][k]), `${name} at ${key}`);
-    for (const name of NUMBERS) close(state[name], TABLE[name][k], `${name} at ${key}`);
+    // the table's sun intensity is faded in over the first 2 degrees of apparent elevation (sun accuracy, 2026-12-24: the horizon), so it is the table's times that fade
+    for (const name of NUMBERS) close(state[name], name === 'sunIntensity' ? TABLE[name][k] * SkyModel.horizonFade(key) : TABLE[name][k], `${name} at ${key}`);
   });
 });
 
 test('S5.1: between two keys each value is linear in the elevation (at -3 degrees, three quarters of the -4 key and one quarter of the 0 key), the colours interpolated in linear RGB', () => {
   const state = SkyModel.at(-3);
   for (const name of COLOURS) closeAll(state[name], linearOf(TABLE[name][2]).map((v, c) => 0.75 * v + 0.25 * linearOf(TABLE[name][3])[c]), name);
-  for (const name of NUMBERS) close(state[name], 0.75 * TABLE[name][2] + 0.25 * TABLE[name][3], name);
+  for (const name of NUMBERS) close(state[name], name === 'sunIntensity' ? 0 : 0.75 * TABLE[name][2] + 0.25 * TABLE[name][3], name);
   // and between the two last keys
   const high = SkyModel.at(42.5);
   close(high.sunIntensity, (2.9 + 3.1) / 2, 'half way from 25 to 60');
@@ -174,4 +175,25 @@ test('pre-review fix (b): the indoor exposure is the exposure of 10 degrees, the
   close(SkyModel.indoorExposure() / SkyModel.exposureAt(19.1), horizontal(19.1) / horizontal(10), 'winter noon');
   assert.ok(SkyModel.indoorExposure() / SkyModel.exposureAt(72) > 4, 'summer noon');
   for (const e of [3, -4, -18]) close(SkyModel.indoorExposure(), SkyModel.exposureAt(e), `the night at ${e} degrees: as outdoors`);
+});
+
+test('sun accuracy (the audit\'s defect D9): no direct sun while the apparent elevation is 0 or below (-4 to 0 degrees gave 0 to 0.3); above it a smoothstep over 2 degrees to the table\'s value', () => {
+  for (const e of [-18, -10, -4, -3, -2, -1, -0.8, -0.6]) assert.equal(SkyModel.at(e).sunIntensity, 0, `at ${e}`);
+  // refraction (Saemundsson, Meeus 16.3, 1010 hPa, 10 C): 34.4 minutes of arc where the centre touches the horizon (true elevation -0.5667), 0.054 degrees at 17, none under -1
+  assert.ok(Math.abs(SkyModel.refraction(-0.5667) - 34.4 / 60) < 0.002, String(SkyModel.refraction(-0.5667)));
+  assert.ok(Math.abs(SkyModel.apparentElevation(-0.5667)) < 0.01, 'the sun touches the apparent horizon at -0.5667 degrees');
+  assert.ok(Math.abs(SkyModel.refraction(17) - 0.054) < 0.002, String(SkyModel.refraction(17)));
+  assert.equal(SkyModel.apparentElevation(-3), -3);
+  // the intensity rises from the apparent horizon (about -0.57 degrees geometric), never decreasing
+  let last = 0;
+  for (let e = -1; e <= 6; e += 0.05) {
+    const intensity = SkyModel.at(e).sunIntensity;
+    assert.ok(intensity >= last - 1e-12, `non-decreasing at ${e}`);
+    last = intensity;
+  }
+  assert.ok(SkyModel.at(0).sunIntensity > 0 && SkyModel.at(0).sunIntensity < 0.3 * 0.5, `at 0 geometric the sun is 0.57 degrees above the horizon: ${SkyModel.at(0).sunIntensity}`);
+  // from 2 degrees of apparent elevation on, the table's own value
+  close(SkyModel.at(3).sunIntensity, 0.3 + (1.2 - 0.3) * 3 / 4, 'at 3 degrees the table\'s');
+  assert.equal(SkyModel.horizonFade(5), 1);
+  assert.equal(SkyModel.horizonFade(-5), 0);
 });

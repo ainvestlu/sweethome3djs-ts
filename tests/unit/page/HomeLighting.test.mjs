@@ -1,5 +1,5 @@
 // HomeLighting (sh3djs/src/three/HomeLighting.ts: the lighting of one home's 3D view; the lighting plan, Task 2, steps 4 and 5), against the lighting design,
-// docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 (cited S5.1: the directional light is the sun while its elevation is at least -4 degrees, else the
+// docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 (cited S5.1: the directional light is the sun while its apparent elevation is above 0 degrees (sun accuracy, 2026-12-24: it was -4), else the
 // moon while it is up, else off, its colour times the home's light colour / 0xD0; the sky light, an environment map made again at most every 150 ms and once at the end;
 // the night floor, an ambient light #8090b0 at PI times the fill; the haze, FogExp2 of the horizon's colour; the tone mapping, Neutral or ACES, at the sky model's
 // exposure (amended by the fix round of Task 2: keyed to the light of a horizontal surface, so that a sunlit ground #a8a8a8 shows the base's 164);
@@ -206,7 +206,7 @@ test('S4.2, S5.1: at Madrid 2026-06-28 01:00 the light is the moon (elevation 18
   }
 });
 
-test('S5.1: with the sun below -4 degrees and the moon below the horizon, the light is off (intensity 0); from -4 degrees the sun lights again', () => {
+test('S5.1: with the sun below the horizon and the moon below it too, the light is off (intensity 0); between -4 and 0 degrees the sun gives no direct light (the moon\'s or none); above the horizon it lights again, fading in', () => {
   // a night of June 2026 in Madrid with no moon: found among the hours of the month
   let time = null;
   const probe = new Home();
@@ -227,20 +227,39 @@ test('S5.1: with the sun below -4 degrees and the moon below the horizon, the li
     kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
     kit.lighting.beforeRender(kit.renderer, kit.camera);
     for (const scene of [kit.threeScene.scene, kit.threeScene.background]) assert.equal(objects(scene, (o) => o.isDirectionalLight)[0].intensity, 0);
-    // a time whose sun is between -4 and 0 degrees: the sun, at the table's intensity
+    // a time whose sun is between -3.5 and -1 degrees (under the horizon, once refracted too): no direct sun, the light is the moon's
     let dawn = null;
     for (let minutes = 0; minutes < 24 * 60 && dawn === null; minutes += 2) {
       probe.getTopCamera().setTime(wall(2026, 6, 21, 0, minutes));
       const e = lookOf(probe).elevation;
-      if (e > -3.5 && e < -0.5) dawn = probe.getTopCamera().getTime();
+      if (e > -3.5 && e < -1) dawn = probe.getTopCamera().getTime();
     }
     kit.home.getTopCamera().setTime(dawn);
     kit.home.getObserverCamera().setTime(dawn);
     kit.lighting.beforeRender(kit.renderer, kit.camera);
     const look = lookOf(kit.home);
+    assert.equal(look.state.sunIntensity, 0, 'the sky model gives no sun under the horizon');
+    for (const scene of [kit.threeScene.scene, kit.threeScene.background]) {
+      const [light] = objects(scene, (o) => o.isDirectionalLight);
+      closeAll(toward(light), look.moon.direction, 'the light is the moon\'s, not the sun\'s from under the ground', 1e-5);
+      close(light.intensity, SkyModel.moonLight(look.moon.elevation, look.moon.illuminated), 'the moon\'s intensity (none while it is down)');
+    }
+    // just above the horizon (apparent elevation 0.2 to 1 degree): the sun, faded in
+    let rise = null;
+    for (let minutes = 0; minutes < 24 * 60 && rise === null; minutes += 1) {
+      probe.getTopCamera().setTime(wall(2026, 6, 21, 0, minutes));
+      const e = SkyModel.apparentElevation(lookOf(probe).elevation);
+      if (e > 0.2 && e < 1 && minutes < 12 * 60) rise = probe.getTopCamera().getTime();
+    }
+    assert.notEqual(rise, null);
+    kit.home.getTopCamera().setTime(rise);
+    kit.home.getObserverCamera().setTime(rise);
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    const sunrise = lookOf(kit.home);
     const [light] = objects(kit.threeScene.scene, (o) => o.isDirectionalLight);
-    closeAll(toward(light), look.sun, 'the sun below the horizon still lights from -4 degrees', 1e-5);
-    close(light.intensity, look.state.sunIntensity, 'at the table\'s intensity');
+    closeAll(toward(light), sunrise.sun, 'the sun above the horizon lights', 1e-5);
+    close(light.intensity, sunrise.state.sunIntensity, 'at the faded intensity');
+    assert.ok(light.intensity > 0 && light.intensity < 0.5, `faded in: ${light.intensity}`);
   } finally {
     kit.lighting.dispose();
     kit.restore();
@@ -1052,22 +1071,23 @@ test('ruling FW-1 (final review A, I1): the sun\'s shadow reaches the ground as 
     const projection = camera.projectionMatrix.elements.slice();
     const cappedFar = (sunNow) => {
       const flat = Math.hypot(sunNow[0], sunNow[2]);
+      const reach = sunNow[1] * HomeLighting.SHADOW_REACH > 250 * flat ? 250 * flat / sunNow[1] : HomeLighting.SHADOW_REACH;
       const depths = [[-5, -5], [-5, 405], [605, -5], [605, 405]].map(([x, z]) => (300 - x) * sunNow[0] + 125 * sunNow[1] + (200 - z) * sunNow[2]
-        + HomeLighting.SHADOW_REACH * flat);
+        + reach * flat);
       return r + 100 + Math.max(r, ...depths) + 100;
     };
     assert.equal(HomeLighting.SHADOW_REACH, 10000);
-    // 16:25, the sun under 1.43 degrees: a 250 cm wall's shadow is longer than 100 m, capped; 16:45, the sun under the horizon (its light on to -4 degrees): capped
+    // 16:25, the sun under 1.43 degrees: a 250 cm wall's shadow is longer than 100 m, capped; 16:45, the sun under the horizon (the light is the moon's from the horizon, sun accuracy 2026-12-24; it was the sun's to -4 degrees): the far plane is the light's: the moon's here, which is high, so its shadow is not capped
     for (const [minutes, low, high] of [[25, 0, 1.43], [45, -4, 0]]) {
       home.getTopCamera().setTime(wall(2026, 12, 21, 16, minutes));
       home.getObserverCamera().setTime(wall(2026, 12, 21, 16, minutes));
       lighting.beforeRender(renderer, kit.camera);
       const now = lookOf(home);
       assert.ok(now.elevation > low && now.elevation < high, `16:${minutes}: ${now.elevation}`);
-      close(camera.far, cappedFar(now.sun), `16:${minutes}: the capped far plane`, 1e-3);
+      close(camera.far, cappedFar(SkyModel.apparentElevation(now.elevation) < 0 ? now.moon.direction : now.sun), `16:${minutes}: the far plane`, 1e-3);
       assert.notDeepEqual(camera.projectionMatrix.elements.slice(), projection);
+      if (minutes === 25) assert.ok(camera.far > before, 'the capped shadow reaches farther than the noon\'s');
     }
-    assert.ok(camera.far > before);
     // the same frame again changes nothing
     const projected = camera.projectionMatrix.elements.slice();
     const bias = sun.shadow.bias;
@@ -1332,7 +1352,7 @@ test('S8: the level Auto measured is kept per renderer name under sweethome3d.li
     assert.equal(kit.lighting.readAutoLevel('GPU X'), null);
     kit.lighting.writeAutoLevel('GPU X', 'low');
     assert.equal(kit.storage.map.get('sweethome3d.lighting.auto.GPU X'), 'low');
-    assert.equal(kit.lighting.readAutoLevel('GPU X'), 'low');
+    assert.equal(kit.lighting.readAutoLevel('GPU X'), 'medium', 'a kept Low reads as Medium: Auto never goes below it');
     assert.equal(kit.lighting.readAutoLevel('GPU Y'), null);
     kit.storage.map.set('sweethome3d.lighting.auto.GPU Y', 'ultra');
     assert.equal(kit.lighting.readAutoLevel('GPU Y'), null, 'not a level');
