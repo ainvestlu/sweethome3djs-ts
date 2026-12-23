@@ -77,8 +77,8 @@ test('an item chosen after its action was disabled does nothing', async ({ brows
     await select(page, 'nothing');
     await barItem(page, 'Cut').click();
     await expect(openPopupMenus(page)).toHaveCount(0);
-    // the menu closes at once and runs its action 50 ms later: wait for 150 ms of the page's own clock, then see that it did not
-    await page.evaluate(() => new Promise<void>((done) => { const start = performance.now(); const tick = (): void => { if (performance.now() - start > 150) done(); else requestAnimationFrame(tick); }; tick(); }));
+    // the menu closes at once and runs its action in a timeout of 50 ms: a timeout of 50 ms set after that one fires after it
+    await page.evaluate(() => new Promise<void>((done) => { setTimeout(done, 50); }));
     expect(await page.evaluate(() => Reflect.get(window, '__cuts'))).toBe(0);
     await expect(page.locator('#home-pane-toolbar').getByTitle('Cut', { exact: true })).toBeDisabled();
     await guards.expectClean();
