@@ -744,12 +744,18 @@ JSImageResizingDialog.prototype.appendButtons = function(buttonsPanel) {
  *        Cannot be null for the root node
  * @param {function(JSPopupMenu.Builder, HTMLElement)}  build 
  *    Function called with a builder, and optionally with source element (which was right clicked, to show this menu)
+ * @param {{menuBar?: boolean, onClose?: function(boolean), onHorizontalKey?: function(number)}} [options]
+ *    - menuBar: true for a menu of the menu bar (the Modern menu mode): it is not shown by a right click but by <code>show</code>, 
+ *      it draws the disabled actions greyed (choosing one does nothing) with the shortcut of each action, its items have the ARIA roles of a menu 
+ *      and it answers the arrow, Home, End, Enter, Space and Tab keys,
+ *    - onClose: called each time the menu closes (whatever the reason), with true when the keyboard focus was in the menu,
+ *    - onHorizontalKey: called with -1 or +1 when the left or right arrow is pressed in the menu and no sub menu takes it.
  * @constructor
  * @ignore
  * @author Louis Grignon
  * @author Renaud Pawlak
  */
-function JSPopupMenu(preferences, sourceElements, build) {
+function JSPopupMenu(preferences, sourceElements, build, options) {
   if (sourceElements == null || sourceElements.length === 0) {
     throw new Error("Cannot register a context menu on an empty list of elements");
   }
@@ -760,18 +766,33 @@ function JSPopupMenu(preferences, sourceElements, build) {
     this.sourceElements = [sourceElements];
   }
   this.build = build;
+  this.options = options || {};
+  this.menuBar = this.options.menuBar === true;
   this.getHTMLElement().classList.add("popup-menu");
+  if (this.menuBar) {
+    this.getHTMLElement().classList.add("menu-bar");
+  }
 
   document.body.appendChild(this.getHTMLElement());
 
   var popupMenu = this;
-  this.registerEventListener(sourceElements, "contextmenu", function(ev) {
-      ev.preventDefault();
-      if (JSPopupMenu.current != null) {
-        JSPopupMenu.current.close();
-      }
-      popupMenu.showSourceElement(this, ev);
-    });
+  if (this.menuBar) {
+    // The browser's own menu stays away from the buttons of the menu bar; the menu is shown by show()
+    this.registerEventListener(sourceElements, "contextmenu", function(ev) {
+        ev.preventDefault();
+      });
+    this.registerEventListener(this.getHTMLElement(), "keydown", function(ev) {
+        popupMenu.keyDown(ev);
+      });
+  } else {
+    this.registerEventListener(sourceElements, "contextmenu", function(ev) {
+        ev.preventDefault();
+        if (JSPopupMenu.current != null) {
+          JSPopupMenu.current.close();
+        }
+        popupMenu.showSourceElement(this, ev);
+      });
+  }
 }
 JSPopupMenu.prototype = Object.create(JSComponent.prototype);
 JSPopupMenu.prototype.constructor = JSPopupMenu;
@@ -790,14 +811,27 @@ JSPopupMenu.closeOpenedMenu = function() {
 }
 
 /**
+ * Shows this menu with its top left corner at the given point of the window, after closing the menu that is open if any.
+ * @param {HTMLElement} sourceElement the element this menu belongs to
+ * @param {number} x
+ * @param {number} y
+ */
+JSPopupMenu.prototype.show = function(sourceElement, x, y) {
+  if (JSPopupMenu.current != null) {
+    JSPopupMenu.current.close();
+  }
+  this.showSourceElement(sourceElement, {clientX: x, clientY: y});
+}
+
+/**
  * @param {HTMLElement} sourceElement
- * @param {Event} ev
+ * @param {Event|{clientX: number, clientY: number}} ev
  * @private
  */
 JSPopupMenu.prototype.showSourceElement = function(sourceElement, ev) {
   this.menuItemListeners = [];
 
-  var builder = new JSPopupMenu.Builder();
+  var builder = new JSPopupMenu.Builder(this.menuBar);
   this.build(builder, sourceElement);
 
   var items = builder.items;
@@ -826,7 +860,10 @@ JSPopupMenu.prototype.showSourceElement = function(sourceElement, ev) {
     anchorX = Math.max(0, window.innerWidth - menuElement.clientWidth - 20);
   }
   var anchorY = ev.clientY;
-  if (menuElement.clientHeight > window.innerHeight) {
+  if (this.menuBar) {
+    // A menu of the bar hangs under its button, whatever its height: a menu that does not fit scrolls (it never covers the bar)
+    this.getHTMLElement().style.maxHeight = Math.max(100, window.innerHeight - anchorY - 10) + "px";
+  } else if (menuElement.clientHeight > window.innerHeight) {
     anchorY = 0;
   } else if (anchorY + menuElement.clientHeight + 10 > window.innerHeight) {
     anchorY = window.innerHeight - menuElement.clientHeight - 10;
@@ -855,6 +892,9 @@ JSPopupMenu.prototype.createMenuElement = function(items, zIndex) {
   var menuElement = document.createElement("ul");
   menuElement.classList.add("items");
   menuElement.style.zIndex = zIndex;
+  if (this.menuBar) {
+    menuElement.setAttribute("role", "menu");
+  }
   menuElement.addEventListener("contextmenu", function(ev) {
       ev.preventDefault();
     });
@@ -863,6 +903,9 @@ JSPopupMenu.prototype.createMenuElement = function(items, zIndex) {
   backElement.classList.add("item");
   backElement.classList.add("back");
   backElement.textContent = "×";
+  if (this.menuBar) {
+    backElement.setAttribute("aria-hidden", "true");
+  }
   this.registerEventListener(backElement, "click", function(ev) {
       var isRootMenu = menuElement.parentElement.tagName.toLowerCase() != "li";
       if (isRootMenu) {
@@ -880,6 +923,9 @@ JSPopupMenu.prototype.createMenuElement = function(items, zIndex) {
     var itemElement = document.createElement("li");
     if (item == JSPopupMenu.CONTEXT_MENU_SEPARATOR_ITEM) {
       itemElement.classList.add("separator");
+      if (this.menuBar) {
+        itemElement.setAttribute("role", "separator");
+      }
     } else {
       this.initMenuItemElement(itemElement, item, zIndex);
     }
@@ -924,10 +970,18 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
   itemIconElement.classList.add("icon");
   itemElement.appendChild(itemIconElement);
   itemElement.appendChild(itemLabelElement);
+  if (this.menuBar) {
+    this.initMenuBarItemElement(itemElement, itemIconElement, itemLabelElement, item);
+  }
   if (Array.isArray(item.subItems)) {
     itemElement.classList.add("sub-menu");
 
     var subMenuElement = this.createMenuElement(item.subItems, zIndex + 1);
+    if (item.disabled === true) {
+      // A disabled sub menu is drawn greyed and does not open
+      itemElement.appendChild(subMenuElement);
+      return;
+    }
     this.registerEventListener(itemElement, "click", function(ev) {
         subMenuElement.classList.add("visible");
       });
@@ -946,14 +1000,16 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
         } else if (anchorY + subMenuElement.clientHeight > window.innerHeight) {
           anchorY = window.innerHeight - subMenuElement.clientHeight;
         }
-        subMenuElement.style.left = anchorX;
-        subMenuElement.style.top = anchorY;
+        // (the right-click menus have always given these two as numbers, which a style ignores: they stay as they are)
+        var unit = popupMenu.menuBar ? "px" : "";
+        subMenuElement.style.left = anchorX + unit;
+        subMenuElement.style.top = anchorY + unit;
       });
 
     itemElement.appendChild(subMenuElement);
   }
 
-  if (typeof item.itemSelectedListener == "function") {
+  if (typeof item.itemSelectedListener == "function" && item.disabled !== true) {
     var listener = function() {
         popupMenu.close();
         setTimeout(function() {
@@ -973,6 +1029,8 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
  * Closes the context menu.
  */
 JSPopupMenu.prototype.close = function() {
+  var focusInside = document.activeElement != null 
+      && JSComponent.isElementContained(document.activeElement, this.getHTMLElement());
   this.getHTMLElement().removeAttribute("tabindex");
   this.getHTMLElement().classList.remove("visible");
   JSPopupMenu.current = null;
@@ -985,15 +1043,183 @@ JSPopupMenu.prototype.close = function() {
 
   this.menuItemListeners = null;
   this.getHTMLElement().innerHTML = "";
+  if (typeof this.options.onClose == "function") {
+    this.options.onClose(focusInside);
+  }
+}
+
+/**
+ * Gives an item of a menu of the menu bar its ARIA role and state, makes it reachable by the keyboard and adds the shortcut of its action.
+ * @param {HTMLElement} itemElement
+ * @param {HTMLElement} itemIconElement
+ * @param {HTMLElement} itemLabelElement
+ * @param {{}} item an item from JSPopupMenu.Builder.items
+ * @private
+ */
+JSPopupMenu.prototype.initMenuBarItemElement = function(itemElement, itemIconElement, itemLabelElement, item) {
+  var role = "menuitem";
+  if (item.mode == "radiobutton") {
+    role = "menuitemradio";
+  } else if (item.mode == "checkbox") {
+    role = "menuitemcheckbox";
+  }
+  itemElement.setAttribute("role", role);
+  itemElement.setAttribute("tabindex", "-1");
+  if (item.mode !== undefined) {
+    itemElement.setAttribute("aria-checked", item.selected === true ? "true" : "false");
+  }
+  if (item.disabled === true) {
+    itemElement.classList.add("disabled");
+    itemElement.setAttribute("aria-disabled", "true");
+  }
+  if (Array.isArray(item.subItems)) {
+    itemElement.setAttribute("aria-haspopup", "menu");
+  }
+  if (itemIconElement.tagName.toLowerCase() == "img") {
+    itemIconElement.setAttribute("alt", "");
+  } else {
+    itemIconElement.setAttribute("aria-hidden", "true");
+  }
+  if (item.actionName !== undefined) {
+    itemElement.setAttribute("data-action", item.actionName);
+  }
+  if (item.shortcut != null) {
+    var shortcutElement = document.createElement("span");
+    shortcutElement.classList.add("shortcut");
+    shortcutElement.textContent = item.shortcut;
+    itemElement.appendChild(shortcutElement);
+  }
+}
+
+/**
+ * Returns the items (not the separators nor the back item) of the menu list <code>listElement</code>.
+ * @param {HTMLElement} listElement a <code>ul</code> of this menu
+ * @return {HTMLElement[]}
+ * @private
+ */
+JSPopupMenu.prototype.getListItems = function(listElement) {
+  return Array.prototype.filter.call(listElement.children, function(child) {
+      return child.classList.contains("item") && !child.classList.contains("back");
+    });
+}
+
+/**
+ * Gives the keyboard focus to the first enabled item of the menu (the first item when none is enabled), or to the last one.
+ * @param {boolean} [last] true to give it to the last enabled item
+ */
+JSPopupMenu.prototype.focusItem = function(last) {
+  var items = this.getListItems(this.getHTMLElement().querySelector("ul.items"));
+  var enabledItems = items.filter(function(item) { return !item.classList.contains("disabled"); });
+  var candidates = enabledItems.length > 0 ? enabledItems : items;
+  if (candidates.length > 0) {
+    candidates[last === true ? candidates.length - 1 : 0].focus();
+  }
+}
+
+/**
+ * Handles the keys of a menu of the menu bar: the arrows move between the items, open and close the sub menus or ask the bar for the next
+ * or previous menu; Home and End go to the first and last items; Enter and Space choose the focused item (a disabled one does nothing);
+ * Tab closes the menu. Escape is the page's own, for every menu.
+ * @param {KeyboardEvent} ev
+ * @private
+ */
+JSPopupMenu.prototype.keyDown = function(ev) {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) {
+    return;
+  }
+  var rootElement = this.getHTMLElement();
+  var active = document.activeElement;
+  var activeItem = active != null && active.classList.contains("item") && rootElement.contains(active) ? active : null;
+  var listElement = activeItem != null ? activeItem.parentElement : rootElement.querySelector("ul.items");
+  var isRootList = listElement.parentElement === rootElement;
+  var items = this.getListItems(listElement);
+  var index = activeItem != null ? items.indexOf(activeItem) : -1;
+  var handled = true;
+  switch (ev.key) {
+    case "ArrowDown":
+      if (items.length > 0) {
+        items[(index + 1) % items.length].focus();
+      }
+      break;
+    case "ArrowUp":
+      if (items.length > 0) {
+        items[(index - 1 + items.length) % items.length].focus();
+      }
+      break;
+    case "Home":
+      if (items.length > 0) {
+        items[0].focus();
+      }
+      break;
+    case "End":
+      if (items.length > 0) {
+        items[items.length - 1].focus();
+      }
+      break;
+    case "ArrowRight":
+      if (activeItem != null && activeItem.classList.contains("sub-menu")) {
+        this.openSubMenu(activeItem);
+      } else if (typeof this.options.onHorizontalKey == "function") {
+        this.options.onHorizontalKey(1);
+      }
+      break;
+    case "ArrowLeft":
+      if (!isRootList) {
+        listElement.classList.remove("visible");
+        listElement.parentElement.focus();
+      } else if (typeof this.options.onHorizontalKey == "function") {
+        this.options.onHorizontalKey(-1);
+      }
+      break;
+    case "Enter":
+    case " ":
+      if (activeItem != null) {
+        if (activeItem.classList.contains("sub-menu")) {
+          this.openSubMenu(activeItem);
+        } else {
+          // A disabled item has no listener: the click does nothing
+          activeItem.click();
+        }
+      }
+      break;
+    case "Tab":
+      JSPopupMenu.closeOpenedMenu();
+      break;
+    default:
+      handled = false;
+  }
+  if (handled) {
+    // The page's own key handling (the arrows move the selection of the plan) must not see them
+    ev.preventDefault();
+    ev.stopPropagation();
+  }
+}
+
+/**
+ * Opens the sub menu of <code>itemElement</code> and gives the focus to its first item. A disabled sub menu does not open.
+ * @param {HTMLElement} itemElement
+ * @private
+ */
+JSPopupMenu.prototype.openSubMenu = function(itemElement) {
+  if (!itemElement.classList.contains("disabled")) {
+    itemElement.click();
+    itemElement.dispatchEvent(new MouseEvent("mouseover"));
+    var subItems = this.getListItems(itemElement.querySelector(":scope > ul.items"));
+    if (subItems.length > 0) {
+      subItems[0].focus();
+    }
+  }
 }
 
 /**
  * Builds items of a context menu which is about to be shown.
  * @ignore
  */
-JSPopupMenu.Builder = function() {
+JSPopupMenu.Builder = function(menuBar) {
   /** @type {{ label?: string, iconPath?: string, itemSelectedListener?: function(), subItems?: {}[] }[] } } */
   this.items = [];
+  /** true for a menu of the menu bar: disabled actions are drawn greyed instead of left out, with their shortcut */
+  this.menuBar = menuBar === true;
 }
 JSPopupMenu.Builder.prototype = Object.create(JSPopupMenu.Builder.prototype);
 JSPopupMenu.Builder.prototype.constructor = JSPopupMenu.Builder;
@@ -1036,19 +1262,27 @@ JSPopupMenu.Builder.prototype.addMenuItem = function(actionOrIconPathOrLabel, it
   var checked = undefined;
   // Defined only for a toggle action
   var selected = undefined;
+  var mode = undefined;
+  var disabled = false;
+  var shortcut = null;
 
   if (actionOrIconPathOrLabel instanceof ResourceAction) {
     var action = actionOrIconPathOrLabel;
-    // Do no show item if action is disabled
-    if (!action.isEnabled() || action.getValue(ResourceAction.VISIBLE) === false) {
+    // Do no show item if action is disabled, except in the menu bar, which draws it greyed
+    if (action.getValue(ResourceAction.VISIBLE) === false || !action.isEnabled() && !this.menuBar) {
       return this;
     }
+    disabled = !action.isEnabled();
 
     iconPath = action.getURL(AbstractAction.SMALL_ICON);
     label = action.getValue(ResourceAction.POPUP) || action.getValue(AbstractAction.NAME);
 
     if (action.getValue(ResourceAction.TOGGLE_BUTTON_GROUP)) {
       selected = action.getValue(AbstractAction.SELECTED_KEY);
+      mode = "radiobutton";
+    }
+    if (this.menuBar) {
+      shortcut = JSPopupMenu.Builder.formatShortcut(action.getValue(AbstractAction.ACCELERATOR_KEY));
     }
     itemSelectedListener = function() {
         action.actionPerformed();
@@ -1062,8 +1296,30 @@ JSPopupMenu.Builder.prototype.addMenuItem = function(actionOrIconPathOrLabel, it
     itemSelectedListener = itemSelectedListenerOrLabel;
   }
 
-  this.addNewMenuItem(label, iconPath, itemSelectedListener, selected, selected !== undefined ? "radiobutton" : undefined);
+  this.addNewMenuItem(label, iconPath, itemSelectedListener, selected, selected !== undefined ? mode || "radiobutton" : undefined, disabled, shortcut);
   return this;
+}
+
+/**
+ * Returns the text of a key stroke of an action (<code>control Z</code>, <code>DELETE</code>) as a menu shows it (<code>Ctrl+Z</code>, <code>Delete</code>),
+ * or null when the action has none.
+ * @param {string|null|undefined} keyStroke
+ * @return {string|null}
+ * @private
+ */
+JSPopupMenu.Builder.formatShortcut = function(keyStroke) {
+  if (typeof keyStroke != "string" || keyStroke.length == 0) {
+    return null;
+  }
+  var modifierNames = {control: "Ctrl", ctrl: "Ctrl", meta: "\u2318", shift: "Shift", alt: "Alt"};
+  return keyStroke.split(" ").map(function(word) {
+      if (modifierNames[word] !== undefined) {
+        return modifierNames[word];
+      }
+      return word.length > 1 
+          ? word.charAt(0).toUpperCase() + word.substring(1).toLowerCase().replace(/_(.)/g, function(match, letter) { return " " + letter.toUpperCase(); })
+          : word.toUpperCase();
+    }).join("+");
 }
 
 /**
@@ -1072,16 +1328,26 @@ JSPopupMenu.Builder.prototype.addMenuItem = function(actionOrIconPathOrLabel, it
  * @param {function() | undefined} [itemSelectedListener]
  * @param {boolean | undefined} [selected]
  * @param {"radiobutton" | "checkbox" | undefined} [mode]
+ * @param {boolean} [disabled] true for an item drawn greyed that does nothing (menu bar only)
+ * @param {string | null} [shortcut] the text of the item's key stroke (menu bar only)
  * @private
  */
-JSPopupMenu.Builder.prototype.addNewMenuItem = function(label, iconPath, itemSelectedListener, selected, mode) {
-  this.items.push({
+JSPopupMenu.Builder.prototype.addNewMenuItem = function(label, iconPath, itemSelectedListener, selected, mode, disabled, shortcut) {
+  var item = {
       label: label,
       iconPath: iconPath,
       itemSelectedListener: itemSelectedListener,
       selected: selected,
       mode: mode
-    });
+    };
+  if (disabled === true) {
+    item.disabled = true;
+  }
+  if (shortcut != null) {
+    item.shortcut = shortcut;
+  }
+  this.items.push(item);
+  return item;
 }
 
 /**
@@ -1091,19 +1357,24 @@ JSPopupMenu.Builder.prototype.addNewMenuItem = function(label, iconPath, itemSel
  * @return {JSPopupMenu.Builder}
  */
 JSPopupMenu.Builder.prototype.addSubMenu = function(action, buildSubMenu) {
-  // Do no show item if action is disabled
-  if (action.isEnabled()) {
+  // Do no show item if action is disabled, except in the menu bar, which draws it greyed
+  if (action.isEnabled() || this.menuBar) {
     var label = action.getValue(ResourceAction.POPUP) || action.getValue(AbstractAction.NAME);
     var iconPath = action.getURL(AbstractAction.SMALL_ICON);
-    var subMenuBuilder = new JSPopupMenu.Builder();
+    var subMenuBuilder = new JSPopupMenu.Builder(this.menuBar);
     buildSubMenu(subMenuBuilder);
     var subItems = subMenuBuilder.items;
-    if (subItems.length > 0) {
-      this.items.push({
+    if (subItems.length > 0 || this.menuBar) {
+      var item = {
           label: label,
           iconPath: iconPath,
           subItems: subItems
-        });
+        };
+      if (!action.isEnabled() || subItems.every(function(subItem) { return subItem.disabled === true || subItem === JSPopupMenu.CONTEXT_MENU_SEPARATOR_ITEM; })) {
+        // Nothing in a sub menu of the menu bar can be chosen: it is drawn greyed
+        item.disabled = true;
+      }
+      this.items.push(item);
     }
   }
 

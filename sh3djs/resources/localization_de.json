@@ -1751,5 +1751,6 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Auf dem Computer speichern",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Wohnung mit allen Inhalten als .sh3d-Datei herunterladen",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "HomePane.menuBar.accessibleName": "Menüs"
 }

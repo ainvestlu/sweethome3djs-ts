@@ -1722,5 +1722,6 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Перемещаемость",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Непрозрачные"
+  "Home3DAttributesPanel.opaqueLabel.text": "Непрозрачные",
+  "HomePane.menuBar.accessibleName": "Меню"
 }

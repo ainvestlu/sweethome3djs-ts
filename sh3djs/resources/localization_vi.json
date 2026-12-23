@@ -1711,5 +1711,6 @@
   "VideoPanel.timeLabel.mnemonic": "G",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Tính khả chuyển",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Trong suốt"
+  "Home3DAttributesPanel.opaqueLabel.text": "Trong suốt",
+  "HomePane.menuBar.accessibleName": "Menu"
 }

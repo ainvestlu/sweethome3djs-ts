@@ -1974,5 +1974,6 @@
   "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
   "UserPreferencesPanel.menusLabel.text": "Menus:",
   "UserPreferencesPanel.menusModernRadioButton.text": "Modern",
-  "UserPreferencesPanel.menusLegacyRadioButton.text": "Legacy"
+  "UserPreferencesPanel.menusLegacyRadioButton.text": "Legacy",
+  "HomePane.menuBar.accessibleName": "Menus"
 }

@@ -1708,5 +1708,6 @@
   "VideoPanel.timeLabel.mnemonic": "C",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Ruchomość",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "W",
-  "Home3DAttributesPanel.opaqueLabel.text": "Pełne"
+  "Home3DAttributesPanel.opaqueLabel.text": "Pełne",
+  "HomePane.menuBar.accessibleName": "Menu"
 }

@@ -26,5 +26,6 @@
   "HomePane.DISPLAY_HOME_FURNITURE_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Display price tax included column",
   "UserPreferencesPanel.valueAddedTaxCheckBox.text": "Use sales tax",
   "FurnitureTable.valueAddedTaxPercentageColumn": "Sales tax %",
-  "HomePane.SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Sort furniture by price tax included"
+  "HomePane.SORT_HOME_FURNITURE_BY_PRICE_VALUE_ADDED_TAX_INCLUDED.ShortDescription": "Sort furniture by price tax included",
+  "HomePane.menuBar.accessibleName": "Menus"
 }

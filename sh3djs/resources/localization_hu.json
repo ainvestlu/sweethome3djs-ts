@@ -1705,5 +1705,6 @@
   "VideoPanel.timeLabel.mnemonic": "I",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Mozgatható",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "N",
-  "Home3DAttributesPanel.opaqueLabel.text": "Átlátszatlan"
+  "Home3DAttributesPanel.opaqueLabel.text": "Átlátszatlan",
+  "HomePane.menuBar.accessibleName": "Menük"
 }

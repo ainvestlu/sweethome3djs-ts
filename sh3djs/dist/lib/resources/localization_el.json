@@ -1713,5 +1713,6 @@
   "VideoPanel.timeLabel.mnemonic": "A",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Κινητικότητα",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "P",
-  "Home3DAttributesPanel.opaqueLabel.text": "Αδιαφανής"
+  "Home3DAttributesPanel.opaqueLabel.text": "Αδιαφανής",
+  "HomePane.menuBar.accessibleName": "Μενού"
 }

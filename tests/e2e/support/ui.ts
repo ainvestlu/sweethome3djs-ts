@@ -903,9 +903,9 @@ export async function box(page: Page, selector: string): Promise<Box> {
   return found;
 }
 
-/** The menu bar's buttons. */
+/** The menu bar's buttons (each has the role `menuitem` of a menu bar's children). */
 export function menuButtons(page: Page): Locator {
-  return page.locator('#home-pane-menubar').getByRole('button');
+  return page.getByRole('menubar').getByRole('menuitem');
 }
 
 /** The popup menus that are open (the page keeps one hidden element per menu in the body: `popupMenuElements`). */
@@ -929,4 +929,61 @@ export async function openIn(browser: Browser, baseURL: string | undefined, menu
   const page = await context.newPage();
   if (prepare !== undefined) await prepare(page);
   return { page, guards: await openUi(page, { menus }) };
+}
+
+/** One row of an open menu of the bar, sub menu rows included (depth 1): a separator, or an item with what a user sees of it. */
+export type BarRow =
+  | { readonly separator: true }
+  | { readonly depth: number; readonly label: string; readonly disabled: boolean; readonly checked: boolean | null; readonly shortcut: string | null; readonly action: string | null; readonly role: string | null };
+
+/** The rows of the menu that is open, read from the page (a closed sub menu is read too: its rows are there, not shown). */
+export function barRows(page: Page): Promise<readonly BarRow[]> {
+  return openPopupMenus(page).evaluate((root) => {
+    const rows: BarRow[] = [];
+    const walk = (list: Element, depth: number): void => {
+      for (const item of Array.from(list.children)) {
+        if (item.classList.contains('back')) continue;
+        if (item.classList.contains('separator')) {
+          rows.push({ separator: true });
+          continue;
+        }
+        const labelElement = Array.from(item.children).find((child) => child.tagName === 'SPAN' && !child.classList.contains('shortcut') && !child.classList.contains('icon'));
+        const shortcutElement = item.querySelector(':scope > .shortcut');
+        const checked = item.getAttribute('aria-checked');
+        rows.push({
+          depth,
+          label: labelElement?.textContent ?? '',
+          disabled: item.getAttribute('aria-disabled') === 'true',
+          checked: checked === null ? null : checked === 'true',
+          shortcut: shortcutElement?.textContent ?? null,
+          action: item.getAttribute('data-action'),
+          role: item.getAttribute('role'),
+        });
+        const sub = item.querySelector(':scope > ul.items');
+        if (sub !== null) walk(sub, depth + 1);
+      }
+    };
+    const list = root.querySelector('ul.items');
+    if (list === null) throw new Error('the open menu has no list');
+    walk(list, 0);
+    return rows;
+  });
+}
+
+/** Opens the menu `name` of the bar with a click and returns its rows (the menu stays open). */
+export async function openBarMenu(page: Page, name: string): Promise<readonly BarRow[]> {
+  await menuButtons(page).filter({ hasText: exact(name) }).click();
+  await expect(openPopupMenus(page)).toHaveCount(1);
+  return barRows(page);
+}
+
+/** A row as one line: `> ` per level of depth, the label, `  <shortcut>`, ` [x]` for a marked item; a separator is `-`. */
+export function rowText(row: BarRow): string {
+  if ('separator' in row) return '-';
+  return `${'> '.repeat(row.depth)}${row.label}${row.shortcut === null ? '' : `  ${row.shortcut}`}${row.checked === true ? ' [x]' : ''}`;
+}
+
+/** The item of the open menu whose label is exactly `label` (the first one of the menu: a sub menu's item can share a label). */
+export function barItem(page: Page, label: string): Locator {
+  return openPopupMenus(page).locator('li.item > span:not(.shortcut):not(.icon)').filter({ hasText: exact(label) }).first().locator('xpath=..');
 }

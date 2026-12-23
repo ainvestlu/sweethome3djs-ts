@@ -1688,5 +1688,6 @@
   "VideoPanel.timeLabel.mnemonic": "S",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Pohyblivost",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Neprůhledné"
+  "Home3DAttributesPanel.opaqueLabel.text": "Neprůhledné",
+  "HomePane.menuBar.accessibleName": "Nabídky"
 }

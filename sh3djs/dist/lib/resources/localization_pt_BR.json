@@ -1753,5 +1753,6 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Móvel",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Opaco"
+  "Home3DAttributesPanel.opaqueLabel.text": "Opaco",
+  "HomePane.menuBar.accessibleName": "Menus"
 }

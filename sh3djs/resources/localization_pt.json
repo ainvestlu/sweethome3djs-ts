@@ -1780,5 +1780,6 @@
   "HomePane.OPEN_FROM_COMPUTER.SmallIcon": "resources/actions/document-open.svg",
   "HomePane.SAVE_TO_COMPUTER.Name": "Gravar no computador",
   "HomePane.SAVE_TO_COMPUTER.ShortDescription": "Transferir a casa como ficheiro .sh3d com todo o seu conteúdo",
-  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg"
+  "HomePane.SAVE_TO_COMPUTER.SmallIcon": "resources/actions/document-save-and-compress.svg",
+  "HomePane.menuBar.accessibleName": "Menus"
 }

@@ -1749,5 +1749,6 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "可動性(M)",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "不透過"
+  "Home3DAttributesPanel.opaqueLabel.text": "不透過",
+  "HomePane.menuBar.accessibleName": "メニュー"
 }

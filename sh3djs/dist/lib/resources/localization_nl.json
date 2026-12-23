@@ -1725,5 +1725,6 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Beweegbaar",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "D",
-  "Home3DAttributesPanel.opaqueLabel.text": "Ondoorzichtig"
+  "Home3DAttributesPanel.opaqueLabel.text": "Ondoorzichtig",
+  "HomePane.menuBar.accessibleName": "Menu's"
 }

@@ -794,7 +794,12 @@ HomePane.prototype.addFocusListener = function() {
 HomePane.prototype.addActionToMenu = function(actionType, menuBuilder) {
   var action = this.getAction(actionType);
   if (action != null && action.getValue(AbstractAction.NAME) != null) {
+    var itemCount = menuBuilder.items.length;
     menuBuilder.addMenuItem(action);
+    if (menuBuilder.menuBar && menuBuilder.items.length > itemCount) {
+      // The menu bar names the action of each item (the attribute data-action of the item)
+      menuBuilder.items[itemCount].actionName = typeof actionType == "number" ? HomeView.ActionType[actionType] : String(actionType);
+    }
   }
 }
 
@@ -1513,6 +1518,8 @@ HomePane.prototype.layoutChanged = function() {
  * Creates the menu bar of the Modern menu mode: six buttons (File, Edit, Furniture, Plan, 3D view, Help) in <code>#home-pane-menubar</code>, above
  * the tool bar, each opening a popup menu built from the same actions as the tool bar and the right-click menus. Does nothing when the bar exists
  * already, when the page has no bar element, or in the touch layout (where the application menu button is the one entry point).
+ * The buttons are in the tab order; Enter, Space and the down arrow open a menu on its first item (the up arrow on its last), the left and right arrows
+ * go to the previous and next menu, Escape closes the menu and gives the focus back to its button (<code>JSPopupMenu</code> keyboard handling).
  * @param {Home} home
  * @param {UserPreferences} preferences
  * @param {HomeController} controller
@@ -1528,34 +1535,50 @@ HomePane.prototype.createMenuBar = function(home, preferences, controller) {
   var menuTypes = [MenuActionType.FILE_MENU, MenuActionType.EDIT_MENU, MenuActionType.FURNITURE_MENU, 
                    MenuActionType.PLAN_MENU, MenuActionType.VIEW_3D_MENU, MenuActionType.HELP_MENU];
   this.menuBarMenus = [];
-  var openMenu = function(menu) {
+  menuBar.setAttribute("aria-label", preferences.getLocalizedString("HomePane", "menuBar.accessibleName"));
+  // Opens a menu (the one that is open closes), at the bottom left of its button; with the keyboard, on one of its items
+  var openMenu = function(menu, focusItem) {
       var buttonRect = menu.button.getBoundingClientRect();
-      var contextMenuEvent = new MouseEvent("contextmenu", 
-          {bubbles: true, cancelable: true, clientX: buttonRect.left, clientY: buttonRect.bottom});
-      menu.button.dispatchEvent(contextMenuEvent);
+      menu.popupMenu.show(menu.button, buttonRect.left, buttonRect.bottom);
       menu.button.classList.add("open");
       menu.button.setAttribute("aria-expanded", "true");
+      if (focusItem !== undefined) {
+        menu.popupMenu.focusItem(focusItem == "last");
+      }
     };
-  menuTypes.forEach(function(menuType) {
+  // The menu next to the one at <code>index</code> (-1 the previous, 1 the next), the bar being a ring
+  var neighbour = function(index, direction) {
+      return homePane.menuBarMenus[(index + direction + homePane.menuBarMenus.length) % homePane.menuBarMenus.length];
+    };
+  menuTypes.forEach(function(menuType, index) {
       var button = document.createElement("button");
       button.type = "button";
       button.classList.add("menubar-button");
       button.textContent = homePane.getMenuAction(menuType).getValue(AbstractAction.NAME);
+      button.setAttribute("role", "menuitem");
       button.setAttribute("aria-haspopup", "menu");
       button.setAttribute("aria-expanded", "false");
       var menu = {button: button};
       menu.popupMenu = new JSPopupMenu(preferences, button, 
           function(builder) {
             homePane.buildMenuBarMenu(menuType, home, controller, builder);
+          }, 
+          {
+            menuBar: true,
+            // The menu closes in several ways (Escape, a click outside, an item, another menu): its button follows, and gets the focus back
+            // when the focus was in the menu
+            onClose: function(focusInside) {
+              menu.openedByPointer = false;
+              button.classList.remove("open");
+              button.setAttribute("aria-expanded", "false");
+              if (focusInside) {
+                button.focus();
+              }
+            },
+            onHorizontalKey: function(direction) {
+              openMenu(neighbour(index, direction), "first");
+            }
           });
-      // The menu closes in several ways (Escape, a click outside, an item, another menu): its button follows
-      var close = menu.popupMenu.close;
-      menu.popupMenu.close = function() {
-          close.call(menu.popupMenu);
-          menu.openedByPointer = false;
-          button.classList.remove("open");
-          button.setAttribute("aria-expanded", "false");
-        };
       // The click is handled here alone: the page's click closer would close the menu just opened
       button.addEventListener("click", function(ev) {
           ev.stopPropagation();
@@ -1565,7 +1588,29 @@ HomePane.prototype.createMenuBar = function(home, preferences, controller) {
           } else if (JSPopupMenu.current === menu.popupMenu) {
             JSPopupMenu.closeOpenedMenu();
           } else {
-            openMenu(menu);
+            // A click made by the keyboard (Enter, Space) has no detail: it opens the menu on its first item
+            openMenu(menu, ev.detail === 0 ? "first" : undefined);
+          }
+        });
+      button.addEventListener("keydown", function(ev) {
+          if (ev.altKey || ev.ctrlKey || ev.metaKey) {
+            return;
+          }
+          var handled = true;
+          if (ev.key == "ArrowDown") {
+            openMenu(menu, "first");
+          } else if (ev.key == "ArrowUp") {
+            openMenu(menu, "last");
+          } else if (ev.key == "ArrowRight") {
+            neighbour(index, 1).button.focus();
+          } else if (ev.key == "ArrowLeft") {
+            neighbour(index, -1).button.focus();
+          } else {
+            handled = false;
+          }
+          if (handled) {
+            ev.preventDefault();
+            ev.stopPropagation();
           }
         });
       // While a menu of the bar is open, pointing at another button opens that one
@@ -1604,12 +1649,15 @@ HomePane.prototype.removeMenuBar = function() {
     menuBar.removeChild(menu.button);
   }
   this.menuBarMenus = null;
+  menuBar.removeAttribute("aria-label");
   menuBar.parentElement.classList.remove("menubar-on");
 }
 
 /**
- * Builds the items of one menu of the menu bar, from the actions of the tool bar and of the right-click menus. An action the page does not
- * have, or that is disabled, is not drawn (as in the right-click menus).
+ * Builds the items of one menu of the menu bar, from the actions of the tool bar and of the right-click menus, placed as the menus of
+ * desktop Sweet Home 3D place them (<code>HomePane.java</code>, <code>createMenuBar</code>) for the actions this page has: every action of the 
+ * tool bar and of the four right-click menus is in exactly one menu (docs/UI-INVENTORY.md, "Menu bar"). The items of a disabled action are 
+ * drawn greyed and do nothing; an action the page does not have is not drawn.
  * @param {HomePane.MenuActionType} menuType
  * @param {Home} home
  * @param {HomeController} controller
@@ -1622,67 +1670,96 @@ HomePane.prototype.buildMenuBarMenu = function(menuType, home, controller, build
   var add = function(actionType) {
       homePane.addActionToMenu(actionType, builder);
     };
+  var addAll = function(actionTypes) {
+      actionTypes.forEach(add);
+    };
+  // One item for two actions of which one stands for the other (Import / Modify the background image, Hide / Show it): 
+  // the first, unless it is disabled and the second is not
+  var addOneOf = function(first, second) {
+      var firstAction = homePane.getAction(first);
+      var secondAction = homePane.getAction(second);
+      add(firstAction != null && (firstAction.isEnabled() || secondAction == null || !secondAction.isEnabled()) ? first : second);
+    };
   switch (menuType) {
     case HomePane.MenuActionType.FILE_MENU:
-      [ActionType.NEW_HOME, ActionType.OPEN, ActionType.SAVE, ActionType.SAVE_AS].forEach(add);
+      addAll([ActionType.NEW_HOME, ActionType.OPEN, "OPEN_FROM_COMPUTER"]);
       builder.addSeparator();
-      ["OPEN_FROM_COMPUTER", "SAVE_TO_COMPUTER", ActionType.IMPORT_TEXTURE, ActionType.IMPORT_FURNITURE, ActionType.EXPORT_TO_CSV].forEach(add);
+      addAll([ActionType.SAVE, ActionType.SAVE_AS, "SAVE_TO_COMPUTER"]);
       builder.addSeparator();
       add(ActionType.PREFERENCES);
       break;
     case HomePane.MenuActionType.EDIT_MENU:
-      [ActionType.UNDO, ActionType.REDO].forEach(add);
+      addAll([ActionType.UNDO, ActionType.REDO]);
       builder.addSeparator();
-      [ActionType.CUT, ActionType.COPY, ActionType.PASTE, ActionType.PASTE_TO_GROUP, ActionType.PASTE_STYLE, ActionType.DELETE_SELECTION].forEach(add);
+      addAll([ActionType.CUT, ActionType.COPY, ActionType.PASTE, ActionType.PASTE_TO_GROUP, ActionType.PASTE_STYLE]);
       builder.addSeparator();
-      [ActionType.SELECT_ALL, ActionType.SELECT_ALL_AT_ALL_LEVELS].forEach(add);
-      builder.addSeparator();
-      [ActionType.FLIP_HORIZONTALLY, ActionType.FLIP_VERTICALLY].forEach(add);
+      addAll([ActionType.DELETE_SELECTION, ActionType.SELECT_ALL, ActionType.SELECT_ALL_AT_ALL_LEVELS]);
       break;
     case HomePane.MenuActionType.FURNITURE_MENU:
-      [ActionType.ADD_HOME_FURNITURE, ActionType.ADD_FURNITURE_TO_GROUP, ActionType.MODIFY_FURNITURE, 
-       ActionType.GROUP_FURNITURE, ActionType.UNGROUP_FURNITURE].forEach(add);
+      addAll([ActionType.ADD_HOME_FURNITURE, ActionType.ADD_FURNITURE_TO_GROUP, ActionType.MODIFY_FURNITURE, 
+              ActionType.GROUP_FURNITURE, ActionType.UNGROUP_FURNITURE]);
+      builder.addSeparator();
       this.createAlignOrDistributeMenu(builder);
       add(ActionType.RESET_FURNITURE_ELEVATION);
+      builder.addSeparator();
+      addAll([ActionType.IMPORT_FURNITURE, ActionType.IMPORT_TEXTURE]);
+      builder.addSeparator();
       this.createFurnitureSortMenu(home, builder);
       this.createFurnitureDisplayPropertyMenu(home, builder);
       builder.addSeparator();
-      add("MODIFY_CATALOG_FURNITURE");
-      add("IMPORT_FURNITURE_TO_CATALOG");
+      add(ActionType.EXPORT_TO_CSV);
+      builder.addSeparator();
+      // The two actions of the catalogue's right-click menu
+      addAll(["MODIFY_CATALOG_FURNITURE", "IMPORT_FURNITURE_TO_CATALOG"]);
       break;
     case HomePane.MenuActionType.PLAN_MENU:
-      [ActionType.SELECT, ActionType.PAN, ActionType.CREATE_WALLS, ActionType.CREATE_ROOMS, ActionType.CREATE_POLYLINES, 
-       ActionType.CREATE_DIMENSION_LINES, ActionType.CREATE_LABELS].forEach(add);
+      addAll([ActionType.SELECT, ActionType.PAN, ActionType.CREATE_WALLS, ActionType.CREATE_ROOMS, ActionType.CREATE_POLYLINES, 
+              ActionType.CREATE_DIMENSION_LINES, ActionType.CREATE_LABELS]);
       builder.addSeparator();
-      [ActionType.MODIFY_COMPASS, ActionType.MODIFY_WALL, ActionType.JOIN_WALLS, ActionType.REVERSE_WALL_DIRECTION, ActionType.SPLIT_WALL,
-       ActionType.MODIFY_ROOM, ActionType.MODIFY_POLYLINE, ActionType.MODIFY_DIMENSION_LINE, ActionType.MODIFY_LABEL].forEach(add);
+      add(this.preferences.isMagnetismEnabled() ? ActionType.DISABLE_MAGNETISM : ActionType.ENABLE_MAGNETISM);
+      add(home.isBasePlanLocked() ? ActionType.UNLOCK_BASE_PLAN : ActionType.LOCK_BASE_PLAN);
+      addAll([ActionType.FLIP_HORIZONTALLY, ActionType.FLIP_VERTICALLY]);
       builder.addSeparator();
-      [ActionType.INCREASE_TEXT_SIZE, ActionType.DECREASE_TEXT_SIZE, ActionType.TOGGLE_BOLD_STYLE, ActionType.TOGGLE_ITALIC_STYLE].forEach(add);
+      addAll([ActionType.MODIFY_COMPASS, ActionType.MODIFY_WALL, ActionType.JOIN_WALLS, ActionType.REVERSE_WALL_DIRECTION, ActionType.SPLIT_WALL,
+              ActionType.MODIFY_ROOM, ActionType.MODIFY_POLYLINE, ActionType.MODIFY_DIMENSION_LINE, ActionType.MODIFY_LABEL]);
+      builder.addSubMenu(this.getMenuAction(HomePane.MenuActionType.MODIFY_TEXT_STYLE), function(builder) {
+          homePane.addActionToMenu(ActionType.INCREASE_TEXT_SIZE, builder);
+          homePane.addActionToMenu(ActionType.DECREASE_TEXT_SIZE, builder);
+          // Bold and italic are on or off: check boxes, marked as the tool bar's buttons are
+          [ActionType.TOGGLE_BOLD_STYLE, ActionType.TOGGLE_ITALIC_STYLE].forEach(function(actionType) {
+              var itemCount = builder.items.length;
+              homePane.addActionToMenu(actionType, builder);
+              if (builder.items.length > itemCount) {
+                builder.items[itemCount].mode = "checkbox";
+                builder.items[itemCount].selected = homePane.getAction(actionType).getValue(AbstractAction.SELECTED_KEY) === true;
+              }
+            });
+        });
       builder.addSeparator();
-      [ActionType.IMPORT_BACKGROUND_IMAGE, ActionType.MODIFY_BACKGROUND_IMAGE, ActionType.HIDE_BACKGROUND_IMAGE, 
-       ActionType.SHOW_BACKGROUND_IMAGE, ActionType.DELETE_BACKGROUND_IMAGE].forEach(add);
+      addOneOf(ActionType.IMPORT_BACKGROUND_IMAGE, ActionType.MODIFY_BACKGROUND_IMAGE);
+      addOneOf(ActionType.HIDE_BACKGROUND_IMAGE, ActionType.SHOW_BACKGROUND_IMAGE);
+      add(ActionType.DELETE_BACKGROUND_IMAGE);
       builder.addSeparator();
-      [ActionType.ADD_LEVEL, ActionType.ADD_LEVEL_AT_SAME_ELEVATION, ActionType.MODIFY_LEVEL, ActionType.DELETE_LEVEL].forEach(add);
+      addAll([ActionType.ADD_LEVEL, ActionType.ADD_LEVEL_AT_SAME_ELEVATION, ActionType.MODIFY_LEVEL, ActionType.DELETE_LEVEL]);
       builder.addSeparator();
-      [ActionType.ZOOM_IN, ActionType.ZOOM_OUT].forEach(add);
+      addAll([ActionType.ZOOM_IN, ActionType.ZOOM_OUT]);
       break;
     case HomePane.MenuActionType.VIEW_3D_MENU:
-      [ActionType.VIEW_FROM_TOP, ActionType.VIEW_FROM_OBSERVER, ActionType.MODIFY_OBSERVER, ActionType.STORE_POINT_OF_VIEW].forEach(add);
-      var storedCameras = home.getStoredCameras();
+      addAll([ActionType.VIEW_FROM_TOP, ActionType.VIEW_FROM_OBSERVER, ActionType.MODIFY_OBSERVER, ActionType.STORE_POINT_OF_VIEW]);
       var goToPointOfViewAction = this.getMenuAction(HomePane.MenuActionType.GO_TO_POINT_OF_VIEW);
-      if (storedCameras.length > 0 && goToPointOfViewAction.getValue(AbstractAction.NAME) != null) {
+      if (goToPointOfViewAction.getValue(AbstractAction.NAME) != null) {
         builder.addSubMenu(goToPointOfViewAction, 
             function(builder) {
-              storedCameras.forEach(function(camera) {
+              home.getStoredCameras().forEach(function(camera) {
                   builder.addMenuItem(camera.getName(), function() { 
                       controller.getHomeController3D().goToCamera(camera);
                     });
                 });
             });
-        add(ActionType.DELETE_POINTS_OF_VIEW);
       }
+      add(ActionType.DELETE_POINTS_OF_VIEW);
       builder.addSeparator();
-      [ActionType.DISPLAY_ALL_LEVELS, ActionType.DISPLAY_SELECTED_LEVEL, ActionType.MODIFY_3D_ATTRIBUTES].forEach(add);
+      addAll([ActionType.DISPLAY_ALL_LEVELS, ActionType.DISPLAY_SELECTED_LEVEL, ActionType.MODIFY_3D_ATTRIBUTES]);
       break;
     case HomePane.MenuActionType.HELP_MENU:
       add(ActionType.ABOUT);

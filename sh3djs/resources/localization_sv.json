@@ -1745,5 +1745,6 @@
   "VideoPanel.timeLabel.mnemonic": "T",
   "HomePane.DISPLAY_HOME_FURNITURE_MOVABLE.Name": "Flyttbar",
   "HomePane.VIEW_3D_MENU.MnemonicKey": "V",
-  "Home3DAttributesPanel.opaqueLabel.text": "Ogenomskinliga"
+  "Home3DAttributesPanel.opaqueLabel.text": "Ogenomskinliga",
+  "HomePane.menuBar.accessibleName": "Menyer"
 }
