@@ -281,3 +281,11 @@ test('the labels\' plate and ink are the Weatherglass tokens --wg-chrome and --w
   assert.equal(ShadowLinesModel.TEXT_COLOR.toString(16).padStart(6, '0'), token('wg-text'));
   assert.equal(ShadowLinesModel.OUTLINE_COLOR, ShadowLinesModel.PLATE_COLOR);
 });
+
+test('solarNoon with no meridian crossing within 2 minutes of the highest sun (the sun at the zenith, whose azimuth does not move) keeps the highest sun', () => {
+  const real = compassAt(49.6, 6.13, 'Europe/Luxembourg');
+  const frozen = { getLongitude: () => real.getLongitude(), getSunElevation: (t) => real.getSunElevation(t), getSunAzimuth: () => Math.PI };
+  const got = ShadowLinesModel.solarNoon(frozen, 2026, 5, 21);
+  const want = ShadowLinesModel.solarNoon(real, 2026, 5, 21);
+  assert.ok(Math.abs(got - want) <= 30000, `${got} against ${want}`);
+});

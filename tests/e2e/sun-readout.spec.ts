@@ -145,13 +145,30 @@ test('the shadow lines box switches the home\'s lines (saved with the home), and
   await panel(false);
   await expect(detail).toBeVisible();
   const rows = detail.locator('.lighting-bar-shadow-line');
-  await expect(rows).toHaveCount(3);
-  await expect(rows.nth(0)).toHaveText(/^Summer 13:3\d · sun 63\.8° · az 18[01]\.\d° · profile 63\.8° · 0 % shaded$/);
-  await expect(rows.nth(1)).toHaveText(/^Winter 12:3\d · sun 17\.0° · az 18[01]\.\d° · profile 17\.0° · 0 % shaded$/);
-  await expect(rows.nth(2)).toContainText('window piece itself');
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(0)).toHaveText(/^faces \d+\.\d° · outside: (front|back) of the piece$/);
+  await expect(rows.nth(1)).toHaveText(/^Summer 13:3\d · sun 63\.8° · az 18[01]\.\d° · profile 63\.8° · 0 % shaded$/);
+  await expect(rows.nth(2)).toHaveText(/^Winter 12:3\d · sun 17\.0° · az 18[01]\.\d° · profile 17\.0° · 0 % shaded$/);
+  await expect(rows.nth(3)).toContainText('window piece itself');
   await page.evaluate(() => { const home = Reflect.get(window, 'application').getHomes()[0]; home.setSelectedItems([]); });
   await expect(detail).toBeHidden();
   await panel(true);
   await box.uncheck();
   expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getProperty('sweethome3djs-ts.shadow-lines'))).toBeNull();
+});
+
+test('the readout is no live region (a slider would be announced many times a second), and on a short 3D pane (800 x 600) the location panel scrolls instead of being clipped', async () => {
+  await panel(true);
+  const readoutElement = page.locator('.lighting-bar-sun-readout');
+  await expect(readoutElement).toHaveAttribute('aria-live', 'off');
+  await expect(readoutElement).toHaveAttribute('role', 'presentation');
+  await page.setViewportSize({ width: 800, height: 600 });
+  const box = await page.locator('.lighting-bar-location-panel').boundingBox();
+  const view = await page.locator('#home-3D-view').boundingBox();
+  if (box === null || view === null) throw new Error('no box');
+  expect(box.y, 'the top of the panel is inside the page').toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height, 'and its bottom does not pass the bar').toBeLessThanOrEqual(600);
+  const scrolls = await page.locator('.lighting-bar-location-panel').evaluate((element) => ({ overflow: getComputedStyle(element).overflowY, fits: element.scrollHeight <= element.clientHeight + 1 || element.scrollHeight > element.clientHeight }));
+  expect(scrolls.overflow).toBe('auto');
+  await page.setViewportSize({ width: 1280, height: 800 });
 });

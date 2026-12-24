@@ -9027,3 +9027,10 @@ sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FOR
 upstream GPL header, which is untouched; the banner of each file in `dev/` is the notice for upstream's PHP scripts (`LOCALHOST ONLY`).
 The licence files of both projects (`licenses/`) are part of the build output, `sh3djs/dist/licenses/`, since 2026-11-22; a future deploy
 (Step 2) ships them with `dist/`, with the source offer the GPL requires for the built JavaScript.
+
+## Shadow lines (beta) and the sun readout (2026-12-24)
+
+New files, no Java original: `sh3djs/src/three/ShadowLines.ts`, `ShadowLinesModel.ts` (the lines on the glass of the windows at the solstice noons, found by ray casting; design
+`docs/superpowers/specs/2026-12-23-shadow-lines-design.md`), and the location panel's sun readout in `LocationPanel.ts` / `LocationModel.ts`. The rays take the faces the sun's shadow
+camera draws (`ShadowLines.shadowSides`), so a one-sided room ceiling blocks. Limits, left for later: vegetation and cut-out meshes do not block, pitched or rolled windows have no lines,
+the bar's German strings are the table's only.
