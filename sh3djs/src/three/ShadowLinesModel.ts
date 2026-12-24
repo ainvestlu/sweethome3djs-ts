@@ -43,9 +43,11 @@ namespace ShadowLinesModel {
     /** Chooses the outside of the window <code>id</code> ("front" or "back"), or the automatic one (null); the home is modified when it changed. */
     export function setOutside(home: Home, id: string, side: "front" | "back" | null): void {
         const text = home.getProperty(OUTSIDE);
-        const kept = (text != null ? text.split(",") : []).filter((entry: string): boolean => entry.split("=")[0] !== id && entry.indexOf("=") > 0);
+        const entries = (text != null ? text.split(",") : []).filter((entry: string): boolean => entry.indexOf("=") > 0);
+        const at = entries.map((entry: string): string => entry.split("=")[0]).indexOf(id);
+        const kept = entries.filter((entry: string, i: number): boolean => i !== at || side != null);
         if (side != null) {
-            kept.push(id + "=" + side);
+            kept.splice(at >= 0 ? at : kept.length, at >= 0 ? 1 : 0, id + "=" + side);
         }
         const value = kept.length > 0 ? kept.join(",") : null;
         if (value !== text) {

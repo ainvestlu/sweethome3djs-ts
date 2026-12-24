@@ -265,7 +265,7 @@ class ShadowLines {
      * of the level: when exactly one side of the wall (looked at beyond the wall's thickness) is in a room, the other is the outside; when both are, the one with a displayed ceiling is
      * the inside (a terrace has none), if only one has. Else the geometry: from three heights of the glass a fan of {@link ShadowLines.FAN} horizontal rays across +-60 degrees goes each
      * way, with one ray tilted 30 degrees up, against the casters (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board);
-     * a ray escapes when it meets nothing within {@link ShadowLines.SIDE_REACH} cm, and the side where more rays escape is the outside. When nothing tells them apart the back is the outside.
+     * a ray escapes when it meets nothing within {@link ShadowLines.SIDE_REACH} cm. A side where at most a third of the horizontal rays escape is walled in; when exactly one is, it is the inside; when both are, the side where more rays (the tilted one included) escape is the outside. Otherwise the back is the outside.
      */
     private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[]): number {
         const chosen = ShadowLinesModel.outsideOf(this.home, piece.getId());
@@ -294,8 +294,9 @@ class ShadowLines {
         raycaster.near = ShadowLines.SIDE_NEAR;
         raycaster.far = ShadowLines.SIDE_REACH;
         const hits: ThreeTypes.Intersection[] = [];
-        const escapes = (side: number): number => {
+        const escapes = (side: number): number[] => {
             let count = 0;
+            let up = 0;
             const rays: number[][] = [];
             for (const height of heights) {
                 for (let i = 0; i < ShadowLines.FAN; i++) {
@@ -317,13 +318,23 @@ class ShadowLines {
                     others[k].entry.mesh.raycast(raycaster, hits);
                     hit = hits.length > 0;
                 }
-                count += hit ? 0 : 1;
+                if (!hit) {
+                    count += ray[2] === 0 ? 1 : 0;
+                    up += ray[2] === 0 ? 0 : 1;
+                }
             }
-            return count;
+            return [count, up];
         };
         const ahead = escapes(1);
         const behind = escapes(-1);
-        return ahead > behind ? 1 : -1;
+        // a side is walled in when at most a third of its horizontal rays escape; only a walled-in side can be the inside (a lone overhang or slat outside never turns the window round)
+        const walledAhead = ahead[0] * 3 <= heights.length * ShadowLines.FAN;
+        const walledBehind = behind[0] * 3 <= heights.length * ShadowLines.FAN;
+        if (walledAhead !== walledBehind) {
+            return walledAhead ? -1 : 1;
+        }
+        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside
+        return walledAhead && ahead[0] + ahead[1] > behind[0] + behind[1] ? 1 : -1;
     }
 
     /** Returns the two seasons' lines of the window <code>piece</code> of glass <code>frame</code>, against <code>casters</code>. */

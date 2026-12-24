@@ -602,6 +602,36 @@ test('openingOf cuts the glass by the window\'s own wall only: a parapet or anot
   assert.equal(ShadowLines.wallOf(piece, [new Wall(1, 1, 1, 1, 4, 250)]) != null, true, 'a wall of no length is a point');
 });
 
+test('the owner\'s choice of the outside overrides the geometry and says so; a slat in mid-glass is a band of its own (two faint marks, a label), not the line; the line stays at the head', () => {
+  const { lines, home, piece, scene, entries, host } = formula({ overhang: false });
+  for (const [y0, y1] of [[190, 193], [140, 143]]) {
+    const slat = boxMesh([-300, y0, -3], [300, y1, 95]);
+    scene.add(slat);
+    entries.push({ mesh: slat, item: null });
+  }
+  lines.compute();
+  const winter = lines.getResults()[0].seasons[1];
+  assert.ok(winter.columns.every((c) => c.height === 100 && c.bands.length === 2), 'the line stays at the head, two bands');
+  assert.ok(winter.columns[0].bands[0][0] > winter.columns[0].bands[1][0], 'the highest first');
+  assert.ok(host.labelled.some((l) => l[0] === 'Winter: shade band'), host.labelled.join('|'));
+  // the ribbons of a season: the line (outline and colour) and two edges for each of the two bands
+  assert.equal(names(lines.group).filter((n) => n === 'shadow-lines-ribbon').length >= 6 + 2, true);
+  // the choice: the front is the outside whatever the geometry (the back by default), kept per piece, the lines asked again by the home's property
+  assert.equal(lines.getResults()[0].frame.side, -1);
+  assert.equal(lines.getResults()[0].manual, false);
+  ShadowLinesModel.setOutside(home, piece.getId(), 'front');
+  lines.invalidate();
+  lines.compute();
+  assert.equal(lines.getResults()[0].frame.side, 1);
+  assert.equal(lines.getResults()[0].manual, true);
+  assert.match(lines.getResults()[0].notes[0], /outside: front of the piece \(set by hand\)$/);
+  ShadowLinesModel.setOutside(home, piece.getId(), 'back');
+  lines.invalidate();
+  lines.compute();
+  assert.equal(lines.getResults()[0].frame.side, -1);
+  assert.match(lines.getResults()[0].notes[0], /\(set by hand\)$/);
+});
+
 test('a window that is tilted (pitch or roll) gets no lines, and says why; the group that holds a window shows it', () => {
   const { lines, piece, home } = formula();
   piece.isHorizontallyRotatable = () => true;

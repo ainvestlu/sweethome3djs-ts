@@ -308,7 +308,7 @@ test('the outside chosen by hand: a home property "id=front,id=back", per window
   ShadowLinesModel.setOutside(home, 'a', 'front');
   assert.equal(home.isModified(), false, 'the same choice changes nothing');
   ShadowLinesModel.setOutside(home, 'a', 'back');
-  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'b=back,a=back');
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'a=back,b=back', 'a choice changed keeps its place');
   ShadowLinesModel.setOutside(home, 'a', null);
   ShadowLinesModel.setOutside(home, 'b', null);
   assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), null, 'the last choice dropped: no property');

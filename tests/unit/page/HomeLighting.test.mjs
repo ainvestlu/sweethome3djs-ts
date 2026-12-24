@@ -2034,8 +2034,16 @@ test('shadow lines (beta): off by default and nothing built; the home\'s switch 
     kit.materials.getChanges = () => counted++;
     kit.render();
     assert.equal(lines.isPending(), true, 'the materials changed');
+    // the outside of a window chosen: the lines are asked again, a frame too
+    lines.compute();
+    assert.equal(lines.isPending(), false);
+    const before = kit.told.count;
+    ShadowLinesModel.setOutside(kit.home, 'w1', 'front');
+    assert.equal(lines.isPending(), true, 'the choice of the outside asks the lines again');
+    assert.ok(kit.told.count > before);
     // switched off: freed, out of the scene
     ShadowLinesModel.setOn(kit.home, false);
+    ShadowLinesModel.setOutside(kit.home, 'w1', null);
     assert.equal(kit.lighting.getShadowLines(), null);
     assert.equal(sceneLines().length, 0);
     ShadowLinesModel.setOn(kit.home, false);
