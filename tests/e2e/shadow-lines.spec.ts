@@ -278,6 +278,40 @@ test('the switch: off, nothing is built; on, a group of ribbons and labels is in
   expect(await state()).toEqual(off);
 });
 
+test('three windows of one model share their pooled glass material: the switch on and then off leaves its side as it was (the side fan makes it double-sided only while it computes)', async () => {
+  await reset(page);
+  await page.evaluate(`ShadowLinesModel.setOn(window.application.getHomes()[0], false)`);
+  await setSkyClock(page, '2026-06-21T12:00', LUX);
+  await build(page, `home.setSelectedLevel(level(0));
+    for (const x of [300, 600, 900]) {
+      const win = new HomeDoorOrWindow(pieces.find((p) => p.getName() === 'Window'));
+      win.setX(x); win.setY(400); win.setAngle(Math.PI); win.setWidth(150); win.setElevation(0); win.setHeight(${PIECE_HEIGHT});
+      home.addPieceOfFurniture(win);
+    }`);
+  /** The pooled glass materials of the windows' panes (transparent, no shadow cast), each with the number of meshes that use it, and its side. */
+  const glass = (): Promise<{ side: number; meshes: number }[]> => page.evaluate(`(() => {
+    const found = new Map();
+    ${VIEW}.lighting.threeScene.scene.traverse((o) => {
+      let own = false;
+      for (let p = o; p !== null; p = p.parent) own = own || p.name === 'shadow-lines';
+      if (!o.isMesh || o.castShadow || own) return;
+      for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+        if (m.transparent) { const e = found.get(m.id) || { id: m.id, side: m.side, meshes: 0 }; e.meshes++; found.set(m.id, e); }
+      }
+    });
+    return Array.from(found.values()).map((e) => ({ side: e.side, meshes: e.meshes }));
+  })()`);
+  const before = await glass();
+  expect(before.some((m) => m.meshes >= 2), 'a glass material is shared by the panes of the windows').toBe(true);
+  await page.evaluate(`ShadowLinesModel.setOn(window.application.getHomes()[0], true)`);
+  const result = await lines(3, 2);
+  expect(result.count).toBe(3);
+  expect(await glass(), 'on: the sides are those of before').toEqual(before);
+  await page.evaluate(`ShadowLinesModel.setOn(window.application.getHomes()[0], false)`);
+  await page.evaluate(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))`);
+  expect(await glass(), 'off again: the same').toEqual(before);
+});
+
 test('12 windows are computed in under 300 ms (the time of the last computation is read from the lines)', async () => {
   await reset(page);
   await setSkyClock(page, '2026-06-21T12:00', LUX);

@@ -609,6 +609,23 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   assert.match(chosen.lines.getResults()[0].notes[0], /^faces 0\.0.* outside: front of the piece$/);
 });
 
+test('the other windows\' glass is made double-sided for the side fan and put back: panes and windows sharing one pooled material end as they were', () => {
+  for (const count of [1, 2, 3]) {
+    const { lines, home, scene, entries } = formula({ overhang: false });
+    const shared = new Three.MeshBasicMaterial({ transparent: true });
+    shared.side = Three.FrontSide;
+    for (let i = 0; i < count; i++) {
+      const other = windowAt(home, 0, -240 - 20 * i, Math.PI);
+      const pane = boxMesh([-100, 100, -236 - 20 * i], [100, 200, -235 - 20 * i], { cast: false, transparent: true });
+      pane.material = shared;
+      scene.add(pane);
+      entries.push({ mesh: pane, item: other });
+    }
+    lines.compute();
+    assert.equal(shared.side, Three.FrontSide, count + ' pane(s) sharing one material: front side after the compute');
+  }
+});
+
 test('openingOf cuts the glass by the window\'s own wall only: a parapet or another wall 150 cm in front does not shrink it; a wall that holds the piece is found within half its thickness', () => {
   const { piece, home } = formula({ overhang: false });
   const wall = new Wall(0, 10, 100, 10, 17, 250);

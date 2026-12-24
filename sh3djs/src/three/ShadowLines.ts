@@ -336,10 +336,15 @@ class ShadowLines {
             return [count, up];
         };
         const sides: {material: ThreeTypes.Material; side: ThreeTypes.Side}[] = [];
+        // the pool shares one glass material between panes and windows: save each material once, or the second save would record DoubleSide and keep it
+        const seenGlass: {[id: number]: boolean} = {};
         for (const mesh of foreign) {
             for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
-                sides.push({material: material, side: material.side});
-                material.side = Three.DoubleSide;
+                if (seenGlass[material.id] !== true) {
+                    seenGlass[material.id] = true;
+                    sides.push({material: material, side: material.side});
+                    material.side = Three.DoubleSide;
+                }
             }
         }
         let ahead: number[];
@@ -348,8 +353,8 @@ class ShadowLines {
             ahead = escapes(1);
             behind = escapes(-1);
         } finally {
-            for (const saved of sides) {
-                saved.material.side = saved.side;
+            for (let i = sides.length - 1; i >= 0; i--) {
+                sides[i].material.side = sides[i].side;
             }
         }
         // a side is walled in when at most a third of its horizontal rays escape; only a walled-in side can be the inside (a lone overhang or slat outside never turns the window round)
