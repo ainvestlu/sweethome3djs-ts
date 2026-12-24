@@ -124,7 +124,6 @@
   "HomePane.DISPLAY_HOME_FURNITURE_TEXTURE.ShortDescription": "显示纹理列",
   "HomeFurniturePanel.defaultShininessRadioButton.text": "默认(U)",
   "HomePane.DISPLAY_HOME_FURNITURE_WIDTH.ShortDescription": "显示宽度列",
-  "HomePane.exportToOBJ.header": "\n使用 Sweet Home 3D 生成 - %tc\nhttp://www.sweethome3d.com/\n",
   "HomePane.DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE.Name": "增值税率(V)",
   "FileContentManager.pluginDescription": "Sweet Home 3D 插件",
   "HomeFurniturePanel.mirroredModelCheckBox.tooltip": "<html>您可以使用该选项更改开门的方向，或将任意<br>物件的外形更改为其镜像。",

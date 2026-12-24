@@ -129,7 +129,6 @@
   "HomePane.DISPLAY_HOME_FURNITURE_TEXTURE.ShortDescription": "顯示紋理列",
   "HomeFurniturePanel.defaultShininessRadioButton.text": "預設(U)",
   "HomePane.DISPLAY_HOME_FURNITURE_WIDTH.ShortDescription": "顯示寬度列",
-  "HomePane.exportToOBJ.header": "\n使用 Sweet Home 3D 生成 - %tc\nhttp://www.sweethome3d.com/\n",
   "HomePane.DISPLAY_HOME_FURNITURE_VALUE_ADDED_TAX_PERCENTAGE.Name": "加值稅率(V)",
   "FileContentManager.pluginDescription": "Sweet Home 3D 插入",
   "HomeFurniturePanel.mirroredModelCheckBox.tooltip": "<html>您可以使用該選項更改開門的方向，<br>或將任意傢俱的外形更改為鏡像。",

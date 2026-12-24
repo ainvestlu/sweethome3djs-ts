@@ -117,7 +117,8 @@ test('About fields', async () => {
   await expectAboutWithoutViolations(dialog, before);
   await expectShown(dialog.getByText('An unofficial fork of Sweet Home 3D 7.5.2 JS'), 'the fork line with the version');
   await expectShown(dialog.getByText(/Emmanuel Puybaret/), 'the upstream author');
-  await expectShown(dialog.getByText(/not made or supported by the Sweet Home 3D team/), 'the support notice');
+  await expectShown(dialog.getByText(/registered trademark of its owner/), 'the trademark notice');
+  await expectShown(dialog.getByText(/not made, endorsed or supported by the Sweet Home 3D team/), 'the support notice');
   await expectShown(dialog.getByText('Distributed under'), 'the licence line');
   // the logo
   const logo = dialogImage(dialog);
@@ -126,7 +127,7 @@ test('About fields', async () => {
   // every link, each with its address
   const links: readonly (readonly [text: string, address: RegExp])[] = [
     ['Sweet Home 3D', /sweethome3d\.com/], ['Three.js', /threejs\.org/], ['Poly Haven', /polyhaven\.com/], ["NOAA's solar calculator", /noaa\.gov/],
-    ['JSZip', /jszip/], ['glMatrix', /glmatrix/i], ['big.js', /big/], ['jsXmlSaxParser', /./], ['Batik', /batik/], ['OpenJDK', /openjdk/], ['3D models', /./], ['textures', /./],
+    ['JSweet', /jsweet/], ['JSZip', /jszip/], ['glMatrix', /glmatrix/i], ['big.js', /big/], ['jsXmlSaxParser', /./], ['Batik', /batik/], ['OpenJDK', /openjdk/],
     ['github.com/ainvestlu/sweethome3djs-ts', /^https:\/\/github\.com\/ainvestlu\/sweethome3djs-ts$/], ['GNU General Public License', /gnu\.org|gpl/i],
   ];
   await expect(dialog.getByRole('link')).toHaveCount(links.length);

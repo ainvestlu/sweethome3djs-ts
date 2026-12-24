@@ -842,9 +842,9 @@ Reached by: that toolbar button. Test: "About fields" (opened twice: Close, then
 | Control | Label (en-US) | Starts as | Enabled when | Reached by | Test |
 |---|---|---|---|---|---|
 | Title | About sweethome3djs-ts | shown | always | About | ui-dialogs-home-2: "About fields" |
-| Text | sweethome3djs-ts, An unofficial fork of Sweet Home 3D 7.5.2 JS, the credits (Emmanuel Puybaret's Sweet Home 3D, Three.js, Poly Haven, Meeus and NOAA, the replaced libraries), the support notice, Distributed under ... (since 2026-12-24) | shown | always | About | ui-dialogs-home-2: "About fields" |
+| Text | sweethome3djs-ts, An unofficial fork of Sweet Home 3D 7.5.2 JS, the credits (Emmanuel Puybaret's Sweet Home 3D, eTeks's models and textures, JSweet and Java 3D, Three.js, Poly Haven, Meeus, NOAA and the Astronomical Almanac, the replaced libraries), the support notice, the trademark notice, Distributed under ... (since 2026-12-24) | shown | always | About | ui-dialogs-home-2: "About fields" |
 | Image | the logo | loaded (natural width above 0) | always | About | ui-dialogs-home-2: "About fields" |
-| Links | 14 links (Sweet Home 3D, Three.js, Poly Haven, NOAA, the six libraries, 3D models, textures, the source code, the licence) | each shown, each with an href | always | About | ui-dialogs-home-2: "About fields" |
+| Links | 13 links (Sweet Home 3D, JSweet, Three.js, Poly Haven, NOAA, the six libraries, the source code, the licence) | each shown, each with an href | always | About | ui-dialogs-home-2: "About fields" |
 | Button | Close (the only button; no OK) | shown | always | About | ui-dialogs-home-2: "About fields" |
 
 ## Pickers
