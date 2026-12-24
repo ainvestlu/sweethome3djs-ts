@@ -54,14 +54,15 @@ namespace LightingSettings {
     }
 
     /**
-     * Returns the level the quality Auto starts at (section 8): Low for a software renderer (its name holds SwiftShader, llvmpipe, Software or Microsoft Basic Render,
-     * in any case), High for 8 cores or more and a maximum texture size of 16384 or more, else Medium.
+     * Returns the level the quality Auto starts at (section 8): Medium for a software renderer (its name holds SwiftShader, llvmpipe, Software or Microsoft Basic Render,
+     * in any case), High for 8 cores or more and a maximum texture size of 16384 or more, else Medium. Auto never goes below Medium (owner's decision 2026-12-23,
+     * "Auto should use Medium"; the audit's defect D8): Low draws no shadows, which an overhang's design needs, and stays available by hand.
      */
     export function autoLevel(rendererName: string, cores: number, maxTextureSize: number): Level {
         const name = rendererName.toLowerCase();
         for (const software of SOFTWARE_RENDERERS) {
             if (name.indexOf(software.toLowerCase()) >= 0) {
-                return "low";
+                return "medium";
             }
         }
         return cores >= 8 && maxTextureSize >= 16384 ? "high" : "medium";
@@ -80,7 +81,8 @@ namespace LightingSettings {
                 kept = null;
             }
         }
-        return kept === "low" || kept === "medium" || kept === "high" ? kept : null;
+        // a Low an older page kept is read as Medium: Auto never goes below Medium
+        return kept === "low" || kept === "medium" ? "medium" : kept === "high" ? "high" : null;
     }
 
     /** Keeps in <code>storage</code> the level Auto measured for the renderer named <code>rendererName</code>; a storage that refuses it keeps nothing. */

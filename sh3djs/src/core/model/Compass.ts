@@ -256,7 +256,7 @@ class Compass extends HomeObject implements Selectable {
 
     /**
      * Returns the azimuth angle of the Sun in the sky in radians at a given <code>date</code> in milliseconds since the Epoch, a float:
-     * from north, clockwise (NaN where Java's <code>acos</code> leaves its domain, as at a pole or with the Sun at the zenith).
+     * from north, clockwise, by <code>atan2</code>: a number at a pole and at the zenith too (Java's <code>acos</code> gave NaN there, defect 856).
      * See <a href="http://en.wikipedia.org/wiki/Horizontal_coordinate_system">Sun azimuth and elevation angles</a> for more information.
      */
     public getSunAzimuth(date: number): number {
@@ -264,8 +264,9 @@ class Compass extends HomeObject implements Selectable {
     }
 
     /**
-     * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats (Java's <code>updateSunLocation</code>, Compass.java:346-392, without
-     * its cache: the same date always gives the same values). The fields of the date are read in the zone of this compass, with the proleptic Gregorian
+     * Returns the Sun's elevation and azimuth in the sky at a given <code>date</code>, as floats: Java's <code>updateSunLocation</code> (Compass.java:346-392, without
+     * its cache: the same date always gives the same values) with its hour angle replaced by the one of Meeus's Greenwich sidereal angle (defect 856: Java's is up to 1.47 degrees off NOAA's
+     * calculator, this one 0.026), Java's right ascension and declination kept. The fields of the date are read in the zone of this compass, with the proleptic Gregorian
      * calendar (Java's <code>GregorianCalendar</code> switches to the Julian calendar before 1582-10-15, a date no camera has). Java reads the zone's current raw
      * offset for every date and its offsets as <code>int</code> hours (<code>getRawOffset() / 3600000</code> and <code>DST_OFFSET / 3600000</code>, Compass.java:358-359),
      * which put the Sun of a zone with a fractional offset (India +5:30, Nepal +5:45, Newfoundland -3:30, Adelaide +9:30) 15 to 45 minutes off, 3.75 to 11.25 degrees of
@@ -285,10 +286,11 @@ class Compass extends HomeObject implements Selectable {
         const savingTime = zone.getDSTSavings(date) / 3600000;
 
         const julianDay = Compass.computeJulianDay(year, month, day, hour, minute, second, timeZone, savingTime);
-        const siderealTime = Compass.toSiderealTime(julianDay);
-        const angleH = 360 * siderealTime / 23.9344;
-        const angleT = (hour - (timeZone + savingTime) - 12 + minute / 60 + second / 3600) * 360 / 23.9344;
-        const angle = angleH + angleT;
+        // The Greenwich mean sidereal angle at the instant, in degrees (Meeus, Astronomical Algorithms, formula 12.4): the hour angle
+        // is exact, where Java's (Compass.java:346-392) is up to 1.47 degrees off (sun accuracy, the audit's defect D3)
+        const days = date / 86400000 + 2440587.5 - 2451545;
+        const centuries = days / 36525;
+        const siderealAngle = 280.46061837 + 360.98564736629 * days + 0.000387933 * centuries * centuries - centuries * centuries * centuries / 38710000;
 
         // Compute equatorial coordinates
         const g = 357.529 + 0.98560028 * julianDay;
@@ -304,12 +306,14 @@ class Compass extends HomeObject implements Selectable {
         }
         const declination = Math.asin(Math.sin(Angles.toRadians(e)) * Math.sin(Angles.toRadians(l)));
 
-        const hourAngle = Angles.toRadians(angle - rightAscension * 15 + Angles.toDegrees(this.longitude));
-        const elevation = Math.asin(Math.sin(declination) * Math.sin(this.latitude) - Math.cos(declination) * Math.cos(this.latitude) * Math.cos(hourAngle));
-        let azimuth = Math.acos((Math.sin(declination) - Math.sin(this.latitude) * Math.sin(elevation)) / (Math.cos(this.latitude) * Math.cos(elevation)));
-        const sinAzimuth = (Math.cos(declination) * Math.sin(hourAngle)) / Math.cos(elevation);
-        if (sinAzimuth < 0) {
-            azimuth = Math.PI * 2 - azimuth;
+        const hourAngle = Angles.toRadians(siderealAngle - rightAscension * 15 + Angles.toDegrees(this.longitude));
+        const elevation = Math.asin(Math.sin(declination) * Math.sin(this.latitude) + Math.cos(declination) * Math.cos(this.latitude) * Math.cos(hourAngle));
+        // From north, clockwise, by atan2: no NaN at a pole or at the zenith (Java's acos gives one)
+        const north = Math.sin(declination) * Math.cos(this.latitude) - Math.cos(declination) * Math.sin(this.latitude) * Math.cos(hourAngle);
+        const east = -Math.cos(declination) * Math.sin(hourAngle);
+        let azimuth = Math.atan2(east, north);
+        if (azimuth < 0) {
+            azimuth += Math.PI * 2;
         }
         return [Math.fround(elevation), Math.fround(azimuth)];
     }
@@ -333,13 +337,6 @@ class Compass extends HomeObject implements Selectable {
         julianDay -= (timeZone + savingTime) / 24;
         julianDay -= 2451545;
         return julianDay;
-    }
-
-    /** Returns the sidereal time in hours of the given Julian day less 2451545 (Compass.java:409-413 at bb90e71). */
-    private static toSiderealTime(julianDay: number): number {
-        const centuries = julianDay / 36525;
-        const siderealTime = (24110.54841 + (8640184.812866 * centuries) + (0.093104 * Math.pow(centuries, 2)) - (0.0000062 * Math.pow(centuries, 3))) / 3600;
-        return ((siderealTime / 24) - Compass.truncate(siderealTime / 24)) * 24;
     }
 
     /**

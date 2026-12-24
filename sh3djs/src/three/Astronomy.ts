@@ -2,8 +2,8 @@
  * Astronomy.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the places of the sun and the moon in the sky for the lighting of the 3D drawing (the design
- * docs/superpowers/specs/2026-12-21-lighting-design.md, section 4). The sun is Java's (Compass.getSunElevation and getSunAzimuth, and
- * AbstractPhotoRenderer.getSunDirection, AbstractPhotoRenderer.java:278-285 at bb90e71); the moon is the Astronomical Almanac's low-precision formulas
+ * docs/superpowers/specs/2026-12-21-lighting-design.md, section 4). The sun is the compass's (Compass.getSunElevation and getSunAzimuth: Java's right ascension and declination with Meeus's hour angle since 2026-12-24, NOAA within 0.05 degrees; defect 856), turned into a direction as
+ * AbstractPhotoRenderer.getSunDirection does (AbstractPhotoRenderer.java:278-285 at bb90e71); the moon is the Astronomical Almanac's low-precision formulas
  * (valid 1900-2100: 0.3 degrees in longitude, 0.2 in latitude), pinned to the published examples of Meeus's Astronomical Algorithms (47.a, 48.a, 13.b) and
  * to the phase instants of the U.S. Naval Observatory.
  */

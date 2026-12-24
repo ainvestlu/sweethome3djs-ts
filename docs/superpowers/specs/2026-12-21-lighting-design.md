@@ -37,7 +37,7 @@ of the interface, an import wizard for furniture.
 
 ## 4. Sun, moon, stars
 
-### 4.1 The sun (pinned to Java)
+### 4.1 The sun (pinned to NOAA since 2026-12-24; Java's right ascension and declination, an exact hour angle: defect 856)
 `Compass.getSunElevation(date)` and `Compass.getSunAzimuth(date)` are ported into `sh3djs/src/core/model/Compass.ts` from
 `Compass.java:327-413` at bb90e71 (`updateSunLocation`, `computeJulianDay`, `toSiderealTime`), with Java's float results. Java reads the zone's
 current raw offset for every date and divides it and `DST_OFFSET` in whole hours (`int timeZone = getRawOffset() / 3600000`,
@@ -294,7 +294,7 @@ the first frame of a view: 0 while the camera moves.
 
 ## 12. Tests
 
-New features are tested against this document, not against Java; only the sun is pinned to Java (and the moon to published values).
+New features are tested against this document, not against Java; only the sun is pinned to NOAA's calculator (Java's before 2026-12-24, defect 856), and the moon to published values.
 Pictures are taken at a fixed place and time: Madrid (40.4168, -3.7038, Europe/Madrid, north 0), 2026-06-21 12:00 unless a test says
 otherwise. Pixel probes check the facts (a shadow is darker, a lamp lights its room and not the next, the night sky is dark blue with
 stars), recorded pictures check the rest.

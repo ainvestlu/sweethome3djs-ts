@@ -142,9 +142,9 @@ namespace LightingBarModel {
         return "linear-gradient(to right, " + january + " 0%, " + july + " 50%, " + january + " 100%)";
     }
 
-    /** Returns the glyph of the light of the moment: the sun while it gives the light (from <code>HomeLighting.SUN_LIGHT_FROM</code> degrees), else the moon. */
+    /** Returns the glyph of the light of the moment: the sun while it gives the light (from <code>HomeLighting.SUN_LIGHT_FROM</code> degrees of apparent elevation), else the moon. */
     export function glyphOf(compass: Compass, cameraTime: number): Glyph {
-        return sunElevation(compass, cameraTime) >= HomeLighting.SUN_LIGHT_FROM ? "sun" : "moon";
+        return SkyModel.apparentElevation(sunElevation(compass, cameraTime)) >= HomeLighting.SUN_LIGHT_FROM ? "sun" : "moon";
     }
 
     /** Sets the time of both cameras of <code>home</code> to <code>time</code>, so that switching views never moves the sun (section 3, ruling L-L). */

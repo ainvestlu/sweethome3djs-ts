@@ -54,7 +54,7 @@ test('Task 6 fix round 1: the first drawing draws all of the map; the light no l
   assert.equal(kit.prepare(), 'all');
   assert.equal(kit.light.shadow.autoUpdate, false);
   assert.equal(kit.light.shadow.needsUpdate, true);
-  assert.equal(kit.light.shadow.camera.layers.mask, 1, 'the shadow camera sees what the view sees');
+  assert.equal(kit.light.shadow.camera.layers.mask, 1 | (1 << ShadowRegion.SHADOW_ONLY_LAYER), 'the shadow camera sees what the view sees, and the meshes of the levels the view hides');
   assert.equal(kit.prepare(), 'all', 'the first drawing did not happen');
   kit.drawn();
   assert.equal(kit.prepare(), 'none', 'drawn, and nothing changed');
@@ -86,7 +86,7 @@ test('Task 6 fix round 1: a caster moved draws the rectangle its square covered 
   assert.equal(kit.prepare(), 'none');
   assert.equal(map.scissorTest, false);
   assert.ok(!moved.layers.isEnabled(LAYER) && !near.layers.isEnabled(LAYER));
-  assert.equal(kit.light.shadow.camera.layers.mask, 1);
+  assert.equal(kit.light.shadow.camera.layers.mask, 1 | (1 << ShadowRegion.SHADOW_ONLY_LAYER));
 });
 
 test('Task 6 fix round 2 (re-review I-1): a caster under a sheared world matrix, a node turned inside a piece resized without its proportions, gets a rectangle that holds every pixel it draws', () => {

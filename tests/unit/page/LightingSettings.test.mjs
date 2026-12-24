@@ -65,14 +65,14 @@ test('S8: writing to no storage, or to a storage that refuses, keeps nothing and
   assert.deepEqual(refusing.items, {});
 });
 
-test('S8 (ruling P-F23): Auto starts Low on a software renderer (each of the four names, in any case), High with 8 cores and 16384, else Medium', () => {
-  assert.equal(LightingSettings.autoLevel('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('ANGLE (Google, Vulkan, SwiftShader Device)', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('llvmpipe (LLVM 15.0.6, 256 bits)', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('Mesa LLVMPIPE', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('Google SwiftShader', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('Software Rasterizer', 16, 16384), 'low');
-  assert.equal(LightingSettings.autoLevel('ANGLE (Microsoft Basic Render Driver Direct3D11)', 16, 16384), 'low');
+test('S8 (ruling P-F23): Auto starts Medium on a software renderer (each of the four names, in any case: never Low, owner\'s decision 2026-12-23), High with 8 cores and 16384, else Medium', () => {
+  assert.equal(LightingSettings.autoLevel('ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('ANGLE (Google, Vulkan, SwiftShader Device)', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('llvmpipe (LLVM 15.0.6, 256 bits)', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('Mesa LLVMPIPE', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('Google SwiftShader', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('Software Rasterizer', 16, 16384), 'medium');
+  assert.equal(LightingSettings.autoLevel('ANGLE (Microsoft Basic Render Driver Direct3D11)', 16, 16384), 'medium');
   assert.deepEqual(Array.from(LightingSettings.SOFTWARE_RENDERERS), ['SwiftShader', 'llvmpipe', 'Software', 'Microsoft Basic Render']);
   assert.equal(LightingSettings.autoLevel('NVIDIA GeForce', 8, 16384), 'high');
   assert.equal(LightingSettings.autoLevel('NVIDIA GeForce', 8, 32768), 'high');
@@ -80,4 +80,12 @@ test('S8 (ruling P-F23): Auto starts Low on a software renderer (each of the fou
   assert.equal(LightingSettings.autoLevel('NVIDIA GeForce', 8, 8192), 'medium');
   assert.equal(LightingSettings.autoLevel('Intel Iris', 4, 16384), 'medium');
   assert.equal(LightingSettings.autoLevel('Mali', 8, 4096), 'medium');
+});
+
+test('Auto never goes below Medium: readAuto reads a kept Low as Medium, Medium and High as kept, anything else as none', () => {
+  const kept = (value) => storage({ 'sweethome3d.lighting.auto.GPU': value });
+  assert.equal(LightingSettings.readAuto(kept('low'), 'GPU'), 'medium');
+  assert.equal(LightingSettings.readAuto(kept('medium'), 'GPU'), 'medium');
+  assert.equal(LightingSettings.readAuto(kept('high'), 'GPU'), 'high');
+  assert.equal(LightingSettings.readAuto(kept('ultra'), 'GPU'), null);
 });

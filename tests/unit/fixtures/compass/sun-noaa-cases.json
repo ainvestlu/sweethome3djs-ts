@@ -1,0 +1,308 @@
+[
+ {
+  "name": "Luxembourg summer solstice solar noon",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   6,
+   21,
+   13,
+   37,
+   18
+  ],
+  "instant": 1782041838000,
+  "el": 63.838067376773125,
+  "az": 179.99955672537638
+ },
+ {
+  "name": "Luxembourg winter solstice solar noon",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   12,
+   21,
+   12,
+   33,
+   33
+  ],
+  "instant": 1797852813000,
+  "el": 16.96274527901521,
+  "az": 180.00049615893946
+ },
+ {
+  "name": "Luxembourg March equinox solar noon",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   3,
+   20,
+   12,
+   42,
+   55
+  ],
+  "instant": 1774006975000,
+  "el": 40.352012713133774,
+  "az": 180.00005371585732
+ },
+ {
+  "name": "Luxembourg summer 09:00 CEST",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   6,
+   21,
+   9,
+   0,
+   0
+  ],
+  "instant": 1782025200000,
+  "el": 30.86097688163943,
+  "az": 89.26650361569946
+ },
+ {
+  "name": "Luxembourg summer 18:00 CEST",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   6,
+   21,
+   18,
+   0,
+   0
+  ],
+  "instant": 1782057600000,
+  "el": 33.22589777164856,
+  "az": 267.9361117467896
+ },
+ {
+  "name": "Luxembourg winter 10:00 CET",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   12,
+   21,
+   10,
+   0,
+   0
+  ],
+  "instant": 1797843600000,
+  "el": 9.39840325155825,
+  "az": 144.7375441449127
+ },
+ {
+  "name": "Luxembourg winter 15:00 CET",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2026,
+   12,
+   21,
+   15,
+   0,
+   0
+  ],
+  "instant": 1797861600000,
+  "el": 10.048917798488375,
+  "az": 213.74937184886656
+ },
+ {
+  "name": "Luxembourg 1990-09-23 08:00 CEST",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   1990,
+   9,
+   23,
+   8,
+   0,
+   0
+  ],
+  "instant": 654069600000,
+  "el": 5.182823924649284,
+  "az": 96.09216343473948
+ },
+ {
+  "name": "Luxembourg 2040-06-21 12:00 CEST",
+  "lat": 49.6,
+  "lon": 6.13,
+  "zone": "Europe/Luxembourg",
+  "wall": [
+   2040,
+   6,
+   21,
+   12,
+   0,
+   0
+  ],
+  "instant": 2223885600000,
+  "el": 57.62519542513243,
+  "az": 135.02033853185517
+ },
+ {
+  "name": "Sydney summer 12:00 AEDT (DST)",
+  "lat": -33.87,
+  "lon": 151.21,
+  "zone": "Australia/Sydney",
+  "wall": [
+   2026,
+   12,
+   21,
+   12,
+   0,
+   0
+  ],
+  "instant": 1797814800000,
+  "el": 74.40240934843769,
+  "az": 51.46773189384626
+ },
+ {
+  "name": "Adelaide 09:30 ACDT (+10:30)",
+  "lat": -34.93,
+  "lon": 138.6,
+  "zone": "Australia/Adelaide",
+  "wall": [
+   2026,
+   1,
+   15,
+   9,
+   30,
+   0
+  ],
+  "instant": 1768431600000,
+  "el": 37.14995837323118,
+  "az": 91.34294832259428
+ },
+ {
+  "name": "Kolkata 12:00 IST (+5:30)",
+  "lat": 22.57,
+  "lon": 88.36,
+  "zone": "Asia/Kolkata",
+  "wall": [
+   2026,
+   6,
+   21,
+   12,
+   0,
+   0
+  ],
+  "instant": 1782023400000,
+  "el": 84.9396727764596,
+  "az": 280.9291479345446
+ },
+ {
+  "name": "Los Angeles 16:00 PDT",
+  "lat": 34.05,
+  "lon": -118.24,
+  "zone": "America/Los_Angeles",
+  "wall": [
+   2026,
+   7,
+   4,
+   16,
+   0,
+   0
+  ],
+  "instant": 1783206000000,
+  "el": 48.692115018201996,
+  "az": 266.54083447004604
+ },
+ {
+  "name": "45 S, 0, June solstice 12:00 UTC (noon sun to the north)",
+  "lat": -45,
+  "lon": 0,
+  "zone": "UTC",
+  "wall": [
+   2026,
+   6,
+   21,
+   12,
+   0,
+   0
+  ],
+  "instant": 1782043200000,
+  "el": 21.560682142974557,
+  "az": 0.4499213486363658
+ },
+ {
+  "name": "60 N, 0, June solstice 21:00 UTC (low evening sun)",
+  "lat": 60,
+  "lon": 0,
+  "zone": "UTC",
+  "wall": [
+   2026,
+   6,
+   21,
+   21,
+   0,
+   0
+  ],
+  "instant": 1782075600000,
+  "el": 1.3053259800968675,
+  "az": 319.1326231921096
+ },
+ {
+  "name": "Equator, 0, March equinox 06:30 UTC (sunrise azimuth ~90)",
+  "lat": 0,
+  "lon": 0,
+  "zone": "UTC",
+  "wall": [
+   2026,
+   3,
+   20,
+   6,
+   30,
+   0
+  ],
+  "instant": 1773988200000,
+  "el": 5.624788874534218,
+  "az": 90.1345356966718
+ },
+ {
+  "name": "Equator, 0, March equinox 17:30 UTC (sunset azimuth ~270)",
+  "lat": 0,
+  "lon": 0,
+  "zone": "UTC",
+  "wall": [
+   2026,
+   3,
+   20,
+   17,
+   30,
+   0
+  ],
+  "instant": 1774027800000,
+  "el": 9.34127067017819,
+  "az": 270.0479164347287
+ },
+ {
+  "name": "Tokyo 08:00 JST",
+  "lat": 35.68,
+  "lon": 139.69,
+  "zone": "Asia/Tokyo",
+  "wall": [
+   2026,
+   9,
+   23,
+   8,
+   0,
+   0
+  ],
+  "instant": 1790118000000,
+  "el": 28.93900425083607,
+  "az": 113.36310875429376
+ }
+]

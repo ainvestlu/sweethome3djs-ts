@@ -158,13 +158,13 @@ test('S9: the date track goes from #6f8fb8 (January) to #f0c070 (July) and back,
   assert.equal(LightingBarModel.dateGradient(0), LightingBarModel.dateGradient(MADRID.getLatitude()), 'the equator reads as the north');
 });
 
-test('S9 and S5.1: the glyph is the sun while it gives the light (from -4 degrees), else the moon', () => {
+test('S9 and S5.1: the glyph is the sun while it gives the light (from 0 degrees of apparent elevation), else the moon', () => {
   assert.equal(LightingBarModel.glyphOf(MADRID, at('2026-06-21T12:00')), 'sun');
   assert.equal(LightingBarModel.glyphOf(MADRID, at('2026-06-21T02:00')), 'moon');
-  // the minute after 21:00 when the sun goes under -4 degrees
-  const elevation = (time) => Math.asin(Astronomy.sunDirection(MADRID, time)[1]) * 180 / Math.PI;
+  // the minute after 21:00 when the sun goes under the horizon (0 degrees of apparent elevation)
+  const elevation = (time) => SkyModel.apparentElevation(Math.asin(Astronomy.sunDirection(MADRID, time)[1]) * 180 / Math.PI);
   let time = at('2026-06-21T21:00');
-  while (elevation(time + 60000) >= -4) time += 60000;
+  while (elevation(time + 60000) >= 0) time += 60000;
   assert.equal(LightingBarModel.glyphOf(MADRID, time), 'sun');
   assert.equal(LightingBarModel.glyphOf(MADRID, time + 60000), 'moon');
 });

@@ -1,17 +1,18 @@
 // Unit tests of Compass.getSunElevation and Compass.getSunAzimuth (sh3djs/src/core/model/Compass.ts), ported from
-// Compass.java:327-413 at bb90e71 (updateSunLocation, computeJulianDay, toSiderealTime). Expected values: the fixture
-// tests/unit/fixtures/compass/sun-java-output.txt, printed by OpenJDK 21 running Compass.java of bb90e71 (its "#" lines are the program and
-// the commands that regenerate it): the elevation and azimuth as Float.floatToRawIntBits, then those of a copy of updateSunLocation that reads the
-// date's own ZONE_OFFSET and DST_OFFSET in fractional hours (the corrected formula, defect 849), then Java's getRawOffset(), DST_OFFSET and the real
-// offset of the instant. Java reads the zone's current raw offset for every date and the offsets as whole hours; the port reads the date's real offset in
-// fractional hours. So a line is compared with Java's own columns when Java's offset (raw + DST_OFFSET) is whole hours and equals the real offset, and
-// with the corrected columns otherwise; each group is counted.
-// V8's and the JDK's Math.sin, Math.acos... may round a double differently, so a value may be one float apart from Java's: the test counts
-// those and fails above 1 % of a group's values, or on any other difference.
+// Compass.java:327-413 at bb90e71 (updateSunLocation, computeJulianDay), with the hour angle of Meeus 12.4 instead of Java's (sun accuracy, 2026-12-24:
+// Java's is up to 1.47 degrees off; CompassSunNoaa.test.mjs pins the 18 reference cases and the 1 728-case grid of NOAA's calculator).
+// The places, zones and times: the fixture tests/unit/fixtures/compass/sun-java-output.txt, printed by OpenJDK 21 running Compass.java of bb90e71 (its "#" lines
+// are the program and the commands that regenerate it): the elevation and azimuth as Float.floatToRawIntBits, then those of a copy of updateSunLocation
+// that reads the date's own ZONE_OFFSET and DST_OFFSET in fractional hours (the corrected formula, defect 849), then Java's getRawOffset(), DST_OFFSET and the real
+// offset of the instant. Java reads the zone's current raw offset for every date and the offsets as whole hours, which put the Sun of a zone with a fractional
+// offset (India, Nepal, Newfoundland, Adelaide) minutes off: the port reads the date's real offset in fractional hours. The port's values are no longer Java's
+// (the hour angle is not), so each line is compared with NOAA's calculator, tests/unit/support/noaa-sun.mjs, within 0.05 degrees: a zone read wrongly by an
+// hour is 15 degrees off, so the fixture's zones and DST days still prove the offsets. Java's own columns are kept for the two tests of the defect 849 below.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadCore } from '../../support/core.mjs';
+import { noaaSun } from '../../support/noaa-sun.mjs';
 
 const page = loadCore();
 const { Compass } = page;
@@ -89,29 +90,29 @@ test('the fixture holds every place and time of Task 1: 4 fixed days, and the tw
   }
 });
 
-test('getSunElevation and getSunAzimuth are Java\'s floats (Compass.java:327-413) where Java\'s whole-hour offset is the real one', () => {
-  const values = [];
-  for (const line of lines.filter((l) => l.javaIsReal)) {
+test('getSunElevation and getSunAzimuth are NOAA\'s within 0.05 degrees at every place, zone and time of the fixture (Java\'s offsets and the real ones, fractional hours and DST days included)', () => {
+  let worstElevation = 0;
+  let worstAzimuth = 0;
+  for (const line of lines) {
     const compass = compassOf(line);
-    values.push([compass.getSunElevation(line.time), line.elevation, `${line.zone} ${line.time} elevation`]);
-    values.push([compass.getSunAzimuth(line.time), line.azimuth, `${line.zone} ${line.time} azimuth`]);
+    const reference = noaaSun(line.time, line.latitude * 180 / Math.PI, line.longitude * 180 / Math.PI);
+    const elevation = compass.getSunElevation(line.time) * 180 / Math.PI;
+    const azimuth = compass.getSunAzimuth(line.time) * 180 / Math.PI;
+    worstElevation = Math.max(worstElevation, Math.abs(elevation - reference.elevation));
+    assert.ok(!Number.isNaN(azimuth), `${line.zone} ${line.time}: NaN azimuth`);
+    if (Math.abs(reference.elevation) < 85) {
+      const d = Math.abs(azimuth - reference.azimuth) % 360;
+      worstAzimuth = Math.max(worstAzimuth, d > 180 ? 360 - d : d);
+    }
   }
-  assert.ok(values.length > 3000, String(values.length));
-  compare(values, 'Java\'s offsets');
+  assert.equal(lines.length, 2648);
+  assert.ok(worstElevation < 0.05, `elevation ${worstElevation}`);
+  assert.ok(worstAzimuth < 0.05, `azimuth ${worstAzimuth}`);
 });
 
-test('elsewhere the date\'s real offset is read in fractional hours: the corrected values of the probe (defect 849)', () => {
-  // Compass.java:358-359 reads the zone's current raw offset for every date, truncated to whole hours (India +5:30 is read as +5), and DST_OFFSET truncated
-  const values = [];
+test('Java\'s truncated offsets differ from the corrected ones on every line whose real offset is not whole hours (the defect 849 is real)', () => {
   const others = lines.filter((l) => !l.javaIsReal);
-  for (const line of others) {
-    const compass = compassOf(line);
-    values.push([compass.getSunElevation(line.time), line.correctedElevation, `${line.zone} ${line.time} elevation`]);
-    values.push([compass.getSunAzimuth(line.time), line.correctedAzimuth, `${line.zone} ${line.time} azimuth`]);
-  }
   assert.ok(others.length >= 900, String(others.length)); // Kolkata, Kathmandu, St. John's and Adelaide, and the dates of a changed raw offset
-  compare(values, 'real offsets');
-  // Java's own columns differ from the corrected ones wherever the real offset is not whole hours: the defect is real
   const fractional = others.filter((l) => l.real % HOUR !== 0);
   assert.ok(fractional.length >= 900, String(fractional.length));
   assert.ok(fractional.every((l) => l.elevation !== l.correctedElevation || l.azimuth !== l.correctedAzimuth),

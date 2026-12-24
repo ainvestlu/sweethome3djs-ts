@@ -111,9 +111,21 @@ class ThreeScene {
      */
     public forEachPickable(visit: (object: ThreeTypes.Mesh | ThreeTypes.LineSegments, node: Shape3D) => void): void {
         for (const entry of this.pickables.slice(0)) {
-            if (entry.mesh.visible && entry.node.isPickable()) {
+            if (entry.mesh.visible && entry.node.isPickable() && this.shadowOnly[entry.mesh.id] !== true) {
                 visit(entry.mesh, entry.node);
             }
+        }
+    }
+
+    /** The meshes drawn for the shadow maps only (levels the view hides): never picked. */
+    private readonly shadowOnly: Record<number, boolean> = {};
+
+    /** Sets whether <code>mesh</code> is drawn for the shadow maps only: such a mesh is not pickable. */
+    public setShadowOnly(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments, shadowOnly: boolean): void {
+        if (shadowOnly) {
+            this.shadowOnly[mesh.id] = true;
+        } else {
+            delete this.shadowOnly[mesh.id];
         }
     }
 
@@ -446,6 +458,7 @@ class ThreeScene {
             ThreeScene.disposeOwn(entry.own, entry.buffers.refs === 1);
         }
         delete this.meshes[mesh.id];
+        delete this.shadowOnly[mesh.id];
         const list = entry.background ? this.backgroundMeshes : this.pickables;
         list.splice(list.indexOf(entry), 1);
         this.releaseBuffers(entry.buffers);

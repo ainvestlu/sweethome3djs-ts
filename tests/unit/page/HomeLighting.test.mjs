@@ -1,5 +1,5 @@
 // HomeLighting (sh3djs/src/three/HomeLighting.ts: the lighting of one home's 3D view; the lighting plan, Task 2, steps 4 and 5), against the lighting design,
-// docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 (cited S5.1: the directional light is the sun while its elevation is at least -4 degrees, else the
+// docs/superpowers/specs/2026-12-21-lighting-design.md: section 5.1 (cited S5.1: the directional light is the sun while its apparent elevation is above 0 degrees (sun accuracy, 2026-12-24: it was -4), else the
 // moon while it is up, else off, its colour times the home's light colour / 0xD0; the sky light, an environment map made again at most every 150 ms and once at the end;
 // the night floor, an ambient light #8090b0 at PI times the fill; the haze, FogExp2 of the horizon's colour; the tone mapping, Neutral or ACES, at the sky model's
 // exposure (amended by the fix round of Task 2: keyed to the light of a horizontal surface, so that a sunlit ground #a8a8a8 shows the base's 164);
@@ -95,8 +95,10 @@ function setup({ place = MADRID, time = wall(2026, 6, 21, 12), settings, north =
 /** The look the sky model gives for the sun of a home now. */
 function lookOf(home) {
   const time = home.getCamera().getTime();
-  const sun = Astronomy.sunDirection(home.getCompass(), time);
-  const elevation = Math.asin(sun[1]) * DEGREES;
+  const geometric = Astronomy.sunDirection(home.getCompass(), time);
+  // the light and the shadows take the apparent sun (refraction)
+  const sun = SkyModel.refractedDirection(geometric);
+  const elevation = Math.asin(geometric[1]) * DEGREES;
   return { sun, elevation, state: SkyModel.at(elevation), moon: Astronomy.moon(home.getCompass(), time) };
 }
 
@@ -206,7 +208,7 @@ test('S4.2, S5.1: at Madrid 2026-06-28 01:00 the light is the moon (elevation 18
   }
 });
 
-test('S5.1: with the sun below -4 degrees and the moon below the horizon, the light is off (intensity 0); from -4 degrees the sun lights again', () => {
+test('S5.1: with the sun below the horizon and the moon below it too, the light is off (intensity 0); between -4 and 0 degrees the sun gives no direct light (the moon\'s or none); above the horizon it lights again, fading in', () => {
   // a night of June 2026 in Madrid with no moon: found among the hours of the month
   let time = null;
   const probe = new Home();
@@ -227,20 +229,39 @@ test('S5.1: with the sun below -4 degrees and the moon below the horizon, the li
     kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
     kit.lighting.beforeRender(kit.renderer, kit.camera);
     for (const scene of [kit.threeScene.scene, kit.threeScene.background]) assert.equal(objects(scene, (o) => o.isDirectionalLight)[0].intensity, 0);
-    // a time whose sun is between -4 and 0 degrees: the sun, at the table's intensity
+    // a time whose sun is between -3.5 and -1 degrees (under the horizon, once refracted too): no direct sun, the light is the moon's
     let dawn = null;
     for (let minutes = 0; minutes < 24 * 60 && dawn === null; minutes += 2) {
       probe.getTopCamera().setTime(wall(2026, 6, 21, 0, minutes));
       const e = lookOf(probe).elevation;
-      if (e > -3.5 && e < -0.5) dawn = probe.getTopCamera().getTime();
+      if (e > -3.5 && e < -1) dawn = probe.getTopCamera().getTime();
     }
     kit.home.getTopCamera().setTime(dawn);
     kit.home.getObserverCamera().setTime(dawn);
     kit.lighting.beforeRender(kit.renderer, kit.camera);
     const look = lookOf(kit.home);
+    assert.equal(look.state.sunIntensity, 0, 'the sky model gives no sun under the horizon');
+    for (const scene of [kit.threeScene.scene, kit.threeScene.background]) {
+      const [light] = objects(scene, (o) => o.isDirectionalLight);
+      closeAll(toward(light), look.moon.direction, 'the light is the moon\'s, not the sun\'s from under the ground', 1e-5);
+      close(light.intensity, SkyModel.moonLight(look.moon.elevation, look.moon.illuminated), 'the moon\'s intensity (none while it is down)');
+    }
+    // just above the horizon (apparent elevation 0.2 to 1 degree): the sun, faded in
+    let rise = null;
+    for (let minutes = 0; minutes < 24 * 60 && rise === null; minutes += 1) {
+      probe.getTopCamera().setTime(wall(2026, 6, 21, 0, minutes));
+      const e = SkyModel.apparentElevation(lookOf(probe).elevation);
+      if (e > 0.2 && e < 1 && minutes < 12 * 60) rise = probe.getTopCamera().getTime();
+    }
+    assert.notEqual(rise, null);
+    kit.home.getTopCamera().setTime(rise);
+    kit.home.getObserverCamera().setTime(rise);
+    kit.lighting.beforeRender(kit.renderer, kit.camera);
+    const sunrise = lookOf(kit.home);
     const [light] = objects(kit.threeScene.scene, (o) => o.isDirectionalLight);
-    closeAll(toward(light), look.sun, 'the sun below the horizon still lights from -4 degrees', 1e-5);
-    close(light.intensity, look.state.sunIntensity, 'at the table\'s intensity');
+    closeAll(toward(light), sunrise.sun, 'the sun above the horizon lights', 1e-5);
+    close(light.intensity, sunrise.state.sunIntensity, 'at the faded intensity');
+    assert.ok(light.intensity > 0 && light.intensity < 0.5, `faded in: ${light.intensity}`);
   } finally {
     kit.lighting.dispose();
     kit.restore();
@@ -906,7 +927,7 @@ function lampKit(settings = MEDIUM) {
   return Object.assign(kit, { roomA, roomB, between, a, b, floor, bulbA, footA, bulbB, moving, camera, meshOf, slots, render });
 }
 
-test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias 1.5; High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
+test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias half a texel of the map (sun accuracy, defect D4: it was 1.5 cm); High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
   for (const [settings, count] of [[LOW, 0], [MEDIUM, 4], [HIGH, 8]]) {
     const kit = lampKit(settings);
     try {
@@ -925,7 +946,11 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
       assert.equal(objects(kit.threeScene.background, (o) => o.isDirectionalLight)[0].castShadow, false, 'the background\'s light casts nothing');
       if (settings === MEDIUM) {
         assert.ok(slots.every((light) => !light.castShadow));
-        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius, sun.shadow.normalBias], [2048, 2048, 1, 1.5]);
+        assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.mapSize.y, sun.shadow.radius], [2048, 2048, 1]);
+        // sun accuracy (the audit's defect D4): half a texel of the map, the map's width over its size, not a constant 1.5 cm
+        close(sun.shadow.normalBias, HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS * 2 * sun.shadow.camera.right / 2048, 'the normal bias, in texels', 1e-9);
+        assert.equal(HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS, 0.5);
+        assert.ok(sun.shadow.normalBias < 1, `${sun.shadow.normalBias} cm`);
         // the bias -0.0005 of the unstretched depth 2r + 200 - near, the same length over the stretched one (ruling FW-1)
         const shadowCamera = sun.shadow.camera;
         close(sun.shadow.bias * (shadowCamera.far - 1), -0.0005 * (2 * shadowCamera.right + 200 - 1), 'the bias\'s length in the scene', 1e-9);
@@ -937,6 +962,7 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
           assert.deepEqual([shadow.mapSize.x, shadow.mapSize.y, shadow.camera.near, shadow.camera.far, shadow.bias, shadow.normalBias, shadow.radius], [512, 512, 5, 1000, -0.002, 2, 2]);
         }
         assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.radius], [4096, 3]);
+        close(sun.shadow.normalBias, 0.5 * 2 * sun.shadow.camera.right / 4096, 'the normal bias at High: half a texel of the 4096 map', 1e-9);
       }
     } finally {
       kit.lighting.dispose();
@@ -1052,22 +1078,23 @@ test('ruling FW-1 (final review A, I1): the sun\'s shadow reaches the ground as 
     const projection = camera.projectionMatrix.elements.slice();
     const cappedFar = (sunNow) => {
       const flat = Math.hypot(sunNow[0], sunNow[2]);
+      const reach = sunNow[1] * HomeLighting.SHADOW_REACH > 250 * flat ? 250 * flat / sunNow[1] : HomeLighting.SHADOW_REACH;
       const depths = [[-5, -5], [-5, 405], [605, -5], [605, 405]].map(([x, z]) => (300 - x) * sunNow[0] + 125 * sunNow[1] + (200 - z) * sunNow[2]
-        + HomeLighting.SHADOW_REACH * flat);
+        + reach * flat);
       return r + 100 + Math.max(r, ...depths) + 100;
     };
     assert.equal(HomeLighting.SHADOW_REACH, 10000);
-    // 16:25, the sun under 1.43 degrees: a 250 cm wall's shadow is longer than 100 m, capped; 16:45, the sun under the horizon (its light on to -4 degrees): capped
+    // 16:25, the sun under 1.43 degrees: a 250 cm wall's shadow is longer than 100 m, capped; 16:45, the sun under the horizon (the light is the moon's from the horizon, sun accuracy 2026-12-24; it was the sun's to -4 degrees): the far plane is the light's: the moon's here, which is high, so its shadow is not capped
     for (const [minutes, low, high] of [[25, 0, 1.43], [45, -4, 0]]) {
       home.getTopCamera().setTime(wall(2026, 12, 21, 16, minutes));
       home.getObserverCamera().setTime(wall(2026, 12, 21, 16, minutes));
       lighting.beforeRender(renderer, kit.camera);
       const now = lookOf(home);
       assert.ok(now.elevation > low && now.elevation < high, `16:${minutes}: ${now.elevation}`);
-      close(camera.far, cappedFar(now.sun), `16:${minutes}: the capped far plane`, 1e-3);
+      close(camera.far, cappedFar(SkyModel.apparentElevation(now.elevation) < 0 ? now.moon.direction : now.sun), `16:${minutes}: the far plane`, 1e-3);
       assert.notDeepEqual(camera.projectionMatrix.elements.slice(), projection);
+      if (minutes === 25) assert.ok(camera.far > before, 'the capped shadow reaches farther than the noon\'s');
     }
-    assert.ok(camera.far > before);
     // the same frame again changes nothing
     const projected = camera.projectionMatrix.elements.slice();
     const bias = sun.shadow.bias;
@@ -1332,7 +1359,7 @@ test('S8: the level Auto measured is kept per renderer name under sweethome3d.li
     assert.equal(kit.lighting.readAutoLevel('GPU X'), null);
     kit.lighting.writeAutoLevel('GPU X', 'low');
     assert.equal(kit.storage.map.get('sweethome3d.lighting.auto.GPU X'), 'low');
-    assert.equal(kit.lighting.readAutoLevel('GPU X'), 'low');
+    assert.equal(kit.lighting.readAutoLevel('GPU X'), 'medium', 'a kept Low reads as Medium: Auto never goes below it');
     assert.equal(kit.lighting.readAutoLevel('GPU Y'), null);
     kit.storage.map.set('sweethome3d.lighting.auto.GPU Y', 'ultra');
     assert.equal(kit.lighting.readAutoLevel('GPU Y'), null, 'not a level');
@@ -1394,7 +1421,7 @@ function roomKit(settings = MEDIUM) {
   return Object.assign(kit, { room3D, observer, meshesOf });
 }
 
-test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts no shadow, its floor does; the virtual visitor\'s view gives the ceiling its shadow back; each switch draws the shadow maps again', () => {
+test('floor-shadow fix (supersedes the pre-review fix (a) of Task 3): a room\'s ceiling casts its shadow in the aerial view too, as its floor does, so a closed room is dark inside from above; the virtual visitor\'s view as well', () => {
   const kit = roomKit();
   try {
     assert.equal(kit.home.getCamera(), kit.home.getTopCamera(), 'the aerial view first');
@@ -1402,22 +1429,68 @@ test('pre-review fix (a) of Task 3: in the aerial view a room\'s ceiling casts n
     const ceilings = kit.meshesOf(Room3D.CEILING_PART);
     const floors = kit.meshesOf(Room3D.FLOOR_PART);
     assert.ok(ceilings.length > 0 && floors.length > 0);
-    assert.ok(ceilings.every((m) => !m.castShadow && m.receiveShadow), 'the ceiling receives, never casts');
+    assert.ok(ceilings.every((m) => m.castShadow && m.receiveShadow), 'the aerial view\'s ceilings cast and receive');
     assert.ok(floors.every((m) => m.castShadow));
-    const updates = kit.lighting.getShadowUpdates();
     kit.home.setCamera(kit.home.getObserverCamera());
     kit.render();
     assert.ok(ceilings.every((m) => m.castShadow), 'the visitor\'s ceilings cast');
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 1);
-    kit.render();
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'nothing else changed');
     kit.home.setCamera(kit.home.getTopCamera());
     kit.render();
-    assert.ok(ceilings.every((m) => !m.castShadow));
-    assert.equal(kit.lighting.getShadowUpdates(), updates + 2);
+    assert.ok(ceilings.every((m) => m.castShadow), 'and the aerial view\'s again');
   } finally {
     kit.lighting.dispose();
     kit.restore();
+  }
+});
+
+test('floor-shadow fix: a room of a level the view hides is drawn for the shadow maps only (no colour, no depth, casting, receiving nothing, not pickable); shown again it is drawn as before; an unviewable level is not a hidden one', () => {
+  const kit = roomKit();
+  const { Level } = page;
+  try {
+    const level = new Level('1', 0, 12, 250);
+    kit.home.addLevel(level);
+    kit.roomA.setLevel(level);
+    kit.render();
+    const floors = kit.meshesOf(Room3D.FLOOR_PART);
+    assert.ok(floors.length > 0);
+    assert.ok(floors.every((m) => m.material.colorWrite && m.castShadow && m.receiveShadow));
+    level.setVisible(false);
+    kit.render();
+    assert.ok(floors.every((m) => !m.material.colorWrite && !m.material.depthWrite && m.visible && m.castShadow && !m.receiveShadow), 'shadow-only');
+    // sun accuracy review: on a layer only the sun's shadow camera draws, so the view's main pass does not walk them
+    assert.ok(floors.every((m) => !m.layers.isEnabled(0) && m.layers.isEnabled(page.ShadowRegion.SHADOW_ONLY_LAYER)), 'on the shadow-only layer, off layer 0');
+    const picked = [];
+    kit.threeScene.forEachPickable((object) => picked.push(object));
+    assert.ok(floors.every((m) => !picked.includes(m)), 'not pickable');
+    level.setViewable(false);
+    kit.render();
+    assert.ok(floors.every((m) => m.material.colorWrite && m.receiveShadow), 'an unviewable level is not drawn for the shadows either: the view builds nothing for it');
+    level.setViewable(true);
+    level.setVisible(true);
+    kit.render();
+    assert.ok(floors.every((m) => m.material.colorWrite && m.castShadow && m.receiveShadow));
+    assert.ok(floors.every((m) => m.layers.isEnabled(0) && !m.layers.isEnabled(page.ShadowRegion.SHADOW_ONLY_LAYER)), 'back on layer 0');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('sun accuracy review: a room with a visible ceiling and no wall (a pergola, a carport) keeps its ceiling inside the sun\'s fit: the fit reaches the home\'s wall height; with the ceiling hidden it stays on the floor', () => {
+  for (const [ceiling, y] of [[true, 125], [false, 0]]) {
+    const kit = setup({ settings: MEDIUM });
+    try {
+      const room = new Room(pageArray(page, [[0, 0], [400, 0], [400, 300], [0, 300]].map((p) => pageArray(page, p))));
+      room.setCeilingVisible(ceiling);
+      kit.home.addRoom(room);
+      kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+      kit.lighting.beforeRender(kit.renderer, kit.camera);
+      const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
+      close(sun.target.position.y, y, `the centre's height, ceiling ${ceiling}`, 1e-3);
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
   }
 });
 
@@ -1568,8 +1641,9 @@ test('fix round 1 (review item 3): the sun\'s shadow fit follows the levels with
     assert.equal(kit.lighting.getShadowUpdates(), updates + 1, 'the shadows drawn again');
     upper.setViewable(true);
     close(centreX(), 1000, 'viewable again');
+    // a level the view hides still casts (shadow-only meshes): it stays in the fit; an unviewable one does not
     upper.setVisible(false);
-    close(centreX(), 200, 'hidden');
+    close(centreX(), 1000, 'hidden: still casting');
     upper.setVisible(true);
     close(centreX(), 1000, 'shown');
     // a level added and its wall: listened to as well
@@ -1802,7 +1876,7 @@ test('vegetation S5, V-I: new meshes (update answers true) forget what the sun\'
   }
 });
 
-test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 1 200 cm from a 1 000 x 800 house widens the sphere (its radius is that of the union of the boxes plus 100), the centre, the footprint and the top of the stretched far plane follow; with the plants off the fit is the lighting\'s alone', () => {
+test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants in depth only (sun accuracy, defect D5): a tree 1 200 cm from a 1 000 x 800 house leaves the map\'s width and centre the house\'s, so its texels stay the house\'s, and moves the light beyond the tree, the footprint and the top of the stretched far plane follow; with the plants off the fit is the lighting\'s alone', () => {
   /** The sun's shadow camera and target after a frame of a 1 000 x 800 house, the tree standing or not, then after the plants are switched off. */
   const run = (tree) => {
     const kit = setup({ settings: MEDIUM });
@@ -1811,7 +1885,7 @@ test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 
       if (tree) normalOn(kit.home);
       kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
       const sun = objects(kit.threeScene.scene, (o) => o.isDirectionalLight)[0];
-      const read = () => ({ right: sun.shadow.camera.right, far: sun.shadow.camera.far, target: sun.target.position.toArray() });
+      const read = () => ({ right: sun.shadow.camera.right, far: sun.shadow.camera.far, target: sun.target.position.toArray(), light: sun.position.distanceTo(sun.target.position), normalBias: sun.shadow.normalBias });
       withPlants(tree ? [treeAt(2200, 400, 600)] : [], () => kit.lighting.beforeRender(kit.renderer, kit.camera));
       const first = read();
       let off = null;
@@ -1833,13 +1907,16 @@ test('vegetation S5, ruling V9: the sun\'s fit holds the casting plants: a tree 
   const tree = { lower: [2008, 0, 208], upper: [2392, 600, 592] };
   const radius = (lower, upper) => Math.sqrt([0, 1, 2].reduce((sum, i) => sum + (upper[i] - lower[i]) ** 2, 0)) / 2 + 100;
   close(alone.right, radius(house.lower, house.upper), 'the home alone', 1e-6);
-  const lower = house.lower.map((v, i) => Math.min(v, tree.lower[i]));
-  const upper = house.upper.map((v, i) => Math.max(v, tree.upper[i]));
-  close(withTree.first.right, radius(lower, upper), 'the home and the tree', 1e-6);
-  assert.ok(withTree.first.right > alone.right + 500);
-  closeAll(withTree.first.target, [0, 1, 2].map((i) => (lower[i] + upper[i]) / 2), 'the centre of the union', 1e-6);
+  // the map's width and centre stay the house's: the texel does not grow with the tree (it was 5 times larger)
+  close(withTree.first.right, alone.right, 'the width of the map with the tree', 1e-9);
+  closeAll(withTree.first.target, alone.target, 'the centre is the house\'s', 1e-9);
+  close(withTree.first.normalBias, alone.normalBias, 'so is the texel, and the normal bias', 1e-12);
+  // the light sits beyond the tree's farthest corner (x 2392, y 600, z 592 from the centre (500, 125, 400)) and the margin, so that the near plane does not cut it
+  const corner = Math.sqrt((2392 - 500) ** 2 + (600 - 125) ** 2 + (592 - 400) ** 2);
+  assert.ok(withTree.first.light >= corner + 100 - 1e-6, `${withTree.first.light} beyond ${corner + 100}`);
+  assert.ok(alone.light < withTree.first.light);
   // the top of the casters is the tree's 600 cm, not the walls' 250: the far plane reaches as far as that shadow goes
-  assert.ok(withTree.first.far > 2 * withTree.first.right + 200 - 1e-6, 'not shorter than the sphere asks');
+  assert.ok(withTree.first.far > alone.far, 'a longer shadow stretches the far plane');
   // the plants off: the fit is the lighting's again, to the digit
   close(withTree.off.right, alone.right, 'the fit of the lighting alone', 1e-9);
   closeAll(withTree.off.target, alone.target, 'the same centre', 1e-9);

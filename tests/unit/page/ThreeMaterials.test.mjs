@@ -1044,8 +1044,8 @@ test('S8: an opaque mesh casts and receives shadows, a cutout too; a transparent
   const glass = new Appearance3D();
   glass.setTransparency(0.5);
   const transparent = make(glass);
-  assert.equal(transparent.castShadow, false);
-  assert.equal(transparent.receiveShadow, false);
+  assert.equal(transparent.castShadow, false, 'glass casts none: the sun goes through it');
+  assert.equal(transparent.receiveShadow, true, 'glass receives: a shaded window looks shaded');
   const groundMaterial = materials.create(new Appearance3D(), triangles(), true);
   const ground = new Three.Mesh(new Three.BufferGeometry(), groundMaterial);
   materials.bind(ground);
@@ -1097,6 +1097,29 @@ test('pre-review fix (a) of Task 3: setCasting(mesh, false) keeps an opaque mesh
   const pane = make(glass);
   materials.setCasting(pane, true);
   assert.equal(pane.castShadow, false);
+});
+
+test('floor-shadow fix: setShadowOnly(mesh, true) draws a mesh for the shadow maps only: no colour and no depth in the picture, it still casts, and it receives none; false takes it back; counted, and an unknown mesh changes nothing', () => {
+  const { materials, make } = setup();
+  materials.setPhysical(true);
+  const mesh = make(new Appearance3D());
+  assert.equal(mesh.material.colorWrite, true);
+  const before = materials.getChanges();
+  materials.setShadowOnly(mesh, true);
+  assert.equal(mesh.material.colorWrite, false);
+  assert.equal(mesh.material.depthWrite, false);
+  assert.equal(mesh.visible, true);
+  assert.equal(mesh.castShadow, true);
+  assert.equal(mesh.receiveShadow, false);
+  assert.ok(materials.getChanges() > before);
+  const again = materials.getChanges();
+  materials.setShadowOnly(mesh, true);
+  assert.equal(materials.getChanges(), again, 'nothing changed');
+  materials.setShadowOnly(new Three.Mesh(), true);
+  materials.setShadowOnly(mesh, false);
+  assert.equal(mesh.material.colorWrite, true);
+  assert.equal(mesh.material.depthWrite, true);
+  assert.equal(mesh.receiveShadow, true);
 });
 
 test('S8: a cutout texture (alphaTest) casts its shadow', () => {

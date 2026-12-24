@@ -359,13 +359,13 @@ class HomeLighting {
         }
         if (this.materials != null) {
             // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
-            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality, as Medium's shadows do
+            // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality (at Low, which has no shadow map, the sun then lights them unshadowed)
             this.materials.setInteriorSun(level !== "low" || aerial);
         }
         let direction = look.toSun;
         let color = state.sunColor;
         let intensity = state.sunIntensity;
-        if (look.elevation < HomeLighting.SUN_LIGHT_FROM) {
+        if (SkyModel.apparentElevation(look.elevation) < HomeLighting.SUN_LIGHT_FROM) {
             direction = look.moon.direction;
             color = SkyModel.linearColor(SkyModel.MOON_COLOR);
             intensity = SkyModel.moonLight(look.moon.elevation, look.moon.illuminated);
@@ -494,7 +494,7 @@ class HomeLighting {
             }
             shadow.mapSize.set(sunShadow.size, sunShadow.size);
             shadow.radius = sunShadow.radius;
-            shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS;
+            this.setNormalBias(this.fit != null ? this.fit.radius : 0);
         }
         this.level = level;
         this.lampsKey = "";
@@ -559,8 +559,20 @@ class HomeLighting {
             const tags = this.tagger.tagsOfItem(owner.item, owner.wallSide);
             // under a shown ceiling: at Low the visitor's sun is kept off it (ruling FW-11)
             materials.setRoomTags(mesh, tags, this.tagger.isCovered(tags));
-            // the aerial view does not show the ceilings: they cast no shadow there (the pre-review fix (a))
-            materials.setCasting(mesh, !(owner.ceiling && this.aerial === true));
+            // every visible ceiling casts, the aerial view's included (a closed house is dark inside from above); a level the view hides (above the selected one)
+            // still casts, for the shadow maps only: the sun does not care which level the editor shows
+            materials.setCasting(mesh, true);
+            const hidden = HomeLighting.isHiddenLevel(owner.item);
+            materials.setShadowOnly(mesh, hidden);
+            threeScene.setShadowOnly(mesh, hidden);
+            // and on a layer only the sun's shadow camera sees, so that the main pass does not even walk them
+            if (hidden) {
+                mesh.layers.disable(0);
+                mesh.layers.enable(ShadowRegion.SHADOW_ONLY_LAYER);
+            } else {
+                mesh.layers.enable(0);
+                mesh.layers.disable(ShadowRegion.SHADOW_ONLY_LAYER);
+            }
             // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
             materials.setFurniture(mesh, owner.item instanceof HomePieceOfFurniture);
             let glow: ThreeMaterials.Glow | null = null;
@@ -576,6 +588,15 @@ class HomeLighting {
             materials.setGlow(mesh, glow);
         }
         return true;
+    }
+
+    /** Returns whether <code>item</code> is a wall, a room or a piece of furniture of a level that is viewable but hidden from the view. */
+    private static isHiddenLevel(item: object | null): boolean {
+        if (item instanceof Wall || item instanceof Room || item instanceof HomePieceOfFurniture) {
+            const level = item.getLevel();
+            return level != null && level.isViewable() && !level.isVisible();
+        }
+        return false;
     }
 
     /**
@@ -615,6 +636,16 @@ class HomeLighting {
     }
 
     /**
+     * Sets the sun's normal bias to {@link HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS} texels of its map (sun accuracy, the audit's defect D4): a constant 1.5 cm moved
+     * every shadow edge 1 to 4 cm toward the light on a wall and up to 9 cm on a floor at low sun. The texel is the map's width over its size, for a map fitted to a
+     * sphere of <code>radius</code> (0 before the first fit: the bias then waits for it).
+     */
+    private setNormalBias(radius: number): void {
+        const shadow = this.sun.shadow;
+        shadow.normalBias = HomeLighting.SUN_SHADOW_NORMAL_BIAS_TEXELS * 2 * radius / shadow.mapSize.x;
+    }
+
+    /**
      * Returns the fit of the sun's shadow to the home (section 8), computed again after a change of the scene: the sphere around the bounds of the walls, the rooms and
      * the visible furniture of the viewable and visible levels, its radius plus {@link HomeLighting.SHADOW_MARGIN}; the light at that radius plus the margin from the
      * centre, its orthographic camera from -r to r, near 1, far 2r + 2 × the margin.
@@ -632,7 +663,7 @@ class HomeLighting {
                     }
                 }
             };
-            const shown = (level: Level | null): boolean => level == null || level.isViewableAndVisible();
+            const shown = (level: Level | null): boolean => level == null || level.isViewable();
             const elevationOf = (level: Level | null): number => level != null ? level.getElevation() : 0;
             for (const wall of this.home.getWalls()) {
                 if (shown(wall.getLevel())) {
@@ -644,7 +675,9 @@ class HomeLighting {
             }
             for (const room of this.home.getRooms()) {
                 if (shown(room.getLevel())) {
-                    add(room.getPoints(), elevationOf(room.getLevel()), elevationOf(room.getLevel()));
+                    // a room with a visible ceiling casts it: its level's height holds a pergola, a carport or a room with no wall (the ceiling of a room is its level's height up)
+                    const level = room.getLevel();
+                    add(room.getPoints(), elevationOf(level), elevationOf(level) + (room.isCeilingVisible() ? (level != null ? level.getHeight() : this.home.getWallHeight()) : 0));
                 }
             }
             for (const piece of this.home.getFurniture()) {
@@ -652,19 +685,30 @@ class HomeLighting {
                     add(piece.getPoints(), piece.getGroundElevation(), piece.getGroundElevation() + piece.getHeightInPlan());
                 }
             }
-            // the plants that cast: their boxes widen the sphere and the footprint and the top the stretched far plane reads (ruling V9)
+            const empty = lower[0] > upper[0];
+            const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
+            // the shadow map's width is the home's alone (sun accuracy, the audit's defect D5): the plants that cast, which reach 25 m from the home, used to widen it
+            // five times, to texels of 2.4 cm at Medium. Their boxes only widen the depth range (the light sits beyond the farthest of them, so that the near plane
+            // does not cut a tree between the sun and the home) and the footprint and the top the stretched far plane reads (ruling V9). A plant outside the map's width
+            // casts no shadow; none that shades the home is, since the light is orthographic.
+            const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
+                + HomeLighting.SHADOW_MARGIN;
+            let reach = radius;
             const casters = this.vegetation.getCasterBounds();
             if (casters != null) {
+                for (const x of [casters[0], casters[3]]) {
+                    for (const y of [casters[1], casters[4]]) {
+                        for (const z of [casters[2], casters[5]]) {
+                            reach = Math.max(reach, Math.sqrt((x - center[0]) * (x - center[0]) + (y - center[1]) * (y - center[1]) + (z - center[2]) * (z - center[2])));
+                        }
+                    }
+                }
                 for (let i = 0; i < 3; i++) {
                     lower[i] = Math.min(lower[i], casters[i]);
                     upper[i] = Math.max(upper[i], casters[i + 3]);
                 }
             }
-            const empty = lower[0] > upper[0];
-            const center = empty ? [0, 0, 0] : [0, 1, 2].map((i: number): number => (lower[i] + upper[i]) / 2);
-            const radius = (empty ? 0 : Math.sqrt([0, 1, 2].reduce((sum: number, i: number): number => sum + (upper[i] - lower[i]) * (upper[i] - lower[i]), 0)) / 2)
-                + HomeLighting.SHADOW_MARGIN;
-            fit = {center: center, radius: radius, distance: radius + HomeLighting.SHADOW_MARGIN, footprint: empty ? null : [lower[0], lower[2], upper[0], upper[2]],
+            fit = {center: center, radius: radius, distance: reach + HomeLighting.SHADOW_MARGIN, footprint: empty ? null : [lower[0], lower[2], upper[0], upper[2]],
                 top: empty ? 0 : Math.max(0, upper[1])};
             const camera = this.sun.shadow.camera;
             camera.left = -radius;
@@ -673,6 +717,7 @@ class HomeLighting {
             camera.bottom = -radius;
             camera.near = HomeLighting.SUN_SHADOW_NEAR;
             this.fit = fit;
+            this.setNormalBias(radius);
         }
         return fit;
     }
@@ -833,9 +878,11 @@ class HomeLighting {
     private lookNow(key: string): HomeLighting.Look {
         const compass = this.home.getCompass();
         const time = this.home.getCamera().getTime();
-        const toSun = Astronomy.sunDirection(compass, time);
+        // the light and the shadows take the apparent sun (refraction: 0.05 degrees at 17, 0.57 at the horizon), as the horizon gate does; the table is read at the geometric elevation
+        const geometric = Astronomy.sunDirection(compass, time);
+        const toSun = SkyModel.refractedDirection(geometric);
         const moon = Astronomy.moon(compass, time);
-        const elevation = Math.asin(Math.max(-1, Math.min(1, toSun[1]))) * 180 / Math.PI;
+        const elevation = Math.asin(Math.max(-1, Math.min(1, geometric[1]))) * 180 / Math.PI;
         const state = SkyModel.at(elevation);
         this.sky.update(state, toSun, moon, Astronomy.siderealAngle(compass, time), compass.getLatitude(), compass.getNorthDirection());
         return {key: key, toSun: toSun, moon: moon, elevation: elevation, state: state};
@@ -854,8 +901,11 @@ class HomeLighting {
 }
 
 namespace HomeLighting {
-    /** The sun's elevation (degrees) from which the light is the sun's (section 5.1); below, the moon's while it is up. */
-    export const SUN_LIGHT_FROM = -4;
+    /**
+     * The sun's apparent elevation (degrees, refraction included, {@link SkyModel.apparentElevation}) from which the light is the sun's (section 5.1); below, the
+     * moon's while it is up: the horizon (sun accuracy, 2026-12-24: the sun no longer shines from -4 degrees, from under the ground).
+     */
+    export const SUN_LIGHT_FROM = 0;
     /** The channel value of the home's light colour that leaves the light as it is (Java's default 0xD0D0D0, ruling L-N). */
     export const LIGHT_COLOR_UNIT = 0xD0;
     /**
@@ -883,7 +933,7 @@ namespace HomeLighting {
     /** The sun's (or the moon's) shadow map at Medium and High (section 8). */
     export const SUN_SHADOW: Readonly<Record<"medium" | "high", {size: number; radius: number}>> = {medium: {size: 2048, radius: 1}, high: {size: 4096, radius: 3}};
     export const SUN_SHADOW_BIAS = -0.0005;
-    export const SUN_SHADOW_NORMAL_BIAS = 1.5;
+    export const SUN_SHADOW_NORMAL_BIAS_TEXELS = 0.5;
     export const SUN_SHADOW_NEAR = 1;
     /** What the sun's shadow camera takes around the home (cm, section 8). */
     export const SHADOW_MARGIN = 100;

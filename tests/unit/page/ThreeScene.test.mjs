@@ -232,6 +232,29 @@ test('a shape that is not visible, or not pickable, is not visited by forEachPic
   assert.equal(meshesOf(threeScene.scene).filter((m) => m.visible).length, 2, 'the hidden one is not drawn');
 });
 
+test('floor-shadow fix: a mesh set shadow-only (a level the view hides) is not visited by forEachPickable; set back, it is', () => {
+  const { threeScene } = setup();
+  const first = shape(new Appearance3D(), triangles());
+  const second = shape(new Appearance3D(), triangles());
+  threeScene.setRoot(branch(first, second));
+  const [mesh] = meshesOf(threeScene.scene);
+  const visited = () => { const found = []; threeScene.forEachPickable((object, node) => found.push(node)); return found; };
+  threeScene.setShadowOnly(mesh, true);
+  assert.deepEqual(visited(), [second]);
+  threeScene.setShadowOnly(mesh, false);
+  assert.deepEqual(visited(), [first, second]);
+});
+
+test('sun accuracy review: the shadow-only record of a mesh is dropped with the mesh (a root set again leaves no entry behind)', () => {
+  const { threeScene } = setup();
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  const [mesh] = meshesOf(threeScene.scene);
+  threeScene.setShadowOnly(mesh, true);
+  assert.equal(threeScene.shadowOnly[mesh.id], true);
+  threeScene.setRoot(branch(shape(new Appearance3D(), triangles())));
+  assert.deepEqual(Object.keys(threeScene.shadowOnly), []);
+});
+
 test('the lights: a directional light shines along its direction through the transformations above it, in the scene and in the background; the ambient lights add up for the materials (HC3D:1063-1098)', () => {
   const { threeScene } = setup();
   const lit = new Appearance3D();
