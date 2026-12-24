@@ -80,6 +80,14 @@
 //                   script ran waits for it. postMessage in both directions is a structured clone received in the receiver's realm (DataCloneError at once for a function; a class instance arrives plain), delivered
 //                   in order, asynchronously (setImmediate). The page's Worker has onmessage, onerror, addEventListener, removeEventListener and terminate (nothing is delivered afterwards, posting is no error).
 //                   An exception of the script or of a handler is an `error` event with `message` "Uncaught <name>: <message>" and the worker lives on; a script that cannot be fetched is an `error` event with no message
+//   'template'      tests/unit/page/Templates.test.mjs and Dom.test.mjs (plan 6, Task 2; needs 'document', and 'blob' for the `URL` Dom.swingLabel reads) and the fidelity case of tests/unit/support/stub-fidelity-cases.cjs: a
+//                   small DOM tree under `document`: `createElement` of any tag (a canvas of the 'canvas' stub stays what it is; a span is a tree element, not the 'document' stub's), `createTextNode`, `createDocumentFragment`,
+//                   `importNode(node, deep)` and `baseURI`. Nodes have nodeType (1, 3, 11), ownerDocument, parentNode, firstChild, lastChild, nextSibling, appendChild (a fragment gives up its
+//                   children; a node leaves its old parent), removeChild, cloneNode(deep) and textContent (read: the text of the descendants; write: one text node, none for ""); a text node has
+//                   `data` and `nodeValue`; an element has tagName (upper case), getAttribute (null when absent), setAttribute (the name in lower case, the value as a string), hasAttribute,
+//                   removeAttribute, className, id, title and tabIndex (-1 when no tabindex attribute: the attributes class, id, title and tabindex are what they read and write). A `<template>`
+//                   keeps its children in `content`, a fragment of an inert document of its own (its ownerDocument is not `document`), and cloning it clones the content too. No parser: a test builds
+//                   a template's content with these calls, as the editor's own code does (the page never parses HTML text, ruling P6-C)
 //   'clock'         tests/unit/core/model/Camera.test.mjs: the time `new Date()` and `Date.now()` read, which Camera.midday
 //                   starts from (Camera.convertTimeToTimeZone started from it before defect 47, and its defect 39 test still
 //                   runs it on a stubbed day). The browser reads the system clock; the stub's Date is a subclass of
@@ -773,6 +781,233 @@ function canvasStubs(context) {
   context.document.elements.canvas = () => new Canvas();
 }
 
+// The 'template' stub: a small DOM tree (see the header)
+function templateStubs(context) {
+  if (context.document === undefined) {
+    throw new Error("unit-test harness: the 'template' stub needs the 'document' stub before it");
+  }
+  const ELEMENT_NODE = 1;
+  const TEXT_NODE = 3;
+  const FRAGMENT_NODE = 11;
+  const mainDocument = context.document;
+  const mainCreateElement = mainDocument.createElement;
+  const inertDocuments = new WeakMap();
+  /** The document that owns a template's content: an inert one of its own, as the HTML Standard's "appropriate template contents owner document" (its own when it already is one). */
+  const contentsOwner = (document) => {
+    if (document.inert) {
+      return document;
+    }
+    if (!inertDocuments.has(document)) {
+      const inert = { inert: true };
+      installTree(inert);
+      inertDocuments.set(document, inert);
+    }
+    return inertDocuments.get(document);
+  };
+  class StubNode {
+    constructor(document, nodeType) {
+      this.ownerDocument = document;
+      this.nodeType = nodeType;
+      this.parentNode = null;
+      this.childNodes = [];
+    }
+
+    get firstChild() {
+      return this.childNodes[0] ?? null;
+    }
+
+    get lastChild() {
+      return this.childNodes[this.childNodes.length - 1] ?? null;
+    }
+
+    get nextSibling() {
+      return this.parentNode?.childNodes[this.parentNode.childNodes.indexOf(this) + 1] ?? null;
+    }
+
+    get nodeValue() {
+      return null;
+    }
+
+    appendChild(child) {
+      for (const moved of child.nodeType === FRAGMENT_NODE ? [...child.childNodes] : [child]) {
+        moved.parentNode?.removeChild(moved);
+        moved.parentNode = this;
+        this.childNodes.push(moved);
+      }
+      return child;
+    }
+
+    removeChild(child) {
+      const index = this.childNodes.indexOf(child);
+      if (index < 0) {
+        throw new Error('stub DOM: removeChild of a node that is not a child');
+      }
+      this.childNodes.splice(index, 1);
+      child.parentNode = null;
+      return child;
+    }
+
+    get textContent() {
+      return this.childNodes.map((child) => child.textContent).join('');
+    }
+
+    set textContent(text) {
+      for (const child of [...this.childNodes]) {
+        this.removeChild(child);
+      }
+      if (String(text) !== '') {
+        this.appendChild(new StubText(this.ownerDocument, String(text)));
+      }
+    }
+
+    /** A copy owned by `document` (the node's own when omitted); its children too when `deep`. */
+    cloneNode(deep, document = this.ownerDocument) {
+      const copy = this.shallowCopy(document);
+      if (deep) {
+        for (const child of this.childNodes) {
+          copy.appendChild(child.cloneNode(true, document));
+        }
+      }
+      return copy;
+    }
+  }
+  class StubText extends StubNode {
+    constructor(document, data) {
+      super(document, TEXT_NODE);
+      this.data = data;
+    }
+
+    get nodeValue() {
+      return this.data;
+    }
+
+    set nodeValue(text) {
+      this.data = String(text);
+    }
+
+    get textContent() {
+      return this.data;
+    }
+
+    set textContent(text) {
+      this.data = String(text);
+    }
+
+    shallowCopy(document) {
+      return new StubText(document, this.data);
+    }
+  }
+  class StubFragment extends StubNode {
+    constructor(document) {
+      super(document, FRAGMENT_NODE);
+    }
+
+    shallowCopy(document) {
+      return new StubFragment(document);
+    }
+  }
+  class StubElement extends StubNode {
+    constructor(document, name) {
+      super(document, ELEMENT_NODE);
+      this.tagName = name.toUpperCase();
+      this.attributeValues = new Map();
+    }
+
+    getAttribute(name) {
+      return this.attributeValues.get(name.toLowerCase()) ?? null;
+    }
+
+    setAttribute(name, value) {
+      this.attributeValues.set(name.toLowerCase(), String(value));
+    }
+
+    hasAttribute(name) {
+      return this.attributeValues.has(name.toLowerCase());
+    }
+
+    removeAttribute(name) {
+      this.attributeValues.delete(name.toLowerCase());
+    }
+
+    get className() {
+      return this.getAttribute('class') ?? '';
+    }
+
+    set className(text) {
+      this.setAttribute('class', text);
+    }
+
+    get id() {
+      return this.getAttribute('id') ?? '';
+    }
+
+    set id(text) {
+      this.setAttribute('id', text);
+    }
+
+    get title() {
+      return this.getAttribute('title') ?? '';
+    }
+
+    set title(text) {
+      this.setAttribute('title', text);
+    }
+
+    get tabIndex() {
+      return this.hasAttribute('tabindex') ? Number(this.getAttribute('tabindex')) : -1;
+    }
+
+    set tabIndex(index) {
+      this.setAttribute('tabindex', Math.trunc(Number(index)));
+    }
+
+    shallowCopy(document) {
+      const copy = new StubElement(document, this.tagName);
+      copy.attributeValues = new Map(this.attributeValues);
+      return copy;
+    }
+  }
+  class StubTemplate extends StubElement {
+    constructor(document) {
+      super(document, 'template');
+      this.content = new StubFragment(contentsOwner(document));
+    }
+
+    shallowCopy(document) {
+      const copy = new StubTemplate(document);
+      copy.attributeValues = new Map(this.attributeValues);
+      return copy;
+    }
+
+    // a template's children are its content: cloning it clones the content (into the copy's own inert document)
+    cloneNode(deep, document = this.ownerDocument) {
+      const copy = this.shallowCopy(document);
+      if (deep) {
+        for (const child of this.content.childNodes) {
+          copy.content.appendChild(child.cloneNode(true, copy.content.ownerDocument));
+        }
+      }
+      return copy;
+    }
+  }
+  function installTree(document, createElement = null) {
+    document.createElement = (name) => {
+      const lower = String(name).toLowerCase();
+      if (createElement !== null && Object.hasOwn(document.elements ?? {}, lower)) {
+        return createElement.call(document, lower);
+      }
+      return lower === 'template' ? new StubTemplate(document) : new StubElement(document, lower);
+    };
+    document.createTextNode = (text) => new StubText(document, String(text));
+    document.createDocumentFragment = () => new StubFragment(document);
+    document.importNode = (node, deep) => node.cloneNode(deep === true, document);
+  }
+  // a span is a tree element like any other here (the 'document' stub's span only holds a style: the fonts' tests)
+  delete mainDocument.elements.span;
+  installTree(mainDocument, mainCreateElement);
+  mainDocument.baseURI = `${SCRIPTS_ORIGIN}/`;
+}
+
 // The 'blob' stub: Node's Blob and URL.createObjectURL, and a FileReader (see the header)
 function blobStubs(context) {
   context.Blob = Blob;
@@ -1308,6 +1543,9 @@ const STUBS = {
   blob(context) {
     blobStubs(context);
   },
+  template(context) {
+    templateStubs(context);
+  },
   indexedDB(context) {
     indexedDBStub(context);
   },
@@ -1373,7 +1611,7 @@ const STUBS = {
 /**
  * Adds the browser API stubs to a vm context's global object.
  * @param {object} context the contextified global object
- * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'getComputedStyle', 'canvas', 'blob', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'worker', 'clock'
+ * @param {string[]} [names] the optional stubs to install: 'XMLHttpRequest', 'asyncXMLHttpRequest', 'navigator', 'document', 'getComputedStyle', 'canvas', 'blob', 'template', 'indexedDB', 'localStorage', 'setTimeout', 'crypto', 'worker', 'clock'
  */
 export function installBrowserStubs(context, names = []) {
   // The page's scripts read the global object as `window` (and `self`, as in a worker); in a browser both are the global

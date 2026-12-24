@@ -9173,6 +9173,138 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/Dom.ts": {
+    "lines": {
+      "covered": 159,
+      "total": 159
+    },
+    "branches": {
+      "covered": 43,
+      "total": 43
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/SwingHtml.ts": {
+    "lines": {
+      "covered": 261,
+      "total": 261
+    },
+    "branches": {
+      "covered": 89,
+      "total": 89
+    },
+    "functions": {
+      "covered": 10,
+      "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/TemplateText.ts": {
+    "lines": {
+      "covered": 25,
+      "total": 25
+    },
+    "branches": {
+      "covered": 3,
+      "total": 3
+    },
+    "functions": {
+      "covered": 1,
+      "total": 1
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/Templates.ts": {
+    "lines": {
+      "covered": 43,
+      "total": 43
+    },
+    "branches": {
+      "covered": 11,
+      "total": 11
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/view/DAELoader.ts": {
     "lines": {
       "covered": 1227,

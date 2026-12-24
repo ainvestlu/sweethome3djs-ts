@@ -5,7 +5,8 @@
 //                     PROJECTS of core-files.mjs: Bridges.js (sh3djs/tsconfig.bridges.json: dist/lib/core.min.js is these, minified), Zip.js
 //                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: dist/lib/recorderworker.min.js, the save worker's script)
 //                     SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js), Graphics2D.js
-//                     (tsconfig.graphics2d.json: dist/lib/graphics2d.min.js) and View.js (tsconfig.view.json: the second part of dist/lib/sweethome3d.min.js)
+//                     (tsconfig.graphics2d.json: dist/lib/graphics2d.min.js), View.js (tsconfig.view.json: the second part of dist/lib/sweethome3d.min.js), Three.js
+//                     (tsconfig.three.json: the third part) and UI.js (tsconfig.ui.json: the fourth part, before the application sources: the converted DOM code of the page)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -36,7 +37,7 @@ const SH3DJS = path.join(ROOT, 'sh3djs');
 const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 
 // The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), the compiled view project
-// (the converted view files), then these files of sh3djs/src
+// (the converted view files), the three project, the ui project (the converted DOM code), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
   'ModelPreviewComponent.js', 'HomeComponent3D.js',
   'PlanComponent.js', 'HomePane.js',
@@ -66,6 +67,7 @@ const graphics2dPath = compiledPath('graphics2d');
 const triangulatorPath = compiledPath('triangulator');
 const viewPath = compiledPath('view');
 const threePath = compiledPath('three');
+const uiPath = compiledPath('ui');
 
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 function read(file) {
@@ -290,6 +292,7 @@ const PART_BUILDERS = {
     ...transpiledParts(ROOT, sourceFiles('logic')),
     ...transpiledParts(ROOT, sourceFiles('view')),
     ...transpiledParts(ROOT, sourceFiles('three')),
+    ...transpiledParts(ROOT, sourceFiles('ui')),
     ...APPLICATION_SOURCES.map(sourcePart),
   ],
   // Three.js: a library of its own (bin/lib/build-three.mjs), no part of ours reads a global of it while loading
@@ -318,8 +321,8 @@ if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does no
 write('three.min.js', three);
 write('sweethome3d.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
-  minify(Buffer.concat([read(corePath), read(viewPath), read(threePath), ...APPLICATION_SOURCES.map(src)]),
-    'sweethome3d.js (SweetHome3D.js + View.js + Three.js + the application sources)', true));
+  minify(Buffer.concat([read(corePath), read(viewPath), read(threePath), read(uiPath), ...APPLICATION_SOURCES.map(src)]),
+    'sweethome3d.js (SweetHome3D.js + View.js + Three.js + UI.js + the application sources)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
 // compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2).

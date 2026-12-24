@@ -488,3 +488,16 @@ body {
 .whole-line.centered {
   text-align: center;
 }
+
+/* The font of a Swing label (Dom.swingLabel builds the <font size="-2"> and <font face="sans-serif"> of the localization files as these classes: no style attribute) */
+.swing-font-minus-2 {
+  font-size: x-small;
+}
+
+.swing-font-minus-1 {
+  font-size: small;
+}
+
+.swing-font-sans-serif {
+  font-family: sans-serif;
+}

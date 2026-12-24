@@ -4307,6 +4307,35 @@ sets `"skipLibCheck": true` like `tsconfig.three.json` (T3-E: our own files are 
 So plan 6 converts `toolkit` first, then `ColorButton`, `TextureChoiceComponent`, `ModelPreviewComponent`, then `ModelMaterialsComponent`, `FurnitureCatalogListPanel` and `FurnitureTablePanel`;
 plan 7 converts `PlanComponent`, `HomeComponent3D`, `HomePane`, `JSViewFactory`, `SweetHome3DJSApplication` in that order (each file's references already converted).
 
+### Task 2: the `ui` project, `TemplateText`, `SwingHtml`, `Dom` and `Templates`
+
+- **P6-T2-1, the project (P6-A).** `sh3djs/tsconfig.ui.json` is the ninth row of `PROJECTS` (`bin/lib/core-files.mjs`; references the other eight, `outFile` `UI.js`, script `sweethome3d.min.js`) and sets
+  `skipLibCheck` as the survey measured (P6-T1, part 6; T3-E). `bin/lib/build-dist.mjs` makes each file of the project a load-order part and concatenates `UI.js` after `Three.js` and before
+  `APPLICATION_SOURCES`, so a JavaScript file still to convert can extend or call a `ui` class at load. The four files are namespaces of static functions (as `ShapeTools`), on the strict list, in the order
+  `TemplateText`, `SwingHtml`, `Dom`, `Templates`. Cost if wrong: a config and a table row.
+- **P6-T2-2, `SwingHtml` reads the tags of the survey.** The allowlist is the survey's (`br` is a break node, `html` the wrapper). Where the brief's `Node` had only `kind` and `children`, an element
+  holds an optional `attributes` (absent when none is kept), because the survey's labels need them (a link's `href`, a table cell's `colspan`, a font's `size`). An attribute stays only when its tag takes it and its
+  value is safe: `class` a name or names, `align` and `valign` from their words, `colspan` and `rowspan` a number up to 999, `href` an `http:` or `https:` address, `size` a digit with its sign, `face` letters,
+  `src` any text without a blank (`Dom` checks its origin). The first attribute of a name counts, kept or not. `<li>`, `<p>`, `<td>` and `<tr>` that are not closed end the one before them inside their list,
+  table or cell (the survey's files leave 63 labels with an unclosed `<p>`). Cost if wrong: a table in `SwingHtml.ts`.
+- **P6-T2-3, `<style>` is dropped with its text; `toPlainText` is the base's text of an alert.** The 57 `<html>` labels with a `<style type="text/css">` block show no CSS. `toPlainText` mirrors
+  `HomePane.showError` (`HomePane.js:2923`): one space for every tag (the wrapper's two included, so a label begins and ends with a space), the text, white space as one. The test compares all 1083 labels
+  with the base's own regular expression; the 57 style labels are the only ones that differ from it, and the test says so. An entity is decoded to text (none occurs in the files: the five named ones, the
+  numeric forms, nothing else). Cost if wrong: a rule in `toPlainText`.
+- **P6-T2-4, the brief's hostile example has an `<img>`.** The example label of the brief (`<img src=x onerror=alert(1)>t<script>u</script>`) holds an image, which the survey's allowlist keeps (the wall
+  orientation label has one). The test keeps the example and says what is true of it: the texts are `t` and `u`, the one element is the image with its `src` and nothing else (the `onerror` is gone),
+  and the `script` is not an element. A tag that is not on the list (`blink`, `iframe`, `svg`, `body`) is the "no element" case. Fragments of the files with no `<html>` (the about box, the update messages)
+  are read the way `HomePane` reads them, with `<html>` put before them by the caller.
+- **P6-T2-5, `Dom` writes most properties as attributes.** `name`, `type`, `value`, `for`, `disabled`, `checked`, `role`, `aria-label` and `data-name` are `setAttribute` calls: on an element that has just been made
+  they are what the property would be, with no cast and no check of the element's kind (`className`, `id`, `title` and `tabIndex` are properties). A `value` for a `select` or a `textarea` is set by
+  the caller as a property. `swingLabel` appends (the caller clears first with `Dom.clear`). A font's `size` `-2` and `-1` and its face `sans-serif` become the classes `swing-font-minus-2`, `swing-font-minus-1` and
+  `swing-font-sans-serif` of `dev/editor.css` (no `style`, the browser's own `x-small`, `small` and `sans-serif`); a link gets `target="_blank"` and `rel="noopener noreferrer"`; an image keeps its `src` only
+  when it resolves on the page's origin.
+- **P6-T2-6, the stub.** The `template` stub (`tests/unit/support/browser-stubs.mjs`) is a small DOM tree: elements, text nodes, fragments, `importNode`, a template's content in an inert document of its own, `baseURI`.
+  Its fidelity case (`stub-fidelity-cases.cjs`) was run in Chromium first and its answers written as `expected`. With it, `span` is a tree element (the `document` stub's own span only holds a style). The unit
+  suites of `Templates` and `Dom` run on it; the browser draws nothing of them yet (the first dialogs that use them are Task 3's), so `smoke.spec.ts` runs the four namespaces in the real page.
+- **P6-T2-7, the strict idioms.** The files use `x == null` / `x != null` as the strict check demands, so a `RegExpExecArray | null` loop reads `match != null`. No cast, no `any`, no `@ts-` line.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

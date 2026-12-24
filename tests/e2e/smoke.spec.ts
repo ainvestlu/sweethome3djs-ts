@@ -299,6 +299,48 @@ test('ResourceAction is a global made by the view project in sweethome3d.min.js,
   });
 });
 
+// The ui project (page-code wave, plan 6, Task 2): TemplateText, SwingHtml, Dom and Templates are namespaces of sweethome3d.min.js, after the three project and before the page JavaScript that is left. In
+// the browser: Dom builds a Swing label from nodes (nothing in it is read as markup), and Templates clones a <template> and localizes it with the page's language (P6-T2).
+test('the ui namespaces are globals made by sweethome3d.min.js; Dom builds a Swing label with no markup parsed, and Templates clones and localizes a template (P6-T2)', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const call = (owner: string, name: string, ...args: unknown[]): unknown => {
+      const target = Object(read(owner));
+      return Reflect.apply(Reflect.get(target, name), target, args);
+    };
+    const walk = (node: Node): unknown => (node instanceof Element
+      ? [node.tagName.toLowerCase(), Array.from(node.attributes, (attribute) => `${attribute.name}=${attribute.value}`), Array.from(node.childNodes, walk)]
+      : node.nodeValue);
+    const names = ['TemplateText', 'SwingHtml', 'Dom', 'Templates'];
+    const label = document.createElement('div');
+    call('Dom', 'swingLabel', label, '<html>A<br>B <b>C</b> <a href="https://example.test/?a=1&amp;b=2" onclick="alert(1)">l</a><script>u</script>'
+      + '<img src="lib/resources/actions/document-new.svg" onerror="alert(1)"><img src="data:image/png;base64,AAAA">&lt;i&gt;</html>');
+    const template = document.createElement('template');
+    const field = document.createElement('input');
+    field.setAttribute('placeholder', '@{HomePane.NEW_HOME.ShortDescription}');
+    field.setAttribute('data-name', '@{HomePane.NEW_HOME.ShortDescription}');
+    const text = document.createElement('p');
+    text.append('@{HomePane.NEW_HOME.ShortDescription}!');
+    template.content.append(field, text);
+    const fragment = call('Templates', 'instantiate', template, application.getUserPreferences());
+    return {
+      present: names.filter((name) => typeof read(name) === 'object'),
+      label: Array.from(label.childNodes, walk),
+      fragment: fragment instanceof DocumentFragment ? [fragment.ownerDocument === document, Array.from(fragment.childNodes, walk)] : null,
+      template: Array.from(template.content.childNodes, walk),
+      plain: [call('SwingHtml', 'toPlainText', '<html>A<br>B <b>C</b></html>'), call('TemplateText', 'substitute', '@{A.b} @{C.d.e}', (resourceClass: string, key: string) => `${key}.${resourceClass}`)],
+    };
+  });
+  expect(found).toEqual({
+    present: ['TemplateText', 'SwingHtml', 'Dom', 'Templates'],
+    label: ['A', ['br', [], []], 'B ', ['b', [], ['C']], ' ', ['a', ['href=https://example.test/?a=1&b=2', 'target=_blank', 'rel=noopener noreferrer'], ['l']], 'u',
+      ['img', ['src=lib/resources/actions/document-new.svg'], []], ['img', [], []], '<i>'],
+    fragment: [true, [['input', ['placeholder=Create a new home', 'data-name=@{HomePane.NEW_HOME.ShortDescription}'], []], ['p', [], ['Create a new home!']]]],
+    template: [['input', ['placeholder=@{HomePane.NEW_HOME.ShortDescription}', 'data-name=@{HomePane.NEW_HOME.ShortDescription}'], []], ['p', [], ['@{HomePane.NEW_HOME.ShortDescription}!']]],
+    plain: [' A B C ', 'b.A d.e.C'],
+  });
+});
+
 test('TextureManager is a global made by the view project in sweethome3d.min.js, which keeps its name; the browser loads a texture through it, with the transparency of its file, and the error and wait images are 2x2 (P3b-T7)', async () => {
   const found = await page.evaluate(async () => {
     const application = await (await fetch('lib/sweethome3d.min.js')).text();
