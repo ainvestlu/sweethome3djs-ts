@@ -1,4 +1,7 @@
 [
+  "sh3djs/src/BackendSession.ts",
+  "sh3djs/src/BackendSettings.ts",
+  "sh3djs/src/BackendTexts.ts",
   "sh3djs/src/ComputerFiles.ts",
   "sh3djs/src/ContentDigestManager.ts",
   "sh3djs/src/DefaultFurnitureCatalog.ts",

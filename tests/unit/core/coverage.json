@@ -1,4 +1,103 @@
 {
+  "sh3djs/src/BackendSession.ts": {
+    "lines": {
+      "covered": 253,
+      "total": 253
+    },
+    "branches": {
+      "covered": 76,
+      "total": 76
+    },
+    "functions": {
+      "covered": 16,
+      "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/BackendSettings.ts": {
+    "lines": {
+      "covered": 213,
+      "total": 213
+    },
+    "branches": {
+      "covered": 78,
+      "total": 78
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/BackendTexts.ts": {
+    "lines": {
+      "covered": 175,
+      "total": 175
+    },
+    "branches": {
+      "covered": 8,
+      "total": 8
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
       "covered": 372,

@@ -1,0 +1,175 @@
+/*
+ * BackendTexts.ts
+ *
+ * Written for sweethome3djs-ts (2026-12-24, docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md, no Java original): the words of the banners and dialogs of a design opened from a backend, in the fork's own table (never in upstream's localization files)
+ * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5). Sweet Home 3D, Copyright (c) 2024 Space Mushrooms
+ * <info@sweethome3d.com> (the code it extends).
+ *
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+
+/**
+ * The words of the backend's banners and dialogs (read-only, lock lost, login ended, a newer file, a failed save), in English, French, Spanish and German
+ * (the languages of <code>ShadowLinesModel</code>'s table), English for any other. A text may hold <code>{name}</code> places, filled by
+ * {@link BackendTexts.format}. Tested by tests/unit/page/BackendTexts.test.mjs.
+ */
+namespace BackendTexts {
+    /** The words in one language. */
+    export interface Texts {
+        /** The banner of a design the user may not change. */
+        readOnlyRights: string;
+        /** The banner of a frozen design. */
+        readOnlyFrozen: string;
+        /** The banner of a design another user is editing: <code>{holder}</code> and <code>{since}</code>. */
+        readOnlyLock: string;
+        /** The dialog of a lock another user took while this page was open: <code>{holder}</code> and <code>{since}</code>. */
+        lockLostTitle: string;
+        lockLostMessage: string;
+        /** The dialog of a login that ended: the work is kept and the user logs in again. */
+        sessionEndedTitle: string;
+        sessionEndedMessage: string;
+        loginButton: string;
+        /** The dialog of a save that found a newer stored file. */
+        staleTitle: string;
+        staleMessage: string;
+        saveAsNew: string;
+        saveToComputer: string;
+        keepEditing: string;
+        /** The banner of a newer stored file found by a renewal of the lock. */
+        newerFile: string;
+        /** The dialog of a save that failed: the host's <code>{message}</code> when it refused, the HTTP <code>{status}</code>, a file of the design that could not be sent (<code>{name}</code>). */
+        saveFailedTitle: string;
+        saveRefused: string;
+        saveFailed: string;
+        saveNoAnswer: string;
+        uploadFailed: string;
+        saving: string;
+        saved: string;
+        /** The banner of work found in this browser after a closed tab or a crash. */
+        recovered: string;
+    }
+
+    const TEXTS: {[language: string]: Texts} = {
+        en: {
+            readOnlyRights: "You can look at this design but not change it: you do not have the right to save it.",
+            readOnlyFrozen: "This design is frozen: you can look at it but not save it.",
+            readOnlyLock: "{holder} has been editing this design since {since}. You can look at it but not save it.",
+            lockLostTitle: "Design taken over",
+            lockLostMessage: "{holder} is now editing this design (since {since}). Your changes are kept in this page but cannot be saved here: save them to your computer.",
+            sessionEndedTitle: "Session ended",
+            sessionEndedMessage: "Your login has ended. Your changes are kept in this browser: log in again to save them.",
+            loginButton: "Log in",
+            staleTitle: "A newer version exists",
+            staleMessage: "Someone saved a newer version of this design. Yours was not saved and is kept in this page.",
+            saveAsNew: "Save as a new design",
+            saveToComputer: "Save to computer",
+            keepEditing: "Keep editing",
+            newerFile: "A newer version of this design has been saved. Saving now would be refused.",
+            saveFailedTitle: "The design was not saved",
+            saveRefused: "The server refused the design: {message}",
+            saveFailed: "The server could not save the design (error {status}). Your changes are kept in this page: try again.",
+            saveNoAnswer: "The server did not answer. Your changes are kept in this page: try again.",
+            uploadFailed: "A file of the design could not be sent ({name}). Nothing was saved.",
+            saving: "Saving…",
+            saved: "Saved",
+            recovered: "Unsaved work was recovered from this browser."
+        },
+        fr: {
+            readOnlyRights: "Vous pouvez consulter ce projet mais pas le modifier\u00a0: vous n’avez pas le droit de l’enregistrer.",
+            readOnlyFrozen: "Ce projet est gelé\u00a0: vous pouvez le consulter mais pas l’enregistrer.",
+            readOnlyLock: "{holder} modifie ce projet depuis {since}. Vous pouvez le consulter mais pas l’enregistrer.",
+            lockLostTitle: "Projet repris par un autre",
+            lockLostMessage: "{holder} modifie maintenant ce projet (depuis {since}). Vos modifications restent dans cette page mais ne peuvent pas être enregistrées ici\u00a0: enregistrez-les sur votre ordinateur.",
+            sessionEndedTitle: "Session terminée",
+            sessionEndedMessage: "Votre connexion a pris fin. Vos modifications sont gardées dans ce navigateur\u00a0: reconnectez-vous pour les enregistrer.",
+            loginButton: "Se connecter",
+            staleTitle: "Une version plus récente existe",
+            staleMessage: "Quelqu’un a enregistré une version plus récente de ce projet. La vôtre n’a pas été enregistrée et reste dans cette page.",
+            saveAsNew: "Enregistrer comme nouveau projet",
+            saveToComputer: "Enregistrer sur l’ordinateur",
+            keepEditing: "Continuer à modifier",
+            newerFile: "Une version plus récente de ce projet a été enregistrée. Un enregistrement serait refusé.",
+            saveFailedTitle: "Le projet n’a pas été enregistré",
+            saveRefused: "Le serveur a refusé le projet\u00a0: {message}",
+            saveFailed: "Le serveur n’a pas pu enregistrer le projet (erreur {status}). Vos modifications restent dans cette page\u00a0: réessayez.",
+            saveNoAnswer: "Le serveur n’a pas répondu. Vos modifications restent dans cette page\u00a0: réessayez.",
+            uploadFailed: "Un fichier du projet n’a pas pu être envoyé ({name}). Rien n’a été enregistré.",
+            saving: "Enregistrement…",
+            saved: "Enregistré",
+            recovered: "Un travail non enregistré a été retrouvé dans ce navigateur."
+        },
+        es: {
+            readOnlyRights: "Puede ver este diseño pero no modificarlo: no tiene derecho a guardarlo.",
+            readOnlyFrozen: "Este diseño está congelado: puede verlo pero no guardarlo.",
+            readOnlyLock: "{holder} edita este diseño desde {since}. Puede verlo pero no guardarlo.",
+            lockLostTitle: "Diseño tomado por otra persona",
+            lockLostMessage: "{holder} edita ahora este diseño (desde {since}). Sus cambios se conservan en esta página pero no se pueden guardar aquí: guárdelos en su ordenador.",
+            sessionEndedTitle: "Sesión terminada",
+            sessionEndedMessage: "Su sesión ha terminado. Sus cambios se conservan en este navegador: vuelva a iniciar sesión para guardarlos.",
+            loginButton: "Iniciar sesión",
+            staleTitle: "Existe una versión más reciente",
+            staleMessage: "Alguien guardó una versión más reciente de este diseño. La suya no se guardó y se conserva en esta página.",
+            saveAsNew: "Guardar como diseño nuevo",
+            saveToComputer: "Guardar en el ordenador",
+            keepEditing: "Seguir editando",
+            newerFile: "Se ha guardado una versión más reciente de este diseño. Guardar ahora sería rechazado.",
+            saveFailedTitle: "El diseño no se guardó",
+            saveRefused: "El servidor rechazó el diseño: {message}",
+            saveFailed: "El servidor no pudo guardar el diseño (error {status}). Sus cambios se conservan en esta página: inténtelo de nuevo.",
+            saveNoAnswer: "El servidor no respondió. Sus cambios se conservan en esta página: inténtelo de nuevo.",
+            uploadFailed: "No se pudo enviar un archivo del diseño ({name}). No se guardó nada.",
+            saving: "Guardando…",
+            saved: "Guardado",
+            recovered: "Se recuperó trabajo sin guardar de este navegador."
+        },
+        de: {
+            readOnlyRights: "Sie können diesen Entwurf ansehen, aber nicht ändern: Sie haben kein Recht, ihn zu speichern.",
+            readOnlyFrozen: "Dieser Entwurf ist eingefroren: Sie können ihn ansehen, aber nicht speichern.",
+            readOnlyLock: "{holder} bearbeitet diesen Entwurf seit {since}. Sie können ihn ansehen, aber nicht speichern.",
+            lockLostTitle: "Entwurf übernommen",
+            lockLostMessage: "{holder} bearbeitet diesen Entwurf jetzt (seit {since}). Ihre Änderungen bleiben auf dieser Seite, können hier aber nicht gespeichert werden: speichern Sie sie auf Ihrem Computer.",
+            sessionEndedTitle: "Sitzung beendet",
+            sessionEndedMessage: "Ihre Anmeldung ist abgelaufen. Ihre Änderungen bleiben in diesem Browser erhalten: melden Sie sich erneut an, um sie zu speichern.",
+            loginButton: "Anmelden",
+            staleTitle: "Es gibt eine neuere Version",
+            staleMessage: "Jemand hat eine neuere Version dieses Entwurfs gespeichert. Ihre wurde nicht gespeichert und bleibt auf dieser Seite.",
+            saveAsNew: "Als neuen Entwurf speichern",
+            saveToComputer: "Auf dem Computer speichern",
+            keepEditing: "Weiter bearbeiten",
+            newerFile: "Eine neuere Version dieses Entwurfs wurde gespeichert. Ein Speichern würde abgelehnt.",
+            saveFailedTitle: "Der Entwurf wurde nicht gespeichert",
+            saveRefused: "Der Server hat den Entwurf abgelehnt: {message}",
+            saveFailed: "Der Server konnte den Entwurf nicht speichern (Fehler {status}). Ihre Änderungen bleiben auf dieser Seite: versuchen Sie es erneut.",
+            saveNoAnswer: "Der Server hat nicht geantwortet. Ihre Änderungen bleiben auf dieser Seite: versuchen Sie es erneut.",
+            uploadFailed: "Eine Datei des Entwurfs konnte nicht gesendet werden ({name}). Es wurde nichts gespeichert.",
+            saving: "Speichern…",
+            saved: "Gespeichert",
+            recovered: "Nicht gespeicherte Arbeit wurde in diesem Browser wiederhergestellt."
+        }
+    };
+
+    /** The languages of the table. */
+    export const LANGUAGES: string[] = ["en", "fr", "es", "de"];
+
+    /** Returns the words in <code>language</code> (<code>UserPreferences.getLanguage()</code>: "es", "fr_FR", "de"...), English for a language the table lacks. */
+    export function get(language: string): Texts {
+        const base = language.split(/[-_]/)[0].toLowerCase();
+        return LANGUAGES.indexOf(base) >= 0 ? TEXTS[base] : TEXTS["en"];
+    }
+
+    /** Returns <code>text</code> with each <code>{name}</code> replaced by <code>values[name]</code> (a place with no value stays as it is). */
+    export function format(text: string, values: {[name: string]: string}): string {
+        return text.replace(/\{([A-Za-z]+)\}/g, (place: string, name: string): string =>
+            Object.prototype.hasOwnProperty.call(values, name) ? values[name] : place);
+    }
+}

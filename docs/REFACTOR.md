@@ -4211,6 +4211,19 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
   `SwingHtml.escape` and `SwingHtml.format` format a message with names (escaping them only when the label is HTML). The template attributes `homePieceOnly` and `data-one-line` mark the rows the JS removes
   or flattens. Defects 857 to 859 have `tests/e2e/hostile-names.spec.ts`.
 
+- **P6-T4-1, the contract's logic.** `BackendSettings`, `BackendSession` and `BackendTexts` are strict TypeScript in the logic project (`sh3djs/src/`), at 100/100/100. `BackendSettings.read(json, pageUrl)`
+  takes the `backend` member of the page's configuration (the page's `mode` is read by `dev/main.js`) and throws an `IllegalArgumentError` naming the first bad field. A required field that is absent is bad,
+  except `csrfHeader`, `pingSeconds` and `resourcePrefix` (defaults) and `currentFile`, `readOnly.holder` and `readOnly.since`, where absent means null; `urls.promote` must be a URL exactly when
+  `canCreate` is true. A URL must be http or https and of the page's own origin (the origin is compared after resolution, so `//host/x`, `javascript:` and `data:` fail).
+- **P6-T4-2, how an answer is read.** `BackendSession.classify` parses a body only when its `Content-Type` is `application/json`, and only a 200 is `ok`. A 409 is a conflict when its JSON is an object whose `error` is
+  `lock`, `stale` or absent (the lock endpoint's answer names no error: it reads as `lock`); `current` is kept only as a positive safe integer, `holder` and `since` are cut to 200 characters. A 413 or 422 gives the
+  JSON `message`, or the body of a `text/plain` answer, cut to 300 characters; any other body (an HTML page) gives an empty message, so the dialog shows its own generic text (`BackendTexts.saveFailed`). The transport
+  gives up after 120 s with status 0.
+- **P6-T4-3, the lock.** `start` sends the first `POST` at once and arms the interval before it; each interval sends a renewal only when `noteInput` was called since the last request and no request is waiting.
+  After a 409, a 401 or a 419 the timers are cleared and no beacon is sent (the lock is not ours, or the login is gone); an answer that arrives after `stop` is ignored. `newerFile` is told once per id, whatever
+  the page's `currentFile` (the controller of Task 7 decides what a file it saved itself means). `BackendTexts.get` reads the language's first part and, unlike `ShadowLinesModel.textsOf`, never reads an inherited property
+  (`get("constructor")` is English).
+
 ### The survey (measured at 78d70cf7)
 
 **1. The HTML given to `JSComponent` and `JSDialog`** (file:line of the constructor call; S = static, R = built from runtime values). Task 3 turns every one into a page template;
