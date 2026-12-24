@@ -51,7 +51,7 @@ test('a house without its ceiling: the sun lights the floor where the slab of th
 });
 
 
-test('the sunlit patch of the floor ends where the geometry says: the line of a 90 cm overhang at 204.2 cm and of a 70 cm one at 224.2 cm from the outer face, within 2 cm', async () => {
+test('the sunlit patch of the floor ends where the geometry says: the line of a 90 cm overhang at 204.2 cm and of a 70 cm one at 224.2 cm from the outer face, within 1 cm', async () => {
   await reset(page);
   await setSkyClock(page, NOON.equinox, LUX);
   // the equinox sun (tan of its elevation (250 - 173.53) / 90): a ray through the outer face of the south wall (y 405) at the height of the overhang's shadow line lands
@@ -63,11 +63,11 @@ test('the sunlit patch of the floor ends where the geometry says: the line of a 
   await setCamera(page, 'top', 300, 200, 1300, Math.PI, 1.45);
   const deep = 250 / tan - 90;
   const edge90 = await floorEdge(page, 300, [405 - deep + 8, 260], [150, 405 - deep - 8]);
-  expect(Math.abs(405 - edge90 - deep), `the 90 cm overhang: the patch ends at ${405 - edge90} cm from the outer face, the analytic ${deep}`).toBeLessThanOrEqual(2);
+  expect(Math.abs(405 - edge90 - deep), `the 90 cm overhang: the patch ends at ${405 - edge90} cm from the outer face, the analytic ${deep}`).toBeLessThanOrEqual(1);
   await deleteSlab(page);
   await build(page, 'slab(-50, -5, 650, 475);');
   await hideUpper(page);
   const shallow = 250 / tan - 70;
   const edge70 = await floorEdge(page, 300, [405 - shallow + 8, 260], [120, 405 - shallow - 8]);
-  expect(Math.abs(405 - edge70 - shallow), `the 70 cm overhang: the patch ends at ${405 - edge70} cm, the analytic ${shallow}`).toBeLessThanOrEqual(2);
+  expect(Math.abs(405 - edge70 - shallow), `the 70 cm overhang: the patch ends at ${405 - edge70} cm, the analytic ${shallow}`).toBeLessThanOrEqual(1);
 });

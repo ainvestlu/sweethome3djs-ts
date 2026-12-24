@@ -65,6 +65,46 @@ async function change(page: Page, script: string): Promise<Buffer> {
   return page.locator('#home-3D-view').screenshot();
 }
 
+/** What two pictures of the view differ by: the pixels that differ at all, and those that differ by more than 10 levels on a channel (the most of any channel too). */
+interface Difference { readonly any: number; readonly over10: number; readonly max: number; readonly pixels: number }
+
+async function differences(page: Page, a: Buffer, b: Buffer): Promise<Difference> {
+  return page.evaluate<Difference>(`(async (first, second) => {
+    const decode = async (b64) => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+      const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
+      return context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+    };
+    const x = await decode(first); const y = await decode(second);
+    let any = 0; let over10 = 0; let max = 0;
+    for (let i = 0; i < x.length; i += 4) {
+      const d = Math.max(Math.abs(x[i] - y[i]), Math.abs(x[i + 1] - y[i + 1]), Math.abs(x[i + 2] - y[i + 2]));
+      if (d > 0) any++;
+      if (d > 10) over10++;
+      if (d > max) max = d;
+    }
+    return { any, over10, max, pixels: x.length / 4 };
+  })(${JSON.stringify(a.toString('base64'))}, ${JSON.stringify(b.toString('base64'))})`);
+}
+
+/**
+ * The same picture: no channel differs by more than 1 level, on at most 20 pixels. A back face is lit with the flipped normal, which rounds one level away from the front
+ * face on a pixel or two of the 442 000 (a tie, whatever the clock: 12:00 and 16:00 both have one); a face lit wrongly, or not at all, changes thousands by tens of levels.
+ */
+const SAME_PIXELS = 20;
+async function expectSame(page: Page, actual: Buffer, expected: Buffer, message: string): Promise<void> {
+  const d = await differences(page, actual, expected);
+  expect(d.max <= 1 && d.any <= SAME_PIXELS, `${message}: ${d.any} pixels differ, by up to ${d.max} levels`).toBe(true);
+}
+
+/** Different pictures: more than 500 pixels differ by more than 10 levels on a channel (the boxes and the colour change thousands). */
+const DIFFERENT_PIXELS = 500;
+async function expectDifferent(page: Page, actual: Buffer, expected: Buffer, message: string): Promise<void> {
+  const d = await differences(page, actual, expected);
+  expect(d.over10 > DIFFERENT_PIXELS, `${message}: ${d.over10} pixels differ by more than 10 levels`).toBe(true);
+}
+
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 632 });
   await setLightingSettings(page, LOW);
@@ -74,9 +114,7 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
   await plainGround(page);
   await noVegetation(page);
-  // 12:10, not 12:00: the sun now takes its refraction, and at 12:00 one pixel of the lit back faces fell on the other side of a rounding (blue 149 against 150, the
-  // only pixel of 442 000 that differed); the pictures are compared byte for byte, and at 12:10 they are the same
-  await setSkyClock(page, '2026-06-21T12:10');
+  await setSkyClock(page, '2026-06-21T12:00');
   await page.evaluate(`(() => {
     const home = window.application.getHomes()[0];
     // The controller's own state, not the preference: a preference is saved on the server for the specs that follow, the language with it
@@ -94,21 +132,21 @@ test('a piece that shows its back faces is lit on the faces it shows, a double-s
   const guards = await attachGuards(page, EN_404_PATHS);
   const outwards = await pictureOf(page, { material: 'one-sided' });
   const inwards = await pictureOf(page, { inwards: true, material: 'one-sided' });
-  expect(inwards.equals(outwards), 'a box turned inwards shows the inside of its far faces').toBe(false);
-  expect((await change(page, SHOW_BACK_FACES)).equals(outwards), 'with its back faces shown it is the box turned outwards').toBe(true);
-  expect((await change(page, 'piece.setBackFaceShown(false);')).equals(inwards), 'with its back faces hidden again it is as it was').toBe(true);
-  expect((await pictureOf(page, { inwards: true, material: 'one-sided' }, SHOW_BACK_FACES)).equals(outwards), 'the same on a new piece').toBe(true);
+  await expectDifferent(page, inwards, outwards, 'a box turned inwards shows the inside of its far faces');
+  await expectSame(page, await change(page, SHOW_BACK_FACES), outwards, 'with its back faces shown it is the box turned outwards');
+  await expectSame(page, await change(page, 'piece.setBackFaceShown(false);'), inwards, 'with its back faces hidden again it is as it was');
+  await expectSame(page, await pictureOf(page, { inwards: true, material: 'one-sided' }, SHOW_BACK_FACES), outwards, 'the same on a new piece');
 
   const doubleSided = await pictureOf(page, { material: 'double-sided' });
-  expect((await change(page, SHOW_BACK_FACES)).equals(doubleSided), 'its front faces keep their light with the back faces shown').toBe(true);
-  expect((await change(page, 'piece.setBackFaceShown(false);')).equals(doubleSided), 'and hidden again').toBe(true);
+  await expectSame(page, await change(page, SHOW_BACK_FACES), doubleSided, 'its front faces keep their light with the back faces shown');
+  await expectSame(page, await change(page, 'piece.setBackFaceShown(false);'), doubleSided, 'and hidden again');
   await guards.expectClean();
 });
 
 test('a colour given to a piece whose model has no material is drawn, and goes away when it is removed', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
   const plain = await pictureOf(page, {});
-  expect((await change(page, 'piece.setColor(0xFF0000);')).equals(plain), 'the colour is drawn').toBe(false);
-  expect((await change(page, 'piece.setColor(null);')).equals(plain), 'and goes away').toBe(true);
+  await expectDifferent(page, await change(page, 'piece.setColor(0xFF0000);'), plain, 'the colour is drawn');
+  await expectSame(page, await change(page, 'piece.setColor(null);'), plain, 'and goes away');
   await guards.expectClean();
 });
