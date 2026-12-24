@@ -1,7 +1,40 @@
 # sweethome3djs-ts
 
-> **Work in progress.** This is an unofficial community fork of Sweet Home 3D JS, published as is while its conversion is under
-> way: it is not released, things may break between commits, and it comes with no promise of support or follow-up.
+> **An unofficial fork of [Sweet Home 3D](https://www.sweethome3d.com/) JS.** It is not made, endorsed or supported by the Sweet Home 3D
+> team: please do not send them this fork's bug reports. **Work in progress:** it is published as is while its conversion is under way;
+> it is not released, things may break between commits, and it comes with no promise of support or follow-up.
+
+## Credits
+
+Credit where it is due: this editor exists because of the work of others.
+
+- **Sweet Home 3D and Sweet Home 3D JS**, by Emmanuel Puybaret (eTeks, now Space Mushrooms), <https://www.sweethome3d.com/>, GPL v2
+  or later. The editor itself (the plan, the 3D view, the dialogs, the catalogues) and most of the code are theirs: this fork
+  converted it once to strict TypeScript and builds on it. The furniture models and textures it ships are eTeks's, under
+  "GNU GPL / CC-BY" (© Space Mushrooms; the `creator` and `license` entries of `sh3djs/resources/Default*Catalog.json`).
+- **[JSweet](https://www.jsweet.org/)** (CINCHEO, Apache 2.0): the one-time conversion of the Java core to TypeScript
+  (`docs/FORK.md`; `licenses/sweethome3djs/THIRDPARTY-LICENSE-JSWEET.TXT`).
+- **Java 3D's triangulator** (© 2007 Sun Microsystems, BSD licence; `licenses/sweethome3djs/THIRDPARTY-LICENSE-JAVA3D-UTILS.TXT`),
+  as Sweet Home 3D JS carried it.
+- **[Three.js](https://threejs.org/)** (MIT): the 3D drawing, lighting and shadows.
+- **[Poly Haven](https://polyhaven.com/)** (CC0): the natural ground textures, the garden's trees, shrubs and plants, and the 521
+  models of `assets/polyhaven/`, by the artists each entry names.
+- **Jean Meeus, *Astronomical Algorithms***: the sun's hour angle and sidereal time, and the refraction; NOAA's
+  [solar calculator](https://gml.noaa.gov/grad/solcalc/) is the reference the tests check the sun against. The moon follows the
+  Astronomical Almanac's low-precision formulas, checked against Meeus's worked examples and the U.S. Naval Observatory's phase times.
+- **The libraries Sweet Home 3D JS used**, which this fork replaced with its own TypeScript: [JSZip](https://stuk.github.io/jszip/),
+  [glMatrix](https://glmatrix.net/) (the vector and matrix functions are written after gl-matrix 2.3.2, MIT),
+  [big.js](https://github.com/MikeMcl/big.js/) and [jsXmlSaxParser](http://debeissat.nicolas.free.fr/sax.php); the SVG paths follow
+  [Apache Batik](https://xmlgraphics.apache.org/batik/)'s parser; the 2D geometry and the stroke are translated from
+  [OpenJDK](https://openjdk.org/) (their headers are kept: GPL v2 with the Classpath exception), and the decimal numbers and
+  undo/redo follow OpenJDK's behaviour. The ZIP reader walks long Huffman codes as zlib's `puff` does.
+- **Claude** (Anthropic), working through Claude Code, wrote most of the conversion, the tests and the new features; the commits
+  carry its `Co-Authored-By` lines.
+
+Sweet Home 3D® is a registered trademark of its owner; this fork is not affiliated with or endorsed by its authors, and uses the
+name only to say where it comes from. The program's About box carries the same notice and credits.
+
+## About this fork
 
 A browser home-design editor, free to change features, catalogues and workflows. It is forked once (no upstream tracking) from Sweet Home 3D JS 7.5.2 and
 the Sweet Home 3D 7.5 core, which was converted once from Java to TypeScript (`sh3djs/src/core/`).
