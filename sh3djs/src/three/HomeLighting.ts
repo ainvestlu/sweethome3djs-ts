@@ -73,6 +73,13 @@ class HomeLighting {
     private readonly shadowLinesListener = (): void => {
         this.updateShadowLines();
     };
+    /** The outside of a window was chosen (or the choice dropped), here or in a reopened home: the lines are computed again. */
+    private readonly outsideListener = (): void => {
+        if (this.shadowLines != null) {
+            this.shadowLines.invalidate();
+            this.changed();
+        }
+    };
     /** A level shown, hidden or moved: the fit of the sun's shadow reads the levels (fix round 1 of Task 3, review item 3), and a level's walls may keep their meshes. */
     private readonly levelListener = (ev: PropertyChangeEvent): void => {
         const name = ev.getPropertyName();
@@ -160,6 +167,7 @@ class HomeLighting {
             this.listenToLamps(piece, true);
         }
         home.addPropertyChangeListener(ShadowLinesModel.PROPERTY, this.shadowLinesListener);
+        home.addPropertyChangeListener(ShadowLinesModel.OUTSIDE, this.outsideListener);
         this.updateShadowLines();
     }
 
@@ -858,6 +866,7 @@ class HomeLighting {
                 this.listenToLamps(piece, false);
             }
             this.home.removePropertyChangeListener(ShadowLinesModel.PROPERTY, this.shadowLinesListener);
+            this.home.removePropertyChangeListener(ShadowLinesModel.OUTSIDE, this.outsideListener);
             if (this.shadowLines != null) {
                 this.shadowLines.dispose();
                 this.shadowLines = null;

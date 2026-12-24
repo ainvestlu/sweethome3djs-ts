@@ -25,6 +25,35 @@ namespace ShadowLinesModel {
         home.setModified(true);
     }
 
+    /** The home property that holds the windows whose outside was chosen by hand: "id=front,id=back" (ids of the pieces; saved with the home). */
+    export const OUTSIDE = PROPERTY + ".outside";
+
+    /** Returns the side the owner chose as the outside of the window <code>id</code>, "front" or "back", or null for the automatic one. */
+    export function outsideOf(home: Home, id: string): "front" | "back" | null {
+        const text = home.getProperty(OUTSIDE);
+        for (const entry of text != null ? text.split(",") : []) {
+            const parts = entry.split("=");
+            if (parts[0] === id && (parts[1] === "front" || parts[1] === "back")) {
+                return parts[1];
+            }
+        }
+        return null;
+    }
+
+    /** Chooses the outside of the window <code>id</code> ("front" or "back"), or the automatic one (null); the home is modified when it changed. */
+    export function setOutside(home: Home, id: string, side: "front" | "back" | null): void {
+        const text = home.getProperty(OUTSIDE);
+        const kept = (text != null ? text.split(",") : []).filter((entry: string): boolean => entry.split("=")[0] !== id && entry.indexOf("=") > 0);
+        if (side != null) {
+            kept.push(id + "=" + side);
+        }
+        const value = kept.length > 0 ? kept.join(",") : null;
+        if (value !== text) {
+            home.setProperty(OUTSIDE, value);
+            home.setModified(true);
+        }
+    }
+
     /** The seasons the lines show. */
     export type Season = "summer" | "winter";
     /** The glass's columns: at least this many, the ends inset by {@link INSET} cm. */
@@ -190,6 +219,8 @@ namespace ShadowLinesModel {
         height: number;
         /** The top of the shade from below, in cm above the glass's bottom; null without any. */
         below: number | null;
+        /** The shade bands in the middle of the glass, neither at its head nor at its sill ([bottom, top] in cm above the glass's bottom), the highest first. */
+        bands: number[][];
         /** The shaded length of the column (cm). */
         shaded: number;
     }
@@ -197,8 +228,8 @@ namespace ShadowLinesModel {
     /**
      * Searches the column of a glass <code>glassHeight</code> cm high. <code>blocked(h)</code> says whether the sun's ray from the height <code>h</code> above its bottom is stopped. The
      * column is sampled each {@link STEP} cm ({@link EDGE} inside its ends); each change between two samples is found by a binary search to {@link TOLERANCE}; the shaded runs are
-     * kept. The line is the lower edge of the highest run (from above, as an overhang shades), else the top; a run that rests on the bottom and is not the highest also gives the
-     * column's shade from below.
+     * kept. The line is the lower edge of the run that reaches the head (from above, as an overhang shades), else the head; a run that rests on the bottom gives the column's shade
+     * from below, and the runs between are its bands.
      */
     export function searchColumn(blocked: (height: number) => boolean, glassHeight: number, x: number): Column {
         const low = Math.min(EDGE, glassHeight / 2);
@@ -241,18 +272,16 @@ namespace ShadowLinesModel {
         for (const run of runs) {
             length += run[1] - run[0];
         }
+        const bands = runs.filter((run: number[]): boolean => run[0] > 0 && run[1] < glassHeight).reverse();
         if (runs.length === 0) {
-            return {x: x, height: glassHeight, below: null, shaded: 0};
+            return {x: x, height: glassHeight, below: null, bands: bands, shaded: 0};
         }
         const top = runs[runs.length - 1];
         const bottom = runs[0];
         const touchesBottom = bottom[0] === 0;
         const touchesTop = top[1] === glassHeight;
-        if (top === bottom && touchesBottom && !touchesTop) {
-            // only shade that rests on the sill: nothing is shaded from above
-            return {x: x, height: glassHeight, below: bottom[1], shaded: length};
-        }
-        return {x: x, height: top[0], below: touchesBottom && top !== bottom ? bottom[1] : null, shaded: length};
+        // the line is the edge of the shade that starts at the head (the overhang's); shade that rests on the sill is the second mark, a band in the middle a mark of its own
+        return {x: x, height: touchesTop ? top[0] : glassHeight, below: touchesBottom && !(touchesTop && runs.length === 1) ? bottom[1] : null, bands: bands, shaded: length};
     }
 
     /**
@@ -261,8 +290,8 @@ namespace ShadowLinesModel {
      * are put in, so that the line is a step and the share counts it as one; a slope (the columns found are close) is left to the trapezoid.
      */
     export function refineColumns(columns: Column[], columnAt: (x: number) => Column): Column[] {
-        const differ = (a: Column, b: Column): boolean => Math.abs(a.height - b.height) > JUMP || Math.abs(a.shaded - b.shaded) > JUMP || (a.below == null) !== (b.below == null)
-            || (a.below != null && b.below != null && Math.abs(a.below - b.below) > JUMP);
+        const differ = (a: Column, b: Column): boolean => Math.abs(a.height - b.height) > JUMP || Math.abs(a.shaded - b.shaded) > JUMP || a.bands.length !== b.bands.length || (a.below == null) !== (b.below == null)
+            || (a.below != null && b.below != null && Math.abs(a.below - b.below) > JUMP) || (a.bands.length > 0 && b.bands.length > 0 && Math.abs(a.bands[0][0] - b.bands[0][0]) > JUMP);
         const refined: Column[] = [];
         for (let i = 0; i < columns.length; i++) {
             if (i > 0 && differ(columns[i - 1], columns[i])) {
@@ -332,25 +361,37 @@ namespace ShadowLinesModel {
         below: string;
         /** Why a window has no lines: it is tilted. */
         tilted: string;
+        /** The detail's choice of the outside: its label, "auto", "front of the piece" and "back of the piece" as options, the mark of a hand-made choice, the label of a band of shade in mid-glass. */
+        outsideLabel: string;
+        auto: string;
+        byHand: string;
+        band: string;
+        /** The options of the choice: the front of the piece, the back of the piece. */
+        frontWord: string;
+        backWord: string;
     }
 
     const TEXTS: Record<string, Texts> = {
         en: {switchLabel: "Shadow lines (beta)", summer: "Summer", winter: "Winter", shaded: "shaded", noSun: "no direct sun", sun: "sun", azimuth: "az", profile: "profile",
             note: "Noon of the solstice; the window piece itself casts no shade on its glass. Plants and cut-out (leafy) meshes are not seen by the lines.",
             facing: "faces", outsideFront: "outside: front of the piece", outsideBack: "outside: back of the piece", below: "shade from below",
-            tilted: "no lines: the window is tilted (pitch or roll)"},
+            tilted: "no lines: the window is tilted (pitch or roll)",
+            outsideLabel: "Outside is", auto: "auto", byHand: "(set by hand)", band: "shade band", frontWord: "front of the piece", backWord: "back of the piece"},
         fr: {switchLabel: "Lignes d'ombre (b\u00eata)", summer: "\u00c9t\u00e9", winter: "Hiver", shaded: "\u00e0 l'ombre", noSun: "pas de soleil direct", sun: "soleil", azimuth: "az", profile: "profil",
             note: "Midi du solstice\u00a0; la fen\u00eatre elle-m\u00eame ne fait pas d'ombre sur sa vitre. Les plantes et les mailles d\u00e9coup\u00e9es (feuillages) ne sont pas vues.",
-            facing: "orient\u00e9e vers", outsideFront: "dehors\u00a0: l'avant de la pi\u00e8ce", outsideBack: "dehors\u00a0: l'arri\u00e8re de la pi\u00e8ce", below: "ombre venue d'en bas",
-            tilted: "pas de lignes\u00a0: la fen\u00eatre est inclin\u00e9e"},
+            facing: "orient\u00e9e vers", outsideFront: "dehors\u00a0: l'avant de l'objet", outsideBack: "dehors\u00a0: l'arri\u00e8re de l'objet", below: "ombre venue d'en bas",
+            tilted: "pas de lignes\u00a0: la fen\u00eatre est inclin\u00e9e",
+            outsideLabel: "Dehors, c\u2019est", auto: "auto", byHand: "(choisi \u00e0 la main)", band: "bande d\u2019ombre", frontWord: "l\u2019avant de l\u2019objet", backWord: "l\u2019arri\u00e8re de l\u2019objet"},
         es: {switchLabel: "L\u00edneas de sombra (beta)", summer: "Verano", winter: "Invierno", shaded: "en sombra", noSun: "sin sol directo", sun: "sol", azimuth: "az", profile: "perfil",
             note: "Mediod\u00eda del solsticio; la propia ventana no da sombra a su cristal. Las plantas y las mallas recortadas (follaje) no se ven.",
-            facing: "orientada a", outsideFront: "fuera: el frente de la pieza", outsideBack: "fuera: la parte trasera de la pieza", below: "sombra desde abajo",
-            tilted: "sin l\u00edneas: la ventana est\u00e1 inclinada"},
+            facing: "orientada a", outsideFront: "fuera: el frente del objeto", outsideBack: "fuera: la parte trasera del objeto", below: "sombra desde abajo",
+            tilted: "sin l\u00edneas: la ventana est\u00e1 inclinada",
+            outsideLabel: "El exterior es", auto: "auto", byHand: "(elegido a mano)", band: "banda de sombra", frontWord: "el frente del objeto", backWord: "la parte trasera del objeto"},
         de: {switchLabel: "Schattenlinien (Beta)", summer: "Sommer", winter: "Winter", shaded: "verschattet", noSun: "keine direkte Sonne", sun: "Sonne", azimuth: "Az", profile: "Profil",
             note: "Mittag der Sonnenwende; das Fenster selbst wirft keinen Schatten auf sein Glas. Pflanzen und ausgeschnittene Netze (Laub) werden nicht gesehen.",
-            facing: "zeigt nach", outsideFront: "au\u00dfen: Vorderseite des Teils", outsideBack: "au\u00dfen: R\u00fcckseite des Teils", below: "Schatten von unten",
-            tilted: "keine Linien: das Fenster ist geneigt"}
+            facing: "zeigt nach", outsideFront: "au\u00dfen: Vorderseite des Objekts", outsideBack: "au\u00dfen: R\u00fcckseite des Objekts", below: "Schatten von unten",
+            tilted: "keine Linien: das Fenster ist geneigt",
+            outsideLabel: "Au\u00dfen ist", auto: "auto", byHand: "(von Hand gew\u00e4hlt)", band: "Schattenband", frontWord: "die Vorderseite", backWord: "die R\u00fcckseite"}
     };
 
     /** Returns the words in <code>language</code> (<code>UserPreferences.getLanguage()</code>: "es", "fr_FR", "de"...), English for a language it lacks. */
@@ -366,9 +407,9 @@ namespace ShadowLinesModel {
     }
 
     /** Returns the detail line that says which way the window faces and which of its sides was taken as outside ("faces 180.0\u00b0 \u00b7 outside: back of the piece"). */
-    export function facingOf(texts: Texts, normalAzimuth: number, front: boolean): string {
+    export function facingOf(texts: Texts, normalAzimuth: number, front: boolean, byHand: boolean): string {
         const turned = (normalAzimuth % TWO_PI + TWO_PI) % TWO_PI;
-        return texts.facing + " " + (turned * 180 / Math.PI).toFixed(1) + "\u00b0 \u00b7 " + (front ? texts.outsideFront : texts.outsideBack);
+        return texts.facing + " " + (turned * 180 / Math.PI).toFixed(1) + "\u00b0 \u00b7 " + (front ? texts.outsideFront : texts.outsideBack) + (byHand ? " " + texts.byHand : "");
     }
 
     /** Returns the detail line of a season: "Summer 13:37 \u00b7 sun 63.8\u00b0 \u00b7 az 180.2\u00b0 \u00b7 profile 63.8\u00b0 \u00b7 100 % shaded". */

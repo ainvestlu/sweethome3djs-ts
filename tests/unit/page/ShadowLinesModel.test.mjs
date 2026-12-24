@@ -139,22 +139,27 @@ test('searchColumn: the edge of a shadow found to 0.5 cm, the shaded length and 
   assert.equal(column.height, 200);
   assert.ok(Math.abs(column.below - 60) <= T, String(column.below));
   assert.ok(Math.abs(column.shaded - 60) <= T);
-  // a band in the middle: the line is the bottom of the (top) shaded run, nothing rests on the sill
+  // a band in the middle (neither at the head nor on the sill) is no line: the main line stays at the head, the band is a mark of its own
   column = ShadowLinesModel.searchColumn((h) => h >= 80 && h <= 150, 200, 0);
-  assert.ok(Math.abs(column.height - 80) <= T, String(column.height));
+  assert.equal(column.height, 200, 'the line is only from shade that reaches the head');
   assert.equal(column.below, null);
+  assert.equal(column.bands.length, 1);
+  assert.ok(Math.abs(column.bands[0][0] - 80) <= T && Math.abs(column.bands[0][1] - 150) <= T, String(column.bands[0]));
   assert.ok(Math.abs(column.shaded - 70) <= T, String(column.shaded));
   // a parapet 80 cm high and an overhang whose shade reaches down to 170: the line is the overhang's edge, the parapet's top the second mark, the share is both (80 + 30)
   column = ShadowLinesModel.searchColumn((h) => h <= 80 || h >= 170, 200, 0);
   assert.ok(Math.abs(column.height - 170) <= T, String(column.height));
   assert.ok(Math.abs(column.below - 80) <= T, String(column.below));
   assert.ok(Math.abs(column.shaded - 110) <= 2 * T, String(column.shaded));
-  // shade over the whole glass but a gap: the highest run is the one drawn
+  // shade on the sill and a band under the head: the sill's is the second mark, the band a mark of its own, no line (the shade does not reach the head)
   column = ShadowLinesModel.searchColumn((h) => h <= 120 || (h >= 150 && h <= 190), 200, 0);
-  assert.ok(Math.abs(column.height - 150) <= T && Math.abs(column.below - 120) <= T, `${column.height} ${column.below}`);
+  assert.ok(column.height === 200 && Math.abs(column.below - 120) <= T && column.bands.length === 1 && Math.abs(column.bands[0][0] - 150) <= T, `${column.height} ${column.below} ${column.bands}`);
+  // several bands: the highest first; a rod's line is not at its bottom edge
+  column = ShadowLinesModel.searchColumn((h) => (h >= 30 && h <= 40) || (h >= 100 && h <= 110) || h >= 190, 200, 0);
+  assert.ok(Math.abs(column.height - 190) <= T && column.below == null && column.bands.length === 2 && column.bands[0][0] > column.bands[1][0], `${column.height} ${column.bands}`);
   // a 3 cm rod (louvre) is not missed: samples every 2 cm
   column = ShadowLinesModel.searchColumn((h) => h >= 98.5 && h <= 101.5, 200, 0);
-  assert.ok(Math.abs(column.height - 98.5) <= T && Math.abs(column.shaded - 3) <= 2 * T, `${column.height} ${column.shaded}`);
+  assert.ok(column.height === 200 && column.bands.length === 1 && Math.abs(column.shaded - 3) <= 2 * T, `${column.height} ${column.shaded}`);
   // louvres: a 3 cm slat every 10 cm gives 30 % in shade
   column = ShadowLinesModel.searchColumn((h) => h % 10 < 3, 200, 0);
   assert.ok(Math.abs(column.shaded / 200 - 0.3) < 0.03, String(column.shaded));
@@ -168,7 +173,7 @@ test('searchColumn: the edge of a shadow found to 0.5 cm, the shaded length and 
 });
 
 test('shadedShare: the trapezoid mean of the columns\' shaded lengths over the glass height; one column stands for the whole glass', () => {
-  const col = (x, shaded) => ({ x: x, height: 0, below: null, shaded: shaded });
+  const col = (x, shaded) => ({ x: x, height: 0, below: null, bands: [], shaded: shaded });
   assert.equal(ShadowLinesModel.shadedShare([col(1, 50), col(99, 50)], 200), 0.25);
   assert.equal(ShadowLinesModel.shadedShare([col(1, 200), col(50, 200), col(99, 200)], 200), 1);
   assert.equal(ShadowLinesModel.shadedShare([col(1, 0), col(99, 0)], 200), 0);
@@ -242,13 +247,13 @@ test('refineColumns: a step of the shadow (an overhang over half the width) is f
   for (let i = 0; i < count; i++) ramp.push(slope(1 + 98 * i / (count - 1)));
   assert.equal(ShadowLinesModel.refineColumns(ramp, slope).length, ramp.length);
   // a step that moves between two columns but is not there when searched (the neighbours agree on the bisection): nothing added; a shade from below counts as a difference
-  const a = { x: 0, height: 200, below: null, shaded: 0 };
-  const b = { x: 10, height: 200, below: 60, shaded: 60 };
+  const a = { x: 0, height: 200, below: null, bands: [], shaded: 0 };
+  const b = { x: 10, height: 200, below: 60, bands: [], shaded: 60 };
   assert.equal(ShadowLinesModel.refineColumns([a, b], (x) => (x < 5 ? { ...a, x: x } : { ...b, x: x })).length, 4, 'found: the columns near the step are put in');
-  const c = { x: 10, height: 200, below: 70, shaded: 70 };
-  const d = { x: 0, height: 200, below: 60, shaded: 60 };
-  assert.equal(ShadowLinesModel.refineColumns([d, c], (x) => ({ x: x, height: 200, below: 60 + x, shaded: 60 + x })).length, 2, 'a slope of the shade from below');
-  assert.equal(ShadowLinesModel.refineColumns([d, { x: 10, height: 200, below: 60, shaded: 60 }], (x) => ({ ...d, x: x })).length, 2, 'no difference');
+  const c = { x: 10, height: 200, below: 70, bands: [], shaded: 70 };
+  const d = { x: 0, height: 200, below: 60, bands: [], shaded: 60 };
+  assert.equal(ShadowLinesModel.refineColumns([d, c], (x) => ({ x: x, height: 200, below: 60 + x, bands: [], shaded: 60 + x })).length, 2, 'a slope of the shade from below');
+  assert.equal(ShadowLinesModel.refineColumns([d, { x: 10, height: 200, below: 60, bands: [], shaded: 60 }], (x) => ({ ...d, x: x })).length, 2, 'no difference');
 });
 
 test('the solar noon crosses the NORTH meridian too (south of the equator and the tropics in their summer): within 5 s of NOAA at 54.8 S on 20 March, at Sydney, and at 10 N in June', () => {
@@ -288,4 +293,34 @@ test('solarNoon with no meridian crossing within 2 minutes of the highest sun (t
   const got = ShadowLinesModel.solarNoon(frozen, 2026, 5, 21);
   const want = ShadowLinesModel.solarNoon(real, 2026, 5, 21);
   assert.ok(Math.abs(got - want) <= 30000, `${got} against ${want}`);
+});
+
+test('the outside chosen by hand: a home property "id=front,id=back", per window; set, changed, dropped; the home is modified only when it changed; a garbled entry is ignored', () => {
+  const home = new Home();
+  home.setModified(false);
+  assert.equal(ShadowLinesModel.outsideOf(home, 'a'), null);
+  ShadowLinesModel.setOutside(home, 'a', 'front');
+  ShadowLinesModel.setOutside(home, 'b', 'back');
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'a=front,b=back');
+  assert.equal(home.isModified(), true);
+  assert.equal([ShadowLinesModel.outsideOf(home, 'a'), ShadowLinesModel.outsideOf(home, 'b'), ShadowLinesModel.outsideOf(home, 'c')].join(), 'front,back,');
+  home.setModified(false);
+  ShadowLinesModel.setOutside(home, 'a', 'front');
+  assert.equal(home.isModified(), false, 'the same choice changes nothing');
+  ShadowLinesModel.setOutside(home, 'a', 'back');
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'b=back,a=back');
+  ShadowLinesModel.setOutside(home, 'a', null);
+  ShadowLinesModel.setOutside(home, 'b', null);
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), null, 'the last choice dropped: no property');
+  home.setProperty(ShadowLinesModel.OUTSIDE, 'x=sideways,junk,y=front');
+  assert.equal(ShadowLinesModel.outsideOf(home, 'x'), null);
+  assert.equal(ShadowLinesModel.outsideOf(home, 'y'), 'front');
+  ShadowLinesModel.setOutside(home, 'z', null);
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'x=sideways,y=front', 'a garbled entry without = is dropped when the property is written');
+  const en = ShadowLinesModel.textsOf('en');
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, true), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (set by hand)');
+  for (const language of ['fr', 'es', 'de']) {
+    const texts = ShadowLinesModel.textsOf(language);
+    assert.doesNotMatch(texts.outsideFront + texts.outsideBack + texts.frontWord + texts.backWord, /pi\u00e8ce|pieza|Teil/, language + ': "pi\u00e8ce" is a room in French, "pieza" a bedroom in parts of Latin America');
+  }
 });

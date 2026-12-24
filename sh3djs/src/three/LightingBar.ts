@@ -300,26 +300,59 @@ class LightingBar {
     private updateDetail(): void {
         const lines = this.lighting.getShadowLines();
         const selected = this.home.getSelectedItems();
-        let rows: string[] = [];
+        const blocks: ShadowLines.WindowResult[] = [];
         if (lines != null && selected.length === 1 && this.menu.hidden && this.location.panel.hidden) {
-            // the piece itself, or the window of the selected group
-            const results = lines.getResults();
-            const result = results.filter((entry: ShadowLines.WindowResult): boolean => entry.piece === selected[0] || ShadowLines.contains(selected[0], entry.piece))[0];
-            if (result !== undefined) {
-                rows = result.notes.concat(result.seasons.map((season: ShadowLines.SeasonResult): string => season.detail), [ShadowLinesModel.textsOf(this.language).note]);
+            // the piece itself, or every window of the selected group
+            for (const entry of lines.getResults()) {
+                if (entry.piece === selected[0] || ShadowLines.contains(selected[0], entry.piece)) {
+                    blocks.push(entry);
+                }
             }
         }
-        const key = rows.join("\n");
+        const texts = ShadowLinesModel.textsOf(this.language);
+        const choices = blocks.map((result: ShadowLines.WindowResult): string => {
+            const chosen = ShadowLinesModel.outsideOf(this.home, result.piece.getId());
+            return chosen != null ? chosen : "auto";
+        });
+        const key = blocks.map((result: ShadowLines.WindowResult, i: number): string => result.piece.getId() + "|" + choices[i] + "|" + result.notes.concat(result.seasons.map((season: ShadowLines.SeasonResult): string =>
+            season.detail)).join("\n")).join("\n--\n");
         if (key !== this.detailKey) {
             this.detailKey = key;
             while (this.detail.firstChild != null) {
                 this.detail.removeChild(this.detail.firstChild);
             }
-            for (const line of rows) {
-                this.create("div", "lighting-bar-shadow-line", this.detail).textContent = line;
+            blocks.forEach((result: ShadowLines.WindowResult, i: number): void => {
+                if (blocks.length > 1) {
+                    this.create("div", "lighting-bar-shadow-line lighting-bar-shadow-title", this.detail).textContent = result.piece.getName() + " " + (i + 1);
+                }
+                for (const line of result.notes.concat(result.seasons.map((season: ShadowLines.SeasonResult): string => season.detail))) {
+                    this.create("div", "lighting-bar-shadow-line", this.detail).textContent = line;
+                }
+                if (result.frame != null) {
+                    this.chooseOutside(result.piece, choices[i], texts);
+                }
+            });
+            if (blocks.length > 0) {
+                this.create("div", "lighting-bar-shadow-line", this.detail).textContent = texts.note;
             }
         }
-        this.detail.hidden = rows.length === 0;
+        this.detail.hidden = blocks.length === 0;
+    }
+
+    /** Adds the choice "Outside is: auto / front of the piece / back of the piece" of the window <code>piece</code> to the detail, <code>current</code> selected. */
+    private chooseOutside(piece: HomeDoorOrWindow, current: string, texts: ShadowLinesModel.Texts): void {
+        const row = this.create("label", "lighting-bar-shadow-line lighting-bar-shadow-outside", this.detail);
+        this.create("span", "lighting-bar-shadow-outside-label", row).textContent = texts.outsideLabel + " ";
+        const select = this.create("select", "lighting-bar-select lighting-bar-shadow-outside-select", row);
+        for (const [value, text] of [["auto", texts.auto], ["front", texts.frontWord], ["back", texts.backWord]]) {
+            const option = this.create("option", "", select);
+            option.value = value;
+            option.textContent = text;
+        }
+        select.value = current;
+        select.addEventListener("change", (): void => {
+            ShadowLinesModel.setOutside(this.home, piece.getId(), select.value === "front" || select.value === "back" ? select.value : null);
+        });
     }
 
     /** Shows <code>popup</code>, the menu or the location panel, and hides the other; null hides both. */

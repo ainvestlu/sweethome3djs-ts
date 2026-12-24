@@ -204,7 +204,7 @@ class ShadowLines {
             return null;
         }
         if (piece.getPitch() !== 0 || piece.getRoll() !== 0) {
-            return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted]};
+            return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted], manual: false};
         }
         const frame = this.frameOf(piece, meshes, job.casters);
         return frame != null ? this.windowResult(piece, ShadowLines.openingOf(frame, job.casters), job.instants, job.casters) : null;
@@ -261,60 +261,76 @@ class ShadowLines {
     }
 
     /**
-     * Returns +1 when the window's front faces out of the house, -1 when its back does. The rooms of the level come first: when exactly one side of the wall (looked at beyond the wall's
-     * thickness) is in a room, the other is the outside. When both or none are (a terrace drawn as a room, a home with no room drawn) the geometry decides: from three heights of the glass
-     * (under the head, the middle, over the sill) a horizontal ray goes each way against the casters (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board, not a
-     * room), and the side that escapes, or reaches a surface at least {@link ShadowLines.SIDE_RATIO} times farther, is the outside. When nothing tells them apart the back is the outside.
+     * Returns +1 when the window's front faces out of the house, -1 when its back does. The owner's choice (the home's property, "Outside is" in the detail) comes first. Then the rooms
+     * of the level: when exactly one side of the wall (looked at beyond the wall's thickness) is in a room, the other is the outside; when both are, the one with a displayed ceiling is
+     * the inside (a terrace has none), if only one has. Else the geometry: from three heights of the glass a fan of {@link ShadowLines.FAN} horizontal rays across +-60 degrees goes each
+     * way, with one ray tilted 30 degrees up, against the casters (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board);
+     * a ray escapes when it meets nothing within {@link ShadowLines.SIDE_REACH} cm, and the side where more rays escape is the outside. When nothing tells them apart the back is the outside.
      */
     private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[]): number {
+        const chosen = ShadowLinesModel.outsideOf(this.home, piece.getId());
+        if (chosen != null) {
+            return chosen === "front" ? 1 : -1;
+        }
         const along = (distance: number, height: number): number[] => [piece.getX() + right[0] * middle[0] + front[0] * (middle[1] + distance), height,
             piece.getY() + right[1] * middle[0] + front[1] * (middle[1] + distance)];
         const others = casters.filter((caster: ShadowLines.Caster): boolean => caster.entry.item !== piece);
         const wall = ShadowLines.wallOf(piece, others.map((caster: ShadowLines.Caster): object | null => caster.entry.item));
         const probe = Math.max(ShadowLines.PROBE, (wall != null ? wall.getThickness() / 2 : 0) + 10);
-        const inside = (side: number): boolean => {
+        const roomAt = (side: number): Room | null => {
             const at = along(side * probe, 0);
-            return this.home.getRooms().some((room: Room): boolean => room.isAtLevel(piece.getLevel()) && room.containsPoint(at[0], at[2], 0));
+            const rooms = this.home.getRooms().filter((room: Room): boolean => room.isAtLevel(piece.getLevel()) && room.containsPoint(at[0], at[2], 0));
+            return rooms.length > 0 ? rooms[0] : null;
         };
-        const inFront = inside(1);
-        const behindRoom = inside(-1);
-        if (inFront !== behindRoom) {
-            return inFront ? -1 : 1;
+        const inFront = roomAt(1);
+        const behindRoom = roomAt(-1);
+        if ((inFront == null) !== (behindRoom == null)) {
+            return inFront != null ? -1 : 1;
+        }
+        if (inFront != null && behindRoom != null && inFront.isCeilingVisible() !== behindRoom.isCeilingVisible()) {
+            return inFront.isCeilingVisible() ? -1 : 1;
         }
         const raycaster = new Three.Raycaster();
         raycaster.near = ShadowLines.SIDE_NEAR;
         raycaster.far = ShadowLines.SIDE_REACH;
         const hits: ThreeTypes.Intersection[] = [];
-        // a wall is met at every height of the glass: an overhang or a roof only at its head, a parapet only at its sill, and those are no room's wall (the ray escapes them)
-        const free = (side: number): number => {
-            let wall = 0;
+        const escapes = (side: number): number => {
+            let count = 0;
+            const rays: number[][] = [];
             for (const height of heights) {
-                const start = along(0, height);
-                raycaster.set(new Three.Vector3(start[0], start[1], start[2]), new Three.Vector3(front[0] * side, 0, front[1] * side));
-                let nearest = Infinity;
-                for (const caster of others) {
-                    hits.length = 0;
-                    caster.entry.mesh.raycast(raycaster, hits);
-                    for (const hit of hits) {
-                        nearest = Math.min(nearest, hit.distance);
-                    }
+                for (let i = 0; i < ShadowLines.FAN; i++) {
+                    const turn = (i / (ShadowLines.FAN - 1) * 2 - 1) * ShadowLines.FAN_ANGLE;
+                    rays.push([height, turn, 0]);
                 }
-                wall = Math.max(wall, nearest);
             }
-            return wall;
+            rays.push([heights[1], 0, ShadowLines.TILT]);
+            for (const ray of rays) {
+                const start = along(0, ray[0]);
+                const dx = front[0] * side;
+                const dz = front[1] * side;
+                const flat = Math.cos(ray[2]);
+                raycaster.set(new Three.Vector3(start[0], start[1], start[2]), new Three.Vector3((dx * Math.cos(ray[1]) - dz * Math.sin(ray[1])) * flat, Math.sin(ray[2]),
+                    (dx * Math.sin(ray[1]) + dz * Math.cos(ray[1])) * flat));
+                let hit = false;
+                for (let k = 0; k < others.length && !hit; k++) {
+                    hits.length = 0;
+                    others[k].entry.mesh.raycast(raycaster, hits);
+                    hit = hits.length > 0;
+                }
+                count += hit ? 0 : 1;
+            }
+            return count;
         };
-        const ahead = free(1);
-        const behind = free(-1);
-        if (ahead !== behind && (ahead === Infinity || behind === Infinity || Math.max(ahead, behind) >= ShadowLines.SIDE_RATIO * Math.min(ahead, behind))) {
-            return ahead > behind ? 1 : -1;
-        }
-        return -1;
+        const ahead = escapes(1);
+        const behind = escapes(-1);
+        return ahead > behind ? 1 : -1;
     }
 
     /** Returns the two seasons' lines of the window <code>piece</code> of glass <code>frame</code>, against <code>casters</code>. */
     private windowResult(piece: HomeDoorOrWindow, frame: ShadowLines.Frame, instants: ShadowLinesModel.Instant[], casters: ShadowLines.Caster[]): ShadowLines.WindowResult {
         const compass = this.home.getCompass();
         const north = compass.getNorthDirection();
+        const manual = ShadowLinesModel.outsideOf(this.home, piece.getId()) != null;
         const normal = [frame.front[0] * frame.side, frame.front[1] * frame.side];
         const normalAzimuth = ShadowLinesModel.azimuthOf(normal[0], normal[1], north);
         const others = casters.filter((caster: ShadowLines.Caster): boolean => caster.entry.item !== piece);
@@ -330,7 +346,7 @@ class ShadowLines {
             return {season: instant.season, instant: instant, gamma: gamma, profile: profile, share: share, columns: columns, label: ShadowLinesModel.labelOf(this.texts, instant.season, share),
                 detail: ShadowLinesModel.detailOf(this.texts, instant.season, instant, profile, share)};
         });
-        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons, notes: [ShadowLinesModel.facingOf(this.texts, normalAzimuth, frame.side > 0)]};
+        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons, notes: [ShadowLinesModel.facingOf(this.texts, normalAzimuth, frame.side > 0, manual)], manual: manual};
     }
 
     /** Returns the columns of the glass against the casters that the sun's rays toward <code>toSun</code> can meet, the steps of the shadow along the width included. */
@@ -391,6 +407,24 @@ class ShadowLines {
                 this.ribbon(points, ShadowLinesModel.RIBBON, color, -3, normal, 1);
                 const middle = season.columns[Math.floor(season.columns.length / 2)].height;
                 labelHeight = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, middle + (season.season === "summer" ? 1 : -1) * ShadowLines.LABEL_HEIGHT));
+                if (middle >= frame.height - 1) {
+                    // the line is at the head, behind the frame: the label stays under it, clear of the frame
+                    labelHeight = Math.min(labelHeight, frame.height - 2 * ShadowLines.LABEL_HEIGHT);
+                }
+                // bands of shade in the middle of the glass (a rod, a slat): their edges, faint, the highest two bands
+                for (let k = 0; k < ShadowLines.BANDS; k++) {
+                    const banded = season.columns.filter((column: ShadowLinesModel.Column): boolean => column.bands.length > k);
+                    if (banded.length > 0) {
+                        for (const edge of [0, 1]) {
+                            this.ribbon(banded.map((column: ShadowLinesModel.Column): number[] => at(column.bands[k][edge], column)), ShadowLinesModel.RIBBON, color, -2, normal, ShadowLines.FAINT);
+                        }
+                        if (k === 0) {
+                            const first = banded[Math.floor(banded.length / 2)];
+                            const height = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, first.bands[0][1] + ShadowLines.LABEL_HEIGHT));
+                            this.label(name + ": " + this.texts.band, color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
+                        }
+                    }
+                }
                 // the shade that rests on the sill (a parapet, a wall in front): a second, fainter mark, with its own label
                 const lower = season.columns.filter((column: ShadowLinesModel.Column): boolean => column.below != null);
                 if (lower.length > 0) {
@@ -464,14 +498,19 @@ namespace ShadowLines {
     /** The work of one timer's turn, in ms: a large home's windows are computed over several turns. */
     export const CHUNK = 30;
     /** How far (cm) the horizontal rays that tell the outside look, and how many times farther one side must be than the other for the geometry to decide. */
-    export const SIDE_REACH = 3000;
-    export const SIDE_RATIO = 1.5;
+    export const SIDE_REACH = 2000;
+    /** The fan of the outward side: this many horizontal rays across +- FAN_ANGLE radians at each height, and one ray tilted TILT radians up. */
+    export const FAN = 7;
+    export const FAN_ANGLE = Math.PI / 3;
+    export const TILT = Math.PI / 6;
     /** A hit nearer than this (cm) is not a room's wall; the horizontal rays of the outward side start this far below the glass's head. */
     export const SIDE_NEAR = 60;
     export const SIDE_BELOW_HEAD = 3;
     export const SIDE_ABOVE_SILL = 5;
     /** The opacity of the mark of the shade from below. */
     export const FAINT = 0.45;
+    /** How many bands of shade in mid-glass are marked. */
+    export const BANDS = 2;
     /** A label's height on the screen, as the sprite's unattenuated scale (a fraction of the distance: about 5 % of the view's height). */
     export const LABEL_SCREEN = 0.05;
     /** A label's picture: its height in pixels and the padding at each end of its text. */
@@ -533,6 +572,8 @@ namespace ShadowLines {
         frame: Frame | null;
         normalAzimuth: number;
         seasons: SeasonResult[];
+        /** Whether the outside was chosen by hand ("Outside is" in the detail). */
+        manual: boolean;
         /** The detail lines that are not a season's: which way it faces and which side is outside, or why it has no lines. */
         notes: string[];
     }

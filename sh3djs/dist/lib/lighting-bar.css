@@ -430,3 +430,14 @@
   color: var(--wg-muted);
   font-size: 11px;
 }
+
+.lighting-bar-shadow-title {
+  font-weight: 600;
+}
+
+.lighting-bar-shadow-outside {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
