@@ -1998,3 +1998,125 @@ test('vegetation S5, V-I, ruling V14: the casting trees keep the ShadowRegion la
     kit.restore();
   }
 });
+
+test('shadow lines (beta): off by default and nothing built; the home\'s switch makes them, in the scene, drawn in a timer after a frame; a change of the scene or of the materials asks them again; release and dispose take them away', () => {
+  const kit = lampKit();
+  const { ShadowLinesModel, ShadowLines } = page;
+  try {
+    const sceneLines = () => objects(kit.threeScene.scene, (o) => o.name === ShadowLines.NAME);
+    kit.render();
+    assert.equal(kit.lighting.getShadowLines(), null, 'off: nothing built');
+    assert.equal(sceneLines().length, 0);
+    const told = kit.told.count;
+    ShadowLinesModel.setOn(kit.home, true);
+    const lines = kit.lighting.getShadowLines();
+    assert.notEqual(lines, null);
+    assert.equal(sceneLines().length, 1, 'in the scene');
+    assert.ok(kit.told.count > told, 'a frame is asked');
+    // the switch again: the same lines (not made twice)
+    ShadowLinesModel.setOn(kit.home, true);
+    assert.equal(kit.lighting.getShadowLines(), lines);
+    // the frame after: the computation is set in a timer, not made in the frame
+    kit.render();
+    assert.equal(lines.isPending(), true);
+    assert.ok(kit.clock.timers.some((t) => t.delay === ShadowLines.DELAY && !t.ran));
+    const asked = kit.told.count;
+    kit.runTimers();
+    assert.equal(lines.isPending(), false);
+    assert.ok(kit.told.count > asked, 'the lines ask a frame when drawn');
+    // the scene changes (a mesh moved) and the materials count a change: the lines are asked again
+    kit.render();
+    assert.equal(lines.isPending(), false);
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    assert.equal(lines.isPending(), true, 'the scene changed');
+    lines.compute();
+    let counted = 0;
+    kit.materials.getChanges = () => counted++;
+    kit.render();
+    assert.equal(lines.isPending(), true, 'the materials changed');
+    // the outside of a window chosen: the lines are asked again, a frame too
+    lines.compute();
+    assert.equal(lines.isPending(), false);
+    const before = kit.told.count;
+    ShadowLinesModel.setOutside(kit.home, 'w1', 'front');
+    assert.equal(lines.isPending(), true, 'the choice of the outside asks the lines again');
+    assert.ok(kit.told.count > before);
+    // switched off: freed, out of the scene
+    ShadowLinesModel.setOn(kit.home, false);
+    ShadowLinesModel.setOutside(kit.home, 'w1', null);
+    assert.equal(kit.lighting.getShadowLines(), null);
+    assert.equal(sceneLines().length, 0);
+    ShadowLinesModel.setOn(kit.home, false);
+    // on again, then the scene let go (the lines leave it, and stay for the next scene), then disposed
+    ShadowLinesModel.setOn(kit.home, true);
+    const second = kit.lighting.getShadowLines();
+    kit.lighting.release();
+    assert.equal(sceneLines().length, 0);
+    assert.equal(kit.lighting.getShadowLines(), second);
+    kit.lighting.dispose();
+    assert.equal(kit.lighting.getShadowLines(), null);
+    // the property is no longer listened to
+    ShadowLinesModel.setOn(kit.home, false);
+    ShadowLinesModel.setOn(kit.home, true);
+    assert.equal(kit.lighting.getShadowLines(), null);
+  } finally {
+    kit.restore();
+  }
+});
+
+test('shadow lines (beta): lines made before the scene was configured are put in it by configure', () => {
+  const kit = setup({ time: wall(2026, 6, 21, 12) });
+  const { ShadowLinesModel, ShadowLines } = page;
+  try {
+    ShadowLinesModel.setOn(kit.home, true);
+    const lines = kit.lighting.getShadowLines();
+    assert.notEqual(lines, null);
+    assert.equal(objects(kit.threeScene.scene, (o) => o.name === ShadowLines.NAME).length, 0, 'no scene yet');
+    kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    assert.equal(objects(kit.threeScene.scene, (o) => o.name === ShadowLines.NAME).length, 1);
+    assert.equal(lines.isPending(), true);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('shadow lines (beta): the lighting\'s host gives the lines its meshes with their items, the clock, the timers and the page\'s canvas for the labels', () => {
+  const kit = lampKit();
+  const { ShadowLinesModel } = page;
+  try {
+    kit.render();
+    ShadowLinesModel.setOn(kit.home, true);
+    const host = kit.lighting.getShadowLines().host;
+    const entries = host.entries();
+    assert.ok(entries.length >= 4, `${entries.length} meshes`);
+    assert.ok(entries.every((e) => e.mesh.isMesh));
+    assert.ok(entries.some((e) => e.item === kit.a), 'a lamp\'s mesh carries its piece');
+    assert.ok(entries.some((e) => e.item === kit.roomA), 'the room\'s floor its room');
+    assert.equal(host.now(), kit.clock.now, 'the lighting\'s clock');
+    const timers = kit.clock.timers.length;
+    const handle = host.schedule(() => {}, 5);
+    assert.equal(kit.clock.timers.length, timers + 1);
+    host.cancel(handle);
+    assert.equal(kit.clock.timers[handle - 1].cancelled, true);
+    // no document: no label; with the page's document (a canvas with a 2D context), a texture
+    assert.equal(host.label('Winter 15 % shaded', 0x6f8fb8), null);
+    const context = { measureText: () => ({ width: 100 }), fillRect() {}, strokeRect() {}, fillText() {} };
+    page.document = { createElement: () => ({ width: 0, height: 0, getContext: () => context }) };
+    try {
+      const label = host.label('Winter 15 % shaded', 0x6f8fb8);
+      assert.ok(label !== null && label.texture.isTexture && label.aspect > 1);
+    } finally {
+      delete page.document;
+    }
+    // a lighting not configured has no meshes
+    const bare = new HomeLighting(kit.home, null);
+    ShadowLinesModel.setOn(kit.home, false);
+    ShadowLinesModel.setOn(kit.home, true);
+    assert.equal(bare.getShadowLines().host.entries().length, 0);
+    bare.dispose();
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});

@@ -33,3 +33,26 @@ export function noaaSun(utc, latitude, longitude) {
   const azimuth = (deg(Math.atan2(Math.sin(rad(hourAngle)), Math.cos(rad(hourAngle)) * Math.sin(rad(latitude)) - Math.tan(rad(declination)) * Math.cos(rad(latitude)))) + 180 + 360) % 360;
   return { elevation, azimuth };
 }
+
+/** The equation of time in minutes at the instant `utc` (ms): NOAA's formula, as noaaSun uses it. */
+function equationOfTime(utc) {
+  const jc = (julianDay(utc) - 2451545) / 36525;
+  const l0 = (280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360;
+  const m = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+  const e = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+  const eps0 = 23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
+  const eps = eps0 + 0.00256 * Math.cos(rad(125.04 - 1934.136 * jc));
+  const y = Math.tan(rad(eps / 2)) ** 2;
+  return 4 * deg(y * Math.sin(2 * rad(l0)) - 2 * e * Math.sin(rad(m)) + 4 * e * y * Math.sin(rad(m)) * Math.cos(2 * rad(l0))
+    - 0.5 * y * y * Math.sin(4 * rad(l0)) - 1.25 * e * e * Math.sin(2 * rad(m)));
+}
+
+/** The instant (ms) of the solar noon of the UTC day `year`, `month` (0 to 11), `day` at the longitude `longitude` (degrees, east positive): NOAA's 720 - 4 longitude - equation of time (minutes), iterated three times as the audit's noaa.py solar_noon_utc does. */
+export function noaaSolarNoon(year, month, day, longitude) {
+  const start = Date.UTC(year, month, day);
+  let t = start + 12 * 3600000;
+  for (let i = 0; i < 3; i++) {
+    t = start + (720 - 4 * longitude - equationOfTime(t)) * 60000;
+  }
+  return Math.round(t);
+}

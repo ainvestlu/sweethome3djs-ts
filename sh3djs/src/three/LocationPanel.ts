@@ -21,6 +21,14 @@ class LocationPanel {
     private readonly latitude: HTMLInputElement;
     private readonly longitude: HTMLInputElement;
     private readonly timeZone: HTMLSelectElement;
+    /** The sun's elevation and azimuth at the camera's time. */
+    private readonly readout: HTMLElement;
+    /** "Location not set", shown while the latitude and the longitude are both 0. */
+    private readonly unset: HTMLElement;
+    /** The time zone the longitude suggests, a hint only. */
+    private readonly hint: HTMLElement;
+    /** The switch of the shadow lines (beta). */
+    private readonly lines: HTMLInputElement;
     /** The options of the zone select, in order. */
     private zones: HTMLOptionElement[] = [];
     private controllers: (() => CompassController) | null = null;
@@ -52,6 +60,10 @@ class LocationPanel {
         this.panel.hidden = true;
         this.panel.setAttribute("role", "group");
         this.panel.setAttribute("aria-label", texts.location);
+        this.readout = this.create("output", "lighting-bar-sun-readout", this.panel);
+        this.readout.setAttribute("aria-label", texts.sun);
+        // a slider moves it many times a second: it is no live region (an output is one by default, aria-live off says so)
+        this.readout.setAttribute("aria-live", "off");
         this.latitude = this.field(texts.latitude, "lighting-bar-latitude", this.create("input", "lighting-bar-input lighting-bar-latitude", null));
         this.latitude.type = "text";
         this.latitude.addEventListener("change", (): void => {
@@ -68,6 +80,9 @@ class LocationPanel {
                 controller.setLongitudeInDegrees(value);
             });
         });
+        this.unset = this.create("p", "lighting-bar-warning", this.panel);
+        this.unset.textContent = texts.notSet;
+        this.unset.setAttribute("role", "status");
         this.timeZone = this.field(texts.timeZone, "lighting-bar-time-zone", this.create("select", "lighting-bar-select lighting-bar-time-zone", null));
         this.timeZone.addEventListener("change", (): void => {
             const zone = this.timeZone.value;
@@ -75,6 +90,23 @@ class LocationPanel {
                 controller.setTimeZone(zone);
             });
         });
+        this.hint = this.create("p", "lighting-bar-hint", this.panel);
+        const noons = this.create("div", "lighting-bar-noons", this.panel);
+        for (const noon of [{kind: "summer", label: texts.summerNoon}, {kind: "equinox", label: texts.equinoxNoon}, {kind: "winter", label: texts.winterNoon}] as const) {
+            const button = this.create("button", "lighting-bar-noon lighting-bar-noon-" + noon.kind, noons);
+            button.type = "button";
+            button.textContent = noon.label;
+            button.addEventListener("click", (): void => {
+                this.setNoon(noon.kind);
+            });
+        }
+        const switchRow = this.create("label", "lighting-bar-option lighting-bar-lines-row", this.panel);
+        this.lines = this.create("input", "lighting-bar-check lighting-bar-lines", switchRow);
+        this.lines.type = "checkbox";
+        this.lines.addEventListener("change", (): void => {
+            ShadowLinesModel.setOn(this.home, this.lines.checked);
+        });
+        this.create("span", "lighting-bar-option-text", switchRow).textContent = ShadowLinesModel.textsOf(language).switchLabel;
         this.update();
     }
 
@@ -93,6 +125,9 @@ class LocationPanel {
         const latitude = Angles.toDegrees(compass.getLatitude());
         const longitude = Angles.toDegrees(compass.getLongitude());
         const zone = compass.getTimeZone();
+        this.unset.hidden = !LocationModel.isUnset(compass.getLatitude(), compass.getLongitude());
+        this.hint.textContent = LocationModel.suggestion(this.texts, longitude);
+        this.hint.hidden = !this.unset.hidden;
         const place = LocationModel.placeLabel(latitude, longitude);
         this.place.textContent = place;
         this.button.setAttribute("aria-label", this.texts.location + ": " + place);
@@ -105,13 +140,35 @@ class LocationPanel {
             this.zones = LocationModel.timeZoneIds(zone).map((id: string): HTMLOptionElement => {
                 const option = this.document.createElement("option");
                 option.value = id;
-                option.textContent = id;
+                option.textContent = LocationModel.zoneLabel(id);
                 return this.timeZone.appendChild(option);
             });
         }
         for (const option of this.zones) {
             option.selected = option.value === zone;
         }
+        this.updateSun();
+        this.updateSwitch();
+    }
+
+    /** Shows the sun's apparent elevation and azimuth at the current camera's time. */
+    public updateSun(): void {
+        const light = ShadowLinesModel.sunAt(this.home.getCompass(), this.home.getCamera().getTime());
+        this.readout.textContent = LocationModel.sunReadout(this.texts, light.elevation, light.azimuth);
+    }
+
+    /** Checks the shadow lines box of the home's setting. */
+    public updateSwitch(): void {
+        this.lines.checked = ShadowLinesModel.isOn(this.home);
+    }
+
+    /** Sets both cameras' time to the solar noon of the June solstice (<code>kind</code> summer in the north, winter in the south), the December one or the March equinox. */
+    private setNoon(kind: "summer" | "equinox" | "winter"): void {
+        const compass = this.home.getCompass();
+        const year = new Date(this.home.getCamera().getTime()).getUTCFullYear();
+        const instant = kind === "equinox" ? ShadowLinesModel.equinoxInstant(compass, year) : ShadowLinesModel.seasonInstant(compass, kind, year);
+        LightingBarModel.setTime(this.home, instant.cameraTime);
+        this.home.setModified(true);
     }
 
     /**

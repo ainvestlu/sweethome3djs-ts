@@ -8,7 +8,7 @@
 // builds and how it is wired to the home, its cameras, the lighting and the document; no browser stub is added (tests/unit/support/browser-stubs.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../support/core.mjs';
+import { loadCore, pageArray } from '../support/core.mjs';
 import { testPreferences } from '../support/controller-doubles.mjs';
 
 /** A minimal element: its tag, attributes, properties set by the bar, children, listeners and style properties. */
@@ -25,6 +25,7 @@ function fakeElement(document, tag, namespace = null) {
     removeEventListener(type, listener) { element.listeners[type] = (element.listeners[type] ?? []).filter((l) => l !== listener); },
     contains(node) { for (let n = node; n != null; n = n.parentNode) if (n === element) return true; return false; },
     focus() { element.focused++; },
+    get firstChild() { return element.children[0] ?? null; },
   };
   return element;
 }
@@ -106,7 +107,10 @@ test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/
   assert.equal(element.className, 'lighting-bar');
   assert.equal(element.tagName, 'DIV');
   // in order, left to right
-  assert.deepEqual(element.children, [glyph, time, timeLabel, date, dateLabel, pin, button, menu, panel]);
+  assert.deepEqual(element.children.slice(0, 9), [glyph, time, timeLabel, date, dateLabel, pin, button, menu, panel]);
+  assert.equal(element.children.length, 10, 'and the shadow lines\' detail, hidden');
+  assert.equal(element.children[9].className, 'lighting-bar-shadow-detail');
+  assert.equal(element.children[9].hidden, true);
   assert.equal(glyph.namespaceURI, SVG);
   assert.equal(glyph.tagName, 'SVG');
   assert.equal(glyph.getAttribute('aria-hidden'), 'true');
@@ -368,18 +372,21 @@ test('T4-E: the location button shows the home\'s place after a pin, once the ba
   assert.equal(panel.hidden, true);
   assert.equal(panel.getAttribute('role'), 'group');
   assert.equal(panel.getAttribute('aria-label'), 'Location');
-  assert.deepEqual(panel.children.map((row) => [row.tagName, row.children[0].textContent, row.children[1]]), [['LABEL', 'Latitude', latitude], ['LABEL', 'Longitude', longitude], ['LABEL', 'Time zone', zone]]);
+  assert.deepEqual(panel.children.filter((row) => row.tagName === 'LABEL' && row.children[0].className === 'lighting-bar-field-text').map((row) => [row.children[0].textContent, row.children[1]]),
+    [['Latitude', latitude], ['Longitude', longitude], ['Time zone', zone]]);
+  assert.deepEqual(panel.children.map((row) => row.tagName + '.' + row.className.split(' ')[0]), ['OUTPUT.lighting-bar-sun-readout', 'LABEL.lighting-bar-field', 'LABEL.lighting-bar-field', 'P.lighting-bar-warning',
+    'LABEL.lighting-bar-field', 'P.lighting-bar-hint', 'DIV.lighting-bar-noons', 'LABEL.lighting-bar-option']);
   assert.deepEqual([latitude.tagName, latitude.type, latitude.value], ['INPUT', 'text', 'N 40.417']);
   assert.deepEqual([longitude.tagName, longitude.type, longitude.value], ['INPUT', 'text', 'W 3.704']);
   assert.equal(zone.tagName, 'SELECT');
   assert.deepEqual(zone.children.map((o) => o.value), Array.from(LocationModel.timeZoneIds('Europe/Madrid')));
-  assert.deepEqual(zone.children.map((o) => o.textContent), zone.children.map((o) => o.value));
+  assert.deepEqual(zone.children.map((o) => o.textContent), zone.children.map((o) => LocationModel.zoneLabel(o.value)));
   assert.deepEqual(zone.children.filter((o) => o.selected).map((o) => o.value), ['Europe/Madrid']);
   bar.setCompassControllers(null);
   assert.equal(pin.hidden, true);
   const es = barOf({ language: 'es' });
   assert.equal(es.pin.getAttribute('aria-label'), 'Ubicación: 40.42° N 3.70° W');
-  assert.equal(es.panel.children[2].children[0].textContent, 'Zona horaria');
+  assert.equal(es.panel.children[4].children[0].textContent, 'Zona horaria');
 });
 
 test('T4-E: the location button opens and closes its panel, which closes the menu and the menu it; Escape and a press outside close it', () => {
@@ -643,4 +650,186 @@ test('ruling GW-1: the "Trees and bushes" box shows the home\'s woody state, is 
   assert.equal(woody.checked, true);
   home.setProperty(PROPERTY, 'off 9 woody');
   assert.equal(woody.disabled, true);
+});
+
+// Sun readout, solar noon buttons, location warning, zone hint and the shadow lines switch (the shadow lines brief, part B)
+const NOAA = await import('../support/noaa-sun.mjs');
+const panelOf = (kit) => ({
+  readout: one(kit.panel, 'lighting-bar-sun-readout'), warning: one(kit.panel, 'lighting-bar-warning'), hint: one(kit.panel, 'lighting-bar-hint'),
+  noons: Object.fromEntries(['summer', 'equinox', 'winter'].map((k) => [k, one(kit.panel, 'lighting-bar-noon-' + k)])), lines: one(kit.panel, 'lighting-bar-lines'),
+});
+
+test('part B: the sun readout, "Sun 63.8° · az 180.2°", is the apparent elevation and the azimuth of the camera\'s time, within 0.05 degrees of NOAA, and follows the time and the place', () => {
+  const kit = placedBarOf();
+  const { readout } = panelOf(kit);
+  const read = () => { const m = /^Sun (-?[\d.]+)° · az ([\d.]+)°$/.exec(readout.textContent); assert.ok(m, readout.textContent); return [Number(m[1]), Number(m[2])]; };
+  const [elevation, azimuth] = read();
+  const noaa = NOAA.noaaSun(at('2026-06-21T12:30'), 40.4168, -3.7038);
+  assert.ok(Math.abs(elevation - noaa.elevation) < 0.05, `elevation ${elevation} against NOAA ${noaa.elevation}`);
+  assert.ok(Math.abs(azimuth - noaa.azimuth) < 0.05, `azimuth ${azimuth} against NOAA ${noaa.azimuth}`);
+  kit.home.getTopCamera().setTime(at('2026-12-21T11:00'));
+  const winter = NOAA.noaaSun(at('2026-12-21T10:00'), 40.4168, -3.7038);
+  assert.ok(Math.abs(read()[0] - winter.elevation) < 0.06, 'the readout follows the time (refraction is 0.04 degree at 20 degrees)');
+  kit.home.getCompass().setLatitude(-33.8688 * Math.PI / 180);
+  const south = NOAA.noaaSun(at('2026-12-21T10:00'), -33.8688, -3.7038);
+  assert.ok(Math.abs(read()[0] - south.elevation) < 0.06, 'and the place');
+  assert.match(panelOf(barOf({ language: 'fr' })).readout.textContent, /^Soleil /);
+});
+
+test('part B: the three buttons set the date and the time to the solar noon, the summer one in December south of the equator, in the home\'s zone', () => {
+  const kit = placedBarOf();
+  const { noons } = panelOf(kit);
+  // Madrid: NOAA's solar noons (within 30 s: a search on the compass's own sun)
+  const expectations = { summer: [2026, 5, 21], equinox: [2026, 2, 20], winter: [2026, 11, 21] };
+  for (const [kind, [year, month, day]] of Object.entries(expectations)) {
+    kit.home.setModified(false);
+    fire(noons[kind], 'click');
+    const camera = kit.home.getTopCamera().getTime();
+    assert.equal(kit.home.getObserverCamera().getTime(), camera, 'both cameras');
+    assert.equal(kit.home.isModified(), true);
+    const wall = new Date(camera);
+    assert.deepEqual([wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate()], [year, month, day], kind);
+    const utc = NOAA.noaaSolarNoon(year, month, day, -3.7038);
+    const offset = page.TimeZone.getTimeZone('Europe/Madrid').getOffset(utc);
+    assert.ok(Math.abs(camera - (utc + offset)) <= 30000, `${kind}: ${new Date(camera).toISOString()} against NOAA ${new Date(utc + offset).toISOString()}`);
+  }
+  kit.home.getCompass().setLatitude(-33.8688 * Math.PI / 180);
+  fire(noons.summer, 'click');
+  assert.equal(new Date(kit.home.getTopCamera().getTime()).getUTCMonth(), 11, 'summer is December in the south');
+  fire(noons.winter, 'click');
+  assert.equal(new Date(kit.home.getTopCamera().getTime()).getUTCMonth(), 5);
+});
+
+test('part B: "Location not set" shows only while the latitude and the longitude are both 0; the zone hint is round(longitude / 15) and is never applied', () => {
+  const kit = placedBarOf();
+  const { warning, hint } = panelOf(kit);
+  assert.equal(warning.hidden, true);
+  assert.equal(warning.textContent, 'Location not set');
+  assert.equal(hint.hidden, false);
+  assert.equal(hint.textContent, 'Suggested: UTC', 'Madrid, longitude -3.7: round(-0.25) is 0');
+  const compass = kit.home.getCompass();
+  compass.setLongitude(15.5 * Math.PI / 180);
+  assert.equal(hint.textContent, 'Suggested: UTC+1 (Etc/GMT-1)');
+  compass.setLongitude(-70.67 * Math.PI / 180);
+  assert.equal(hint.textContent, 'Suggested: UTC-5 (Etc/GMT+5)');
+  assert.equal(compass.getTimeZone(), 'Europe/Madrid', 'never applied by itself');
+  compass.setLatitude(0);
+  compass.setLongitude(0);
+  assert.equal(warning.hidden, false, 'both 0: not set');
+  assert.equal(hint.hidden, true);
+  compass.setLatitude(10 * Math.PI / 180);
+  assert.equal(warning.hidden, true, 'a latitude alone is a place');
+  compass.setLatitude(0);
+  compass.setLongitude(1 * Math.PI / 180);
+  assert.equal(warning.hidden, true, 'a longitude alone is a place');
+  // the raw list's Etc/GMT-1 is UTC+1 (POSIX sign): shown with its real offset, its id kept as the value
+  const option = kit.zone.children.find((o) => o.value === 'Etc/GMT-1');
+  assert.equal(option.textContent, 'Etc/GMT-1 (UTC+1)');
+  assert.equal(kit.zone.children.find((o) => o.value === 'Etc/GMT+5').textContent, 'Etc/GMT+5 (UTC-5)');
+});
+
+test('shadow lines: the box in the location panel switches the home\'s setting; the lighting builds the lines while it is on and frees them when it is off, whoever changes it', () => {
+  const kit = placedBarOf();
+  const { lines } = panelOf(kit);
+  assert.equal(lines.type, 'checkbox');
+  assert.equal(lines.checked, false);
+  assert.equal(kit.lighting.getShadowLines(), null, 'off: nothing built');
+  assert.equal(kit.home.getProperty(page.ShadowLinesModel.PROPERTY), null);
+  lines.checked = true;
+  fire(lines, 'change');
+  assert.equal(kit.home.getProperty(page.ShadowLinesModel.PROPERTY), 'on');
+  assert.equal(kit.home.isModified(), true);
+  assert.notEqual(kit.lighting.getShadowLines(), null);
+  lines.checked = false;
+  fire(lines, 'change');
+  assert.equal(kit.home.getProperty(page.ShadowLinesModel.PROPERTY), null);
+  assert.equal(kit.lighting.getShadowLines(), null);
+  // a reopened home, or an undo elsewhere
+  kit.home.setProperty(page.ShadowLinesModel.PROPERTY, 'on');
+  assert.equal(lines.checked, true);
+  kit.home.setProperty(page.ShadowLinesModel.PROPERTY, null);
+  assert.equal(lines.checked, false);
+  assert.equal(one(kit.panel, 'lighting-bar-lines-row').children[1].textContent, 'Shadow lines (beta)');
+  assert.equal(one(panelOf(barOf({ language: 'de' })).lines.parentNode, 'lighting-bar-option-text').textContent, 'Schattenlinien (Beta)');
+});
+
+test('shadow lines: the selected window\'s season details and the note show under the bar, only while the lines are on, one item is selected, and no popup is open; the selection moves them', () => {
+  const kit = placedBarOf();
+  const detail = byClass(kit.element, 'lighting-bar-shadow-detail')[0];
+  const made = () => new page.HomeDoorOrWindow(new page.CatalogDoorOrWindow('Window', null, null, 100, 20, 120, 0, true, 1, 0, pageArray(page, []), null, null, 0, null, null, 0, 0, 1, false));
+  const window = made();
+  const other = made();
+  kit.home.addPieceOfFurniture(window);
+  kit.home.addPieceOfFurniture(other);
+  const results = [{ piece: window, frame: {}, notes: ['faces 180.0° · outside: back of the piece'], seasons: [{ detail: 'Summer 13:37 · sun 63.8°' }, { detail: 'Winter 12:33 · sun 17.0°' }] }];
+  const shadow = { getResults: () => results };
+  let lines = null;
+  kit.lighting.getShadowLines = () => lines;
+  kit.home.setSelectedItems([window]);
+  assert.equal(detail.hidden, true, 'the lines are off');
+  lines = shadow;
+  kit.home.setSelectedItems([other]);
+  assert.equal(detail.hidden, true, 'a window the lines do not know');
+  kit.home.setSelectedItems([window]);
+  assert.equal(detail.hidden, false);
+  const text = () => detail.children.map((row) => row.textContent);
+  assert.equal(text().length, 5);
+  assert.equal(text()[0], 'faces 180.0° · outside: back of the piece');
+  assert.equal(text()[1], 'Summer 13:37 · sun 63.8°');
+  assert.equal(text()[2], 'Winter 12:33 · sun 17.0°');
+  assert.match(byClass(detail, 'lighting-bar-shadow-outside-label')[0].textContent, /^Outside is /);
+  assert.match(text()[4], /window piece itself/i);
+  assert.match(text()[4], /Plants and cut-out/);
+  // the group that holds the window shows the window's detail too
+  // the choice of the outside: a select with auto, front and back, in the detail; a change is the home's property
+  const select = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  assert.equal(select.value, 'auto');
+  assert.equal(select.children.map((option) => option.value).join(), 'auto,front,back');
+  select.value = 'back';
+  fire(select, 'change');
+  assert.equal(page.ShadowLinesModel.outsideOf(kit.home, window.getId()), 'back');
+  kit.home.setSelectedItems([other]);
+  kit.home.setSelectedItems([window]);
+  const again = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  assert.equal(again.value, 'back', 'the detail shows the choice');
+  // the focus stays on the select that has it when the detail is built again (the lines were computed again)
+  kit.document.activeElement = again;
+  results[0].seasons = [{ detail: 'Summer 13:37 · sun 63.8° · again' }, results[0].seasons[1]];
+  kit.bar.linesChanged();
+  const rebuilt = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  assert.notEqual(rebuilt, again);
+  assert.equal(rebuilt.focused, 1, 'the focus is on the new select');
+  results[0].seasons = [{ detail: 'Summer 13:37 · sun 63.8°' }, results[0].seasons[1]];
+  kit.document.activeElement = null;
+  kit.bar.linesChanged();
+  assert.equal(byClass(detail, 'lighting-bar-shadow-outside-select')[0].focused, 0, 'a select without the focus is not given it');
+  const last = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  last.value = 'auto';
+  fire(last, 'change');
+  assert.equal(page.ShadowLinesModel.outsideOf(kit.home, window.getId()), null);
+  // the group that holds windows lists each: a title, its lines and its choice
+  results.push({ piece: other, frame: {}, notes: ['faces 0.0° · outside: front of the piece'], seasons: [{ detail: 'Summer 13:37 · other' }, { detail: 'Winter 12:33 · other' }] });
+  const group = new page.HomeFurnitureGroup([window, other], 'Group');
+  kit.home.setSelectedItems([group]);
+  assert.equal(detail.hidden, false, 'a selected group');
+  const titles = byClass(detail, 'lighting-bar-shadow-title').map((row) => row.textContent);
+  assert.equal(titles.length, 2);
+  assert.ok(text().includes('Summer 13:37 · sun 63.8°') && text().includes('Summer 13:37 · other'), 'both windows are listed');
+  assert.equal(byClass(detail, 'lighting-bar-shadow-outside-select').length, 2);
+  results.pop();
+  kit.home.setSelectedItems([window]);
+  // the same text again writes nothing
+  const first = detail.children[0];
+  kit.home.setSelectedItems([window]);
+  kit.home.setSelectedItems([window, other]);
+  assert.equal(detail.hidden, true, 'two items');
+  kit.home.setSelectedItems([window]);
+  assert.notEqual(detail.children[0], first, 'built again after it was cleared');
+  // a popup open hides it; closing shows it again
+  fire(kit.button, 'click');
+  assert.equal(detail.hidden, true);
+  fire(kit.button, 'click');
+  assert.equal(detail.hidden, false);
+  fire(kit.pin, 'click');
+  assert.equal(detail.hidden, true);
 });

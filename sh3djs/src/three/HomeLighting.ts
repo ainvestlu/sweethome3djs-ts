@@ -58,11 +58,26 @@ class HomeLighting {
     /** The part of the sun's shadow map a change reached, drawn again alone (fix round 1 of the lighting plan's Task 6). */
     private readonly shadowRegion = new ShadowRegion();
     private disposed = false;
+    /** The page language, for the words drawn in the scene. */
+    private readonly language: string;
+    /** The shadow lines of the windows (beta), made while the home's switch is on, else none: with it off nothing of them exists. */
+    private shadowLines: ShadowLines | null = null;
     /** True when Auto was chosen again after a manual quality: the view measures Auto again ({@link #takeMeasureRequest}). */
     private measureRequested = false;
     private readonly changed = (): void => {
         for (const listener of this.changeListeners.slice()) {
             listener();
+        }
+    };
+    /** The home's shadow lines switch changed, here or elsewhere (a reopened home). */
+    private readonly shadowLinesListener = (): void => {
+        this.updateShadowLines();
+    };
+    /** The outside of a window was chosen (or the choice dropped), here or in a reopened home: the lines are computed again. */
+    private readonly outsideListener = (): void => {
+        if (this.shadowLines != null) {
+            this.shadowLines.invalidate();
+            this.changed();
         }
     };
     /** A level shown, hidden or moved: the fit of the sun's shadow reads the levels (fix round 1 of Task 3, review item 3), and a level's walls may keep their meshes. */
@@ -120,8 +135,9 @@ class HomeLighting {
      * lighting alone); the maps of a natural ground are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D), the models of the plants in
      * <code>furnitureCatalog</code>, the page's furniture catalogue.
      */
-    public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null, furnitureCatalog: FurnitureCatalog | null = null) {
+    public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null, furnitureCatalog: FurnitureCatalog | null = null, language = "en") {
         this.home = home;
+        this.language = language;
         this.vegetation = new HomeVegetation(home, furnitureCatalog);
         this.ground = new NaturalGround(texturesCatalog);
         this.storage = storage;
@@ -150,6 +166,58 @@ class HomeLighting {
         for (const piece of home.getFurniture()) {
             this.listenToLamps(piece, true);
         }
+        home.addPropertyChangeListener(ShadowLinesModel.PROPERTY, this.shadowLinesListener);
+        home.addPropertyChangeListener(ShadowLinesModel.OUTSIDE, this.outsideListener);
+        this.updateShadowLines();
+    }
+
+    /** Returns the shadow lines of the windows, or null while the home's switch is off. */
+    public getShadowLines(): ShadowLines | null {
+        return this.shadowLines;
+    }
+
+    /** Makes the shadow lines when the home's switch is on and they are not, frees them when it is off and they are. */
+    private updateShadowLines(): void {
+        const on = ShadowLinesModel.isOn(this.home) && !this.disposed;
+        if (on && this.shadowLines == null) {
+            const lines = new ShadowLines(this.home, this.shadowHost(), this.language);
+            this.shadowLines = lines;
+            lines.attach(this.threeScene != null ? this.threeScene.scene : null);
+            this.changed();
+        } else if (!on && this.shadowLines != null) {
+            this.shadowLines.dispose();
+            this.shadowLines = null;
+            this.changed();
+        }
+    }
+
+    /** What the shadow lines ask of this lighting: the scene's meshes with their items, a frame, the clock and the timers, the labels' pictures. */
+    private shadowHost(): ShadowLines.Host {
+        return {
+            entries: (): ShadowLines.Entry[] => {
+                const threeScene = this.threeScene;
+                const entries: ShadowLines.Entry[] = [];
+                if (threeScene != null) {
+                    for (const id of Object.keys(this.meshes)) {
+                        const mesh = this.meshes[Number(id)];
+                        if (mesh instanceof Three.Mesh) {
+                            entries.push({mesh: mesh as ThreeTypes.Mesh, item: threeScene.ownerOf(mesh).item});
+                        }
+                    }
+                }
+                return entries;
+            },
+            changed: (): void => {
+                this.changed();
+            },
+            now: (): number => HomeLighting.now(),
+            schedule: (callback: () => void, delay: number): number => HomeLighting.schedule(callback, delay),
+            cancel: (handle: number): void => {
+                HomeLighting.cancel(handle);
+            },
+            label: (text: string, color: number): {texture: ThreeTypes.Texture; aspect: number} | null =>
+                ShadowLines.canvasLabel(typeof document === "undefined" ? null : document, text, color)
+        };
     }
 
     /**
@@ -316,6 +384,9 @@ class HomeLighting {
             this.release();
             this.threeScene = threeScene;
             threeScene.scene.add(this.sun, this.fill, this.vegetation.group);
+            if (this.shadowLines != null) {
+                this.shadowLines.attach(threeScene.scene);
+            }
             threeScene.background.add(this.backgroundSun, this.backgroundFill);
             threeScene.scene.fog = this.fog;
             threeScene.background.fog = this.backgroundFog;
@@ -414,6 +485,9 @@ class HomeLighting {
             // a mesh shown or hidden, made transparent or opaque, or given a texture with holes (here too, the changes of this frame's tags and glow counted)
             this.materialChanges = materials.getChanges();
             this.shadowsDirty = true;
+            if (this.shadowLines != null) {
+                this.shadowLines.invalidate();
+            }
         }
         this.updateEnvironment(renderer, state);
         if (this.threeScene != null) {
@@ -431,6 +505,9 @@ class HomeLighting {
                 this.shadowUpdates++;
             }
         }
+        if (this.shadowLines != null) {
+            this.shadowLines.frameDone();
+        }
     }
 
     /**
@@ -446,6 +523,9 @@ class HomeLighting {
 
     /** Takes a change of the scene's meshes or transformations: the room tags, the glow and the fit of the sun's shadow are computed again, the shadow maps drawn again. */
     private sceneChanged(): void {
+        if (this.shadowLines != null) {
+            this.shadowLines.invalidate();
+        }
         this.tagsDirty = true;
         this.shadowsDirty = true;
         this.fit = null;
@@ -785,6 +865,12 @@ class HomeLighting {
             for (const piece of this.home.getFurniture()) {
                 this.listenToLamps(piece, false);
             }
+            this.home.removePropertyChangeListener(ShadowLinesModel.PROPERTY, this.shadowLinesListener);
+            this.home.removePropertyChangeListener(ShadowLinesModel.OUTSIDE, this.outsideListener);
+            if (this.shadowLines != null) {
+                this.shadowLines.dispose();
+                this.shadowLines = null;
+            }
             if (this.environmentTimer != null) {
                 HomeLighting.cancel(this.environmentTimer);
                 this.environmentTimer = null;
@@ -806,6 +892,9 @@ class HomeLighting {
             this.sun.removeFromParent();
             this.fill.removeFromParent();
             this.vegetation.group.removeFromParent();
+            if (this.shadowLines != null) {
+                this.shadowLines.attach(null);
+            }
             this.backgroundSun.removeFromParent();
             this.backgroundFill.removeFromParent();
             for (const light of this.slots) {

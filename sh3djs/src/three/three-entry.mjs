@@ -5,7 +5,7 @@ export {
   AmbientLight, DirectionalLight, PointLight,
   BufferAttribute, BufferGeometry,
   Color, Vector3, Matrix4, Frustum, Sphere, Box3,
-  Group, Mesh, InstancedMesh, LineSegments, Scene,
+  Group, Mesh, InstancedMesh, LineSegments, Scene, Raycaster, Sprite, SpriteMaterial,
   PerspectiveCamera,
   LineBasicMaterial, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, MeshStandardMaterial,
   FogExp2, PMREMGenerator, PCFShadowMap, CubeCamera, WebGLCubeRenderTarget, HalfFloatType,
