@@ -460,7 +460,7 @@ class ShadowLines {
                     // the line is at the head, behind the frame: the label stays under it, clear of the frame
                     labelHeight = Math.min(labelHeight, frame.height - 2 * ShadowLines.LABEL_HEIGHT);
                 }
-                // bands of shade in the middle of the glass (a rod, a slat): their edges, faint, the highest two bands
+                // bands of shade in the middle of the glass (a rod, a slat): their edges, faint, the highest four bands; the label says how many more there are
                 for (let k = 0; k < ShadowLines.BANDS; k++) {
                     const banded = season.columns.filter((column: ShadowLinesModel.Column): boolean => column.bands.length > k);
                     if (banded.length > 0) {
@@ -470,7 +470,8 @@ class ShadowLines {
                         if (k === 0) {
                             const first = banded[Math.floor(banded.length / 2)];
                             const height = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, first.bands[0][1] + ShadowLines.LABEL_HEIGHT));
-                            this.label(name + ": " + this.texts.band, color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
+                            const extra = season.columns.reduce((most: number, column: ShadowLinesModel.Column): number => Math.max(most, column.bands.length), 0) - ShadowLines.BANDS;
+                            this.label(name + ": " + this.texts.band + (extra > 0 ? " +" + extra + " " + this.texts.more : ""), color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
                         }
                     }
                 }
@@ -559,7 +560,7 @@ namespace ShadowLines {
     /** The opacity of the mark of the shade from below. */
     export const FAINT = 0.45;
     /** How many bands of shade in mid-glass are marked. */
-    export const BANDS = 2;
+    export const BANDS = 4;
     /** A label's height on the screen, as the sprite's unattenuated scale (a fraction of the distance: about 5 % of the view's height). */
     export const LABEL_SCREEN = 0.05;
     /** A label's picture: its height in pixels and the padding at each end of its text. */

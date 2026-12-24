@@ -197,10 +197,12 @@ test('the outside of a window chosen in the detail ("Outside is") turns its line
   await expect(select).toHaveValue('auto');
   await expect(detail).toContainText('outside: back of the piece');
   await expect(detail).not.toContainText('set by hand');
+  await select.focus();
   await select.selectOption('front');
   // the front of this window looks north, away from the summer sun: no direct sun
   await expect(detail).toContainText('outside: front of the piece (set by hand)');
   await expect(detail).toContainText('no direct sun');
+  await expect(detail.locator('select'), 'the focus stays on the select when the detail is built again').toBeFocused();
   const id = await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getFurniture()[0].getId());
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
   const file = test.info().outputPath('outside.sh3d');

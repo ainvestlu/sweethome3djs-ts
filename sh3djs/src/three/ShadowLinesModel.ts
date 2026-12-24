@@ -25,31 +25,42 @@ namespace ShadowLinesModel {
         home.setModified(true);
     }
 
-    /** The home property that holds the windows whose outside was chosen by hand: "id=front,id=back" (ids of the pieces; saved with the home). */
+    /** The home property that holds the windows whose outside was chosen by hand: "id=front,id=back" with each id percent-encoded (an id may hold a comma, an equals sign or a space; saved with the home). */
     export const OUTSIDE = PROPERTY + ".outside";
+
+    /** The entries of the property: [id, side] pairs, the garbled ones left out. */
+    function outsideEntries(home: Home): string[][] {
+        const text = home.getProperty(OUTSIDE);
+        const entries: string[][] = [];
+        for (const entry of text != null ? text.split(",") : []) {
+            const parts = entry.split("=");
+            if (parts.length === 2 && (parts[1] === "front" || parts[1] === "back")) {
+                try {
+                    entries.push([decodeURIComponent(parts[0]), parts[1]]);
+                } catch (error) {
+                    // an id that is not percent-encoded text is no entry of ours
+                }
+            }
+        }
+        return entries;
+    }
 
     /** Returns the side the owner chose as the outside of the window <code>id</code>, "front" or "back", or null for the automatic one. */
     export function outsideOf(home: Home, id: string): "front" | "back" | null {
-        const text = home.getProperty(OUTSIDE);
-        for (const entry of text != null ? text.split(",") : []) {
-            const parts = entry.split("=");
-            if (parts[0] === id && (parts[1] === "front" || parts[1] === "back")) {
-                return parts[1];
-            }
-        }
-        return null;
+        const found = outsideEntries(home).filter((entry: string[]): boolean => entry[0] === id)[0];
+        return found !== undefined ? (found[1] === "front" ? "front" : "back") : null;
     }
 
     /** Chooses the outside of the window <code>id</code> ("front" or "back"), or the automatic one (null); the home is modified when it changed. */
     export function setOutside(home: Home, id: string, side: "front" | "back" | null): void {
-        const text = home.getProperty(OUTSIDE);
-        const entries = (text != null ? text.split(",") : []).filter((entry: string): boolean => entry.indexOf("=") > 0);
-        const at = entries.map((entry: string): string => entry.split("=")[0]).indexOf(id);
-        const kept = entries.filter((entry: string, i: number): boolean => i !== at || side != null);
+        const entries = outsideEntries(home);
+        const at = entries.map((entry: string[]): string => entry[0]).indexOf(id);
+        const kept = entries.filter((entry: string[], i: number): boolean => i !== at || side != null);
         if (side != null) {
-            kept.splice(at >= 0 ? at : kept.length, at >= 0 ? 1 : 0, id + "=" + side);
+            kept.splice(at >= 0 ? at : kept.length, at >= 0 ? 1 : 0, [id, side]);
         }
-        const value = kept.length > 0 ? kept.join(",") : null;
+        const text = home.getProperty(OUTSIDE);
+        const value = kept.length > 0 ? kept.map((entry: string[]): string => encodeURIComponent(entry[0]) + "=" + entry[1]).join(",") : null;
         if (value !== text) {
             home.setProperty(OUTSIDE, value);
             home.setModified(true);
@@ -371,29 +382,31 @@ namespace ShadowLinesModel {
         /** The options of the choice: the front of the piece, the back of the piece. */
         frontWord: string;
         backWord: string;
+        /** "+3 more": the word after the count of the bands that are not marked. */
+        more: string;
     }
 
     const TEXTS: Record<string, Texts> = {
         en: {switchLabel: "Shadow lines (beta)", summer: "Summer", winter: "Winter", shaded: "shaded", noSun: "no direct sun", sun: "sun", azimuth: "az", profile: "profile",
-            note: "Noon of the solstice; the window piece itself casts no shade on its glass. Plants and cut-out (leafy) meshes are not seen by the lines.",
+            note: "Noon of the solstice; the window piece itself casts no shade on its glass. Plants and cut-out (leafy) meshes are not seen by the lines. Where the plan cannot tell the outside (a narrow patio, no roof drawn, a lone window in a garden wall), choose it above.",
             facing: "faces", outsideFront: "outside: front of the piece", outsideBack: "outside: back of the piece", below: "shade from below",
             tilted: "no lines: the window is tilted (pitch or roll)",
-            outsideLabel: "Outside is", auto: "auto", byHand: "(set by hand)", band: "shade band", frontWord: "front of the piece", backWord: "back of the piece"},
-        fr: {switchLabel: "Lignes d'ombre (b\u00eata)", summer: "\u00c9t\u00e9", winter: "Hiver", shaded: "\u00e0 l'ombre", noSun: "pas de soleil direct", sun: "soleil", azimuth: "az", profile: "profil",
-            note: "Midi du solstice\u00a0; la fen\u00eatre elle-m\u00eame ne fait pas d'ombre sur sa vitre. Les plantes et les mailles d\u00e9coup\u00e9es (feuillages) ne sont pas vues.",
-            facing: "orient\u00e9e vers", outsideFront: "dehors\u00a0: l'avant de l'objet", outsideBack: "dehors\u00a0: l'arri\u00e8re de l'objet", below: "ombre venue d'en bas",
+            outsideLabel: "Outside is", auto: "auto", byHand: "(set by hand)", band: "shade band", frontWord: "front of the piece", backWord: "back of the piece", more: "more"},
+        fr: {switchLabel: "Lignes d’ombre (b\u00eata)", summer: "\u00c9t\u00e9", winter: "Hiver", shaded: "\u00e0 l’ombre", noSun: "pas de soleil direct", sun: "soleil", azimuth: "az", profile: "profil",
+            note: "Midi du solstice\u00a0; la fen\u00eatre elle-m\u00eame ne fait pas d’ombre sur sa vitre. Les plantes et les mailles d\u00e9coup\u00e9es (feuillages) ne sont pas vues. Quand le plan ne dit pas où est le dehors (patio étroit, pas de toit dessiné, fenêtre seule dans un mur de jardin), choisissez-le ci-dessus.",
+            facing: "orient\u00e9e vers", outsideFront: "dehors\u00a0: l’avant de l’objet", outsideBack: "dehors\u00a0: l’arri\u00e8re de l’objet", below: "ombre venue d’en bas",
             tilted: "pas de lignes\u00a0: la fen\u00eatre est inclin\u00e9e",
-            outsideLabel: "Dehors, c\u2019est", auto: "auto", byHand: "(choisi \u00e0 la main)", band: "bande d\u2019ombre", frontWord: "l\u2019avant de l\u2019objet", backWord: "l\u2019arri\u00e8re de l\u2019objet"},
+            outsideLabel: "Dehors, c’est", auto: "auto", byHand: "(choisi \u00e0 la main)", band: "bande d’ombre", frontWord: "l’avant de l’objet", backWord: "l’arri\u00e8re de l’objet", more: "de plus"},
         es: {switchLabel: "L\u00edneas de sombra (beta)", summer: "Verano", winter: "Invierno", shaded: "en sombra", noSun: "sin sol directo", sun: "sol", azimuth: "az", profile: "perfil",
-            note: "Mediod\u00eda del solsticio; la propia ventana no da sombra a su cristal. Las plantas y las mallas recortadas (follaje) no se ven.",
+            note: "Mediod\u00eda del solsticio; la propia ventana no da sombra a su cristal. Las plantas y las mallas recortadas (follaje) no se ven. Cuando el plano no distingue el exterior (un patio estrecho, sin tejado dibujado, una ventana sola en un muro de jardín), elíjalo arriba.",
             facing: "orientada a", outsideFront: "fuera: el frente del objeto", outsideBack: "fuera: la parte trasera del objeto", below: "sombra desde abajo",
             tilted: "sin l\u00edneas: la ventana est\u00e1 inclinada",
-            outsideLabel: "El exterior es", auto: "auto", byHand: "(elegido a mano)", band: "banda de sombra", frontWord: "el frente del objeto", backWord: "la parte trasera del objeto"},
+            outsideLabel: "El exterior es", auto: "auto", byHand: "(elegido a mano)", band: "banda de sombra", frontWord: "el frente del objeto", backWord: "la parte trasera del objeto", more: "más"},
         de: {switchLabel: "Schattenlinien (Beta)", summer: "Sommer", winter: "Winter", shaded: "verschattet", noSun: "keine direkte Sonne", sun: "Sonne", azimuth: "Az", profile: "Profil",
-            note: "Mittag der Sonnenwende; das Fenster selbst wirft keinen Schatten auf sein Glas. Pflanzen und ausgeschnittene Netze (Laub) werden nicht gesehen.",
+            note: "Mittag der Sonnenwende; das Fenster selbst wirft keinen Schatten auf sein Glas. Pflanzen und ausgeschnittene Netze (Laub) werden nicht gesehen. Wo der Plan das Außen nicht erkennen lässt (ein schmaler Patio, kein Dach gezeichnet, ein einzelnes Fenster in einer Gartenmauer), wählen Sie es oben.",
             facing: "zeigt nach", outsideFront: "au\u00dfen: Vorderseite des Objekts", outsideBack: "au\u00dfen: R\u00fcckseite des Objekts", below: "Schatten von unten",
             tilted: "keine Linien: das Fenster ist geneigt",
-            outsideLabel: "Au\u00dfen ist", auto: "auto", byHand: "(von Hand gew\u00e4hlt)", band: "Schattenband", frontWord: "die Vorderseite", backWord: "die R\u00fcckseite"}
+            outsideLabel: "Au\u00dfen ist", auto: "auto", byHand: "(von Hand gew\u00e4hlt)", band: "Schattenband", frontWord: "die Vorderseite", backWord: "die R\u00fcckseite", more: "weitere"}
     };
 
     /** Returns the words in <code>language</code> (<code>UserPreferences.getLanguage()</code>: "es", "fr_FR", "de"...), English for a language it lacks. */

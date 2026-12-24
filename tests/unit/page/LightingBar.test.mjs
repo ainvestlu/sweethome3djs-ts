@@ -792,8 +792,20 @@ test('shadow lines: the selected window\'s season details and the note show unde
   kit.home.setSelectedItems([window]);
   const again = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
   assert.equal(again.value, 'back', 'the detail shows the choice');
-  again.value = 'auto';
-  fire(again, 'change');
+  // the focus stays on the select that has it when the detail is built again (the lines were computed again)
+  kit.document.activeElement = again;
+  results[0].seasons = [{ detail: 'Summer 13:37 · sun 63.8° · again' }, results[0].seasons[1]];
+  kit.bar.linesChanged();
+  const rebuilt = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  assert.notEqual(rebuilt, again);
+  assert.equal(rebuilt.focused, 1, 'the focus is on the new select');
+  results[0].seasons = [{ detail: 'Summer 13:37 · sun 63.8°' }, results[0].seasons[1]];
+  kit.document.activeElement = null;
+  kit.bar.linesChanged();
+  assert.equal(byClass(detail, 'lighting-bar-shadow-outside-select')[0].focused, 0, 'a select without the focus is not given it');
+  const last = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  last.value = 'auto';
+  fire(last, 'change');
   assert.equal(page.ShadowLinesModel.outsideOf(kit.home, window.getId()), null);
   // the group that holds windows lists each: a title, its lines and its choice
   results.push({ piece: other, frame: {}, notes: ['faces 0.0° · outside: front of the piece'], seasons: [{ detail: 'Summer 13:37 · other' }, { detail: 'Winter 12:33 · other' }] });

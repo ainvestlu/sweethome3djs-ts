@@ -191,7 +191,7 @@ test('the words: English, French, Spanish and German, else English; the labels "
   assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.15), 'Winter 15 % shaded');
   assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.1549), 'Winter 15 % shaded');
   assert.equal(ShadowLinesModel.labelOf(en, 'summer', null), 'Summer: no direct sun');
-  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr_FR'), 'summer', 1), '\u00c9t\u00e9 100 % \u00e0 l\'ombre');
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr_FR'), 'summer', 1), '\u00c9t\u00e9 100 % \u00e0 l\u2019ombre');
   assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('es'), 'winter', 0.5), 'Invierno 50 % en sombra');
   assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('de'), 'summer', null), 'Sommer: keine direkte Sonne');
   assert.equal(ShadowLinesModel.textsOf('de').switchLabel, 'Schattenlinien (Beta)');
@@ -316,11 +316,32 @@ test('the outside chosen by hand: a home property "id=front,id=back", per window
   assert.equal(ShadowLinesModel.outsideOf(home, 'x'), null);
   assert.equal(ShadowLinesModel.outsideOf(home, 'y'), 'front');
   ShadowLinesModel.setOutside(home, 'z', null);
-  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'x=sideways,y=front', 'a garbled entry without = is dropped when the property is written');
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'y=front', 'an entry that is no choice is dropped when the property is written');
   const en = ShadowLinesModel.textsOf('en');
   assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, true), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (set by hand)');
   for (const language of ['fr', 'es', 'de']) {
     const texts = ShadowLinesModel.textsOf(language);
     assert.doesNotMatch(texts.outsideFront + texts.outsideBack + texts.frontWord + texts.backWord, /pi\u00e8ce|pieza|Teil/, language + ': "pi\u00e8ce" is a room in French, "pieza" a bedroom in parts of Latin America');
   }
+});
+
+test('the outside property holds any id: an id with a comma, an equals sign, a space or a percent sign keeps its own entry and never writes or reads another window\'s', () => {
+  const home = new Home();
+  const ids = ['a,b=c d', 'a', 'b=c', '100%', 'x y'];
+  ids.forEach((id, i) => ShadowLinesModel.setOutside(home, id, i % 2 === 0 ? 'front' : 'back'));
+  ids.forEach((id, i) => assert.equal(ShadowLinesModel.outsideOf(home, id), i % 2 === 0 ? 'front' : 'back', id));
+  assert.equal(ShadowLinesModel.outsideOf(home, 'a,b'), null);
+  assert.equal(ShadowLinesModel.outsideOf(home, 'c d'), null);
+  ShadowLinesModel.setOutside(home, 'a,b=c d', null);
+  assert.equal(ShadowLinesModel.outsideOf(home, 'a,b=c d'), null);
+  assert.equal(ShadowLinesModel.outsideOf(home, 'a'), 'back');
+  assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE).split(',').length, 4);
+  // an entry that is not percent-encoded text is left out, the others kept
+  home.setProperty(ShadowLinesModel.OUTSIDE, '%E0%A4%A=front,ok=back');
+  assert.equal(ShadowLinesModel.outsideOf(home, 'ok'), 'back');
+  assert.equal(ShadowLinesModel.textsOf('de').more, 'weitere');
+  assert.match(ShadowLinesModel.textsOf('en').note, /choose it above/);
+  for (const language of ['en', 'fr', 'es', 'de']) assert.ok(ShadowLinesModel.textsOf(language).note.length > 150);
+  const fr = ShadowLinesModel.textsOf('fr');
+  assert.equal(JSON.stringify(Object.values(fr)).includes("'"), false, 'the French strings use the typographic apostrophe only');
 });

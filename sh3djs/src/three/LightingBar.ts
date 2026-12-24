@@ -34,6 +34,8 @@ class LightingBar {
     /** The detail of the selected window's shadow lines, over the bar. */
     private readonly detail: HTMLElement;
     private detailKey = "";
+    /** The selects of the detail by the id of their window, to keep the focus on the one that has it when the detail is built again. */
+    private outsideSelects: Record<string, HTMLSelectElement> = {};
     /** The "Trees and bushes" box (ruling GW-1). */
     private woody: HTMLInputElement | null = null;
     private readonly format: Intl.DateTimeFormat;
@@ -318,6 +320,8 @@ class LightingBar {
             season.detail)).join("\n")).join("\n--\n");
         if (key !== this.detailKey) {
             this.detailKey = key;
+            const focused = Object.keys(this.outsideSelects).filter((id: string): boolean => this.document.activeElement === this.outsideSelects[id])[0];
+            this.outsideSelects = {};
             while (this.detail.firstChild != null) {
                 this.detail.removeChild(this.detail.firstChild);
             }
@@ -335,6 +339,9 @@ class LightingBar {
             if (blocks.length > 0) {
                 this.create("div", "lighting-bar-shadow-line", this.detail).textContent = texts.note;
             }
+            if (focused !== undefined && this.outsideSelects[focused] !== undefined) {
+                this.outsideSelects[focused].focus();
+            }
         }
         this.detail.hidden = blocks.length === 0;
     }
@@ -350,6 +357,7 @@ class LightingBar {
             option.textContent = text;
         }
         select.value = current;
+        this.outsideSelects[piece.getId()] = select;
         select.addEventListener("change", (): void => {
             ShadowLinesModel.setOutside(this.home, piece.getId(), select.value === "front" || select.value === "back" ? select.value : null);
         });

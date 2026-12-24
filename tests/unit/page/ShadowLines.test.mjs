@@ -512,6 +512,10 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
       const other = windowAt(home, 0, -240, Math.PI);
       const pane = boxMesh(min, max, { cast: false, transparent: true });
       pane.material.side = Three.FrontSide;
+      if (min[0] < -150) {
+        pane.material = [pane.material];
+        pane.geometry.addGroup(0, Infinity, 0);
+      }
       scene.add(pane);
       entries.push({ mesh: pane, item: other });
     }
@@ -657,6 +661,21 @@ test('the owner\'s choice of the outside overrides the geometry and says so; a s
   lines.compute();
   assert.equal(lines.getResults()[0].frame.side, -1);
   assert.match(lines.getResults()[0].notes[0], /\(set by hand\)$/);
+});
+
+test('louvres: six slats leave six bands; the four highest are marked and the label says how many more there are', () => {
+  const { lines, scene, entries, host } = formula({ overhang: false });
+  for (const y of [105, 120, 135, 150, 165, 180]) {
+    const slat = boxMesh([-300, y, -3], [300, y + 1, 10]);
+    scene.add(slat);
+    entries.push({ mesh: slat, item: null });
+  }
+  lines.compute();
+  const winter = lines.getResults()[0].seasons[1];
+  assert.equal(winter.columns[0].bands.length, 6);
+  assert.ok(host.labelled.some((l) => l[0] === 'Winter: shade band +2 more'), host.labelled.join('|'));
+  // each of the four marked bands has its two edges, faint
+  assert.ok(names(lines.group).filter((n) => n === 'shadow-lines-ribbon').length >= 2 + 8);
 });
 
 test('a window that is tilted (pitch or roll) gets no lines, and says why; the group that holds a window shows it', () => {
