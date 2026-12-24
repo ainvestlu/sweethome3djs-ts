@@ -33,7 +33,7 @@ function TextureChoiceComponent(preferences, controller) {
   JSComponent.call(this, preferences, document.createElement("span"), true);
 
   this.controller = controller;
-  this.getHTMLElement().innerHTML = '<button class="texture-button"><div class="texture-preview" /></button>';
+  this.getHTMLElement().appendChild(Dom.element("button", {className: "texture-button"}, [Dom.element("div", {className: "texture-preview"})]));
   this.button = this.findElement(".texture-button");
 
   var component = this;
@@ -143,37 +143,7 @@ function JSTextureDialog(preferences, controller) {
       return catalogTextureItem;
     };
 
-  var html = 
-    '<div class="columns-2">' + 
-    '  <div class="column1">' + 
-    '    <div class="texture-search"><input type="text" /></div>' + 
-    '    <div class="texture-catalog-list"></div>' + 
-    '    <div class="recent-textures"></div>' +
-    '  </div>' +
-    '  <div class="column2">' + 
-    '    <div class="selected-texture-preview">' + 
-    '      <div></div>' + 
-    '    </div>' + 
-    '    <div class="selected-texture-config label-input-grid">' +
-    '      <div>@{TextureChoiceComponent.xOffsetLabel.text}</div>' + 
-    '      <div><span data-name="selected-texture-offset-x" /></div>' +
-    '      <div>@{TextureChoiceComponent.yOffsetLabel.text}</div>' + 
-    '      <div><span data-name="selected-texture-offset-y" /></div>' +
-    '      <div>@{TextureChoiceComponent.angleLabel.text}</div>' + 
-    '      <div><span data-name="selected-texture-angle" /></div>' +
-    '      <div>@{TextureChoiceComponent.scaleLabel.text}</div>' + 
-    '      <div><span data-name="selected-texture-scale" /></div>' +
-    '    </div>' + 
-    '    <hr />' +
-    '    <div class="imported-textures-panel">' +
-    '      <div><button import>@{TextureChoiceComponent.importTextureButton.text}</button></div>' +  
-    '      <div><button disabled modify>@{TextureChoiceComponent.modifyTextureButton.text}</button></div>' +
-    '      <div><button disabled delete>@{TextureChoiceComponent.deleteTextureButton.text}</button></div>' +  
-    '    </div>' +  
-    '  </div>' + 
-    '</div>';
-
-  JSDialog.call(this, preferences, controller.getDialogTitle(), html, 
+  JSDialog.call(this, preferences, controller.getDialogTitle(), document.getElementById("texture-chooser-dialog-template"), 
       {
         applier: function(dialog) {
           // Force refresh model from inputs, even if "change" event was not raised 

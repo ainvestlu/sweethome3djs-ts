@@ -37,7 +37,7 @@ function ColorButton(preferences, observer) {
     this.observer = observer;
   }
   
-  this.getHTMLElement().innerHTML = '<button class="color-button"><div class="color-preview" /></button>';
+  this.getHTMLElement().appendChild(Dom.element("button", {className: "color-button"}, [Dom.element("div", {className: "color-preview"})]));
   this.button = this.findElement(".color-button");
   
   var component = this;
@@ -134,16 +134,7 @@ ColorButton.prototype.openColorDialog = function(preferences) {
  * @private
  */
 function JSColorChooser(preferences, targetNode) {
-  var html = 
-      "<div class='picker'></div>" +
-      "<hr />" +
-      "<div class='custom-color-editor'>" +
-      "  <input class='not-focusable-at-opening' type='text' value='FFFFFF' />" +
-      "  <div class='custom-color-preview'></div><div class='current-color-preview'></div>" +
-      "</div>" +
-      "<div class='recent-colors'></div>";
-
-  JSComponent.call(this, preferences, html);
+  JSComponent.call(this, preferences, document.getElementById("color-chooser-template"));
   if (targetNode != null) {
     targetNode.appendChild(this.getHTMLElement());
   }
@@ -325,11 +316,7 @@ JSColorChooser.prototype.createColorTile = function(colorHex) {
  * @private
  */
 function JSColorChooserDialog(preferences, title, color, observer) {
-  var html = 
-      '<div>' + 
-      '  <div data-name="color-chooser"></div>' + 
-      '</div>';
-  JSDialog.call(this, preferences, title, html, 
+  JSDialog.call(this, preferences, title, document.getElementById("color-chooser-dialog-template"), 
       {
         applier: observer.applier
       });

@@ -1,16 +1,16 @@
 {
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
-      "covered": 379,
-      "total": 379
+      "covered": 372,
+      "total": 372
     },
     "branches": {
-      "covered": 120,
-      "total": 121
+      "covered": 119,
+      "total": 120
     },
     "functions": {
-      "covered": 23,
-      "total": 23
+      "covered": 22,
+      "total": 22
     },
     "setAside": {
       "branches": {
@@ -9173,14 +9173,47 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/DialogModel.ts": {
+    "lines": {
+      "covered": 55,
+      "total": 55
+    },
+    "branches": {
+      "covered": 10,
+      "total": 10
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/Dom.ts": {
     "lines": {
       "covered": 138,
       "total": 138
     },
     "branches": {
-      "covered": 37,
-      "total": 37
+      "covered": 39,
+      "total": 39
     },
     "functions": {
       "covered": 7,
@@ -9206,18 +9239,84 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/ui/SwingHtml.ts": {
+  "sh3djs/src/ui/JSComponent.ts": {
     "lines": {
-      "covered": 291,
-      "total": 291
+      "covered": 234,
+      "total": 234
     },
     "branches": {
-      "covered": 98,
-      "total": 98
+      "covered": 46,
+      "total": 46
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 16,
+      "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSDialog.ts": {
+    "lines": {
+      "covered": 268,
+      "total": 268
+    },
+    "branches": {
+      "covered": 53,
+      "total": 53
+    },
+    "functions": {
+      "covered": 16,
+      "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/SwingHtml.ts": {
+    "lines": {
+      "covered": 309,
+      "total": 309
+    },
+    "branches": {
+      "covered": 103,
+      "total": 103
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {
@@ -9241,16 +9340,16 @@
   },
   "sh3djs/src/ui/TemplateText.ts": {
     "lines": {
-      "covered": 25,
-      "total": 25
+      "covered": 63,
+      "total": 63
     },
     "branches": {
-      "covered": 3,
-      "total": 3
+      "covered": 10,
+      "total": 10
     },
     "functions": {
-      "covered": 1,
-      "total": 1
+      "covered": 2,
+      "total": 2
     },
     "setAside": {
       "branches": {
@@ -9274,16 +9373,16 @@
   },
   "sh3djs/src/ui/Templates.ts": {
     "lines": {
-      "covered": 43,
-      "total": 43
+      "covered": 84,
+      "total": 84
     },
     "branches": {
-      "covered": 11,
-      "total": 11
+      "covered": 23,
+      "total": 23
     },
     "functions": {
-      "covered": 3,
-      "total": 3
+      "covered": 4,
+      "total": 4
     },
     "setAside": {
       "branches": {

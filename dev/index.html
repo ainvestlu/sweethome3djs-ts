@@ -59,7 +59,7 @@
   </div>
 </div>
 
-<div id="home-furniture-dialog-template" class="dialog-template">
+<template id="home-furniture-dialog-template">
   <div class="home-furniture-dialog">
     <h3 class="card" data-name="name-and-price-title"></h3>
     <div data-name="name-and-price-panel" class="card label-input-grid">
@@ -257,10 +257,10 @@
       </label>
     </div>
   </div>
-</div>
+</template>
 
 
-<div id="observer-camera-dialog-template" class="dialog-template">
+<template id="observer-camera-dialog-template">
   <div class="observer-camera-dialog">
     <div class="columns">
       <div>
@@ -311,9 +311,9 @@
       @{ObserverCameraPanel.adjustObserverCameraElevationCheckBox.text}
     </label>
   </div>
-</div>
+</template>
 
-<div id="home-3Dattributes-dialog-template" class="dialog-template">
+<template id="home-3Dattributes-dialog-template">
   <div class="home-3Dattributes-dialog">
     <div class="columns">
       <div class="column1">
@@ -393,9 +393,9 @@
       </div>
     </div>
   </div>
-</div>
+</template>
 
-<div id="compass-dialog-template" class="dialog-template">
+<template id="compass-dialog-template">
   <div class="compass-dialog">
     <h3 class="card">@{CompassPanel.compassRosePanel.title}</h3>
     <div class="card label-input-grid double">
@@ -434,9 +434,9 @@
       <span><select name="time-zone-select"></select></span>
     </div>
   </div>
-</div>
+</template>
 
-<div id="level-dialog-template" class="dialog-template">
+<template id="level-dialog-template">
   <div class="level-dialog">
     <div class="label-input-grid">
       <span></span>
@@ -487,9 +487,9 @@
       </div>
     </div>
   </div>
-</div>
+</template>
 
-<div id="wall-dialog-template" class="dialog-template">
+<template id="wall-dialog-template">
   <div class="wall-dialog">
     <h3 class="card">@{WallPanel.startPointPanel.title}</h3>
     <div class="card label-input-grid double">
@@ -662,9 +662,9 @@
     <div data-name="wall-orientation-label" class="card">
     </div>
   </div>
-</div>
+</template>
 
-<div id="room-dialog-template" class="dialog-template">
+<template id="room-dialog-template">
   <div class="room-dialog">
     <h3 class=card>@{RoomPanel.nameAndAreaPanel.title}</h3>
     <div data-name="name-and-area-panel" class=card>
@@ -835,9 +835,9 @@
       </div>
     </div>
   </div>
-</div>
+</template>
 
-<div id="user-preferences-dialog-template" class="dialog-template">
+<template id="user-preferences-dialog-template">
   
   <div class="user-preferences-dialog label-input-grid">
     <div>@{UserPreferencesPanel.languageLabel.text}</div>
@@ -989,9 +989,9 @@
       <span data-name="new-floor-thickness-input"></span>
     </div>
   </div>
-</div>
+</template>
 
-<div id="polyline-dialog-template" class="dialog-template">
+<template id="polyline-dialog-template">
   <div class="polyline-dialog label-input-grid">
     <div data-name="thickness-label">
     </div>
@@ -1035,9 +1035,9 @@
     </div>
     <div></div>
   </div>
-</div>
+</template>
 
-<div id="dimension-line-dialog-template" class="dialog-template">
+<template id="dimension-line-dialog-template">
   <div class="dimension-line-dialog">
     <h3 class="card">@{DimensionLinePanel.startPointPanel.title}</h3>
     <div class="card label-input-grid double">
@@ -1119,9 +1119,9 @@
       </div>
     </div>
   </div>
-</div>
+</template>
 
-<div id="label-dialog-template" class="dialog-template">
+<template id="label-dialog-template">
   <div class="label-dialog">
     <h3 class=card>@{LabelPanel.textAndStylePanel.title}</h3>
     <div data-name="text-and-style-panel" class="card label-input-grid">
@@ -1201,7 +1201,298 @@
       </div>
     </div>
   </div>
-</div>
+</template>
+
+<template id="wizard-template">
+  <div class="wizard">
+    <div stepIcon><div></div></div>
+    <div stepView></div>
+  </div>
+</template>
+
+<template id="image-resizing-dialog-template"><div data-name="message"></div></template>
+
+<template id="about-dialog-template"><table><tr><td><img data-name="about-icon"></td><td data-name="about-message"></td></tr></table></template>
+
+<template id="confirm-delete-cameras-dialog-template"><div data-name="message"></div></template>
+
+<template id="delete-cameras-dialog-template"><div>@{HomePane.showDeletedCamerasDialog.message}</div><br /><div data-name="cameras"></div></template>
+
+<template id="content-dialog-template"><div data-name="content"></div></template>
+
+<template id="open-home-dialog-template">
+  <div class="column1">
+    <div>@{AppletContentManager.showOpenDialog.message}</div>
+    <div class="home-list"></div>
+  </div>
+</template>
+
+<template id="color-chooser-template">
+  <div class='picker'></div><hr /><div class='custom-color-editor'>
+    <input class='not-focusable-at-opening' type='text' value='FFFFFF' />
+    <div class='custom-color-preview'></div><div class='current-color-preview'></div></div><div class='recent-colors'></div>
+</template>
+
+<template id="color-chooser-dialog-template">
+  <div>
+    <div data-name="color-chooser"></div></div>
+</template>
+
+<template id="model-materials-dialog-template">
+  <div data-name="preview-panel">
+    <span>@{ModelMaterialsComponent.previewLabel.text}</span><br/>
+    <canvas id="model-preview-canvas"></canvas></div><div data-name="edit-panel">
+    <div>
+      <span>@{ModelMaterialsComponent.materialsLabel.text}</span>
+      <div data-name="materials-list">
+      </div>
+    </div>
+    <div class="color-texture-shininess-panel">
+      <span>@{ModelMaterialsComponent.colorAndTextureLabel.text}</span><br/>
+      <div class="label-input-grid">
+        <label class="whole-line"><input type="radio" name="color-and-texture-checkbox" value="DEFAULT">@{ModelMaterialsComponent.defaultColorAndTextureRadioButton.text}</label>
+        <label class="whole-line"><input type="radio" name="color-and-texture-checkbox" value="INVISIBLE">@{ModelMaterialsComponent.invisibleRadioButton.text}</label>
+        <label><input type="radio" name="color-and-texture-checkbox" value="COLOR">@{ModelMaterialsComponent.colorRadioButton.text}</label>
+        <span data-name="color-button"></span>
+        <label><input type="radio" name="color-and-texture-checkbox" value="TEXTURE">@{ModelMaterialsComponent.textureRadioButton.text}</label>
+        <span data-name="texture-component"></span>
+      </div>
+      <br />
+      <span>@{ModelMaterialsComponent.shininessLabel.text}</span><br/>
+      <input type="range" name="shininess-slider" min="0" max="128" list="model-materials-shininess-list" />
+      <datalist id="model-materials-shininess-list"></datalist>
+      <div class="slider-labels"><div>@{ModelMaterialsComponent.mattLabel.text}</div><div>@{ModelMaterialsComponent.shinyLabel.text}</div></div>
+    </div></div>
+</template>
+
+<template id="texture-chooser-dialog-template">
+  <div class="columns-2">
+    <div class="column1">
+      <div class="texture-search"><input type="text" /></div>
+      <div class="texture-catalog-list"></div>
+      <div class="recent-textures"></div>
+    </div>
+    <div class="column2">
+      <div class="selected-texture-preview">
+        <div></div>
+      </div>
+      <div class="selected-texture-config label-input-grid">
+        <div>@{TextureChoiceComponent.xOffsetLabel.text}</div>
+        <div><span data-name="selected-texture-offset-x"></span></div>
+        <div>@{TextureChoiceComponent.yOffsetLabel.text}</div>
+        <div><span data-name="selected-texture-offset-y"></span></div>
+        <div>@{TextureChoiceComponent.angleLabel.text}</div>
+        <div><span data-name="selected-texture-angle"></span></div>
+        <div>@{TextureChoiceComponent.scaleLabel.text}</div>
+        <div><span data-name="selected-texture-scale"></span></div>
+      </div>
+      <hr />
+      <div class="imported-textures-panel">
+        <div><button import>@{TextureChoiceComponent.importTextureButton.text}</button></div>
+        <div><button disabled modify>@{TextureChoiceComponent.modifyTextureButton.text}</button></div>
+        <div><button disabled delete>@{TextureChoiceComponent.deleteTextureButton.text}</button></div>
+      </div>
+    </div></div>
+</template>
+
+<template id="background-image-wizard-steps-template">
+  <div choiceStep>
+    <div description data-one-line>@{BackgroundImageWizardStepsPanel.imageChangeLabel.text}</div>
+    <div class='buttons'>
+      <button selectImage></button>
+      <input type='file' accept='image/*' hidden />
+    </div>
+    <div preview>
+      <img />
+    </div></div><div scaleStep>
+    <div data-one-line>@{BackgroundImageWizardStepsPanel.scaleLabel.text}</div>
+    <br />
+    <div>
+      <span data-name='scale-distance-label'></span>
+      <span data-name='scale-distance-input'></span>
+    </div>
+    <br />
+    <div class='preview-panel'>
+      <div preview>
+        <canvas></canvas>
+      </div>
+      <div class='preview-controls'>
+        <button type='button' previewZoomIn></button>
+        <br />
+        <button type='button' previewZoomOut></button>
+      </div>
+    </div></div><div originStep>
+    <div data-one-line>@{BackgroundImageWizardStepsPanel.originLabel.text}</div>
+    <br />
+    <div>
+      <span data-name='x-origin-label'></span>
+      <span data-name='x-origin-input'></span>
+      <span data-name='y-origin-label'></span>
+      <span data-name='y-origin-input'></span>
+    </div>
+    <br />
+    <div class='preview-panel'>
+      <div preview>
+        <canvas></canvas>
+      </div>
+      <div class='preview-controls'>
+        <button type='button' previewZoomIn></button>
+        <br />
+        <button type='button' previewZoomOut></button>
+      </div>
+    </div></div>
+</template>
+
+<template id="imported-furniture-wizard-steps-template">
+  <div modelStep>
+    <div description modelChoiceLabel>@{ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text}</div>
+    <div class='buttons'>
+      <button type='button' modelChoiceButton>@{ImportedFurnitureWizardStepsPanel.modelChoiceButton.text}</button>
+      <input type='file' modelFile multiple hidden accept='.obj,.dae,.3ds,.zip,.kmz,.mtl,.png,.jpg,.jpeg,.gif,.bmp' />
+    </div>
+    <div modelChoiceError hidden></div>
+    <div previewSlot></div></div><div rotationStep>
+    <div description>@{ImportedFurnitureWizardStepsPanel.orientationLabel.text}</div>
+    <div orientation>
+      <div perspective>
+        <div previewSlot></div>
+        <div>@{ImportedFurnitureWizardStepsPanel.perspectiveViewLabel.text}</div>
+        <div class='buttons'>
+          <button type='button' turnLeft></button>
+          <button type='button' turnRight></button>
+          <button type='button' turnUp></button>
+          <button type='button' turnDown></button>
+          <button type='button' defaultOrientation></button>
+        </div>
+      </div>
+      <div views>
+        <div><img frontView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.frontViewLabel.text}</div></div>
+        <div><img sideView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.sideViewLabel.text}</div></div>
+        <div><img topView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.topViewLabel.text}</div></div>
+      </div>
+    </div>
+    <div description>@{ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text}</div>
+    <div options>
+      <label><input type='checkbox' backFaceShown /> @{ImportedFurnitureWizardStepsPanel.backFaceShownCheckBox.text}</label>
+      <label><input type='checkbox' edgeColorMaterialHidden /> @{ImportedFurnitureWizardStepsPanel.edgeColorMaterialHiddenCheckBox.text}</label>
+    </div></div><div attributesStep>
+    <div description>@{ImportedFurnitureWizardStepsPanel.attributesLabel.text}</div>
+    <div form>
+      <div previewSlot></div>
+      <div>@{ImportedFurnitureWizardStepsPanel.nameLabel.text}</div>
+      <div><input type='text' pieceName /></div>
+      <div homePieceOnly></div>
+      <div homePieceOnly><label><input type='checkbox' addToCatalog /> @{ImportedFurnitureWizardStepsPanel.addToCatalogCheckBox.text}</label></div>
+      <div>@{ImportedFurnitureWizardStepsPanel.categoryLabel.text}</div>
+      <div><input type='text' category list='imported-furniture-categories' /><datalist id='imported-furniture-categories'></datalist></div>
+      <div>@{ImportedFurnitureWizardStepsPanel.creatorLabel.text}</div>
+      <div><input type='text' creator /></div>
+      <div widthLabel></div>
+      <div><span width></span></div>
+      <div depthLabel></div>
+      <div><span depth></span></div>
+      <div heightLabel></div>
+      <div><span height></span></div>
+      <div elevationLabel></div>
+      <div><span elevation></span></div>
+      <div></div>
+      <div><label><input type='checkbox' keepProportions /> @{ImportedFurnitureWizardStepsPanel.keepProportionsCheckBox.text}</label></div>
+      <div></div>
+      <div><label><input type='checkbox' movable /> @{ImportedFurnitureWizardStepsPanel.movableCheckBox.text}</label></div>
+      <div></div>
+      <div><label><input type='checkbox' doorOrWindow /> @{ImportedFurnitureWizardStepsPanel.doorOrWindowCheckBox.text}</label></div>
+      <div></div>
+      <div><label><input type='checkbox' staircase /> @{ImportedFurnitureWizardStepsPanel.staircaseCheckBox.text}</label></div>
+      <div>@{ImportedFurnitureWizardStepsPanel.colorLabel.text}</div>
+      <div><span colorButton></span>
+        <button type='button' clearColor>@{ImportedFurnitureWizardStepsPanel.clearColorButton.text}</button></div>
+    </div></div><div iconStep>
+    <div description>@{ImportedFurnitureWizardStepsPanel.iconLabel.text}</div>
+    <div iconBox><canvas iconPreview width='128' height='128'></canvas></div></div>
+</template>
+
+<template id="imported-texture-wizard-steps-template">
+  <div imageStep>
+    <div description>@{ImportedTextureWizardStepsPanel.imageChangeLabel.text}</div>
+    <div class='buttons'>
+      <button changeImage>@{ImportedTextureWizardStepsPanel.imageChangeButton.text}</button>
+      <button findImage>@{ImportedTextureWizardStepsPanel.findImagesButton.text}</button>
+      <input type='file' accept='image/*' hidden />
+    </div>
+    <div preview>
+      <img>
+    </div></div><div attributesStep>
+    <div description></div>
+    <div form>
+      <div preview>
+        <img />
+      </div>
+      <div>@{ImportedTextureWizardStepsPanel.nameLabel.text}</div>
+      <div>
+        <input type='text' name='name' />
+      </div>
+      <div>@{ImportedTextureWizardStepsPanel.categoryLabel.text}</div>
+      <div>
+        <select name='category'></select>
+      </div>
+      <div>@{ImportedTextureWizardStepsPanel.creatorLabel.text}</div>
+      <div>
+        <input type='text' name='creator' />
+      </div>
+      <div data-name='width-label' class='label-cell'></div>
+      <div>
+        <span data-name='width-input'></span>
+      </div>
+      <div data-name='height-label' class='label-cell'></div>
+      <div>
+        <span data-name='height-input'></span>
+      </div>
+    </div></div>
+</template>
+
+<template id="model-transformations-dialog-template">
+  <div data-name='label-panel'>
+    <span>@{ModelTransformationsPanel.transformationsLabel.text}</span><br/></div><div data-name='preview-panel'>
+    <canvas id='model-preview-canvas'></canvas></div><div data-name='edit-panel'>
+    <div>
+      <button name='reset-transformations-button'>@{ModelTransformationsPanel.resetTransformationsButton.text}</button>
+      <div name='presetTransformationsLabel'>@{ModelTransformationsPanel.presetTransformationsLabel.text}</div>
+      <div>
+        <select name='presetTransformations'></select>
+      </div>
+      <button name='view-from-front-button'>@{ModelTransformationsPanel.viewFromFrontButton.text}</button>
+      <button name='view-from-side-button'>@{ModelTransformationsPanel.viewFromSideButton.text}</button>
+      <button name='view-from-top-button'>@{ModelTransformationsPanel.viewFromTopButton.text}</button>
+    </div></div>
+</template>
+
+<template id="baseboard-choice-template">
+  <div class='whole-line'>
+    <label>
+      <input name='baseboard-visible-checkbox' type='checkbox'/>      @{BaseboardChoiceComponent.visibleCheckBox.text}    </label>
+  </div>
+  <div class='whole-line'>
+    <label>
+      <input type='radio' name='baseboard-color-and-texture-choice' value='sameColorAsWall'/>      @{BaseboardChoiceComponent.sameColorAsWallRadioButton.text}    </label>
+  </div>
+  <div>
+    <label>
+      <input type='radio' name='baseboard-color-and-texture-choice' value='COLORED'>        @{BaseboardChoiceComponent.colorRadioButton.text}    </label>
+  </div>
+  <div data-name='baseboard-color-button'></div>
+  <div>
+    <label>
+      <input type='radio' name='baseboard-color-and-texture-choice' value='TEXTURED'>        @{BaseboardChoiceComponent.textureRadioButton.text}    </label>
+  </div>
+  <div data-name='baseboard-texture-component'></div>
+  <div class='whole-line'>
+    <hr/>
+  </div>
+  <div data-name='height-label' class='label-cell'></div>
+  <div><span data-name='height-input'></span></div>
+  <div data-name='thickness-label' class='label-cell'></div>
+  <div><span data-name='thickness-input'></span></div>
+</template>
 
 <script type="application/json" id="editor-config">
 {"mode": "server"}

@@ -1006,10 +1006,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 /*
  * Modal dialogs
  */
-.dialog-template {
-  display: none;
-}
-
 .dialog-container {
   display: none;
   position: fixed;

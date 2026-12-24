@@ -127,6 +127,24 @@ namespace SwingHtml {
     }
 
     /**
+     * Returns <code>text</code> with <code>&amp;</code>, <code>&lt;</code> and <code>&gt;</code> written as entities, so that a label that holds it as a parameter shows it as
+     * the text it is: <code>parse</code> decodes the entities back to text and the tags of a name never become elements.
+     */
+    export function escape(text: string): string {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /**
+     * Returns the label that <code>formatter</code> makes of <code>parameters</code> (the localized string of a message, given the names of a home, a file or a camera)
+     * ready for <code>parse</code>: when it is an HTML label the parameters are given escaped, so that a name that holds a tag stays text; a label that is not HTML shows
+     * them as they are.
+     */
+    export function format(formatter: (parameters: string[]) => string, parameters: string[]): string {
+        const label = formatter(parameters);
+        return isHtml(label) ? formatter(parameters.map(escape)) : label;
+    }
+
+    /**
      * Returns the nodes of <code>label</code>: a label that is not HTML is one text node, as it is.
      */
     export function parse(label: string): Node[] {

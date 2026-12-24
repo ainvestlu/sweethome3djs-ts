@@ -101,3 +101,19 @@ test('an empty template gives an empty fragment', () => {
   assert.equal(fragment.firstChild, null);
   assert.equal(fragment.nodeType, 11);
 });
+
+test('a place holder whose text is a Swing <html> label becomes the label\'s nodes, in its place among the text around it; a plain one stays text (base: innerHTML parsed every value)', () => {
+  const { preferences } = preferencesOf({ 'A.label': '<html>one<br><b>two</b>', 'A.plain': '<b>not markup</b>', 'A.tip': '<html>tip<br>text' });
+  const template = templateOf(element('div', { title: '@{A.tip}' }, ['before @{A.label} after', element('i', {}, ['@{A.label}']), '@{A.plain}']));
+  const [div] = [Templates.instantiate(template, preferences).firstChild];
+  // an attribute is always plain text, as in the base
+  assert.equal(div.getAttribute('title'), '<html>tip<br>text');
+  assert.deepEqual(div.childNodes.map(describe), ['before ', 'one', ['br', {}, []], ['b', {}, ['two']], ' after', ['i', {}, ['one', ['br', {}, []], ['b', {}, ['two']]]], '<b>not markup</b>']);
+});
+
+test('a label with nothing in it leaves an empty text node, and what follows it is still localized', () => {
+  const { preferences } = preferencesOf({ 'A.empty': '<html>', 'A.next': 'Next' });
+  const template = templateOf(element('div', {}, ['@{A.empty}', element('i', {}, ['@{A.next}'])]));
+  const div = Templates.instantiate(template, preferences).firstChild;
+  assert.deepEqual([...div.childNodes].map(describe), ['', ['i', {}, ['Next']]]);
+});

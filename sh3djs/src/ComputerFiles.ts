@@ -268,13 +268,6 @@ namespace ComputerFiles {
     }
 
     /**
-     * Returns the text with the characters of HTML escaped, for a message that a dialog puts in a page (a file name is not ours).
-     */
-    export function escapeHtml(text: string): string {
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-    }
-
-    /**
      * Opens the browser's file chooser and calls <code>fileChosen</code> with the file the user chose (never called when the user cancels).
      * @param accept the accepted extensions, as the accept attribute of a file input lists them
      */

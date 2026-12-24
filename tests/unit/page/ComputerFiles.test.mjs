@@ -81,10 +81,6 @@ test('neutralizedText prefixes an apostrophe to a text starting with = + - @ TAB
   assert.equal(ComputerFiles.neutralizedText('Mesa'), 'Mesa');
 });
 
-test('escapeHtml escapes the five characters of HTML', () => {
-  assert.equal(ComputerFiles.escapeHtml(`<a href="x">Tom & 'Jerry'</a>`), '&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jerry&#39;&lt;/a&gt;');
-});
-
 function catalog(name, width = 40) {
   return new page.CatalogPieceOfFurniture(name, null, null, width, 40, 50, 0, true, null, null, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 0, null, null, 0, 0, 1, false);
 }

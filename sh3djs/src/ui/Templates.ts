@@ -28,7 +28,7 @@ namespace Templates {
     function localize(parent: Node, lookup: (resourceClass: string, key: string) => string): void {
         for (let child = parent.firstChild; child != null; child = child.nextSibling) {
             if (child.nodeType === TEXT_NODE && child.nodeValue != null) {
-                child.nodeValue = TemplateText.substitute(child.nodeValue, lookup);
+                child = replaceText(parent, child, TemplateText.split(child.nodeValue, lookup));
             } else if (isElement(child)) {
                 for (const name of LOCALIZED_ATTRIBUTES) {
                     const value = child.getAttribute(name);
@@ -39,5 +39,46 @@ namespace Templates {
                 localize(child, lookup);
             }
         }
+    }
+
+    /**
+     * Puts the pieces of a localized text in <code>parent</code>, where <code>node</code> is: a text node for each text, the nodes of <code>Dom.swingLabel</code> for each
+     * Swing label (a label is built, never parsed). Returns the node the walk goes on from, <code>node</code> or the last one put.
+     */
+    function replaceText(parent: Node, node: ChildNode, parts: TemplateText.Part[]): ChildNode {
+        if (parts.length === 1 && !parts[0].label) {
+            node.nodeValue = parts[0].text;
+            return node;
+        }
+        // the node and what follows it leave the parent, the pieces go in, then what followed comes back
+        const following: ChildNode[] = [];
+        for (let next = node.nextSibling; next != null; next = next.nextSibling) {
+            following.push(next);
+        }
+        for (const moved of following) {
+            parent.removeChild(moved);
+        }
+        parent.removeChild(node);
+        let last: ChildNode | null = null;
+        for (const part of parts) {
+            if (part.label) {
+                const holder = Dom.element("div");
+                Dom.swingLabel(holder, part.text);
+                while (holder.firstChild != null) {
+                    last = holder.firstChild;
+                    parent.appendChild(last);
+                }
+            } else {
+                last = parent.appendChild(document.createTextNode(part.text));
+            }
+        }
+        if (last == null) {
+            // a label with nothing in it: an empty text node keeps the walk's place
+            last = parent.appendChild(document.createTextNode(""));
+        }
+        for (const moved of following) {
+            parent.appendChild(moved);
+        }
+        return last;
     }
 }

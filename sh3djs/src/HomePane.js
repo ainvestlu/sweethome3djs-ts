@@ -127,7 +127,7 @@ function HomePane(containerId, home, preferences, controller) {
           for (var i = 0; i < home.getLevels().length; i++) {
             var option = document.createElement("option");
             option.value = i;
-            option.innerHTML = home.getLevels()[i].getName();
+            option.textContent = home.getLevels()[i].getName();
             if (home.getLevels()[i] === home.getSelectedLevel()) {
               option.selected = "selected";
             }
@@ -2952,28 +2952,27 @@ HomePane.prototype.showActionTipMessage = function(actionTipKey) {
  * @ignore 
  */
 HomePane.prototype.confirmSave = function(homeName, saveHome) {
-  var message;
-  if (homeName != null) {
-    message = this.preferences.getLocalizedString("HomePane", "confirmSave.message", '"' + homeName + '"');
-  } else {
-    message = this.preferences.getLocalizedString("HomePane", "confirmSave.message", " ");
-  }
+  var preferences = this.preferences;
+  var message = SwingHtml.format(function(parameters) {
+        return preferences.getLocalizedString("HomePane", "confirmSave.message", parameters [0]);
+      }, [homeName != null ? '"' + homeName + '"' : " "]);
 
-  var confirmSavingDialog = new JSDialog(this.preferences, 
-      this.preferences.getLocalizedString("HomePane", "confirmSave.title"), 
-      message.replace(/\<br\>/, " ") + "</font>", 
+  var confirmSavingDialog = new JSDialog(preferences, 
+      preferences.getLocalizedString("HomePane", "confirmSave.title"), 
+      null, 
       { 
         size: "small",
         applier: function() {
           saveHome(true);
         }
       });
-  confirmSavingDialog.findElement(".dialog-ok-button").innerHTML = 
-      this.preferences.getLocalizedString("HomePane", "confirmSave.save");
+  confirmSavingDialog.setMessage(message.replace(/\<br\>/, " "));
+  confirmSavingDialog.findElement(".dialog-ok-button").textContent = 
+      preferences.getLocalizedString("HomePane", "confirmSave.save");
   var cancelButton = confirmSavingDialog.findElement(".dialog-cancel-button");
-  cancelButton.innerHTML = this.preferences.getLocalizedString("HomePane", "confirmSave.cancel");
+  cancelButton.textContent = preferences.getLocalizedString("HomePane", "confirmSave.cancel");
   var doNotSaveButton = document.createElement("button");
-  doNotSaveButton.innerHTML = this.preferences.getLocalizedString("HomePane", "confirmSave.doNotSave");
+  doNotSaveButton.textContent = preferences.getLocalizedString("HomePane", "confirmSave.doNotSave");
   confirmSavingDialog.registerEventListener(doNotSaveButton, "click", function() {
       confirmSavingDialog.close();
       saveHome(false);
@@ -3009,11 +3008,12 @@ HomePane.prototype.confirmExit = function() {
  */
 HomePane.prototype.showAboutDialog = function() {
   var message = this.preferences.getLocalizedString("HomePane", "about.message", this.controller.getVersion());
-  var template = "<table><tr><td><img src='"+ ZIPTools.getScriptFolder() + this.preferences.getLocalizedString("HomePane", "about.icon") + "'></td>"
-                 + "<td>" + message + "</td></tr></table>";
   var aboutDialog = new JSDialog(this.preferences, 
       this.preferences.getLocalizedString("HomePane", "about.title"), 
-      template, { size: "medium" });
+      document.getElementById("about-dialog-template"), { size: "medium" });
+  aboutDialog.getElement("about-icon").src = ZIPTools.getScriptFolder() + this.preferences.getLocalizedString("HomePane", "about.icon");
+  // The message is a fragment of Swing's HTML: it has no <html> of its own
+  Dom.swingLabel(aboutDialog.getElement("about-message"), "<html>" + message);
   aboutDialog.getHTMLElement().classList.add("about-dialog");
   aboutDialog.displayView();
 }
@@ -3150,13 +3150,15 @@ HomePane.prototype.showDeletedCamerasDialog = function() {
   function JSConfirmDeleteCamerasDialog() {
     JSDialog.call(this, homePane.preferences,
         "@{HomePane.showDeletedCamerasDialog.title}",
-        "<div>@{HomePane.confirmDeleteCameras.message}</div>",
+        document.getElementById("confirm-delete-cameras-dialog-template"),
         {
           applier: function(dialog) {
             homePane.controller.getHomeController3D().deleteCameras(dialog.selectedCameras);
           },
         });
     
+    Dom.swingLabel(this.getElement("message"), this.getLocalizedLabelText("HomePane", "confirmDeleteCameras.message"));
+
     var confirmDialog = this;
     var cancelButton = this.findElement(".dialog-cancel-button");
     this.registerEventListener(cancelButton, "click", function(ev) {
@@ -3171,20 +3173,14 @@ HomePane.prototype.showDeletedCamerasDialog = function() {
   JSConfirmDeleteCamerasDialog.prototype.constructor = JSConfirmDeleteCamerasDialog;
 
   JSConfirmDeleteCamerasDialog.prototype.appendButtons = function(buttonsPanel) {
-    buttonsPanel.innerHTML = JSComponent.substituteWithLocale(this.preferences,
-        "<button class='dialog-cancel-button'>@{HomePane.confirmDeleteCameras.cancel}</button>" +
-        "<button class='dialog-ok-button'>@{HomePane.confirmDeleteCameras.delete}</button>");
-  }
-
-  var html = "<div>@{HomePane.showDeletedCamerasDialog.message}</div><br />";
-  for (var i = 0; i < storedCameras.length; i++) {
-    html += "<div><label><input type='checkbox' value='" + i + "' />" + storedCameras[i].getName() + "</label></div>";
+    buttonsPanel.appendChild(Dom.element("button", {className: "dialog-cancel-button"}, [this.getLocalizedLabelText("HomePane", "confirmDeleteCameras.cancel")]));
+    buttonsPanel.appendChild(Dom.element("button", {className: "dialog-ok-button"}, [this.getLocalizedLabelText("HomePane", "confirmDeleteCameras.delete")]));
   }
 
   function JSDeleteCamerasDialog() {
     JSDialog.call(this, homePane.preferences,
       "@{HomePane.showDeletedCamerasDialog.title}",
-      html,
+      document.getElementById("delete-cameras-dialog-template"),
       {
         applier: function(dialog) {
           var checkboxes = dialog.findElements("input[type='checkbox']:checked");
@@ -3202,6 +3198,12 @@ HomePane.prototype.showDeletedCamerasDialog = function() {
           }
         },
       });
+    // A camera's name is the user's: it goes in as text
+    var camerasPanel = this.getElement("cameras");
+    for (var i = 0; i < storedCameras.length; i++) {
+      camerasPanel.appendChild(Dom.element("div", {}, 
+          [Dom.element("label", {}, [Dom.element("input", {type: "checkbox", value: String(i)}), storedCameras[i].getName()])]));
+    }
   }
   JSDeleteCamerasDialog.prototype = Object.create(JSDialog.prototype);
   JSDeleteCamerasDialog.prototype.constructor = JSDeleteCamerasDialog;

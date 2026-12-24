@@ -21,473 +21,10 @@
 // Requires UserPreferences.js
 
 /**
- * The root class for additional UI components.
- * @param {UserPreferences} preferences the current user preferences
- * @param {string|HTMLElement} template template element (view HTML will be this element's innerHTML) 
- *     or HTML string (if null or undefined, then the component creates an empty div for the root node)
- * @param {boolean} [useElementAsRootHTMLElement]
- * @constructor
- * @author Renaud Pawlak
- * @author Emmanuel Puybaret
- */
-function JSComponent(preferences, template, useElementAsRootHTMLElement) {
-  this.preferences = preferences;
-
-  if (template instanceof HTMLElement && useElementAsRootHTMLElement === true) {
-    this.container = template;
-  } else {
-    var html = "";
-    if (template != null) {
-      html = typeof template == "string" ? template : template.innerHTML;
-    }
-    this.container = document.createElement("div");
-    this.container.innerHTML = this.buildHtmlFromTemplate(html);
-  }
-}
-
-/**
- * Returns the HTML element used to view this component.
- * @return {HTMLElement}
- */
-JSComponent.prototype.getHTMLElement = function() {
-  return this.container;
-}
-
-/**
- * Returns the user preferences used to localize this component.
- * @return {UserPreferences}
- */
-JSComponent.prototype.getUserPreferences = function() {
-  return this.preferences;
-}
-
-/**
- * Returns true if element is or is child of candidateParent, false otherwise.
- * @param {HTMLElement} element
- * @param {HTMLElement} candidateParent
- * @return {boolean}
- */
-JSComponent.isElementContained = function(element, candidateParent) {
-  if (element == null || candidateParent == null) {
-    return false;
-  }
-
-  var currentParent = element;
-  do {
-    if (currentParent == candidateParent) {
-      return true;
-    }
-  } while (currentParent = currentParent.parentElement);
-
-  return false;
-}
-
-/**
- * Substitutes all the place holders in the html with localized labels.
- * @param {UserPreferences} preferences the current user preferences
- * @param {string} html 
- */
-JSComponent.substituteWithLocale = function(preferences, html) {
-  return html.replace(/\@\{([a-zA-Z0-9_.]+)\}/g, function(fullMatch, str) {
-      return ResourceAction.getLocalizedLabelText(preferences, 
-          str.substring(0, str.indexOf('.')), str.substring(str.indexOf('.') + 1));
-    });
-}
-
-/**
- * Substitutes all the place holders in the given html with localized labels.
- * @param {string} templateHtml 
- */
-JSComponent.prototype.buildHtmlFromTemplate = function(templateHtml) {
-  return JSComponent.substituteWithLocale(this.preferences, templateHtml);
-}
-
-/**
- * Returns the localized text defined for the given <code>>resourceClass</code> + <code>propertyKey</code>.
- * @param {Object} resourceClass
- * @param {string} propertyKey
- * @param {Array} resourceParameters
- * @return {string}
- * @protected
- */
-JSComponent.prototype.getLocalizedLabelText = function(resourceClass, propertyKey, resourceParameters) {
-  return ResourceAction.getLocalizedLabelText(this.preferences, resourceClass, propertyKey, resourceParameters);
-}
-
-/**
- * Attaches the given component to a child DOM element, becoming a child component.
- * @param {string} name the component's name, which matches child DOM element name (as defined in {@link JSComponent#getElement})
- * @param {JSComponent} component child component instance
- */
-JSComponent.prototype.attachChildComponent = function(name, component) {
-  this.getElement(name).appendChild(component.getHTMLElement());
-}
-
-/**
- * Registers the given listener on given elements(s) and removes them when this component is disposed.
- * @param {(HTMLElement[]|HTMLElement)} elements
- * @param {string} eventName
- * @param {function} listener
- */
-JSComponent.prototype.registerEventListener = function(elements, eventName, listener) {
-  if (elements == null) {
-    return;
-  }
-  if (elements instanceof NodeList || elements instanceof HTMLCollection) {
-    var array = new Array(elements.length);
-    for (var i = 0; i < elements.length; i++) {
-      array[i] = elements[i];
-    }
-    elements = array;
-  }
-  if (!Array.isArray(elements)) {
-    elements = [elements];
-  }
-  if (this.listeners == null) {
-    this.listeners = [];
-  }
-  for (var i = 0; i < elements.length; i++) {
-    var element = elements[i];
-    element.addEventListener(eventName, listener, false);
-  }
-  this.listeners.push(
-      {
-        listener: listener,
-        eventName: eventName,
-        elements: elements
-      });
-}
-
-/**
- * Registers the given property change listener on object and removes it when this component is disposed.
- * @param {Object} object
- * @param {string} propertyName
- * @param {function} listener
- */
-JSComponent.prototype.registerPropertyChangeListener = function(object, propertyName, listener) {
-  object.addPropertyChangeListener(propertyName, listener);
-  this.listeners.push(
-      {
-        listener: listener,
-        propertyName: propertyName,
-        object: object
-      });
-}
-
-/**
- * Releases all listeners registered with {@link JSComponent#registerEventListener}
- * @private
- */
-JSComponent.prototype.unregisterEventListeners = function() {
-  if (Array.isArray(this.listeners)) {
-    for (var i = 0; i < this.listeners.length; i++) {
-      var registeredEntry = this.listeners[i];
-      if (registeredEntry.eventName !== undefined) {
-        for (var j = 0; j < registeredEntry.elements.length; j++) {
-          var element = registeredEntry.elements[j];
-          element.removeEventListener(registeredEntry.eventName, registeredEntry.listener);
-        }
-      } else {
-        registeredEntry.object.removePropertyChangeListener(registeredEntry.propertyName, registeredEntry.listener);
-      }
-    }
-  }
-}
-
-/**
- * Returns the named element that corresponds to the given name within this component.
- * A named element shall define the "name" attribute (for instance an input), or
- * a "data-name" attribute if the name attribute is not supported.
- */
-JSComponent.prototype.getElement = function(name) {
-  var element = this.container.querySelector("[name='" + name + "']");
-  if (element == null) {
-    element = this.container.querySelector("[data-name='" + name + "']");
-  }
-  return element;
-}
-
-/**
- * Returns the element that matches the given query selector within this component.
- * @param {string} query css selector to be applied on children elements
- */
-JSComponent.prototype.findElement = function(query) {
-  return this.container.querySelector(query);
-}
-
-/**
- * Returns the elements that match the given query selector within this component.
- * @param {string} query css selector to be applied on children elements
- */
-JSComponent.prototype.findElements = function(query) {
-  return this.container.querySelectorAll(query);
-}
-
-/**
- * Releases any resource or listener associated with this component, when it's disposed. 
- * Override to perform custom clean.
- * Don't forget to call super method: JSComponent.prototype.dispose()
- */
-JSComponent.prototype.dispose = function() {
-  this.unregisterEventListeners();
-}
-
-/**
- * @param {string} value option's value
- * @param {string} text option's display text
- * @param {boolean} [selected] true if selected, default false
- * @return {HTMLOptionElement}
- * @ignore
- */
-JSComponent.createOptionElement = function(value, text, selected) {
-  var option = document.createElement("option");
-  option.value = value;
-  option.textContent = text;
-  if (selected !== undefined) {
-    option.selected = selected;
-  }
-  return option;
-}
-
-
-/**
- * A class to create dialogs.
- * @param preferences      the current user preferences
- * @param {string} title the dialog's title (may contain HTML)
- * @param {string|HTMLElement} template template element (view HTML will be this element's innerHTML) or HTML string (if null or undefined, then the component creates an empty div
- * for the root node)
- * @param {{applier: function(JSDialog), disposer: function(JSDialog), size?: "small"|"medium"|"default"}} [behavior]
- * - applier: an optional dialog application function
- * - disposer: an optional dialog function to release associated resources, listeners, ...
- * - size: override style with "small" or "medium"
- * @constructor
- * @author Renaud Pawlak
- */
-function JSDialog(preferences, title, template, behavior) {
-  JSComponent.call(this, preferences, template, behavior);
-
-  var dialog = this;
-  if (behavior != null) {
-    this.applier = behavior.applier;
-    this.disposer = behavior.disposer;
-  }
-
-  this.getHTMLElement().classList.add("dialog-container");
-  if (behavior.size) {
-    this.getHTMLElement().classList.add(behavior.size);
-  }
-  this.getHTMLElement()._dialogBoxInstance = this;
-
-  document.body.appendChild(this.getHTMLElement());
-
-  if (title != null) {
-    this.setTitle(title);
-  }
-
-  this.registerEventListener(this.getCloseButton(), "click", function() {
-      dialog.cancel();
-    });
-  this.registerEventListener(this.getHTMLElement(), "mousedown", function(ev) {
-      ev.stopPropagation();
-    });
-
-  this.buttonsPanel = this.findElement(".dialog-buttons");
-  if (OperatingSystem.isMacOSX()) {
-    this.buttonsPanel.classList.add("mac");
-  }
-  this.appendButtons(this.buttonsPanel);
-  this.getHTMLElement().classList.add('buttons-' + this.buttonsPanel.querySelectorAll('button').length);
-}
-JSDialog.prototype = Object.create(JSComponent.prototype);
-JSDialog.prototype.constructor = JSDialog;
-
-/**
- * Appends dialog buttons to given panel.
- * Caution : this method is called from constructor.
- * @param {HTMLElement} buttonsPanel Dialog buttons panel
- * @protected
- */
-JSDialog.prototype.appendButtons = function(buttonsPanel) {
-  var html;
-  if (this.applier) {
-    html = "<button class='dialog-ok-button default-capable'>@{OptionPane.okButton.textAndMnemonic}</button>"
-         + "<button class='dialog-cancel-button'>@{OptionPane.cancelButton.textAndMnemonic}</button>";
-  } else {
-    html = "<button class='dialog-cancel-button default-capable'>@{InternalFrameTitlePane.closeButtonAccessibleName}</button>";
-  }
-  buttonsPanel.innerHTML = JSComponent.substituteWithLocale(this.getUserPreferences(), html);
-
-  var dialog = this;
-  var cancelButton = this.findElement(".dialog-cancel-button");
-  if (cancelButton) {
-    this.registerEventListener(cancelButton, "click", function(ev) {
-        dialog.cancel();
-      });
-  }
-  var okButton = this.findElement(".dialog-ok-button");
-  if (okButton) {
-    this.registerEventListener(okButton, "click", function(ev) {
-        dialog.validate();
-      });
-  }
-}
-
-/**
- * Closes currently displayed topmost dialog if any.
- * @private
- */
-JSDialog.closeTopMostDialog = function() {
-  var topMostDialog = JSDialog.getTopMostDialog();
-  if (topMostDialog != null) {
-    topMostDialog.close();
-  }
-}
-
-/**
- * Returns the currently displayed topmost dialog if any.
- * @return {JSDialog} currently displayed topmost dialog if any, otherwise null
- * @ignore
- */
-JSDialog.getTopMostDialog = function() {
-  var visibleDialogElements = document.querySelectorAll(".dialog-container.visible");
-  var topMostDialog = null;
-  if (visibleDialogElements.length > 0) {
-    for (var i = 0; i < visibleDialogElements.length; i++) {
-      var visibleDialog = visibleDialogElements[i]._dialogBoxInstance;
-      if (topMostDialog == null || topMostDialog.displayIndex <= visibleDialog.displayIndex) {
-        topMostDialog = visibleDialog;
-      }
-    }
-  }
-  return topMostDialog;
-}
-
-/**
- * @param {string} templateHtml
- */
-JSDialog.prototype.buildHtmlFromTemplate = function(templateHtml) {
-  return JSComponent.substituteWithLocale(this.getUserPreferences(),
-      '<div class="dialog-content">' +
-      '  <div class="dialog-top">' +
-      '    <span class="title"></span>' +
-      '    <span class="dialog-close-button">&times;</span>' +
-      '  </div>' +
-      '  <div class="dialog-body">' +
-      JSComponent.prototype.buildHtmlFromTemplate.call(this, templateHtml) +
-      '  </div>' +
-      '  <div class="dialog-buttons">' +
-      '  </div>' +
-      '</div>');
-}
-
-/**
- * Returns the input that corresponds to the given name within this dialog.
- */
-JSDialog.prototype.getInput = function(name) {
-  return this.getHTMLElement().querySelector("[name='" + name + "']");
-}
-
-/**
- * Returns the close button of this dialog.
- */
-JSDialog.prototype.getCloseButton = function() {
-  return this.getHTMLElement().querySelector(".dialog-close-button");
-}
-
-/**
- * Called when the user presses the OK button.
- * Override to implement custom behavior when the dialog is validated by the user.
- */
-JSDialog.prototype.validate = function() {
-  if (this.applier != null) {
-    this.applier(this);
-  }
-  this.close();
-}
-
-/**
- * Called when the user closes the dialog with no validation.
- */
-JSDialog.prototype.cancel = function() {
-  this.close();
-}
-
-/**
- * Closes the dialog and discard the associated DOM.
- */
-JSDialog.prototype.close = function() {
-  this.getHTMLElement().classList.add("closing");
-  var dialog = this;
-  // Let 500ms before releasing the dialog so that the closing animation can apply
-  setTimeout(function() {
-      dialog.getHTMLElement().classList.remove("visible");
-      dialog.dispose();
-      if (dialog.getHTMLElement() && document.body.contains(dialog.getHTMLElement())) {
-        document.body.removeChild(dialog.getHTMLElement());
-      }
-    }, 500);
-}
-
-/**
- * Releases any resource or listener associated with this component, when it's disposed. 
- * Override to perform custom clean - Don't forget to call super.dispose().
- */
-JSDialog.prototype.dispose = function() {
-  JSComponent.prototype.dispose.call(this);
-  if (typeof this.disposer == "function") {
-    this.disposer(this);
-  }
-}
-
-/**
- * Sets dialog title
- * @param {string} title
- */
-JSDialog.prototype.setTitle = function(title) {
-  var titleElement = this.findElement(".dialog-top .title");
-  titleElement.textContent = JSComponent.substituteWithLocale(this.getUserPreferences(), title || "");
-}
-
-/**
- * @return {boolean} true if this dialog is currently shown, false otherwise
- */
-JSDialog.prototype.isDisplayed = function() {
-  return this.getHTMLElement().classList.contains("visible");
-}
-
-/**
- * Default implementation of the DialogView.displayView function.
- */
-JSDialog.prototype.displayView = function(parentView) {
-  var dialog = this;
-
-  this.getHTMLElement().style.display = "block";
-
-  // Force browser to refresh before adding visible class to allow transition on width and height
-  setTimeout(function() {
-      dialog.getHTMLElement().classList.add("visible");
-      dialog.displayIndex = JSDialog.shownDialogsCounter++;
-      var inputs = dialog.findElements('input');
-      for (var i = 0; i < inputs.length; i++) {
-        var focusedInput = inputs[i];
-        if (!focusedInput.classList.contains("not-focusable-at-opening")) {
-          focusedInput.focus();
-          break;
-        }
-      }
-    }, 100);
-}
-
-JSDialog.shownDialogsCounter = 0;
-
-
-/**
  * A class to create wizard dialogs.
  * @param {UserPreferences} preferences the current user preferences
  * @param {WizardController} controller wizard's controller
- * @param {string} title the dialog's title (may contain HTML)
- * @param {string|HTMLElement} template template element (view HTML will be this element's innerHTML) or HTML string (if null or undefined, then the component creates an empty div
- * for the root node)
+ * @param {string} title the dialog's title
  * @param {{applier: function(JSDialog), disposer: function(JSDialog)}} [behavior]
  * - applier: an optional dialog application function
  * - disposer: an optional dialog function to release associated resources, listeners, ...
@@ -495,12 +32,7 @@ JSDialog.shownDialogsCounter = 0;
  * @author Louis Grignon
  */
 function JSWizardDialog(preferences, controller, title, behavior) {
-  JSDialog.call(this, preferences, title,
-      '<div class="wizard">' +
-      '  <div stepIcon><div></div></div>' +
-      '  <div stepView></div>' +
-      '</div>',
-      behavior);
+  JSDialog.call(this, preferences, title, document.getElementById("wizard-template"), behavior);
 
   this.getHTMLElement().classList.add("wizard-dialog");
 
@@ -603,13 +135,11 @@ JSWizardDialog.prototype.close = function() {
  * @protected
  */
 JSWizardDialog.prototype.appendButtons = function(buttonsPanel) {
-  var cancelButton = "<button class='wizard-cancel-button'>@{WizardPane.cancelOption}</button>";
-  var backButton = "<button class='wizard-back-button'>@{WizardPane.backOptionButton.text}</button>";
-  var nextButton = "<button class='wizard-next-button default-capable'></button>";
-  var buttons = "<div class='dialog-buttons'>" 
-      + (OperatingSystem.isMacOSX() ? nextButton + backButton : backButton + nextButton) 
-      + cancelButton + "</div>";
-  buttonsPanel.innerHTML = JSComponent.substituteWithLocale(this.getUserPreferences(), buttons);
+  var cancelButton = Dom.element("button", {className: "wizard-cancel-button"}, [this.getLocalizedLabelText("WizardPane", "cancelOption")]);
+  var backButton = Dom.element("button", {className: "wizard-back-button"}, [this.getLocalizedLabelText("WizardPane", "backOptionButton.text")]);
+  var nextButton = Dom.element("button", {className: "wizard-next-button default-capable"});
+  buttonsPanel.appendChild(Dom.element("div", {className: "dialog-buttons"}, 
+      OperatingSystem.isMacOSX() ? [nextButton, backButton, cancelButton] : [backButton, nextButton, cancelButton]));
 }
 
 /**
@@ -697,9 +227,7 @@ function JSImageResizingDialog(preferences,
   
   JSDialog.call(this, preferences,
       JSComponent.substituteWithLocale(preferences, title),
-      "<div>" +
-      JSComponent.substituteWithLocale(preferences, message).replace("<br>", " ") +
-      "</div>",
+      document.getElementById("image-resizing-dialog-template"),
       {
         applier: function(dialog) {
           if (dialog.resizeRequested) {
@@ -710,6 +238,8 @@ function JSImageResizingDialog(preferences,
         }
       });
   
+  Dom.swingLabel(this.getElement("message"), JSComponent.substituteWithLocale(preferences, message).replace("<br>", " "));
+
   var dialog = this;
   var cancelButton = this.findElement(".dialog-cancel-button");
   this.registerEventListener(cancelButton, "click", function(ev) {
@@ -730,10 +260,9 @@ JSImageResizingDialog.prototype.constructor = JSImageResizingDialog;
  * @protected
  */
 JSImageResizingDialog.prototype.appendButtons = function(buttonsPanel) {
-  buttonsPanel.innerHTML = JSComponent.substituteWithLocale(this.getUserPreferences(),
-      "<button class='dialog-ok-button default-capable'>" + this.okButtonMessage + "</button>"
-      + "<button class='keep-image-unchanged-button dialog-ok-button'>" + this.keepUnchangedButtonMessage + "</button>"
-      + "<button class='dialog-cancel-button'>" + this.cancelButtonMessage + "</button>");
+  buttonsPanel.appendChild(Dom.element("button", {className: "dialog-ok-button default-capable"}, [this.okButtonMessage]));
+  buttonsPanel.appendChild(Dom.element("button", {className: "keep-image-unchanged-button dialog-ok-button"}, [this.keepUnchangedButtonMessage]));
+  buttonsPanel.appendChild(Dom.element("button", {className: "dialog-cancel-button"}, [this.cancelButtonMessage]));
 }
 
 
@@ -759,7 +288,7 @@ function JSPopupMenu(preferences, sourceElements, build, options) {
   if (sourceElements == null || sourceElements.length === 0) {
     throw new Error("Cannot register a context menu on an empty list of elements");
   }
-  JSComponent.call(this, preferences, "");
+  JSComponent.call(this, preferences, null);
 
   this.sourceElements = sourceElements;
   if (!Array.isArray(sourceElements)) {
@@ -959,7 +488,7 @@ JSPopupMenu.prototype.initMenuItemElement = function(itemElement, item, zIndex) 
     }
     if (item.iconPath == null) {
       itemIconElement = document.createElement("span");
-      itemIconElement.innerHTML = item.selected === true ? "✓" : "&nbsp;";
+      itemIconElement.textContent = item.selected === true ? "\u2713" : "\u00a0";
       itemIconElement.classList.add("visible");
     }
   }
@@ -1440,19 +969,8 @@ if (!JSPopupMenu.globalCloserRegistered) {
           JSDialog.closeTopMostDialog();
           JSPopupMenu.closeOpenedMenu();
         }
-      } else if (ev.keyCode == 13 && JSDialog.getTopMostDialog() != null) {
-        var topMostDialog = JSDialog.getTopMostDialog();
-        if (ev.target instanceof HTMLButtonElement) {
-          // Enter means the default button: the browser's own activation of the focused button would click it (or another one) once more
-          ev.preventDefault();
-        }
-        // A closing dialog (fading out for 500 ms) has been answered already
-        if (!topMostDialog.getHTMLElement().classList.contains("closing")) {
-          var defaultCapableButton = topMostDialog.findElement(".default-capable");
-          if (defaultCapableButton != null) {
-            defaultCapableButton.click();
-          }
-        }
+      } else if (ev.keyCode == 13) {
+        JSDialog.pressEnter(ev);
       }
     });
 

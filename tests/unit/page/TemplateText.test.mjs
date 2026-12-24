@@ -47,3 +47,33 @@ test('the lookup\'s text is put in as text: a $ pattern, markup or another place
   assert.equal(text, '[$& $1 <b>@{C.d}</b>][$& $1 <b>@{C.d}</b>]');
   assert.deepEqual(asked, ['A.b', 'A.b']);
 });
+
+// split: the pieces of a text whose place holders are replaced, a Swing label (an `<html>` value, javax.swing.plaf.basic.BasicHTML.isHTMLString) being a piece of its own. The base put
+// the value of every place holder into `innerHTML`, so an `<html>` value was parsed as markup (the 19 localization files hold such values for the wizards' descriptions and a check box).
+const pieces = (text, values) => JSON.parse(JSON.stringify(TemplateText.split(text, (resourceClass, key) => values[`${resourceClass}.${key}`])));
+
+test('split gives a text with no label as one piece, the one substitute returns, and a text with no place holder as it was', () => {
+  const values = { 'A.b': 'Bee', 'C.d.e': 'Dee' };
+  const lookup = (resourceClass, key) => values[`${resourceClass}.${key}`];
+  for (const text of ['@{A.b} x @{C.d.e}', 'plain', '', '@{A.b}', 'a @{A.b and @{C.d']) {
+    assert.deepEqual(pieces(text, values), [{ text: TemplateText.substitute(text, lookup), label: false }]);
+  }
+});
+
+test('split makes a piece of each value that is an HTML label, with the text before, between and after it', () => {
+  const values = { 'A.label': '<html>one<br>two', 'A.plain': 'plain', 'A.other': '<HTML><b>x</b>' };
+  assert.deepEqual(pieces('\n  @{A.label}\n', values), [{ text: '\n  ', label: false }, { text: '<html>one<br>two', label: true }, { text: '\n', label: false }]);
+  // a label alone, or two of them side by side: no empty text between them
+  assert.deepEqual(pieces('@{A.label}', values), [{ text: '<html>one<br>two', label: true }]);
+  assert.deepEqual(pieces('@{A.label}@{A.other}', values), [{ text: '<html>one<br>two', label: true }, { text: '<HTML><b>x</b>', label: true }]);
+  // the plain values join the text around them
+  assert.deepEqual(pieces('a @{A.plain} b @{A.label} c @{A.plain}', values), [{ text: 'a plain b ', label: false }, { text: '<html>one<br>two', label: true }, { text: ' c plain', label: false }]);
+  // a value that holds a tag but is not an <html> label is text, as Swing shows a label that does not start with <html>
+  assert.deepEqual(pieces('@{A.t}', { 'A.t': '<b>x</b> <html>' }), [{ text: '<b>x</b> <html>', label: false }]);
+});
+
+test('split asks the lookup once per place holder, in the order of the text', () => {
+  const { asked, lookup } = recording();
+  TemplateText.split('@{A.b} @{C.d.e} @{A.b}', lookup);
+  assert.deepEqual(asked, [['A', 'b'], ['C', 'd.e'], ['A', 'b']]);
+});

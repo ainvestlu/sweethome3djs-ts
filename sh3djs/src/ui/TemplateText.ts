@@ -22,4 +22,42 @@ namespace TemplateText {
             return lookup(name.substring(0, point), name.substring(point + 1));
         });
     }
+
+    /** A piece of a text with its place holders replaced: a text, or the value of a place holder that is a Swing <code>&lt;html&gt;</code> label. */
+    export interface Part {
+        text: string;
+        label: boolean;
+    }
+
+    /**
+     * Returns <code>text</code> with its place holders replaced, in pieces: the value of a place holder that is an HTML label (<code>SwingHtml.isHtml</code>) is a piece of its own,
+     * marked as a label, which the page shows as Swing does; everything else (the text around it, the value of a place holder that is plain text) is joined in text pieces.
+     * A text with no label is one piece, the one <code>substitute</code> returns. The pieces are never empty, except the one piece of an empty text.
+     */
+    export function split(text: string, lookup: (resourceClass: string, key: string) => string): Part[] {
+        const parts: Part[] = [];
+        let literal = "";
+        let from = 0;
+        text.replace(PLACE_HOLDER, (placeHolder: string, name: string, offset: number): string => {
+            const point = name.indexOf(".");
+            const value = lookup(name.substring(0, point), name.substring(point + 1));
+            literal += text.substring(from, offset);
+            from = offset + placeHolder.length;
+            if (SwingHtml.isHtml(value)) {
+                if (literal !== "") {
+                    parts.push({ text: literal, label: false });
+                    literal = "";
+                }
+                parts.push({ text: value, label: true });
+            } else {
+                literal += value;
+            }
+            return placeHolder;
+        });
+        literal += text.substring(from);
+        if (literal !== "" || parts.length === 0) {
+            parts.push({ text: literal, label: false });
+        }
+        return parts;
+    }
 }

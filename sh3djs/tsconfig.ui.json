@@ -27,6 +27,9 @@
     "src/ui/TemplateText.ts",
     "src/ui/SwingHtml.ts",
     "src/ui/Dom.ts",
-    "src/ui/Templates.ts"
+    "src/ui/Templates.ts",
+    "src/ui/DialogModel.ts",
+    "src/ui/JSComponent.ts",
+    "src/ui/JSDialog.ts"
   ]
 }

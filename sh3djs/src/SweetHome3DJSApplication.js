@@ -25,6 +25,20 @@
 // Requires JSViewFactory.js
 
 /**
+ * Creates a dialog whose body is a localized message, shown as Swing shows a label (<code>JSDialog.setMessage</code>): never as markup.
+ * @param {UserPreferences} preferences
+ * @param {string} title
+ * @param {string} message
+ * @param {Object} behavior the behavior of the <code>JSDialog</code>
+ * @return {JSDialog}
+ */
+function createMessageDialog(preferences, title, message, behavior) {
+  var dialog = new JSDialog(preferences, title, null, behavior);
+  dialog.setMessage(message);
+  return dialog;
+}
+
+/**
  * Creates a home controller handling savings for local files.
  * @param {Home} [home] the home controlled by this controller
  * @param {HomeApplication} [application] 
@@ -70,7 +84,7 @@ LocalFileHomeController.prototype.open = function() {
   var controller = this;
   var openHome = function(homeName) {
       var preferences = this.application.getUserPreferences();
-      var openingTaskDialog = new JSDialog(preferences, 
+      var openingTaskDialog = createMessageDialog(preferences, 
           preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), 
           preferences.getLocalizedString("HomeController", "openMessage"), { size: "small" });
       openingTaskDialog.findElement(".dialog-cancel-button").style = "display: none";
@@ -132,7 +146,7 @@ LocalFileHomeController.prototype.save = function(postSaveTask) {
     this.saveAs(postSaveTask);
   } else {
     var preferences = this.application.getUserPreferences();
-    var savingTaskDialog = new JSDialog(preferences, 
+    var savingTaskDialog = createMessageDialog(preferences, 
         preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), 
         preferences.getLocalizedString("HomeController", "saveMessage"), 
           { 
@@ -183,9 +197,11 @@ LocalFileHomeController.prototype.save = function(postSaveTask) {
             homeError: function(status, error) {
               savingTaskDialog.close(); 
               console.log(status + " " + error);
-              new JSDialog(preferences, 
+              createMessageDialog(preferences, 
                   preferences.getLocalizedString("HomePane", "error.title"),
-                  preferences.getLocalizedString("HomeController", "saveError", homeName, status + "<br>" + error),  
+                  SwingHtml.format(function(parameters) {
+                      return preferences.getLocalizedString("HomeController", "saveError", parameters [0], parameters [1] + "<br>" + parameters [2]);
+                    }, [homeName, String(status), String(error)]),  
                  { size: "small" }).displayView(); 
             }
           });
@@ -289,12 +305,7 @@ DirectRecordingHomeController.prototype.open = function() {
               var message = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.noAvailableHomes");
               alert(message);
             } else {
-              var html = 
-                '  <div class="column1">' + 
-                '    <div>@{AppletContentManager.showOpenDialog.message}</div>' + 
-                '    <div class="home-list"></div>' + 
-                '  </div>';
-              var fileDialog = new JSDialog(preferences, "@{FileContentManager.openDialog.title}", html, 
+              var fileDialog = new JSDialog(preferences, "@{FileContentManager.openDialog.title}", document.getElementById("open-home-dialog-template"), 
                 {
                   size: "small", 
                   applier: function(dialog) {
@@ -396,7 +407,7 @@ DirectRecordingHomeController.prototype.save = function(postSaveTask) {
     this.saveAs(postSaveTask);
   } else {
     var preferences = this.application.getUserPreferences();
-    var savingTaskDialog = new JSDialog(preferences, 
+    var savingTaskDialog = createMessageDialog(preferences, 
         preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), 
         preferences.getLocalizedString("HomeController", "saveMessage"), 
           { 
@@ -424,9 +435,11 @@ DirectRecordingHomeController.prototype.save = function(postSaveTask) {
         }, 
         homeError: function(status, error) { 
           savingTaskDialog.close();
-          new JSDialog(preferences, 
+          createMessageDialog(preferences, 
               preferences.getLocalizedString("HomePane", "error.title"),
-              preferences.getLocalizedString("HomeController", "saveError", [controller.home.getName(), error]),  
+              SwingHtml.format(function(parameters) {
+                  return preferences.getLocalizedString("HomeController", "saveError", parameters);
+                }, [controller.home.getName(), String(error)]),  
              { size: "small" }).displayView(); 
         } 
       }); 
@@ -460,10 +473,12 @@ DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
             controller.home.setName(homeName);
             controller.save(postSaveTask);    
           } else {
-            var message = preferences.getLocalizedString("FileContentManager", "confirmOverwrite.message", homeName).replace(/\<br\>/g, " ");
-            var confirmOverwriteDialog = new JSDialog(preferences, 
+            var message = SwingHtml.format(function(parameters) {
+                return preferences.getLocalizedString("FileContentManager", "confirmOverwrite.message", parameters [0]);
+              }, [homeName]).replace(/\<br\>/g, " ");
+            var confirmOverwriteDialog = createMessageDialog(preferences, 
                 preferences.getLocalizedString("FileContentManager", "confirmOverwrite.title"), 
-                message + "</font>", 
+                message, 
                 { 
                   size: "small", 
                   applier: function() {
@@ -505,7 +520,7 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
   var controller = this;
   var preferences = this.application.getUserPreferences();
   var readFile = function(file) {
-      var openingTaskDialog = new JSDialog(preferences,
+      var openingTaskDialog = createMessageDialog(preferences,
           preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
           preferences.getLocalizedString("HomeController", "openMessage"), { size: "small" });
       openingTaskDialog.findElement(".dialog-cancel-button").style.display = "none";
@@ -531,12 +546,17 @@ DirectRecordingHomeController.prototype.openFromComputer = function() {
                 URL.revokeObjectURL(fileURL);
                 openingTaskDialog.close();
                 console.log(error);
-                // The file name and the error come from the file: escaped, as the dialog puts its message in the page as HTML
-                new JSDialog(preferences,
+                // The file name and the error come from the file: they are shown as text
+                var errorDialog = createMessageDialog(preferences,
                     preferences.getLocalizedString("HomePane", "error.title"),
-                    preferences.getLocalizedString("HomeController", "openError", ComputerFiles.escapeHtml(file.name))
-                        + "<br>" + ComputerFiles.escapeHtml(String(error)),
-                    { size: "small" }).displayView();
+                    SwingHtml.format(function(parameters) {
+                        return preferences.getLocalizedString("HomeController", "openError", parameters);
+                      }, [file.name]),
+                    { size: "small" });
+                var errorBody = errorDialog.findElement(".dialog-body");
+                errorBody.appendChild(document.createElement("br"));
+                errorBody.appendChild(document.createTextNode(String(error)));
+                errorDialog.displayView();
               }
             });
         }, 100);
@@ -570,7 +590,7 @@ DirectRecordingHomeController.prototype.saveToComputer = function() {
   var preferences = this.application.getUserPreferences();
   var recorder = this.application.getComputerFileRecorder();
   var fileName = ComputerFiles.homeFileName(this.home.getName(), this.application.configuration.defaultHomeName, this.home.suggestedName);
-  var savingTaskDialog = new JSDialog(preferences,
+  var savingTaskDialog = createMessageDialog(preferences,
       preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
       preferences.getLocalizedString("HomeController", "saveMessage"),
       {
@@ -595,10 +615,11 @@ DirectRecordingHomeController.prototype.saveToComputer = function() {
             delete savingTaskDialog.writingOperation;
             savingTaskDialog.close();
             console.log(status + " " + error);
-            new JSDialog(preferences,
+            createMessageDialog(preferences,
                 preferences.getLocalizedString("HomePane", "error.title"),
-                preferences.getLocalizedString("HomeController", "saveError", ComputerFiles.escapeHtml(fileName),
-                    ComputerFiles.escapeHtml(String(status)) + "<br>" + ComputerFiles.escapeHtml(String(error))),
+                SwingHtml.format(function(parameters) {
+                    return preferences.getLocalizedString("HomeController", "saveError", parameters [0], parameters [1] + "<br>" + parameters [2]);
+                  }, [fileName, String(status), String(error)]),
                 { size: "small" }).displayView();
           }
         });
@@ -636,10 +657,12 @@ DirectRecordingHomeController.prototype.close = function() {
  */
 DirectRecordingHomeController.prototype.confirmDeleteHome = function(homeName, confirm) {
   var preferences = this.application.getUserPreferences();
-  var message = preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.message", homeName).replace(/\<br\>/g, " ");
-  var confirmDeletionDialog = new JSDialog(preferences, 
+  var message = SwingHtml.format(function(parameters) {
+      return preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.message", parameters [0]);
+    }, [homeName]).replace(/\<br\>/g, " ");
+  var confirmDeletionDialog = createMessageDialog(preferences, 
       preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.title"), 
-      message + "</font>", 
+      message, 
       { 
         size: "small", 
         applier: function() {

@@ -214,3 +214,25 @@ test('every label of the localization files is built of the allowlist alone: no 
   // every tag the survey found is used by some label (br and html are not elements)
   assert.deepEqual([...seen].sort(), [...allowed].sort());
 });
+
+test('escape writes & < > as entities and nothing else, and parse reads them back as the text it was (a name that holds a tag stays text in a label)', () => {
+  assert.equal(SwingHtml.escape('a & b <img src=x onerror=1> "q" \'s\''), 'a &amp; b &lt;img src=x onerror=1&gt; "q" \'s\'');
+  assert.equal(SwingHtml.escape(''), '');
+  const name = '<img src=x onerror=window.__pwned=1> & <b>';
+  assert.deepEqual(parse(`<html><b>${SwingHtml.escape(name)}</b>`), [element('b', [text(name)])]);
+});
+
+test('format gives an HTML label its parameters escaped, and any other label as they are', () => {
+  const seen = [];
+  const make = (pattern) => (parameters) => {
+    seen.push(parameters);
+    return pattern.replace('%s', parameters[0]);
+  };
+  // an HTML label: the second call, with the escaped parameters, makes the label
+  assert.equal(SwingHtml.format(make('<html>save "%s"?'), ['<i>&']), '<html>save "&lt;i&gt;&amp;"?');
+  assert.deepEqual(seen, [['<i>&'], ['&lt;i&gt;&amp;']]);
+  // not HTML: the first call is the label, the formatter is not asked again
+  seen.length = 0;
+  assert.equal(SwingHtml.format(make('save "%s"?'), ['<i>&']), 'save "<i>&"?');
+  assert.deepEqual(seen, [['<i>&']]);
+});
