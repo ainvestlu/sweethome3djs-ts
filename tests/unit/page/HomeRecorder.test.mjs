@@ -637,6 +637,40 @@ test('aborting a save with a worker stops the worker, and the next save starts a
   assert.deepEqual(told, ['saved', 'saved']);
 });
 
+// Defect 861 (carry item 97)
+
+test('two saves in flight on one recorder each get their own reply from the worker, and one that is aborted leaves the other\'s worker alone (item 97, defect 861)', async () => {
+  const page = workerPage();
+  const recorder = new page.HomeRecorder({ writeHomeWithWorker: true, writeDataType: 'uint8array' });
+  const told = [];
+  const observer = (label) => ({
+    homeSaved: (home, data) => told.push([label, archiveOf(page, data).entry('Home.xml').text().match(/name='([^']*)'/)[1]]),
+    homeError: (status, error) => told.push([label, 'error', error]),
+  });
+  recorder.writeHome(new page.Home(250), 'first.sh3x', observer('first'));
+  recorder.writeHome(new page.Home(250), 'second.sh3x', observer('second'));
+  await settle(page, 20);
+  // each save is told once, with the zip it asked for (a reply taken by both would give the second save the first's zip, and tell it twice)
+  assert.deepEqual(told.slice().sort(), [['first', 'first.sh3x'], ['second', 'second.sh3x']]);
+  assert.equal(page.workers.created.length, 1);
+  // a save aborted while another waits for the same worker does not stop it
+  told.length = 0;
+  const aborted = recorder.writeHome(new page.Home(250), 'aborted.sh3x', observer('aborted'));
+  recorder.writeHome(new page.Home(250), 'kept.sh3x', observer('kept'));
+  aborted.abort();
+  await settle(page, 20);
+  assert.deepEqual(told, [['kept', 'kept.sh3x']]);
+  assert.equal(page.workers.created.length, 1, 'the worker was not stopped');
+  // a save that is answered has nothing to abort: the worker is kept for the next one
+  const answered = recorder.writeHome(new page.Home(250), 'answered.sh3x', observer('answered'));
+  await settle(page, 20);
+  answered.abort();
+  recorder.writeHome(new page.Home(250), 'next.sh3x', observer('next'));
+  await settle(page, 20);
+  assert.deepEqual(told.slice(1), [['answered', 'answered.sh3x'], ['next', 'next.sh3x']]);
+  assert.equal(page.workers.created.length, 1);
+});
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The zip writing (HomeZipWriter), played through writeHome and directly
 

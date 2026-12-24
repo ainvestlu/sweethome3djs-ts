@@ -1,0 +1,632 @@
+/*
+ * BackendHomeRecorder.ts
+ *
+ * Written for sweethome3djs-ts (2026-12-25, docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md, no Java original): the recorder of a design of a backend: it reads
+ * the design's file, and saves it with the CSRF token and the file it started from, every content stored once under its sha256
+ * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5). Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+ * (the code it extends).
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ */
+
+/** A content that has to be stored: what it is stored as (<code>key</code>, one for the contents that share their bytes), once known the name of the stored resource. */
+interface BackendUpload {
+    readonly key: string;
+    readonly content: URLContent;
+    name: string | null;
+}
+
+/**
+ * Reads and saves a design of a backend. A design is addressed by its settings (<code>BackendSettings</code>), never by a name or a path; a save is one
+ * <code>POST</code> of a zip holding <code>Home.xml</code> alone, with the CSRF header and <code>X-Started-From</code> (the file the save started from, or
+ * <code>none</code>). Every content a saved home uses is stored first, once, as a resource named by its sha256 (<code>HEAD</code> to ask, <code>POST</code> if
+ * the answer is 404), and <code>Home.xml</code> names it relatively (<code>resources/&lt;sha256&gt;.&lt;ext&gt;</code>, or
+ * <code>jar:resources/&lt;sha256&gt;.zip!/&lt;entry&gt;</code> for an entry of a stored zip): a saved design stands alone. The first error ends a save, and its
+ * observer is told what happened; the home itself is never touched, so the work is never lost (Review Focus 1 of the plan).
+ * Tested by tests/unit/page/BackendHomeRecorder.test.mjs.
+ */
+class BackendHomeRecorder extends HomeRecorder {
+    /** The resources checked or stored at the same time. */
+    private static readonly CONCURRENCY: number = 4;
+    public static readonly STORED_NAME: RegExp = /^[0-9a-f]{64}\.[a-z0-9]{1,8}$/;
+
+    private readonly settings: BackendSettings;
+    private readonly session: BackendSession;
+    private readonly transport: BackendTransport;
+    /** The file the next save starts from: the page's, then each file this recorder saved. */
+    private currentFile: number | null;
+    /** The name of the resource each key of an upload was stored as, kept for the life of the recorder (the same content is not read and hashed again by the next save). */
+    private readonly storedNames: Map<string, string> = new Map<string, string>();
+
+    public constructor(configuration: HomeRecorderConfiguration, settings: BackendSettings, session: BackendSession, transport: BackendTransport) {
+        super(configuration);
+        this.settings = settings;
+        this.session = session;
+        this.transport = transport;
+        this.currentFile = settings.currentFile;
+    }
+
+    /**
+     * Returns the id of the file the next save starts from, null for a design with no file yet.
+     */
+    public getCurrentFile(): number | null {
+        return this.currentFile;
+    }
+
+    /**
+     * Reads the current file of the design, or the file of the given <code>version</code>, and tells <code>observer</code> the home, that the design has no file
+     * (a 404), that the login ended (a 401 or a 419) or why it can't be read: a truncated zip, a resource of the design the backend lacks.
+     */
+    public readDesign(version: number | null, observer: BackendHomeRecorder.ReadObserver): void {
+        const fileUrl = this.settings.urls.file;
+        const url = version == null ? fileUrl : fileUrl + (fileUrl.indexOf("?") >= 0 ? "&" : "?") + "version=" + version;
+        // The file of a design changes under the same URL: an archive kept from a former read is not this one
+        ZIPTools.disposeZIP(url);
+        this.readHome(url, {
+            homeLoaded: (home: Home): void => {
+                home.setName(this.settings.designName);
+                this.checkResources(home, observer);
+            },
+            homeError: (error: unknown): void => {
+                const status = BackendHomeRecorder.statusOf(error);
+                if (status === 404) {
+                    observer.noFile();
+                } else if (status === 401 || status === 419) {
+                    observer.sessionEnded();
+                } else {
+                    observer.homeError(error instanceof Error ? error : new Error(String(error)));
+                }
+            }
+        });
+    }
+
+    /**
+     * Saves <code>home</code> as the design's next file: its contents are stored first, then the zip is posted to the design's file URL with the CSRF header and
+     * <code>X-Started-From</code>. Exactly one method of <code>observer</code> is told. Returns the operation whose <code>abort</code> tells nothing more.
+     */
+    public writeDesign(home: Home, observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
+        return this.send(home, this.settings.urls.file, {"X-Started-From": this.currentFile == null ? "none" : String(this.currentFile)}, observer,
+            (json: unknown): void => {
+                const file = BackendHomeRecorder.positiveIntegerOf(json, "file");
+                if (file == null) {
+                    observer.failed(this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: "200"}));
+                } else {
+                    this.currentFile = file;
+                    observer.homeSaved(file);
+                }
+            });
+    }
+
+    /**
+     * Makes a new design of <code>home</code> ("Save as"): the same storing of the contents, then the zip is posted to the promote URL. The editor URL the backend
+     * answers must be on the page's origin. The design this recorder saves is unchanged.
+     * @throws IllegalStateError if the design can't be copied (<code>canCreate</code> is false)
+     */
+    public promote(home: Home, observer: BackendHomeRecorder.PromoteObserver): AbortableOperation {
+        const promoteUrl = this.settings.urls.promote;
+        if (promoteUrl == null) {
+            throw new IllegalStateError("BackendHomeRecorder: this design cannot be copied");
+        }
+        return this.send(home, promoteUrl, {}, observer, (json: unknown): void => {
+            const editor = BackendHomeRecorder.textOf(json, "editor");
+            const editorUrl = editor == null ? null : this.sameOriginUrl(editor);
+            if (editorUrl == null || BackendHomeRecorder.positiveIntegerOf(json, "design") == null) {
+                observer.failed(this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: "200"}));
+            } else {
+                observer.promoted(editorUrl);
+            }
+        });
+    }
+
+    /**
+     * Returns the handler that reads the stored resources' relative names and refuses every other URL that is not inside the page's catalogue (<code>lib/resources/</code>).
+     */
+    protected getHomeXMLHandler(): HomeXMLHandler {
+        return new BackendHomeRecorder.Handler(new URL("lib/resources/", document.baseURI).href, this.settings.resourcePrefix, this.resourceBase());
+    }
+
+    // ---- reading
+
+    /**
+     * Returns the status an error of <code>ZIPTools.getZIP</code> names (<code>404 while requesting ...</code>), or -1.
+     */
+    private static statusOf(error: unknown): number {
+        const match = error instanceof Error ? /^(\d{3}) while requesting /.exec(error.message) : null;
+        return match == null ? -1 : parseInt(match[1], 10);
+    }
+
+    /**
+     * Asks the backend, once for each, whether the resources the home names are stored (a <code>HEAD</code>): a design that names one that is missing is
+     * a read error, not a model that fails to load later. Tells <code>observer</code> the home when all are.
+     */
+    private checkResources(home: Home, observer: BackendHomeRecorder.ReadObserver): void {
+        const found: URLContent[] = [];
+        this.searchContents(home, [], found, (content: URLContent): boolean => this.storedNameOf(content) != null);
+        const urls: string[] = [];
+        for (let i = 0; i < found.length; i++) {
+            const url = this.resourceBase() + this.storedFileOf(found[i]);
+            if (urls.indexOf(url) < 0) {
+                urls.push(url);
+            }
+        }
+        let remaining = urls.length;
+        let failed = false;
+        const fail = (tell: () => void): void => {
+            if (!failed) {
+                failed = true;
+                tell();
+            }
+        };
+        if (remaining === 0) {
+            observer.homeLoaded(home);
+        }
+        for (let i = 0; i < urls.length; i++) {
+            const url = urls[i];
+            this.transport.send("HEAD", url, null, {}, (response: BackendResponse): void => {
+                if (response.status === 200) {
+                    remaining--;
+                    if (remaining === 0 && !failed) {
+                        observer.homeLoaded(home);
+                    }
+                } else if (response.status === 401 || response.status === 419) {
+                    fail((): void => observer.sessionEnded());
+                } else {
+                    fail((): void => observer.homeError(new Error("A resource of the design is missing (" + response.status + "): " + url)));
+                }
+            });
+        }
+    }
+
+    // ---- writing
+
+    /**
+     * Stores the contents of <code>home</code>, then posts the zip of the home to <code>url</code> and tells <code>answered</code> the JSON of a 200;
+     * every other end is told to <code>observer</code>.
+     */
+    private send(home: Home, url: string, startHeaders: Record<string, string>, observer: BackendHomeRecorder.Failures,
+                 answered: (json: unknown) => void): AbortableOperation {
+        const state = {aborted: false};
+        this.store(home, observer, state, (names: Record<string, string>): void => {
+            this.writeHomeToZip(home, this.settings.designName, [], names, "blob", {
+                homeSaved: (savedHome: Home, data: HomeZipData): void => {
+                    const headers = this.session.headers();
+                    for (const name of Object.keys(startHeaders)) {
+                        headers[name] = startHeaders[name];
+                    }
+                    headers["Content-Type"] = "application/zip";
+                    this.transport.send("POST", url, data as Blob, headers, (response: BackendResponse): void => {
+                        if (!state.aborted) {
+                            const outcome = BackendSession.classify(response);
+                            if (outcome.kind === "ok") {
+                                answered(outcome.json);
+                            } else {
+                                this.report(outcome, observer);
+                            }
+                        }
+                    });
+                },
+                homeError: (status: unknown, error: string): void => {
+                    if (!state.aborted) {
+                        observer.failed(error);
+                    }
+                }
+            });
+        });
+        return {
+            abort(): void {
+                state.aborted = true;
+            }
+        };
+    }
+
+    /**
+     * Tells <code>observer</code> what an answer that is not a success means.
+     */
+    private report(outcome: Exclude<BackendOutcome, {kind: "ok"}>, observer: BackendHomeRecorder.Failures): void {
+        if (outcome.kind === "session-ended") {
+            observer.sessionEnded();
+        } else if (outcome.kind === "conflict") {
+            observer.conflict(outcome);
+        } else if (outcome.kind === "refused") {
+            observer.refused(outcome.message);
+        } else {
+            observer.failed(outcome.status === 0
+                ? this.text((texts: BackendTexts.Texts): string => texts.saveNoAnswer, {})
+                : this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: String(outcome.status)}));
+        }
+    }
+
+    /**
+     * Returns the text <code>pick</code> chooses in the language of the page, its places filled by <code>values</code>.
+     */
+    private text(pick: (texts: BackendTexts.Texts) => string, values: {[name: string]: string}): string {
+        const language = Locales.getDefault();
+        return BackendTexts.format(pick(BackendTexts.get(language == null ? "en" : language)), values);
+    }
+
+    /**
+     * Returns the URL the resources are stored at (the endpoint, and a slash).
+     */
+    private resourceBase(): string {
+        const url = this.settings.urls.resources;
+        return url.charAt(url.length - 1) === "/" ? url : url + "/";
+    }
+
+    /**
+     * Returns the file name (<code>&lt;sha256&gt;.&lt;ext&gt;</code>) of the stored resource <code>content</code> is, or of the zip it is an entry of, else null.
+     */
+    private storedFileOf(content: URLContent): string | null {
+        const base = URLContent.fromURL(this.resourceBase()).getURL();
+        const url = content.getURL();
+        const start = content.isJAREntry() ? "jar:".length : 0;
+        if (url.indexOf(base) !== start) {
+            return null;
+        }
+        const end = start === 0 ? url.length : url.indexOf("!/");
+        const file = url.substring(start + base.length, end);
+        return BackendHomeRecorder.STORED_NAME.test(file) ? file : null;
+    }
+
+    /**
+     * Returns the name <code>Home.xml</code> gives <code>content</code> when it is a stored resource already, else null.
+     */
+    private storedNameOf(content: URLContent): string | null {
+        const file = this.storedFileOf(content);
+        if (file == null) {
+            return null;
+        }
+        const prefix = this.settings.resourcePrefix;
+        return content.isJAREntry() ? "jar:" + prefix + file + "!/" + content.getJAREntryName() : prefix + file;
+    }
+
+    /**
+     * Returns what the stored copy of <code>content</code> is made of: the key that tells the contents that share their bytes, and the entry the content is of that copy.
+     * A content that is not an entry is stored as it is; an entry of a home file alone (<code>0</code>) is stored as it is; the entries of a directory of a home file
+     * (<code>1/model.obj</code>) become a zip of that directory; an entry of another zip is stored with its zip.
+     */
+    private static partsOf(content: URLContent): {key: string; entry: string | null} {
+        if (!content.isJAREntry()) {
+            return {key: "url:" + content.getURL(), entry: null};
+        }
+        const entry = content.getJAREntryName();
+        if (content instanceof HomeURLContent) {
+            const slash = entry.indexOf("/");
+            return slash < 0
+                ? {key: "entry:" + content.getURL(), entry: null}
+                : {key: "directory:" + content.getJAREntryURL() + "!/" + entry.substring(0, slash + 1), entry: entry.substring(slash + 1)};
+        }
+        return {key: "zip:" + content.getJAREntryURL(), entry: entry};
+    }
+
+    /**
+     * Stores the contents of <code>home</code> that are not stored yet and tells <code>stored</code> the names <code>Home.xml</code> gives them, by the URL of each.
+     */
+    private store(home: Home, observer: BackendHomeRecorder.Failures, state: {aborted: boolean}, stored: (names: Record<string, string>) => void): void {
+        const contents: URLContent[] = [];
+        this.searchContents(home, [], contents);
+        const names = Object.create(null) as Record<string, string>;
+        const uploads: BackendUpload[] = [];
+        const byKey = new Map<string, BackendUpload>();
+        const users: {url: string; upload: BackendUpload; entry: string | null}[] = [];
+        for (let i = 0; i < contents.length; i++) {
+            const content = contents[i];
+            const storedName = this.storedNameOf(content);
+            if (storedName != null) {
+                names[content.getURL()] = storedName;
+            } else {
+                const parts = BackendHomeRecorder.partsOf(content);
+                let upload = byKey.get(parts.key);
+                if (upload === undefined) {
+                    const known = this.storedNames.get(parts.key);
+                    upload = {key: parts.key, content: content, name: known === undefined ? null : known};
+                    byKey.set(parts.key, upload);
+                    uploads.push(upload);
+                }
+                users.push({url: content.getURL(), upload: upload, entry: parts.entry});
+            }
+        }
+
+        let next = 0;
+        let running = 0;
+        let failed = false;
+        let finished = false;
+        const claimed: string[] = [];
+        const stop = (tell: () => void): void => {
+            if (!failed && !state.aborted) {
+                failed = true;
+                tell();
+            }
+        };
+        const pump = (): void => {
+            while (!failed && !state.aborted && running < BackendHomeRecorder.CONCURRENCY && next < uploads.length) {
+                const upload = uploads[next++];
+                if (upload.name == null) {
+                    running++;
+                    this.storeUpload(upload, claimed, stop, observer, (): void => {
+                        running--;
+                        pump();
+                    });
+                }
+            }
+            if (running === 0 && next >= uploads.length && !failed && !state.aborted && !finished) {
+                finished = true;
+                for (let i = 0; i < users.length; i++) {
+                    const user = users[i];
+                    const file = this.settings.resourcePrefix + user.upload.name;
+                    names[user.url] = user.entry == null ? file : "jar:" + file + "!/" + user.entry;
+                }
+                stored(names);
+            }
+        };
+        pump();
+    }
+
+    /**
+     * Reads <code>upload</code>'s bytes, stores them under their sha256 (nothing is sent when the backend has them, or when another upload of this save has the same
+     * bytes) and calls <code>done</code>; <code>stop</code> tells the first failure.
+     */
+    private storeUpload(upload: BackendUpload, claimed: string[], stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures, done: () => void): void {
+        const failed = (): void => stop((): void => observer.failed(this.text((texts: BackendTexts.Texts): string => texts.uploadFailed,
+            {name: BackendHomeRecorder.nameOf(upload.content)})));
+        this.bytesOf(upload, (bytes: Uint8Array): void => {
+            const kind = BackendHomeRecorder.kindOf(bytes);
+            const cryptoApi: Crypto | undefined = window.crypto;
+            const subtle = cryptoApi == null ? undefined : cryptoApi.subtle;
+            if (kind == null || subtle == null) {
+                failed();
+                return;
+            }
+            subtle.digest("SHA-256", bytes).then((hash: ArrayBuffer): void => {
+                const name = BackendHomeRecorder.hexOf(new Uint8Array(hash)) + "." + kind.extension;
+                const stored = (): void => {
+                    upload.name = name;
+                    this.storedNames.set(upload.key, name);
+                    done();
+                };
+                if (claimed.indexOf(name) >= 0) {
+                    stored();
+                    return;
+                }
+                claimed.push(name);
+                this.transport.send("HEAD", this.resourceBase() + name, null, {}, (found: BackendResponse): void => {
+                    if (found.status === 200) {
+                        stored();
+                    } else if (found.status === 404) {
+                        const headers = this.session.headers();
+                        headers["Content-Type"] = kind.type;
+                        headers["X-Resource-Name"] = name;
+                        this.transport.send("POST", this.settings.urls.resources, new Blob([bytes], {type: kind.type}), headers, (answer: BackendResponse): void => {
+                            const outcome = BackendSession.classify(answer);
+                            if (outcome.kind === "ok") {
+                                if (BackendHomeRecorder.textOf(outcome.json, "url") === this.settings.resourcePrefix + name) {
+                                    stored();
+                                } else {
+                                    failed();
+                                }
+                            } else {
+                                stop((): void => this.report(outcome, observer));
+                            }
+                        });
+                    } else if (found.status === 401 || found.status === 419) {
+                        stop((): void => observer.sessionEnded());
+                    } else {
+                        failed();
+                    }
+                });
+            }, failed);
+        }, failed);
+    }
+
+    /**
+     * Reads the bytes an upload stores: the content's own, the home file's entry, the zip of a directory of a home file, or the zip a content is an entry of.
+     */
+    private bytesOf(upload: BackendUpload, ready: (bytes: Uint8Array) => void, failed: () => void): void {
+        const content = upload.content;
+        if (upload.key.indexOf("entry:") === 0) {
+            ZIPTools.getZIP(content.getJAREntryURL(), false, {
+                zipReady: (zip: ZipArchive): void => {
+                    const entry = zip.entry(decodeURIComponent(content.getJAREntryName()));
+                    if (entry == null) {
+                        failed();
+                    } else {
+                        ready(entry.bytes());
+                    }
+                },
+                zipError: failed
+            });
+        } else if (upload.key.indexOf("directory:") === 0) {
+            const zipOut = new ZipWriter();
+            const level = this.configuration.compressionLevel;
+            new HomeZipWriter(level === undefined ? 1 : level).writeHomeZipEntries(zipOut, "", content, {
+                contentSaved: (): void => ready(zipOut.toBytes(new Date())),
+                contentError: failed
+            });
+        } else {
+            BackendHomeRecorder.readBytes(upload.key.indexOf("zip:") === 0 ? URLContent.fromURL(content.getJAREntryURL()) : content, ready, failed);
+        }
+    }
+
+    /**
+     * Reads the bytes of <code>content</code> (<code>failed</code> if its URL can't be read).
+     */
+    private static readBytes(content: URLContent, ready: (bytes: Uint8Array) => void, failed: () => void): void {
+        content.getStreamURL({
+            urlReady: (url: string): void => {
+                try {
+                    const request = new XMLHttpRequest();
+                    request.open("GET", url, true);
+                    request.responseType = "arraybuffer";
+                    request.addEventListener("load", (): void => {
+                        if ((request.status === 200 || request.status === 0) && request.response != null) {
+                            ready(new Uint8Array(request.response));
+                        } else {
+                            failed();
+                        }
+                    });
+                    request.addEventListener("error", failed);
+                    request.send();
+                } catch (ex) {
+                    failed();
+                }
+            },
+            urlError: failed
+        });
+    }
+
+    /**
+     * Returns the extension and the media type the backend stores <code>bytes</code> as (the kinds of the contract: PNG, JPEG, zip, 3DS, and the text of OBJ,
+     * MTL and DAE), or null for any other data.
+     */
+    private static kindOf(bytes: Uint8Array): {extension: string; type: string} | null {
+        const is = (...prefix: number[]): boolean => bytes.length >= prefix.length && prefix.every((value: number, index: number): boolean => bytes[index] === value);
+        if (is(0x89, 0x50, 0x4E, 0x47)) {
+            return {extension: "png", type: "image/png"};
+        } else if (is(0xFF, 0xD8, 0xFF)) {
+            return {extension: "jpg", type: "image/jpeg"};
+        } else if (is(0x50, 0x4B, 0x03, 0x04)) {
+            return {extension: "zip", type: "application/zip"};
+        } else if (is(0x4D, 0x4D)) {
+            return {extension: "3ds", type: "application/octet-stream"};
+        }
+        let text = "";
+        for (let i = 0; i < bytes.length; i++) {
+            if (bytes[i] === 0) {
+                return null;
+            }
+            if (i < 4096) {
+                text += String.fromCharCode(bytes[i]);
+            }
+        }
+        if (bytes.length === 0) {
+            return null;
+        } else if (text.indexOf("<COLLADA") >= 0) {
+            return {extension: "dae", type: "text/xml"};
+        } else if (/^\s*newmtl\b/m.test(text)) {
+            return {extension: "mtl", type: "text/plain"};
+        }
+        return {extension: "obj", type: "text/plain"};
+    }
+
+    private static hexOf(bytes: Uint8Array): string {
+        let hex = "";
+        for (let i = 0; i < bytes.length; i++) {
+            hex += (bytes[i] < 16 ? "0" : "") + bytes[i].toString(16);
+        }
+        return hex;
+    }
+
+    /**
+     * Returns a short name for <code>content</code> to tell the user which file could not be sent: the end of its URL.
+     */
+    private static nameOf(content: URLContent): string {
+        const url = content.getURL();
+        const name = url.substring(url.lastIndexOf("/") + 1);
+        return name.length > 0 ? name.substring(0, 100) : url.substring(0, 100);
+    }
+
+    private static isRecord(value: unknown): value is {[key: string]: unknown} {
+        return typeof value === "object" && value != null && !Array.isArray(value);
+    }
+
+    private static positiveIntegerOf(json: unknown, field: string): number | null {
+        const value = BackendHomeRecorder.isRecord(json) ? json[field] : undefined;
+        return typeof value === "number" && Math.floor(value) === value && value > 0 && value <= 9007199254740991 ? value : null;
+    }
+
+    private static textOf(json: unknown, field: string): string | null {
+        const value = BackendHomeRecorder.isRecord(json) ? json[field] : undefined;
+        return typeof value === "string" ? value : null;
+    }
+
+    /**
+     * Returns <code>url</code> resolved against the file URL if it is an http or https URL of the page's origin, else null.
+     */
+    private sameOriginUrl(url: string): string | null {
+        const file = new URL(this.settings.urls.file);
+        try {
+            const resolved = new URL(url, file.href);
+            return (resolved.protocol === "http:" || resolved.protocol === "https:") && resolved.origin === file.origin ? resolved.href : null;
+        } catch (ex) {
+            return null;
+        }
+    }
+}
+
+namespace BackendHomeRecorder {
+    /** What <code>readDesign</code> tells: the home, that the design has no file, that the login ended, or the error that stopped the reading. */
+    export interface ReadObserver {
+        homeLoaded(home: Home): void;
+        noFile(): void;
+        sessionEnded(): void;
+        homeError(error: Error): void;
+    }
+
+    /** A save's answer 409: a lock held by someone else, or a newer stored file (see <code>BackendSession.classify</code>). */
+    export type Conflict = Extract<BackendOutcome, {kind: "conflict"}>;
+
+    /**
+     * What a save tells when it does not succeed: the login ended (the work stays in the page and in the recovery), a conflict, the host's refusal (its message, empty when
+     * it gave none), or a failure (a text in the page's language, ready to show).
+     */
+    export interface Failures {
+        conflict(outcome: Conflict): void;
+        sessionEnded(): void;
+        refused(message: string): void;
+        failed(message: string): void;
+    }
+
+    /** What <code>writeDesign</code> tells: the id of the file saved, or one of the <code>Failures</code>. */
+    export interface WriteObserver extends Failures {
+        homeSaved(fileId: number): void;
+    }
+
+    /** What <code>promote</code> tells: the editor URL of the new design (on the page's origin), or one of the <code>Failures</code>. */
+    export interface PromoteObserver extends Failures {
+        promoted(editorUrl: string): void;
+    }
+
+    /**
+     * The reader of a design's file: a content may be a stored resource (<code>resources/&lt;sha256&gt;.&lt;ext&gt;</code>, or
+     * <code>jar:resources/&lt;sha256&gt;.&lt;ext&gt;!/&lt;entry&gt;</code>, read from the resource base), an entry of the file (any other relative name, as Java's) or,
+     * for a home saved before the backend, a file of the page's own catalogue; any other absolute URL is refused, naming it (carry item 111).
+     */
+    export class Handler extends ComputerFileHomeXMLHandler {
+        private readonly resourcePrefix: string;
+        private readonly resourceBase: string;
+
+        public constructor(catalogueUrl: string, resourcePrefix: string, resourceBase: string) {
+            super(catalogueUrl);
+            this.resourcePrefix = resourcePrefix;
+            this.resourceBase = resourceBase;
+        }
+
+        protected parseContent(elementName: string | null, attributes: Map<string, string>, attributeName: string): Content | null {
+            const value = attributes.get(attributeName);
+            if (value !== undefined) {
+                const jar = value.indexOf("jar:" + this.resourcePrefix) === 0;
+                if (jar || value.indexOf(this.resourcePrefix) === 0) {
+                    const start = jar ? "jar:".length + this.resourcePrefix.length : this.resourcePrefix.length;
+                    const end = jar ? value.indexOf("!/") : value.length;
+                    const file = end < 0 ? "" : value.substring(start, end);
+                    if (!BackendHomeRecorder.STORED_NAME.test(file)) {
+                        throw new Error("The file refers to a resource that is not stored by its hash: " + value);
+                    }
+                    return URLContent.fromURL(jar ? "jar:" + this.resourceBase + file + value.substring(end) : this.resourceBase + file);
+                }
+            }
+            return super.parseContent(elementName, attributes, attributeName);
+        }
+    }
+}

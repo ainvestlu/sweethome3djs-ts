@@ -25,6 +25,8 @@ declare function importScripts(...urls: string[]): void;
 
 /** The message the page sends the save worker: the home and what it needs to write the zip, as plain data. */
 interface HomeZipRequest {
+    /** The number the page gave this request: the reply carries it, so a page with several saves in flight tells its replies apart (carry item 97). */
+    readonly id: number;
     readonly homeXmlEntry: string;
     readonly homeContents: HomeContentRecord[];
     readonly savedContentNames: SavedContentNames;
@@ -32,8 +34,8 @@ interface HomeZipRequest {
     readonly compressionLevel: number;
 }
 
-/** The message the save worker answers: the zip data, or the error that stopped the writing. */
-type HomeZipReply = {readonly data: HomeZipData} | {readonly status: unknown; readonly error: string};
+/** The message the save worker answers: the id of the request, and the zip data or the error that stopped the writing. */
+type HomeZipReply = {readonly id: number; readonly data: HomeZipData} | {readonly id: number; readonly status: unknown; readonly error: string};
 
 /**
  * The save worker: it writes the home file a page asks for in a message, and answers with its data. The page keeps it alive between saves.
@@ -50,7 +52,7 @@ namespace HomeZipWorker {
             const record = request.homeContents[i];
             const content = HomeZipWriter.contentOf(record);
             if (content instanceof LocalStorageURLContent) {
-                reply({status: 0, error: "Data from localstorage not supported in workers"});
+                reply({id: request.id, status: 0, error: "Data from localstorage not supported in workers"});
                 return;
             }
             // The URL of the recreated content may differ from the page's
@@ -58,8 +60,8 @@ namespace HomeZipWorker {
             contents.push(content);
         }
         new HomeZipWriter(request.compressionLevel).generateHomeZip(request.homeXmlEntry, contents, savedContentNames, request.dataType, {
-            homeSaved: (homeXmlEntry: string, data: HomeZipData): void => reply({data}),
-            homeError: (status: unknown, error: string): void => reply({status, error})
+            homeSaved: (homeXmlEntry: string, data: HomeZipData): void => reply({id: request.id, data}),
+            homeError: (status: unknown, error: string): void => reply({id: request.id, status, error})
         });
     }
 }

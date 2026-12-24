@@ -1,4 +1,5 @@
 [
+  "sh3djs/src/BackendHomeRecorder.ts",
   "sh3djs/src/BackendSession.ts",
   "sh3djs/src/BackendSettings.ts",
   "sh3djs/src/BackendTexts.ts",

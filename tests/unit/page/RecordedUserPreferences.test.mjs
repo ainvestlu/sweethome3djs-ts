@@ -41,7 +41,8 @@ function installServer(page) {
       if (!String(url).startsWith(ORIGIN)) {
         return open.apply(inner, arguments);
       }
-      const call = { method, url: String(url), listeners: {}, body: null, answered: false };
+      const call = { method, url: String(url), listeners: {}, body: null, answered: false, headers: {} };
+      inner.setRequestHeader = (name, value) => { call.headers[name] = value; };
       inner.addEventListener = (name, listener) => { call.listeners[name] = listener; };
       inner.send = (body) => { call.body = body === undefined ? null : body; server.calls.push(call); };
       call.respond = (status, text) => {
@@ -1099,4 +1100,23 @@ test('a rotation that is not 9 floats is the identity only for a NumberFormatExc
   } finally {
     page.Floats.parseFloat = parse;
   }
+});
+
+test('the preferences are written with the headers of the configuration (a backend\'s CSRF token) and read without them; no header is added without a configuration', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.server(), requestHeaders: { 'X-CSRF-TOKEN': 'tok', 'X-Other': 'x' } });
+  await settle(page);
+  preferences.setMagnetismEnabled(false);
+  preferences.write();
+  await settle(page);
+  const [post] = page.server.posts;
+  assert.deepEqual(post.headers, { 'X-CSRF-TOKEN': 'tok', 'X-Other': 'x' });
+  assert.deepEqual(page.server.calls.filter((call) => call.method === 'GET').map((call) => call.headers), [{}], 'the read carries none');
+  const plain = fresh();
+  const unheaded = new plain.RecordedUserPreferences(STORAGES.server());
+  await settle(plain);
+  unheaded.setMagnetismEnabled(false);
+  unheaded.write();
+  await settle(plain);
+  assert.deepEqual(plain.server.posts[0].headers, {});
 });

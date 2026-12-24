@@ -56,6 +56,8 @@ interface RecordedUserPreferencesConfiguration {
     readPreferencesResourceURL?: string;
     defaultUserLanguage?: string;
     writingObserver?: PreferencesWritingObserver;
+    /** The headers every write to a server carries (a backend's CSRF token), by name. */
+    requestHeaders?: Record<string, string>;
 }
 
 /**
@@ -139,6 +141,7 @@ class RecordedUserPreferences extends UserPreferences {
     private writePreferencesUrl: string | undefined;
     private readPreferencesUrl: string | undefined;
     private writeResourceUrl: string | undefined;
+    private requestHeaders: Record<string, string> = {};
     private readResourceUrl: string | undefined;
     private writingObserver: PreferencesWritingObserver | undefined;
 
@@ -167,6 +170,9 @@ class RecordedUserPreferences extends UserPreferences {
             this.readResourceUrl = configuration.readPreferencesResourceURL !== undefined
                 ? configuration.readPreferencesResourceURL : configuration.readResourceURL;
             this.writingObserver = configuration.writingObserver;
+            if (configuration.requestHeaders !== undefined) {
+                this.requestHeaders = configuration.requestHeaders;
+            }
         }
         const userLanguage = configuration !== undefined && configuration.defaultUserLanguage !== undefined
             ? configuration.defaultUserLanguage : this.getLanguage();
@@ -876,6 +882,9 @@ class RecordedUserPreferences extends UserPreferences {
                     const request = new XMLHttpRequest();
                     const querySeparator = writePreferencesUrl.indexOf("?") !== -1 ? "&" : "?";
                     request.open("POST", writePreferencesUrl + querySeparator + "updateId=" + Uuids.randomUUID(), true);
+                    for (const name of Object.keys(this.requestHeaders)) {
+                        request.setRequestHeader(name, this.requestHeaders[name]);
+                    }
                     request.addEventListener("load", (): void => {
                         if (request.readyState === XMLHttpRequest.DONE) {
                             if (request.status === 200) {

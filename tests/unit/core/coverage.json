@@ -1,12 +1,45 @@
 {
+  "sh3djs/src/BackendHomeRecorder.ts": {
+    "lines": {
+      "covered": 632,
+      "total": 632
+    },
+    "branches": {
+      "covered": 245,
+      "total": 247
+    },
+    "functions": {
+      "covered": 44,
+      "total": 44
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/BackendSession.ts": {
     "lines": {
       "covered": 257,
       "total": 257
     },
     "branches": {
-      "covered": 77,
-      "total": 77
+      "covered": 76,
+      "total": 76
     },
     "functions": {
       "covered": 16,
@@ -38,8 +71,8 @@
       "total": 213
     },
     "branches": {
-      "covered": 78,
-      "total": 78
+      "covered": 80,
+      "total": 80
     },
     "functions": {
       "covered": 7,
@@ -397,12 +430,12 @@
   },
   "sh3djs/src/RecordedUserPreferences.ts": {
     "lines": {
-      "covered": 1229,
-      "total": 1229
+      "covered": 1238,
+      "total": 1238
     },
     "branches": {
-      "covered": 295,
-      "total": 295
+      "covered": 298,
+      "total": 298
     },
     "functions": {
       "covered": 68,
@@ -1193,8 +1226,8 @@
       "total": 71
     },
     "branches": {
-      "covered": 19,
-      "total": 19
+      "covered": 21,
+      "total": 21
     },
     "functions": {
       "covered": 2,
@@ -5413,12 +5446,12 @@
   },
   "sh3djs/src/core/model/HomeRecorder.ts": {
     "lines": {
-      "covered": 874,
-      "total": 874
+      "covered": 894,
+      "total": 894
     },
     "branches": {
-      "covered": 243,
-      "total": 244
+      "covered": 248,
+      "total": 249
     },
     "functions": {
       "covered": 62,
@@ -8119,8 +8152,8 @@
   },
   "sh3djs/src/recorder/HomeZipWorker.ts": {
     "lines": {
-      "covered": 74,
-      "total": 74
+      "covered": 76,
+      "total": 76
     },
     "branches": {
       "covered": 11,
@@ -8156,8 +8189,8 @@
       "total": 367
     },
     "branches": {
-      "covered": 95,
-      "total": 95
+      "covered": 96,
+      "total": 96
     },
     "functions": {
       "covered": 25,

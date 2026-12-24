@@ -40,7 +40,8 @@ test('a JS subclass made with HomeRecorder.call(this, configuration) gets the re
   assert.equal(recorder.configuration, configuration);
   assert.equal(recorder.readHome, HomeRecorder.prototype.readHome);
   assert.equal(recorder.writeHome, HomeRecorder.prototype.writeHome);
-  assert.deepEqual(Object.keys(new Subclass()), ['configuration']);
+  // the state of the saves in flight (the worker's request ids, defect 861) is the recorder's too
+  assert.deepEqual(Object.keys(new Subclass()), ['writesInFlight', 'lastWriteRequestId', 'configuration']);
   assert.deepEqual({ ...new Subclass().configuration }, {});
   assert.equal(HomeRecorder.Type.COMPRESSED, 1);
 });
