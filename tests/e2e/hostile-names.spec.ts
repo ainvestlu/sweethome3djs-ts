@@ -1,11 +1,11 @@
 // A name that holds markup is text wherever the page shows it (the page-code wave, plan 6, Task 3, ruling P6-C; defects 857 to 859): a level's name in the level selector over the plan
 // and in the level dialog's table, a stored point of view's name in the dialog that deletes them, and the home's name in the question that asks whether to save it. Before, the page built
 // those places from HTML text, so the name `<img src=x onerror=window.__pwned=1>` was parsed (the selector's option lost it, the table and the dialogs made an element of it).
-// The tests share one page and run in order.
+// The last test is defect 860's: Enter in the label dialog's text area (not a name, but the same dialog code). The tests share one page and run in order.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  answerDialog, chooseMenuItem, closeDialog, dialogBody, dialogByTitle, expectNothingOpen, fieldByLabel, levelsTable, markUnmodified, openUi, optionsOf, plan, planEmptyPoint, popupMenu,
+  answerDialog, chooseMenuItem, closeDialog, dialogBody, dialogByTitle, expectNothingOpen, fieldByLabel, fieldValue, levelsTable, openByDoubleClick, markUnmodified, openUi, optionsOf, plan, planEmptyPoint, popupMenu,
   select, toolbarButton, view3D, watchNativeDialogs, type Dialog,
 } from './support/ui';
 
@@ -99,5 +99,23 @@ test('a hostile home name is text in the question that asks to save it', async (
   await expect(dialogBody(dialog)).toContainText(`Do you want to save home "${HOSTILE}" ?`);
   await expectNoMarkup(dialog);
   await answerDialog(dialog, 'Cancel');
+  await markUnmodified(page);
+});
+
+test('Enter in the label dialog\'s text area makes a new line and leaves the dialog open (defect 860)', async () => {
+  // Swing's JTextArea keeps Enter for a new line (LabelPanel.java:109); the base clicked the default button whatever the target
+  await page.evaluate(() => {
+    const home = Reflect.get(window, 'application').getHomes()[0];
+    home.addLabel(new (Reflect.get(window, 'Label'))('Kitchen', 100, -100));
+  });
+  const dialog = await openByDoubleClick(page, 'Modify text', 100, -100);
+  const area = fieldByLabel(dialog, 'Text:');
+  await area.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Pantry');
+  await expect(dialog).toBeVisible();
+  expect(await fieldValue(area)).toBe('Kitchen\nPantry');
+  await closeDialog(dialog, 'Cancel');
   await markUnmodified(page);
 });
