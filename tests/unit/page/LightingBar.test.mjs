@@ -761,7 +761,7 @@ test('shadow lines: the selected window\'s season details and the note show unde
   const other = made();
   kit.home.addPieceOfFurniture(window);
   kit.home.addPieceOfFurniture(other);
-  const results = [{ piece: window, seasons: [{ detail: 'Summer 13:37 · sun 63.8°' }, { detail: 'Winter 12:33 · sun 17.0°' }] }];
+  const results = [{ piece: window, notes: ['faces 180.0° · outside: back of the piece'], seasons: [{ detail: 'Summer 13:37 · sun 63.8°' }, { detail: 'Winter 12:33 · sun 17.0°' }] }];
   const shadow = { getResults: () => results };
   let lines = null;
   kit.lighting.getShadowLines = () => lines;
@@ -773,10 +773,18 @@ test('shadow lines: the selected window\'s season details and the note show unde
   kit.home.setSelectedItems([window]);
   assert.equal(detail.hidden, false);
   const text = () => detail.children.map((row) => row.textContent);
-  assert.equal(text().length, 3);
-  assert.equal(text()[0], 'Summer 13:37 · sun 63.8°');
-  assert.equal(text()[1], 'Winter 12:33 · sun 17.0°');
-  assert.match(text()[2], /window piece itself|ignored/i);
+  assert.equal(text().length, 4);
+  assert.equal(text()[0], 'faces 180.0° · outside: back of the piece');
+  assert.equal(text()[1], 'Summer 13:37 · sun 63.8°');
+  assert.equal(text()[2], 'Winter 12:33 · sun 17.0°');
+  assert.match(text()[3], /window piece itself/i);
+  assert.match(text()[3], /Plants and cut-out/);
+  // the group that holds the window shows the window's detail too
+  const group = new page.HomeFurnitureGroup([window], 'Group');
+  kit.home.setSelectedItems([group]);
+  assert.equal(detail.hidden, false, 'a selected group');
+  assert.equal(text()[1], 'Summer 13:37 · sun 63.8°');
+  kit.home.setSelectedItems([window]);
   // the same text again writes nothing
   const first = detail.children[0];
   kit.home.setSelectedItems([window]);

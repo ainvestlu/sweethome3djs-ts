@@ -62,6 +62,9 @@ class LocationPanel {
         this.panel.setAttribute("aria-label", texts.location);
         this.readout = this.create("output", "lighting-bar-sun-readout", this.panel);
         this.readout.setAttribute("aria-label", texts.sun);
+        // a slider moves it many times a second: it is no live region (an output is one by default)
+        this.readout.setAttribute("role", "presentation");
+        this.readout.setAttribute("aria-live", "off");
         this.latitude = this.field(texts.latitude, "lighting-bar-latitude", this.create("input", "lighting-bar-input lighting-bar-latitude", null));
         this.latitude.type = "text";
         this.latitude.addEventListener("change", (): void => {

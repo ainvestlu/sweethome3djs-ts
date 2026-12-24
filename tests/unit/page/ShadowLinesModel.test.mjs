@@ -1,6 +1,6 @@
 // ShadowLinesModel (sh3djs/src/three/ShadowLinesModel.ts: the logic of the windows' shadow lines (beta), with no DOM and no Three.js; the design
 // docs/superpowers/specs/2026-12-23-shadow-lines-design.md and the brief of 2026-12-24).
-// The solar noon is pinned to NOAA's (tests/unit/support/noaa-sun.mjs, noaaSolarNoon: 720 - 4 longitude - the equation of time, the audit's noaa.py solar_noon_utc) within 30 s,
+// The solar noon is pinned to NOAA's (tests/unit/support/noaa-sun.mjs, noaaSolarNoon: 720 - 4 longitude - the equation of time, the audit's noaa.py solar_noon_utc) within 5 s,
 // the sun to NOAA's calculator within 0.05 degrees (refraction included at these heights); the profile angle to its definition, tan(omega) = tan(elevation) / cos(gamma);
 // the column search and the share in shade to hand-made shadows whose edge is known.
 import test from 'node:test';
@@ -9,6 +9,7 @@ import { loadCore } from '../support/core.mjs';
 import { noaaSun, noaaSolarNoon } from '../support/noaa-sun.mjs';
 
 const page = loadCore({ three: true });
+import { readFileSync } from 'node:fs';
 const { ShadowLinesModel, Compass, TimeZone, Home, LightingBarModel } = page;
 const RADIANS = Math.PI / 180;
 
@@ -23,13 +24,13 @@ function compassAt(latitude, longitude, zone, north = 0) {
 const PLACES = [[49.6, 6.13, 'Europe/Luxembourg'], [-33.9, 151.2, 'Australia/Sydney'], [40.4, -3.7, 'Europe/Madrid'], [64.1, -21.9, 'Atlantic/Reykjavik'], [10, 100, 'Asia/Bangkok'],
   [-54.8, -68.3, 'America/Argentina/Ushuaia'], [0.5, 30, 'Africa/Kampala']];
 
-test('the solar noon is NOAA\'s within 30 s at the solstices and the equinox, in the northern and the southern hemisphere, from the tropics to 65 degrees', () => {
+test('the solar noon is NOAA\'s within 5 s at the solstices and the equinox, in the northern and the southern hemisphere, from the tropics to 65 degrees', () => {
   for (const [latitude, longitude, zone] of PLACES) {
     const compass = compassAt(latitude, longitude, zone);
     for (const [month, day] of [[5, 21], [11, 21], [2, 20]]) {
       const got = ShadowLinesModel.solarNoon(compass, 2026, month, day);
       const want = noaaSolarNoon(2026, month, day, Math.fround(longitude * RADIANS) / RADIANS);
-      assert.ok(Math.abs(got - want) <= 30000, `${zone} ${month}/${day}: ${new Date(got).toISOString()} against NOAA ${new Date(want).toISOString()}`);
+      assert.ok(Math.abs(got - want) <= 5000, `${zone} ${month}/${day}: ${new Date(got).toISOString()} against NOAA ${new Date(want).toISOString()}`);
     }
   }
 });
@@ -132,25 +133,42 @@ test('searchColumn: the edge of a shadow found to 0.5 cm, the shaded length and 
   assert.deepEqual([column.height, column.shaded], [0, 200]);
   column = ShadowLinesModel.searchColumn(() => false, 200, 0);
   assert.deepEqual([column.height, column.shaded], [200, 0]);
-  // shaded from the bottom up to 60 (a wall in front): the line is where it ends, the shaded length is below it
+  assert.equal(column.below, null);
+  // shaded from the bottom up to 60 (a parapet in front) and nothing from above: the line stays at the head, the shade from below is the second mark, the share counts it
   column = ShadowLinesModel.searchColumn((h) => h <= 60, 200, 0);
-  assert.ok(Math.abs(column.height - 60) <= T, String(column.height));
+  assert.equal(column.height, 200);
+  assert.ok(Math.abs(column.below - 60) <= T, String(column.below));
   assert.ok(Math.abs(column.shaded - 60) <= T);
-  // a band in the middle: two edges, the lowest is the line, the shaded length is the band's
+  // a band in the middle: the line is the bottom of the (top) shaded run, nothing rests on the sill
   column = ShadowLinesModel.searchColumn((h) => h >= 80 && h <= 150, 200, 0);
   assert.ok(Math.abs(column.height - 80) <= T, String(column.height));
+  assert.equal(column.below, null);
   assert.ok(Math.abs(column.shaded - 70) <= T, String(column.shaded));
+  // a parapet 80 cm high and an overhang whose shade reaches down to 170: the line is the overhang's edge, the parapet's top the second mark, the share is both (80 + 30)
+  column = ShadowLinesModel.searchColumn((h) => h <= 80 || h >= 170, 200, 0);
+  assert.ok(Math.abs(column.height - 170) <= T, String(column.height));
+  assert.ok(Math.abs(column.below - 80) <= T, String(column.below));
+  assert.ok(Math.abs(column.shaded - 110) <= 2 * T, String(column.shaded));
+  // shade over the whole glass but a gap: the highest run is the one drawn
+  column = ShadowLinesModel.searchColumn((h) => h <= 120 || (h >= 150 && h <= 190), 200, 0);
+  assert.ok(Math.abs(column.height - 150) <= T && Math.abs(column.below - 120) <= T, `${column.height} ${column.below}`);
+  // a 3 cm rod (louvre) is not missed: samples every 2 cm
+  column = ShadowLinesModel.searchColumn((h) => h >= 98.5 && h <= 101.5, 200, 0);
+  assert.ok(Math.abs(column.height - 98.5) <= T && Math.abs(column.shaded - 3) <= 2 * T, `${column.height} ${column.shaded}`);
+  // louvres: a 3 cm slat every 10 cm gives 30 % in shade
+  column = ShadowLinesModel.searchColumn((h) => h % 10 < 3, 200, 0);
+  assert.ok(Math.abs(column.shaded / 200 - 0.3) < 0.03, String(column.shaded));
   // a glass so low that the samples' inset is half of it
   column = ShadowLinesModel.searchColumn((h) => h >= 0.15, 0.2, 0);
   assert.ok(column.shaded <= 0.2 && column.height <= 0.2);
-  // the number of rays: 6 samples and a bisection of log2(40 / 0.5) steps each edge
+  // the number of rays: a sample each 2 cm and a bisection of log2(2 / 0.5) steps each edge
   let rays = 0;
   ShadowLinesModel.searchColumn((h) => { rays++; return h >= 170; }, 200, 0);
-  assert.ok(rays >= 6 && rays <= 6 + 9, `${rays} rays`);
+  assert.ok(rays >= 100 && rays <= 100 + 3, `${rays} rays`);
 });
 
 test('shadedShare: the trapezoid mean of the columns\' shaded lengths over the glass height; one column stands for the whole glass', () => {
-  const col = (x, shaded) => ({ x: x, height: 0, shaded: shaded });
+  const col = (x, shaded) => ({ x: x, height: 0, below: null, shaded: shaded });
   assert.equal(ShadowLinesModel.shadedShare([col(1, 50), col(99, 50)], 200), 0.25);
   assert.equal(ShadowLinesModel.shadedShare([col(1, 200), col(50, 200), col(99, 200)], 200), 1);
   assert.equal(ShadowLinesModel.shadedShare([col(1, 0), col(99, 0)], 200), 0);
@@ -202,4 +220,64 @@ test('the lines\' colours are the bar\'s date track (LightingBarModel.SUMMER, WI
   assert.equal('#' + ShadowLinesModel.WINTER_COLOR.toString(16), LightingBarModel.WINTER);
   assert.equal(ShadowLinesModel.OUTLINE_COLOR, 0x141a24);
   assert.equal(ShadowLinesModel.LIFT, 0.2, 'the design: 2 mm in front of the glass');
+});
+
+test('refineColumns: a step of the shadow (an overhang over half the width) is found along the width, drawn as a step and integrated as one: 50 % within 1 point; a slope is left alone', () => {
+  // an overhang whose shade (down to 100 of a 200 cm glass) covers x >= 50 of a 100 cm window: 50 % of the glass in the right half, 25 % overall
+  const at = (x) => ShadowLinesModel.searchColumn((h) => x >= 50 && h >= 100, 200, x);
+  const count = ShadowLinesModel.columnsFor(100);
+  const columns = [];
+  for (let i = 0; i < count; i++) columns.push(at(1 + 98 * i / (count - 1)));
+  const refined = ShadowLinesModel.refineColumns(columns, at);
+  assert.ok(refined.length > columns.length, 'the step added columns');
+  const share = ShadowLinesModel.shadedShare(refined, 200);
+  assert.ok(Math.abs(share - 0.25) <= 0.01, `share ${share}`);
+  // the step is vertical: two neighbours less than 1 cm apart, one at the sill-to-head line and one at 100
+  const jump = refined.filter((c, i) => i > 0 && Math.abs(c.height - refined[i - 1].height) > 50);
+  assert.equal(jump.length, 1);
+  assert.ok(jump[0].x - refined[refined.indexOf(jump[0]) - 1].x <= 0.5 + 1e-9);
+  // a slope (the edge falls 20 cm over the whole width): no step is searched
+  const slope = (x) => ShadowLinesModel.searchColumn((h) => h >= 150 - x * 0.2, 200, x);
+  const ramp = [];
+  for (let i = 0; i < count; i++) ramp.push(slope(1 + 98 * i / (count - 1)));
+  assert.equal(ShadowLinesModel.refineColumns(ramp, slope).length, ramp.length);
+  // a step that moves between two columns but is not there when searched (the neighbours agree on the bisection): nothing added; a shade from below counts as a difference
+  const a = { x: 0, height: 200, below: null, shaded: 0 };
+  const b = { x: 10, height: 200, below: 60, shaded: 60 };
+  assert.equal(ShadowLinesModel.refineColumns([a, b], (x) => (x < 5 ? { ...a, x: x } : { ...b, x: x })).length, 4, 'found: the columns near the step are put in');
+  const c = { x: 10, height: 200, below: 70, shaded: 70 };
+  const d = { x: 0, height: 200, below: 60, shaded: 60 };
+  assert.equal(ShadowLinesModel.refineColumns([d, c], (x) => ({ x: x, height: 200, below: 60 + x, shaded: 60 + x })).length, 2, 'a slope of the shade from below');
+  assert.equal(ShadowLinesModel.refineColumns([d, { x: 10, height: 200, below: 60, shaded: 60 }], (x) => ({ ...d, x: x })).length, 2, 'no difference');
+});
+
+test('the solar noon crosses the NORTH meridian too (south of the equator and the tropics in their summer): within 5 s of NOAA at 54.8 S on 20 March, at Sydney, and at 10 N in June', () => {
+  for (const [latitude, longitude, zone, month, day] of [[-54.8, -68.3, 'America/Argentina/Ushuaia', 2, 20], [-33.9, 151.2, 'Australia/Sydney', 11, 21], [-33.9, 151.2, 'Australia/Sydney', 5, 21],
+    [10, 100, 'Asia/Bangkok', 5, 21], [5, 100, 'Asia/Bangkok', 5, 21], [-30, 20, 'Africa/Johannesburg', 11, 21]]) {
+    const compass = compassAt(latitude, longitude, zone);
+    const got = ShadowLinesModel.solarNoon(compass, 2026, month, day);
+    const want = noaaSolarNoon(2026, month, day, Math.fround(longitude * RADIANS) / RADIANS);
+    assert.ok(Math.abs(got - want) <= 5000, `${zone} ${month}/${day}: ${new Date(got).toISOString()} against NOAA ${new Date(want).toISOString()}`);
+    const azimuth = compass.getSunAzimuth(got) / RADIANS;
+    assert.ok(Math.abs(azimuth - 180) < 0.5 || azimuth < 0.5 || azimuth > 359.5, `azimuth ${azimuth}`);
+  }
+});
+
+test('facingOf: which way the window faces and which side is outside, in the four languages; the tilted and below words exist', () => {
+  const en = ShadowLinesModel.textsOf('en');
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false), 'faces 180.0\u00b0 \u00b7 outside: back of the piece');
+  assert.equal(ShadowLinesModel.facingOf(en, -Math.PI / 2, true), 'faces 270.0\u00b0 \u00b7 outside: front of the piece');
+  for (const language of ['en', 'fr', 'es', 'de']) {
+    const texts = ShadowLinesModel.textsOf(language);
+    for (const key of ['facing', 'outsideFront', 'outsideBack', 'below', 'tilted']) assert.ok(texts[key].length > 3, language + ' ' + key);
+  }
+  assert.match(en.note, /Plants and cut-out/);
+});
+
+test('the labels\' plate and ink are the Weatherglass tokens --wg-chrome and --wg-text of the stylesheet', () => {
+  const css = readFileSync(new URL('../../../sh3djs/lib/sweethome3djs.css', import.meta.url), 'utf8');
+  const token = (name) => new RegExp('--' + name + ':\\s*#([0-9a-f]{6})').exec(css)[1];
+  assert.equal(ShadowLinesModel.PLATE_COLOR.toString(16).padStart(6, '0'), token('wg-chrome'));
+  assert.equal(ShadowLinesModel.TEXT_COLOR.toString(16).padStart(6, '0'), token('wg-text'));
+  assert.equal(ShadowLinesModel.OUTLINE_COLOR, ShadowLinesModel.PLATE_COLOR);
 });

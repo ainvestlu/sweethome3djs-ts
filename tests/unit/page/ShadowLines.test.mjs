@@ -457,19 +457,218 @@ test('shown, isGlass and boxOf: a mesh is shown when it and every parent are vis
   assert.notEqual(mesh.geometry.boundingBox, null);
 });
 
-test('shadowSides: the casters are cast by the side the sun\'s shadow camera draws them with, and put back; a material shared by two meshes is changed once', () => {
+test('shadowSides: a ray from the glass toward the sun takes the side the shadow map does NOT skip: the material\'s own side, the opposite of an explicit shadow side; double stays double; put back; a shared material is changed once', () => {
   const front = new Three.MeshBasicMaterial({ side: Three.FrontSide });
   const back = new Three.MeshBasicMaterial({ side: Three.BackSide });
   const both = new Three.MeshBasicMaterial({ side: Three.DoubleSide });
   const explicit = new Three.MeshBasicMaterial({ side: Three.FrontSide });
   explicit.shadowSide = Three.DoubleSide;
+  const frontShadow = new Three.MeshBasicMaterial({ side: Three.FrontSide });
+  frontShadow.shadowSide = Three.FrontSide;
+  const backShadow = new Three.MeshBasicMaterial({ side: Three.FrontSide });
+  backShadow.shadowSide = Three.BackSide;
   const meshes = [new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), front), new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), front), new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), [back, both]),
-    new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), explicit)];
+    new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), explicit), new Three.Mesh(boxGeometry([0, 0, 0], [1, 1, 1]), [frontShadow, backShadow])];
   const casters = meshes.map((mesh) => ({ entry: { mesh, item: null }, box: new Three.Box3() }));
   const restore = ShadowLines.shadowSides(casters);
-  assert.equal([front.side, back.side, both.side, explicit.side].join(), [Three.BackSide, Three.FrontSide, Three.DoubleSide, Three.DoubleSide].join());
+  assert.equal([front.side, back.side, both.side, explicit.side, frontShadow.side, backShadow.side].join(),
+    [Three.FrontSide, Three.BackSide, Three.DoubleSide, Three.DoubleSide, Three.BackSide, Three.FrontSide].join());
   restore();
-  assert.equal([front.side, back.side, both.side, explicit.side].join(), [Three.FrontSide, Three.BackSide, Three.DoubleSide, Three.FrontSide].join());
+  assert.equal([front.side, back.side, both.side, explicit.side, frontShadow.side, backShadow.side].join(), [Three.FrontSide, Three.BackSide, Three.DoubleSide, Three.FrontSide, Three.FrontSide, Three.FrontSide].join());
+});
+
+/** A horizontal one-sided quad at height `y` over x -300..300, z -3..95 (an overhang or a ceiling), facing down or up. */
+function quadMesh(y, facing) {
+  const geometry = new Three.BufferGeometry();
+  geometry.setAttribute('position', new Three.BufferAttribute(new Float32Array([-300, y, -3, 300, y, -3, 300, y, 95, -300, y, 95]), 3));
+  geometry.setIndex(facing === 'down' ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]);
+  const mesh = new Three.Mesh(geometry, new Three.MeshBasicMaterial({ side: Three.FrontSide }));
+  mesh.castShadow = true;
+  return mesh;
+}
+
+test('a one-sided ceiling that faces down (Room3D\'s ceiling) blocks the sun as the shadow map does: 100 % in summer and 20 % in winter, as the formula; a plane that faces up is not cast and does not block', () => {
+  for (const [facing, summer, winter] of [['down', 1, 0.2], ['up', 0, 0]]) {
+    const { lines, scene, entries } = formula({ overhang: false });
+    const ceiling = quadMesh(210, facing);
+    scene.add(ceiling);
+    entries.push({ mesh: ceiling, item: null });
+    lines.compute();
+    const [first, second] = lines.getResults()[0].seasons;
+    near(first.share, summer, 0.006, facing + ' summer');
+    near(second.share, winter, 0.006, facing + ' winter');
+    assert.equal(ceiling.material.side, Three.FrontSide, 'put back');
+  }
+});
+
+test('the outward side: the rooms first (exactly one side in a room, looked for beyond the wall\'s thickness), else horizontal rays from the head: the side that escapes or is 1.5 times farther is outside, a hit within 60 cm is no room; else the back', () => {
+  const room = (points) => new Room(points);
+  const south = [[-400, 4], [400, 4], [400, 400], [-400, 400]];
+  const north = [[-400, -400], [400, -400], [400, -4], [-400, -4]];
+  /** The window turned PI (front to the north, back to the south): `boxes` are casters (z is the plan's y), `rooms` rooms, `thickness` a wall of that thickness holding it. */
+  const sideOf = (boxes, rooms = [], thickness = null) => {
+    const { lines, home, scene, entries } = formula({ overhang: false });
+    for (const [min, max] of boxes) {
+      const mesh = boxMesh(min, max);
+      scene.add(mesh);
+      entries.push({ mesh, item: null });
+    }
+    if (thickness != null) {
+      const wall = new Wall(-300, 0, 300, 0, thickness, 250);
+      home.addWall(wall);
+      const far = boxMesh([5000, 0, 5000], [5001, 1, 5001]);
+      scene.add(far);
+      entries.push({ mesh: far, item: wall });
+    }
+    for (const r of rooms) home.addRoom(r);
+    lines.compute();
+    return lines.getResults()[0].frame.side;
+  };
+  const northHouse = [[-400, 0, -500], [400, 250, -400]];
+  const southHouse = [[-400, 0, 400], [400, 250, 500]];
+  assert.equal(sideOf([]), -1, 'nothing at all: the back');
+  assert.equal(sideOf([], [room(south)]), 1, 'a room to the south: the north is outside');
+  assert.equal(sideOf([], [room(north)]), -1);
+  assert.equal(sideOf([northHouse]), -1, 'no room drawn, a house to the north, open to the south: the back (south) is outside');
+  assert.equal(sideOf([southHouse]), 1, 'a house to the south: the front (north) is outside');
+  assert.equal(sideOf([southHouse], [room(north), room(south)]), 1, 'rooms on both sides (a terrace drawn as a room): the geometry decides');
+  assert.equal(sideOf([northHouse], [room(north), room(south)]), -1);
+  // an overhang over the south (met at the head only) or a parapet (at the sill only) is no room's wall: the house to the north still says the south is outside
+  assert.equal(sideOf([northHouse, [[-400, 190, 100], [400, 200, 200]]]), -1, 'an overhang 100 cm out is not a wall');
+  assert.equal(sideOf([northHouse, [[-400, 0, 100], [400, 60, 110]]]), -1, 'a parapet 100 cm out is not a wall');
+  assert.equal(sideOf([southHouse, [[-400, 190, -200], [400, 200, -100]]]), 1, 'an overhang to the north does not make it the inside');
+  assert.equal(sideOf([[[-400, 0, 3.5], [400, 250, 20]]]), -1, 'a board 5 cm out is no room: nothing decides, the back');
+  // 400 cm to one wall and 450 to the other are alike (the back); 400 and 700: the farther side is the outside
+  assert.equal(sideOf([[[-400, 0, -405], [400, 250, -400]], [[-400, 0, 450], [400, 250, 455]]]), -1, 'alike: the back');
+  assert.equal(sideOf([[[-400, 0, -705], [400, 250, -700]], [[-400, 0, 400], [400, 250, 405]]]), 1, '1.75 times farther to the north than to the south: the north is the outside');
+  // a wall 80 thick: a room that starts 33 cm from the glass is beyond the 25 cm probe but inside the wall\'s (half the thickness + 10 = 50)
+  assert.equal(sideOf([], [room([[-400, 33], [400, 33], [400, 400], [-400, 400]])]), -1, 'no wall: probe 25 does not reach the room');
+  assert.equal(sideOf([], [room([[-400, 33], [400, 33], [400, 400], [-400, 400]])], 80), 1, 'a wall of 80: the probe goes 50 out and finds the room to the south');
+  // the level: a room of another level is not the window\'s
+  const level = new Level('Other', 250, 12, 250);
+  const { lines, home } = formula({ overhang: false });
+  home.addLevel(level);
+  const upstairs = room(south);
+  home.addRoom(upstairs);
+  upstairs.setLevel(level);
+  lines.compute();
+  assert.equal(lines.getResults()[0].frame.side, -1, 'a room of another level is not the window\'s');
+  const chosen = formula({ overhang: false });
+  chosen.home.addRoom(room(south));
+  chosen.lines.compute();
+  near(chosen.lines.getResults()[0].frame.depth, 4, 1e-5, 'the front face is the one at the highest depth');
+  assert.match(chosen.lines.getResults()[0].notes[0], /^faces 0\.0.* outside: front of the piece$/);
+});
+
+test('openingOf cuts the glass by the window\'s own wall only: a parapet or another wall 150 cm in front does not shrink it; a wall that holds the piece is found within half its thickness', () => {
+  const { piece, home } = formula({ overhang: false });
+  const wall = new Wall(0, 10, 100, 10, 17, 250);
+  const parapet = new Wall(-300, 155, 300, 155, 10, 100);
+  home.addWall(wall);
+  home.addWall(parapet);
+  const frame = { piece, right: [1, 0], front: [0, -1], left: -50, width: 100, depth: 3, bottom: 100, height: 100, side: -1 };
+  const scene = new Three.Scene();
+  const caster = (min, max, item) => {
+    const mesh = boxMesh(min, max);
+    scene.add(mesh);
+    mesh.updateMatrixWorld(true);
+    return { entry: { mesh, item }, box: new Three.Box3() };
+  };
+  const casters = [caster([-300, 0, 3], [-40, 300, 20], wall), caster([40, 0, 3], [300, 300, 20], wall), caster([-40, 0, 3], [40, 120, 20], wall), caster([-40, 180, 3], [40, 300, 20], wall),
+    caster([-300, 0, 150], [300, 100, 160], parapet)];
+  const cut = ShadowLines.openingOf(frame, casters);
+  near(cut.width, 80, 1.01, 'the parapet does not cut the width');
+  near(cut.height, 60, 1.01, 'the parapet 150 cm out does not cut the height (it was 59.5 high of a 100 glass)');
+  assert.equal(ShadowLines.wallOf(piece, casters.map((c) => c.entry.item)), wall);
+  assert.equal(ShadowLines.wallOf(piece, [parapet, null]), null, 'a wall that is not at the piece');
+  assert.equal(ShadowLines.wallOf(piece, [new Wall(1, 1, 1, 1, 4, 250)]) != null, true, 'a wall of no length is a point');
+});
+
+test('a window that is tilted (pitch or roll) gets no lines, and says why; the group that holds a window shows it', () => {
+  const { lines, piece, home } = formula();
+  piece.isHorizontallyRotatable = () => true;
+  piece.setPitch(0.3);
+  lines.compute();
+  const result = lines.getResults()[0];
+  assert.equal(result.frame, null);
+  assert.equal(result.seasons.length, 0);
+  assert.match(result.notes[0], /tilted/);
+  assert.equal(lines.group.children.length, 0);
+  piece.setPitch(0);
+  piece.setRoll(0.2);
+  lines.invalidate();
+  lines.compute();
+  assert.equal(lines.getResults()[0].frame, null);
+  const chair = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Chair', null, null, null, null, null, null, null, null, 40, 40, 80, 0, false, true, null, null, false, null, null, true, true, true, true, null, null, null, null));
+  const group = new HomeFurnitureGroup([chair, piece], 'Group');
+  assert.equal(ShadowLines.contains(group, piece), true);
+  assert.equal(ShadowLines.contains(group, new HomeDoorOrWindow(piece)), false);
+  assert.equal(ShadowLines.contains(chair, piece), false);
+  assert.ok(home != null);
+});
+
+test('the lines of a large home are computed in chunks: with a budget the work stops after the window that goes over it and goes on in a timer; a change meanwhile starts again', () => {
+  const home = homeInLuxembourg();
+  const scene = new Three.Scene();
+  const entries = [];
+  for (let i = 0; i < 6; i++) {
+    const piece = windowAt(home, i * 200, 0, Math.PI);
+    const glass = boxMesh([i * 200 - 50, 100, -4], [i * 200 + 50, 200, -3], { cast: false, transparent: true });
+    scene.add(glass);
+    entries.push({ mesh: glass, item: piece });
+  }
+  const host = hostOf(entries);
+  const lines = new ShadowLines(home, host, 'en');
+  lines.attach(scene);
+  lines.compute(10);
+  assert.equal(host.timers.length, 1, 'a timer goes on with the rest');
+  assert.equal(lines.isPending(), true);
+  assert.equal(lines.getResults().length, 0, 'nothing is shown until all are done');
+  let turns = 1;
+  while (host.timers.length > 0) {
+    host.timers.shift().callback();
+    turns++;
+    assert.ok(turns < 20);
+  }
+  assert.equal(lines.isPending(), false);
+  assert.equal(lines.getResults().length, 6);
+  assert.ok(turns >= 3, `${turns} turns`);
+  // a change in the middle drops the job: the next compute starts from the first window
+  lines.invalidate();
+  lines.compute(10);
+  lines.invalidate();
+  host.timers.length = 0;
+  lines.compute();
+  assert.equal(lines.getResults().length, 6);
+});
+
+test('lines of windows are computed against a level that is hidden too (hidden levels still cast), and against a north direction other than 0: the azimuth is turned, the lines follow the wall', () => {
+  const { lines, home, scene, entries } = formula({ overhang: false });
+  const roof = boxMesh([-300, 210, -3], [300, 220, 95]);
+  roof.castShadow = true;
+  scene.add(roof);
+  entries.push({ mesh: roof, item: null });
+  const level = new Level('Upstairs', 250, 12, 250);
+  home.addLevel(level);
+  level.setViewable(false);
+  lines.compute();
+  near(lines.getResults()[0].seasons[1].share, 0.2, 0.006, 'the roof of a hidden level still casts');
+  // north turned by 90 degrees: the window whose back looked to the compass south now looks east: the sun is due south, gamma 90, no direct sun
+  home.getCompass().setNorthDirection(Math.PI / 2);
+  lines.invalidate();
+  lines.compute();
+  const turned = lines.getResults()[0];
+  near(compassDegrees(turned.normalAzimuth), 90, 1e-3, 'the window looks east');
+  assert.equal(turned.seasons[0].share, null);
+  home.getCompass().setNorthDirection(-Math.PI / 2);
+  lines.invalidate();
+  lines.compute();
+  near(compassDegrees(lines.getResults()[0].normalAzimuth), 270, 1e-3, 'west');
+  // a window that looks south with the plan turned: north 180 degrees makes the plan's south the compass north
+  home.getCompass().setNorthDirection(Math.PI);
+  lines.invalidate();
+  lines.compute();
+  assert.equal(lines.getResults()[0].seasons[0].share, null, 'the wall now looks north: no direct sun');
 });
 
 test('canvasLabel: a texture of the text on a dark plate with a border of the colour, and its aspect; null without a document or a 2D context', () => {

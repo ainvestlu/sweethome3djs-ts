@@ -21,12 +21,14 @@ class ShadowLines {
     private readonly home: Home;
     private readonly host: ShadowLines.Host;
     private readonly texts: ShadowLinesModel.Texts;
+    private readonly language: string;
     private parent: ThreeTypes.Object3D | null = null;
     private results: ShadowLines.WindowResult[] = [];
     private dirty = true;
     private timer: number | null = null;
     private millis = 0;
     private year = NaN;
+    private job: ShadowLines.Job | null = null;
     private disposed = false;
     private readonly owned: {dispose(): void}[] = [];
     private readonly placeChanged = (): void => {
@@ -42,6 +44,7 @@ class ShadowLines {
     public constructor(home: Home, host: ShadowLines.Host, language: string) {
         this.home = home;
         this.host = host;
+        this.language = language;
         this.texts = ShadowLinesModel.textsOf(language);
         this.group.name = ShadowLines.NAME;
         for (const property of ShadowLines.PLACE_PROPERTIES) {
@@ -81,6 +84,7 @@ class ShadowLines {
     /** The home's solid geometry or its place changed: the lines are computed again at the next quiet frame. */
     public invalidate(): void {
         this.dirty = true;
+        this.job = null;
     }
 
     /** A frame was drawn after the scene's meshes got their flags: when a change waits, the computation is set to run in a timer, off the frame. */
@@ -88,27 +92,57 @@ class ShadowLines {
         if (this.dirty && this.timer == null && !this.disposed && this.parent != null) {
             this.timer = this.host.schedule((): void => {
                 this.timer = null;
-                this.compute();
+                this.compute(ShadowLines.CHUNK);
             }, ShadowLines.DELAY);
         }
     }
 
-    /** Computes the lines now (a test's, or the timer's), draws them and asks a frame. */
-    public compute(): void {
+    /**
+     * Computes the lines now (a test's, or the timer's), draws them and asks a frame. With a <code>budget</code> (ms) the work stops after the window that goes over it and goes on in
+     * a timer, so that a large home never holds one task for long; a change meanwhile starts it again.
+     */
+    public compute(budget = Infinity): void {
         if (this.disposed || !this.dirty) {
             return;
         }
         const started = this.host.now();
+        if (this.job == null) {
+            this.year = new Date(this.home.getCamera().getTime()).getUTCFullYear();
+            this.job = this.parent == null ? {pieces: [], glass: {}, casters: [], instants: [], results: [], index: 0, elapsed: 0} : this.begin();
+        }
+        const job = this.job;
+        const restore = ShadowLines.shadowSides(job.casters);
+        try {
+            let first = true;
+            while (job.index < job.pieces.length && (first || this.host.now() - started < budget)) {
+                first = false;
+                const result = this.windowOf(job, job.pieces[job.index]);
+                if (result != null) {
+                    job.results.push(result);
+                }
+                job.index++;
+            }
+        } finally {
+            restore();
+        }
+        job.elapsed += this.host.now() - started;
+        if (job.index < job.pieces.length) {
+            this.timer = this.host.schedule((): void => {
+                this.timer = null;
+                this.compute(budget);
+            }, 0);
+            return;
+        }
+        this.job = null;
         this.dirty = false;
         this.clear();
-        this.year = new Date(this.home.getCamera().getTime()).getUTCFullYear();
-        this.results = this.parent == null ? [] : this.windowResults();
+        this.results = job.results;
         for (const result of this.results) {
             this.draw(result);
         }
         // the scene's world matrices are updated by hand (ThreeScene): the group's own, for the labels' places
         this.group.updateMatrixWorld(true);
-        this.millis = this.host.now() - started;
+        this.millis = job.elapsed;
         this.host.changed();
     }
 
@@ -145,15 +179,13 @@ class ShadowLines {
         this.results = [];
     }
 
-    /** Returns every glazed door or window of the shown levels, with its lines, from the home's meshes. */
-    private windowResults(): ShadowLines.WindowResult[] {
+    /** Starts a computation: the seasons' instants, the casters and the glass of every glazed door or window of the shown levels, from the home's meshes. */
+    private begin(): ShadowLines.Job {
         const compass = this.home.getCompass();
-        const year = this.year;
-        const instants = [ShadowLinesModel.seasonInstant(compass, "summer", year), ShadowLinesModel.seasonInstant(compass, "winter", year)];
-        const entries = this.host.entries();
+        const instants = [ShadowLinesModel.seasonInstant(compass, "summer", this.year), ShadowLinesModel.seasonInstant(compass, "winter", this.year)];
         const casters: ShadowLines.Caster[] = [];
         const glass: Record<string, ThreeTypes.Mesh[]> = {};
-        for (const entry of entries) {
+        for (const entry of this.host.entries()) {
             entry.mesh.updateWorldMatrix(true, false);
             if (entry.mesh.castShadow && ShadowLines.shown(entry.mesh)) {
                 casters.push({entry: entry, box: ShadowLines.boxOf(entry.mesh)});
@@ -162,20 +194,20 @@ class ShadowLines {
                 (glass[id] = glass[id] !== undefined ? glass[id] : []).push(entry.mesh);
             }
         }
-        const results: ShadowLines.WindowResult[] = [];
-        const restore = ShadowLines.shadowSides(casters);
-        try {
-            for (const piece of this.windows(this.home.getFurniture())) {
-                const meshes = glass[piece.getId()];
-                const frame = meshes !== undefined ? this.frameOf(piece, meshes) : null;
-                if (frame != null) {
-                    results.push(this.windowResult(piece, ShadowLines.openingOf(frame, casters), instants, casters));
-                }
-            }
-        } finally {
-            restore();
+        return {pieces: this.windows(this.home.getFurniture()), glass: glass, casters: casters, instants: instants, results: [], index: 0, elapsed: 0};
+    }
+
+    /** Returns the lines of the window <code>piece</code> of the job (the casters' materials are cast by their shadow side meanwhile); null when it has no glass in the view. */
+    private windowOf(job: ShadowLines.Job, piece: HomeDoorOrWindow): ShadowLines.WindowResult | null {
+        const meshes = job.glass[piece.getId()];
+        if (meshes === undefined) {
+            return null;
         }
-        return results;
+        if (piece.getPitch() !== 0 || piece.getRoll() !== 0) {
+            return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted]};
+        }
+        const frame = this.frameOf(piece, meshes, job.casters);
+        return frame != null ? this.windowResult(piece, ShadowLines.openingOf(frame, job.casters), job.instants, job.casters) : null;
     }
 
     /** Returns the glazed doors and windows of <code>pieces</code>, the groups' too, that the view shows: visible, on a viewable and visible level. */
@@ -199,7 +231,7 @@ class ShadowLines {
      * toward its front), the glass's extent along the width, its height range and the depth of the plane of its outer face, in cm; the outward side (+1 front, -1 back) is the one that leaves the rooms of
      * the level, else the back; null when the meshes hold no vertex.
      */
-    private frameOf(piece: HomeDoorOrWindow, meshes: ThreeTypes.Mesh[]): ShadowLines.Frame | null {
+    private frameOf(piece: HomeDoorOrWindow, meshes: ThreeTypes.Mesh[], casters: ShadowLines.Caster[]): ShadowLines.Frame | null {
         const angle = piece.getAngle();
         const right = [Math.cos(angle), Math.sin(angle)];
         const front = [-Math.sin(angle), Math.cos(angle)];
@@ -221,22 +253,62 @@ class ShadowLines {
         if (!(high[0] > low[0] && high[2] > low[2])) {
             return null;
         }
-        const side = this.outwardSide(piece, right, front, (low[1] + high[1]) / 2);
+        const side = this.outwardSide(piece, right, front, [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2], casters,
+            [high[2] - ShadowLines.SIDE_BELOW_HEAD, (low[2] + high[2]) / 2, low[2] + ShadowLines.SIDE_ABOVE_SILL]);
         // the plane of the glass's outer face: what a person looking at the window sees, and what an overhang's projection is measured from
         return {piece: piece, right: right, front: front, left: low[0], width: high[0] - low[0], depth: side > 0 ? high[1] : low[1], bottom: low[2], height: high[2] - low[2],
             side: side};
     }
 
-    /** Returns +1 when the window's front faces out of the rooms of its level, -1 when its back does (the default: neither side, or both, is inside a room). */
-    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], depth: number): number {
+    /**
+     * Returns +1 when the window's front faces out of the house, -1 when its back does. The rooms of the level come first: when exactly one side of the wall (looked at beyond the wall's
+     * thickness) is in a room, the other is the outside. When both or none are (a terrace drawn as a room, a home with no room drawn) the geometry decides: from three heights of the glass
+     * (under the head, the middle, over the sill) a horizontal ray goes each way against the casters (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board, not a
+     * room), and the side that escapes, or reaches a surface at least {@link ShadowLines.SIDE_RATIO} times farther, is the outside. When nothing tells them apart the back is the outside.
+     */
+    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[]): number {
+        const along = (distance: number, height: number): number[] => [piece.getX() + right[0] * middle[0] + front[0] * (middle[1] + distance), height,
+            piece.getY() + right[1] * middle[0] + front[1] * (middle[1] + distance)];
+        const others = casters.filter((caster: ShadowLines.Caster): boolean => caster.entry.item !== piece);
+        const wall = ShadowLines.wallOf(piece, others.map((caster: ShadowLines.Caster): object | null => caster.entry.item));
+        const probe = Math.max(ShadowLines.PROBE, (wall != null ? wall.getThickness() / 2 : 0) + 10);
         const inside = (side: number): boolean => {
-            const x = piece.getX() + front[0] * (depth + side * ShadowLines.PROBE);
-            const y = piece.getY() + front[1] * (depth + side * ShadowLines.PROBE);
-            return this.home.getRooms().some((room: Room): boolean => room.isAtLevel(piece.getLevel()) && room.containsPoint(x, y, 0));
+            const at = along(side * probe, 0);
+            return this.home.getRooms().some((room: Room): boolean => room.isAtLevel(piece.getLevel()) && room.containsPoint(at[0], at[2], 0));
         };
         const inFront = inside(1);
-        const behind = inside(-1);
-        return !inFront && behind ? 1 : -1;
+        const behindRoom = inside(-1);
+        if (inFront !== behindRoom) {
+            return inFront ? -1 : 1;
+        }
+        const raycaster = new Three.Raycaster();
+        raycaster.near = ShadowLines.SIDE_NEAR;
+        raycaster.far = ShadowLines.SIDE_REACH;
+        const hits: ThreeTypes.Intersection[] = [];
+        // a wall is met at every height of the glass: an overhang or a roof only at its head, a parapet only at its sill, and those are no room's wall (the ray escapes them)
+        const free = (side: number): number => {
+            let wall = 0;
+            for (const height of heights) {
+                const start = along(0, height);
+                raycaster.set(new Three.Vector3(start[0], start[1], start[2]), new Three.Vector3(front[0] * side, 0, front[1] * side));
+                let nearest = Infinity;
+                for (const caster of others) {
+                    hits.length = 0;
+                    caster.entry.mesh.raycast(raycaster, hits);
+                    for (const hit of hits) {
+                        nearest = Math.min(nearest, hit.distance);
+                    }
+                }
+                wall = Math.max(wall, nearest);
+            }
+            return wall;
+        };
+        const ahead = free(1);
+        const behind = free(-1);
+        if (ahead !== behind && (ahead === Infinity || behind === Infinity || Math.max(ahead, behind) >= ShadowLines.SIDE_RATIO * Math.min(ahead, behind))) {
+            return ahead > behind ? 1 : -1;
+        }
+        return -1;
     }
 
     /** Returns the two seasons' lines of the window <code>piece</code> of glass <code>frame</code>, against <code>casters</code>. */
@@ -258,10 +330,10 @@ class ShadowLines {
             return {season: instant.season, instant: instant, gamma: gamma, profile: profile, share: share, columns: columns, label: ShadowLinesModel.labelOf(this.texts, instant.season, share),
                 detail: ShadowLinesModel.detailOf(this.texts, instant.season, instant, profile, share)};
         });
-        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons};
+        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons, notes: [ShadowLinesModel.facingOf(this.texts, normalAzimuth, frame.side > 0)]};
     }
 
-    /** Returns the columns of the glass against the casters that the sun's rays toward <code>toSun</code> can meet. */
+    /** Returns the columns of the glass against the casters that the sun's rays toward <code>toSun</code> can meet, the steps of the shadow along the width included. */
     private columns(frame: ShadowLines.Frame, normal: number[], toSun: number[], casters: ShadowLines.Caster[]): ShadowLinesModel.Column[] {
         const count = ShadowLinesModel.columnsFor(frame.width);
         const raycaster = new Three.Raycaster();
@@ -280,48 +352,61 @@ class ShadowLines {
         const near = casters.filter((caster: ShadowLines.Caster): boolean => caster.box.intersectsBox(sweep));
         const hits: ThreeTypes.Intersection[] = [];
         const origin = new Three.Vector3();
+        const columnAt = (x: number): ShadowLinesModel.Column => ShadowLinesModel.searchColumn((height: number): boolean => {
+            const at = ShadowLines.worldOf(frame, frame.left + x, frame.depth, frame.bottom + height, normal, ShadowLines.START);
+            origin.set(at[0], at[1], at[2]);
+            raycaster.set(origin, direction);
+            for (const caster of near) {
+                hits.length = 0;
+                caster.entry.mesh.raycast(raycaster, hits);
+                if (hits.length > 0) {
+                    return true;
+                }
+            }
+            return false;
+        }, frame.height, x);
         const columns: ShadowLinesModel.Column[] = [];
         for (let i = 0; i < count; i++) {
-            const x = ShadowLinesModel.INSET + (frame.width - 2 * ShadowLinesModel.INSET) * i / (count - 1);
-            columns.push(ShadowLinesModel.searchColumn((height: number): boolean => {
-                const at = ShadowLines.worldOf(frame, frame.left + x, frame.depth, frame.bottom + height, normal, ShadowLines.START);
-                origin.set(at[0], at[1], at[2]);
-                raycaster.set(origin, direction);
-                hits.length = 0;
-                for (const caster of near) {
-                    caster.entry.mesh.raycast(raycaster, hits);
-                    if (hits.length > 0) {
-                        return true;
-                    }
-                }
-                return false;
-            }, frame.height, x));
+            columns.push(columnAt(ShadowLinesModel.INSET + (frame.width - 2 * ShadowLinesModel.INSET) * i / (count - 1)));
         }
-        return columns;
+        return near.length === 0 ? columns : ShadowLinesModel.refineColumns(columns, columnAt);
     }
 
     /** Draws the lines and labels of <code>result</code> into the group. */
     private draw(result: ShadowLines.WindowResult): void {
         const frame = result.frame;
+        if (frame == null) {
+            return;
+        }
         const normal = [frame.front[0] * frame.side, frame.front[1] * frame.side];
-        const colors = {summer: ShadowLinesModel.SUMMER_COLOR, winter: ShadowLinesModel.WINTER_COLOR};
         for (const season of result.seasons) {
-            const color = season.season === "summer" ? colors.summer : colors.winter;
+            const color = season.season === "summer" ? ShadowLinesModel.SUMMER_COLOR : ShadowLinesModel.WINTER_COLOR;
+            const name = season.season === "summer" ? this.texts.summer : this.texts.winter;
             let labelHeight = season.season === "summer" ? frame.height * 0.75 : frame.height * 0.25;
             if (season.columns.length > 0) {
-                const points = season.columns.map((column: ShadowLinesModel.Column): number[] => ShadowLines.worldOf(frame, frame.left + column.x, frame.depth, frame.bottom + column.height,
-                    normal, ShadowLinesModel.LIFT));
-                this.ribbon(points, ShadowLinesModel.RIBBON + ShadowLinesModel.OUTLINE, ShadowLinesModel.OUTLINE_COLOR, -1, normal);
-                this.ribbon(points, ShadowLinesModel.RIBBON, color, -3, normal);
+                const at = (height: number, column: ShadowLinesModel.Column): number[] => ShadowLines.worldOf(frame, frame.left + column.x, frame.depth, frame.bottom + height, normal,
+                    ShadowLinesModel.LIFT);
+                const points = season.columns.map((column: ShadowLinesModel.Column): number[] => at(column.height, column));
+                this.ribbon(points, ShadowLinesModel.RIBBON + ShadowLinesModel.OUTLINE, ShadowLinesModel.OUTLINE_COLOR, -1, normal, 1);
+                this.ribbon(points, ShadowLinesModel.RIBBON, color, -3, normal, 1);
                 const middle = season.columns[Math.floor(season.columns.length / 2)].height;
                 labelHeight = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, middle + (season.season === "summer" ? 1 : -1) * ShadowLines.LABEL_HEIGHT));
+                // the shade that rests on the sill (a parapet, a wall in front): a second, fainter mark, with its own label
+                const lower = season.columns.filter((column: ShadowLinesModel.Column): boolean => column.below != null);
+                if (lower.length > 0) {
+                    const marks = lower.map((column: ShadowLinesModel.Column): number[] => at(column.below as number, column));
+                    this.ribbon(marks, ShadowLinesModel.RIBBON, color, -2, normal, ShadowLines.FAINT);
+                    const first = lower[Math.floor(lower.length / 2)];
+                    const height = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, (first.below as number) + ShadowLines.LABEL_HEIGHT));
+                    this.label(name + ": " + this.texts.below, color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
+                }
             }
             this.label(season.label, color, ShadowLines.worldOf(frame, frame.left + frame.width / 2, frame.depth, frame.bottom + labelHeight, normal, ShadowLines.LABEL_LIFT));
         }
     }
 
     /** Adds a ribbon along <code>points</code> (world points), <code>height</code> cm high, of <code>color</code>, its polygon offset <code>offset</code>. */
-    private ribbon(points: number[][], height: number, color: number, offset: number, normal: number[]): void {
+    private ribbon(points: number[][], height: number, color: number, offset: number, normal: number[], opacity: number): void {
         const positions: number[] = [];
         const indices: number[] = [];
         points.forEach((p: number[], i: number): void => {
@@ -335,7 +420,7 @@ class ShadowLines {
         geometry.setAttribute("position", new Three.BufferAttribute(new Float32Array(positions), 3));
         geometry.setIndex(indices);
         const material = new Three.MeshBasicMaterial({color: color, side: Three.DoubleSide, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: offset,
-            polygonOffsetUnits: offset});
+            polygonOffsetUnits: offset, transparent: opacity < 1, opacity: opacity});
         const mesh = new Three.Mesh(geometry, material);
         mesh.castShadow = false;
         mesh.receiveShadow = false;
@@ -348,10 +433,10 @@ class ShadowLines {
     private label(text: string, color: number, at: number[]): void {
         const label = this.host.label(text, color);
         if (label != null) {
-            const material = new Three.SpriteMaterial({map: label.texture, toneMapped: false, fog: false});
+            const material = new Three.SpriteMaterial({map: label.texture, toneMapped: false, fog: false, sizeAttenuation: false});
             const sprite = new Three.Sprite(material);
             sprite.position.set(at[0], at[1], at[2]);
-            sprite.scale.set(ShadowLines.LABEL_HEIGHT * label.aspect, ShadowLines.LABEL_HEIGHT, 1);
+            sprite.scale.set(ShadowLines.LABEL_SCREEN * label.aspect, ShadowLines.LABEL_SCREEN, 1);
             sprite.name = ShadowLines.NAME + "-label";
             this.owned.push(material, label.texture);
             this.group.add(sprite);
@@ -373,9 +458,22 @@ namespace ShadowLines {
     /** A label's height (cm) and how far in front of the glass it stands. */
     export const LABEL_HEIGHT = 7;
     export const LABEL_LIFT = 1.5;
-    /** The wall opening is looked for along the normal this far (cm) and in steps of this many cm from the glass's middle. */
-    export const OPENING_REACH = 200;
+    /** The wall opening is looked for in steps of this many cm from the glass's middle, along the normal as far as the window's wall is thick, and this many cm more. */
     export const OPENING_STEP = 2;
+    export const OPENING_MARGIN = 6;
+    /** The work of one timer's turn, in ms: a large home's windows are computed over several turns. */
+    export const CHUNK = 30;
+    /** How far (cm) the horizontal rays that tell the outside look, and how many times farther one side must be than the other for the geometry to decide. */
+    export const SIDE_REACH = 3000;
+    export const SIDE_RATIO = 1.5;
+    /** A hit nearer than this (cm) is not a room's wall; the horizontal rays of the outward side start this far below the glass's head. */
+    export const SIDE_NEAR = 60;
+    export const SIDE_BELOW_HEAD = 3;
+    export const SIDE_ABOVE_SILL = 5;
+    /** The opacity of the mark of the shade from below. */
+    export const FAINT = 0.45;
+    /** A label's height on the screen, as the sprite's unattenuated scale (a fraction of the distance: about 5 % of the view's height). */
+    export const LABEL_SCREEN = 0.05;
     /** A label's picture: its height in pixels and the padding at each end of its text. */
     export const LABEL_PIXELS = 40;
     export const LABEL_PADDING = 14;
@@ -431,9 +529,28 @@ namespace ShadowLines {
 
     export interface WindowResult {
         piece: HomeDoorOrWindow;
-        frame: Frame;
+        /** The glass; null for a window that has no lines (tilted). */
+        frame: Frame | null;
         normalAzimuth: number;
         seasons: SeasonResult[];
+        /** The detail lines that are not a season's: which way it faces and which side is outside, or why it has no lines. */
+        notes: string[];
+    }
+
+    /** A computation in progress: the windows to do, the casters and the glass meshes of its start, the instants, what is done. */
+    export interface Job {
+        pieces: HomeDoorOrWindow[];
+        glass: Record<string, ThreeTypes.Mesh[]>;
+        casters: Caster[];
+        instants: ShadowLinesModel.Instant[];
+        results: WindowResult[];
+        index: number;
+        elapsed: number;
+    }
+
+    /** Returns the canvas colour of the sRGB <code>color</code>: "#rrggbb", or "rgba(...)" under an opacity. */
+    function css(color: number, opacity: number): string {
+        return opacity < 1 ? "rgba(" + (color >> 16 & 255) + ", " + (color >> 8 & 255) + ", " + (color & 255) + ", " + opacity + ")" : "#" + ("000000" + color.toString(16)).slice(-6);
     }
 
     /**
@@ -452,12 +569,12 @@ namespace ShadowLines {
         canvas.height = LABEL_PIXELS;
         // a new size clears the context's state
         context.font = font;
-        context.fillStyle = "rgba(20, 26, 36, 0.88)";
+        context.fillStyle = css(ShadowLinesModel.PLATE_COLOR, 0.88);
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.strokeStyle = "#" + ("000000" + color.toString(16)).slice(-6);
+        context.strokeStyle = css(color, 1);
         context.lineWidth = 4;
         context.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
-        context.fillStyle = "#f2f4f8";
+        context.fillStyle = css(ShadowLinesModel.TEXT_COLOR, 1);
         context.textBaseline = "middle";
         context.fillText(text, LABEL_PADDING, canvas.height / 2 + 1);
         const texture = new Three.Texture(canvas);
@@ -466,18 +583,47 @@ namespace ShadowLines {
         return {texture: texture, aspect: canvas.width / canvas.height};
     }
 
+    /** Returns whether <code>group</code> is a furniture group that holds <code>piece</code>, at any depth. */
+    export function contains(group: object, piece: HomeDoorOrWindow): boolean {
+        return group instanceof HomeFurnitureGroup && group.getAllFurniture().indexOf(piece) >= 0;
+    }
+
+    /** Returns the wall of <code>items</code> that holds the window <code>piece</code>: the nearest whose axis passes within half its thickness (and 3 cm) of the piece's centre, on its level; null for none. */
+    export function wallOf(piece: HomeDoorOrWindow, items: (object | null)[]): Wall | null {
+        let found: Wall | null = null;
+        let best = Infinity;
+        for (const item of items) {
+            if (item instanceof Wall && item.getLevel() === piece.getLevel()) {
+                const dx = item.getXEnd() - item.getXStart();
+                const dy = item.getYEnd() - item.getYStart();
+                const along = dx * dx + dy * dy > 0 ? Math.max(0, Math.min(1, ((piece.getX() - item.getXStart()) * dx + (piece.getY() - item.getYStart()) * dy) / (dx * dx + dy * dy))) : 0;
+                const distance = Math.sqrt(Math.pow(piece.getX() - (item.getXStart() + dx * along), 2) + Math.pow(piece.getY() - (item.getYStart() + dy * along), 2));
+                if (distance <= item.getThickness() / 2 + 3 && distance < best) {
+                    best = distance;
+                    found = item;
+                }
+            }
+        }
+        return found;
+    }
+
     /**
-     * Returns <code>frame</code> cut to the part of its glass that is seen through the wall's opening: the walls (alone: a tree or a piece of furniture in front of the window does not
-     * make the opening smaller) are cast against along the window's outward normal, from the glass's middle outward to each of its four edges, and the last clear place is found to
-     * {@link ShadowLinesModel.TOLERANCE}. The model's frame hides the wall beyond its opening, but the wall's hole can be narrower than the glass (the catalogue's window: 98 cm
-     * of 113); without the cut the glass's edges would read as shaded by the wall. A frame with no opening at its middle (a window not set in a wall) is returned as it is.
+     * Returns <code>frame</code> cut to the part of its glass that is seen through the opening of the window's own wall (the wall that holds the piece's centre: a parapet or a wall of
+     * another room in front of the window does not make the opening smaller, and a tree or a piece of furniture neither): that wall is cast against along the window's outward normal, from
+     * the glass's middle outward to each of its four edges, as far as the wall is thick and a few cm more, and the last clear place is found to {@link ShadowLinesModel.TOLERANCE}. The
+     * model's frame hides the wall beyond its opening, but the wall's hole can be narrower than the glass (the catalogue's window: 98 cm of 113); without the cut the glass's edges would
+     * read as shaded by the wall. A frame with no wall of its own, or with no opening at its middle (a window not set in a wall), is returned as it is.
      */
     export function openingOf(frame: Frame, casters: Caster[]): Frame {
-        const walls = casters.filter((caster: Caster): boolean => caster.entry.item instanceof Wall && caster.entry.item.getLevel() === frame.piece.getLevel());
+        const own = wallOf(frame.piece, casters.map((caster: Caster): object | null => caster.entry.item));
+        if (own == null) {
+            return frame;
+        }
+        const walls = casters.filter((caster: Caster): boolean => caster.entry.item === own);
         const normal = [frame.front[0] * frame.side, frame.front[1] * frame.side];
         const raycaster = new Three.Raycaster();
         raycaster.near = 0.01;
-        raycaster.far = OPENING_REACH;
+        raycaster.far = own.getThickness() + OPENING_MARGIN;
         const direction = new Three.Vector3(normal[0], 0, normal[1]);
         const origin = new Three.Vector3();
         const hits: ThreeTypes.Intersection[] = [];
@@ -561,8 +707,9 @@ namespace ShadowLines {
     }
 
     /**
-     * Gives the materials of the casters the side the sun's shadow camera draws them by (their shadow side: Three.js's shadowSide, else the opposite of the side drawn), so that a ray stops
-     * at the same faces the shadow map does, and returns what puts them back.
+     * Gives the materials of the casters the side that makes a ray toward the sun stop at the faces the sun's shadow camera draws. That camera looks from the sun, the rays go to it: a
+     * material with no shadow side of its own is drawn by the shadow map by the opposite of its side (Three.js), which for a ray from the scene is the side it already has (its front
+     * faces the scene); a shadow side that is set is drawn as it says, so a ray takes the opposite of it; a double side stays double. Returns what puts the sides back.
      */
     export function shadowSides(casters: Caster[]): () => void {
         const saved: {material: ThreeTypes.Material; side: ThreeTypes.Side}[] = [];
@@ -573,8 +720,9 @@ namespace ShadowLines {
                 if (seen[material.id] !== true) {
                     seen[material.id] = true;
                     saved.push({material: material, side: material.side});
-                    const opposite = material.side === Three.FrontSide ? Three.BackSide : material.side === Three.BackSide ? Three.FrontSide : Three.DoubleSide;
-                    material.side = material.shadowSide != null ? material.shadowSide : opposite;
+                    if (material.shadowSide != null) {
+                        material.side = material.shadowSide === Three.FrontSide ? Three.BackSide : material.shadowSide === Three.BackSide ? Three.FrontSide : Three.DoubleSide;
+                    }
                 }
             }
         }

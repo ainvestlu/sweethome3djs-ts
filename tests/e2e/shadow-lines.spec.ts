@@ -212,6 +212,44 @@ test('the lines agree with the shadow the view renders at the same instant, with
   }
 });
 
+test('a room ceiling is an overhang: a terrace drawn as a room (its ceiling shown, one-sided, facing down) shades the glass as the formula says and as the view renders it, within 2 cm', async () => {
+  await reset(page);
+  await setSkyClock(page, '2026-06-21T12:00', LUX);
+  await build(page, windowScript(300, 400, Math.PI));
+  const before = await lines();
+  await page.evaluate(`(() => {
+    const home = window.application.getHomes()[0];
+    const win = home.getFurniture()[0];
+    const plane = win.getY() + Math.cos(win.getAngle()) * ${before.glass.depth};
+    win.setY(win.getY() + 405.05 - plane);
+  })()`);
+  await build(page, `
+    const board = new HomePieceOfFurniture(pieces.find((p) => p.getName() === 'Box'));
+    board.setWidth(500); board.setDepth(2); board.setHeight(300); board.setWidthInPlan(500); board.setDepthInPlan(2); board.setHeightInPlan(300);
+    board.setX(300); board.setY(404.05); board.setElevation(0); board.setColor(0xFFFFFF);
+    home.addPieceOfFurniture(board);
+    home.setSelectedLevel(level(0));
+    const terrace = new Room([[-200, 405.05], [1000, 405.05], [1000, 503.05], [-200, 503.05]]);
+    terrace.setFloorColor(0xFFFFFF); terrace.setCeilingVisible(true);
+    home.addRoom(terrace);
+    // the house's room on the other side of the wall: rooms on both sides, the geometry decides (here the back, the south, is outside)
+    const inside = new Room([[-200, 5], [1000, 5], [1000, 395], [-200, 395]]);
+    inside.setFloorColor(0xFFFFFF); inside.setCeilingVisible(false);
+    home.addRoom(inside);`);
+  const result = await lines();
+  // the ceiling of Level 0 is 250 cm up, 50 over the head: the summer edge is 250 - 98 tan(63.84) = 49.1, the winter edge 250 - 29.9 is over the head
+  const [summer, winter] = result.seasons;
+  const expected = 250 - 98 * TAN(summer.profile ?? 0);
+  note('terrace ceiling: summer line, mean (expected ' + expected.toFixed(2) + ')', mean(summer.heights).toFixed(2));
+  for (const h of summer.heights) within(h, expected - result.glass.bottom, 'the summer line under the ceiling');
+  expect(winter.share, 'the winter sun passes under a ceiling 50 cm over the head').toBe(0);
+  const line = result.glass.bottom + summer.heights[Math.floor(summer.heights.length / 2)];
+  await setSkyClock(page, '2026-06-21T13:37:18', LUX);
+  const rendered = await renderedEdge(400, 405.05, line);
+  note('terrace ceiling: rendered edge (line ' + line.toFixed(2) + ')', rendered.toFixed(2));
+  within(rendered, line, 'the rendered edge against the line under the room ceiling');
+});
+
 test('the switch: off, nothing is built; on, a group of ribbons and labels is in the scene; off again, it is gone and the scene is as it was', async () => {
   await reset(page);
   // the earlier tests left it on: a home is off until asked (tests/unit/page/HomeLighting.test.mjs), this one starts as a home that was never asked

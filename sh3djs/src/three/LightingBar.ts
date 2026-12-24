@@ -302,10 +302,11 @@ class LightingBar {
         const selected = this.home.getSelectedItems();
         let rows: string[] = [];
         if (lines != null && selected.length === 1 && this.menu.hidden && this.location.panel.hidden) {
-            const item = selected[0];
-            const result = lines.getResults().filter((entry: ShadowLines.WindowResult): boolean => entry.piece === item)[0];
+            // the piece itself, or the window of the selected group
+            const results = lines.getResults();
+            const result = results.filter((entry: ShadowLines.WindowResult): boolean => entry.piece === selected[0] || ShadowLines.contains(selected[0], entry.piece))[0];
             if (result !== undefined) {
-                rows = result.seasons.map((season: ShadowLines.SeasonResult): string => season.detail).concat([ShadowLinesModel.textsOf(this.language).note]);
+                rows = result.notes.concat(result.seasons.map((season: ShadowLines.SeasonResult): string => season.detail), [ShadowLinesModel.textsOf(this.language).note]);
             }
         }
         const key = rows.join("\n");

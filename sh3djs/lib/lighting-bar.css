@@ -313,6 +313,8 @@
 .lighting-bar-location-panel {
   display: grid;
   row-gap: 8px;
+  max-height: min(60vh, calc(100vh - 160px));
+  overflow-y: auto;
 }
 
 .lighting-bar-location-panel[hidden] {
