@@ -4220,8 +4220,13 @@ an R becomes a template with `data-name` slots filled through `textContent`. Cal
 - `SweetHome3DJSApplication.js`, all of them R: `:73`, `:135`, `:399`, `:508`, `:573` (a localized message in the task dialogs); `:186`, `:427` (the save error text, `status + "<br>" + error`);
   `:535`, `:598` (the open or save error, with `ComputerFiles.escapeHtml` on the name and the error: the only escaping in the page); `:464` and `:640` (the overwrite and the
   delete question, with the home name inside the localized message); `:297` S (the open dialog's list, filled later: Task 7 removes it, P6-E).
-- `toolkit.js`: `JSComponent` writes the string it gets with `innerHTML` (`:44`) after `buildHtmlFromTemplate` (`:101`, `@{Class.key}` substitution), and `JSDialog` appends its buttons
-  the same way; Task 9 and Task 10 convert it. Its other HTML strings (`JSWizardDialog`, `JSImageResizingDialog`, `JSPopupMenu`, `JSSpinner`, `JSComboBox`, `JSTreeTable`) are Task 10's.
+- `toolkit.js` (Tasks 9 and 10 convert it), every place it makes HTML from a string:
+  - `:44` `JSComponent` writes the string it gets with `innerHTML` after `buildHtmlFromTemplate` (`:101`, `@{Class.key}` substitution): R by its callers (the list above); an element given as the template is read through its `innerHTML` (`:41`).
+  - `:267` `JSDialog` passes its template to `JSComponent` (as the callers above); `:368-379` the dialog skeleton (title, close button, body, buttons) S; `:314-318` the OK/Cancel or Close buttons S.
+  - `:498` `JSWizardDialog` S (`<div class="wizard">` with `stepIcon` and `stepView`); `:605-612` its buttons S (localized labels).
+  - `:698` `JSImageResizingDialog` R: `"<div>" + substituteWithLocale(message).replace("<br>", " ") + "</div>"`, and `:733` its three buttons R (the localized button messages are concatenated into the markup).
+  - `:762` `JSPopupMenu` S (`""`, items built with `createElement`/`textContent`; `:962` writes the check mark or `&nbsp;` with `innerHTML`, S).
+  - `:1512` `JSSpinner`, `:1921` `JSComboBox`, `:2144` `JSTreeTable` take an element (`useElementAsRootHTMLElement`): no HTML string; `:632`, `:643`, `:1062`, `:2087` set `innerHTML = ""` (a clear).
 - A label that holds Swing's `<html>` reaches `buildHtmlFromTemplate` through the localized strings of every call above whose text is `@{...}` or a `getLocalizedString` result:
   that is what `SwingHtml` (section 4) is for.
 
@@ -4250,24 +4255,33 @@ an R becomes a template with `data-name` slots filled through `textContent`. Cal
   **15** (photo and video views of `JSViewFactory` are empty stubs) stays plan 7's.
 - Plan 7's: 15, 33, 34, 40, 74, 83, 106, 107, 109, 116, 117 (P6-L).
 
-**4. The Swing tags in the localization values** (the allowlist of `SwingHtml`; the 22 files `sh3djs/resources/localization*.json`, 19 languages carry the markup). Counted over every value:
+**4. The Swing tags in the localization values** (the allowlist of `SwingHtml`; the 22 files `sh3djs/resources/localization*.json`, 19 of them carry markup).
+Counted by a script over every string value, **opening tags only** (a closing tag is not counted; `<br>` has none), total and number of files:
 
-| Tag | Uses | Attributes found |
-|---|---|---|
-| `br` 2382, `html` 1116 (the wrapper: stripped), `b` 993, `i` 692 | | none |
-| `font` | 318 | `size="-2"` (226), `face="sans-serif"` (4) |
-| `p` | 256 | none, `class="downloadPage"`, `class="releaseDateAndSize"`, `class="about-third-party-licenses"` |
-| `li` 177, `ul` 73, `ol` 2 | | none |
-| `td` 152, `tr` 79, `table` 38 | | `valign`, `align`, `rowspan` |
-| `a` | 142 | `href="%1$s"`, and four `href="https://..." target="_blank"` (the About message, 4 languages) |
-| `style` | 114 | `type="text/css"` (a CSS block inside an `<html>` label: its content must be dropped, not shown as text) |
-| `h2` 72, `h1` 38, `h3` 4 | | `class="update"`, `class="title"` |
-| `center` | 38 | none |
-| `img` | 19 | `src="%s"` (the wall orientation label's two arrows) |
-| `span` | 16 | `class="about-title"` (4 languages) |
-| `hr` | 1 | `width="25%"` |
+| Tag | Opening tags | Files | Attributes found (count) |
+|---|---|---|---|
+| `br` | 2382 | 19 | none |
+| `html` (the wrapper: stripped) | 1083 | 19 | none |
+| `b` | 504 | 19 | none |
+| `i` | 347 | 19 | none |
+| `font` | 234 | 19 | `size="-2"` (226), `size="-1"` (4), `face="sans-serif"` (4) |
+| `p` | 165 | 19 | none, `class="releaseDateAndSize"` (38), `class="downloadPage"` (19), `class="about-third-party-licenses"` (4), `class="about-support"` (4) |
+| `li` | 89 | 19 | none |
+| `td` | 76 | 19 | `valign="top" align="right"`, `valign="middle" rowspan="2"`, `valign="bottom" align="right"`, `rowspan="2"` (19 each) |
+| `a` | 71 | 19 | `href="%1$s"` (19, `HomeController.downloadUpdateMessage`); `href="https://..." target="_blank"` (52: 13 links in `HomePane.about.message`, in 4 languages; `http:` once, for the SAX link) |
+| `style` | 57 | 19 | `type="text/css"` (a CSS block inside an `<html>` label: its content must be dropped, not shown as text) |
+| `h2` | 38 | 19 | `class="update"` |
+| `tr` | 38 | 19 | none |
+| `ul` | 36 | 19 | none |
+| `center` | 21 | 17 | none |
+| `h1` | 19 | 19 | `class="title"` |
+| `table` | 19 | 19 | none |
+| `img` | 19 | 19 | `src="%s"` (the wall orientation label) |
+| `span` | 8 | 4 | `class="about-title"` (4), `class="about-license"` (4) |
+| `hr` | 1 | 1 | `width="25%"/` |
+| `ol` | 1 | 1 | none |
 
-No `&...;` entity occurs in any value. Suggested allowlist: `br, b, i, p, ul, ol, li, h1, h2, h3, center, hr, table, tr, td, span, font, a, img`; `html` is the wrapper (dropped, children kept);
+Other tags (`h3`, `body`, ...) occur in no value (`h3` appears only as a stray closing `</h3>` after an `<h2 class="update">` in the `HomeController.libraryUpdateMessage` of four files (`de`, `it`, `zh_CN`, `zh_TW`): a closing tag that matches no open one is ignored). No `&...;` entity occurs in any value. Suggested allowlist: `br, b, i, p, ul, ol, li, h1, h2, center, hr, table, tr, td, span, font, a, img`; `html` is the wrapper (dropped, children kept);
 `style` is dropped with its text; every other unknown tag loses its tag and keeps its text. Attributes: keep only `class` (as a class name), `colspan`/`rowspan`, `valign`/`align`;
 `a` keeps `href` only when it is `http:` or `https:` and gets `target="_blank"` with `rel="noopener noreferrer"`; `img` keeps `src` only when its value resolves on the page's own origin (the `%s` is
 filled by the caller); `font size` becomes a class (no `style`); an `on*` attribute never survives.

@@ -14,7 +14,7 @@
 //                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
 //                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write and writeln,
 //                                                     DOMParser, createContextualFragment, setHTMLUnsafe, srcdoc, a write of .style (not `this.style`, a class's own field) or .style.cssText (P6-T1);
-//                                                     and the page's dev/*.html: no style attribute, on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
+//                                                     and the page's dev/*.html: no style, srcdoc or on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -130,6 +130,7 @@ export function pageBanProblems(root, files) {
         if (ts.isPropertyAccessExpression(callee) && callee.name.text === 'setAttribute' && n.arguments.length > 0 && ts.isStringLiteralLike(n.arguments[0])) {
           const attribute = n.arguments[0].text.toLowerCase();
           if (attribute === 'style') add(n, 'setAttribute("style") (use a CSS class)');
+          else if (attribute === 'srcdoc') add(n, 'setAttribute("srcdoc") (it is HTML text a frame parses)');
           else if (attribute.startsWith('on')) add(n, `setAttribute("${attribute}") (an inline handler: use addEventListener)`);
         }
       }
@@ -411,6 +412,7 @@ export function pageHtmlProblems(root) {
       const attrs = [...m[2].matchAll(ATTR)].map((a) => ({ name: a[1].toLowerCase(), value: a[2] ?? a[3] ?? a[4] ?? '' }));
       for (const a of attrs) {
         if (a.name === 'style') add(m.index, 'style attribute (use a CSS class)');
+        else if (a.name === 'srcdoc') add(m.index, 'srcdoc attribute (it is HTML text a frame parses)');
         else if (a.name.startsWith('on')) add(m.index, `${a.name} attribute (an inline handler: use addEventListener)`);
         // eslint-disable-next-line no-control-regex
         if (/^[\s\u0000-\u001f]*javascript:/i.test(a.value) && a.name !== 'value') add(m.index, `javascript: URL in ${a.name}`);

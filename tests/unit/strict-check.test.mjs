@@ -574,6 +574,7 @@ test('pageBanProblems refuses the HTML parsers and style writes (P6-T1)', () => 
     'el.style = "x";': /:2: a write of \.style /,
     'el.style.cssText = "x";': /:2: a write of \.style\.cssText /,
     'document.writeln(s);': /:2: document\.writeln\(\)/,
+    'frame.setAttribute("srcdoc", s);': /:2: setAttribute\("srcdoc"\)/,
   };
   for (const [code, expected] of Object.entries(bans)) {
     const { root } = tree({ [PAGE]: `var ok = 1;\n${code}\n` });
@@ -592,6 +593,8 @@ test('pageHtmlProblems refuses inline code in a page (P6-T1)', () => {
     '<p style="color: red">x</p>': /dev\/page\.html:2: style attribute/,
     '<button onclick="go()">x</button>': /dev\/page\.html:2: onclick attribute/,
     '<script>go();</script>': /dev\/page\.html:2: inline <script>/,
+    '<iframe srcdoc="<script>go()</script>"></iframe>': /dev\/page\.html:2: srcdoc attribute/,
+    '<template id="t"><iframe SRCDOC=x></iframe></template>': /dev\/page\.html:2: srcdoc attribute/,
     '<a href="javascript:go()">x</a>': /dev\/page\.html:2: javascript: URL/,
     '<template id="t"><p STYLE=\'x\'></p></template>': /dev\/page\.html:2: style attribute/,
     '<template id="t"><i onmouseover=go()></i></template>': /dev\/page\.html:2: onmouseover attribute/,
