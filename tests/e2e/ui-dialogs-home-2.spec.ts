@@ -45,10 +45,10 @@ const visitorX = (): Promise<number> => page.evaluate(() => Reflect.get(window, 
 
 /**
  * Defect D1 (docs/UI-INVENTORY.md, "Defects found"), fixed in Weatherglass task 2: the About text used to carry an inline style attribute that the page's own policy blocks. Opening it now adds
- * no browser event, no console error and no policy report, and its title ("Sweet Home 3D") is bold through the stylesheet.
+ * no browser event, no console error and no policy report, and its title ("sweethome3djs-ts", the fork's name since the credits of 2026-12-24) is bold through the stylesheet.
  */
 async function expectAboutWithoutViolations(dialog: Dialog, before: { events: number; errors: number }): Promise<void> {
-  await expect(dialog.getByText('Sweet Home 3D', { exact: true }), 'the About title is bold').toHaveCSS('font-weight', '700');
+  await expect(dialog.getByText('sweethome3djs-ts', { exact: true }), 'the About title is bold').toHaveCSS('font-weight', '700');
   expect(guards.cspViolations, 'a policy event of the About text').toHaveLength(before.events);
   expect(guards.consoleErrors, 'a console error of the About text').toHaveLength(before.errors);
   expect(await takeCspReports(), 'a policy report of the About text').toEqual([]);
@@ -107,14 +107,17 @@ test('About fields', async () => {
   await toolbarButton(page, 'View from a top point of view').click();
   const before = await aboutBaseline();
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
-  const dialog = dialogByTitle(page, 'About Sweet Home 3D');
+  const dialog = dialogByTitle(page, 'About sweethome3djs-ts');
   await expect(dialog).toBeVisible();
   const close = closeButton(dialog);
   await expectShown(close, 'the close button');
   await expect(close).toHaveText('\u00d7');
-  await expectTexts(dialog, ['Sweet Home 3D']);
+  // the fork says it is one, who made what it is built on, and that upstream does not support it (the credits, 2026-12-24)
+  await expectTexts(dialog, ['sweethome3djs-ts']);
   await expectAboutWithoutViolations(dialog, before);
-  await expectShown(dialog.getByText('Version 7.5.2 JS'), 'the version');
+  await expectShown(dialog.getByText('An unofficial fork of Sweet Home 3D 7.5.2 JS'), 'the fork line with the version');
+  await expectShown(dialog.getByText(/Emmanuel Puybaret/), 'the upstream author');
+  await expectShown(dialog.getByText(/not made or supported by the Sweet Home 3D team/), 'the support notice');
   await expectShown(dialog.getByText('Distributed under'), 'the licence line');
   // the logo
   const logo = dialogImage(dialog);
@@ -122,8 +125,9 @@ test('About fields', async () => {
   expect(await logo.evaluate((image) => image instanceof HTMLImageElement && image.naturalWidth > 0), 'the logo loaded').toBe(true);
   // every link, each with its address
   const links: readonly (readonly [text: string, address: RegExp])[] = [
+    ['Sweet Home 3D', /sweethome3d\.com/], ['Three.js', /threejs\.org/], ['Poly Haven', /polyhaven\.com/], ["NOAA's solar calculator", /noaa\.gov/],
     ['JSZip', /jszip/], ['glMatrix', /glmatrix/i], ['big.js', /big/], ['jsXmlSaxParser', /./], ['Batik', /batik/], ['OpenJDK', /openjdk/], ['3D models', /./], ['textures', /./],
-    ['http://www.sweethome3d.com/', /sweethome3d\.com/], ['info@sweethome3d.com', /^mailto:/], ['GNU General Public License', /gnu\.org|gpl/i],
+    ['github.com/ainvestlu/sweethome3djs-ts', /^https:\/\/github\.com\/ainvestlu\/sweethome3djs-ts$/], ['GNU General Public License', /gnu\.org|gpl/i],
   ];
   await expect(dialog.getByRole('link')).toHaveCount(links.length);
   for (const [text, address] of links) {
@@ -141,7 +145,7 @@ test('About fields', async () => {
   // the close "x" closes it as well
   const beforeAgain = await aboutBaseline();
   await toolbarButton(page, 'Display information about Sweet Home 3D').click();
-  const again = dialogByTitle(page, 'About Sweet Home 3D');
+  const again = dialogByTitle(page, 'About sweethome3djs-ts');
   await expect(again).toBeVisible();
   await expectAboutWithoutViolations(again, beforeAgain);
   await closeWithX(again);
