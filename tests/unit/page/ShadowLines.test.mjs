@@ -506,8 +506,15 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   const south = [[-400, 4], [400, 4], [400, 400], [-400, 400]];
   const north = [[-400, -400], [400, -400], [400, -4], [-400, -4]];
   /** The window turned PI (front to the north, back to the south): `boxes` are casters (z is the plan's y), `rooms` rooms, `thickness` a wall of that thickness holding it. */
-  const sideOf = (boxes, rooms = [], thickness = null, angle = Math.PI) => {
+  const sideOf = (boxes, rooms = [], thickness = null, angle = Math.PI, glasses = []) => {
     const { lines, home, scene, entries } = formula({ overhang: false, angle });
+    for (const [min, max] of glasses) {
+      const other = windowAt(home, 0, -240, Math.PI);
+      const pane = boxMesh(min, max, { cast: false, transparent: true });
+      pane.material.side = Three.FrontSide;
+      scene.add(pane);
+      entries.push({ mesh: pane, item: other });
+    }
     for (const [min, max] of boxes) {
       const mesh = boxMesh(min, max);
       scene.add(mesh);
@@ -550,12 +557,32 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   const neighbour = [...container(-600, 0).slice(0, 3), ...container(-600, 0).slice(4), [[-600, 0, 200], [600, 250, 210]]];
   assert.equal(sideOf(neighbour), -1, 'a wall 2 m away across the way (angle PI)');
   assert.equal(sideOf(neighbour, [], null, 0), 1, 'and the front turned to it (angle 0)');
+  // the owner's way of drawing: the house's ceiling hidden to look in, the patio room with the default ceiling: the walls decide (patio, neighbour wall, both angles)
+  for (const [angle, outside] of [[Math.PI, -1], [0, 1]]) {
+    const hiddenHouse = [(() => { const r = room(north); r.setCeilingVisible(false); return r; })(), room(south)];
+    assert.equal(sideOf(patio, hiddenHouse, null, angle), outside, `patio, house ceiling hidden, angle ${angle}`);
+    assert.equal(sideOf(neighbour, hiddenHouse, null, angle), outside, `neighbour wall, house ceiling hidden, angle ${angle}`);
+  }
+  // a container 240 cm deep (the far wall at 240) with a window of 200 or 400 cm in the far wall, and a wing: the glass of that window stops the rays, the inside is not open
+  for (const [gap, wing] of [[100, false], [200, false], [100, true], [200, true]]) {
+    const far = [[[-300, 0, -240], [-gap, 250, -230]], [[gap, 0, -240], [300, 250, -230]], [[-gap, 0, -240], [gap, 100, -230]], [[-gap, 200, -240], [gap, 250, -230]]];
+    const shell = [[[-300, 0, -240], [-290, 250, 0]], [[290, 0, -240], [300, 250, 0]], [[-300, 250, -240], [300, 260, 0]], ...far, ...(wing ? [[[300, 0, 0], [600, 250, 240]], [[-600, 0, 0], [-300, 250, 240]]] : [])];
+    const glass = [[[-gap, 100, -236], [gap, 200, -235]]];
+    for (const [angle, outside] of [[Math.PI, -1], [0, 1]]) {
+      assert.equal(sideOf(shell, [], null, angle, glass), outside, `container 240, window ${gap * 2}, wing ${wing}, angle ${angle}`);
+      assert.equal(sideOf(shell, [(() => { const r = room(north); r.setCeilingVisible(false); return r; })(), room(south)], null, angle, glass), outside, `... and rooms, angle ${angle}`);
+    }
+  }
   // rooms on both sides: the one with a displayed ceiling is the inside whatever the geometry says
   const noCeiling = (points) => { const r = room(points); r.setCeilingVisible(false); return r; };
   assert.equal(sideOf(patio, [room(north), noCeiling(south)]), -1, 'a house room with a ceiling and a terrace without');
   assert.equal(sideOf(patio, [room(north), noCeiling(south)], null, 0), 1);
-  assert.equal(sideOf([northHouse], [noCeiling(north), room(south)]), 1, 'the room to the south has the ceiling: it is the inside, over the geometry (a house to the north)');
+  assert.equal(sideOf([northHouse], [noCeiling(north), room(south)]), -1, 'the walls come before the ceilings: the house to the north is the inside though its ceiling is hidden');
   assert.equal(sideOf([northHouse], [room(north), room(south)]), -1, 'both with a ceiling: the fan');
+  // walled in on both sides as much (400 and 450 cm walls, 800 wide), the room with a displayed ceiling is the inside
+  const alike = [[[-400, 0, -405], [400, 250, -400]], [[-400, 0, 450], [400, 250, 455]]];
+  assert.equal(sideOf(alike, [noCeiling(north), room(south)]), 1, 'the south room has the ceiling: the inside, the front (north) is outside');
+  assert.equal(sideOf(alike, [room(north), noCeiling(south)]), -1);
   // 400 cm to one wall and 450 to the other are alike (the back); 400 and 700: the farther side is the outside
   assert.equal(sideOf([[[-400, 0, -405], [400, 250, -400]], [[-400, 0, 450], [400, 250, 455]]]), -1, 'alike: the back');
   assert.equal(sideOf([[[-400, 0, -705], [400, 250, -700]], [[-400, 0, 400], [400, 250, 405]]]), 1, '1.75 times farther to the north than to the south: the north is the outside');

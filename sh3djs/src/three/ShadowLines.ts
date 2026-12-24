@@ -206,7 +206,13 @@ class ShadowLines {
         if (piece.getPitch() !== 0 || piece.getRoll() !== 0) {
             return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted], manual: false};
         }
-        const frame = this.frameOf(piece, meshes, job.casters);
+        const foreign: ThreeTypes.Mesh[] = [];
+        for (const id of Object.keys(job.glass)) {
+            if (id !== piece.getId()) {
+                foreign.push(...job.glass[id]);
+            }
+        }
+        const frame = this.frameOf(piece, meshes, job.casters, foreign);
         return frame != null ? this.windowResult(piece, ShadowLines.openingOf(frame, job.casters), job.instants, job.casters) : null;
     }
 
@@ -231,7 +237,7 @@ class ShadowLines {
      * toward its front), the glass's extent along the width, its height range and the depth of the plane of its outer face, in cm; the outward side (+1 front, -1 back) is the one that leaves the rooms of
      * the level, else the back; null when the meshes hold no vertex.
      */
-    private frameOf(piece: HomeDoorOrWindow, meshes: ThreeTypes.Mesh[], casters: ShadowLines.Caster[]): ShadowLines.Frame | null {
+    private frameOf(piece: HomeDoorOrWindow, meshes: ThreeTypes.Mesh[], casters: ShadowLines.Caster[], foreign: ThreeTypes.Mesh[]): ShadowLines.Frame | null {
         const angle = piece.getAngle();
         const right = [Math.cos(angle), Math.sin(angle)];
         const front = [-Math.sin(angle), Math.cos(angle)];
@@ -254,7 +260,7 @@ class ShadowLines {
             return null;
         }
         const side = this.outwardSide(piece, right, front, [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2], casters,
-            [high[2] - ShadowLines.SIDE_BELOW_HEAD, (low[2] + high[2]) / 2, low[2] + ShadowLines.SIDE_ABOVE_SILL]);
+            [high[2] - ShadowLines.SIDE_BELOW_HEAD, (low[2] + high[2]) / 2, low[2] + ShadowLines.SIDE_ABOVE_SILL], foreign);
         // the plane of the glass's outer face: what a person looking at the window sees, and what an overhang's projection is measured from
         return {piece: piece, right: right, front: front, left: low[0], width: high[0] - low[0], depth: side > 0 ? high[1] : low[1], bottom: low[2], height: high[2] - low[2],
             side: side};
@@ -262,12 +268,13 @@ class ShadowLines {
 
     /**
      * Returns +1 when the window's front faces out of the house, -1 when its back does. The owner's choice (the home's property, "Outside is" in the detail) comes first. Then the rooms
-     * of the level: when exactly one side of the wall (looked at beyond the wall's thickness) is in a room, the other is the outside; when both are, the one with a displayed ceiling is
-     * the inside (a terrace has none), if only one has. Else the geometry: from three heights of the glass a fan of {@link ShadowLines.FAN} horizontal rays across +-60 degrees goes each
-     * way, with one ray tilted 30 degrees up, against the casters (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board);
-     * a ray escapes when it meets nothing within {@link ShadowLines.SIDE_REACH} cm. A side where at most a third of the horizontal rays escape is walled in; when exactly one is, it is the inside; when both are, the side where more rays (the tilted one included) escape is the outside. Otherwise the back is the outside.
+     * of the level: when exactly one side of the wall (looked at beyond the wall's thickness) is in a room, the other is the outside. Then the geometry: from three heights of the glass
+     * a fan of {@link ShadowLines.FAN} horizontal rays across +-60 degrees goes each way, with one ray tilted 30 degrees up, against the casters and the glass of the other windows
+     * (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board); a ray escapes when it meets nothing within
+     * {@link ShadowLines.SIDE_REACH} cm. A side where at most a third of the horizontal rays escape is walled in; when exactly one is, it is the inside. When both are, the side where more rays escape is the outside, and
+     * with as many on both the room with a displayed ceiling is the inside. Otherwise the back.
      */
-    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[]): number {
+    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[], foreign: ThreeTypes.Mesh[]): number {
         const chosen = ShadowLinesModel.outsideOf(this.home, piece.getId());
         if (chosen != null) {
             return chosen === "front" ? 1 : -1;
@@ -286,9 +293,6 @@ class ShadowLines {
         const behindRoom = roomAt(-1);
         if ((inFront == null) !== (behindRoom == null)) {
             return inFront != null ? -1 : 1;
-        }
-        if (inFront != null && behindRoom != null && inFront.isCeilingVisible() !== behindRoom.isCeilingVisible()) {
-            return inFront.isCeilingVisible() ? -1 : 1;
         }
         const raycaster = new Three.Raycaster();
         raycaster.near = ShadowLines.SIDE_NEAR;
@@ -318,6 +322,12 @@ class ShadowLines {
                     others[k].entry.mesh.raycast(raycaster, hits);
                     hit = hits.length > 0;
                 }
+                // the glass of the other windows stops the rays too (a container's inside would escape through the window of the opposite wall), seen from either face
+                for (let k = 0; k < foreign.length && !hit; k++) {
+                    hits.length = 0;
+                    foreign[k].raycast(raycaster, hits);
+                    hit = hits.length > 0;
+                }
                 if (!hit) {
                     count += ray[2] === 0 ? 1 : 0;
                     up += ray[2] === 0 ? 0 : 1;
@@ -325,16 +335,44 @@ class ShadowLines {
             }
             return [count, up];
         };
-        const ahead = escapes(1);
-        const behind = escapes(-1);
+        const sides: {material: ThreeTypes.Material; side: ThreeTypes.Side}[] = [];
+        for (const mesh of foreign) {
+            for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+                sides.push({material: material, side: material.side});
+                material.side = Three.DoubleSide;
+            }
+        }
+        let ahead: number[];
+        let behind: number[];
+        try {
+            ahead = escapes(1);
+            behind = escapes(-1);
+        } finally {
+            for (const saved of sides) {
+                saved.material.side = saved.side;
+            }
+        }
         // a side is walled in when at most a third of its horizontal rays escape; only a walled-in side can be the inside (a lone overhang or slat outside never turns the window round)
         const walledAhead = ahead[0] * 3 <= heights.length * ShadowLines.FAN;
         const walledBehind = behind[0] * 3 <= heights.length * ShadowLines.FAN;
         if (walledAhead !== walledBehind) {
             return walledAhead ? -1 : 1;
         }
-        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside
-        return walledAhead && ahead[0] + ahead[1] > behind[0] + behind[1] ? 1 : -1;
+        if (!walledAhead) {
+            // no wall tells them apart (no roof drawn, a lone window): the back; the owner's choice settles it
+            return -1;
+        }
+        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside; when they let out as many, the room
+        // with a displayed ceiling is the inside (a patio room keeps the default ceiling and the house's may be hidden, so the ceiling never comes before the walls and the rays)
+        const outAhead = ahead[0] + ahead[1];
+        const outBehind = behind[0] + behind[1];
+        if (outAhead !== outBehind) {
+            return outAhead > outBehind ? 1 : -1;
+        }
+        if (inFront != null && behindRoom != null && inFront.isCeilingVisible() !== behindRoom.isCeilingVisible()) {
+            return inFront.isCeilingVisible() ? -1 : 1;
+        }
+        return -1;
     }
 
     /** Returns the two seasons' lines of the window <code>piece</code> of glass <code>frame</code>, against <code>casters</code>. */

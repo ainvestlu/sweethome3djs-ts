@@ -232,9 +232,9 @@ test('a room ceiling is an overhang: a terrace drawn as a room (its ceiling show
     const terrace = new Room([[-200, 405.05], [1000, 405.05], [1000, 503.05], [-200, 503.05]]);
     terrace.setFloorColor(0xFFFFFF); terrace.setCeilingVisible(true);
     home.addRoom(terrace);
-    // the house's room on the other side of the wall: rooms on both sides with a ceiling each: the fan decides (nothing walled in, the back, the south, is outside)
+    // the house's room on the other side of the wall: rooms on both sides, the house's ceiling hidden as the owner draws it, the terrace's shown: no wall tells them apart, the back (the south) is outside
     const inside = new Room([[-200, 5], [1000, 5], [1000, 395], [-200, 395]]);
-    inside.setFloorColor(0xFFFFFF); inside.setCeilingVisible(true);
+    inside.setFloorColor(0xFFFFFF); inside.setCeilingVisible(false);
     home.addRoom(inside);`);
   const result = await lines();
   // the ceiling of Level 0 is 250 cm up, 50 over the head: the summer edge is 250 - 98 tan(63.84) = 49.1, the winter edge 250 - 29.9 is over the head
