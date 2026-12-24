@@ -1,12 +1,12 @@
 {
   "sh3djs/src/BackendSession.ts": {
     "lines": {
-      "covered": 253,
-      "total": 253
+      "covered": 257,
+      "total": 257
     },
     "branches": {
-      "covered": 76,
-      "total": 76
+      "covered": 77,
+      "total": 77
     },
     "functions": {
       "covered": 16,
@@ -67,8 +67,8 @@
   },
   "sh3djs/src/BackendTexts.ts": {
     "lines": {
-      "covered": 175,
-      "total": 175
+      "covered": 177,
+      "total": 177
     },
     "branches": {
       "covered": 8,

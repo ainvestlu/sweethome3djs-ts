@@ -55,7 +55,7 @@ function rig(session_settings = settings()) {
     }
     time = end;
   };
-  return { page, session, sent, beacons, calls, advance, timers };
+  return { page, session, sent, beacons, calls, advance, timers, transport, listener };
 }
 
 test('start takes the lock with one POST carrying the CSRF header and no body', () => {
@@ -356,4 +356,41 @@ test('XHR_TRANSPORT.beacon is navigator.sendBeacon', () => {
   assert.equal(page.BackendSession.XHR_TRANSPORT.beacon('http://h/ok', form), true);
   assert.equal(page.BackendSession.XHR_TRANSPORT.beacon('http://h/no', form), false);
   assert.deepEqual(calls, [['http://h/ok', form], ['http://h/no', form]]);
+});
+
+/** A session whose transport answers at once, from the answers given in order. */
+function syncRig(answers, onCall = () => {}) {
+  const r = rig();
+  let n = 0;
+  r.transport_sent = 0;
+  r.transport.send = (method, url, body, headers, done) => { r.transport_sent++; done(answers[Math.min(n++, answers.length - 1)]); onCall(); };
+  return r;
+}
+
+test('with a transport that answers at once, a lost lock arms no timer and sends no more', () => {
+  for (const lost of [json(409, { holder: 'o', since: 's' }), { status: 401, contentType: 'text/html', text: '' }]) {
+    const r = syncRig([json(200, {}), lost]);
+    r.session.start();
+    assert.equal(r.timers.size, 1);
+    r.session.noteInput();
+    r.advance(10);
+    assert.equal(r.transport_sent, 2);
+    assert.equal(r.timers.size, 0, 'no timer is armed after the loss');
+    r.session.noteInput();
+    r.advance(100);
+    assert.equal(r.transport_sent, 2);
+  }
+});
+
+test('stop called from a listener at once leaves no timer armed', () => {
+  const r = syncRig([json(200, {}), json(409, {})]);
+  r.listener.lockLost = () => r.session.stop();
+  r.session.start();
+  r.session.noteInput();
+  r.advance(10);
+  r.session.stop();
+  assert.equal(r.timers.size, 0);
+  r.session.noteInput();
+  r.advance(100);
+  assert.equal(r.transport_sent, 2);
 });
