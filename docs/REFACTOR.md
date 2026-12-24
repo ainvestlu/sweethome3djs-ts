@@ -4187,6 +4187,112 @@ Plan: `docs/superpowers/plans/2026-12-23-weatherglass.md` (Tasks 1 to 3); spec: 
 - The lighting bar's focus indicator is a white box-shadow, not the amber ring: the plan froze the bar's look.
 - The 3D view's gray bottom border is recorded by the pixel specs; changing it means re-recording the pictures after the owner's look.
 
+## The page-code wave, plan 6
+
+Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the editor speak the backend contract (with a localhost mock in `dev/`), converts the toolkit
+(`toolkit.js`) and the small components built on it, and deletes `IncrementalHomeRecorder.js`. Task 1 is the survey and the widened bans below; the rulings of the plan
+(P6-A to P6-L) are in the plan.
+
+- **P6-T1-1, the base.** Plan 6 starts from `main` at 2baf434e; the commit that adds the plan is 78d70cf7 (`docs: the page-code wave, plan 6 ...`), and Task 1 is the first
+  commit on top of it. The survey below was measured at that tree.
+- **P6-T1-2, the owner's decision of 2026-12-24 about model import.** The spec's non-goal "Import of 3D models stays off" is superseded: the import wizard stays on and its uploads
+  go through the contract's resource endpoint. The spec carries the dated note (`docs/superpowers/specs/2026-12-12-editor-conversion-design.md`, "Non-goals").
+- **P6-T1-3, the bans are widened (P6-C).** `pageBanProblems` (`bin/lib/strict-check.mjs`) refuses in a page `.ts`: `new DOMParser()`, `createContextualFragment(...)`,
+  `setHTMLUnsafe(...)`, a write of `.srcdoc`, a write of `.style` (`el.style = "x"`, any assignment operator; `this.style`, a class's own field, is not an element's and is
+  allowed: `Font` and `Label3D` have one), a write of `.style.cssText`, and `document.writeln(...)` (with `document.write`, which it already refused). `el.style.display = ...` and
+  `el.style.setProperty("--x", v)` stay allowed. The new `pageHtmlProblems` reads `dev/*.html` under `--check`: no `style` attribute, no `on*` attribute, no `<script>` without
+  `src` (`type="application/json"` apart), no inline `<style>` and no `javascript:` URL, inside a `<template>` too. `dev/index.html` has none today (one JSON block, the
+  `editor-config`, and three `src` scripts; the ten dialog skeletons are `div.dialog-template` and become `<template>` in Task 3). The tests are in `tests/unit/strict-check.test.mjs`.
+
+### The survey (measured at 78d70cf7)
+
+**1. The HTML given to `JSComponent` and `JSDialog`** (file:line of the constructor call; S = static, R = built from runtime values). Task 3 turns every one into a page template;
+an R becomes a template with `data-name` slots filled through `textContent`. Calls with `document.getElementById("...-template")` already pass a page element: they are not listed.
+- `ColorButton.js:34` S (the `innerHTML` of the button, `:40`); `:146` S (colour chooser); `:332` S (dialog skeleton).
+- `HomePane.js:2962` R (`confirmSave`: the localized message with the home name inside it, closed with a `</font>` the message does not open); `:3014` R (`showAboutDialog`: the
+  localized message, the icon path from `ZIPTools.getScriptFolder()`); `:3151` S (`JSConfirmDeleteCamerasDialog`; its buttons at `:3174` are an `innerHTML` of a static
+  string); `:3185` R (`JSDeleteCamerasDialog`: one check box per stored camera, the camera's name inside the markup: a name `<img src=x onerror=...>` is the hostile case of Review Focus 2).
+  `HomePane.js:130` (the level selector's `innerHTML`) is Task 3's defect.
+- `JSViewFactory.js:108` S (background image wizard steps); `:783` R (furniture wizard steps: `MODEL_FILES_ACCEPT` is concatenated into an `accept` attribute); `:1822` S (texture
+  wizard steps); `:3819` S (`displayModelTransformationsView`); `:4004` S (`<div data-name='content'>`); `:6002` S (`BaseboardChoiceComponent`).
+- `ModelMaterialsComponent.js:33` S (`innerHTML` of the button at `:36`, with the localized label); `:109` S (materials dialog).
+- `TextureChoiceComponent.js:33` S (button `innerHTML`, `:36`); `:176` S (texture dialog).
+- `SweetHome3DJSApplication.js`, all of them R: `:73`, `:135`, `:399`, `:508`, `:573` (a localized message in the task dialogs); `:186`, `:427` (the save error text, `status + "<br>" + error`);
+  `:535`, `:598` (the open or save error, with `ComputerFiles.escapeHtml` on the name and the error: the only escaping in the page); `:464` and `:640` (the overwrite and the
+  delete question, with the home name inside the localized message); `:297` S (the open dialog's list, filled later: Task 7 removes it, P6-E).
+- `toolkit.js`: `JSComponent` writes the string it gets with `innerHTML` (`:44`) after `buildHtmlFromTemplate` (`:101`, `@{Class.key}` substitution), and `JSDialog` appends its buttons
+  the same way; Task 9 and Task 10 convert it. Its other HTML strings (`JSWizardDialog`, `JSImageResizingDialog`, `JSPopupMenu`, `JSSpinner`, `JSComboBox`, `JSTreeTable`) are Task 10's.
+- A label that holds Swing's `<html>` reaches `buildHtmlFromTemplate` through the localized strings of every call above whose text is `@{...}` or a `getLocalizedString` result:
+  that is what `SwingHtml` (section 4) is for.
+
+**2. Every `alert`, `confirm` and `prompt` of the page JavaScript** (the page `.ts` files have none: the bans refuse them), and the test that answers it
+(`tests/e2e/support/ui.ts` `watchNativeDialogs`/`expectNative`; the specs' own `page.on('dialog')` handlers feed `guards.dialogs`, which fails the test, so a dialog nobody expects is a failure):
+- `HomePane.js:2923` `showError` and `:2932` `showMessage` (`alert`): no test answers one.
+- `HomePane.js:3139` `showStoreCameraDialog` (`prompt`, a synchronous string): `ui-dialogs-home-4.spec.ts:43` (`expectNative(answer, ..., name)`), `vegetation.spec.ts:44`.
+- `JSViewFactory.js:202` and `:1932` (`alert` of the "image could not be read" label, in the background-image and texture wizards): no test answers one (carry item 33).
+- `SweetHome3DJSApplication.js` (the server controllers, removed or rewritten by Task 7): `:101`, `:278`, `:290`, `:353`, `:364`, `:484`, `:996` (`alert`), `:203`, `:370`, `:443` (`prompt`: the
+  home's name; `smoke.spec.ts:77`, `home-files.spec.ts:59`, `computer-files.spec.ts:69`, `ui-dialogs-home-5.spec.ts` "save asks for a name"), `:972` (`confirm` of the recovery,
+  `confirmRecoverHome`: no test today; Task 8 adds one). `:646` is the callback named `confirm`, not the browser's.
+  The tests that answer them are in P6-E's list: `ui-dialogs-home-5.spec.ts` ("open with no stored home says so", "save asks for a name", "overwrite asks", "open dialog and its
+  delete question", "save confirmation Save"), `smoke.spec.ts`, `home-files.spec.ts`, `baseline.spec.ts`; `computer-files.spec.ts` expects the alerts of the open-from-computer path
+  (`alertsExpected`).
+- `TextureChoiceComponent.js:102` `confirmDeleteSelectedCatalogTexture` (`confirm`, synchronous): `ui-dialogs-home-3.spec.ts:158` (dismiss) and `:164` (accept), "texture delete asks" (P6-D, Task 11).
+- Other specs (`import-furniture*.spec.ts`, `stub-fidelity.spec.ts`, `baseline.spec.ts`, `vegetation.spec.ts`) install a handler that only records an unexpected dialog.
+
+**3. Open carry items that name a file of the wave** (`## Next: carried from the viewcontroller wave`; plan 7's are named in the plan's last section):
+- Closed by P6-F with the deletion of `IncrementalHomeRecorder.js`: **12** (recorder keys, `:723`), **13** (the `__proto__` content property at `:733`), **95** (its blockers).
+- Task 7 (the PHP scripts are gone, no write by GET): **19** (the mock replaces `writeData.php`), **94** (`DirectHomeRecorder`'s delete by `GET`), the `listHomes.php` part of **122**.
+- Task 5: **97** (the save worker's replies cross) and **111** (a server home is read without the reader's content check; P6-I). Task 12: **110** (`ModelPreviewComponent.getImage`).
+- Task 10: Weatherglass's deferred minor "the spinner's invalid red is set inline by `toolkit.js`".
+- **25** names `SweetHome3DJSApplication.js`'s periodic save (the recovery manager): Task 8 moves `AutoRecoveryManager` out of that file; the speed numbers stay as measured.
+- **33** (the two image wizard views' error handling, `JSViewFactory.js:202` and `:1932`, the `alert`s above) names a file Task 3 edits: Task 3 keeps the behaviour, so it stays open (the `alert` there is
+  P6-D's to redo when `JSViewFactory.js` is converted, plan 7). **34** (`createImportedFurnitureWizardStepsView` returns null) is stale: the import wizard was built 2026-12-22; plan 7 closes it with `JSViewFactory.js`.
+  **15** (photo and video views of `JSViewFactory` are empty stubs) stays plan 7's.
+- Plan 7's: 15, 33, 34, 40, 74, 83, 106, 107, 109, 116, 117 (P6-L).
+
+**4. The Swing tags in the localization values** (the allowlist of `SwingHtml`; the 22 files `sh3djs/resources/localization*.json`, 19 languages carry the markup). Counted over every value:
+
+| Tag | Uses | Attributes found |
+|---|---|---|
+| `br` 2382, `html` 1116 (the wrapper: stripped), `b` 993, `i` 692 | | none |
+| `font` | 318 | `size="-2"` (226), `face="sans-serif"` (4) |
+| `p` | 256 | none, `class="downloadPage"`, `class="releaseDateAndSize"`, `class="about-third-party-licenses"` |
+| `li` 177, `ul` 73, `ol` 2 | | none |
+| `td` 152, `tr` 79, `table` 38 | | `valign`, `align`, `rowspan` |
+| `a` | 142 | `href="%1$s"`, and four `href="https://..." target="_blank"` (the About message, 4 languages) |
+| `style` | 114 | `type="text/css"` (a CSS block inside an `<html>` label: its content must be dropped, not shown as text) |
+| `h2` 72, `h1` 38, `h3` 4 | | `class="update"`, `class="title"` |
+| `center` | 38 | none |
+| `img` | 19 | `src="%s"` (the wall orientation label's two arrows) |
+| `span` | 16 | `class="about-title"` (4 languages) |
+| `hr` | 1 | `width="25%"` |
+
+No `&...;` entity occurs in any value. Suggested allowlist: `br, b, i, p, ul, ol, li, h1, h2, h3, center, hr, table, tr, td, span, font, a, img`; `html` is the wrapper (dropped, children kept);
+`style` is dropped with its text; every other unknown tag loses its tag and keeps its text. Attributes: keep only `class` (as a class name), `colspan`/`rowspan`, `valign`/`align`;
+`a` keeps `href` only when it is `http:` or `https:` and gets `target="_blank"` with `rel="noopener noreferrer"`; `img` keeps `src` only when its value resolves on the page's own origin (the `%s` is
+filled by the caller); `font size` becomes a class (no `style`); an `on*` attribute never survives.
+
+**5. The policy sources beyond `'self'`** (`bin/lib/dev-router.php:106`: `img-src 'self' data: blob:`, `connect-src 'self' blob:`; `worker-src 'self'`; `script-src` and `style-src` are `'self'` only):
+- `img-src data:`: `TextureManager.ts:236` (`"data:image;base64,"` for a texture) and `:305` (`canvas.toDataURL()`), `ModelLoader.ts:252` (a model's texture image from its bytes), `ImageTools.ts:77`
+  (the resized image), `PlanComponent.js:4083` (the plan's icon canvas), `three/HTMLCanvas3D.ts:414` (the 3D view's icon), `ImportedFurniture.ts:404` (a PNG given as a data URL).
+- `img-src blob:` and `connect-src blob:`: `URL.createObjectURL` of a file or a saved blob (`BlobURLContent.ts:43`, `IndexedDBURLContent.ts:134`, `LocalStorageURLContent.ts:91`,
+  `ComputerFiles.ts:304`, `SweetHome3DJSApplication.js:89,168,514`): an opened home, an imported texture or model and a download are read back by `XMLHttpRequest` (`connect-src`) or shown as an `<img>` (`img-src`).
+  The contract (P6-I) stores resources under their hash and serves them from the page's origin, but a file the person has just chosen is still a blob until it is saved: the allowances stay.
+
+**6. `skipLibCheck` for the `ui` project: yes.** An empty `ui` project that reads `ThreeTypes`/`Three` (through `three-global.d.ts`, as the `three` project does) without `skipLibCheck` fails with 35
+errors, all in `node_modules/@types/three` and its dependency `@types/webxr` (`Iterable`, `IterableIterator`, `Set`, `Symbol` do not exist at the ES5 library level the page is built at). So `tsconfig.ui.json`
+sets `"skipLibCheck": true` like `tsconfig.three.json` (T3-E: our own files are checked in full). Cost: none beyond T3-E's.
+
+**7. The order of conversion** (references between the 13 files, measured at 2baf434e):
+- `toolkit`, `ModelPreviewComponent`, `FurnitureCatalogListPanel` and `PlanComponent` name none of the others;
+- `ColorButton` and `TextureChoiceComponent` name `toolkit`; `FurnitureTablePanel` names `JSTreeTable`;
+- `ModelMaterialsComponent` names `ModelPreviewComponent`, `ColorButton` and `toolkit`;
+- `HomeComponent3D` names `PlanComponent`; `HomePane` names `HomeComponent3D` and `toolkit`;
+- `JSViewFactory` names all of them; `SweetHome3DJSApplication` names `HomePane`, `JSViewFactory` and `toolkit`.
+
+So plan 6 converts `toolkit` first, then `ColorButton`, `TextureChoiceComponent`, `ModelPreviewComponent`, then `ModelMaterialsComponent`, `FurnitureCatalogListPanel` and `FurnitureTablePanel`;
+plan 7 converts `PlanComponent`, `HomeComponent3D`, `HomePane`, `JSViewFactory`, `SweetHome3DJSApplication` in that order (each file's references already converted).
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { strictProblems, anyProblems, pageBanProblems, pageListProblems, projectProblems, idiomProblems, styleProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
+import { strictProblems, anyProblems, pageBanProblems, pageHtmlProblems, pageListProblems, projectProblems, idiomProblems, styleProblems, listProblems, historyProblems, LIST_PATH } from '../../bin/lib/strict-check.mjs';
 
 const GOOD = 'sh3djs/src/core/model/Good.ts';
 const BAD = 'sh3djs/src/core/model/Bad.ts';
@@ -562,6 +562,65 @@ test('pageBanProblems: each ban of a page .ts file is one problem with its file 
   try {
     assert.deepEqual(pageBanProblems(root, [PAGE]), []);
     assert.deepEqual(pageBanProblems(root, [GOOD]), []); // the core has its own idiom table
+  } finally { rmSync(root, { recursive: true }); }
+});
+
+test('pageBanProblems refuses the HTML parsers and style writes (P6-T1)', () => {
+  const bans = {
+    'var p = new DOMParser();': /:2: DOMParser /,
+    'var f = range.createContextualFragment(s);': /:2: createContextualFragment\(\) /,
+    'el.setHTMLUnsafe(s);': /:2: setHTMLUnsafe\(\) /,
+    'frame.srcdoc = s;': /:2: srcdoc /,
+    'el.style = "x";': /:2: a write of \.style /,
+    'el.style.cssText = "x";': /:2: a write of \.style\.cssText /,
+    'document.writeln(s);': /:2: document\.writeln\(\)/,
+  };
+  for (const [code, expected] of Object.entries(bans)) {
+    const { root } = tree({ [PAGE]: `var ok = 1;\n${code}\n` });
+    try {
+      const problems = pageBanProblems(root, [PAGE]);
+      assert.equal(problems.length, 1, code);
+      assert.match(problems[0], expected, code);
+    } finally { rmSync(root, { recursive: true }); }
+  }
+  const { root } = tree({ [PAGE]: 'el.style.display = "none";\nel.style.setProperty("--x", v);\nvar s = el.style;\nvar c = el.style.cssText;\nthis.style = 1;\n' });
+  try { assert.deepEqual(pageBanProblems(root, [PAGE]), []); } finally { rmSync(root, { recursive: true }); }
+});
+
+test('pageHtmlProblems refuses inline code in a page (P6-T1)', () => {
+  const bans = {
+    '<p style="color: red">x</p>': /dev\/page\.html:2: style attribute/,
+    '<button onclick="go()">x</button>': /dev\/page\.html:2: onclick attribute/,
+    '<script>go();</script>': /dev\/page\.html:2: inline <script>/,
+    '<a href="javascript:go()">x</a>': /dev\/page\.html:2: javascript: URL/,
+    '<template id="t"><p STYLE=\'x\'></p></template>': /dev\/page\.html:2: style attribute/,
+    '<template id="t"><i onmouseover=go()></i></template>': /dev\/page\.html:2: onmouseover attribute/,
+    '<template id="t"><script>go();</script></template>': /dev\/page\.html:2: inline <script>/,
+    '<template id="t"><a href=" JavaScript:go()">x</a></template>': /dev\/page\.html:2: javascript: URL/,
+  };
+  for (const [code, expected] of Object.entries(bans)) {
+    const { root } = tree({ 'dev/page.html': `<p>ok</p>\n${code}\n` });
+    try {
+      const problems = pageHtmlProblems(root);
+      assert.equal(problems.length, 1, code);
+      assert.match(problems[0], expected, code);
+    } finally { rmSync(root, { recursive: true }); }
+  }
+  const clean = '<!-- <p style="x"> -->\n<script type="application/json" id="c">{"a": "<p style=1>"}</script>\n<script src="main.js"></script>\n<p class="a" data-style="x">onclick= style=</p>\n<a href="#x">javascript</a>\n';
+  const { root } = tree({ 'dev/page.html': clean, 'dev/notes.txt': '<p style="x">' });
+  try { assert.deepEqual(pageHtmlProblems(root), []); } finally { rmSync(root, { recursive: true }); }
+  const real = fileURLToPath(new URL('../..', import.meta.url));
+  assert.deepEqual(pageHtmlProblems(real), []); // dev/index.html
+});
+
+test('--check, spawned, fails on an inline style in dev/*.html, naming the file and the line (P6-T1)', () => {
+  const { root, put } = tree({ [GOOD]: 'var g = 1;\n' });
+  try {
+    put(LIST_PATH, JSON.stringify([]));
+    put('dev/page.html', '<p>ok</p>\n<p style="x">no</p>\n');
+    const r = spawnSync(process.execPath, [SCRIPT, '--check', root], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^dev\/page\.html:2: style attribute/m);
   } finally { rmSync(root, { recursive: true }); }
 });
 

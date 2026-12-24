@@ -12,7 +12,9 @@
 //                                                     and no `java.*`, `javax.*` or `sun.*` name in code (the library classes are plain globals; P2-T5)
 //                                                     and none of JSweet's idioms (`/* word */` markers, `for(let index<n>`, `$java_`, doubled loop braces, the for-each wrapper, `push.apply`, `new Number(`, a null test before `instanceof`, typed `@param {`/`@return {` tags and `@private` tags, a class registration that is not `public static readonly` written in the class body; V3-T7-F3, V4-T9-F3, AP-T4, AP-T5)
 //                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
-//                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write
+//                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write and writeln,
+//                                                     DOMParser, createContextualFragment, setHTMLUnsafe, srcdoc, a write of .style (not `this.style`, a class's own field) or .style.cssText (P6-T1);
+//                                                     and the page's dev/*.html: no style attribute, on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -132,6 +134,21 @@ export function pageBanProblems(root, files) {
         }
       }
       if (ts.isNewExpression(n) && ts.isIdentifier(strip(n.expression)) && strip(n.expression).text === 'Function') add(n, 'new Function()');
+      if (ts.isNewExpression(n) && ts.isIdentifier(strip(n.expression)) && strip(n.expression).text === 'DOMParser') add(n, 'DOMParser (no HTML text is parsed: clone a <template>)');
+      if (ts.isCallExpression(n)) {
+        const callee = strip(n.expression);
+        const method = ts.isPropertyAccessExpression(callee) ? callee.name.text : ts.isElementAccessExpression(callee) && ts.isStringLiteralLike(callee.argumentExpression) ? callee.argumentExpression.text : null;
+        if (method === 'createContextualFragment' || method === 'setHTMLUnsafe') add(n, `${method}() (no HTML text is parsed: clone a <template>)`);
+      }
+      if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+        const target = strip(n.left);
+        const member = (x) => (ts.isPropertyAccessExpression(x) ? x.name.text : ts.isElementAccessExpression(x) && ts.isStringLiteralLike(x.argumentExpression) ? x.argumentExpression.text : null);
+        const of = (x) => (ts.isPropertyAccessExpression(x) || ts.isElementAccessExpression(x) ? strip(x.expression) : null);
+        const name = member(target);
+        if (name === 'srcdoc') add(n, 'srcdoc (it is HTML text a frame parses)');
+        else if (name === 'style' && !(ts.isPropertyAccessExpression(target) && target.expression.kind === ts.SyntaxKind.ThisKeyword)) add(n, 'a write of .style (it is a style string: set element.style.<property>, or use a CSS class)');
+        else if (name === 'cssText' && of(target) !== null && member(of(target)) === 'style') add(n, 'a write of .style.cssText (it is a style string: set element.style.<property>, or use a CSS class)');
+      }
       ts.forEachChild(n, visit);
     };
     visit(sf);
@@ -375,6 +392,43 @@ export function historyProblems(repo, list, core) {
     .map((p) => `${LIST_PATH}: ${p} was on the list and is missing now (a file never leaves it)`);
 }
 
+/** The page's HTML files (`dev/*.html`): no inline code of any kind, templates included (P6-T1; the page's policy allows only `'self'` scripts and styles). As `path:line: <label>`. */
+export function pageHtmlProblems(root) {
+  const dir = join(root, 'dev');
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir).filter((n) => n.endsWith('.html')).sort()) {
+    const text = readFileSync(join(dir, name), 'utf8');
+    const lineOf = (pos) => text.slice(0, pos).split('\n').length;
+    const add = (pos, label) => out.push(`dev/${name}:${lineOf(pos)}: ${label}`);
+    // tags and comments, in order; a script's or style's body is skipped as text
+    const TAG = /<!--[\s\S]*?-->|<([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
+    const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let m;
+    while ((m = TAG.exec(text)) !== null) {
+      if (m[1] === undefined) continue;
+      const tag = m[1].toLowerCase();
+      const attrs = [...m[2].matchAll(ATTR)].map((a) => ({ name: a[1].toLowerCase(), value: a[2] ?? a[3] ?? a[4] ?? '' }));
+      for (const a of attrs) {
+        if (a.name === 'style') add(m.index, 'style attribute (use a CSS class)');
+        else if (a.name.startsWith('on')) add(m.index, `${a.name} attribute (an inline handler: use addEventListener)`);
+        // eslint-disable-next-line no-control-regex
+        if (/^[\s\u0000-\u001f]*javascript:/i.test(a.value) && a.name !== 'value') add(m.index, `javascript: URL in ${a.name}`);
+      }
+      if (tag === 'script' || tag === 'style') {
+        const end = text.toLowerCase().indexOf(`</${tag}`, TAG.lastIndex);
+        if (tag === 'script') {
+          const src = attrs.some((a) => a.name === 'src');
+          const type = attrs.find((a) => a.name === 'type');
+          if (!src && !(type !== undefined && type.value.trim().toLowerCase() === 'application/json')) add(m.index, 'inline <script> (use a file or type="application/json")');
+        } else add(m.index, 'inline <style> (use a stylesheet file)');
+        TAG.lastIndex = end === -1 ? text.length : end;
+      }
+    }
+  }
+  return out;
+}
+
 function main(argv) {
   const mode = argv[0];
   if ((mode !== '--check' && mode !== '--history') || argv.length > 2) {
@@ -391,7 +445,7 @@ function main(argv) {
   let problems;
   if (mode === '--check') {
     const page = [...core, ...pageFilesOnDisk(root)].filter((f) => f.startsWith('sh3djs/src/') && !f.startsWith('sh3djs/src/core/'));
-    problems = [...projectProblems(root), ...pageBanProblems(root, [...new Set(page)].sort()), ...pageListProblems(list, core), ...listProblems(list, core)];
+    problems = [...projectProblems(root), ...pageBanProblems(root, [...new Set(page)].sort()), ...pageHtmlProblems(root), ...pageListProblems(list, core), ...listProblems(list, core)];
     if (problems.length === 0) problems = [...strictProblems(root, list), ...anyProblems(root, list), ...idiomProblems(root, list), ...styleProblems(root, list)];
   } else {
     if (!existsSync(join(root, '.git'))) throw new Error(`${root} has no .git`);
