@@ -98,7 +98,7 @@ test('the owner\'s formula: an overhang 98 cm deep over a south window at 49.6 N
   near(frame.depth, 3, 1e-5, 'depth');
   // summer: the sun 63.84 degrees high: the underside's shadow edge is at 210 - 98 tan(63.84) = 9.7, under the sill: the whole glass is shaded
   near(summer.share, 1, 1e-12, 'all shaded');
-  assert.equal(summer.label, 'Summer 100 % shaded');
+  assert.equal(summer.label, 'Summer 100 % shaded ?');
   assert.ok(summer.columns.every((c) => c.height === 0 && c.shaded === 100));
   near(summer.profile / RADIANS, 63.84, 0.02, 'summer profile angle');
   // winter: 17.02 degrees: the edge at 210 - 98 tan(17.02) = 180.0, that is 80 up the glass: 20 cm of 100 shaded
@@ -107,7 +107,7 @@ test('the owner\'s formula: an overhang 98 cm deep over a south window at 49.6 N
   assert.ok(winter.columns.length >= 9, `${winter.columns.length} columns`);
   for (const column of winter.columns) near(column.height + 100, edge, 0.6, 'the winter line (the bisection leaves 0.5 cm)');
   near(winter.share, 0.2, 0.006, 'the winter share');
-  assert.equal(winter.label, 'Winter 20 % shaded');
+  assert.equal(winter.label, 'Winter 20 % shaded ?');
   assert.match(winter.detail, /^Winter 12:3\d · sun 17\.0° · az 18[01]\.\d° · profile 17\.0° · 20 % shaded$/);
   assert.match(summer.detail, /^Summer 13:3\d · sun 63\.8° · az 18[01]\.\d° · profile 63\.8° · 100 % shaded$/);
   // columns: the first and the last sit 1 cm in from the ends, evenly
@@ -115,7 +115,7 @@ test('the owner\'s formula: an overhang 98 cm deep over a south window at 49.6 N
   near(winter.columns[winter.columns.length - 1].x, 99, 1e-3, 'last column');
   // drawn: an outline and a coloured ribbon per season, a label each; the host was asked for a frame once
   assert.deepEqual(names(lines.group), ['shadow-lines-ribbon', 'shadow-lines-ribbon', 'shadow-lines-label', 'shadow-lines-ribbon', 'shadow-lines-ribbon', 'shadow-lines-label']);
-  assert.deepEqual(host.labelled.map((l) => l[0]), ['Summer 100 % shaded', 'Winter 20 % shaded']);
+  assert.deepEqual(host.labelled.map((l) => l[0]), ['Summer 100 % shaded ?', 'Winter 20 % shaded ?']);
   assert.deepEqual(host.labelled.map((l) => l[1]), [ShadowLinesModel.SUMMER_COLOR, ShadowLinesModel.WINTER_COLOR]);
   assert.equal(host.frames, 1);
   assert.ok(lines.getComputeMillis() > 0);
@@ -145,7 +145,7 @@ test('the window piece itself does not block, glass never blocks; a piece withou
   assert.equal(summer.share, 0);
   assert.equal(winter.share, 0);
   assert.ok(summer.columns.every((c) => c.height === 100 && c.shaded === 0), 'the line is at the head');
-  assert.equal(winter.label, 'Winter 0 % shaded');
+  assert.equal(winter.label, 'Winter 0 % shaded ?');
   // the window's own frame meshes cast (they are casters of the piece) and are ignored
   const own = formula({ overhang: false });
   const frame = boxMesh([-60, 190, -4], [60, 230, 20]);
@@ -190,9 +190,9 @@ test('no direct sun: a window whose wall looks away from the sun reads "no direc
   assert.equal(summer.profile, null);
   assert.equal(summer.share, null);
   assert.equal(summer.columns.length, 0);
-  assert.equal(summer.label, 'Summer: no direct sun');
+  assert.equal(summer.label, 'Summer: no direct sun ?');
   assert.match(summer.detail, / · no direct sun$/);
-  assert.equal(winter.label, 'Winter: no direct sun');
+  assert.equal(winter.label, 'Winter: no direct sun ?');
   near(Math.abs(summer.gamma) / RADIANS, 180, 0.1, 'gamma');
   // a label each, no ribbon
   assert.deepEqual(names(lines.group), ['shadow-lines-label', 'shadow-lines-label']);
@@ -583,10 +583,11 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   assert.equal(sideOf(patio, [room(north), noCeiling(south)], null, 0), 1);
   assert.equal(sideOf([northHouse], [noCeiling(north), room(south)]), -1, 'the walls come before the ceilings: the house to the north is the inside though its ceiling is hidden');
   assert.equal(sideOf([northHouse], [room(north), room(south)]), -1, 'both with a ceiling: the fan');
-  // walled in on both sides as much (400 and 450 cm walls, 800 wide), the room with a displayed ceiling is the inside
+  // walled in on both sides as much (400 and 450 cm walls, 800 wide): a tie. The ceilings say nothing (a covered patio and a house with its ceiling hidden look alike): the back, a guess
   const alike = [[[-400, 0, -405], [400, 250, -400]], [[-400, 0, 450], [400, 250, 455]]];
-  assert.equal(sideOf(alike, [noCeiling(north), room(south)]), 1, 'the south room has the ceiling: the inside, the front (north) is outside');
+  assert.equal(sideOf(alike, [noCeiling(north), room(south)]), -1, 'a tie: the ceilings do not decide');
   assert.equal(sideOf(alike, [room(north), noCeiling(south)]), -1);
+  assert.equal(sideOf(alike, [room(north), room(south)]), -1);
   // 400 cm to one wall and 450 to the other are alike (the back); 400 and 700: the farther side is the outside
   assert.equal(sideOf([[[-400, 0, -405], [400, 250, -400]], [[-400, 0, 450], [400, 250, 455]]]), -1, 'alike: the back');
   assert.equal(sideOf([[[-400, 0, -705], [400, 250, -700]], [[-400, 0, 400], [400, 250, 405]]]), 1, '1.75 times farther to the north than to the south: the north is the outside');
@@ -607,6 +608,35 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   chosen.lines.compute();
   near(chosen.lines.getResults()[0].frame.depth, 4, 1e-5, 'the front face is the one at the highest depth');
   assert.match(chosen.lines.getResults()[0].notes[0], /^faces 0\.0.* outside: front of the piece$/);
+  assert.equal(chosen.lines.getResults()[0].guessed, false, 'a room decided it: not a guess');
+  // a guess says so: the flag, the detail line and a "?" on the labels; the owner's choice, a room and a lone walled-in side are not guesses
+  const lone = formula({ overhang: false });
+  lone.lines.compute();
+  const guess = lone.lines.getResults()[0];
+  assert.equal(guess.guessed, true, 'a lone window: the back, guessed');
+  assert.equal(guess.frame.guessed, true);
+  assert.match(guess.notes[0], /^faces 180\.0.* outside: back of the piece \(guessed: check it\)$/);
+  assert.ok(guess.seasons.every((x) => x.label.endsWith(' ?')));
+  ShadowLinesModel.setOutside(lone.home, lone.piece.getId(), 'back');
+  lone.lines.invalidate();
+  lone.lines.compute();
+  assert.equal(lone.lines.getResults()[0].guessed, false, 'chosen by hand: not a guess');
+  assert.ok(lone.lines.getResults()[0].seasons.every((x) => !x.label.endsWith(' ?')));
+  const walled = formula({ overhang: false });
+  const wallMesh = boxMesh([-3000, 0, -405], [3000, 250, -400]);
+  walled.scene.add(wallMesh);
+  walled.entries.push({ mesh: wallMesh, item: null });
+  walled.lines.compute();
+  assert.equal(walled.lines.getResults()[0].frame.side, -1, 'a wall in front of it is the inside: the back is outside');
+  assert.equal(walled.lines.getResults()[0].guessed, false);
+  const tie = formula({ overhang: false });
+  for (const [min, max] of alike) {
+    const mesh = boxMesh(min, max);
+    tie.scene.add(mesh);
+    tie.entries.push({ mesh, item: null });
+  }
+  tie.lines.compute();
+  assert.equal(tie.lines.getResults()[0].guessed, true, 'walled in as much on both sides: a tie, guessed');
 });
 
 test('the other windows\' glass is made double-sided for the side fan and put back: panes and windows sharing one pooled material end as they were', () => {

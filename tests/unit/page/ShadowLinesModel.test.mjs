@@ -187,13 +187,13 @@ test('shadedShare: the trapezoid mean of the columns\' shaded lengths over the g
 
 test('the words: English, French, Spanish and German, else English; the labels "Summer 100 % shaded" and "Winter 15 % shaded", "no direct sun", the detail line', () => {
   const en = ShadowLinesModel.textsOf('en');
-  assert.equal(ShadowLinesModel.labelOf(en, 'summer', 1), 'Summer 100 % shaded');
-  assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.15), 'Winter 15 % shaded');
-  assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.1549), 'Winter 15 % shaded');
-  assert.equal(ShadowLinesModel.labelOf(en, 'summer', null), 'Summer: no direct sun');
-  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr_FR'), 'summer', 1), '\u00c9t\u00e9 100 % \u00e0 l\u2019ombre');
-  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('es'), 'winter', 0.5), 'Invierno 50 % en sombra');
-  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('de'), 'summer', null), 'Sommer: keine direkte Sonne');
+  assert.equal(ShadowLinesModel.labelOf(en, 'summer', 1, false), 'Summer 100 % shaded');
+  assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.15, false), 'Winter 15 % shaded');
+  assert.equal(ShadowLinesModel.labelOf(en, 'winter', 0.1549, false), 'Winter 15 % shaded');
+  assert.equal(ShadowLinesModel.labelOf(en, 'summer', null, false), 'Summer: no direct sun');
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr_FR'), 'summer', 1, false), '\u00c9t\u00e9 100 % \u00e0 l\u2019ombre');
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('es'), 'winter', 0.5, false), 'Invierno 50 % en sombra');
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('de'), 'summer', null, false), 'Sommer: keine direkte Sonne');
   assert.equal(ShadowLinesModel.textsOf('de').switchLabel, 'Schattenlinien (Beta)');
   assert.equal(ShadowLinesModel.textsOf('it'), en);
   assert.equal(en.switchLabel, 'Shadow lines (beta)');
@@ -270,13 +270,24 @@ test('the solar noon crosses the NORTH meridian too (south of the equator and th
 
 test('facingOf: which way the window faces and which side is outside, in the four languages; the tilted and below words exist', () => {
   const en = ShadowLinesModel.textsOf('en');
-  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false), 'faces 180.0\u00b0 \u00b7 outside: back of the piece');
-  assert.equal(ShadowLinesModel.facingOf(en, -Math.PI / 2, true), 'faces 270.0\u00b0 \u00b7 outside: front of the piece');
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, false, false), 'faces 180.0\u00b0 \u00b7 outside: back of the piece');
+  assert.equal(ShadowLinesModel.facingOf(en, -Math.PI / 2, true, false, false), 'faces 270.0\u00b0 \u00b7 outside: front of the piece');
   for (const language of ['en', 'fr', 'es', 'de']) {
     const texts = ShadowLinesModel.textsOf(language);
     for (const key of ['facing', 'outsideFront', 'outsideBack', 'below', 'tilted']) assert.ok(texts[key].length > 3, language + ' ' + key);
   }
   assert.match(en.note, /Plants and cut-out/);
+  // a guess says so, in each language; the label of a guessed window ends with a question mark
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, false, true), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (guessed: check it)');
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, true, true), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (set by hand) (guessed: check it)');
+  assert.match(ShadowLinesModel.facingOf(ShadowLinesModel.textsOf('fr'), 0, true, false, true), /\(devin\u00e9\u00a0: \u00e0 v\u00e9rifier\)$/);
+  assert.match(ShadowLinesModel.facingOf(ShadowLinesModel.textsOf('es'), 0, true, false, true), /\(supuesto: compru\u00e9balo\)$/);
+  assert.match(ShadowLinesModel.facingOf(ShadowLinesModel.textsOf('de'), 0, true, false, true), /\(geraten: bitte pr\u00fcfen\)$/);
+  assert.equal(ShadowLinesModel.labelOf(en, 'summer', 1, true), 'Summer 100 % shaded ?');
+  assert.equal(ShadowLinesModel.labelOf(en, 'summer', null, true), 'Summer: no direct sun ?');
+  // French puts a (no-break) space before a colon
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr'), 'winter', null, false), 'Hiver\u00a0: pas de soleil direct');
+  assert.equal(ShadowLinesModel.textsOf('en').colon, ':');
 });
 
 test('the labels\' plate and ink are the Weatherglass tokens --wg-chrome and --wg-text of the stylesheet', () => {
@@ -312,13 +323,14 @@ test('the outside chosen by hand: a home property "id=front,id=back", per window
   ShadowLinesModel.setOutside(home, 'a', null);
   ShadowLinesModel.setOutside(home, 'b', null);
   assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), null, 'the last choice dropped: no property');
-  home.setProperty(ShadowLinesModel.OUTSIDE, 'x=sideways,junk,y=front');
+  home.setProperty(ShadowLinesModel.OUTSIDE, '=front,x=sideways,junk,y=front');
+  assert.equal(ShadowLinesModel.outsideOf(home, ''), null, 'an entry with no id is no entry');
   assert.equal(ShadowLinesModel.outsideOf(home, 'x'), null);
   assert.equal(ShadowLinesModel.outsideOf(home, 'y'), 'front');
   ShadowLinesModel.setOutside(home, 'z', null);
   assert.equal(home.getProperty(ShadowLinesModel.OUTSIDE), 'y=front', 'an entry that is no choice is dropped when the property is written');
   const en = ShadowLinesModel.textsOf('en');
-  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, true), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (set by hand)');
+  assert.equal(ShadowLinesModel.facingOf(en, Math.PI, false, true, false), 'faces 180.0\u00b0 \u00b7 outside: back of the piece (set by hand)');
   for (const language of ['fr', 'es', 'de']) {
     const texts = ShadowLinesModel.textsOf(language);
     assert.doesNotMatch(texts.outsideFront + texts.outsideBack + texts.frontWord + texts.backWord, /pi\u00e8ce|pieza|Teil/, language + ': "pi\u00e8ce" is a room in French, "pieza" a bedroom in parts of Latin America');

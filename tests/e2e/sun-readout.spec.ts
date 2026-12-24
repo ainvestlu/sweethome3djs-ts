@@ -146,7 +146,7 @@ test('the shadow lines box switches the home\'s lines (saved with the home), and
   await expect(detail).toBeVisible();
   const rows = detail.locator('.lighting-bar-shadow-line');
   await expect(rows).toHaveCount(5);
-  await expect(rows.nth(0)).toHaveText(/^faces \d+\.\d° · outside: (front|back) of the piece$/);
+  await expect(rows.nth(0)).toHaveText(/^faces \d+\.\d° · outside: (front|back) of the piece( \(guessed: check it\))?$/);
   await expect(rows.nth(1)).toHaveText(/^Summer 13:3\d · sun 63\.8° · az 18[01]\.\d° · profile 63\.8° · 0 % shaded$/);
   await expect(rows.nth(2)).toHaveText(/^Winter 12:3\d · sun 17\.0° · az 18[01]\.\d° · profile 17\.0° · 0 % shaded$/);
   await expect(rows.nth(3)).toContainText('Outside is');
@@ -196,11 +196,13 @@ test('the outside of a window chosen in the detail ("Outside is") turns its line
   const select = detail.locator('select');
   await expect(select).toHaveValue('auto');
   await expect(detail).toContainText('outside: back of the piece');
+  await expect(detail).toContainText('(guessed: check it)');
   await expect(detail).not.toContainText('set by hand');
   await select.focus();
   await select.selectOption('front');
   // the front of this window looks north, away from the summer sun: no direct sun
   await expect(detail).toContainText('outside: front of the piece (set by hand)');
+  await expect(detail, 'chosen by hand: no longer a guess').not.toContainText('guessed');
   await expect(detail).toContainText('no direct sun');
   await expect(detail.locator('select'), 'the focus stays on the select when the detail is built again').toBeFocused();
   const id = await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getFurniture()[0].getId());

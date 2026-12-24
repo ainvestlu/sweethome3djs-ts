@@ -107,11 +107,11 @@ test('the owner\'s formula: 98 cm over a glass 200 cm high (the underside at the
   note('glass height', result.glass.height.toFixed(2));
   note('summer line, columns (cm over the sill; expected 0)', summer.heights.map((h) => h.toFixed(2)).join(' '));
   for (const h of summer.heights) within(h, 0, 'the summer line, at the sill');
-  expect(summer.label).toBe('Summer 100 % shaded');
+  expect(summer.label).toBe('Summer 100 % shaded ?');
   const expected = result.glass.height - 98 * TAN(16.96);
   note('winter line, mean of the columns (expected ' + expected.toFixed(2) + ')', mean(winter.heights).toFixed(2));
   for (const h of winter.heights) within(h, expected, 'the winter line');
-  expect(winter.label).toBe('Winter 15 % shaded');
+  expect(winter.label).toBe('Winter 15 % shaded ?');
   expect(winter.detail).toMatch(/^Winter 12:3\d · sun 17\.0° · az 18[01]\.\d° · profile 17\.0° · 15 % shaded$/);
   expect(summer.detail).toMatch(/^Summer 13:3\d · sun 63\.8° · az 18[01]\.\d° · profile 63\.8° · 100 % shaded$/);
   expect(winter.gamma + 360 === 360 || Math.abs(Math.abs(winter.gamma) - 180) < 0.1 || Math.abs(winter.gamma) < 0.1, 'the wall faces the sun').toBe(true);
@@ -154,8 +154,8 @@ test('southern hemisphere (33.9 S, a wall facing north): summer is the December 
   note('33.9 S: winter (June) line, mean (expected ' + expected.toFixed(2) + ')', mean(winter.heights).toFixed(2));
   note('33.9 S: summer elevation', summer.elevation.toFixed(2));
   for (const h of winter.heights) within(h, expected, 'June: the winter line');
-  expect(summer.label).toBe('Summer 100 % shaded');
-  expect(winter.label).toMatch(/^Winter 3\d % shaded$/);
+  expect(summer.label).toBe('Summer 100 % shaded ?');
+  expect(winter.label).toMatch(/^Winter 3\d % shaded \?$/);
 });
 
 /**

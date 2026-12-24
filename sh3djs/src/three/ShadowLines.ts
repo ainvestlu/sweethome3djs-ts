@@ -204,7 +204,7 @@ class ShadowLines {
             return null;
         }
         if (piece.getPitch() !== 0 || piece.getRoll() !== 0) {
-            return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted], manual: false};
+            return {piece: piece, frame: null, normalAzimuth: 0, seasons: [], notes: [this.texts.tilted], manual: false, guessed: false};
         }
         const foreign: ThreeTypes.Mesh[] = [];
         for (const id of Object.keys(job.glass)) {
@@ -259,11 +259,11 @@ class ShadowLines {
         if (!(high[0] > low[0] && high[2] > low[2])) {
             return null;
         }
-        const side = this.outwardSide(piece, right, front, [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2], casters,
+        const outward = this.outwardSide(piece, right, front, [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2], casters,
             [high[2] - ShadowLines.SIDE_BELOW_HEAD, (low[2] + high[2]) / 2, low[2] + ShadowLines.SIDE_ABOVE_SILL], foreign);
         // the plane of the glass's outer face: what a person looking at the window sees, and what an overhang's projection is measured from
-        return {piece: piece, right: right, front: front, left: low[0], width: high[0] - low[0], depth: side > 0 ? high[1] : low[1], bottom: low[2], height: high[2] - low[2],
-            side: side};
+        return {piece: piece, right: right, front: front, left: low[0], width: high[0] - low[0], depth: outward.side > 0 ? high[1] : low[1], bottom: low[2], height: high[2] - low[2],
+            side: outward.side, guessed: outward.guessed};
     }
 
     /**
@@ -271,13 +271,13 @@ class ShadowLines {
      * of the level: when exactly one side of the wall (looked at beyond the wall's thickness) is in a room, the other is the outside. Then the geometry: from three heights of the glass
      * a fan of {@link ShadowLines.FAN} horizontal rays across +-60 degrees goes each way, with one ray tilted 30 degrees up, against the casters and the glass of the other windows
      * (the window's own meshes apart; a hit nearer than {@link ShadowLines.SIDE_NEAR} cm is the wall's own reveal or a board); a ray escapes when it meets nothing within
-     * {@link ShadowLines.SIDE_REACH} cm. A side where at most a third of the horizontal rays escape is walled in; when exactly one is, it is the inside. When both are, the side where more rays escape is the outside, and
-     * with as many on both the room with a displayed ceiling is the inside. Otherwise the back.
+     * {@link ShadowLines.SIDE_REACH} cm. A side where at most a third of the horizontal rays escape is walled in; when exactly one is, it is the inside. When both are, the side where more rays escape is the outside.
+     * Otherwise (neither walled in, or as many rays out on both) the back, flagged as a guess for the detail and the label to say so. Returns the side and whether it was guessed.
      */
-    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[], foreign: ThreeTypes.Mesh[]): number {
+    private outwardSide(piece: HomeDoorOrWindow, right: number[], front: number[], middle: number[], casters: ShadowLines.Caster[], heights: number[], foreign: ThreeTypes.Mesh[]): {side: number; guessed: boolean} {
         const chosen = ShadowLinesModel.outsideOf(this.home, piece.getId());
         if (chosen != null) {
-            return chosen === "front" ? 1 : -1;
+            return {side: chosen === "front" ? 1 : -1, guessed: false};
         }
         const along = (distance: number, height: number): number[] => [piece.getX() + right[0] * middle[0] + front[0] * (middle[1] + distance), height,
             piece.getY() + right[1] * middle[0] + front[1] * (middle[1] + distance)];
@@ -292,7 +292,7 @@ class ShadowLines {
         const inFront = roomAt(1);
         const behindRoom = roomAt(-1);
         if ((inFront == null) !== (behindRoom == null)) {
-            return inFront != null ? -1 : 1;
+            return {side: inFront != null ? -1 : 1, guessed: false};
         }
         const raycaster = new Three.Raycaster();
         raycaster.near = ShadowLines.SIDE_NEAR;
@@ -361,23 +361,20 @@ class ShadowLines {
         const walledAhead = ahead[0] * 3 <= heights.length * ShadowLines.FAN;
         const walledBehind = behind[0] * 3 <= heights.length * ShadowLines.FAN;
         if (walledAhead !== walledBehind) {
-            return walledAhead ? -1 : 1;
+            return {side: walledAhead ? -1 : 1, guessed: false};
         }
         if (!walledAhead) {
-            // no wall tells them apart (no roof drawn, a lone window): the back; the owner's choice settles it
-            return -1;
+            // no wall tells them apart (no roof drawn, a lone window): the back, a guess; the owner's choice settles it
+            return {side: -1, guessed: true};
         }
-        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside; when they let out as many, the room
-        // with a displayed ceiling is the inside (a patio room keeps the default ceiling and the house's may be hidden, so the ceiling never comes before the walls and the rays)
+        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside; when they let out as many it is a
+        // guess (the back): a room's ceiling says nothing here, a covered patio and a house whose ceiling is hidden look the same
         const outAhead = ahead[0] + ahead[1];
         const outBehind = behind[0] + behind[1];
         if (outAhead !== outBehind) {
-            return outAhead > outBehind ? 1 : -1;
+            return {side: outAhead > outBehind ? 1 : -1, guessed: false};
         }
-        if (inFront != null && behindRoom != null && inFront.isCeilingVisible() !== behindRoom.isCeilingVisible()) {
-            return inFront.isCeilingVisible() ? -1 : 1;
-        }
-        return -1;
+        return {side: -1, guessed: true};
     }
 
     /** Returns the two seasons' lines of the window <code>piece</code> of glass <code>frame</code>, against <code>casters</code>. */
@@ -392,15 +389,15 @@ class ShadowLines {
             const gamma = ShadowLinesModel.gammaOf(instant.sun.azimuth, normalAzimuth);
             const profile = ShadowLinesModel.profileAngle(instant.sun.elevation, gamma);
             if (profile == null) {
-                return {season: instant.season, instant: instant, gamma: gamma, profile: null, share: null, columns: [], label: ShadowLinesModel.labelOf(this.texts, instant.season, null),
+                return {season: instant.season, instant: instant, gamma: gamma, profile: null, share: null, columns: [], label: ShadowLinesModel.labelOf(this.texts, instant.season, null, frame.guessed),
                     detail: ShadowLinesModel.detailOf(this.texts, instant.season, instant, null, null)};
             }
             const columns = this.columns(frame, normal, instant.sun.direction, others);
             const share = ShadowLinesModel.shadedShare(columns, frame.height);
-            return {season: instant.season, instant: instant, gamma: gamma, profile: profile, share: share, columns: columns, label: ShadowLinesModel.labelOf(this.texts, instant.season, share),
+            return {season: instant.season, instant: instant, gamma: gamma, profile: profile, share: share, columns: columns, label: ShadowLinesModel.labelOf(this.texts, instant.season, share, frame.guessed),
                 detail: ShadowLinesModel.detailOf(this.texts, instant.season, instant, profile, share)};
         });
-        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons, notes: [ShadowLinesModel.facingOf(this.texts, normalAzimuth, frame.side > 0, manual)], manual: manual};
+        return {piece: piece, frame: frame, normalAzimuth: normalAzimuth, seasons: seasons, notes: [ShadowLinesModel.facingOf(this.texts, normalAzimuth, frame.side > 0, manual, frame.guessed)], manual: manual, guessed: frame.guessed};
     }
 
     /** Returns the columns of the glass against the casters that the sun's rays toward <code>toSun</code> can meet, the steps of the shadow along the width included. */
@@ -476,7 +473,7 @@ class ShadowLines {
                             const first = banded[Math.floor(banded.length / 2)];
                             const height = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, first.bands[0][1] + ShadowLines.LABEL_HEIGHT));
                             const extra = season.columns.reduce((most: number, column: ShadowLinesModel.Column): number => Math.max(most, column.bands.length), 0) - ShadowLines.BANDS;
-                            this.label(name + ": " + this.texts.band + (extra > 0 ? " +" + extra + " " + this.texts.more : ""), color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
+                            this.label(name + this.texts.colon + " " + this.texts.band + (extra > 0 ? " +" + extra + " " + this.texts.more : ""), color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
                         }
                     }
                 }
@@ -487,7 +484,7 @@ class ShadowLines {
                     this.ribbon(marks, ShadowLinesModel.RIBBON, color, -2, normal, ShadowLines.FAINT);
                     const first = lower[Math.floor(lower.length / 2)];
                     const height = Math.max(ShadowLines.LABEL_HEIGHT, Math.min(frame.height - ShadowLines.LABEL_HEIGHT, (first.below as number) + ShadowLines.LABEL_HEIGHT));
-                    this.label(name + ": " + this.texts.below, color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
+                    this.label(name + this.texts.colon + " " + this.texts.below, color, ShadowLines.worldOf(frame, frame.left + first.x, frame.depth, frame.bottom + height, normal, ShadowLines.LABEL_LIFT));
                 }
             }
             this.label(season.label, color, ShadowLines.worldOf(frame, frame.left + frame.width / 2, frame.depth, frame.bottom + labelHeight, normal, ShadowLines.LABEL_LIFT));
@@ -608,6 +605,8 @@ namespace ShadowLines {
         bottom: number;
         height: number;
         side: number;
+        /** Whether the side was taken without a clear reason (no room, no walled-in side, a tie): the detail and the labels say so. */
+        guessed: boolean;
     }
 
     export interface SeasonResult {
@@ -629,6 +628,8 @@ namespace ShadowLines {
         seasons: SeasonResult[];
         /** Whether the outside was chosen by hand ("Outside is" in the detail). */
         manual: boolean;
+        /** Whether the outside is a guess (see {@link Frame.guessed}). */
+        guessed: boolean;
         /** The detail lines that are not a season's: which way it faces and which side is outside, or why it has no lines. */
         notes: string[];
     }
@@ -766,7 +767,7 @@ namespace ShadowLines {
         const down = reach(middle[1], (d: number): boolean => clear(middle[0], middle[1] - d));
         const up = reach(middle[1], (d: number): boolean => clear(middle[0], middle[1] + d));
         return {piece: frame.piece, right: frame.right, front: frame.front, left: frame.left + middle[0] - left, width: left + right, depth: frame.depth,
-            bottom: frame.bottom + middle[1] - down, height: down + up, side: frame.side};
+            bottom: frame.bottom + middle[1] - down, height: down + up, side: frame.side, guessed: frame.guessed};
     }
 
     /** Returns the world point at <code>u</code> along the piece's width, <code>v</code> along its depth and the height <code>h</code>, moved <code>lift</code> cm along <code>normal</code>. */
