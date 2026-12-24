@@ -6,7 +6,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel, openByDoubleClick, openUi,
+  addAnnotations, buildSelectionHome, cancelThenOk, chooseMenuItem, closeDialog, compassPreview, dialogByTitle, expectFields, expectNothingOpen, expectSteppers, expectTexts, fieldByLabel, fieldValue, openByDoubleClick, openUi,
   plan, planEmptyPoint, popupMenu, select, type Dialog,
 } from './support/ui';
 
@@ -78,6 +78,20 @@ test('text fields', async () => {
 
 test('text Cancel and OK', async () => {
   await cancelThenOk(page, openLabel, 'Text:', 'Pantry', labelText, 'Kitchen', 'Pantry');
+});
+
+test('Enter in the text area makes a new line and leaves the dialog open (defect 860)', async () => {
+  // Swing's JTextArea keeps Enter for a new line (LabelPanel.java:109); the dialog's other fields still apply on Enter, so only the area is special
+  const dialog = await openLabel();
+  const area = fieldByLabel(dialog, 'Text:');
+  await area.click();
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Pantry');
+  await expect(dialog).toBeVisible();
+  expect(await fieldValue(area)).toBe('Kitchen\nPantry');
+  expect(await labelText()).toBe('Kitchen');
+  await closeDialog(dialog, 'Cancel');
 });
 
 test('polyline fields', async () => {

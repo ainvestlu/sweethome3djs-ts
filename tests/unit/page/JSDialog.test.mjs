@@ -357,3 +357,11 @@ test('setMessage shows a label as Swing does, never as markup; a dialog without 
   assert.equal(bodyless.findElement('.title'), null);
   closeAll();
 });
+
+test('setTitle(null) empties the title, as the base did (a wizard\'s title can be null)', () => {
+  const dialog = dialogOf({}, null, 'Title');
+  assert.equal(dialog.findElement('.title').textContent, 'Title');
+  dialog.setTitle(null);
+  assert.equal(dialog.findElement('.title').textContent, '');
+  closeAll();
+});

@@ -4206,7 +4206,7 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
 
 - **P6-T3-1, the dialog toolkit.** `JSComponent`, `JSDialog` and `DialogModel` are strict TypeScript (`sh3djs/src/ui/`); `toolkit.js` keeps the wizard, resizing dialog and the rest. The templates are
   page `<template>` elements; a dialog without a skeleton passes `null` and calls `setMessage`. `JSDialog.Behavior` has `applier`, `disposer` and `size`; the brief's `initializer` was not in the
-  base and is not ported. Escape closes (`close`, not `cancel`), Enter clicks the default button once and is `preventDefault`ed on a button (defect 855); Enter in a text area is left alone (defect 860).
+  base and is not ported; `JSComponent.prototype.buildHtmlFromTemplate` and `JSDialog.shownDialogsCounter` were dropped (no callers left), and `createMessageDialog` was added to `SweetHome3DJSApplication.js` (a `null` template plus `setMessage`); `setTitle(null)` empties the title as the base did. Escape closes (`close`, not `cancel`), Enter clicks the default button once and is `preventDefault`ed on a button (defect 855); Enter in a text area is left alone (defect 860).
 - **P6-T3-2, localized `<html>` labels in templates.** A `@{...}` place holder whose value is a Swing label is built by `TemplateText.split` and `Templates` (`Dom.swingLabel`); an attribute stays plain text.
   `SwingHtml.escape` and `SwingHtml.format` format a message with names (escaping them only when the label is HTML). The template attributes `homePieceOnly` and `data-one-line` mark the rows the JS removes
   or flattens. Defects 857 to 859 have `tests/e2e/hostile-names.spec.ts`.

@@ -223,10 +223,10 @@ class JSDialog extends JSComponent {
     /**
      * Sets dialog title, as a text (the place holders <code>@{Class.key}</code> are replaced by the localized text).
      */
-    public setTitle(title: string): void {
+    public setTitle(title: string | null): void {
         const titleElement = this.findElement(".dialog-top .title");
         if (titleElement != null) {
-            titleElement.textContent = JSComponent.substituteWithLocale(this.getUserPreferences(), title);
+            titleElement.textContent = JSComponent.substituteWithLocale(this.getUserPreferences(), title == null ? "" : title);
         }
     }
 

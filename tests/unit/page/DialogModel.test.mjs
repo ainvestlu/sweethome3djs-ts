@@ -9,7 +9,7 @@ import { loadCore } from '../support/core.mjs';
 const { DialogModel } = loadCore({ stubs: ['blob'] });
 const answer = (target, closing) => JSON.parse(JSON.stringify(DialogModel.enterAnswer(target, closing)));
 
-test('Enter applies from a text field but not from a text area or a button: a text area keeps it for a new line, a button is cancelled and the default button answers', () => {
+test('Enter applies from a text field and from a button, not from a text area: a text area keeps it for a new line, a button is cancelled and the default button answers', () => {
   // a text field (any other element): the default button is clicked, the browser does nothing more
   assert.deepEqual(answer('other', false), { preventDefault: false, clickDefaultButton: true });
   // a text area: Enter makes a new line, the dialog does not apply (defect 860: the base clicked the default button)
