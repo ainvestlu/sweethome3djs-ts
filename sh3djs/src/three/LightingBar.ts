@@ -31,10 +31,14 @@ class LightingBar {
     /** The vegetation group's radios (the home's property, not the lighting's settings) and its new layout button. */
     private readonly vegetationRadios: HTMLInputElement[] = [];
     private newLayout: HTMLButtonElement | null = null;
+    /** The detail of the selected window's shadow lines, over the bar. */
+    private readonly detail: HTMLElement;
+    private detailKey = "";
     /** The "Trees and bushes" box (ruling GW-1). */
     private woody: HTMLInputElement | null = null;
     private readonly format: Intl.DateTimeFormat;
     private readonly writer: LightingBarModel.FrameWriter;
+    private readonly language: string;
     private tracksKey = "";
     private disposed = false;
     /** The camera's time, the current camera or the place changed: the sliders, their labels, the glyph and the tracks follow. */
@@ -47,6 +51,16 @@ class LightingBar {
     /** The home's vegetation changed, here or elsewhere (a reopened home): the radios follow it. */
     private readonly vegetationChanged = (): void => {
         this.updateVegetation();
+    };
+    /** The shadow lines were switched on or off, or computed, or the selection changed: the box and the detail follow. */
+    private readonly linesChanged = (): void => {
+        this.location.updateSwitch();
+        this.updateDetail();
+    };
+    private readonly selectionListener: SelectionListener = {
+        selectionChanged: (): void => {
+            this.linesChanged();
+        }
     };
     /** A press outside the bar closes the menu or the location panel. */
     private readonly pressed = (ev: Event): void => {
@@ -61,6 +75,7 @@ class LightingBar {
      */
     public constructor(home: Home, lighting: HomeLighting, container: HTMLElement, language: string) {
         this.home = home;
+        this.language = language;
         this.lighting = lighting;
         this.document = container.ownerDocument;
         this.format = LightingBarModel.dateFormat(language);
@@ -90,6 +105,9 @@ class LightingBar {
         this.makeGear();
         this.menu = this.makeMenu(id, language);
         this.element.appendChild(this.location.panel);
+        this.detail = this.create("div", "lighting-bar-shadow-detail", this.element);
+        this.detail.hidden = true;
+        this.detail.setAttribute("role", "status");
         this.showPopup(null);
 
         this.time.addEventListener("input", (): void => {
@@ -136,11 +154,15 @@ class LightingBar {
             home.getCompass().addPropertyChangeListener(property, this.changed);
         }
         lighting.addChangeListener(this.settingsChanged);
+        lighting.addChangeListener(this.linesChanged);
         home.addPropertyChangeListener(VegetationLayout.PROPERTY, this.vegetationChanged);
+        home.addPropertyChangeListener(ShadowLinesModel.PROPERTY, this.linesChanged);
+        home.addSelectionListener(this.selectionListener);
         this.document.addEventListener("pointerdown", this.pressed);
         this.update();
         this.updateMenu();
         this.updateVegetation();
+        this.updateDetail();
         container.appendChild(this.element);
     }
 
@@ -170,7 +192,10 @@ class LightingBar {
                 this.home.getCompass().removePropertyChangeListener(property, this.changed);
             }
             this.lighting.removeChangeListener(this.settingsChanged);
+            this.lighting.removeChangeListener(this.linesChanged);
             this.home.removePropertyChangeListener(VegetationLayout.PROPERTY, this.vegetationChanged);
+            this.home.removePropertyChangeListener(ShadowLinesModel.PROPERTY, this.linesChanged);
+            this.home.removeSelectionListener(this.selectionListener);
             this.document.removeEventListener("pointerdown", this.pressed);
             const parent = this.element.parentNode;
             if (parent != null) {
@@ -213,6 +238,7 @@ class LightingBar {
         this.date.value = String(LightingBarModel.dayOf(time));
         this.showTime(time);
         const compass = this.home.getCompass();
+        this.location.updateSun();
         this.glyph.setAttribute("class", "lighting-bar-glyph " + LightingBarModel.glyphOf(compass, time));
         const key = LightingBarModel.withMinutes(time, 0) + "," + compass.getLatitude() + "," + compass.getLongitude() + "," + compass.getTimeZone();
         if (key !== this.tracksKey) {
@@ -267,12 +293,41 @@ class LightingBar {
         this.home.setModified(true);
     }
 
+    /**
+     * Shows the lines of the selected window, or hides the detail: the sun's elevation and azimuth at each solstice noon, the wall's profile angle and the share in shade, and
+     * what the lines ignore. Nothing is written while the text is the one shown.
+     */
+    private updateDetail(): void {
+        const lines = this.lighting.getShadowLines();
+        const selected = this.home.getSelectedItems();
+        let rows: string[] = [];
+        if (lines != null && selected.length === 1 && this.menu.hidden && this.location.panel.hidden) {
+            const item = selected[0];
+            const result = lines.getResults().filter((entry: ShadowLines.WindowResult): boolean => entry.piece === item)[0];
+            if (result !== undefined) {
+                rows = result.seasons.map((season: ShadowLines.SeasonResult): string => season.detail).concat([ShadowLinesModel.textsOf(this.language).note]);
+            }
+        }
+        const key = rows.join("\n");
+        if (key !== this.detailKey) {
+            this.detailKey = key;
+            while (this.detail.firstChild != null) {
+                this.detail.removeChild(this.detail.firstChild);
+            }
+            for (const line of rows) {
+                this.create("div", "lighting-bar-shadow-line", this.detail).textContent = line;
+            }
+        }
+        this.detail.hidden = rows.length === 0;
+    }
+
     /** Shows <code>popup</code>, the menu or the location panel, and hides the other; null hides both. */
     private showPopup(popup: HTMLElement | null): void {
         this.menu.hidden = popup !== this.menu;
         this.button.setAttribute("aria-expanded", String(popup === this.menu));
         this.location.panel.hidden = popup !== this.location.panel;
         this.location.button.setAttribute("aria-expanded", String(popup === this.location.panel));
+        this.updateDetail();
     }
 
     /** Returns a new element <code>tag</code> of the class <code>className</code>, appended to <code>parent</code> unless it is <code>null</code>. */

@@ -17,12 +17,28 @@ namespace LocationModel {
         latitude: string;
         longitude: string;
         timeZone: string;
+        /** The sun readout's words ("Sun 63.8° · az 180.2°"). */
+        sun: string;
+        azimuth: string;
+        /** The buttons that set the date and time to a solar noon. */
+        summerNoon: string;
+        equinoxNoon: string;
+        winterNoon: string;
+        /** The warning shown while the latitude and the longitude are both 0, the default of a home whose place was never set. */
+        notSet: string;
+        /** The time zone hint's first word ("Suggested: UTC+1"). */
+        suggested: string;
     }
 
     const TEXTS: Record<string, Texts> = {
-        en: {location: "Location", latitude: "Latitude", longitude: "Longitude", timeZone: "Time zone"},
-        es: {location: "Ubicación", latitude: "Latitud", longitude: "Longitud", timeZone: "Zona horaria"},
-        fr: {location: "Emplacement", latitude: "Latitude", longitude: "Longitude", timeZone: "Fuseau horaire"}
+        en: {location: "Location", latitude: "Latitude", longitude: "Longitude", timeZone: "Time zone", sun: "Sun", azimuth: "az", summerNoon: "Summer solstice noon",
+            equinoxNoon: "Equinox noon", winterNoon: "Winter solstice noon", notSet: "Location not set", suggested: "Suggested"},
+        es: {location: "Ubicación", latitude: "Latitud", longitude: "Longitud", timeZone: "Zona horaria", sun: "Sol", azimuth: "az", summerNoon: "Mediodía del solsticio de verano",
+            equinoxNoon: "Mediodía del equinoccio", winterNoon: "Mediodía del solsticio de invierno", notSet: "Ubicación sin definir", suggested: "Sugerida"},
+        fr: {location: "Emplacement", latitude: "Latitude", longitude: "Longitude", timeZone: "Fuseau horaire", sun: "Soleil", azimuth: "az", summerNoon: "Midi du solstice d'été",
+            equinoxNoon: "Midi de l'équinoxe", winterNoon: "Midi du solstice d'hiver", notSet: "Emplacement non défini", suggested: "Suggéré"},
+        de: {location: "Standort", latitude: "Breitengrad", longitude: "Längengrad", timeZone: "Zeitzone", sun: "Sonne", azimuth: "Az", summerNoon: "Mittag der Sommersonnenwende",
+            equinoxNoon: "Mittag der Tagundnachtgleiche", winterNoon: "Mittag der Wintersonnenwende", notSet: "Standort nicht festgelegt", suggested: "Vorgeschlagen"}
     };
 
     /** The synonyms of GMT the compass dialog leaves out (CompassPanel.java:252-256). */
@@ -41,6 +57,39 @@ namespace LocationModel {
     function hemisphere(degrees: number, decimals: number, positive: string, negative: string): {value: string; letter: string} {
         const value = Math.abs(degrees).toFixed(decimals);
         return {value: value, letter: degrees < 0 && Number(value) !== 0 ? negative : positive};
+    }
+
+    /** Returns the sun readout, "Sun 63.8° · az 180.2°": the apparent elevation and the azimuth from north, clockwise, in degrees with one decimal. */
+    export function sunReadout(texts: Texts, elevation: number, azimuth: number): string {
+        const turns = ((azimuth % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        return texts.sun + " " + (elevation * 180 / Math.PI).toFixed(1) + "° · " + texts.azimuth + " " + (turns * 180 / Math.PI).toFixed(1) + "°";
+    }
+
+    /** Returns whether the place was never set: the latitude and the longitude are both 0 (radians), the compass's default of a home. */
+    export function isUnset(latitude: number, longitude: number): boolean {
+        return latitude === 0 && longitude === 0;
+    }
+
+    /** Returns the whole-hour offset the longitude <code>longitudeDegrees</code> suggests, round(longitude / 15), from -12 to 12. */
+    export function suggestedOffset(longitudeDegrees: number): number {
+        return Math.round(longitudeDegrees / 15);
+    }
+
+    /** Returns "UTC+1", "UTC-3", "UTC" for the whole-hour offset <code>hours</code>. */
+    export function utcLabel(hours: number): string {
+        return hours === 0 ? "UTC" : "UTC" + (hours > 0 ? "+" : "-") + Math.abs(hours);
+    }
+
+    /** Returns the hint of the time zone suggested by the longitude: "Suggested: UTC+1 (Etc/GMT-1)" (never applied by itself); "Suggested: UTC" at 0. */
+    export function suggestion(texts: Texts, longitudeDegrees: number): string {
+        const hours = suggestedOffset(longitudeDegrees);
+        return texts.suggested + ": " + utcLabel(hours) + (hours === 0 ? "" : " (Etc/GMT" + (hours > 0 ? "-" : "+") + Math.abs(hours) + ")");
+    }
+
+    /** Returns the text of a time zone's option: its id, and for "Etc/GMT-1" and the like its real offset ("Etc/GMT-1 (UTC+1)": the id's sign is the POSIX inverse of the offset's). */
+    export function zoneLabel(id: string): string {
+        const match = /^Etc\/GMT([+-])(\d+)$/.exec(id);
+        return match == null ? id : id + " (" + utcLabel((match[1] === "+" ? -1 : 1) * Number(match[2])) + ")";
     }
 
     /** Returns the place on the bar's button: "49.61° N 6.13° E", 2 decimals, "0.00° N 0.00° E" at the origin. */

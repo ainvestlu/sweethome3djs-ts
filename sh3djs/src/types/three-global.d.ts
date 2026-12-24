@@ -12,6 +12,8 @@ declare namespace ThreeTypes {
     type Color = import("three").Color;
     type CubeCamera = import("three").CubeCamera;
     type Group = import("three").Group;
+    type Intersection = import("three").Intersection;
+    type Raycaster = import("three").Raycaster;
     type AmbientLight = import("three").AmbientLight;
     type DirectionalLight = import("three").DirectionalLight;
     type FogExp2 = import("three").FogExp2;

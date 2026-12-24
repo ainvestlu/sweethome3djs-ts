@@ -362,3 +362,67 @@
   border-color: var(--wg-accent);
   outline: none;
 }
+
+/* The sun readout, the "Location not set" warning, the time zone hint, the solar noon buttons and the shadow lines box of the location panel */
+.lighting-bar-sun-readout {
+  display: block;
+  color: var(--wg-text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lighting-bar-warning {
+  margin: 0;
+  color: var(--wg-accent);
+  font-size: 12px;
+}
+
+.lighting-bar-warning[hidden],
+.lighting-bar-hint[hidden] {
+  display: none;
+}
+
+.lighting-bar-hint {
+  margin: 0;
+  color: var(--wg-muted);
+  font-size: 11px;
+}
+
+.lighting-bar-noons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lighting-bar-noon {
+  margin-left: 0;
+}
+
+.lighting-bar-noon:focus-visible {
+  box-shadow: 0 0 0 2px rgba(242, 244, 248, 0.6);
+  outline: none;
+}
+
+/* The selected window's shadow lines: the sun and the profile angle at each solstice noon, over the bar's left end */
+.lighting-bar-shadow-detail {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(16, 20, 28, 0.88);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  white-space: normal;
+}
+
+.lighting-bar-shadow-detail[hidden] {
+  display: none;
+}
+
+.lighting-bar-shadow-line:last-child {
+  margin-top: 4px;
+  color: var(--wg-muted);
+  font-size: 11px;
+}

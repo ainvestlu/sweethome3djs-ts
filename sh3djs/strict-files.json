@@ -266,6 +266,8 @@
   "sh3djs/src/three/LocationPanel.ts",
   "sh3djs/src/three/NaturalGround.ts",
   "sh3djs/src/three/RoomTags.ts",
+  "sh3djs/src/three/ShadowLines.ts",
+  "sh3djs/src/three/ShadowLinesModel.ts",
   "sh3djs/src/three/ShadowRegion.ts",
   "sh3djs/src/three/SkyModel.ts",
   "sh3djs/src/three/ThreeMaterials.ts",
