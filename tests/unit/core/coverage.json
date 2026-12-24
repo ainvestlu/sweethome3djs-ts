@@ -8812,8 +8812,8 @@
   },
   "sh3djs/src/three/ShadowLines.ts": {
     "lines": {
-      "covered": 832,
-      "total": 832
+      "covered": 833,
+      "total": 833
     },
     "branches": {
       "covered": 251,
@@ -8845,8 +8845,8 @@
   },
   "sh3djs/src/three/ShadowLinesModel.ts": {
     "lines": {
-      "covered": 451,
-      "total": 451
+      "covered": 453,
+      "total": 453
     },
     "branches": {
       "covered": 149,

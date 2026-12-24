@@ -288,6 +288,7 @@ test('facingOf: which way the window faces and which side is outside, in the fou
   // French puts a (no-break) space before a colon
   assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr'), 'winter', null, false), 'Hiver\u00a0: pas de soleil direct');
   assert.equal(ShadowLinesModel.textsOf('en').colon, ':');
+  assert.equal(ShadowLinesModel.labelOf(ShadowLinesModel.textsOf('fr'), 'winter', 0.5, true), 'Hiver 50 % \u00e0 l\u2019ombre\u00a0?', 'French: a no-break space before the question mark');
 });
 
 test('the labels\' plate and ink are the Weatherglass tokens --wg-chrome and --wg-text of the stylesheet', () => {

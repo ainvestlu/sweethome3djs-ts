@@ -506,6 +506,7 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
   const south = [[-400, 4], [400, 4], [400, 400], [-400, 400]];
   const north = [[-400, -400], [400, -400], [400, -4], [-400, -4]];
   /** The window turned PI (front to the north, back to the south): `boxes` are casters (z is the plan's y), `rooms` rooms, `thickness` a wall of that thickness holding it. */
+  let lastGuessed = null;
   const sideOf = (boxes, rooms = [], thickness = null, angle = Math.PI, glasses = []) => {
     const { lines, home, scene, entries } = formula({ overhang: false, angle });
     for (const [min, max] of glasses) {
@@ -533,6 +534,7 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
     }
     for (const r of rooms) home.addRoom(r);
     lines.compute();
+    lastGuessed = lines.getResults()[0].guessed;
     return lines.getResults()[0].frame.side;
   };
   const northHouse = [[-400, 0, -500], [400, 250, -400]];
@@ -557,6 +559,22 @@ test('the outward side: the owner\'s choice, then the rooms (exactly one side in
     assert.equal(sideOf(patio, [], null, angle), outside, `patio, no room, angle ${angle}`);
     assert.equal(sideOf(patio, [room(north)], null, angle), outside, `patio, the house's room, angle ${angle}`);
   }
+  // a side decided by the horizontal rays is not a guess; one that only the single tilted ray decides (the horizontal counts equal), or a full tie, is: the narrow 150 cm patio with no roof
+  assert.equal(sideOf(patio), -1);
+  assert.equal(lastGuessed, false, 'the 3.5 m patio: the horizontal escapes differ by 6 or 7, sure');
+  assert.equal(sideOf(patio, [], null, 0), 1);
+  assert.equal(lastGuessed, false);
+  assert.equal(sideOf([[[-400, 0, -705], [400, 250, -700]], [[-400, 0, 400], [400, 250, 405]]]), 1);
+  assert.equal(lastGuessed, false, 'walls at 700 and 400: the horizontal rays decide');
+  const narrowPatio = [...container(-600, 0).slice(0, 3), ...container(-600, 0).slice(4), [[-600, 0, 150], [600, 250, 160]]];
+  for (const angle of [Math.PI, 0]) {
+    sideOf(narrowPatio, [], null, angle);
+    assert.equal(lastGuessed, true, `the narrow 150 cm patio, no roof, angle ${angle}: flagged`);
+  }
+  sideOf([northHouse]);
+  assert.equal(lastGuessed, false, 'one side walled in: sure');
+  sideOf([]);
+  assert.equal(lastGuessed, true, 'nothing walled in: a guess');
   // a neighbour's wall 2 m from a thin-walled house: still the neighbour side that is open to the sky
   const neighbour = [...container(-600, 0).slice(0, 3), ...container(-600, 0).slice(4), [[-600, 0, 200], [600, 250, 210]]];
   assert.equal(sideOf(neighbour), -1, 'a wall 2 m away across the way (angle PI)');

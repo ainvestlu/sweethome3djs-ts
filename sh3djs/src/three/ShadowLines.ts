@@ -367,12 +367,13 @@ class ShadowLines {
             // no wall tells them apart (no roof drawn, a lone window): the back, a guess; the owner's choice settles it
             return {side: -1, guessed: true};
         }
-        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside; when they let out as many it is a
-        // guess (the back): a room's ceiling says nothing here, a covered patio and a house whose ceiling is hidden look the same
+        // both walled in (a patio between two containers, a wall across the way): the side that lets more rays out, the sky included, is the outside; when they let out as many, or only the one tilted ray
+        // tells them apart, it is a guess (the back or the tilted ray's choice): a room's ceiling says nothing here, a covered patio and a house whose ceiling is hidden look the same
         const outAhead = ahead[0] + ahead[1];
         const outBehind = behind[0] + behind[1];
         if (outAhead !== outBehind) {
-            return {side: outAhead > outBehind ? 1 : -1, guessed: false};
+            // decided by the horizontal rays: sure; decided by the single tilted ray alone (the horizontal counts equal): a guess
+            return {side: outAhead > outBehind ? 1 : -1, guessed: ahead[0] === behind[0]};
         }
         return {side: -1, guessed: true};
     }
