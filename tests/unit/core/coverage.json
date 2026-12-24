@@ -9175,16 +9175,16 @@
   },
   "sh3djs/src/ui/Dom.ts": {
     "lines": {
-      "covered": 159,
-      "total": 159
+      "covered": 138,
+      "total": 138
     },
     "branches": {
-      "covered": 43,
-      "total": 43
+      "covered": 37,
+      "total": 37
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 7,
+      "total": 7
     },
     "setAside": {
       "branches": {
@@ -9208,16 +9208,16 @@
   },
   "sh3djs/src/ui/SwingHtml.ts": {
     "lines": {
-      "covered": 261,
-      "total": 261
+      "covered": 291,
+      "total": 291
     },
     "branches": {
-      "covered": 89,
-      "total": 89
+      "covered": 98,
+      "total": 98
     },
     "functions": {
-      "covered": 10,
-      "total": 10
+      "covered": 12,
+      "total": 12
     },
     "setAside": {
       "branches": {

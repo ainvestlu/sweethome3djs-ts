@@ -33,9 +33,6 @@ namespace Dom {
         tabIndex?: number;
     }
 
-    /** The class of a <code>font</code> element of a label, by its <code>size</code> (the browser's own sizes of <code>-2</code> and <code>-1</code>: x-small and small). */
-    const FONT_SIZE_CLASSES: { [size: string]: string } = { "-2": "swing-font-minus-2", "-1": "swing-font-minus-1" };
-
     /** The attributes of a label's element that are written as they are (the others are checked: <code>href</code>, <code>src</code>, <code>size</code>, <code>face</code>, <code>class</code>). */
     const PLAIN_ATTRIBUTES: string[] = ["colspan", "rowspan", "valign", "align"];
 
@@ -120,18 +117,9 @@ namespace Dom {
     }
 
     function attribute(document: Document, built: HTMLElement, tag: SwingHtml.Tag, attributes: SwingHtml.Attributes): void {
-        const classes: string[] = [];
-        if (attributes["class"] !== undefined) {
-            classes.push(attributes["class"]);
-        }
-        if (attributes["size"] !== undefined && Object.prototype.hasOwnProperty.call(FONT_SIZE_CLASSES, attributes["size"])) {
-            classes.push(FONT_SIZE_CLASSES[attributes["size"]]);
-        }
-        if (attributes["face"] === "sans-serif") {
-            classes.push("swing-font-sans-serif");
-        }
-        if (classes.length > 0) {
-            built.className = classes.join(" ");
+        const className = SwingHtml.classNameOf(attributes);
+        if (className != null) {
+            built.className = className;
         }
         for (const name of PLAIN_ATTRIBUTES) {
             if (attributes[name] !== undefined) {
@@ -143,17 +131,8 @@ namespace Dom {
             built.setAttribute("target", "_blank");
             built.setAttribute("rel", "noopener noreferrer");
         }
-        if (tag === "img" && attributes["src"] !== undefined && isOnOwnOrigin(document, attributes["src"])) {
+        if (tag === "img" && attributes["src"] !== undefined && SwingHtml.isOnOrigin(attributes["src"], document.baseURI)) {
             built.setAttribute("src", attributes["src"]);
-        }
-    }
-
-    /** Tells whether <code>url</code>, read against the page, is on the page's own origin. */
-    function isOnOwnOrigin(document: Document, url: string): boolean {
-        try {
-            return new URL(url, document.baseURI).origin === new URL(document.baseURI).origin;
-        } catch {
-            return false;
         }
     }
 }

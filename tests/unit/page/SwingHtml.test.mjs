@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCore } from '../support/core.mjs';
 
-const { SwingHtml } = loadCore();
+const { SwingHtml } = loadCore({ stubs: ['blob'] });
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
 
@@ -149,6 +149,23 @@ test('toPlainText: a label that is not HTML comes back as it is; an HTML one giv
   // a style block is not text, and a tag in it counts as one
   assert.equal(SwingHtml.toPlainText('<html><style type="text/css">p { margin: 0; }</style>a<style>x</style> b</html>'), ' a b ');
   assert.equal(SwingHtml.toPlainText('<html>a<style>b<style>c</style>d</html>'), ' a d ');
+});
+
+test('classNameOf: the label\'s class, then the class of a font size -2 or -1 and of the face sans-serif; null with none', () => {
+  assert.equal(SwingHtml.classNameOf({}), null);
+  assert.equal(SwingHtml.classNameOf({ size: '-2' }), 'swing-font-minus-2');
+  assert.equal(SwingHtml.classNameOf({ size: '-1' }), 'swing-font-minus-1');
+  assert.equal(SwingHtml.classNameOf({ size: '2', face: 'serif', align: 'left' }), null);
+  assert.equal(SwingHtml.classNameOf({ size: 'constructor' }), null);
+  assert.equal(SwingHtml.classNameOf({ face: 'sans-serif' }), 'swing-font-sans-serif');
+  assert.equal(SwingHtml.classNameOf({ class: 'about-title', size: '-2', face: 'sans-serif' }), 'about-title swing-font-minus-2 swing-font-sans-serif');
+});
+
+test('isOnOrigin: an address read against the base is on its origin or not; one that cannot be read is not', () => {
+  const base = 'http://127.0.0.1:8295/index.html';
+  for (const url of ['lib/a.png', '/lib/a.png', '../a.png', 'http://127.0.0.1:8295/b.png']) assert.equal(SwingHtml.isOnOrigin(url, base), true, url);
+  for (const url of ['https://elsewhere.test/a.png', '//elsewhere.test/a.png', 'http://127.0.0.1:8296/a.png', 'data:image/png;base64,AAAA', 'javascript:alert(1)', 'http://']) assert.equal(SwingHtml.isOnOrigin(url, base), false, url);
+  assert.equal(SwingHtml.isOnOrigin('a.png', 'not a base'), false);
 });
 
 // The files' labels: the tree is made of the allowlist alone, and the text is HomePane.showError's.

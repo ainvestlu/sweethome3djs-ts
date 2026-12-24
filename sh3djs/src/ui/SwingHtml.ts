@@ -91,6 +91,36 @@ namespace SwingHtml {
         face: { tags: ["font"], valid: /^[A-Za-z][A-Za-z -]{0,39}$/ }
     };
 
+    /** The class of a <code>font</code> element of a label, by its <code>size</code> (the browser's own sizes of <code>-2</code> and <code>-1</code>: x-small and small). */
+    const FONT_SIZE_CLASSES: { [size: string]: string } = { "-2": "swing-font-minus-2", "-1": "swing-font-minus-1" };
+
+    /**
+     * Returns the class list of an element with the given kept <code>attributes</code>: its own <code>class</code>, then the class of its font <code>size</code>
+     * (<code>-2</code> and <code>-1</code>) and of its face <code>sans-serif</code>, which the stylesheet defines (no <code>style</code> attribute), or null when it has none.
+     */
+    export function classNameOf(attributes: Attributes): string | null {
+        const classes: string[] = [];
+        if (attributes["class"] !== undefined) {
+            classes.push(attributes["class"]);
+        }
+        if (attributes["size"] !== undefined && Object.prototype.hasOwnProperty.call(FONT_SIZE_CLASSES, attributes["size"])) {
+            classes.push(FONT_SIZE_CLASSES[attributes["size"]]);
+        }
+        if (attributes["face"] === "sans-serif") {
+            classes.push("swing-font-sans-serif");
+        }
+        return classes.length > 0 ? classes.join(" ") : null;
+    }
+
+    /** Tells whether <code>url</code>, read against <code>base</code> (the page's address), is on the origin of <code>base</code>; an address that cannot be read is not. */
+    export function isOnOrigin(url: string, base: string): boolean {
+        try {
+            return new URL(url, base).origin === new URL(base).origin;
+        } catch {
+            return false;
+        }
+    }
+
     /** Tells whether <code>label</code> is Swing's HTML: it starts with <code>&lt;html&gt;</code>, in any case. */
     export function isHtml(label: string): boolean {
         return label.length >= 6 && label.charAt(0) === "<" && label.charAt(5) === ">" && label.substring(1, 5).toLowerCase() === "html";
