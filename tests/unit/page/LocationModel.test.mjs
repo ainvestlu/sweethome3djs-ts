@@ -77,9 +77,37 @@ test('T4-E: the time zones offered are the bridge\'s, less Java\'s five synonyms
   assert.deepEqual(custom, [...custom].sort());
 });
 
-test('T4-E: the texts in English, Spanish and French, else English', () => {
-  assert.deepEqual({ ...LocationModel.textsOf('en') }, { location: 'Location', latitude: 'Latitude', longitude: 'Longitude', timeZone: 'Time zone' });
-  assert.deepEqual({ ...LocationModel.textsOf('es') }, { location: 'Ubicación', latitude: 'Latitud', longitude: 'Longitud', timeZone: 'Zona horaria' });
-  assert.deepEqual({ ...LocationModel.textsOf('fr_FR') }, { location: 'Emplacement', latitude: 'Latitude', longitude: 'Longitude', timeZone: 'Fuseau horaire' });
-  assert.deepEqual({ ...LocationModel.textsOf('de') }, { ...LocationModel.textsOf('en') });
+test('T4-E: the texts in English, Spanish, French and German, else English', () => {
+  const four = (t) => [t.location, t.latitude, t.longitude, t.timeZone];
+  assert.deepEqual(four(LocationModel.textsOf('en')), ['Location', 'Latitude', 'Longitude', 'Time zone']);
+  assert.deepEqual(four(LocationModel.textsOf('es')), ['Ubicación', 'Latitud', 'Longitud', 'Zona horaria']);
+  assert.deepEqual(four(LocationModel.textsOf('fr_FR')), ['Emplacement', 'Latitude', 'Longitude', 'Fuseau horaire']);
+  assert.deepEqual(four(LocationModel.textsOf('de')), ['Standort', 'Breitengrad', 'Längengrad', 'Zeitzone']);
+  assert.deepEqual({ ...LocationModel.textsOf('it') }, { ...LocationModel.textsOf('en') });
+  // the sun's, the noons' and the warning's words: one of each in every language
+  for (const code of ['en', 'es', 'fr', 'de']) {
+    const t = LocationModel.textsOf(code);
+    for (const key of ['sun', 'azimuth', 'summerNoon', 'equinoxNoon', 'winterNoon', 'notSet', 'suggested']) assert.ok(t[key] !== '' && typeof t[key] === 'string', `${code} ${key}`);
+  }
+  assert.equal(LocationModel.textsOf('en').summerNoon, 'Summer solstice noon');
+  assert.equal(LocationModel.textsOf('en').notSet, 'Location not set');
+});
+
+test('part B: the sun readout, the unset test, the suggested offset and its hint, the real sign of the Etc/GMT zones', () => {
+  const en = LocationModel.textsOf('en');
+  assert.equal(LocationModel.sunReadout(en, 63.84 * Math.PI / 180, 180.2 * Math.PI / 180), 'Sun 63.8° · az 180.2°');
+  assert.equal(LocationModel.sunReadout(en, -0.55 * Math.PI / 180, -1 * Math.PI / 180), 'Sun -0.6° · az 359.0°', 'a negative azimuth is turned into 0..360');
+  assert.equal(LocationModel.sunReadout(LocationModel.textsOf('fr'), 0, 0), 'Soleil 0.0° · az 0.0°');
+  assert.equal(LocationModel.isUnset(0, 0), true);
+  assert.equal(LocationModel.isUnset(0.1, 0), false);
+  assert.equal(LocationModel.isUnset(0, -0.1), false);
+  assert.deepEqual([0, 6.13, 7.5, 7.6, 15, -7.4, -7.6, -170, 180].map(LocationModel.suggestedOffset), [0, 0, 1, 1, 1, -0, -1, -11, 12].map((x) => x));
+  assert.deepEqual([0, 1, -3, 12].map(LocationModel.utcLabel), ['UTC', 'UTC+1', 'UTC-3', 'UTC+12']);
+  assert.equal(LocationModel.suggestion(en, 6.13), 'Suggested: UTC');
+  assert.equal(LocationModel.suggestion(en, 15), 'Suggested: UTC+1 (Etc/GMT-1)');
+  assert.equal(LocationModel.suggestion(en, -70), 'Suggested: UTC-5 (Etc/GMT+5)');
+  assert.equal(LocationModel.zoneLabel('Etc/GMT-1'), 'Etc/GMT-1 (UTC+1)');
+  assert.equal(LocationModel.zoneLabel('Etc/GMT+10'), 'Etc/GMT+10 (UTC-10)');
+  assert.equal(LocationModel.zoneLabel('Europe/Madrid'), 'Europe/Madrid');
+  assert.equal(LocationModel.zoneLabel('Etc/GMT'), 'Etc/GMT');
 });

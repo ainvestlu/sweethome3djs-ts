@@ -91,7 +91,7 @@ class LocationPanel {
         this.hint = this.create("p", "lighting-bar-hint", this.panel);
         const noons = this.create("div", "lighting-bar-noons", this.panel);
         for (const noon of [{kind: "summer", label: texts.summerNoon}, {kind: "equinox", label: texts.equinoxNoon}, {kind: "winter", label: texts.winterNoon}] as const) {
-            const button = this.create("button", "lighting-bar-new-layout lighting-bar-noon lighting-bar-noon-" + noon.kind, noons);
+            const button = this.create("button", "lighting-bar-noon lighting-bar-noon-" + noon.kind, noons);
             button.type = "button";
             button.textContent = noon.label;
             button.addEventListener("click", (): void => {
@@ -151,8 +151,8 @@ class LocationPanel {
 
     /** Shows the sun's apparent elevation and azimuth at the current camera's time. */
     public updateSun(): void {
-        const sun = ShadowLinesModel.sunAt(this.home.getCompass(), this.home.getCamera().getTime());
-        this.readout.textContent = LocationModel.sunReadout(this.texts, sun.elevation, sun.azimuth);
+        const light = ShadowLinesModel.sunAt(this.home.getCompass(), this.home.getCamera().getTime());
+        this.readout.textContent = LocationModel.sunReadout(this.texts, light.elevation, light.azimuth);
     }
 
     /** Checks the shadow lines box of the home's setting. */

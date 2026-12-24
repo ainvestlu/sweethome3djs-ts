@@ -248,7 +248,8 @@
 }
 
 /* The vegetation group's New layout button: a quiet button after the options. */
-.lighting-bar-new-layout {
+.lighting-bar-new-layout,
+.lighting-bar-noon {
   align-self: center;
   margin-left: auto;
   padding: 3px 10px;
@@ -260,7 +261,8 @@
   cursor: pointer;
 }
 
-.lighting-bar-new-layout:disabled {
+.lighting-bar-new-layout:disabled,
+.lighting-bar-noon:disabled {
   opacity: 0.4;
   cursor: default;
 }

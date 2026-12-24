@@ -249,7 +249,7 @@ class ShadowLines {
         const seasons = instants.map((instant: ShadowLinesModel.Instant): ShadowLines.SeasonResult => {
             const gamma = ShadowLinesModel.gammaOf(instant.sun.azimuth, normalAzimuth);
             const profile = ShadowLinesModel.profileAngle(instant.sun.elevation, gamma);
-            if (profile === null) {
+            if (profile == null) {
                 return {season: instant.season, instant: instant, gamma: gamma, profile: null, share: null, columns: [], label: ShadowLinesModel.labelOf(this.texts, instant.season, null),
                     detail: ShadowLinesModel.detailOf(this.texts, instant.season, instant, null, null)};
             }
@@ -574,7 +574,7 @@ namespace ShadowLines {
                     seen[material.id] = true;
                     saved.push({material: material, side: material.side});
                     const opposite = material.side === Three.FrontSide ? Three.BackSide : material.side === Three.BackSide ? Three.FrontSide : Three.DoubleSide;
-                    material.side = material.shadowSide !== null ? material.shadowSide : opposite;
+                    material.side = material.shadowSide != null ? material.shadowSide : opposite;
                 }
             }
         }

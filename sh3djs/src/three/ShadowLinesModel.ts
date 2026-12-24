@@ -47,6 +47,7 @@ namespace ShadowLinesModel {
     export const LIFT = 0.2;
 
     const HOUR = 3600000;
+    const MINUTE = 60000;
     const TWO_PI = 2 * Math.PI;
 
     /** The sun at an instant: the unit direction toward it in the scene (apparent elevation, as the light takes it), the apparent elevation and the azimuth from north, clockwise, in radians. */
@@ -80,7 +81,7 @@ namespace ShadowLinesModel {
 
     /**
      * Returns the real instant (ms) of the solar noon of the day <code>year</code>, <code>month</code> (0 to 11), <code>day</code> at the compass's longitude: the instant
-     * within 3 hours of the mean noon at which the sun is highest (a ternary search to the second). The compass's latitude does not move it.
+     * within 3 hours of the mean noon at which the sun crosses the meridian (a ternary search for the highest sun, then a bisection for the azimuth of due south or north).
      */
     export function solarNoon(compass: Compass, year: number, month: number, day: number): number {
         const mean = Date.UTC(year, month, day, 12) - Angles.toDegrees(compass.getLongitude()) / 15 * HOUR;
@@ -95,7 +96,25 @@ namespace ShadowLinesModel {
                 high = second;
             }
         }
-        return Math.round((low + high) / 2);
+        // the highest sun is not quite the meridian's crossing (the declination moves: up to 30 s at the equinox): the crossing is where the azimuth is due south or due north,
+        // the one nearer the highest sun's, found by bisection within 2 minutes of it; with no crossing there (the sun at the zenith) the highest sun stays
+        const highest = Math.round((low + high) / 2);
+        const azimuth = compass.getSunAzimuth(highest);
+        const target = Math.abs(wrap(azimuth - Math.PI)) < Math.PI / 2 ? Math.PI : 0;
+        let before = highest - 2 * MINUTE;
+        let after = highest + 2 * MINUTE;
+        if (wrap(compass.getSunAzimuth(before) - target) >= 0 || wrap(compass.getSunAzimuth(after) - target) <= 0) {
+            return highest;
+        }
+        while (after - before > 500) {
+            const middle = (before + after) / 2;
+            if (wrap(compass.getSunAzimuth(middle) - target) < 0) {
+                before = middle;
+            } else {
+                after = middle;
+            }
+        }
+        return Math.round((before + after) / 2);
     }
 
     /** Returns the month (0 to 11) and the day of the solstice of <code>season</code> in the compass's hemisphere: summer is June 21 north of the equator, December 21 at or south of it. */
@@ -263,7 +282,7 @@ namespace ShadowLinesModel {
     /** Returns the label of a line: "Summer 100 % shaded", or "Summer: no direct sun" when <code>share</code> is null. */
     export function labelOf(texts: Texts, season: Season, share: number | null): string {
         const name = season === "summer" ? texts.summer : texts.winter;
-        return share === null ? name + ": " + texts.noSun : name + " " + Math.round(share * 100) + " % " + texts.shaded;
+        return share == null ? name + ": " + texts.noSun : name + " " + Math.round(share * 100) + " % " + texts.shaded;
     }
 
     /** Returns the detail line of a season: "Summer 13:37 \u00b7 sun 63.8\u00b0 \u00b7 az 180.2\u00b0 \u00b7 profile 63.8\u00b0 \u00b7 100 % shaded". */
@@ -274,10 +293,10 @@ namespace ShadowLinesModel {
         const degrees = (angle: number): string => (angle * 180 / Math.PI).toFixed(1) + "\u00b0";
         const parts = [(season === "summer" ? texts.summer : texts.winter) + " " + time, texts.sun + " " + degrees(instant.sun.elevation),
             texts.azimuth + " " + degrees(instant.sun.azimuth < 0 ? instant.sun.azimuth + TWO_PI : instant.sun.azimuth)];
-        if (profile !== null) {
+        if (profile != null) {
             parts.push(texts.profile + " " + degrees(profile));
         }
-        parts.push(share === null ? texts.noSun : Math.round(share * 100) + " % " + texts.shaded);
+        parts.push(share == null ? texts.noSun : Math.round(share * 100) + " % " + texts.shaded);
         return parts.join(" \u00b7 ");
     }
 }
