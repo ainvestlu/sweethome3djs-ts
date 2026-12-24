@@ -9033,4 +9033,4 @@ The licence files of both projects (`licenses/`) are part of the build output, `
 New files, no Java original: `sh3djs/src/three/ShadowLines.ts`, `ShadowLinesModel.ts` (the lines on the glass of the windows at the solstice noons, found by ray casting; design
 `docs/superpowers/specs/2026-12-23-shadow-lines-design.md`), and the location panel's sun readout in `LocationPanel.ts` / `LocationModel.ts`. The rays take the faces the sun's shadow
 camera draws (`ShadowLines.shadowSides`), so a one-sided room ceiling blocks. Limits, left for later: vegetation and cut-out meshes do not block, pitched or rolled windows have no lines,
-the bar's German strings are the table's only.
+the bar's German strings are the table's only. The outside of a window is the owner's choice (home property `sweethome3djs-ts.shadow-lines.outside`, `id=front,id=back`), else the rooms, else a fan of rays.

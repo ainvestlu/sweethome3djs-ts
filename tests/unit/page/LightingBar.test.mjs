@@ -788,9 +788,12 @@ test('shadow lines: the selected window\'s season details and the note show unde
   select.value = 'back';
   fire(select, 'change');
   assert.equal(page.ShadowLinesModel.outsideOf(kit.home, window.getId()), 'back');
-  assert.equal(byClass(detail, 'lighting-bar-shadow-outside-select')[0].value, 'back', 'the detail shows the choice');
-  select.value = 'auto';
-  fire(select, 'change');
+  kit.home.setSelectedItems([other]);
+  kit.home.setSelectedItems([window]);
+  const again = byClass(detail, 'lighting-bar-shadow-outside-select')[0];
+  assert.equal(again.value, 'back', 'the detail shows the choice');
+  again.value = 'auto';
+  fire(again, 'change');
   assert.equal(page.ShadowLinesModel.outsideOf(kit.home, window.getId()), null);
   // the group that holds windows lists each: a title, its lines and its choice
   results.push({ piece: other, frame: {}, notes: ['faces 0.0° · outside: front of the piece'], seasons: [{ detail: 'Summer 13:37 · other' }, { detail: 'Winter 12:33 · other' }] });
