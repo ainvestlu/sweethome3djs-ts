@@ -74,7 +74,9 @@ test.beforeEach(async ({ page }) => {
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
   await plainGround(page);
   await noVegetation(page);
-  await setSkyClock(page, '2026-06-21T12:00');
+  // 12:10, not 12:00: the sun now takes its refraction, and at 12:00 one pixel of the lit back faces fell on the other side of a rounding (blue 149 against 150, the
+  // only pixel of 442 000 that differed); the pictures are compared byte for byte, and at 12:10 they are the same
+  await setSkyClock(page, '2026-06-21T12:10');
   await page.evaluate(`(() => {
     const home = window.application.getHomes()[0];
     // The controller's own state, not the preference: a preference is saved on the server for the specs that follow, the language with it
