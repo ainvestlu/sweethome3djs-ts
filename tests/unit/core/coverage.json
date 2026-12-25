@@ -9472,16 +9472,16 @@
   },
   "sh3djs/src/ui/ComboBoxModel.ts": {
     "lines": {
-      "covered": 37,
-      "total": 37
+      "covered": 45,
+      "total": 45
     },
     "branches": {
-      "covered": 8,
-      "total": 8
+      "covered": 11,
+      "total": 11
     },
     "functions": {
-      "covered": 2,
-      "total": 2
+      "covered": 3,
+      "total": 3
     },
     "setAside": {
       "branches": {
@@ -9575,8 +9575,8 @@
       "total": 195
     },
     "branches": {
-      "covered": 31,
-      "total": 31
+      "covered": 29,
+      "total": 29
     },
     "functions": {
       "covered": 11,
@@ -9670,12 +9670,12 @@
   },
   "sh3djs/src/ui/JSImageResizingDialog.ts": {
     "lines": {
-      "covered": 88,
-      "total": 88
+      "covered": 89,
+      "total": 89
     },
     "branches": {
-      "covered": 13,
-      "total": 14
+      "covered": 14,
+      "total": 15
     },
     "functions": {
       "covered": 4,
@@ -9707,8 +9707,8 @@
       "total": 630
     },
     "branches": {
-      "covered": 181,
-      "total": 182
+      "covered": 182,
+      "total": 183
     },
     "functions": {
       "covered": 23,

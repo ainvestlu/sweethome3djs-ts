@@ -34,4 +34,12 @@ namespace ComboBoxModel {
         }
         return selected;
     }
+
+    /**
+     * Returns the top of a selection panel of <code>panelHeight</code> opened by a click at <code>pageY</code>: the click's, or the window's bottom edge minus the panel's height
+     * when the panel would go below it.
+     */
+    export function panelTop(pageY: number, panelHeight: number, windowHeight: number): number {
+        return pageY + panelHeight > windowHeight ? windowHeight - panelHeight : pageY;
+    }
 }

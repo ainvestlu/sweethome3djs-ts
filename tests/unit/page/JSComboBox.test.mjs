@@ -84,7 +84,7 @@ test('a click on the button opens the panel where it was made (kept inside the w
   page.fire(button, 'click', { pageX: 1, pageY: 1 });
   assert.equal(JSComboBox.closeOpenedSelectionPanel(), true);
   assert.equal(panel.style.display, 'none');
-  // a click that is no mouse click (a keyboard activation without coordinates) opens nothing
+  // an event that is no mouse event (a synthetic `new Event('click')`; a keyboard activation of a button is a MouseEvent in Chromium, and opens the panel) opens nothing
   page.fire(button, 'click', {}, '');
   assert.equal(panel.style.display, 'none');
   // a choice with no listener is fine

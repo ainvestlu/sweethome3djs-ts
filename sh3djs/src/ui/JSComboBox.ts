@@ -144,7 +144,7 @@ class JSComboBox extends JSComponent {
         this.selectionPanel.style.opacity = "1";
         // (the base compared with `window.width`, which a window does not have: the panel is put where the click was, and that is kept)
         this.selectionPanel.style.left = pageX + "px";
-        this.selectionPanel.style.top = (pageY + this.selectionPanel.clientHeight > window.innerHeight ? window.innerHeight - this.selectionPanel.clientHeight : pageY) + "px";
+        this.selectionPanel.style.top = ComboBoxModel.panelTop(pageY, this.selectionPanel.clientHeight, window.innerHeight) + "px";
         window.addEventListener("click", closeSelectionPanelListener);
         JSComboBox.opened.comboBox = this;
     }

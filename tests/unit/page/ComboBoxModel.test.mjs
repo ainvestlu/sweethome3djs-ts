@@ -35,3 +35,10 @@ test('a requested value selects the available value equal to it; else none, or t
   // a combo box that is not nullable never selects none, even when none is available: its first value
   assert.equal(ComboBoxModel.select(['x', null], false, null), 'x');
 });
+
+test('a selection panel opens at the click, pushed up against the window\'s bottom edge when it would go below it', () => {
+  assert.equal(ComboBoxModel.panelTop(50, 100, 700), 50);
+  // it just fits
+  assert.equal(ComboBoxModel.panelTop(600, 100, 700), 600);
+  assert.equal(ComboBoxModel.panelTop(650, 100, 700), 600);
+});

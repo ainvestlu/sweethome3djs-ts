@@ -88,8 +88,8 @@ namespace PopupMenuModel {
     }
 
     /**
-     * Returns the side of its parent item a sub menu of <code>menuSize</code> has room on: <code>"right"</code> when it fits between the parent's right edge and the window's,
-     * otherwise <code>"left"</code>: it is pushed back against the window's edge, over its parent.
+     * Returns <code>"right"</code> when a sub menu of <code>menuSize</code> fits between its parent's right edge and the window's. Otherwise <code>"left"</code>, which is not a
+     * flip to the parent's left side (the base never flips): the sub menu is clamped against the window's right edge, over its parent.
      */
     export function subMenuSide(anchor: Anchor, menuSize: Size, viewport: Size): "left" | "right" {
         return anchor.right + menuSize.width > viewport.width ? "left" : "right";

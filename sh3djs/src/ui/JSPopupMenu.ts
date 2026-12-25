@@ -50,7 +50,7 @@ class JSPopupMenu extends JSComponent {
     public constructor(preferences: UserPreferences, sourceElements: HTMLElement | HTMLElement[], build: (builder: JSPopupMenu.Builder, sourceElement: HTMLElement) => void,
                        options?: JSPopupMenu.Options) {
         super(preferences, null);
-        if (Array.isArray(sourceElements) && sourceElements.length === 0) {
+        if (sourceElements == null || Array.isArray(sourceElements) && sourceElements.length === 0) {
             throw new IllegalArgumentError("Cannot register a context menu on an empty list of elements");
         }
         this.build = build;

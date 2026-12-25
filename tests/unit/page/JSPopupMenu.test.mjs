@@ -159,8 +159,9 @@ test('a context menu opens where the click was, with a back item, the items, sub
   wide.menu.dispose();
 });
 
-test('a menu with no items to register on, or an empty list of sources, is refused; the bar menu cancels the browser menu and a context menu on a list of elements answers each', () => {
+test('a menu with no source element, or an empty list of them, is refused; the bar menu cancels the browser menu and a context menu on a list of elements answers each', () => {
   assert.throws(() => new JSPopupMenu(preferences, [], () => {}), /empty list of elements/);
+  assert.throws(() => new JSPopupMenu(preferences, null, () => {}), /empty list of elements/);
   const a = source();
   const b = source();
   const { menu, root } = menuOf(() => {}, undefined);

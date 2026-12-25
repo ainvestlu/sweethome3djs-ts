@@ -50,9 +50,10 @@ class JSImageResizingDialog extends JSDialog {
         });
 
         const messageElement = this.getElement("message");
-        if (messageElement != null) {
-            Dom.swingLabel(messageElement, JSComponent.substituteWithLocale(preferences, message).replace("<br>", " "));
+        if (messageElement == null) {
+            throw new IllegalStateError("An image resizing dialog has a message slot");
         }
+        Dom.swingLabel(messageElement, JSComponent.substituteWithLocale(preferences, message).replace("<br>", " "));
 
         // (the buttons are made, still empty, while the dialog is built: see appendButtons)
         const okButton = this.requiredButton(".dialog-ok-button:not(.keep-image-unchanged-button)");

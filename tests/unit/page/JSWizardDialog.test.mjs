@@ -212,13 +212,10 @@ test('the image question shows its message as a label and three buttons; the fir
 test('an image question without its message slot or one of its buttons says so', () => {
   const saved = templates.get('image-resizing-dialog-template');
   addTemplate('image-resizing-dialog-template', make('div'));
-  const dialog = new JSImageResizingDialog(preferences, 'T', 'm', 'a', 'b', 'c', () => {}, () => {});
-  assert.equal(dialog.getElement('message'), null);
+  assert.throws(() => new JSImageResizingDialog(preferences, 'T', 'm', 'a', 'b', 'c', () => {}, () => {}), /has a message slot/);
   templates.set('image-resizing-dialog-template', saved);
-  const buttonsPanel = make('div');
   const bare = Object.create(JSImageResizingDialog.prototype);
   bare.findElement = () => null;
   assert.throws(() => bare.requiredButton('.x'), /has a button \.x/);
-  assert.equal(buttonsPanel.childNodes.length, 0);
   closeAll();
 });

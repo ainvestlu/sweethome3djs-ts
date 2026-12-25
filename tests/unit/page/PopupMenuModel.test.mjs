@@ -29,6 +29,8 @@ test('separators collapse at the ends and in pairs', () => {
   assert.equal(PopupMenuModel.canAddSeparator([a, SEP]), false);
 });
 
+// `nextEnabled` is what `JSPopupMenu.focusItem` uses (the first or last enabled item when a menu opens). The page's arrow keys use `wrap`, which stops at disabled items as the base does
+// (ui-menubar-5.spec.ts: a disabled item takes the focus); both are checked below.
 test('arrows skip disabled items and separators and wrap', () => {
   const items = [item('a', true), SEP, item('b'), item('c', true), item('d'), SEP];
   // down from the top and up from the bottom: the first and the last enabled items (what focusItem gives)
@@ -54,7 +56,8 @@ test('arrows skip disabled items and separators and wrap', () => {
   assert.equal(PopupMenuModel.wrap(3, -1, -1), 1);
 });
 
-test('a sub menu opens on the side with room', () => {
+// "left" is the base's clamp, not a flip: the sub menu stays at its parent's right edge when it fits, else it is pushed against the window's right edge (over its parent)
+test('a sub-menu opens on the side with room', () => {
   const viewport = { width: 1000, height: 700 };
   const menu = { width: 200, height: 300 };
   // room on the right of its parent: it opens there, at its parent's height
