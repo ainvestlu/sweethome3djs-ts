@@ -46,6 +46,8 @@ and write files where they are told. More in [`docs/INSTALL.md`](docs/INSTALL.md
 
 ## How it is built
 
+What was done, in order: [`docs/HISTORY.md`](docs/HISTORY.md). Where each part came from and how it was converted: [`docs/COMPONENTS.md`](docs/COMPONENTS.md).
+
 - **The core** (the model, file formats and controllers of Sweet Home 3D 7.5) was converted once from Java to TypeScript. It is
   strict: no `any`, and every model, io and controller file is unit-tested against the Java it came from (`sh3djs/src/core/`,
   [`docs/AUDIT.md`](docs/AUDIT.md)).
