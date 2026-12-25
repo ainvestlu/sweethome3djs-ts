@@ -117,8 +117,9 @@ class JSColorChooser extends JSComponent {
             colorInput.value = "#010101"; // Color different from black required on some browsers
             this.registerEventListener(colorInput, "input", (): void => {
                 this.customColorEditorPreview.style.backgroundColor = colorInput.value;
-                this.customColorEditorInput.value = colorInput.value.substring(1).toUpperCase();
-                this.color = ColorTools.hexadecimalStringToInteger(colorInput.value);
+                const picked = ColorChooserModel.fromBrowserInput(colorInput.value);
+                this.customColorEditorInput.value = picked.text;
+                this.color = picked.color;
             });
         }
 
@@ -194,8 +195,7 @@ class JSColorChooser extends JSComponent {
      * Returns color as ARGB number from tile element.
      */
     private static getTileColor(tileElement: HTMLElement): number {
-        const color = tileElement.dataset["color"];
-        return parseInt(color !== undefined ? color : "");
+        return ColorChooserModel.tileColor(tileElement.dataset["color"]);
     }
 
     /**

@@ -76,7 +76,12 @@ class TextureChoiceComponent extends JSComponent implements TextureChoiceView {
     }
 
     private openTextureDialog(): void {
-        const dialog = new JSTextureDialog(this.getUserPreferences(), this.controller);
+        const dialog = new JSTextureDialog(this.getUserPreferences(), this.controller, (): void => {
+            // the disposed dialog is let go, unless another one was opened since
+            if (this.textureDialog === dialog) {
+                this.textureDialog = null;
+            }
+        });
         this.textureDialog = dialog;
         if (this.controller.getTexture() != null) {
             dialog.setSelectedTexture(this.controller.getTexture());
@@ -108,8 +113,9 @@ class TextureChoiceComponent extends JSComponent implements TextureChoiceView {
 
     private static relabel(dialog: JSDialog, selector: string, text: string): void {
         const button = dialog.findElement(selector);
-        if (button != null) {
-            button.textContent = text;
+        if (button == null) {
+            throw new IllegalStateError("A dialog has the button " + selector);
         }
+        button.textContent = text;
     }
 }

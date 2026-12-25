@@ -3,7 +3,7 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's colour button and colour chooser decide with no DOM (the page-code wave, plan 6, Task 11, ruling P6-B): how a
  * typed hexadecimal text is read, how a colour is written, and how the list of recent colours changes. The decisions are those of the base ColorButton.js
- * (`git show 78d70cf7:sh3djs/src/ColorButton.js`: the input listener of `initCustomColorEditor` :186-196, `openColorDialog` :104-119).
+ * (`git show 78d70cf7:sh3djs/src/ColorButton.js`: the input listener of `initCustomColorEditor` :209-237, `getTileColor` :298-300, `openColorDialog` :98-127).
  */
 
 /**
@@ -19,6 +19,23 @@ namespace ColorChooserModel {
     export function parseHex(text: string): number | null {
         const colorHex = "#" + text;
         return /#[0-9a-fA-F]{3,6}/.test(colorHex) ? ColorTools.hexadecimalStringToInteger(colorHex) : null;
+    }
+
+    /** Returns <code>color</code> made opaque (alpha 0xFF), as the button stores the colour the chooser answers. */
+    export function opaque(color: number): number {
+        return color | 0xFF000000;
+    }
+
+    /**
+     * Returns what the custom field shows (the browser colour input's <code>#rrggbb</code> value without its <code>#</code>, in upper case) and the colour that value is.
+     */
+    export function fromBrowserInput(value: string): { text: string; color: number } {
+        return { text: value.substring(1).toUpperCase(), color: ColorTools.hexadecimalStringToInteger(value) };
+    }
+
+    /** Returns the colour a tile holds in its <code>data-color</code> (NaN when it has none, as <code>parseInt</code> of nothing). */
+    export function tileColor(data: string | undefined): number {
+        return parseInt(data !== undefined ? data : "");
     }
 
     /** Returns <code>rgb</code>, without its alpha, as the text <code>#RRGGBB</code> in upper case (<code>ColorTools.integerToHexadecimalString</code>, as the base wrote it). */

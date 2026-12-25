@@ -97,7 +97,7 @@ class ColorButton extends JSComponent {
             applier: (): void => {
                 let color = dialog.getSelectedColor();
                 if (color != null) {
-                    color |= 0xFF000000;
+                    color = ColorChooserModel.opaque(color);
                 }
                 this.setColor(color);
                 if (color != null) {

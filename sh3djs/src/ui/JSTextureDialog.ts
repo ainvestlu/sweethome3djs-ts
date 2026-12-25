@@ -47,10 +47,12 @@ class JSTextureDialog extends JSDialog {
     /**
      * @param preferences the current user preferences
      * @param controller texture choice controller
+     * @param disposed called when the dialog is disposed, so that its owner lets it go
      */
-    public constructor(preferences: UserPreferences, controller: TextureChoiceController) {
+    public constructor(preferences: UserPreferences, controller: TextureChoiceController, disposed: () => void = (): void => undefined) {
         const selection: TextureChoiceModel.Selection = { texture: null, xOffset: 0, yOffset: 0, angleInRadians: 0, scale: 1 };
         super(preferences, controller.getDialogTitle(), Templates.named("texture-chooser-dialog-template"), {
+            disposer: disposed,
             applier: (): void => {
                 const selectedTexture = TextureChoiceModel.toHomeTexture(selection, controller.getTexture());
                 controller.setTexture(selectedTexture);

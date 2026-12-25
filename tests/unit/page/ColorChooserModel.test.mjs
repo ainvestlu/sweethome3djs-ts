@@ -1,7 +1,7 @@
 // ColorChooserModel (sh3djs/src/ui/ColorChooserModel.ts: what the page's colour button and chooser decide with no DOM; the page-code wave, plan 6, Task 11, ruling P6-B), against the
-// base's ColorButton.js (git show 78d70cf7:sh3djs/src/ColorButton.js): the input listener of the hexadecimal field (`initCustomColorEditor` :186-196: the test `colorHex.match(/#[0-9a-fA-F]{3,6}/)`
+// base's ColorButton.js (git show 78d70cf7:sh3djs/src/ColorButton.js): the input listener of the hexadecimal field (`initCustomColorEditor` :209-237: the test `colorHex.match(/#[0-9a-fA-F]{3,6}/)`
 // on '#' + the text, then `ColorTools.hexadecimalStringToInteger`), the preview's colour text (`ColorTools.integerToHexadecimalString`: `#RRGGBB` in upper case, the alpha dropped) and the list of
-// recent colours (`openColorDialog` :104-119: the colour moves to the front, or enters at the front with the list cut to 13). The values are worked out from those lines by hand.
+// recent colours (`openColorDialog` :98-127: the colour moves to the front, or enters at the front with the list cut to 13). The values are worked out from those lines by hand.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
@@ -61,4 +61,15 @@ test('recent colours keep the newest first, without duplicates, up to the max', 
   assert.deepEqual(full, Array.from({ length: 14 }, (value, index) => index + 1));
   // colours with their alpha (negative ints) are compared as numbers
   assert.deepEqual(recent([-16711936, 5], 5, 14), [5, -16711936]);
+});
+
+test('the small computations of the button and the chooser: the opaque colour, the browser input, the tile colour', () => {
+  // the button stores the colour with the alpha 0xFF (a negative int)
+  assert.equal(ColorChooserModel.opaque(0x123456), 0xFF123456 | 0);
+  assert.equal(ColorChooserModel.opaque(0xFF123456 | 0), 0xFF123456 | 0);
+  // the browser input answers `#rrggbb`: the field shows it in upper case without the `#`, and the colour is its value
+  assert.deepEqual({ ...ColorChooserModel.fromBrowserInput('#a1b2c3') }, { text: 'A1B2C3', color: 0xA1B2C3 });
+  // a tile's data-color is a decimal number, NaN when the tile has none (the current colour's tile before a colour is set)
+  assert.equal(ColorChooserModel.tileColor('16711680'), 0xFF0000);
+  assert.ok(Number.isNaN(ColorChooserModel.tileColor(undefined)));
 });

@@ -166,6 +166,7 @@ test('an item whose image cannot be read still shows its label; a texture not in
     // there is an image, but not its address: the preview shows "undefined" as the base did
     page.fire(item, 'click');
     assert.equal(dialog.getSelectedCatalogTexture(), unreadable);
+    assert.equal(preview(dialog).style.backgroundImage, "url('undefined')");
     // an item with no image at all (the image is not there yet)
     item.removeChild(item.firstChild);
     assert.throws(() => page.fire(item, 'click'), { name: 'TypeError' });
@@ -286,15 +287,20 @@ test('a double click on an item, or a double touch, validates the dialog', () =>
   const original = OperatingSystem.isInternetExplorerOrLegacyEdge;
   OperatingSystem.isInternetExplorerOrLegacyEdge = () => true;
   try {
-    const legacy = new JSTextureDialog(preferences, controllerOf());
+    const legacyController = controllerOf();
+    const legacy = new JSTextureDialog(preferences, legacyController);
     page.clock.now = 30000;
     page.fire(itemsOf(legacy)[0], 'click');
     page.fire(itemsOf(legacy)[0], 'touchstart', {}, '');
     page.fire(itemsOf(legacy)[0], 'touchstart', {}, '');
+    assert.equal(legacyController.calls.length, 2, 'no pointer events: the double touch validates');
     page.PointerEvent = {};
-    const old = new JSTextureDialog(preferences, controllerOf());
+    const oldController = controllerOf();
+    const old = new JSTextureDialog(preferences, oldController);
+    page.fire(itemsOf(old)[0], 'click');
     page.fire(itemsOf(old)[0], 'touchstart', {}, '');
     page.fire(itemsOf(old)[0], 'touchstart', {}, '');
+    assert.equal(oldController.calls.length, 0, 'pointer events: no double touch');
   } finally {
     OperatingSystem.isInternetExplorerOrLegacyEdge = original;
     delete page.PointerEvent;
@@ -321,11 +327,12 @@ test('the list follows the catalogue: an added texture is shown and selected, a 
   own.catalog.delete(added);
   assert.equal(itemsOf(dialog).length, 2);
   assert.equal(dialog.getSelectedCatalogTexture(), ownOak, 'the list is selected at its first item');
-  // every texture deleted: the list is empty and the selection stays
+  // every texture deleted: the list is empty and the selection stays: the last texture selected, the one that was left when the first was deleted
   const lone = new JSTextureDialog(own, controllerOf());
   const kept = [ownOak, ownPine];
   for (const one of kept) own.catalog.delete(one);
   assert.equal(itemsOf(lone).length, 0);
+  assert.equal(lone.getSelectedCatalogTexture(), ownPine);
   for (const one of kept) own.catalog.add(ownWood, one);
   // the recent textures change
   loads.length = 0;
@@ -414,4 +421,42 @@ test('the delete question is a dialog of the page that answers false at once, as
   question.validate();
   assert.deepEqual([...preferences.catalog.getCategories()[0].getTextures().map((one) => one.getName())], ['Oak']);
   preferences.catalog.add(wood, pine);
+});
+
+test('the component lets go of a disposed dialog, and keeps the one opened after it', () => {
+  page.shownDialogs.length = 0;
+  preferences.recent = [];
+  const component = new TextureChoiceComponent(preferences, controllerOf());
+  component.getHTMLElement().firstChild.click();
+  const [first] = page.shownDialogs;
+  page.fire(itemOf(first, 'Pine'), 'click');
+  first.dispose();
+  assert.equal(component.textureDialog, null);
+  assert.equal(component.confirmDeleteSelectedCatalogTexture(), false);
+  assert.equal(page.shownDialogs.length, 1, 'nothing to ask: the dialog is gone');
+  // a second dialog is opened, then the first is disposed again: the second stays
+  component.getHTMLElement().firstChild.click();
+  component.getHTMLElement().firstChild.click();
+  const [, second, third] = page.shownDialogs;
+  second.dispose();
+  assert.equal(component.textureDialog, third);
+  third.dispose();
+  assert.equal(component.textureDialog, null);
+});
+
+test('a question without its OK or Cancel button is refused', () => {
+  page.shownDialogs.length = 0;
+  preferences.recent = [];
+  const component = new TextureChoiceComponent(preferences, controllerOf());
+  component.getHTMLElement().firstChild.click();
+  page.fire(itemOf(page.shownDialogs[0], 'Pine'), 'click');
+  const original = JSDialog.prototype.findElement;
+  for (const missing of ['.dialog-ok-button', '.dialog-cancel-button']) {
+    JSDialog.prototype.findElement = function findElement(query) { return query === missing ? null : original.call(this, query); };
+    try {
+      assert.throws(() => component.confirmDeleteSelectedCatalogTexture(), new RegExp(`A dialog has the button \\${missing}`));
+    } finally {
+      JSDialog.prototype.findElement = original;
+    }
+  }
 });

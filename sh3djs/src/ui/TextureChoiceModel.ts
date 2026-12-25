@@ -2,9 +2,8 @@
  * TextureChoiceModel.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's texture button and texture chooser decide with no DOM (the page-code wave, plan 6, Task 11, ruling P6-B): which
- * catalogue textures a search keeps, how an item is named, where the list scrolls, what the transform fields show and mean, which catalogue texture an image is, and the list of
- * recent textures. The decisions are those of the base TextureChoiceComponent.js (`git show 78d70cf7:sh3djs/src/TextureChoiceComponent.js`: `createTextureListItem` :54-67,
- * `selectTexture` :296-340, `updateTextureTransform` :342-351, `initCatalogTextureSearch` :390-413, `setSelectedTexture` :262-294, `getSelectedTexture` :246-260).
+ * catalogue textures a search keeps, how an item is named, where the list scrolls, what the transform fields show and mean, and which catalogue texture an image is (the recent textures are the controller's rule: ruling P6-T11-2 of docs/REFACTOR.md). The decisions are those of the base TextureChoiceComponent.js (`git show 78d70cf7:sh3djs/src/TextureChoiceComponent.js`: `createTextureListItem` :128-145,
+ * `selectTexture` :368-409, `updateTextureTransform` :411-420, `initCatalogTextureSearch` :454-480, `setSelectedTexture` :326-366, `getSelectedTexture` :305-324).
  */
 
 /**
@@ -92,30 +91,6 @@ namespace TextureChoiceModel {
             }
             return pattern.test(CoreTools.removeAccents(descriptor));
         });
-    }
-
-    /**
-     * Returns the recent textures once <code>texture</code> has been chosen: <code>texture</code> first, taken from where an equal one was (<code>equals</code> of the textures,
-     * which compares their image, offsets, angle and scale), the others in their order, and no more than <code>max</code> (the oldest leave). When the texture is already the first,
-     * <code>recent</code> itself is returned: nothing changes and nothing is stored.
-     */
-    export function addRecent(recent: TextureImage[], texture: TextureImage, max: number): TextureImage[] {
-        let index = -1;
-        for (let i = 0; i < recent.length && index < 0; i++) {
-            if (Objects.equals(recent[i], texture)) {
-                index = i;
-            }
-        }
-        if (index === 0) {
-            return recent;
-        }
-        const textures = recent.slice(0);
-        if (index > 0) {
-            textures.splice(index, 1);
-        }
-        textures.splice(0, 0, texture);
-        textures.length = Math.min(textures.length, max);
-        return textures;
     }
 
     /**

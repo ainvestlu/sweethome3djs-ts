@@ -1,7 +1,7 @@
 // TextureChoiceModel (sh3djs/src/ui/TextureChoiceModel.ts: what the page's texture button and chooser decide with no DOM; the page-code wave, plan 6, Task 11, ruling P6-B), against the
-// base's TextureChoiceComponent.js (git show 78d70cf7:sh3djs/src/TextureChoiceComponent.js): `createTextureListItem` :54-67 (the item reads `category - name`), `initCatalogTextureSearch`
-// :390-413 (the text trimmed, accents removed, a RegExp that ignores the case, tested on `name|category` and `|creator`), `updateTextureTransform` :342-351 (percent to fractions, degrees to
-// radians, the preview turns by ` rotate(<degrees>deg)`), `setSelectedTexture` :262-294, `getSelectedTexture` :246-260 and the scroll of `selectTexture` :296-340. The values are worked out from those
+// base's TextureChoiceComponent.js (git show 78d70cf7:sh3djs/src/TextureChoiceComponent.js): `createTextureListItem` :128-145 (the item reads `category - name`), `initCatalogTextureSearch`
+// :454-480 (the text trimmed, accents removed, a RegExp that ignores the case, tested on `name|category` and `|creator`), `updateTextureTransform` :411-420 (percent to fractions, degrees to
+// radians, the preview turns by ` rotate(<degrees>deg)`), `setSelectedTexture` :326-366, `getSelectedTexture` :305-324 and the scroll of `selectTexture` :368-409. The values are worked out from those
 // lines by hand; the angle's radians are Java's `Math.toRadians(90)` (OpenJDK 21: 90 * 0.017453292519943295 = 1.5707963267948966).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,30 +43,6 @@ test('the catalogue filter', () => {
   assert.throws(() => kept(textures, '('), { name: 'SyntaxError' });
   // a texture of no category cannot be searched (the base read the category's name)
   assert.throws(() => kept([searchable('Lost', null)], 'a'), { name: 'TypeError' });
-});
-
-test('recent textures likewise', () => {
-  const [a, b, c] = [home('a'), home('b'), home('c')];
-  // the first texture
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([], a, 10)), ['a']);
-  // a new texture enters at the front, the others keep their order
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b], c, 10)), ['c', 'a', 'b']);
-  // an equal texture (HomeTexture.equals: the image and the transform) moves to the front: no duplicate
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b, c], home('c'), 10)), ['c', 'a', 'b']);
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b, c], home('b'), 10)), ['b', 'a', 'c']);
-  // the same image with another offset is another texture
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b], home('a', 0.5), 10)), ['a', 'a', 'b']);
-  // the front texture again: the same list comes back (nothing to store)
-  const front = [a, b];
-  assert.equal(TextureChoiceModel.addRecent(front, home('a'), 10), front);
-  // up to the max: the oldest leave
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b, c], home('d'), 3)), ['d', 'a', 'b']);
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b, c], home('c'), 3)), ['c', 'a', 'b']);
-  assert.deepEqual(ids(TextureChoiceModel.addRecent([a, b, c], home('d'), 2)), ['d', 'a']);
-  // the list given is not changed
-  const given = [a, b, c];
-  TextureChoiceModel.addRecent(given, home('d'), 3);
-  assert.deepEqual(ids(given), ['a', 'b', 'c']);
 });
 
 test('an item reads its category and its name, and its image is an URL content', () => {
