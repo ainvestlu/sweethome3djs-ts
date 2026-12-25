@@ -6,6 +6,8 @@
  * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5; ruling P6-J). The page's session listener (a composite in SweetHome3DJSApplication.js, which also opens the log-in dialog) forwards to it, with the methods of
  * <code>BackendSessionListener</code>: a lost or failed lock is told as it happens, before the next save. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com> (the code it extends).
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -38,7 +40,9 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
         const element = this.getHTMLElement();
         element.classList.add("backend-banner");
         element.setAttribute("role", "status");
-        document.body.appendChild(element);
+        // inside the pane of the views (the lighting bar's parent), so that it stays within the 3D view's own width and covers no other control; a page without it keeps it on the body
+        const pane = document.getElementById("plan-3D-view-pane");
+        (pane != null ? pane : document.body).appendChild(element);
     }
 
     /** Tells why the design is read-only. */

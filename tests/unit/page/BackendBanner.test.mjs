@@ -38,7 +38,23 @@ const runTimers = () => {
   const due = page.timers.splice(0);
   for (const [callback] of due) callback();
 };
+// the stub document has no getElementById: a page without the pane of the views answers null (the banner then goes on the body); a test may put a pane in
+let pane = null;
+page.document.getElementById = (id) => (id === 'plan-3D-view-pane' ? pane : null);
 const textOf = (element) => (element.nodeType === 3 ? element.nodeValue : [...element.childNodes].map(textOf).join(''));
+
+test('the banner is placed in the pane of the views when the page has one, so that it stays inside the 3D view; else on the body', () => {
+  pane = page.document.createElement('div');
+  page.document.body.appendChild(pane);
+  try {
+    const inPane = new page.BackendBanner(preferences, bannerTemplate());
+    assert.equal(inPane.getHTMLElement().parentNode, pane);
+  } finally {
+    pane = null;
+  }
+  const onBody = new page.BackendBanner(preferences, bannerTemplate());
+  assert.equal(onBody.getHTMLElement().parentNode, page.document.body);
+});
 
 test('the banner says nothing until a line comes, then shows the lines in the order they came, each of its kind', () => {
   const banner = new page.BackendBanner(preferences, bannerTemplate());

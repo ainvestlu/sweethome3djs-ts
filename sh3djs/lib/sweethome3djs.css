@@ -3027,17 +3027,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 1;
 }
 
-/* The backend's banner (BackendBanner): a line of plain text for each thing the person should know, at the bottom of the page above the views and below the dialogs.
-   It sits above the lighting bar (12 px from the bottom, 44 px high, lighting-bar.css), so that it covers none of its controls (page-code wave, plan 6, Task 15). */
+/* The backend's banner (BackendBanner): a line of plain text for each thing the person should know, at the bottom of the pane of the views (the lighting bar's parent),
+   so that it stays inside the 3D view's width and covers neither the furniture table nor a splitter. It sits above the lighting bar (12 px from the bottom, 44 px high,
+   lighting-bar.css), so that it covers none of its controls, and below the dialogs (page-code wave, plan 6, Task 15). */
 .backend-banner {
   display: none;
-  position: fixed;
+  position: absolute;
   left: 50%;
   bottom: 68px;
   transform: translateX(-50%);
   z-index: 150;
   box-sizing: border-box;
-  max-width: min(80%, 60em);
+  max-width: calc(100% - 24px);
   font-family: var(--wg-font);
   font-size: 0.9em;
   color: var(--wg-text);

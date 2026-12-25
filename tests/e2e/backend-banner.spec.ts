@@ -67,6 +67,55 @@ test('a renewal answered 401 shows the login that ended: the banner line and the
   await guards.expectClean();
 });
 
+// The whole banner, not only the bar: it lies inside the 3D view and covers no other control, and the time slider still takes a click (final review, I2).
+test('the read-only banner lies inside the 3D view and covers no other control, at 1280x720 and at 700x632', async ({ page, request, browser }) => {
+  const id = await seedDesign(request, null, 'Held design, whole banner');
+  await openDesign(page, id);
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, locale: 'en-US', viewport: { width: 1280, height: 720 } });
+  try {
+    const reader = await context.newPage();
+    await reader.goto(`/login?user=other&return=${encodeURIComponent(designAddress(id))}`);
+    await expect(reader.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+    await expect.poll(() => reader.evaluate(() => application.getHomes().length)).toBe(1);
+    await expect(banner(reader)).toContainText('has been editing this design since');
+    for (const size of [{ width: 1280, height: 720, at: 0.75 }, { width: 700, height: 632, at: 0.25 }]) {
+      await reader.setViewportSize(size);
+      await expect(reader.locator('.lighting-bar-time')).toBeVisible();
+      const report = await reader.evaluate(() => {
+        const banner = document.querySelector('.backend-banner');
+        const view = document.getElementById('home-3D-view');
+        if (banner === null || view === null) return { problems: ['no banner or no 3D view'], rect: '' };
+        const b = banner.getBoundingClientRect();
+        const v = view.getBoundingClientRect();
+        const problems: string[] = [];
+        if (b.left < v.left || b.right > v.right || b.top < v.top || b.bottom > v.bottom) {
+          problems.push(`banner ${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)} is outside the 3D view ${Math.round(v.left)},${Math.round(v.top)}-${Math.round(v.right)},${Math.round(v.bottom)}`);
+        }
+        // every control that is not the 3D view or the banner must be free of the banner's rectangle
+        const controls = ['.lighting-bar', '.tree-table', '#home-plan', '#furniture-plan-splitter', '#plan-3D-view-splitter', '#toolbar', '.pane-splitter', '#catalog-view', '#furniture-view'];
+        for (const selector of controls) {
+          for (const element of Array.from(document.querySelectorAll(selector))) {
+            if (banner.contains(element) || element.contains(banner) || element.contains(view)) continue;
+            const r = element.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) continue;
+            if (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top) problems.push(`the banner overlaps ${selector}`);
+          }
+        }
+        return { problems, rect: '' };
+      });
+      expect(report.problems, `${size.width}x${size.height}`).toEqual([]);
+      const slider = reader.locator('.lighting-bar-time');
+      const box = await slider.boundingBox();
+      if (box === null) throw new Error('the time slider is not shown');
+      const before = await reader.locator('.lighting-bar-time-label').textContent();
+      await reader.mouse.click(box.x + box.width * size.at, box.y + box.height / 2);
+      await expect(reader.locator('.lighting-bar-time-label')).not.toHaveText(before ?? '');
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 // The read-only line stays up (it has no way to be closed while the design is held), so it must not cover the lighting bar: a reader looks, and lighting is looking (final review, I2).
 test('the read-only banner covers no control of the lighting bar, at 1280x720 and at 700x632', async ({ page, request, browser }) => {
   const id = await seedDesign(request, null, 'Held design');
