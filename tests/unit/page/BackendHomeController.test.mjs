@@ -157,7 +157,7 @@ test('save sends the design and marks the home saved and not recovered, then run
   assert.equal(log.writes[0].home, home);
   const progress = page.dialogs[page.dialogs.length - 1];
   assert.equal(progress.displayed, true);
-  assert.equal(progress.message, 'HomeController.saveMessage' === progress.message ? progress.message : progress.message);
+  assert.equal(progress.message, 'Saving\u2026', 'the progress dialog says it is saving (BackendTexts, English)');
   assert.equal(home.isModified(), true);
   assert.equal(after, 0);
   log.writes[0].observer.homeSaved(12);

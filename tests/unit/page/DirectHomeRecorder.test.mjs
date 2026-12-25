@@ -276,20 +276,25 @@ test('the resources of a home that are in IndexedDB are written each as itself, 
   seed(page, { databaseName: 'src', objectStore: 'files', keyPathField: 'name' },
     ['a', 'b', 'c'].map((name) => ({ name, content: new page.Blob([`text ${name}`], { type: 'text/plain' }) })));
   const { calls, observer } = recording();
-  recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, ['a', 'b', 'c'].map((name) => idbContent(page, name))), 'house', observer);
+  recorderOf(page, LS_WRITE).writeHome(homeWith(page, ['a', 'b', 'c'].map((name) => idbContent(page, name))), 'house', observer);
   await settle(page);
-  assert.deepEqual((await postsTo(page, `${SERVER}res`)).sort(), ['text a', 'text b', 'text c']);
+  const written = Object.keys(page.localStorage).filter((key) => key.startsWith('r-'));
+  assert.equal(written.length, 3);
+  assert.deepEqual(written.map((key) => Buffer.from(page.localStorage.getItem(key).split(',')[1], 'base64').toString()).sort(), ['text a', 'text b', 'text c']);
   assert.deepEqual(plainOf(calls).map((call) => call[0]), ['saved']);
 });
 
 test('a save whose resources cannot be written tells homeError once, where the base told it for each resource: the first error ends the save (DHR:139-144, :245-247, defect 725)', async () => {
   const page = newPage();
-  page.xhr.failures = { has: (url) => url.startsWith(`${SERVER}res`) };
   const { calls, observer } = recording();
-  recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
+  // the storage refuses every write of a resource (a full local storage): the save tells it once
+  const setItem = page.localStorage.setItem.bind(page.localStorage);
+  page.localStorage.setItem = (key, value) => { if (key.startsWith('r-')) { throw new Error('quota'); } setItem(key, value); };
+  recorderOf(page, LS_WRITE)
+    .writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
   await settle(page);
-  assert.deepEqual(plainOf(calls), [['error', 0, "Can't post " + page.xhr.created[0].url]]);
-  assert.equal(page.xhr.created.filter((r) => r.url.startsWith(`${SERVER}res`)).length, 3, 'every resource was tried');
+  assert.equal(calls.length, 1, JSON.stringify(plainOf(calls)));
+  assert.equal(calls[0][0], 'error');
 });
 
 test('an empty URL of the configuration is a URL that is not given, as the cache URLs of HomeRecorder are: nothing is requested at "" (DHR:49, :147-148, :280, :421, defect 726)', async () => {
@@ -342,9 +347,11 @@ test('a resource whose URL is __proto__ is written like any other, where the bas
   const content = blobOf(page, 'a');
   content.getURL = () => '__proto__';
   const { calls, observer } = recording();
-  recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, [content, blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
+  recorderOf(page, LS_WRITE).writeHome(homeWith(page, [content, blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
   await settle(page);
-  assert.deepEqual((await postsTo(page, `${SERVER}res`)).sort(), ['a', 'b', 'c']);
+  const written = Object.keys(page.localStorage).filter((key) => key.startsWith('r-'));
+  assert.equal(written.length, 3);
+  assert.deepEqual(written.map((key) => Buffer.from(page.localStorage.getItem(key).split(',')[1], 'base64').toString()).sort(), ['a', 'b', 'c']);
   assert.deepEqual(plainOf(calls).map((call) => call[0]), ['saved']);
 });
 
@@ -364,7 +371,7 @@ test('a recorder with no writeHomeURL tells homeError at once and writes nothing
 test('writeHome tells homeSaved the saved home and the data of its zip, as HomeRecorder.writeHome does, where the base told the home alone (DHR:116-118, defect 734)', async () => {
   const page = newPage();
   const told = [];
-  recorderOf(page, { writeHomeURL: `${SERVER}write?name=%s` }).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house',
+  recorderOf(page, { writeHomeURL: 'localstorage://%s.h' }).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house',
     { homeSaved: (home, ...rest) => told.push([home.getName(), rest.length, rest[0] instanceof page.Blob]) });
   await settle(page);
   assert.deepEqual(told, [['a home', 1, true]]);
@@ -393,12 +400,12 @@ const jarOf = (page, blob, entry) => new page.SimpleURLContent(`jar:${blob.getUR
 
 /** The cases: the configuration, and the contents of the home (the three of its piece) made in the page. */
 const WRITE_CASES = {
-  'a local storage content is written to a server, and left where it is when the resources go to local storage': [
-    [SERVER_WRITE, (page) => [lsContent(page, 'a', 'text a'), blobOf(page, 'b'), blobOf(page, 'c')]],
+  'a local storage content is written to a storage, and left where it is when the resources go to local storage': [
+    [LS_WRITE, (page) => [lsContent(page, 'a', 'text a'), blobOf(page, 'b'), blobOf(page, 'c')]],
     [LS_WRITE, (page) => [lsContent(page, 'a', 'text a'), blobOf(page, 'b'), lsContent(page, 'c', 'text c')]],
   ],
-  'an IndexedDB content is written to a server, and left where it is when the resources go to IndexedDB': [
-    [SERVER_WRITE, (page) => [idbStored(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]],
+  'an IndexedDB content is written to a storage, and left where it is when the resources go to IndexedDB': [
+    [LS_WRITE, (page) => [idbStored(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]],
     [IDB_WRITE, (page) => [idbStored(page, 'a'), idbStored(page, 'b'), blobOf(page, 'c')]],
   ],
   'an IndexedDB content of the recovery store is written again to another store, and left in its own': [
@@ -408,9 +415,9 @@ const WRITE_CASES = {
     [{ ...IDB_WRITE, autoRecoveryObjectstore: 'Other' }, (page) => [idbStored(page, 'a', 'Other'), blobOf(page, 'b'), blobOf(page, 'c')]],
   ],
   'a content saved already is not written again unless its copy is in a place the resources are not written to': [
-    [SERVER_WRITE, (page) => {
+    [{ ...LS_WRITE, readResourceURL: 'localstorage://r-%s' }, (page) => {
       const saved = blobOf(page, 'a');
-      saved.setSavedContent(page.URLContent.fromURL(`${SERVER}readres?name=old.dat`));
+      saved.setSavedContent(page.URLContent.fromURL('https://files.test/old.dat'));
       const local = lsContent(page, 'b', 'text b');
       local.setSavedContent(page.URLContent.fromURL('localstorage://r-b'));
       const inDatabase = blobOf(page, 'c');
@@ -438,30 +445,30 @@ const WRITE_CASES = {
     }],
   ],
   'the entries of a local content are each written and named as entries of its copy, and a content of a home file is named by its number': [
-    [SERVER_WRITE, (page) => {
+    [LS_WRITE, (page) => {
       const archive = page.BlobURLContent.fromBlob(new page.Blob([zipOf([{ name: 'plan.png', data: Buffer.from('plan') }, { name: 'models/model.obj', data: Buffer.from('model') }])], { type: 'application/zip' }));
       return [jarOf(page, archive, 'plan.png'), jarOf(page, archive, 'models/model.obj'), blobOf(page, 'c')];
     }],
     // one content object reached by two properties is written once (DHR:65-72: the base collects each content once)
-    [SERVER_WRITE, (page) => {
+    [LS_WRITE, (page) => {
       const shared = blobOf(page, 'shared');
       return [shared, shared, blobOf(page, 'c')];
     }],
     // the base keeps the first local content of a URL: a simple content of the same URL does not hide the blob (DHR:69-72), and two local contents of one URL are written once
-    [SERVER_WRITE, (page) => {
+    [LS_WRITE, (page) => {
       const blob = blobOf(page, 'shared');
       return [new page.SimpleURLContent(blob.getURL()), blob, blobOf(page, 'c')];
     }],
-    [SERVER_WRITE, (page) => {
+    [LS_WRITE, (page) => {
       const first = lsContent(page, 'a', 'text a');
       return [first, new page.LocalStorageURLContent('localstorage://a'), blobOf(page, 'c')];
     }],
     // two entries of one blob saved while the copies are read from local storage: the second reuses the copy of the first (DHR:219-223)
-    [{ ...SERVER_WRITE, readResourceURL: 'localstorage://r-%s' }, (page) => {
+    [LS_WRITE, (page) => {
       const archive = page.BlobURLContent.fromBlob(new page.Blob([zipOf([{ name: 'plan.png', data: Buffer.from('plan') }, { name: 'model.obj', data: Buffer.from('model') }])], { type: 'application/zip' }));
       return [jarOf(page, archive, 'plan.png'), jarOf(page, archive, 'model.obj'), blobOf(page, 'c')];
     }],
-    [SERVER_WRITE, (page) => {
+    [LS_WRITE, (page) => {
       page.xhr.files.set(`${SERVER}old.sh3x`, zipOf([{ name: '5', data: Buffer.from('icon') }, { name: '6/model.obj', data: Buffer.from('model') }]));
       return [new page.HomeURLContent(`jar:${SERVER}old.sh3x!/5`), new page.HomeURLContent(`jar:${SERVER}old.sh3x!/6/model.obj`), blobOf(page, 'c')];
     }],
@@ -498,50 +505,63 @@ test('the resources are written where they are left unwritten: counted by the re
       Object.keys(result.stored.localStorage).filter((key) => key.startsWith('r-')).length];
   };
   const [local, database, recovery, saved, entries] = Object.keys(WRITE_CASES);
-  assert.deepEqual([await written(local, 0), await written(local, 1)], [[3, 0, 0], [0, 0, 1]]);
-  assert.deepEqual([await written(database, 0), await written(database, 1)], [[3, 0, 0], [0, 1, 0]]);
-  assert.deepEqual([await written(recovery, 0), await written(recovery, 1), await written(recovery, 2)], [[0, 3, 0], [0, 0, 0], [0, 3, 0]]);
-  assert.deepEqual([await written(saved, 0), await written(saved, 1), await written(saved, 2), await written(saved, 3)], [[2, 0, 0], [0, 0, 2], [0, 2, 0], [0, 2, 0]]);
-  assert.deepEqual([await written(entries, 0), await written(entries, 1), await written(entries, 2), await written(entries, 3), await written(entries, 4), await written(entries, 5)], [[3, 0, 0], [2, 0, 0], [2, 0, 0], [2, 0, 0], [3, 0, 0], [1, 0, 0]]);
+  // [resources POSTed to a server (none: this recorder writes to a storage only), records written to the destination database, local storage keys written]
+  const all = async (name) => { const found = []; for (let index = 0; index < WRITE_CASES[name].length; index++) found.push(await written(name, index)); return found; };
+  assert.deepEqual(await all(local), [[0, 0, 2], [0, 0, 1]]);
+  assert.deepEqual(await all(database), [[0, 0, 3], [0, 1, 0]]);
+  assert.deepEqual(await all(recovery), [[0, 3, 0], [0, 0, 0], [0, 3, 0]]);
+  assert.deepEqual(await all(saved), [[0, 0, 1], [0, 0, 2], [0, 2, 0], [0, 2, 0]]);
+  assert.deepEqual(await all(entries), [[0, 0, 3], [0, 0, 2], [0, 0, 2], [0, 0, 1], [0, 0, 3], [0, 0, 1]]);
 });
 
 test('a save whose home cannot be written, or whose resource cannot be read, tells homeError and can be aborted (DHR:121-128, :245-247, :153-160)', async () => {
+  // the home goes to a database that has no such object store
   let page = newPage();
-  page.xhr.failures = { has: (url) => url.startsWith(`${SERVER}write`) };
   let { calls, observer } = recording();
-  let operation = recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
+  const setItem = page.localStorage.setItem.bind(page.localStorage);
+  page.localStorage.setItem = (key, value) => { if (key.endsWith('.h')) { throw new Error('quota'); } setItem(key, value); };
+  let operation = recorderOf(page, LS_WRITE)
+    .writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
   await settle(page);
-  assert.deepEqual(plainOf(calls), [['error', 0, "Can't post " + page.xhr.created.at(-1).url]]);
+  assert.equal(calls.length, 1, JSON.stringify(plainOf(calls)));
+  assert.equal(calls[0][0], 'error');
   operation.abort();
 
   page = newPage();
   seedFiles(page, 'files', ['a']);
   ({ calls, observer } = recording());
-  operation = recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, [idbContent(page, 'missing'), idbContent(page, 'a'), blobOf(page, 'c')]), 'house', observer);
+  operation = recorderOf(page, LS_WRITE).writeHome(homeWith(page, [idbContent(page, 'missing'), idbContent(page, 'a'), blobOf(page, 'c')]), 'house', observer);
   await settle(page);
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], 'error');
   operation.abort();
+});
 
-  // aborted with the resources being written: the requests are aborted and nothing more is told
-  page = newPage();
-  ({ calls, observer } = recording());
-  operation = recorderOf(page, SERVER_WRITE).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
-  operation.abort();
-  await settle(page);
-  assert.deepEqual(calls, []);
+test('Task 7: a home or a resource URL that is neither localstorage:// nor indexeddb:// is told as an error at once and sends nothing: this recorder writes to a storage only', async () => {
+  for (const configuration of [SERVER_WRITE, { ...LS_WRITE, writeResourceURL: `${SERVER}res?name=%s` }, { ...LS_WRITE, writeHomeURL: `${SERVER}write?name=%s` }]) {
+    const page = newPage();
+    const { calls, observer } = recording();
+    recorderOf(page, configuration).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
+    await settle(page);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0][0], 'error');
+    assert.equal(calls[0][1], 1);
+    assert.match(calls[0][2], /is neither a localstorage nor an indexeddb url$/);
+    assert.deepEqual(page.xhr.created, []);
+  }
 });
 
 test('a save with no observer, and one with an observer that has no homeError, write all the same (DHR:116-135)', async () => {
   const page = newPage();
-  const recorder = recorderOf(page, { writeHomeURL: `${SERVER}write?name=%s` });
+  const recorder = recorderOf(page, { writeHomeURL: 'localstorage://%s.h' });
   recorder.writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'one');
   recorder.writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'two', {});
-  page.xhr.failures = { has: () => true };
-  recorder.writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'three', {});
+  // a write that fails (no such object store) with an observer that has no homeError, and a recorder with no URL and no observer
+  recorderOf(page, { writeHomeURL: 'indexeddb://dst/missing?keyPathField=name&contentField=content&name=%s' })
+    .writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'three', {});
   recorderOf(page, {}).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'four');
   await settle(page);
-  assert.equal(page.xhr.created.length, 3);
+  assert.deepEqual(Object.keys(page.localStorage).filter((key) => key.endsWith('.h')).sort(), ['one.h', 'two.h']);
 });
 
 test('readHome asks the URL of the configuration with an edition id, after a ? or a & (DHR:48-57)', async () => {

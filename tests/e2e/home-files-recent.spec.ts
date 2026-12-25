@@ -86,7 +86,7 @@ async function clearWalls(): Promise<void> {
 }
 
 test('final fix 2, N1: a texture of a computer-opened file kept in Recent textures still works in a later home (the file\'s URL lives for the page\'s session)', async () => {
-  // A home with a textured wall (the walls of the home the last test opened are deleted), saved to the computer as file A
+  // A home with a textured wall (the walls of the page's home, the design opened at the start, are deleted), saved to the computer as file A
   await clearWalls();
   await page.evaluate((bytes) => {
     const read = (name: string): unknown => Reflect.get(window, name);

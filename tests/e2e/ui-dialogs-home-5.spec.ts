@@ -3,11 +3,11 @@
 // "Save" answer of the save question. (The name prompt, the overwrite question and the Open dialog with its Delete question were upstream's, for the PHP scripts' stored homes: P6-E removed them.)
 // The designs are seeded through the mock's test hook and removed at the end. The tests share one page and run in order.
 import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
-import { designAddress, seedDesign } from './support/backend';
+import { designAddress, mockState, seedDesign } from './support/backend';
 import { snapshotDataDir, storedFiles } from './support/data-dir';
 import type { Guards } from './support/guards';
 import {
-  answerDialog, buildSelectionHome, closeButton, closeDialog, closeWithX, dialogBody, dialogButtons, dialogByTitle, expectDialogChrome, expectNothingOpen, expectShown, homeList, itemAt, okButton, openUi,
+  answerDialog, buildSelectionHome, closeButton, dialogBody, dialogButtons, dialogByTitle, expectDialogChrome, expectNothingOpen, expectShown, okButton, openUi,
   toolbarButton, watchNativeDialogs,
 } from './support/ui';
 
@@ -25,6 +25,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
+  watchNativeDialogs(page, guards);
+  await buildSelectionHome(page);
 });
 
 test.afterAll(async () => {
@@ -53,43 +55,7 @@ async function openSeeded(request: APIRequestContext): Promise<void> {
   await buildSelectionHome(page);
 }
 
-test('open goes to the list page', async ({ request }) => {
-  await openSeeded(request);
-  expect(await homeName()).toBe(NAME);
-  // the home is unmodified: no question, the page leaves for the backend's list of designs, which links this one
-  await toolbarButton(page, 'Open a home').click();
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/designs');
-  await expect(page.getByRole('link', { name: NAME, exact: true })).toHaveAttribute('href', designAddress(seeded));
-});
-
-test('save as opens the editor of a new design', async ({ request }) => {
-  await openSeeded(request);
-  const before = storedFiles().length;
-  await toolbarButton(page, 'Save home in a different file').click();
-  await expect.poll(designId).not.toBe(String(seeded));
-  await expect(toolbarButton(page, 'Open a home')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
-  expect(await homeName()).toMatch(/\S/);
-  expect(storedFiles().length).toBeGreaterThanOrEqual(before);
-});
-
-test('save confirmation Save', async ({ request }) => {
-  // the answer "Save" stores the modified design, then goes on: the new home leaves for the backend's list
-  await openSeeded(request);
-  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setModified(true));
-  await toolbarButton(page, 'Create a new home').click();
-  const dialog = dialogByTitle(page, 'Close');
-  await expect(dialog).toBeVisible();
-  await expectDialogChrome(dialog, { ok: 'Save', middle: 'Do not save', cancel: 'Cancel' });
-  await expectShown(dialogBody(dialog), 'the question');
-  await expect(dialogBody(dialog)).toContainText(`Do you want to save home "${NAME}" ?`);
-  await answerDialog(dialog, 'Save');
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/designs');
-  expect(storedFiles()).toContain(`designs/${seeded}/1.sh3x`);
-});
-
-test('failed open asks', async ({ request }) => {
-  await openSeeded(request);
+test('failed open asks', async () => {
   // a file that is not a home: the page says so in a dialog of its own (not a browser alert) with the file's name and the reason, and keeps the home
   await page.evaluate(() => Reflect.set(window, 'markedHome', Reflect.get(window, 'application').getHomes()[0]));
   const [chooser] = await Promise.all([
@@ -109,4 +75,43 @@ test('failed open asks', async ({ request }) => {
   await expect(dialogButtons(dialog)).toHaveText(['Close']);
   await answerDialog(dialog, 'Close');
   expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0] === Reflect.get(window, 'markedHome'))).toBe(true);
+});
+
+test('open goes to the list page', async ({ request }) => {
+  await openSeeded(request);
+  expect(await homeName()).toBe(NAME);
+  // the home is unmodified: no question, the page leaves for the backend's list of designs, which links this one
+  await toolbarButton(page, 'Open a home').click();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/designs');
+  await expect(page.getByRole('link', { name: NAME, exact: true })).toHaveAttribute('href', designAddress(seeded));
+});
+
+test('save as opens the editor of a new design', async ({ request }) => {
+  await openSeeded(request);
+  const before = Object.keys((await mockState(request) as { designs: Record<string, unknown> }).designs).length;
+  await toolbarButton(page, 'Save home in a different file').click();
+  await expect.poll(designId).not.toBe(String(seeded));
+  await expect(toolbarButton(page, 'Open a home')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
+  // the new design holds the selection home: one wall, one room, one piece
+  await expect.poll(() => page.evaluate(() => {
+    const home = Reflect.get(window, 'application').getHomes()[0];
+    return [home.getWalls().length, home.getRooms().length, home.getFurniture().length];
+  })).toEqual([1, 1, 1]);
+  expect(Object.keys((await mockState(request) as { designs: Record<string, unknown> }).designs).length).toBe(before + 1);
+});
+
+test('save confirmation Save', async ({ request }) => {
+  // the answer "Save" stores the modified design, then goes on: the new home leaves for the backend's list
+  await openSeeded(request);
+  await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].setModified(true));
+  await toolbarButton(page, 'Create a new home').click();
+  const dialog = dialogByTitle(page, 'Close');
+  await expect(dialog).toBeVisible();
+  await expectDialogChrome(dialog, { ok: 'Save', middle: 'Do not save', cancel: 'Cancel' });
+  await expectShown(dialogBody(dialog), 'the question');
+  await expect(dialogBody(dialog)).toContainText(`Do you want to save home "${NAME}" ?`);
+  await answerDialog(dialog, 'Save');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/designs');
+  expect(storedFiles()).toContain(`designs/${seeded}/1.sh3x`);
 });

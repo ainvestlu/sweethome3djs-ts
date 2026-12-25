@@ -90,8 +90,12 @@ test('save confirmation asks', async () => {
 test('save confirmation Do not save', async () => {
   // the answer that does not cancel: the page leaves for the backend's list of designs (P6-T7: no home replaces this one in the page), with no question after it
   await modifyHome();
+  const filesOfDesign1 = async (): Promise<number | undefined> => ((await (await page.request.get('/__mock/state')).json()) as { designs: Record<string, { files: number }> }).designs['1']?.files;
+  const before = await filesOfDesign1();
   await toolbarButton(page, 'Create a new home').click();
   const dialog = await expectSaveQuestion();
   await answerDialog(dialog, 'Do not save');
   await page.waitForURL('**/designs');
+  // "Do not save" stored nothing: design 1 holds the files it held
+  expect(await filesOfDesign1()).toBe(before);
 });

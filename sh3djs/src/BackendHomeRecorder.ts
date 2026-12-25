@@ -309,6 +309,14 @@ class BackendHomeRecorder extends HomeRecorder {
     }
 
     /**
+     * Returns the URL of the stored resource <code>name</code> (the endpoint, a slash unless it ends with one, and the name): the one rule of the resource endpoint,
+     * which the preferences' read URL pattern (<code>resourceUrl("%s")</code>) takes from here.
+     */
+    public resourceUrl(name: string): string {
+        return this.resourceBase() + name;
+    }
+
+    /**
      * Returns the URL the resources are stored at (the endpoint, and a slash).
      */
     private resourceBase(): string {

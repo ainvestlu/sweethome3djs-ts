@@ -111,10 +111,11 @@ async function chooseFromComputer(file: string): Promise<void> {
 /** The design files the backend holds, as `designs/<id>/<n>.sh3x`. */
 const designFiles = (): string[] => storedFiles().filter((name) => name.endsWith('.sh3x')).sort();
 
-test('final review A, I1: after a textured home is drawn, a reload and Open from computer log no WebGL warning (a new renderer starts from WebGL\'s pixel storage)', async () => {
+test('final review A, I1: a textured home opened and drawn, a reload of its saved design (a fresh canvas) and then Open from computer (a new renderer on the canvas that drew the textured home) log no WebGL warning', async () => {
   await markHome();
   await chooseFromComputer(homeFile('textured.sh3d'));
   await expect.poll(() => page.evaluate(() => !(application.getHomes()[0] === Reflect.get(window, 'markedHome')) && application.getHomes()[0].getWalls().length)).toBe(4);
+  // (the reload below proves the saved design reopens and draws on a fresh canvas; the last step, Open from computer, is the one that starts a new renderer on the canvas that drew these textures)
   // A floor and a wall texture, drawn by the 3D view: Three.js uploads them flipped (the canvas's context then holds UNPACK_FLIP_Y_WEBGL = true)
   await page.evaluate((bytes) => {
     const read = (name: string): unknown => Reflect.get(window, name);

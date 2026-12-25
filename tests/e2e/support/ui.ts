@@ -747,11 +747,6 @@ export function dialogByText(page: Page, text: RegExp): Dialog {
   return page.locator('.dialog-container.visible').filter({ hasText: text });
 }
 
-/** The homes listed in the Open dialog. */
-export function homeList(dialog: Dialog): Locator {
-  return dialog.locator('.home-list .item');
-}
-
 /** The `index`th element (from 0) of a list of equal controls (a colour tile, a material). */
 export function itemAt(list: Locator, index: number): Locator {
   return list.nth(index);

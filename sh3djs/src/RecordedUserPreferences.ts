@@ -1158,8 +1158,8 @@ class RecordedUserPreferences extends UserPreferences {
     }
 
     /**
-     * Reads the blob of <code>content</code>, which the property <code>key + index</code> holds, and uploads it as a resource named after a random
-     * UUID and the extension <code>extension</code> gives; the preferences wait for the upload to end (<code>write</code>) from the moment the
+     * Reads the blob of <code>content</code>, which the property <code>key + index</code> holds, and uploads it as a resource (with a resource store, the backend's, named by its content; else named after a random
+     * UUID and the extension <code>extension</code> gives); the preferences wait for the upload to end (<code>write</code>) from the moment the
      * blob is asked. When it ends, the property is <code>value</code> of the URL it was uploaded to.
      */
     private uploadResource(properties: PreferencesProperties, content: LocalURLContent, index: number, key: string,

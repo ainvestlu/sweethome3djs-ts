@@ -122,6 +122,14 @@ class DirectHomeRecorder extends HomeRecorder {
             fail(1, "No writeHomeURL in the configuration");
             return DirectHomeRecorder.nothingToAbort();
         }
+        // No server to write to: a home and its contents are written to a storage only (the backend's own recorder saves a design to the host)
+        const writeResourceTarget = this.configuration.writeResourceURL;
+        for (const target of [writeHomeURL, writeResourceTarget]) {
+            if (DirectHomeRecorder.isSet(target) && !StorageURLs.isLocalStorage(target) && !StorageURLs.isIndexedDB(target)) {
+                fail(1, target + " is neither a localstorage nor an indexeddb url");
+                return DirectHomeRecorder.nothingToAbort();
+            }
+        }
 
         const abortableOperations: AbortableOperation[] = [];
         const localEntries: LocalContentEntry[] = [];

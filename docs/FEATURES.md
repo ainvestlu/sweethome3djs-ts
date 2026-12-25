@@ -15,7 +15,7 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
 | Place a catalogue piece by drag and drop | works | `furniture and texture`: drag of the first catalogue item into the room |
 | Resize a piece to 60 cm | works | `furniture and texture`: modify dialog, width 60, `getWidth() === 60` (length unit cm, so 600 mm is typed as 60) |
 | Import an image as a floor texture | works | `furniture and texture`: room dialog, Import wizard, `getFloorTexture().getName() === 'texture'` |
-| Save a home on the server (name with accents) | works with limits | `save, reload, open`: the design saved to the backend mock, whose file the page reads again on reload; the texture is stored once under its hash, byte-identical. Limit: the mock has no real login (below) |
+| Save a home on the server (name with accents) | works with limits | `save, reload, open`: the design saved to the backend mock, whose file the page reads again on reload; the texture is stored once under its hash, byte-identical; the accented name («Casa ñ», a `%`, a backslash) is `design-names.spec.ts`. Limit: the mock has no real login (below) |
 | Reload and open a saved home | works | same test: 1 home, 4 walls, 1 room, width 60, texture URL answers 200 and decodes |
 | List saved designs | works | `open goes to the list page, whose link opens the design` (`backend-editor.spec.ts`); `design-names.spec.ts`: names with a `%` and a backslash are listed, opened and saved. Delete is not in the page: the backend owns the list (P6-E) |
 | Export a `.sh3x` file to the user's computer | works with limits | `export`: only in upstream's local-file mode (a test-only variant of the page). The server-mode page has Save to computer instead (next row) |

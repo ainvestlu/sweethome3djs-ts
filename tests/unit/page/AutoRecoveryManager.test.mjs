@@ -92,7 +92,7 @@ function newApplication() {
   return { application, manager, recorder, confirms };
 }
 
-/** A home as the page adds one opened from the computer (DirectRecordingHomeController.openFromComputer): the default name, modified once added. */
+/** A home as the page adds one opened from the computer (BackendHomeController.openFromComputer): the default name, modified once added. */
 function addModifiedHome(application) {
   const home = new page.Home();
   home.setName(DEFAULT_NAME);
@@ -206,4 +206,24 @@ test('final review B, 2: a recovered home that is no longer recovered, whose nam
   application.deleteHome(other);
   await settle();
   assert.ok(recorder.log.includes('delete Otra.sh3x'), recorder.log.join(' | '));
+});
+
+test('Task 7: the page builds the preferences\' read URL with the recorder\'s resource rule: one slash, whether or not the endpoint ends with one', () => {
+  const created = [];
+  const original = page.RecordedUserPreferences;
+  page.RecordedUserPreferences = function (configuration) { created.push(configuration); };
+  try {
+    for (const resources of ['http://h/resources', 'http://h/resources/']) {
+      const backend = {
+        designId: 4, designName: 'Casa 4', csrfToken: 'tok', csrfHeader: 'X-CSRF-TOKEN', currentFile: null, readOnly: null, canCreate: true, pingSeconds: 10, resourcePrefix: 'resources/',
+        urls: { file: 'http://h/designs/4/file', lock: 'http://h/designs/4/lock', lockRelease: 'http://h/designs/4/lock/release', resources, preferences: 'http://h/preferences',
+          list: 'http://h/designs', login: 'http://h/login', promote: 'http://h/designs/4/promote' }
+      };
+      const application = new page.SweetHome3DJSApplication({ backend });
+      application.getUserPreferences();
+    }
+  } finally {
+    page.RecordedUserPreferences = original;
+  }
+  assert.deepEqual(created.map((configuration) => configuration.readResourceURL), ['http://h/resources/%s', 'http://h/resources/%s']);
 });

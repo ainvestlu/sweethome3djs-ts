@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 759,
-      "total": 759
+      "covered": 767,
+      "total": 767
     },
     "branches": {
-      "covered": 304,
-      "total": 306
+      "covered": 305,
+      "total": 307
     },
     "functions": {
-      "covered": 59,
-      "total": 59
+      "covered": 60,
+      "total": 60
     },
     "setAside": {
       "branches": {
@@ -364,12 +364,12 @@
   },
   "sh3djs/src/DirectHomeRecorder.ts": {
     "lines": {
-      "covered": 447,
-      "total": 447
+      "covered": 455,
+      "total": 455
     },
     "branches": {
-      "covered": 120,
-      "total": 120
+      "covered": 125,
+      "total": 125
     },
     "functions": {
       "covered": 30,

@@ -55,3 +55,23 @@ test('a 500 from the save is reported, and the home stays modified', async ({ pa
   // the 500 is the one console error of the test (the guard tolerates the 404 lines the page's other requests cause)
   expect(guards.consoleErrors.filter((text) => !text.includes('404 (Not Found)'))).toEqual(['Failed to load resource: the server responded with a status of 500 (Internal Server Error)']);
 });
+
+test('a 500 that answers an HTML page is reported as plain text: no element of the server\'s markup reaches the dialog', async ({ page, request }) => {
+  const id = await seedDesign(request, null, 'Save fails with markup');
+  await openDesign(page, id);
+  await build(page);
+  const html = '<h1>boom</h1><img src="/never-requested.png" onerror="window.pwned = 1">';
+  await page.route(`**/designs/${id}/file`, (route) => (route.request().method() === 'POST' ? route.fulfill({ status: 500, contentType: 'text/html', body: html }) : route.continue()));
+  await toolbarButton(page, 'Save home').click();
+  const dialog = dialogByTitle(page, 'The design was not saved');
+  await expect(dialog).toBeVisible();
+  const body = dialogBody(dialog);
+  await expect(body).toContainText('The server could not save the design (error 500)');
+  await expect(body).not.toContainText('boom');
+  await expect(body.locator('h1, img')).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, 'pwned'))).toBeUndefined();
+  await answerDialog(dialog, 'Close');
+  expect(await page.evaluate(() => application.getHomes()[0].isModified())).toBe(true);
+  expect((await mockState(page)).designs[String(id)]?.files).toBe(0);
+  expect(guards.consoleErrors.filter((text) => !text.includes('404 (Not Found)'))).toEqual(['Failed to load resource: the server responded with a status of 500 (Internal Server Error)']);
+});

@@ -1,6 +1,8 @@
 // The menu bar, Task 1, the switch (docs/superpowers/plans/2026-12-23-menu-bar.md, Review Focus 1): Preferences changes the menu mode at once, with the panes exactly where a
 // fresh load of that mode puts them; Cancel changes nothing. The bar itself is in ui-menubar.spec.ts.
+import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
+import { fixtureBytes } from './support/home-fixture';
 import { box, closeDialog, dialogByTitle, expectNothingOpen, fieldByLabel, menuButtons, MENUS, MENUS_KEY, openIn, openPopupMenus, popupEntries, popupMenuElements, toolbarButton, type Box } from './support/ui';
 
 /** The boxes of the plan, the 3D view, the catalogue and the toolbar: what the mode moves. */
@@ -42,10 +44,14 @@ test('mode switch is exact: Preferences changes the mode at once, and the panes 
     await expect(popupEntries(openPopupMenus(page)).filter({ hasText: 'Create walls' })).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(openPopupMenus(page)).toHaveCount(0);
-    // a new home leaves for the backend's list (P6-T7: the page no longer replaces its home), and the editor opened again is a new page: Legacy and Modern again, the same
-    await toolbarButton(page, 'Create a new home').click();
-    await page.waitForURL('**/designs');
-    await page.goto('/');
+    // a new home in the same page, then Legacy and Modern again: the same. (P6-T7: New home leaves for the backend's list, so the second home arrives through Open from computer, which installs
+    // a new home view in this page, as New home did.)
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      toolbarButton(page, 'Open a home file from this computer (.sh3d, .sh3x)').click(),
+    ]);
+    await chooser.setFiles({ name: 'second.sh3x', mimeType: 'application/octet-stream', buffer: fixtureBytes(path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture \u00f1.sh3x')) });
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getWalls().length)).toBeGreaterThan(0);
     await expect(menuButtons(page)).toHaveCount(6);
     await chooseMenus(page, 'Legacy');
     await expect(menuButtons(page)).toHaveCount(0);
