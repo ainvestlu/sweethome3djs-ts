@@ -1,7 +1,7 @@
 # Components
 
 One section per part of the editor: where it came from, how it was converted, where it lives, how it is checked, and its licence when it
-is not the project's GPL v2 or later. For the order in which the parts were made, read [`HISTORY.md`](HISTORY.md). For the defects found in
+is not the project's: the fork's own work is GPL v3 or later, and upstream's files keep their GPL v2 or later (README, "Licence and no warranty"). For the order in which the parts were made, read [`HISTORY.md`](HISTORY.md). For the defects found in
 each part, read [`FORK.md`](FORK.md).
 
 **How to read "How it was converted".** Four words are used:
@@ -134,7 +134,7 @@ libraries stay in `licenses/` as a record of where the fork came from. Details: 
 | **Origin** | The sun: upstream's `Compass` (Java's right ascension and declination), with the hour angle and sidereal time from Jean Meeus, *Astronomical Algorithms* (bibliographic reference: Willmann-Bell), and Meeus's refraction. NOAA's [solar calculator](https://gml.noaa.gov/grad/solcalc/) is the reference. The moon: the low-precision formulas of the Astronomical Almanac (U.S. Naval Observatory, [moon phases](https://aa.usno.navy.mil/data/MoonPhases)), valid 1900 to 2100. The stars: procedural. |
 | **How it was converted** | Sun: `Compass` is the converted core class; its hour angle is Meeus's since 2026-12-24 (defect 856), and `Astronomy.ts` gives the direction and elevation as the view needs them. Moon and phase: rewritten after a reference. Stars: new (about 2 500 points hashed on a cube grid of the celestial sphere, turned by the local sidereal angle; no star catalogue). The sky colours are one table of the sun's elevation (`SkyModel.ts`). |
 | **Where it lives** | `sh3djs/src/three/Astronomy.ts`, `SkyModel.ts`, `ThreeSky.ts`, `LocationModel.ts`, `LocationPanel.ts`; `sh3djs/src/core/model/Compass.ts`. |
-| **How it is checked** | Sun checked against NOAA's calculator to within 0.01 degree. Moon pinned to Meeus's worked examples (47.a, 48.a, 13.b) and to the Naval Observatory's phase instants. Sky, stars and shadow lines have pixel probes and analytic checks in e2e (`sky`, `sun-overhang`, `sun-readout`). [`TESTING.md`](TESTING.md), "The lighting's tests". |
+| **How it is checked** | Sun checked against 1 728 cases of NOAA's calculator: at most 0.010 degree off in elevation and 0.026 in azimuth (`CompassSunNoaa.test.mjs`). Moon pinned to Meeus's worked examples (47.a, 48.a, 13.b) and to the Naval Observatory's phase instants. Sky, stars and shadow lines have pixel probes and analytic checks in e2e (`sky`, `sun-overhang`, `sun-readout`). [`TESTING.md`](TESTING.md), "The lighting's tests". |
 
 ## 10. Shadows and lamps
 

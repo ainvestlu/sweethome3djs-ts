@@ -1,0 +1,17 @@
+sweethome3djs-ts, an unofficial fork of Sweet Home 3D JS
+
+The fork's own work (the files it added and its changes to upstream's files) is Copyright (C) 2026 AInvest and is
+distributed under the GNU General Public License, version 3 or later (COPYING-GPL-3.0.TXT in this folder;
+SPDX-License-Identifier: GPL-3.0-or-later). The program as a whole is distributed under the same terms, which
+Sweet Home 3D's "version 2 or later" allows.
+
+Upstream's files keep their own notices: Sweet Home 3D and Sweet Home 3D JS, GPL version 2 or later
+(../sweethome3d/, ../sweethome3djs/); the code translated from OpenJDK, GPL version 2 with the Classpath exception
+(../sweethome3djs/THIRDPARTY-LICENSE-OPEN-JDK.TXT); Three.js, MIT (../three/LICENSE); the Poly Haven textures and
+models, CC0 (../polyhaven/README); the other parts as their headers and the files of this folder's siblings say.
+
+NO WARRANTY. This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE, to the extent permitted by applicable
+law. The authors and copyright holders are not liable for any damages arising from its use (sections 15 and 16 of
+the GNU General Public License, version 3). Its drawings, measurements, sun positions and shadows are for
+illustration; check anything you build against a qualified professional's figures.

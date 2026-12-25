@@ -17,8 +17,7 @@ It is a fork of Sweet Home 3D JS, converted to strict TypeScript and drawn with 
 
 **Light and garden**
 - The 3D view is lit by the real sun, moon and stars for the home's place and time. A bar over the view sets the hour and the day,
-  and the sun, sky, light and shadows move live. The sun is checked against NOAA's solar calculator, so the shadows can be used to
-  size overhangs and shading.
+  and the sun, sky, light and shadows move live. The sun is checked against NOAA's solar calculator.
 - Shadows from the sun and the moon. Lamps light their own room, and not the next one through a wall.
 - Natural ground textures, and a garden catalogue of trees, shrubs, plants and a hedge.
 - Grass, flowers, bushes and trees generated around the home, set per home.
@@ -87,7 +86,7 @@ More in [`docs/TESTING.md`](docs/TESTING.md) and [`docs/TYPING.md`](docs/TYPING.
     bin/          build, check-build, dev-serve and the gate tools
     tests/unit/   the unit suites
     tests/e2e/    the browser suite
-    licenses/     every upstream and third-party licence, copied into the build
+    licenses/     every licence: the fork's own (GPL v3), upstream's and third parties', copied into the build
     docs/         what works, how it is built and tested, and the record of every decision
 
 ## Credits
@@ -120,9 +119,20 @@ Credit where it is due: this editor exists because of the work of others.
 Sweet Home 3D® is a registered trademark of its owner; this fork is not affiliated with or endorsed by its authors, and uses the
 name only to say where it comes from. The program's About box carries the same notice and credits.
 
-## Licence
+## Licence and no warranty
 
-GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream notice is kept (`COPYING.TXT`, `LICENSE.TXT`,
-`THIRDPARTY-LICENSE-*`). Three.js is MIT (`licenses/three/LICENSE`, also the header of `three.min.js`). The ground textures and the
-Poly Haven models are CC0 (`licenses/polyhaven/README`). The source URLs, versions and checksums of the imported archives and of
-Three.js are in `docs/FORK.md`.
+**This fork's own work is free software under the [GNU General Public License, version 3 or later](licenses/sweethome3djs-ts/COPYING-GPL-3.0.TXT)**
+(Copyright © 2026 AInvest; `SPDX-License-Identifier: GPL-3.0-or-later`). That covers every file the fork added and its changes to
+upstream's files. The program as a whole is distributed under the same terms, which upstream's "version 2 or later" allows. Anyone who
+passes it on, changed or not, must pass on its source under the same licence.
+
+Upstream's files keep their own notices: Sweet Home 3D and Sweet Home 3D JS are GPL v2 or later (Copyright eTeks; `COPYING.TXT`,
+`LICENSE.TXT`, `THIRDPARTY-LICENSE-*` in `licenses/`), and the code translated from OpenJDK is GPL v2 with the Classpath exception (its
+headers are kept). Three.js is MIT (`licenses/three/LICENSE`, also the header of `three.min.js`). The ground textures and the Poly Haven
+models are CC0 (`licenses/polyhaven/README`). The source URLs, versions and checksums of the imported archives and of Three.js are in
+`docs/FORK.md`; [`licenses/sweethome3djs-ts/NOTICE`](licenses/sweethome3djs-ts/NOTICE) sums it up.
+
+**No warranty.** This program is provided as is, WITHOUT ANY WARRANTY, without even the implied warranty of merchantability or fitness
+for a particular purpose, to the extent the law allows; its authors and copyright holders are not liable for any damage that comes from
+using it (sections 15 and 16 of the GPL v3). Its drawings, measurements, sun positions and shadows are for illustration: check anything
+you build against a qualified professional's figures.

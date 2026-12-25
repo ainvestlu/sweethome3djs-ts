@@ -26,7 +26,7 @@ read [`FORK.md`](FORK.md). The project is standalone: the editor has no link to 
 | 16 | The interface inventory | 2026-12-22 to 2026-12-23 |
 | 17 | The Weatherglass look | 2026-12-23 |
 | 18 | The menu bar | 2026-12-23 |
-| 19 | The credits | 2026-12-24 |
+| 19 | The credits and the licence | 2026-12-24 to 2026-12-25 |
 
 ## 1. The fork and the first build (2026-11-20)
 
@@ -146,7 +146,7 @@ Java-derived tests:
 **What came out.** The 3D scene, the loaders, saving and opening are strict TypeScript. 13 page files are still JavaScript:
 `ColorButton`, `FurnitureCatalogListPanel`, `FurnitureTablePanel`, `HomeComponent3D`, `HomePane`, `IncrementalHomeRecorder`,
 `JSViewFactory`, `ModelMaterialsComponent`, `ModelPreviewComponent`, `PlanComponent`, `SweetHome3DJSApplication`,
-`TextureChoiceComponent` and `toolkit` (`sh3djs/src/*.js`). Plan 6 converts them and is under way; it has no plan file yet.
+`TextureChoiceComponent` and `toolkit` (`sh3djs/src/*.js`). Plan 6 converts them; it is under way on its own branch and is not merged yet.
 **Read:** [design, section 8](superpowers/specs/2026-12-12-editor-conversion-design.md), [PAGE-WAVE.md](PAGE-WAVE.md) (measurements),
 [REFACTOR.md](REFACTOR.md) ("The page-code wave, plan 1" to "plan 5"), [TESTING.md](TESTING.md).
 
@@ -166,7 +166,7 @@ exact npm package.
 
 **Why.** A home editor that shows the sun should show the real one: the right place, day and hour, with shadows.
 **Approach.** New code, written to a design, not converted. The sun follows Java's model formulas, later corrected to Meeus's hour angle
-and pinned to NOAA's solar calculator (merged 2026-12-24, within 0.01 degree). The moon uses the Astronomical Almanac's low-precision
+and pinned to NOAA's solar calculator (merged 2026-12-24: at most 0.010 degree off in elevation and 0.026 in azimuth over 1 728 cases). The moon uses the Astronomical Almanac's low-precision
 formulas, checked against Meeus's worked examples and the U.S. Naval Observatory's phase times. The stars are drawn in the sky shader. Sun
 and moon cast shadow maps; lamps become lights limited to their own room; quality levels set the cost; a bar over the view
 sets the time and season. Later: ceilings and hidden levels cast shadow (2026-12-24), a brighter indoor light (2026-12-22), and summer and
@@ -239,9 +239,11 @@ in the browser.
 **Read:** [design](superpowers/specs/2026-12-23-menu-bar-design.md), [plan](superpowers/plans/2026-12-23-menu-bar.md),
 [UI-INVENTORY.md](UI-INVENTORY.md).
 
-## 19. The credits (2026-12-24)
+## 19. The credits and the licence (2026-12-24 to 2026-12-25)
 
 **Why.** The project builds on the work of others and must say so, and must not look like the official project.
 **Approach.** The README and the About box state that this is an unofficial fork and list what it is built on. The Credits section of the
 README is the reference list; "Inspirations and references" in COMPONENTS.md repeats it with what each source was used for.
-**Read:** [README.md](../README.md) ("Credits"), [`licenses/`](../licenses).
+Since 2026-12-25 the fork's own work is under the GPL v3 or later, with the no-warranty terms written out in the README and the About
+box; upstream's files keep their GPL v2 or later.
+**Read:** [README.md](../README.md) ("Credits", "Licence and no warranty"), [`licenses/`](../licenses).
