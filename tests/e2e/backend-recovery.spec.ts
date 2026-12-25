@@ -30,7 +30,8 @@ const banner = (page: Page) => page.locator('.backend-banner');
 
 /** Opens design <id>, builds a wall, ends the session, saves (401): the log-in dialog is up and the work is kept in the browser. Returns the dialog's Log in button. */
 async function endSession(page: Page, id: number) {
-  await page.goto(designAddress(id));
+  // ping=600: the lock is not renewed during the spec (a renewal after the session ended would add a 401 of its own, as the clock runs long under load); the mock keeps it for the design
+  await page.goto(designAddress(id, '&ping=600'));
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   await build(page);
