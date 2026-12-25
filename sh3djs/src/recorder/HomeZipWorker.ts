@@ -1,11 +1,14 @@
 /*
  * Written for sweethome3djs-ts on 2026-12-15 (docs/FORK.md): the save worker's entry. Upstream's JavaScript edition built the worker from a
  * text in HomeRecorder.js, loaded from a blob: URL; this is the script itself, which a page starts with <code>new Worker(url)</code>.
- * Upstream's header follows.
  *
  * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  *
+ * Upstream's header follows.
+ *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+ *
+ * Upstream's notice, for the Sweet Home 3D code this file extends:
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -438,10 +438,10 @@ replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2
 
 **The logic and DOM halves.** A converted page file that decides something is two files: a logic half with no DOM (`*Model.ts`, `BackendSession.ts`, `RecoveryModel.ts`, ...), tested in
 `tests/unit/page/` to 100 % of lines, branches and functions against the base's behaviour (each citing the base's lines), and a DOM half (`JSDialog`, `JSPopupMenu`, `JSComboBox`,
-`ColorPickers`, `TexturePickers`, `ModelPreviewComponent`, `JSModelMaterialsSelectorDialog`, `FurnitureCatalogListPanel`, `FurnitureTablePanel`, `BackendBanner`, ...) tested on the stub
+`ColorButton`, `JSColorChooser`, `JSTextureDialog`, `TextureChoiceComponent`, `ModelPreviewComponent`, `ModelMaterialsComponent`, `JSModelMaterialsSelectorDialog`, `JSSpinner`, `JSTreeTable`, `FurnitureCatalogListPanel`, `FurnitureTablePanel`, `BackendBanner`, ...) tested on the stub
 document with the page's templates (`tests/unit/support/template-dom.mjs`, the stub plan 6 added; `Templates.test.mjs`, `Dom.test.mjs`). The pairs: `DialogModel`/`JSDialog`,
-`PopupMenuModel`/`JSPopupMenu`, `ComboBoxModel`/`JSComboBox`, `ColorChooserModel`/`ColorPickers`, `TextureChoiceModel`/`TexturePickers`, `ModelPreviewModel`/`ModelPreview`,
-`ModelMaterialsModel`/`ModelMaterialsDialog`, `CatalogListModel`/`FurnitureCatalogListPanel`, `FurnitureTableModel`/`FurnitureTablePanel`, `BackendSession`/`BackendHomeController` and
+`PopupMenuModel`/`JSPopupMenu`, `ComboBoxModel`/`JSComboBox`, `ColorChooserModel`/`ColorButton` and `JSColorChooser`, `TextureChoiceModel`/`JSTextureDialog` and `TextureChoiceComponent`, `ModelPreviewModel`/`ModelPreviewComponent`,
+`ModelMaterialsModel`/`ModelMaterialsComponent` and `JSModelMaterialsSelectorDialog`, `SpinnerModel`/`JSSpinner`, `TreeTableModel`/`JSTreeTable`, `CatalogListModel`/`FurnitureCatalogListPanel`, `FurnitureTableModel`/`FurnitureTablePanel`, `BackendSession`/`BackendHomeController` and
 `RecoveryModel`/`AutoRecoveryManager`. Every file of both halves is in the coverage record (341 files after plan 6).
 
 **A banner or dialog check at the smallest size.** A control the page lays over the editor (the banner, a dialog) is checked by rectangle, not by eye: `backend-banner.spec.ts` reads

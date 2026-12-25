@@ -83,5 +83,6 @@ export RENDER_DEV_REPORTS="$REPORTS"
 BACKEND="$RUN.backend"
 if [ "$KEEP" -eq 1 ] && [ -d "$BACKEND" ] && [ ! -L "$BACKEND" ]; then chmod 700 "$BACKEND"; else rm -rf "$BACKEND"; mkdir -m 700 "$BACKEND"; fi
 export RENDER_DEV_BACKEND="$BACKEND"
+# (bin/lib/measure-page.mjs starts php with these same three -d options: change both together)
 # post_max_size and memory_limit above the mock's 32 MiB request cap, so a body over the cap is the mock's 413 and not PHP's; display_errors off: a warning never lands in an answer
 exec php -d post_max_size=48M -d memory_limit=512M -d display_errors=0 -S "127.0.0.1:$PORT" -t "$RUN" "$ROOT/bin/lib/dev-router.php"

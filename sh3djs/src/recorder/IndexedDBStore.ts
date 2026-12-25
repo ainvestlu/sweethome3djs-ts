@@ -1,10 +1,14 @@
 /*
  * Written for sweethome3djs-ts on 2026-12-15 (docs/FORK.md): the opening of a database, the creation of a missing object store and the
- * reading, writing, deleting and listing of records, which the contents and the home recorders each wrote out in full. Upstream's header follows.
+ * reading, writing, deleting and listing of records, which the contents and the home recorders each wrote out in full.
  *
  * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  *
+ * Upstream's header follows.
+ *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
+ *
+ * Upstream's notice, for the Sweet Home 3D code this file extends:
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

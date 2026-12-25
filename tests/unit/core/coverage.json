@@ -1,8 +1,8 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 786,
-      "total": 786
+      "covered": 788,
+      "total": 788
     },
     "branches": {
       "covered": 311,
@@ -34,8 +34,8 @@
   },
   "sh3djs/src/BackendImageEncoder.ts": {
     "lines": {
-      "covered": 63,
-      "total": 63
+      "covered": 65,
+      "total": 65
     },
     "branches": {
       "covered": 14,
@@ -67,8 +67,8 @@
   },
   "sh3djs/src/BackendSession.ts": {
     "lines": {
-      "covered": 288,
-      "total": 288
+      "covered": 290,
+      "total": 290
     },
     "branches": {
       "covered": 85,
@@ -100,8 +100,8 @@
   },
   "sh3djs/src/BackendSettings.ts": {
     "lines": {
-      "covered": 215,
-      "total": 215
+      "covered": 217,
+      "total": 217
     },
     "branches": {
       "covered": 79,
@@ -133,8 +133,8 @@
   },
   "sh3djs/src/BackendTexts.ts": {
     "lines": {
-      "covered": 286,
-      "total": 286
+      "covered": 288,
+      "total": 288
     },
     "branches": {
       "covered": 36,
@@ -166,8 +166,8 @@
   },
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
-      "covered": 374,
-      "total": 374
+      "covered": 376,
+      "total": 376
     },
     "branches": {
       "covered": 119,
@@ -430,8 +430,8 @@
   },
   "sh3djs/src/MenuMode.ts": {
     "lines": {
-      "covered": 76,
-      "total": 76
+      "covered": 78,
+      "total": 78
     },
     "branches": {
       "covered": 12,
@@ -496,8 +496,8 @@
   },
   "sh3djs/src/ResourceBundleTools.ts": {
     "lines": {
-      "covered": 116,
-      "total": 116
+      "covered": 120,
+      "total": 120
     },
     "branches": {
       "covered": 29,
@@ -3268,8 +3268,8 @@
   },
   "sh3djs/src/core/lib/svgpath/SvgPathParser.ts": {
     "lines": {
-      "covered": 641,
-      "total": 641
+      "covered": 643,
+      "total": 643
     },
     "branches": {
       "covered": 242,
@@ -8185,8 +8185,8 @@
   },
   "sh3djs/src/recorder/HomeZipWorker.ts": {
     "lines": {
-      "covered": 78,
-      "total": 78
+      "covered": 81,
+      "total": 81
     },
     "branches": {
       "covered": 11,
@@ -8284,8 +8284,8 @@
   },
   "sh3djs/src/recorder/IndexedDBStore.ts": {
     "lines": {
-      "covered": 210,
-      "total": 210
+      "covered": 214,
+      "total": 214
     },
     "branches": {
       "covered": 48,
@@ -8482,8 +8482,8 @@
   },
   "sh3djs/src/recorder/StorageURLs.ts": {
     "lines": {
-      "covered": 222,
-      "total": 222
+      "covered": 226,
+      "total": 226
     },
     "branches": {
       "covered": 44,
@@ -9373,8 +9373,8 @@
   },
   "sh3djs/src/ui/BackendBanner.ts": {
     "lines": {
-      "covered": 149,
-      "total": 149
+      "covered": 151,
+      "total": 151
     },
     "branches": {
       "covered": 30,
@@ -9406,8 +9406,8 @@
   },
   "sh3djs/src/ui/BackendDialogs.ts": {
     "lines": {
-      "covered": 179,
-      "total": 179
+      "covered": 181,
+      "total": 181
     },
     "branches": {
       "covered": 27,
@@ -9439,8 +9439,8 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 421,
-      "total": 421
+      "covered": 423,
+      "total": 423
     },
     "branches": {
       "covered": 116,
@@ -10396,8 +10396,8 @@
   },
   "sh3djs/src/ui/RecoveryModel.ts": {
     "lines": {
-      "covered": 154,
-      "total": 154
+      "covered": 156,
+      "total": 156
     },
     "branches": {
       "covered": 43,

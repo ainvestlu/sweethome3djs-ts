@@ -4,6 +4,8 @@
  * grammar, the number reader and the arithmetic follow org.apache.batik.parser.PathParser, NumberParser and AWTPathProducer and
  * org.apache.batik.ext.awt.geom.ExtendedGeneralPath (Apache License 2.0, Copyright The Apache Software Foundation), the references of
  * tests/unit/fixtures/svgpath/paths.txt.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 /**
  * Thrown where Batik's PathParser throws a <code>ParseException</code>: the text is not a path of Batik's grammar. It is also thrown
