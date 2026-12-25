@@ -11,13 +11,19 @@ import { loadCore } from '../support/core.mjs';
 /** A page with Three.js and the drawing's classes. */
 const page = () => loadCore({ three: true });
 
-/** An image the test controls: `width` 0 until `finish()`, with the `load` listeners it was given. */
+/** An image the test controls: `width` 0 until `finish()` (or for ever when `fail()` ends it), with the `load` and `error` listeners it was given. */
 function fakeImage({ url, src = 'data:image/png;base64,AAAA', width = 0 } = {}) {
   const image = {
-    url, src, width, height: width, listeners: [],
-    addEventListener(type, listener) { assert.equal(type, 'load'); this.listeners.push(listener); },
-    removeEventListener(type, listener) { assert.equal(type, 'load'); this.listeners = this.listeners.filter((l) => l !== listener); },
+    url, src, width, height: width, listeners: [], errorListeners: [],
+    addEventListener(type, listener) { assert.ok(type === 'load' || type === 'error', type); (type === 'load' ? this.listeners : this.errorListeners).push(listener); },
+    removeEventListener(type, listener) {
+      assert.ok(type === 'load' || type === 'error', type);
+      if (type === 'load') this.listeners = this.listeners.filter((l) => l !== listener);
+      else this.errorListeners = this.errorListeners.filter((l) => l !== listener);
+    },
     finish() { this.width = this.height = 4; for (const l of this.listeners.slice()) l(); },
+    // a decode that failed: the browser sends `error` and the image keeps no pixels
+    fail() { for (const l of this.errorListeners.slice()) l(); },
   };
   return image;
 }
@@ -201,6 +207,41 @@ test('release: a texture is disposed at its last use, the image is forgotten wit
   assert.notEqual(fresh, plain);
 });
 
+test('an image that fails to decode ends the wait: loading completed, no listener left, no repaint, and a late load does nothing (defect 867; carried item 110)', () => {
+  // base: ThreeTextures waited for `load` alone (HC3D:946-954 of the drawing it replaced did too), so an `error` left isLoadingCompleted() false for ever
+  const { textures, repaints } = setup();
+  const image = fakeImage({ url: 'broken' });
+  const other = fakeImage({ url: 'slow' });
+  const t = textures.acquire(image, undefined);
+  textures.acquire(other, undefined);
+  assert.equal(textures.isLoadingCompleted(), false);
+  image.fail();
+  assert.equal(textures.isLoadingCompleted(), false, 'the other image is still loading');
+  assert.equal(image.listeners.length + image.errorListeners.length, 0);
+  // a late load of the same image (it is not a real event, the listener is gone): nothing changes, no repaint is asked, the texture stays unuploaded
+  image.finish();
+  assert.equal(repaints.count, 0);
+  assert.equal(t.version, 0);
+  assert.equal(textures.isReady(t), false, 'a failed image has no texture to show');
+  other.fail();
+  assert.equal(textures.isLoadingCompleted(), true);
+  assert.equal(repaints.count, 0);
+  // the texture of the failed image is still there and still released as any: nothing is waited for twice
+  textures.release(t);
+  assert.equal(textures.isLoadingCompleted(), true);
+});
+
+test('an image that loads removes its error listener, and one that is released while loading leaves neither listener', () => {
+  const { textures } = setup();
+  const loaded = fakeImage({ url: 'a' });
+  textures.acquire(loaded, undefined);
+  loaded.finish();
+  assert.equal(loaded.errorListeners.length, 0);
+  const released = fakeImage({ url: 'b' });
+  textures.release(textures.acquire(released, undefined));
+  assert.equal(released.listeners.length + released.errorListeners.length, 0);
+});
+
 test('releasing the last texture of an image that is loading stops waiting for it: no listener left, loading completed, no repaint when it comes', () => {
   const { textures, repaints } = setup();
   const image = fakeImage({ url: 'u' });
@@ -346,4 +387,24 @@ test('the lighting plan, Task 5 (S10, the natural ground\'s relief): a texture a
   textures.release(data);
   assert.equal(gone.count, 1);
   assert.equal(textures.acquire(image, transform), colour, 'the sRGB texture stays');
+});
+
+test('an image that already failed when its scene asks for it (the model cache hands one image to every later scene) is ended at once, with no texture and no listener', () => {
+  // the browser's own state of a decode that failed is `complete` with no pixels; an image with no source yet is `complete` too and is still waited for
+  const { textures, repaints } = setup();
+  const failed = Object.assign(fakeImage({ url: 'cached' }), { complete: true, naturalWidth: 0 });
+  const t = textures.acquire(failed, undefined);
+  assert.equal(textures.isLoadingCompleted(), true);
+  assert.equal(failed.listeners.length + failed.errorListeners.length, 0);
+  assert.equal(textures.isReady(t), false);
+  const second = new (page().ThreeTextures)(() => { repaints.count++; });
+  second.acquire(Object.assign(fakeImage({ url: 'cached' }), { complete: true, naturalWidth: 0 }), undefined);
+  assert.equal(second.isLoadingCompleted(), true, 'the next canvas of the same model does not wait either');
+  const unset = Object.assign(fakeImage({ url: 'later', src: '' }), { complete: true, naturalWidth: 0 });
+  textures.acquire(unset, undefined);
+  assert.equal(textures.isLoadingCompleted(), false, 'an image with no source yet is still being waited for');
+  const decoding = Object.assign(fakeImage({ url: 'busy' }), { complete: false, naturalWidth: 0 });
+  second.acquire(decoding, undefined);
+  assert.equal(second.isLoadingCompleted(), false);
+  assert.equal(repaints.count, 0);
 });

@@ -47,7 +47,7 @@ test('--bundles checks every bundle of ASCII_BUNDLES in a dist/lib folder and na
     assert.deepEqual([run().status, run().stderr], [0, '']);
     // bin/check-build runs exactly this, on the fresh build's dist/lib
     assert.ok(readFileSync(fileURLToPath(new URL('../../bin/check-build', import.meta.url)), 'utf8').includes('node "$COPY/bin/lib/ascii-check.mjs" --bundles "$COPY/sh3djs/dist/lib"'));
-    // sweethome3d.min.js is not in the list: the compiled logic project and toolkit.js hold raw accented letters
+    // sweethome3d.min.js is not in the list: the compiled logic project and JSViewFactory.js hold raw accented letters
     assert.ok(!ASCII_BUNDLES.includes('sweethome3d.min.js'));
     // one byte above 0x7F, planted in each bundle in turn, fails the run and names that bundle and line
     for (const name of ASCII_BUNDLES) {

@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the shadow lines of the windows (beta), drawn in the home's 3D view when the home's switch is on (the design
  * docs/superpowers/specs/2026-12-23-shadow-lines-design.md): on the glass of every window and glazed door of the shown levels, two lines, where the shadow of the home's
  * solid geometry ends at the solar noon of the summer solstice and of the winter one, each with the share of the glass in shade.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

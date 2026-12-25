@@ -40,8 +40,8 @@ You need Node.js (24) with npm, PHP 8.4 (only for the local server) and a browse
     npm run dev       # http://127.0.0.1:8295/ (localhost only)
 
 `npm run dev` assembles a scratch folder from `dev/` and `sh3djs/dist/` and serves it with `php -S` on the loopback address.
-**The `dev/` folder is a local test harness, never a server to deploy:** it holds upstream's demo PHP scripts, which have no login
-and write files where they are told. More in [`docs/INSTALL.md`](docs/INSTALL.md).
+**The `dev/` folder is a local test harness, never a server to deploy:** the page it serves talks to a mock of the backend contract
+(`bin/lib/dev-backend.php`), which has two fixed users and no real login. More in [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## How it is built
 
@@ -54,7 +54,9 @@ What was done, in order: [`docs/HISTORY.md`](docs/HISTORY.md). Where each part c
   own strict TypeScript. The one exception is Three.js, which the build bundles from its exact npm package.
 - **The 3D drawing** is Three.js 0.187 on WebGL 2, behind the same `HTMLCanvas3D` interface upstream's page used.
 - **The page code** (the dialogs, panes and components) is being converted to strict TypeScript, one plan at a time. The 3D scene,
-  the model loaders, saving and opening are done; the rest of the page is still upstream's JavaScript
+  the model loaders, saving and opening, the dialog toolkit, the pickers, the furniture catalogue list and the furniture table, and the
+  editor's backend contract are done (plan 6); five files (about 19 700 lines: the plan, the 3D view, the menus and toolbar, the dialogs'
+  factory and the application) are still upstream's JavaScript, plan 7
   ([`docs/PAGE-WAVE.md`](docs/PAGE-WAVE.md), [`docs/REFACTOR.md`](docs/REFACTOR.md)).
 - **The build needs Node only:** no JDK, no Ant, no network. Its output, `sh3djs/dist/`, is committed, and a check proves it is the
   build of the sources.

@@ -6,7 +6,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { snapshotDataDir } from './support/data-dir';
+import { DATA_DIR, snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { zipEntries } from './support/zip';
 
@@ -43,14 +43,8 @@ interface UpstreamApplication {
 declare const application: UpstreamApplication;
 declare const PlanComponent: { MARGIN: number };
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
 const HOME_NAME = 'Casa Árbol ñ';
-const SECOND_HOME_NAME = 'Casa Ñu 2';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -69,7 +63,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   guards = await attachGuards(page, EN_404_PATHS);
   page.on('response', (response) => {
     const url = new URL(response.url());
-    if (url.pathname.startsWith('/data/') && url.pathname.endsWith('.png')) {
+    if (url.pathname.startsWith('/resources/') && url.pathname.endsWith('.png') && response.request().method() === 'GET') {
       texturesLoaded.push({ url: response.url(), status: response.status() });
     }
   });
@@ -134,25 +128,32 @@ async function planPointOnScreen(x: number, y: number): Promise<{ x: number; y: 
   }, [x, y]);
 }
 
-async function listHomes(): Promise<string[]> {
-  const response = await page.request.get('/listHomes.php');
+interface MockDesign { readonly name: string; readonly current: number | null; readonly files: number }
+
+/** What the backend's mock says about its designs (`GET /__mock/state`). */
+async function mockDesigns(): Promise<Record<string, MockDesign>> {
+  const response = await page.request.get('/__mock/state');
   expect(response.status()).toBe(200);
-  const homes: unknown = JSON.parse(await response.text());
-  if (!Array.isArray(homes) || !homes.every((name): name is string => typeof name === 'string')) {
-    throw new Error(`listHomes.php did not answer an array of names: ${JSON.stringify(homes)}`);
-  }
-  return [...homes].sort();
+  return ((await response.json()) as { designs: Record<string, MockDesign> }).designs;
 }
 
-/** The home's floor texture file in data/, read from the saved Home.xml (the home references it by URL). */
+/** The mock's stored file of a design (the one its `current` names). */
+function designFile(id: string, design: MockDesign | undefined): string {
+  if (design === undefined || design.current === null) {
+    throw new Error(`design ${id} has no file`);
+  }
+  return path.join(DATA_DIR, 'designs', id, `${design.current}.sh3x`);
+}
+
+/** The name of the floor texture's resource in the saved Home.xml (the home references it by `resources/<sha>.<ext>`). */
 function savedFloorTextureFile(homeFile: string): string {
   const homeXml = zipEntries(fs.readFileSync(homeFile)).get('Home.xml');
   if (homeXml === undefined) {
     throw new Error(`${homeFile} holds no Home.xml`);
   }
-  const match = /<texture attribute='floorTexture'[^>]* image='[^']*\/data\/([^'/]+)'/.exec(homeXml.toString('utf8'));
+  const match = /<texture attribute='floorTexture'[^>]* image='(?:[^']*\/)?resources\/([^'/]+)'/.exec(homeXml.toString('utf8'));
   if (match === null) {
-    throw new Error(`the Home.xml of ${homeFile} has no floor texture in data/`);
+    throw new Error(`the Home.xml of ${homeFile} has no floor texture in resources/`);
   }
   return decodeURIComponent(match[1]);
 }
@@ -296,6 +297,48 @@ test('ResourceAction is a global made by the view project in sweethome3d.min.js,
     description: 'Create a new home',
     icon: new URL('lib/resources/actions/document-new.svg', page.url()).href,
     title: 'Create a new home',
+  });
+});
+
+// The ui project (page-code wave, plan 6, Task 2): TemplateText, SwingHtml, Dom and Templates are namespaces of sweethome3d.min.js, after the three project and before the page JavaScript that is left. In
+// the browser: Dom builds a Swing label from nodes (nothing in it is read as markup), and Templates clones a <template> and localizes it with the page's language (P6-T2).
+test('the ui namespaces are globals made by sweethome3d.min.js; Dom builds a Swing label with no markup parsed, and Templates clones and localizes a template (P6-T2)', async () => {
+  const found = await page.evaluate(() => {
+    const read = (name: string): unknown => Reflect.get(window, name);
+    const call = (owner: string, name: string, ...args: unknown[]): unknown => {
+      const target = Object(read(owner));
+      return Reflect.apply(Reflect.get(target, name), target, args);
+    };
+    const walk = (node: Node): unknown => (node instanceof Element
+      ? [node.tagName.toLowerCase(), Array.from(node.attributes, (attribute) => `${attribute.name}=${attribute.value}`), Array.from(node.childNodes, walk)]
+      : node.nodeValue);
+    const names = ['TemplateText', 'SwingHtml', 'Dom', 'Templates'];
+    const label = document.createElement('div');
+    call('Dom', 'swingLabel', label, '<html>A<br>B <b>C</b> <a href="https://example.test/?a=1&amp;b=2" onclick="alert(1)">l</a><script>u</script>'
+      + '<img src="lib/resources/actions/document-new.svg" onerror="alert(1)"><img src="data:image/png;base64,AAAA">&lt;i&gt;</html>');
+    const template = document.createElement('template');
+    const field = document.createElement('input');
+    field.setAttribute('placeholder', '@{HomePane.NEW_HOME.ShortDescription}');
+    field.setAttribute('data-name', '@{HomePane.NEW_HOME.ShortDescription}');
+    const text = document.createElement('p');
+    text.append('@{HomePane.NEW_HOME.ShortDescription}!');
+    template.content.append(field, text);
+    const fragment = call('Templates', 'instantiate', template, application.getUserPreferences());
+    return {
+      present: names.filter((name) => typeof read(name) === 'object'),
+      label: Array.from(label.childNodes, walk),
+      fragment: fragment instanceof DocumentFragment ? [fragment.ownerDocument === document, Array.from(fragment.childNodes, walk)] : null,
+      template: Array.from(template.content.childNodes, walk),
+      plain: [call('SwingHtml', 'toPlainText', '<html>A<br>B <b>C</b></html>'), call('TemplateText', 'substitute', '@{A.b} @{C.d.e}', (resourceClass: string, key: string) => `${key}.${resourceClass}`)],
+    };
+  });
+  expect(found).toEqual({
+    present: ['TemplateText', 'SwingHtml', 'Dom', 'Templates'],
+    label: ['A', ['br', [], []], 'B ', ['b', [], ['C']], ' ', ['a', ['href=https://example.test/?a=1&b=2', 'target=_blank', 'rel=noopener noreferrer'], ['l']], 'u',
+      ['img', ['src=lib/resources/actions/document-new.svg'], []], ['img', [], []], '<i>'],
+    fragment: [true, [['input', ['placeholder=Create a new home', 'data-name=@{HomePane.NEW_HOME.ShortDescription}'], []], ['p', [], ['Create a new home!']]]],
+    template: [['input', ['placeholder=@{HomePane.NEW_HOME.ShortDescription}', 'data-name=@{HomePane.NEW_HOME.ShortDescription}'], []], ['p', [], ['@{HomePane.NEW_HOME.ShortDescription}!']]],
+    plain: [' A B C ', 'b.A d.e.C'],
   });
 });
 
@@ -630,34 +673,28 @@ test('furniture and texture', async () => {
   await expectNoDialog();
 });
 
+/** The design the page opened (the bare address is design 1) and its file once saved, for the export test. */
+let savedDesignFile = '';
+
 test('save, reload, open', async () => {
-  expectPrompt(HOME_NAME);
-  await page.locator('#toolbar-button-SAVE_AS').click();
-  await expect.poll(listHomes).toEqual([HOME_NAME]);
-  await expect.poll(() => page.evaluate(() => {
-    const home = application.getHomes()[0];
-    return { name: home.getName(), modified: home.isModified() };
-  })).toEqual({ name: HOME_NAME, modified: false });
+  const before = (await mockDesigns())['1']?.files ?? 0;
+  await page.locator('#toolbar-button-SAVE').click();
+  await expect.poll(async () => (await mockDesigns())['1']?.files).toBe(before + 1);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].isModified())).toBe(false);
   await expectNoDialog();
 
-  // data/ holds the home and the imported texture, which the saved home references
-  const homeFile = path.join(DATA_DIR, `${HOME_NAME}.sh3x`);
-  expect(fs.existsSync(homeFile)).toBe(true);
+  // the backend holds one file of the design and the imported texture, which the saved home references
+  const homeFile = designFile('1', (await mockDesigns())['1']);
+  savedDesignFile = homeFile;
   const textureFile = savedFloorTextureFile(homeFile);
-  expect(fs.readFileSync(path.join(DATA_DIR, textureFile)).equals(fs.readFileSync(TEXTURE_FIXTURE))).toBe(true);
+  expect(fs.readFileSync(path.join(DATA_DIR, 'resources', textureFile)).equals(fs.readFileSync(TEXTURE_FIXTURE))).toBe(true);
 
-  // Reload: a new, empty home; then Open the saved one from the list
+  // Reload: the backend gives the design back
+  texturesLoaded.length = 0;
   await page.reload();
   await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   await expect(page.locator('#toolbar-button-OPEN')).toBeEnabled();
-  expect(await page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-  texturesLoaded.length = 0;
-  await page.locator('#toolbar-button-OPEN').click();
-  const openHomeDialog = openDialog('.open-dialog');
-  await expect(openHomeDialog.locator('.home-list .item')).toHaveText([HOME_NAME]);
-  await openHomeDialog.locator('.home-list .item', { hasText: HOME_NAME }).click();
-  await openHomeDialog.locator('.dialog-ok-button').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(4);
   expect(await page.evaluate(() => {
     const home = application.getHomes()[0];
     const texture = home.getRooms().length === 1 ? home.getRooms()[0].getFloorTexture() : null;
@@ -673,11 +710,11 @@ test('save, reload, open', async () => {
     walls: 4,
     rooms: 1,
     widths: [60],
-    textureUrl: new URL(`/data/${encodeURIComponent(textureFile)}`, page.url()).href,
+    textureUrl: new URL(`/resources/${encodeURIComponent(textureFile)}`, page.url()).href,
   });
   // The floor texture image loads (the 3D view fetches it) and decodes as the 64×64 fixture
   await expect.poll(() => texturesLoaded.map((load) => `${new URL(load.url).pathname} ${load.status}`))
-    .toContain(`/data/${encodeURIComponent(textureFile)} 200`);
+    .toContain(`/resources/${encodeURIComponent(textureFile)} 200`);
   expect(texturesLoaded.filter((load) => load.status !== 200)).toEqual([]);
   const imageSize = await page.evaluate(async () => {
     const texture = application.getHomes()[0].getRooms()[0].getFloorTexture();
@@ -693,50 +730,34 @@ test('save, reload, open', async () => {
   await expectNoDialog();
 });
 
-test('save as, list, delete', async () => {
-  expectPrompt(SECOND_HOME_NAME);
+test('save as makes a new design and opens it', async () => {
+  const before = Object.keys(await mockDesigns());
   await page.locator('#toolbar-button-SAVE_AS').click();
-  await expect.poll(listHomes).toEqual([SECOND_HOME_NAME, HOME_NAME].sort());
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(SECOND_HOME_NAME);
+  await expect.poll(() => new URL(page.url()).searchParams.get('design')).not.toBeNull();
+  await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+  const id = new URL(page.url()).searchParams.get('design') ?? '';
+  expect(before).not.toContain(id);
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => {
+    const home = application.getHomes()[0];
+    return [home.getWalls().length, home.getRooms().length, home.getFurniture().length];
+  })).toEqual([4, 1, 1]);
+  expect(Object.keys(await mockDesigns()).length).toBe(before.length + 1);
+  // the first design is as it was saved
+  expect(fs.existsSync(savedDesignFile)).toBe(true);
   await expectNoDialog();
-
-  // The Open dialog lists both; open the first one again (the dialog refuses to delete the home being edited)
-  await page.locator('#toolbar-button-OPEN').click();
-  const openHomeDialog = openDialog('.open-dialog');
-  const items = openHomeDialog.locator('.home-list .item');
-  await expect(items).toHaveCount(2);
-  expect((await items.allInnerTexts()).sort()).toEqual([SECOND_HOME_NAME, HOME_NAME].sort());
-  await items.filter({ hasText: HOME_NAME }).click();
-  await openHomeDialog.locator('.dialog-ok-button').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
-  await expectNoDialog();
-
-  // Delete "Casa Ñu 2" from the Open dialog, confirming in the editor's own dialog
-  await page.locator('#toolbar-button-OPEN').click();
-  await expect(items).toHaveCount(2);
-  await items.filter({ hasText: SECOND_HOME_NAME }).click();
-  const deleteButton = openHomeDialog.locator('.dialog-buttons button', { hasText: 'Delete' });
-  await expect(deleteButton).toBeEnabled();
-  await deleteButton.click();
-  const confirmDialog = page.locator('.dialog-container.visible:not(.closing):not(.open-dialog)');
-  await expect(confirmDialog.locator('.dialog-body')).toContainText(`"${SECOND_HOME_NAME}"`);
-  await confirmDialog.locator('.dialog-ok-button').click();
-  await expect(items).toHaveText([HOME_NAME]);
-  await expect.poll(listHomes).toEqual([HOME_NAME]);
-  expect(fs.existsSync(path.join(DATA_DIR, `${SECOND_HOME_NAME}.sh3x`))).toBe(false);
-  await openHomeDialog.locator('.dialog-cancel-button').click();
-  await expectNoDialog();
-  expect(await page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
 });
 
 test('export', async () => {
-  // The harness page saves to the server (DirectRecordingHomeController): it has no download or export action (HomePane's
-  // EXPORT_TO_* are no-ops in the JS version). The downloadLink path of SweetHome3DJSApplication.js belongs to upstream's
-  // local-file mode (LocalFileHomeController), used when the configuration names no server URL. dev/main.js picks that mode
-  // from the "mode" of the page's JSON configuration: this test serves the same page (with the router's headers) with
+  // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The downloadLink path of SweetHome3DJSApplication.js belongs to
+  // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. dev/main.js picks that mode
+  // from the "mode" of the page's JSON configuration: this test serves the static page (index.html, whose configuration is the backend's) with
   // "local-file" there, opens the home saved above from a file with its Open button, and exports it with Save as.
+  // The file the export starts from: the open design saved to the computer (a design file refers to the backend's resources, so the copy with all its content is the one a file mode opens)
+  const [saved] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
+  const savedToComputer = fs.readFileSync(await saved.path());
   await page.route('/local-file-mode.html', async (route) => {
-    const response = await route.fetch({ url: new URL('/', route.request().url()).href });
+    const response = await route.fetch({ url: new URL('/index.html', route.request().url()).href });
     const configuration = /(<script type="application\/json" id="editor-config">\s*)\{[^}]*\}/;
     const body = await response.text();
     expect(body.match(configuration)).not.toBeNull();
@@ -748,7 +769,7 @@ test('export', async () => {
     page.waitForEvent('filechooser'),
     page.locator('#toolbar-button-OPEN').click(),
   ]);
-  await fileChooser.setFiles(path.join(DATA_DIR, `${HOME_NAME}.sh3x`));
+  await fileChooser.setFiles({ name: `${HOME_NAME}.sh3x`, mimeType: 'application/octet-stream', buffer: savedToComputer });
   await expect.poll(() => page.evaluate(() => {
     const home = application.getHomes()[0];
     return [home.getWalls().length, home.getRooms().length, home.getFurniture().length];

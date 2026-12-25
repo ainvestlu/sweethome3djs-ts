@@ -155,13 +155,17 @@ test('texture delete asks', async () => {
     await expect(modify).toBeEnabled();
     await expect(remove).toBeEnabled();
     // the cancelling answer keeps the texture
-    const asked = await expectNative('dismiss', () => remove.click());
-    expect(asked.type).toBe('confirm');
-    expect(asked.message).toBe("Do you really want to delete the selected imported texture? The deleted texture won't appear in the list anymore.");
+    await remove.click();
+    const question = dialogByTitle(page, 'Delete texture');
+    await expect(question).toBeVisible();
+    await expect(question).toContainText(/Do you really want to delete the selected\s*imported texture\?\s*The deleted texture won't appear in the list anymore\./);
+    await question.getByRole('button', { name: 'Do not delete', exact: true }).click();
+    await expect(question).toBeHidden();
     expect(await texturesCount()).toBe(before);
     await expect(chooser.items.filter({ hasText: 'Imported by setup' })).toHaveCount(1);
     // the other answer deletes it
-    await expectNative('accept', () => remove.click());
+    await remove.click();
+    await dialogByTitle(page, 'Delete texture').getByRole('button', { name: 'Delete', exact: true }).click();
     await expect.poll(texturesCount).toBe(before - 1);
     await expect(chooser.items.filter({ hasText: 'Imported by setup' })).toHaveCount(0);
     await closeDialog(picker, 'Cancel');

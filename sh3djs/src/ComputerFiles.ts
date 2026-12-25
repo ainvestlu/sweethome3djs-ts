@@ -5,6 +5,10 @@
  * buttons of the page that exchange files with the user's computer. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  * (the code it extends).
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
+ * Upstream's notice, for the Sweet Home 3D code this file extends:
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
@@ -265,13 +269,6 @@ namespace ComputerFiles {
         };
         addPieces(home.getFurniture());
         return "\uFEFF" + lines.join("\r\n") + "\r\n";
-    }
-
-    /**
-     * Returns the text with the characters of HTML escaped, for a message that a dialog puts in a page (a file name is not ours).
-     */
-    export function escapeHtml(text: string): string {
-        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     /**

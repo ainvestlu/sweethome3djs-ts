@@ -6,9 +6,8 @@
 // The fixtures are made here (a box OBJ and its MTL, a ZIP of both, a broken ZIP, an empty OBJ): no model file is committed. The tests share one page and run in
 // order (ruling IW-K), so the file stays under 20 seconds.
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { snapshotDataDir } from './support/data-dir';
 import { BOX_OBJ, EMPTY_OBJ, BROKEN_ZIP, boxZip, file, openAndChoose as chooseInWizard, wizardDialog } from './support/import-fixtures';
 
 interface PagePiece {
@@ -29,22 +28,17 @@ interface PageApplication {
 }
 declare const application: PageApplication;
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
 const consoleTexts: string[] = [];
-/** What data/ held before this file's tests: the other specs share the run's data/ and expect to find it as it was. */
-let dataBefore: Set<string>;
+/** Puts the mock backend's data back as this file found it: the other specs share it and expect to find it as it was. */
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -60,11 +54,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {

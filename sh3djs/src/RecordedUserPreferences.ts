@@ -40,6 +40,14 @@ interface PreferencesWritingObserver {
 }
 
 /**
+ * What stores an image or a model of the preferences as a resource named by its content (a backend's <code>BackendHomeRecorder.storeResource</code>): it tells
+ * <code>stored</code> the file name the resource is read back by (at <code>readResourceURL</code>), or <code>failed</code> with an HTTP status (0 when there is none) and a text.
+ */
+interface PreferencesResourceStore {
+    storeResource(blob: Blob, observer: {stored(name: string): void; failed(status: number, message: string): void}): AbortableOperation;
+}
+
+/**
  * The configuration of <code>RecordedUserPreferences</code>. If <code>writePreferencesResourceURL</code> / <code>readPreferencesResourceURL</code>
  * is missing, <code>writeResourceURL</code> / <code>readResourceURL</code> is used.
  */
@@ -56,6 +64,10 @@ interface RecordedUserPreferencesConfiguration {
     readPreferencesResourceURL?: string;
     defaultUserLanguage?: string;
     writingObserver?: PreferencesWritingObserver;
+    /** The headers every write to a server carries (a backend's CSRF token), by name. */
+    requestHeaders?: Record<string, string>;
+    /** What stores the resources of the preferences in place of <code>writeResourceURL</code>, under the name of their content (a backend's); each name it tells is read at <code>readResourceURL</code>. */
+    resourceStore?: PreferencesResourceStore;
 }
 
 /**
@@ -139,6 +151,8 @@ class RecordedUserPreferences extends UserPreferences {
     private writePreferencesUrl: string | undefined;
     private readPreferencesUrl: string | undefined;
     private writeResourceUrl: string | undefined;
+    private requestHeaders: Record<string, string> = {};
+    private resourceStore: PreferencesResourceStore | undefined;
     private readResourceUrl: string | undefined;
     private writingObserver: PreferencesWritingObserver | undefined;
 
@@ -167,6 +181,10 @@ class RecordedUserPreferences extends UserPreferences {
             this.readResourceUrl = configuration.readPreferencesResourceURL !== undefined
                 ? configuration.readPreferencesResourceURL : configuration.readResourceURL;
             this.writingObserver = configuration.writingObserver;
+            if (configuration.requestHeaders !== undefined) {
+                this.requestHeaders = configuration.requestHeaders;
+            }
+            this.resourceStore = configuration.resourceStore;
         }
         const userLanguage = configuration !== undefined && configuration.defaultUserLanguage !== undefined
             ? configuration.defaultUserLanguage : this.getLanguage();
@@ -876,6 +894,9 @@ class RecordedUserPreferences extends UserPreferences {
                     const request = new XMLHttpRequest();
                     const querySeparator = writePreferencesUrl.indexOf("?") !== -1 ? "&" : "?";
                     request.open("POST", writePreferencesUrl + querySeparator + "updateId=" + Uuids.randomUUID(), true);
+                    for (const name of Object.keys(this.requestHeaders)) {
+                        request.setRequestHeader(name, this.requestHeaders[name]);
+                    }
                     request.addEventListener("load", (): void => {
                         if (request.readyState === XMLHttpRequest.DONE) {
                             if (request.status === 200) {
@@ -1137,8 +1158,8 @@ class RecordedUserPreferences extends UserPreferences {
     }
 
     /**
-     * Reads the blob of <code>content</code>, which the property <code>key + index</code> holds, and uploads it as a resource named after a random
-     * UUID and the extension <code>extension</code> gives; the preferences wait for the upload to end (<code>write</code>) from the moment the
+     * Reads the blob of <code>content</code>, which the property <code>key + index</code> holds, and uploads it as a resource (with a resource store, the backend's, named by its content; else named after a random
+     * UUID and the extension <code>extension</code> gives); the preferences wait for the upload to end (<code>write</code>) from the moment the
      * blob is asked. When it ends, the property is <code>value</code> of the URL it was uploaded to.
      */
     private uploadResource(properties: PreferencesProperties, content: LocalURLContent, index: number, key: string,
@@ -1197,33 +1218,49 @@ class RecordedUserPreferences extends UserPreferences {
      */
     private writeResource(urlContent: LocalURLContent, path: string, index: number,
                           loadListener: (content: LocalURLContent, fileName: string, index: number) => void, attempt: number): void {
-        urlContent.writeBlob(this.writeResourceUrl as string, path, {
-            blobSaved: (content: LocalURLContent): void => {
-                const observer = this.writingObserver;
-                if (observer !== undefined && observer.writeSucceeded !== undefined) {
-                    observer.writeSucceeded(content.getBlob());
-                }
-                loadListener(content, path, index);
-            },
-            blobError: (status: unknown, error: string): void => {
-                const observer = this.writingObserver;
-                if (observer !== undefined && observer.writeFailed !== undefined) {
-                    observer.writeFailed(urlContent.getBlob(), status, error);
-                }
-                // In case of error, wait 10s before attempting a new upload
-                setTimeout((): void => {
-                    // Check it wasn't saved elsewhere
-                    if (urlContent.getSavedContent() != null) {
-                        loadListener(urlContent, path, index);
-                    } else if (attempt < RecordedUserPreferences.WRITE_RETRIES) {
-                        this.writeResource(urlContent, path, index, loadListener, attempt + 1);
-                    } else {
-                        // Give up for now: the next write uploads the image again
-                        this.uploadingBlobs.delete(urlContent.getURL());
-                        this.abandonedUploads.set(urlContent.getURL(), true);
-                    }
-                }, 10000);
+        const saved = (name: string, content: LocalURLContent): void => {
+            const observer = this.writingObserver;
+            if (observer !== undefined && observer.writeSucceeded !== undefined) {
+                observer.writeSucceeded(content.getBlob());
             }
-        });
+            loadListener(content, name, index);
+        };
+        const failed = (status: unknown, error: string): void => {
+            const observer = this.writingObserver;
+            if (observer !== undefined && observer.writeFailed !== undefined) {
+                observer.writeFailed(urlContent.getBlob(), status, error);
+            }
+            // In case of error, wait 10s before attempting a new upload
+            setTimeout((): void => {
+                // Check it wasn't saved elsewhere
+                if (urlContent.getSavedContent() != null) {
+                    loadListener(urlContent, path, index);
+                } else if (attempt < RecordedUserPreferences.WRITE_RETRIES) {
+                    this.writeResource(urlContent, path, index, loadListener, attempt + 1);
+                } else {
+                    // Give up for now: the next write uploads the image again
+                    this.uploadingBlobs.delete(urlContent.getURL());
+                    this.abandonedUploads.set(urlContent.getURL(), true);
+                }
+            }, 10000);
+        };
+        const resourceStore = this.resourceStore;
+        if (resourceStore !== undefined) {
+            // A backend names a resource by its content: the name it tells, not <code>path</code>, is what the preferences read back
+            urlContent.getBlob({
+                blobReady: (blob: Blob): void => {
+                    resourceStore.storeResource(blob, {
+                        stored: (name: string): void => saved(name, urlContent),
+                        failed: (status: number, message: string): void => failed(status, message)
+                    });
+                },
+                blobError: failed
+            });
+            return;
+        }
+        urlContent.writeBlob(this.writeResourceUrl as string, path, {
+            blobSaved: (content: LocalURLContent): void => saved(path, content),
+            blobError: failed
+        }, this.requestHeaders);
     }
 }

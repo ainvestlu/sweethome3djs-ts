@@ -1,12 +1,14 @@
-// What the final review of the Three.js drawing found in the flows that replace the home on the page (New, Open, Open from computer), on the server-mode page
-// (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1), server homes whose names hold a "%" or a
-// backslash save, list, open and delete as at the base (A, I2 = B, I3), Open from computer opens the file chooser inside the click and asks about the modified home
+// What the final review of the Three.js drawing found in the flows that replace the home on the page (Open from computer; New and Open leave for the backend's list page),
+// on the backend page (bin/dev-serve): no WebGL warning when a new renderer is made on the canvas after a textured home (final review A, I1; the designs whose names hold a "%" or a
+// backslash, A, I2 = B, I3, are in design-names.spec.ts), Open from computer opens the file chooser inside the click and asks about the modified home
 // after (B, I2: Save, Do not save, Cancel), and the URL of an opened file is given back when its home goes (B, minor 3). The tests share one page and run in order.
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { recoveredCopies } from './support/backend';
+import { snapshotDataDir, storedFiles } from './support/data-dir';
 import { fixtureBytes } from './support/home-fixture';
 
 interface PageHome {
@@ -17,23 +19,15 @@ interface PageHome {
 }
 declare const application: { getHomes(): PageHome[]; getUserPreferences(): { getRecentTextures(): unknown[]; setRecentTextures(textures: unknown[]): void } };
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 const FIXTURE_BYTES = fixtureBytes(path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x'));
 const TEXTURE = fs.readFileSync(path.join(__dirname, 'fixtures', 'texture.png'));
-const TEXTURED_NAME = 'Con texturas ñ';
-const PERCENT_NAME = '50% casa';
-const BACKSLASH_NAME = 'casa\\uno ñ';
 
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
 let fileDir: string;
-let dataBefore: Set<string>;
+let restoreData: () => void;
 const promptAnswers: string[] = [];
 /** Every console message of the page that is a WebGL error or warning ("WebGL: INVALID_OPERATION: texImage3D: FLIP_Y or PREMULTIPLY_ALPHA isn't allowed ..."). */
 const webglMessages: string[] = [];
@@ -46,7 +40,7 @@ function homeFile(name: string): string {
 }
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  restoreData = snapshotDataDir();
   fileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'render-home-files-'));
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
@@ -73,11 +67,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 test.afterAll(async () => {
   await page.context().close();
   fs.rmSync(fileDir, { recursive: true, force: true });
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {
@@ -118,25 +108,14 @@ async function chooseFromComputer(file: string): Promise<void> {
   await fileChooser.setFiles(file);
 }
 
-/** Opens a server home through the Open dialog. */
-async function openServerHome(name: string): Promise<void> {
-  await page.locator('#toolbar-button-OPEN').click();
-  const dialog = openDialog('.open-dialog');
-  await dialog.locator('.home-list .item', { hasText: name }).click();
-  await dialog.locator('.dialog-ok-button').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(name);
-  await expectNoDialog();
-}
+/** The design files the backend holds, as `designs/<id>/<n>.sh3x`. */
+const designFiles = (): string[] => storedFiles().filter((name) => name.endsWith('.sh3x')).sort();
 
-/** The listed server homes. */
-async function listedHomes(): Promise<string[]> {
-  return (await (await page.request.get('/listHomes.php')).json()) as string[];
-}
-
-test('final review A, I1: after a textured home is drawn, New home, Open and Open from computer log no WebGL warning (a new renderer starts from WebGL\'s pixel storage)', async () => {
+test('final review A, I1: a textured home opened and drawn, a reload of its saved design (a fresh canvas) and then Open from computer (a new renderer on the canvas that drew the textured home) log no WebGL warning', async () => {
   await markHome();
   await chooseFromComputer(homeFile('textured.sh3d'));
   await expect.poll(() => page.evaluate(() => !(application.getHomes()[0] === Reflect.get(window, 'markedHome')) && application.getHomes()[0].getWalls().length)).toBe(4);
+  // (the reload below proves the saved design reopens and draws on a fresh canvas; the last step, Open from computer, is the one that starts a new renderer on the canvas that drew these textures)
   // A floor and a wall texture, drawn by the 3D view: Three.js uploads them flipped (the canvas's context then holds UNPACK_FLIP_Y_WEBGL = true)
   await page.evaluate((bytes) => {
     const read = (name: string): unknown => Reflect.get(window, name);
@@ -158,70 +137,25 @@ test('final review A, I1: after a textured home is drawn, New home, Open and Ope
     return gl !== null && gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL) === true;
   });
   await expect.poll(flipped, 'a texture uploaded by the 3D view').toBe(true);
-  // Stored on the server: Save asks for its name
-  promptAnswers.push(TEXTURED_NAME);
+  // Saved to the backend, the design opened again by a reload (a new renderer on the canvas)
   await page.locator('#toolbar-button-SAVE').click();
-  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${TEXTURED_NAME}.sh3x`))).toBe(true);
+  await expect.poll(() => designFiles().filter((name) => name.startsWith('designs/1/')).length).toBeGreaterThan(0);
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].isModified())).toBe(false);
   await expectNoDialog();
-
-  await page.locator('#toolbar-button-NEW_HOME').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-  await frames();
-  expect(webglMessages, 'WebGL warnings after New home').toEqual([]);
-
-  await openServerHome(TEXTURED_NAME);
+  // the auto-recovery copy of the modified home is deleted a second after the save: a reload before that would offer it
+  await expect.poll(() => recoveredCopies(page), 'the auto-recovery store').toBe(0);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(4);
   await expect.poll(flipped, 'the reopened home\'s textures uploaded').toBe(true);
   await frames();
-  expect(webglMessages, 'WebGL warnings after Open').toEqual([]);
+  expect(webglMessages, 'WebGL warnings after the reload').toEqual([]);
 
   await markHome();
   await chooseFromComputer(homeFile('plain.sh3d'));
   await expect.poll(homeIsMarked).toBe(false);
   await frames();
   expect(webglMessages, 'WebGL warnings after Open from computer').toEqual([]);
-});
-
-test('final review A, I2: server homes named with a "%" and with a backslash are saved, listed, opened and deleted, as at the base', async () => {
-  // Save as stores the page's home under each name
-  const walls = await page.evaluate(() => application.getHomes()[0].getWalls().length);
-  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
-    promptAnswers.push(name);
-    await page.locator('#toolbar-button-SAVE_AS').click();
-    await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`))).toBe(true);
-    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(name);
-    await expectNoDialog();
-  }
-  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
-    expect(await listedHomes()).toContain(name);
-    // the page's own request, data/<encodeURIComponent(name)>.sh3x, is served
-    const answer = await page.request.get(`/data/${encodeURIComponent(name)}.sh3x`);
-    expect(answer.status(), name).toBe(200);
-    await page.locator('#toolbar-button-NEW_HOME').click();
-    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).not.toBe(name);
-    await openServerHome(name);
-    expect(await page.evaluate(() => application.getHomes()[0].getWalls().length), name).toBe(walls);
-  }
-  // Delete from the Open dialog (a home other than the one open)
-  await page.locator('#toolbar-button-NEW_HOME').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-  for (const name of [PERCENT_NAME, BACKSLASH_NAME]) {
-    await page.locator('#toolbar-button-OPEN').click();
-    const dialog = openDialog('.open-dialog');
-    await dialog.locator('.home-list .item', { hasText: name }).click();
-    await dialog.locator('.dialog-buttons button', { hasText: 'Delete' }).click();
-    await page.locator('.dialog-container.visible:not(.closing):not(.open-dialog) .dialog-ok-button').click();
-    await expect(dialog.locator('.home-list .item', { hasText: name })).toHaveCount(0);
-    await dialog.locator('.dialog-cancel-button').click();
-    await expectNoDialog();
-    expect(fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`)), name).toBe(false);
-    expect(await listedHomes()).not.toContain(name);
-  }
-  // A path that only looks like a home file stays refused
-  for (const spelling of ['/data/..%5c..%5cwriteData.php', '/data/x%5c..%5cy.sh3x', '/data/%5cx.sh3x', '/data/a%2fb.sh3x', '/data/x%00.sh3x', '/lib/50%25.js']) {
-    expect((await page.request.get(spelling)).status(), spelling).toBe(400);
-  }
 });
 
 /** Opens a home from the computer that is then modified, and records the URL of each file the page reads (to see it given back). */
@@ -241,7 +175,8 @@ async function modifiedHomeFromComputer(name: string): Promise<void> {
     }
   });
   await markHome();
-  // the home before it is unmodified (a new home): no question
+  // the home before it is unmodified (the one the last test opened from a file is modified: it is marked saved here): no question
+  await page.evaluate(() => application.getHomes()[0].setModified(false));
   await chooseFromComputer(homeFile(name));
   await expect.poll(homeIsMarked).toBe(false);
   expect(await page.evaluate(() => application.getHomes()[0].isModified())).toBe(true);
@@ -282,96 +217,31 @@ test('final review B, I2: Open from computer on a modified home, Cancel: the cho
 test('final review B, I2 and minor 3: Do not save opens the chosen file, and the file of the home it replaced is given back', async () => {
   const [firstUrl] = await fileUrls();
   expect(await readable(firstUrl)).toBe(true);
-  const files = fs.readdirSync(DATA_DIR);
+  const files = storedFiles();
   await markHome();
   await chooseFromComputer(homeFile('second.sh3d'));
   await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
   await expect.poll(homeIsMarked).toBe(false);
   await expectNoDialog();
   expect(await page.evaluate(() => application.getHomes()[0].suggestedName)).toBe('second');
-  expect(fs.readdirSync(DATA_DIR).sort(), 'nothing saved').toEqual(files.sort());
+  expect(storedFiles().sort(), 'nothing saved').toEqual(files.sort());
   const urls = await fileUrls();
   expect(urls).toHaveLength(2);
   expect(await readable(urls[0]), 'the replaced home\'s file stays readable: Recent textures may still use it (final fix 2, N1)').toBe(true);
   expect(await readable(urls[1]), 'the open home\'s file').toBe(true);
 });
 
-test('final review B, I2: Save stores the modified home on the server (asking its name), then opens the chosen file; the saved home\'s file is given back', async () => {
-  const name = 'Guardada antes ñ';
+test('final review B, I2: Save stores the modified design on the backend (under its name), then opens the chosen file; the saved home\'s file is given back', async () => {
+  const before = designFiles().filter((file) => file.startsWith('designs/1/')).length;
   await markHome();
   await chooseFromComputer(homeFile('third.sh3d'));
-  promptAnswers.push(name);
   await openDialog().locator('.dialog-ok-button').click();
-  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${name}.sh3x`))).toBe(true);
+  await expect.poll(() => designFiles().filter((file) => file.startsWith('designs/1/')).length).toBe(before + 1);
   await expect.poll(homeIsMarked).toBe(false);
   await expectNoDialog();
   expect(await page.evaluate(() => [application.getHomes()[0].suggestedName, application.getHomes()[0].isModified()])).toEqual(['third', true]);
-  expect(await listedHomes()).toContain(name);
   const urls = await fileUrls();
   expect(urls).toHaveLength(3);
   expect(await readable(urls[1]), 'the saved and replaced home\'s file stays readable').toBe(true);
   expect(await readable(urls[2])).toBe(true);
-  // New home, without saving: the last file's URL lives on, as the others
-  await page.locator('#toolbar-button-NEW_HOME').click();
-  await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-  expect(await readable(urls[2])).toBe(true);
-});
-
-test('final fix 2, N1: a texture of a computer-opened file kept in Recent textures still works in a later home (the file\'s URL lives for the page\'s session)', async () => {
-  // A home with a textured wall, saved to the computer as file A
-  await page.evaluate((bytes) => {
-    const read = (name: string): unknown => Reflect.get(window, name);
-    const construct = (name: string, ...args: unknown[]): unknown => Reflect.construct(read(name) as new (...a: unknown[]) => unknown, args);
-    const home = application.getHomes()[0] as unknown as { addWall(wall: unknown): void; setModified(modified: boolean): void };
-    const wall = construct('Wall', 0, 0, 500, 0, 10, 250) as { setLeftSideTexture(texture: unknown): void };
-    const image = construct('BlobURLContent', new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
-    wall.setLeftSideTexture(construct('HomeTexture', construct('CatalogTexture', 'Muro', image, 20, 20)));
-    home.addWall(wall);
-    home.setModified(true);
-  }, [...TEXTURE]);
-  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
-  const fileA = path.join(fileDir, 'textured-a.sh3d');
-  await download.saveAs(fileA);
-  const newHome = async (): Promise<void> => {
-    await page.locator('#toolbar-button-NEW_HOME').click();
-    // every home here is modified (a file opened from the computer opens modified): the question comes
-    await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
-    await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(0);
-    await expectNoDialog();
-  };
-  await newHome();
-  // Open A, and keep its wall texture in Recent textures (what the texture dialog's OK does)
-  await chooseFromComputer(fileA);
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getWalls().length)).toBe(1);
-  await page.evaluate(() => {
-    const wall = application.getHomes()[0].getWalls()[0] as unknown as { getLeftSideTexture(): unknown };
-    application.getUserPreferences().setRecentTextures([wall.getLeftSideTexture()]);
-  });
-  // Open file B over it (A is modified: Do not save), then a new home
-  await chooseFromComputer(homeFile('textured-b.sh3d'));
-  await openDialog().locator('.dialog-buttons button', { hasText: 'Do not save' }).click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].suggestedName)).toBe('textured-b');
-  await expectNoDialog();
-  await newHome();
-  // The recent texture on a wall of the new home: Save to the computer writes it, and its image still loads
-  await page.evaluate(() => {
-    const read = (name: string): unknown => Reflect.get(window, name);
-    const home = application.getHomes()[0] as unknown as { addWall(wall: unknown): void; setModified(modified: boolean): void };
-    const wall = Reflect.construct(read('Wall') as new (...a: unknown[]) => unknown, [0, 0, 300, 0, 10, 250]) as { setLeftSideTexture(texture: unknown): void };
-    wall.setLeftSideTexture(Reflect.construct(read('HomeTexture') as new (...a: unknown[]) => unknown, [application.getUserPreferences().getRecentTextures()[0]]));
-    home.addWall(wall);
-    home.setModified(true);
-  });
-  const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
-  const savedFile = path.join(fileDir, 'textured-later.sh3d');
-  await saved.saveAs(savedFile);
-  expect(fs.statSync(savedFile).size, 'the later home was saved with the texture').toBeGreaterThan(TEXTURE.length);
-  await expectNoDialog();
-  const imageLoads = await page.evaluate(() => {
-    const wall = application.getHomes()[0].getWalls()[0] as unknown as { getLeftSideTexture(): { getImage(): { getURL(): string } } };
-    const url = wall.getLeftSideTexture().getImage().getURL().replace(/^jar:/, '').replace(/!\/.*$/, '');
-    return fetch(url).then(() => true, () => false);
-  });
-  expect(imageLoads, 'the texture\'s image').toBe(true);
 });

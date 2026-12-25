@@ -366,3 +366,23 @@ test('getScriptFolder: the folder of the first script whose src holds the text (
   assert.equal(loadCore().ZIPTools.getScriptFolder(), 'https://www.sweethome3d.com/libjs/');
   assert.equal(loadWorker().ZIPTools.getScriptFolder('x.js'), 'https://www.sweethome3d.com/libjs/');
 });
+
+test('an asynchronous getZIP gives its request the limit of the backend transport, 120 s (Review Focus 4 of plan 6), and a request that times out (status 0) is reported, never a hang; a synchronous one has no timeout to set', () => {
+  const page = newPage();
+  const events = [];
+  page.ZIPTools.getZIP(ZIP_URL, recorder(events));
+  const [request] = page.xhr.created;
+  assert.equal(request.timeout, 120000);
+  assert.equal(page.ZIPTools.REQUEST_TIMEOUT, 120000);
+  // the browser ends a request that took too long with readystatechange 4, status 0 and a timeout event
+  request.status = 0;
+  page.xhr.pending.splice(0);
+  request.setState(4);
+  request.fire('timeout');
+  assert.equal(events.filter((e) => e[0] === 'error').length, 1);
+  assert.match(events.find((e) => e[0] === 'error')[1], /0 while requesting/);
+  // the synchronous form is the page's failing path (a document cannot set the responseType of a synchronous request): no timeout was set either
+  const synchronous = newPage();
+  synchronous.ZIPTools.getZIP(ZIP_URL, true, recorder([]));
+  assert.equal(synchronous.xhr.created[0].timeout, undefined);
+});

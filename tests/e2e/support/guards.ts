@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { takeCspReports } from './reports';
 
 /** 404s upstream causes by design in the en-US editor: the locale variants it probes before falling back to the base file
- * (none of these variants is shipped), and the user preferences file before anything wrote it. */
+ * (none of these variants is shipped). */
 export const EN_404_PATHS: readonly string[] = [
   '/lib/resources/localization_en.json',
   '/lib/resources/DefaultFurnitureCatalog_en.json',
@@ -15,7 +15,6 @@ export const EN_404_PATHS: readonly string[] = [
   '/lib/resources/GardenCatalog_en.json',
   '/lib/resources/NaturalTexturesCatalog_en_US.json',
   '/lib/resources/NaturalTexturesCatalog_en.json',
-  '/data/userPreferences.json',
 ];
 const EXPECTED_404_CONSOLE_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
 
@@ -88,7 +87,12 @@ export async function attachGuards(page: Page, allowed404: readonly string[], op
     }
   });
   page.on('response', (response) => {
-    if (response.status() === 404) {
+    const request = response.request();
+    const pathname = new URL(response.url()).pathname;
+    // The backend contract's two answers that are not faults: the 404 of HEAD /resources/<name> (the editor asks whether the content is stored before it sends it), and the 404 of
+    // a design's file when it has none yet (the editor opens it as a new home)
+    const byContract = (request.method() === 'HEAD' && pathname.startsWith('/resources/')) || (request.method() === 'GET' && /^\/designs\/\d+\/file$/.test(pathname));
+    if (response.status() === 404 && !byContract) {
       notFound.push(new URL(response.url()).pathname);
     }
   });

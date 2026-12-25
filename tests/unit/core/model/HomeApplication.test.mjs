@@ -149,10 +149,12 @@ test('a null homes listener is kept and removed like any listener (HA:38-47, CS:
 // homes listener in its constructor and writes getHomeRecorder, getUserPreferences, getVersion and createHome itself. The page files
 // are loaded read-only. The page's listener makes a home controller for each added home, which needs the page's views (the DOM):
 // each test's instance is given its own createHomeController, which makes a controller with no view.
-const pageWithApplication = loadCore({ application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js',
-  'SweetHome3DJSApplication.js'] });
+const pageWithApplication = loadCore({ application: ['HomePane.js', 'SweetHome3DJSApplication.js'] });
 
 function pageApplication() {
+  // the application's constructor installs the document's listeners (DocumentListeners.install, Task 10): the page has no window or document to listen to here
+  pageWithApplication.addEventListener = () => {};
+  pageWithApplication.document = { addEventListener() {} };
   const application = new pageWithApplication.SweetHome3DJSApplication();
   application.createHomeController = () => ({ getView() {} });
   return application;

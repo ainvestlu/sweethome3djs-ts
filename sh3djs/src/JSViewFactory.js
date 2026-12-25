@@ -20,7 +20,6 @@
 
 // Requires SweetHome3D.js
 // Requires UserPreferences.js
-// Requires FurnitureCatalogListPanel.js
 // Requires PlanComponent.js
 // Requires HomeComponent3D.js
 // Requires HomePane.js
@@ -105,57 +104,12 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
   var CANVAS_TOUCHABLE_AREA_RADIUS = 10;
 
   function BackgroundImageWizardStepsView() {
-    JSComponent.call(this, preferences,
-          "<div choiceStep>"
-        + "  <div description>@{BackgroundImageWizardStepsPanel.imageChangeLabel.text}</div>"
-        + "  <div class='buttons'>"
-        + "    <button selectImage></button>"
-        + "    <input type='file' accept='image/*' hidden />"
-        + "  </div>"
-        + "  <div preview>"
-        + "    <img />"
-        + "  </div>"
-        + "</div>"
-        + "<div scaleStep>"
-        + "  <div>@{BackgroundImageWizardStepsPanel.scaleLabel.text}</div>"
-        + "  <br />"
-        + "  <div>"
-        + "    <span data-name='scale-distance-label'></span>"
-        + "    <span data-name='scale-distance-input'></span>"
-        + "  </div>"
-        + "  <br />"
-        + "  <div class='preview-panel'>"
-        + "    <div preview>"
-        + "      <canvas />"
-        + "    </div>"
-        + "    <div class='preview-controls'>"
-        + "      <button type='button' previewZoomIn></button>"
-        + "      <br />"
-        + "      <button type='button' previewZoomOut></button>"
-        + "    </div>"
-        + "  </div>"
-        + "</div>"
-        + "<div originStep>"
-        + "  <div>@{BackgroundImageWizardStepsPanel.originLabel.text}</div>"
-        + "  <br />"
-        + "  <div>"
-        + "    <span data-name='x-origin-label'></span>"
-        + "    <span data-name='x-origin-input'></span>"
-        + "    <span data-name='y-origin-label'></span>"
-        + "    <span data-name='y-origin-input'></span>"
-        + "  </div>"
-        + "  <br />"
-        + "  <div class='preview-panel'>"
-        + "    <div preview>"
-        + "      <canvas />"
-        + "    </div>"
-        + "    <div class='preview-controls'>"
-        + "      <button type='button' previewZoomIn></button>"
-        + "      <br />"
-        + "      <button type='button' previewZoomOut></button>"
-        + "    </div>"
-        + "  </div>"
-        + "</div>");
+    JSComponent.call(this, preferences, document.getElementById("background-image-wizard-steps-template"));
+    // The texts of the steps are on one line: their line breaks are spaces
+    var lineBreaks = this.findElements("[data-one-line] br");
+    for (var i = 0; i < lineBreaks.length; i++) {
+      lineBreaks [i].parentNode.replaceChild(document.createTextNode(" "), lineBreaks [i]);
+    }
 
     this.controller = controller;
     this.getHTMLElement().classList.add("background-image-wizard");
@@ -178,10 +132,6 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
   BackgroundImageWizardStepsView.prototype = Object.create(JSComponent.prototype);
   BackgroundImageWizardStepsView.prototype.constructor = BackgroundImageWizardStepsView;
   
-  BackgroundImageWizardStepsView.prototype.buildHtmlFromTemplate = function(templateHtml) {
-    return JSComponent.prototype.buildHtmlFromTemplate.call(this, templateHtml).replace(/\<br\>/g, " ");
-  }
-
   /**
    * @private
    */
@@ -767,93 +717,24 @@ JSViewFactory.prototype.createBackgroundImageWizardStepsView = function(backgrou
  * @return {JSComponent} a view with <code>getIcon()</code>
  */
 JSViewFactory.prototype.createImportedFurnitureWizardStepsView = function(piece, modelName, importHomePiece, preferences, controller) {
-  var MODEL_FILES_ACCEPT = ".obj,.dae,.3ds,.zip,.kmz,.mtl,.png,.jpg,.jpeg,.gif,.bmp";
   var LIVE_PREVIEW_SIZE = 256;
   var STILL_SIZE = 128;
-  var ICON_SIZE = 128;
   var REPEAT_DELAY = 250;
   var REPEAT_PERIOD = 40;
-  var CATEGORIES_LIST_ID = "imported-furniture-categories";
   var IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   var DEFAULT_ICON_YAW = Math.PI / 8;
   var DEFAULT_ICON_PITCH = -Math.PI / 16;
   var STEP = ImportedFurnitureWizardController.Step;
 
   function ImportedFurnitureWizardStepsView() {
-    JSComponent.call(this, preferences,
-          "<div modelStep>"
-        + "  <div description modelChoiceLabel>@{ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text}</div>"
-        + "  <div class='buttons'>"
-        + "    <button type='button' modelChoiceButton>@{ImportedFurnitureWizardStepsPanel.modelChoiceButton.text}</button>"
-        + "    <input type='file' modelFile multiple hidden accept='" + MODEL_FILES_ACCEPT + "' />"
-        + "  </div>"
-        + "  <div modelChoiceError hidden></div>"
-        + "  <div previewSlot></div>"
-        + "</div>"
-        + "<div rotationStep>"
-        + "  <div description>@{ImportedFurnitureWizardStepsPanel.orientationLabel.text}</div>"
-        + "  <div orientation>"
-        + "    <div perspective>"
-        + "      <div previewSlot></div>"
-        + "      <div>@{ImportedFurnitureWizardStepsPanel.perspectiveViewLabel.text}</div>"
-        + "      <div class='buttons'>"
-        + "        <button type='button' turnLeft></button>"
-        + "        <button type='button' turnRight></button>"
-        + "        <button type='button' turnUp></button>"
-        + "        <button type='button' turnDown></button>"
-        + "        <button type='button' defaultOrientation></button>"
-        + "      </div>"
-        + "    </div>"
-        + "    <div views>"
-        + "      <div><img frontView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.frontViewLabel.text}</div></div>"
-        + "      <div><img sideView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.sideViewLabel.text}</div></div>"
-        + "      <div><img topView alt='' /><div>@{ImportedFurnitureWizardStepsPanel.topViewLabel.text}</div></div>"
-        + "    </div>"
-        + "  </div>"
-        + "  <div description>@{ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text}</div>"
-        + "  <div options>"
-        + "    <label><input type='checkbox' backFaceShown /> @{ImportedFurnitureWizardStepsPanel.backFaceShownCheckBox.text}</label>"
-        + "    <label><input type='checkbox' edgeColorMaterialHidden /> @{ImportedFurnitureWizardStepsPanel.edgeColorMaterialHiddenCheckBox.text}</label>"
-        + "  </div>"
-        + "</div>"
-        + "<div attributesStep>"
-        + "  <div description>@{ImportedFurnitureWizardStepsPanel.attributesLabel.text}</div>"
-        + "  <div form>"
-        + "    <div previewSlot></div>"
-        + "    <div>@{ImportedFurnitureWizardStepsPanel.nameLabel.text}</div>"
-        + "    <div><input type='text' pieceName /></div>"
-        + (importHomePiece
-              ? "    <div></div>"
-              + "    <div><label><input type='checkbox' addToCatalog /> @{ImportedFurnitureWizardStepsPanel.addToCatalogCheckBox.text}</label></div>"
-              : "")
-        + "    <div>@{ImportedFurnitureWizardStepsPanel.categoryLabel.text}</div>"
-        + "    <div><input type='text' category list='" + CATEGORIES_LIST_ID + "' /><datalist id='" + CATEGORIES_LIST_ID + "'></datalist></div>"
-        + "    <div>@{ImportedFurnitureWizardStepsPanel.creatorLabel.text}</div>"
-        + "    <div><input type='text' creator /></div>"
-        + "    <div widthLabel></div>"
-        + "    <div><span width></span></div>"
-        + "    <div depthLabel></div>"
-        + "    <div><span depth></span></div>"
-        + "    <div heightLabel></div>"
-        + "    <div><span height></span></div>"
-        + "    <div elevationLabel></div>"
-        + "    <div><span elevation></span></div>"
-        + "    <div></div>"
-        + "    <div><label><input type='checkbox' keepProportions /> @{ImportedFurnitureWizardStepsPanel.keepProportionsCheckBox.text}</label></div>"
-        + "    <div></div>"
-        + "    <div><label><input type='checkbox' movable /> @{ImportedFurnitureWizardStepsPanel.movableCheckBox.text}</label></div>"
-        + "    <div></div>"
-        + "    <div><label><input type='checkbox' doorOrWindow /> @{ImportedFurnitureWizardStepsPanel.doorOrWindowCheckBox.text}</label></div>"
-        + "    <div></div>"
-        + "    <div><label><input type='checkbox' staircase /> @{ImportedFurnitureWizardStepsPanel.staircaseCheckBox.text}</label></div>"
-        + "    <div>@{ImportedFurnitureWizardStepsPanel.colorLabel.text}</div>"
-        + "    <div><span colorButton></span> <button type='button' clearColor>@{ImportedFurnitureWizardStepsPanel.clearColorButton.text}</button></div>"
-        + "  </div>"
-        + "</div>"
-        + "<div iconStep>"
-        + "  <div description>@{ImportedFurnitureWizardStepsPanel.iconLabel.text}</div>"
-        + "  <div iconBox><canvas iconPreview width='" + ICON_SIZE + "' height='" + ICON_SIZE + "'></canvas></div>"
-        + "</div>");
+    JSComponent.call(this, preferences, document.getElementById("imported-furniture-wizard-steps-template"));
+    if (!importHomePiece) {
+      // The rows that add the piece to the catalogue belong to the import of a home's piece only
+      var homePieceOnlyElements = this.findElements("[homePieceOnly]");
+      for (var i = 0; i < homePieceOnlyElements.length; i++) {
+        homePieceOnlyElements [i].parentNode.removeChild(homePieceOnlyElements [i]);
+      }
+    }
 
     this.controller = controller;
     this.getHTMLElement().classList.add("imported-furniture-wizard");
@@ -1819,46 +1700,7 @@ JSViewFactory.prototype.createImportedTextureWizardStepsView = function(texture,
   var LARGE_IMAGE_MAX_PIXEL_COUNT = IMAGE_PREFERRED_MAX_SIZE * IMAGE_PREFERRED_MAX_SIZE;
 
   function ImportedTextureWizardStepsView() {
-    JSComponent.call(this, preferences,
-          "<div imageStep>" 
-        + "  <div description>@{ImportedTextureWizardStepsPanel.imageChangeLabel.text}</div>"
-        + "  <div class='buttons'>"
-        + "    <button changeImage>@{ImportedTextureWizardStepsPanel.imageChangeButton.text}</button>"
-        + "    <button findImage>@{ImportedTextureWizardStepsPanel.findImagesButton.text}</button>"
-        + "    <input type='file' accept='image/*' hidden />"
-        + "  </div>"
-        + "  <div preview>"
-        + "    <img>"
-        + "  </div>"
-        + "</div>"
-        + "<div attributesStep>"
-        + "  <div description></div>"
-        + "  <div form>"
-        + "    <div preview>"
-        + "      <img />"
-        + "    </div>"
-        + "    <div>@{ImportedTextureWizardStepsPanel.nameLabel.text}</div>"
-        + "    <div>"
-        + "      <input type='text' name='name' />"
-        + "    </div>"
-        + "    <div>@{ImportedTextureWizardStepsPanel.categoryLabel.text}</div>"
-        + "    <div>"
-        + "      <select name='category'></select>"
-        + "    </div>"
-        + "    <div>@{ImportedTextureWizardStepsPanel.creatorLabel.text}</div>"
-        + "    <div>"
-        + "      <input type='text' name='creator' />"
-        + "    </div>"
-        + "    <div data-name='width-label' class='label-cell'></div>"
-        + "    <div>"
-        + "      <span data-name='width-input'></span>"
-        + "    </div>"
-        + "    <div data-name='height-label' class='label-cell'></div>"
-        + "    <div>"
-        + "      <span data-name='height-input'></span>"
-        + "    </div>"
-        + "  </div>"
-        + "</div>");
+    JSComponent.call(this, preferences, document.getElementById("imported-texture-wizard-steps-template"));
 
     this.controller = controller;
     this.userCategory = new TexturesCategory(
@@ -3029,22 +2871,19 @@ JSViewFactory.prototype.createLevelView = function(preferences, controller) {
 
   var generateTableBody = function() {
       var levels = controller.getLevels();
-      var bodyHtml = "";
   
       var lengthFormat = preferences.getLengthUnit().getFormat();
+      Dom.clear(levelsTableBody);
       for (var i = levels.length - 1; i >= 0; i--) {
         var level = levels[i];
-        var disabledAttribute = level.isViewable() ? "" : "disabled";
-        bodyHtml += 
-              "<tr " + disabledAttribute + ">"
-            + "  <td>" + level.getName() + "</td>"
-            + "  <td>" + lengthFormat.format(level.getElevation()) + "</td>"
-            + "  <td>" + (level.getElevation() == levels [0].getElevation() ? "" : lengthFormat.format(level.getFloorThickness())) + "</td>"
-            + "  <td>" + lengthFormat.format(level.getHeight()) + "</td>"
-            + "</tr>";
+        // A level's name is the user's: it goes in as text
+        levelsTableBody.appendChild(Dom.element("tr", {disabled: !level.isViewable()}, [
+            Dom.element("td", {}, [level.getName()]),
+            Dom.element("td", {}, [lengthFormat.format(level.getElevation())]),
+            Dom.element("td", {}, [level.getElevation() == levels [0].getElevation() ? "" : lengthFormat.format(level.getFloorThickness())]),
+            Dom.element("td", {}, [lengthFormat.format(level.getHeight())])]));
       }
   
-      levelsTableBody.innerHTML = bodyHtml;
       updateSelectedLevel();
     };
 
@@ -3797,28 +3636,9 @@ JSViewFactory.prototype.createHomeFurnitureView = function(preferences, controll
    * @private
    */
   HomeFurnitureDialog.prototype.displayModelTransformationsView = function(preferences, controller) {
-    var html = 
-        "<div data-name='label-panel'>"
-      + "  <span>@{ModelTransformationsPanel.transformationsLabel.text}</span><br/>"
-      + "</div>"
-      + "<div data-name='preview-panel'>" 
-      + "  <canvas id='model-preview-canvas'></canvas>" 
-      + "</div>"
-      + "<div data-name='edit-panel'>" 
-      + "  <div>"
-      + "    <button name='reset-transformations-button'>@{ModelTransformationsPanel.resetTransformationsButton.text}</button>" 
-      + "    <div name='presetTransformationsLabel'>@{ModelTransformationsPanel.presetTransformationsLabel.text}</div> "
-      + "    <div>" 
-      + "      <select name='presetTransformations'></select>"
-      + "    </div>"
-      + "    <button name='view-from-front-button'>@{ModelTransformationsPanel.viewFromFrontButton.text}</button>"
-      + "    <button name='view-from-side-button'>@{ModelTransformationsPanel.viewFromSideButton.text}</button>"
-      + "    <button name='view-from-top-button'>@{ModelTransformationsPanel.viewFromTopButton.text}</button>"
-      + "  </div>"
-      + "</div>";
     var dialog = new JSDialog(preferences, 
         preferences.getLocalizedString("ModelTransformationsPanel", "modelTransformations.title"),
-        html, 
+        document.getElementById("model-transformations-dialog-template"), 
         {
           size: "medium",
           applier: function() {
@@ -4002,7 +3822,7 @@ JSViewFactory.prototype.createWallView = function(preferences, controller) {
   var editBaseboard = function(dialogTitle, controller) {
       var view = controller.getView();
       var dialog = new JSDialog(preferences, dialogTitle,
-          "<div data-name='content'></div>", 
+          document.getElementById("content-dialog-template"), 
           {
             size: "small",
             applier: function() {
@@ -5999,41 +5819,7 @@ JSViewFactory.prototype.createTextureChoiceView = function(preferences, textureC
 
 JSViewFactory.prototype.createBaseboardChoiceView = function(preferences, controller) {
   function BaseboardChoiceComponent() {
-    JSComponent.call(this, preferences,
-          "  <div class='whole-line'>"
-        + "    <label>"
-        + "      <input name='baseboard-visible-checkbox' type='checkbox'/>"
-        + "      @{BaseboardChoiceComponent.visibleCheckBox.text}"
-        + "    </label>"
-        + "  </div>"
-        + ""
-        + "  <div class='whole-line'>"
-        + "    <label>"
-        + "      <input type='radio' name='baseboard-color-and-texture-choice' value='sameColorAsWall'/>"
-        + "      @{BaseboardChoiceComponent.sameColorAsWallRadioButton.text}"
-        + "    </label>"
-        + "  </div>"
-        + "  <div>"
-        + "    <label>"
-        + "      <input type='radio' name='baseboard-color-and-texture-choice' value='COLORED'>"
-        + "        @{BaseboardChoiceComponent.colorRadioButton.text}"
-        + "    </label>"
-        + "  </div>"
-        + "  <div data-name='baseboard-color-button'></div>"
-        + "  <div>"
-        + "    <label>"
-        + "      <input type='radio' name='baseboard-color-and-texture-choice' value='TEXTURED'>"
-        + "        @{BaseboardChoiceComponent.textureRadioButton.text}"
-        + "    </label>"
-        + "  </div>"
-        + "  <div data-name='baseboard-texture-component'></div>"
-        + "  <div class='whole-line'>"
-        + "    <hr/>"
-        + "  </div>"
-        + "  <div data-name='height-label' class='label-cell'></div>"
-        + "  <div><span data-name='height-input'></span></div>"
-        + "  <div data-name='thickness-label' class='label-cell'></div>"
-        + "  <div><span data-name='thickness-input'></span></div>");
+    JSComponent.call(this, preferences, document.getElementById("baseboard-choice-template"));
 
     this.initComponents(controller);
   }

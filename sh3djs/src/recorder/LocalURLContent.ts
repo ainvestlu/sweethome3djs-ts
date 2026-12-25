@@ -84,9 +84,10 @@ abstract class LocalURLContent extends URLContent {
      * @param blobName the name or path used to save the blob,
      *            or an array of values used to format <code>writeBlobUrl</code> including blob name
      * @param observer called when content is saved or if writing fails
+     * @param requestHeaders optional headers of the request a server write sends (the CSRF header of a backend)
      * @return an object containing <code>abort</code> method to abort the write operation
      */
-    public writeBlob(writeBlobUrl: string, blobName: string | string[], observer: WriteBlobObserver): AbortableOperation {
+    public writeBlob(writeBlobUrl: string, blobName: string | string[], observer: WriteBlobObserver, requestHeaders?: Record<string, string>): AbortableOperation {
         const abortableOperations: AbortableOperation[] = [];
         this.getBlob({
             blobReady: (blob: Blob): void => {
@@ -108,7 +109,7 @@ abstract class LocalURLContent extends URLContent {
                 } else if (StorageURLs.isIndexedDB(url)) {
                     this.writeToIndexedDB(url, blob, savedName, observer, abortableOperations);
                 } else {
-                    this.writeToServer(url, blob, savedName, observer, abortableOperations);
+                    this.writeToServer(url, blob, savedName, observer, abortableOperations, requestHeaders === undefined ? {} : requestHeaders);
                 }
             },
             blobError: (status: unknown, error: string): void => {
@@ -183,9 +184,13 @@ abstract class LocalURLContent extends URLContent {
     /**
      * Posts <code>blob</code> to <code>url</code>.
      */
-    private writeToServer(url: string, blob: Blob, blobName: string, observer: WriteBlobObserver, abortableOperations: AbortableOperation[]): void {
+    private writeToServer(url: string, blob: Blob, blobName: string, observer: WriteBlobObserver, abortableOperations: AbortableOperation[],
+                          requestHeaders: Record<string, string>): void {
         const request = new XMLHttpRequest();
         request.open("POST", url, true);
+        for (const name of Object.keys(requestHeaders)) {
+            request.setRequestHeader(name, requestHeaders[name]);
+        }
         // The load event comes once the request is done
         request.addEventListener("load", (): void => {
             if (request.status === 200) {

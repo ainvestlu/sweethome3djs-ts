@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the location button and panel of the time and season bar (sh3djs/src/three/LightingBar.ts), where the home's latitude,
  * longitude and time zone are set (the lighting plan, Task 4, the owner's request T4-E). Its look is sh3djs/lib/lighting-bar.css; its logic is LocationModel's.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

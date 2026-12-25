@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the realistic sky of the home's 3D view, drawn by a shader (the gradient, the haze band, the sun and the moon with their
  * halos, the stars), and the environment map that the sky lights the home with (the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md,
  * section 5.1 "Sky" and "Sky light", ruling L-G and L-I; section 4.3, the stars, ruling L-F).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

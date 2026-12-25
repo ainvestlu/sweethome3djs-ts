@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the Three.js materials that stand for what HTMLCanvas3D.js's shader and drawGeometry did with an appearance
  * (HTMLCanvas3D.js at 841d2e0e, 1184-1360), and the listener of the appearance that kept a drawn geometry up to date (561-619).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

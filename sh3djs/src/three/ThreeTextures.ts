@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the textures of the 3D drawing, which HTMLCanvas3D.js made with WebGL calls (prepareTexture, bindTexture),
  * as Three.js textures.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**
@@ -105,7 +107,7 @@ class ThreeTextures {
         for (const entry of this.entries) {
             for (const use of entry.uses) {
                 if (use.texture === texture) {
-                    return !entry.loading;
+                    return !entry.loading && !entry.failed;
                 }
             }
         }
@@ -200,17 +202,17 @@ class ThreeTextures {
     }
 
     private createEntry(image: Appearance3D.TextureImage): ThreeTextures.Entry {
-        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null, cutout: null};
+        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, failed: false, waiting: null, cutout: null};
         this.entries.push(entry);
-        if (image.width === 0) {
+        if (image.width === 0 && ThreeTextures.hasFailed(image)) {
+            // An image whose decode already failed (the model cache hands the same image to every later scene, and its `error` fired once, for the first): no event will come, it is ended at once, with no texture (defect 867)
+            entry.failed = true;
+        } else if (image.width === 0) {
             // The image is still loading (or has no source yet: ModelLoader gives the image to the appearance, then its source): its textures are uploaded once it is there
             entry.loading = true;
             this.loadingCount++;
             const onload = (): void => {
-                image.removeEventListener("load", onload);
-                entry.onload = null;
-                entry.loading = false;
-                this.loadingCount--;
+                this.stopWaiting(entry, onload, onerror);
                 for (let i = 0; i < entry.uses.length; i++) {
                     entry.uses[i].texture.needsUpdate = true;
                 }
@@ -221,19 +223,40 @@ class ThreeTextures {
                 }
                 this.repaint();
             };
-            entry.onload = onload;
+            // An image that fails to decode ends the wait too (defect 867): its textures stay empty, as those of an image that has no pixels, and nothing waits for it for ever
+            const onerror = (): void => {
+                entry.failed = true;
+                this.stopWaiting(entry, onload, onerror);
+            };
+            entry.waiting = {onload: onload, onerror: onerror};
             image.addEventListener("load", onload);
+            image.addEventListener("error", onerror);
         }
         return entry;
     }
 
+    /** Stops waiting for the image of <code>entry</code> (it is loaded, or it failed), which was waited for with these two listeners. */
+    private stopWaiting(entry: ThreeTextures.Entry, onload: () => void, onerror: () => void): void {
+        entry.image.removeEventListener("load", onload);
+        entry.image.removeEventListener("error", onerror);
+        entry.waiting = null;
+        entry.loading = false;
+        this.loadingCount--;
+    }
+
     private forget(entry: ThreeTextures.Entry): void {
-        if (entry.onload != null) {
-            entry.image.removeEventListener("load", entry.onload);
-            entry.onload = null;
-            entry.loading = false;
-            this.loadingCount--;
+        if (entry.waiting != null) {
+            this.stopWaiting(entry, entry.waiting.onload, entry.waiting.onerror);
         }
+    }
+
+    /**
+     * Whether the image has finished loading and holds no pixels: the browser's own state of a decode that failed (<code>complete</code> with a <code>naturalWidth</code> of 0), which every
+     * scene that gets the image later can read, where an <code>error</code> event is seen only by the listeners of the moment. An image with no source yet is also <code>complete</code>
+     * (ModelLoader gives the image to the appearance, then its source), so an empty <code>src</code> is not a failure.
+     */
+    private static hasFailed(image: Appearance3D.TextureImage): boolean {
+        return "complete" in image && "naturalWidth" in image && image.src !== "" && image.complete && image.naturalWidth === 0;
     }
 
     private static urlOf(image: Appearance3D.TextureImage): string | undefined {
@@ -268,7 +291,10 @@ namespace ThreeTextures {
         image: Appearance3D.TextureImage;
         uses: Use[];
         loading: boolean;
-        onload: (() => void) | null;
+        /** Whether the image failed to decode: its textures are never shown (they were never uploaded) and nothing waits for it. */
+        failed: boolean;
+        /** The listeners of the image being waited for (<code>null</code> once it is there, or failed). */
+        waiting: {onload: () => void; onerror: () => void} | null;
         /** Whether the image is a cutout, once measured. */
         cutout: boolean | null;
     }

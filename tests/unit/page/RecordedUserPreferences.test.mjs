@@ -41,7 +41,8 @@ function installServer(page) {
       if (!String(url).startsWith(ORIGIN)) {
         return open.apply(inner, arguments);
       }
-      const call = { method, url: String(url), listeners: {}, body: null, answered: false };
+      const call = { method, url: String(url), listeners: {}, body: null, answered: false, headers: {} };
+      inner.setRequestHeader = (name, value) => { call.headers[name] = value; };
       inner.addEventListener = (name, listener) => { call.listeners[name] = listener; };
       inner.send = (body) => { call.body = body === undefined ? null : body; server.calls.push(call); };
       call.respond = (status, text) => {
@@ -904,6 +905,20 @@ test('a modifiable piece is written as Java writes it once both uploads end: eve
   }
 });
 
+test('fix round 1: the uploads of the icon and the model of a piece (the resource writes) carry the headers of the configuration too', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), ...FURNITURE_RESOURCES, requestHeaders: { 'X-CSRF-TOKEN': 'tok' } });
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), importedPiece(page, 'Box'));
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  const uploads = page.server.posts.filter((call) => call.url.startsWith(ORIGIN + 'res/'));
+  assert.equal(uploads.length, 2);
+  for (const upload of uploads) {
+    assert.deepEqual(upload.headers, { 'X-CSRF-TOKEN': 'tok' });
+  }
+});
+
 test('review focus 5: before the icon and the model are uploaded the document holds neither key, and a reload in that time finds no half piece (FUP:1086-1089; textureImage# likewise)', async () => {
   const page = fresh();
   const preferences = furniturePreferences(page);
@@ -1099,4 +1114,58 @@ test('a rotation that is not 9 floats is the identity only for a NumberFormatExc
   } finally {
     page.Floats.parseFloat = parse;
   }
+});
+
+test('the preferences are written with the headers of the configuration (a backend\'s CSRF token) and read without them; no header is added without a configuration', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.server(), requestHeaders: { 'X-CSRF-TOKEN': 'tok', 'X-Other': 'x' } });
+  await settle(page);
+  preferences.setMagnetismEnabled(false);
+  preferences.write();
+  await settle(page);
+  const [post] = page.server.posts;
+  assert.deepEqual(post.headers, { 'X-CSRF-TOKEN': 'tok', 'X-Other': 'x' });
+  assert.deepEqual(page.server.calls.filter((call) => call.method === 'GET').map((call) => call.headers), [{}], 'the read carries none');
+  const plain = fresh();
+  const unheaded = new plain.RecordedUserPreferences(STORAGES.server());
+  await settle(plain);
+  unheaded.setMagnetismEnabled(false);
+  unheaded.write();
+  await settle(plain);
+  assert.deepEqual(plain.server.posts[0].headers, {});
+});
+
+test('P6-T6-3, Task 7: with a resourceStore (a backend\'s), an image goes to the store, not to writeResourceURL, and the preferences keep the name the store answers (<sha256>.<ext>) under readResourceURL, whatever name the preferences made for it', async () => {
+  const page = fresh();
+  const stored = [];
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), writeResourceURL: ORIGIN + 'res/%s', readResourceURL: ORIGIN + 'read/%s',
+    requestHeaders: { 'X-CSRF-TOKEN': 'tok' },
+    resourceStore: { storeResource: (blob, observer) => { stored.push(blob); observer.stored('a'.repeat(64) + '.png'); return { abort() {} }; } } });
+  const image = new page.BlobURLContent(new page.Blob(['png'], { type: 'image/png' }));
+  preferences.getTexturesCatalog().add(new page.TexturesCategory('Mine'), new page.CatalogTexture(null, 'Kept', image, 1, 1, null, true));
+  preferences.write();
+  await runTimers(page);
+  assert.equal(stored.length, 1);
+  assert.equal(stored[0].type, 'image/png');
+  assert.deepEqual(page.server.posts, [], 'nothing went to writeResourceURL');
+  assert.equal(JSON.parse(page.localStorage.getItem('prefs'))['textureImage#1'], `${ORIGIN}read/${'a'.repeat(64)}.png`);
+});
+
+test('Task 7: a resourceStore that fails is told to the writing observer with its status and text, asked again after 10 s up to five more times, then the preferences are written without the image', async () => {
+  const page = fresh();
+  const attempts = [];
+  const failures = [];
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), writeResourceURL: ORIGIN + 'res/%s', readResourceURL: ORIGIN + 'read/%s',
+    writingObserver: { writeFailed: (written, status, error) => failures.push([status, error]) },
+    resourceStore: { storeResource: (blob, observer) => { attempts.push(blob); observer.failed(422, 'Not a PNG'); return { abort() {} }; } } });
+  const image = new page.BlobURLContent(new page.Blob(['png'], { type: 'image/png' }));
+  preferences.getTexturesCatalog().add(new page.TexturesCategory('Mine'), new page.CatalogTexture(null, 'Never', image, 1, 1, null, true));
+  preferences.write();
+  await runTimers(page, 80);
+  assert.equal(attempts.length, 6);
+  assert.equal(failures.length, 6);
+  assert.deepEqual(failures[0], [422, 'Not a PNG']);
+  const document = JSON.parse(page.localStorage.getItem('prefs'));
+  assert.equal(document['textureName#1'], 'Never');
+  assert.equal(document['textureImage#1'], undefined);
 });

@@ -2,6 +2,8 @@
  * lighting-bar.css: the time and season bar over the home's 3D view and its light settings menu (sh3djs/src/three/LightingBar.ts; the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, section 9). Written for sweethome3djs-ts (docs/FORK.md).
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
  * The bar sits at the bottom centre of the 3D view's parent, 12 px from its bottom: 44 px high, radius 22 px, a dark glass (rgba(16, 20, 28, 0.55) over a
  * 10 px blur), its text #f2f4f8 13 px in the system font with tabular figures. The tracks of the sliders take their colours from the custom property
  * --lighting-bar-track the bar sets on each slider (no inline style: the page's Content-Security-Policy allows none). A page hides the bar with the class
@@ -207,6 +209,11 @@
 
 .lighting-bar-menu[hidden] {
   display: none;
+}
+
+/* While the menu is open the bar is over the backend's banner (sweethome3djs.css, z-index 150, just above the bar), which the menu, rising from the bar, would otherwise lie under (page-code wave, plan 6, Task 15) */
+.lighting-bar:has(.lighting-bar-menu:not([hidden])) {
+  z-index: 151;
 }
 
 .lighting-bar-group {

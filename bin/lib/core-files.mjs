@@ -20,6 +20,7 @@ export const PROJECTS = [
   { name: 'triangulator', config: 'sh3djs/tsconfig.triangulator.json', references: [], script: 'triangulator.min.js', outFile: 'Triangulator.js' },
   { name: 'view', config: 'sh3djs/tsconfig.view.json', references: ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator'], script: 'sweethome3d.min.js', outFile: 'View.js' },
   { name: 'three', config: 'sh3djs/tsconfig.three.json', references: ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view'], script: 'sweethome3d.min.js', outFile: 'Three.js' },
+  { name: 'ui', config: 'sh3djs/tsconfig.ui.json', references: ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view', 'three'], script: 'sweethome3d.min.js', outFile: 'UI.js' },
 ];
 
 const isSource = (f) => f.endsWith('.ts') && !f.endsWith('.d.ts');

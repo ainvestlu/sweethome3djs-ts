@@ -8,6 +8,7 @@ import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { DEV_PORT } from './support/constants';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { snapshotDataDir, storedFiles } from './support/data-dir';
 import { fixtureBytes } from './support/home-fixture';
 import { makeZip, zipEntries } from './support/zip';
 
@@ -26,11 +27,6 @@ interface PageApplication {
 }
 declare const application: PageApplication;
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 const FIXTURE_SOURCE = path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x');
 // The bb90e71 home holds absolute URLs of the port it was saved on (8295): the file the tests open is a copy, under the same name, with this run's port written
 // again (support/home-fixture.ts; the fixture file is not changed), written into the download folder by beforeAll
@@ -41,7 +37,8 @@ const ORIGIN = `http://127.0.0.1:${DEV_PORT}`;
 const OTHER_HOST = `http://127.0.0.2:${DEV_PORT}`;
 const FIXTURE_NAME = 'Casa Fixture ñ';
 const TEXTURE_FIXTURE = path.join(__dirname, 'fixtures', 'texture.png');
-const SERVER_NAME = 'Casa del ordenador ñ';
+/** The name of the design the page opened (the bare address is design 1): the home's name once it was saved. */
+const SERVER_NAME = 'Design 1';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -49,16 +46,19 @@ let page: Page;
 let guards: Guards;
 let downloadDir: string;
 const promptAnswers: string[] = [];
-const promptDefaults: string[] = [];
 /** The alerts the test expects: while it is true, an alert's message is kept here and the alert is accepted. */
 let alertsExpected = false;
 const alerts: string[] = [];
 
-/** What data/ held before this file's tests: the other specs share the run's data/ and expect to find it as it was. */
-let dataBefore: Set<string>;
+/** Puts the backend mock's data back as this file found it (the other specs share it), and the files it held when this file began (nothing in it saves a design but one test). */
+let restoreData: () => void;
+let filesBefore: string[];
+/** The design files the backend holds (`designs/<id>/<n>.sh3x`), sorted. */
+const designFiles = (): string[] => storedFiles().filter((name) => name.startsWith('designs/')).sort();
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  restoreData = snapshotDataDir();
+  filesBefore = designFiles();
   downloadDir = fs.mkdtempSync(path.join(os.tmpdir(), 'render-computer-files-'));
   FIXTURE_HOME = path.join(downloadDir, 'fixture', path.basename(FIXTURE_SOURCE));
   fs.mkdirSync(path.dirname(FIXTURE_HOME));
@@ -69,7 +69,6 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   page.on('dialog', async (dialog) => {
     const answer = promptAnswers.shift();
     if (dialog.type() === 'prompt' && answer !== undefined) {
-      promptDefaults.push(dialog.defaultValue());
       await dialog.accept(answer);
     } else if (dialog.type() === 'alert' && alertsExpected) {
       alerts.push(dialog.message());
@@ -84,11 +83,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 test.afterAll(async () => {
   await page.context().close();
   fs.rmSync(downloadDir, { recursive: true, force: true });
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {
@@ -169,7 +164,7 @@ test('Open from computer: a home file opens as an unsaved home that Save stores 
     return { count: application.getHomes().length, modified: home.isModified(), suggested: home.suggestedName, piece: home.getFurniture()[0].getWidth() };
   });
   expect(state).toEqual({ count: 1, modified: true, suggested: FIXTURE_NAME, piece: 60 });
-  expect(fs.existsSync(path.join(DATA_DIR, `${FIXTURE_NAME}.sh3x`))).toBe(false);
+  expect(designFiles(), 'nothing saved to the backend').toEqual(filesBefore);
 });
 
 let firstContent: unknown;
@@ -200,7 +195,7 @@ test('Save to computer: the download is a .sh3d zip with Home.xml and every cont
   expect(names).toContain(icon === null ? '' : icon[1]);
   // It neither named the home nor saved it
   expect(await page.evaluate(() => application.getHomes()[0].isModified())).toBe(true);
-  expect(fs.existsSync(path.join(DATA_DIR, `${FIXTURE_NAME}.sh3x`))).toBe(false);
+  expect(designFiles(), 'nothing saved to the backend').toEqual(filesBefore);
   await expectNoDialog();
 });
 
@@ -218,19 +213,16 @@ test('the download opens again, with the same home', async () => {
   await expect(page.locator('#home-3D-view')).toBeVisible();
 });
 
-test('Save asks for a name (the file name is suggested), then stores a server home that Open lists', async () => {
-  promptAnswers.push(SERVER_NAME);
+test('Save stores the design on the backend without asking a name, and Save to computer then names the file after the design', async () => {
+  expect(await page.evaluate(() => application.getHomes()[0].suggestedName)).toBe('first');
   await page.locator('#toolbar-button-SAVE').click();
-  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${SERVER_NAME}.sh3x`))).toBe(true);
+  await expect.poll(designFiles).not.toEqual(filesBefore);
   await expectNoDialog();
-  expect(promptDefaults.at(-1)).toBe('first');
-  expect(await page.evaluate(() => [application.getHomes()[0].getName(), application.getHomes()[0].isModified()])).toEqual([SERVER_NAME, false]);
-  const homes = (await (await page.request.get('/listHomes.php')).json()) as string[];
-  expect(homes).toContain(SERVER_NAME);
-  // A second Save writes the same server home without asking again
+  await expect.poll(() => page.evaluate(() => [application.getHomes()[0].getName(), application.getHomes()[0].isModified(), application.getHomes()[0].suggestedName])).toEqual([SERVER_NAME, false, undefined]);
+  // A second Save writes the design again without asking
   await page.locator('#toolbar-button-SAVE').click();
   await expectNoDialog();
-  // Save to computer now names the file after the server home
+  // Save to computer now names the file after the design
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#toolbar-button-SAVE_TO_COMPUTER').click(),
@@ -336,23 +328,22 @@ function pngOf(size: number, [r, g, b]: [number, number, number]): Buffer {
 
 const FIXTURE_XML = zipEntries(FIXTURE_HOME_BYTES).get('Home.xml')?.toString('utf8') ?? '';
 
-test('a crafted file whose contents point at the dev scripts, another site or out of the catalogue is refused before anything is fetched', async () => {
-  const victim = path.join(DATA_DIR, 'Victim.sh3x');
-  fs.writeFileSync(victim, 'keep me');
+test('a crafted file whose contents point at the backend\'s endpoints, another site or out of the catalogue is refused before anything is fetched', async () => {
   const hostile = [
-    `${ORIGIN}/writeData.php?path=../../victim-target`,
-    `${ORIGIN}/deleteHome.php?home=Victim`,
+    `${ORIGIN}/designs/1/lock/release`,
+    `${ORIGIN}/designs/1/promote`,
+    `${ORIGIN}/preferences?updateId=x`,
     `${OTHER_HOST}/lib/resources/models/bath.png`,
-    `${ORIGIN}/lib/resources/../../writeData.php?path=Victim.sh3x`,
+    `${ORIGIN}/lib/resources/../../designs/1/lock/release`,
     // a "!/" in a URL that is not a jar: one cut nothing: the browser fetches the whole URL and resolves the dot segments after it
-    `${ORIGIN}/lib/resources/x!/../../writeData.php?path=Victim.sh3x`,
-    `${ORIGIN}/lib/resources/x!/../../deleteHome.php?home=Victim`,
+    `${ORIGIN}/lib/resources/x!/../../designs/1/lock/release`,
+    `${ORIGIN}/lib/resources/x!/../../preferences?updateId=x`,
     // an encoded slash: php -S decodes it before it resolves the dot segments
-    `${ORIGIN}/lib/resources/..%2f..%2fwriteData.php?path=Victim.sh3x`,
-    `${ORIGIN}/lib/resources/..%2F..%2FdeleteHome.php?home=Victim`,
+    `${ORIGIN}/lib/resources/..%2f..%2fdesigns/1/lock/release`,
+    `${ORIGIN}/lib/resources/..%2F..%2Fpreferences?updateId=x`,
     // final review A, I3: the browser keeps "..;" as a plain segment, which Tomcat, Jetty and some proxies read as ".." with a path parameter
-    `${ORIGIN}/lib/resources/x/..;/..;/writeData.php?path=Victim.sh3x`,
-    `${ORIGIN}/lib/resources/x/..;/..;/deleteHome.php?home=Victim`,
+    `${ORIGIN}/lib/resources/x/..;/..;/designs/1/lock/release`,
+    `${ORIGIN}/lib/resources/x/..;/..;/preferences?updateId=x`,
   ];
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
@@ -375,16 +366,13 @@ test('a crafted file whose contents point at the dev scripts, another site or ou
         await expectNoDialog();
       }
     }
-    // Let anything the page would have fetched go out, then look at what it asked for
+    // Let anything the page would have fetched go out, then look at what it asked for (the page's own lock renewals, POST /designs/1/lock, are not what the files name)
     await page.waitForTimeout(500);
   } finally {
     page.removeAllListeners('request');
   }
-  expect(requests.filter((url) => /writeData|deleteHome|127\.0\.0\.2|victim/.test(url)), 'requests to the scripts or another site').toEqual([]);
-  expect(fs.readFileSync(victim, 'utf8')).toBe('keep me');
-  expect(fs.existsSync(path.join(DATA_DIR, '..', 'victim-target'))).toBe(false);
+  expect(requests.filter((url) => /\/designs\/1\/(lock\/release|promote)|\/preferences\?updateId=x|127\.0\.0\.2/.test(url)), 'requests to the backend\'s endpoints or another site').toEqual([]);
   expect(await page.evaluate(() => [application.getHomes().length, application.getHomes()[0].getName()])).toEqual([1, SERVER_NAME]);
-  fs.rmSync(victim);
 });
 
 test('textures and a background image go inside the file and come out byte for byte after open, save and reopen', async () => {

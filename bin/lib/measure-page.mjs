@@ -219,7 +219,7 @@ function htmlSection() {
   const files = [
     ['dev/index.html', path.join(ROOT, 'dev', 'index.html')],
     ['dev/main.js', path.join(ROOT, 'dev', 'main.js')],
-    ...fs.readdirSync(SRC).filter((name) => name.endsWith('.js') || name.endsWith('.ts')).sort().map((name) => [`sh3djs/src/${name}`, path.join(SRC, name)]),
+    ...pageSourceNames().map((name) => [`sh3djs/src/${name}`, path.join(SRC, name)]),
   ];
   const placeholderRows = [];
   let total = 0;
@@ -243,9 +243,22 @@ function htmlSection() {
 
 // ---------------------------------------------------------------- unit
 
-/** Every page file (sh3djs/src/*.js and *.ts at the top level) with its source text. */
+/** The names, relative to sh3djs/src and sorted, of every page file: the .js and .ts files of the top level and of the subfolders (ui/, view/, three/, ...), never the core (core/ and types/ are the core's) nor a declaration file. */
+function pageSourceNames(dir = '') {
+  const names = [];
+  for (const entry of fs.readdirSync(path.join(SRC, dir), { withFileTypes: true })) {
+    const name = dir === '' ? entry.name : `${dir}/${entry.name}`;
+    if (entry.isDirectory()) {
+      if (dir === '' && (entry.name === 'core' || entry.name === 'types')) continue;
+      names.push(...pageSourceNames(name));
+    } else if (/\.(js|ts)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) names.push(name);
+  }
+  return names.sort();
+}
+
+/** Every page file (see pageSourceNames) with its source text. */
 function pageFiles() {
-  return fs.readdirSync(SRC).filter((name) => /\.(js|ts)$/.test(name)).sort().map((name) => ({ name, text: read(path.join(SRC, name)) }));
+  return pageSourceNames().map((name) => ({ name, text: read(path.join(SRC, name)) }));
 }
 
 function unitSection(scratch) {
@@ -268,7 +281,7 @@ function unitSection(scratch) {
     const estimateFunctions = functionNodes(text, name).length;
     sum.estimate += estimate;
     sum.estimateFunctions += estimateFunctions;
-    const entry = byName.get(name);
+    const entry = byName.get(path.basename(name));
     const lineCount = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
     if (entry === undefined) {
       sum.notLoaded++;
@@ -421,8 +434,12 @@ export default defineConfig({
   // 3. the dev router on the copy (its report collector in a private directory of the scratch), then the specs
   const reports = path.join(dir, 'reports');
   fs.mkdirSync(reports, { mode: 0o700 });
-  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', runDir, path.join(ROOT, 'bin', 'lib', 'dev-router.php')],
-    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port), RENDER_DEV_REPORTS: reports }, stdio: 'ignore' });
+  // the backend contract's mock keeps its data in a private folder beside the docroot (bin/dev-serve: RENDER_DEV_BACKEND), with the limits dev-serve gives php:
+  // the three -d options below are the ones of bin/dev-serve's last line; change both together
+  const backend = `${runDir}.backend`; // where the specs read it (tests/e2e/support)
+  fs.mkdirSync(backend, { mode: 0o700 });
+  const server = spawn('php', ['-d', 'post_max_size=48M', '-d', 'memory_limit=512M', '-d', 'display_errors=0', '-S', `127.0.0.1:${port}`, '-t', runDir, path.join(ROOT, 'bin', 'lib', 'dev-router.php')],
+    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port), RENDER_DEV_REPORTS: reports, RENDER_DEV_BACKEND: backend }, stdio: 'ignore' });
   let tests = '';
   try {
     await waitFor(`http://127.0.0.1:${port}/`, 15000);

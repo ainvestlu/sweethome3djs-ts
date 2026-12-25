@@ -1,5 +1,5 @@
 // bin/lib/dev-config.mjs: the editor's configuration in the dev page, the JSON of its <script type="application/json" id="editor-config"> element, which
-// dev/main.js reads (the lighting plan, Task 5, ruling P-F21). bin/dev-serve calls it to register the committed Poly Haven catalogue, assets/polyhaven
+// dev/main.js reads (the lighting plan, Task 5, ruling P-F21; its mode is "backend" or "local-file" since plan 6, Task 7). bin/dev-serve calls it to register the committed Poly Haven catalogue, assets/polyhaven
 // (the lighting design, section 10; the assets-in-repo brief, ruling AR-1): the configuration gains "furnitureCatalogs", the paths of furniture catalogues (from the page's folder) that dev/main.js
 // appends to the catalogues it loads. The element stays data: a path that holds "<" is refused, so it cannot close the element.
 //

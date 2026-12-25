@@ -106,13 +106,3 @@ export function fixtureBytes(file: string): Buffer {
   const entries = readEntries(bytes).map((entry) => ({ ...entry, data: Buffer.from(entry.data.toString('utf8').split(SAVED_ORIGIN).join(origin), 'utf8') }));
   return writeEntries(entries);
 }
-
-/** Copies the files of the fixture folder (but its README.md) into <dataDir>, as `fixtureBytes` gives them; returns their names. */
-export function copyHomeFixture(fixtureDir: string, dataDir: string): string[] {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const copied = fs.readdirSync(fixtureDir).filter((file) => file !== 'README.md');
-  for (const file of copied) {
-    fs.writeFileSync(path.join(dataDir, file), fixtureBytes(path.join(fixtureDir, file)));
-  }
-  return copied;
-}

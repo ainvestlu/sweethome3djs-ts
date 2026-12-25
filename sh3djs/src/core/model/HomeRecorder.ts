@@ -67,6 +67,9 @@ class HomeRecorder {
 
     // Unset until the first save with a worker
     private writeHomeWorker: Worker | undefined;
+    // The saves of this recorder that wait for the worker's reply, and the number of the last request it was sent (item 97: the replies of saves in flight are told apart by it)
+    private writesInFlight: number = 0;
+    private lastWriteRequestId: number = 0;
 
     public constructor(configuration?: HomeRecorderConfiguration) {
         this.configuration = configuration !== undefined ? configuration : {};
@@ -697,13 +700,19 @@ class HomeRecorder {
                 && !homeContents.some((content: URLContent): boolean => content instanceof LocalStorageURLContent)) {
             // Generate ZIP file in a separate worker
             const worker = this.getWriteHomeWorker();
-            const dropWorker = (): void => {
+            const requestId = ++this.lastWriteRequestId;
+            this.writesInFlight++;
+            let waiting = true;
+            // Ends the wait of this save: its listeners go, and it is no longer counted
+            const stopWaiting = (): void => {
+                waiting = false;
+                this.writesInFlight--;
                 worker.removeEventListener("message", workerListener);
                 worker.removeEventListener("error", workerErrorListener);
             };
             const workerErrorListener = (ev: Event): void => {
                 // The worker threw: nothing else will come from it, and the next save starts another
-                dropWorker();
+                stopWaiting();
                 worker.terminate();
                 this.writeHomeWorker = undefined;
                 if (observer.homeError !== undefined) {
@@ -713,8 +722,12 @@ class HomeRecorder {
                 }
             };
             const workerListener = (ev: MessageEvent<HomeZipReply>): void => {
-                dropWorker();
                 const reply = ev.data;
+                // The reply of another save in flight is not ours
+                if (reply.id !== requestId) {
+                    return;
+                }
+                stopWaiting();
                 if ("data" in reply) {
                     observer.homeSaved(home, reply.data);
                 } else if (reply.error === "indexedDB unavailable") {
@@ -728,6 +741,7 @@ class HomeRecorder {
             worker.addEventListener("error", workerErrorListener);
 
             const request: HomeZipRequest = {
+                id: requestId,
                 homeXmlEntry: homeXmlEntry,
                 homeContents: homeContents.map(HomeZipWriter.recordOf),
                 savedContentNames: savedContentNames,
@@ -738,8 +752,14 @@ class HomeRecorder {
 
             return {
                 abort: (): void => {
-                    worker.terminate();
-                    this.writeHomeWorker = undefined;
+                    // A save already answered has nothing to stop; the worker is stopped only when no other save of this recorder waits for it
+                    if (waiting) {
+                        stopWaiting();
+                        if (this.writesInFlight === 0) {
+                            worker.terminate();
+                            this.writeHomeWorker = undefined;
+                        }
+                    }
                 }
             };
         } else {

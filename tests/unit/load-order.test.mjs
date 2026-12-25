@@ -75,7 +75,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     for (const l of ['lib', 'resources']) symlinkSync(join(root, 'sh3djs', l), join(tmp, 'sh3djs', l));
     // src: the real files, except the bridges project, which is the scratch's own (the real Errors.ts for the licence header, and the planted files of the cases below)
     mkdirSync(join(tmp, 'sh3djs/src/bridges'), { recursive: true });
-    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges' && name !== 'recorder' && name !== 'graphics2d' && name !== 'view')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
+    for (const e of readdirSync(join(root, 'sh3djs/src')).filter((name) => name !== 'bridges' && name !== 'recorder' && name !== 'graphics2d' && name !== 'view' && name !== 'ui')) symlinkSync(join(root, 'sh3djs/src', e), join(tmp, 'sh3djs/src', e));
     copyFileSync(join(root, 'sh3djs/src/bridges/Errors.ts'), join(tmp, 'sh3djs/src/bridges/Errors.ts'));
     const bridgesConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.bridges.json'), JSON.stringify({ files: files.map((f) => `src/bridges/${f}`) }));
     bridgesConfig(['Errors.ts']);
@@ -83,6 +83,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     mkdirSync(join(tmp, 'sh3djs/src/logic'), { recursive: true });
     const logicConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.logic.json'), JSON.stringify({ files: files.map((f) => `src/logic/${f}`) }));
     logicConfig([]);
+    // the ui project: its files, planted by the cases below
+    mkdirSync(join(tmp, 'sh3djs/src/ui'), { recursive: true });
+    const uiConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.ui.json'), JSON.stringify({ files: files.map((f) => `src/ui/${f}`) }));
+    uiConfig([]);
     // the zip project: its files, planted by the cases below
     mkdirSync(join(tmp, 'sh3djs/src/zip'), { recursive: true });
     const zipConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.zip.json'), JSON.stringify({ files: files.map((f) => `src/zip/${f}`) }));
@@ -112,6 +116,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     writeFileSync(join(tmp, 'compiled/Triangulator.js'), 'var tri = 1;\n');
     writeFileSync(join(tmp, 'compiled/View.js'), 'var viewed = 1;\n');
     writeFileSync(join(tmp, 'compiled/Three.js'), 'var threed = 1;\n');
+    writeFileSync(join(tmp, 'compiled/UI.js'), 'var uied = 1;\n');
     const run = (core) => {
       writeFileSync(join(tmp, 'compiled/SweetHome3D.js'), core);
       rmSync(join(tmp, 'out'), { recursive: true });
@@ -140,6 +145,22 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: LogicLater is used while loading but sh3djs\/src\/logic\/Later\.ts defines it later in the bundle/);
     logicConfig(['Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
+    // the ui project (P6-A): each file is its own part, after the logic, view and three projects and before the application sources. A ui file that reads at load a class of a page
+    // file still in JavaScript (which comes later) fails naming both; one that reads a namespace of a later file of its own project fails naming both, and passes in the other order
+    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'class UiEarly extends PlanComponent {\n}\n');
+    uiConfig(['Early.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'namespace UiEarly {\n    export const x: number = UiLater.y;\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/ui/Later.ts'), 'namespace UiLater {\n    export const y: number = 1;\n}\n');
+    uiConfig(['Early.ts', 'Later.ts']);
+    r = run('var ok = 1;\n');
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: UiLater is used while loading but sh3djs\/src\/ui\/Later\.ts defines it later in the bundle/);
+    uiConfig(['Later.ts', 'Early.ts']);
+    assert.equal(run('var ok = 1;\n').status, 0);
+    uiConfig([]);
     // a file tsc would write elsewhere than the list puts it (a reference directive) stops the build: the parts would not be the script's order
     writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), '/// <reference path="Later.ts" />\nnamespace LogicEarly {\n    export const x: number = 1;\n}\n');
     logicConfig(['Early.ts', 'Later.ts']);

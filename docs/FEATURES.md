@@ -15,12 +15,12 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
 | Place a catalogue piece by drag and drop | works | `furniture and texture`: drag of the first catalogue item into the room |
 | Resize a piece to 60 cm | works | `furniture and texture`: modify dialog, width 60, `getWidth() === 60` (length unit cm, so 600 mm is typed as 60) |
 | Import an image as a floor texture | works | `furniture and texture`: room dialog, Import wizard, `getFloorTexture().getName() === 'texture'` |
-| Save a home on the server (name with accents) | works with limits | `save, reload, open`: «Casa Árbol ñ» saved as `data/Casa Árbol ñ.sh3x`; texture file byte-identical. Limits: unsafe PHP, absolute URLs (below) |
+| Save a home on the server (name with accents) | works with limits | `save, reload, open`: the design saved to the backend mock, whose file the page reads again on reload; the texture is stored once under its hash, byte-identical; the accented name («Casa ñ», a `%`, a backslash) is `design-names.spec.ts`. Limit: the mock has no real login (below) |
 | Reload and open a saved home | works | same test: 1 home, 4 walls, 1 room, width 60, texture URL answers 200 and decodes |
-| List and delete saved homes | works with limits | `save as, list, delete`: list matches the files, delete removes the file (the deleted home has an accented name too, «Casa Ñu 2»); `home-files.spec.ts`: names with a `%` and a backslash save, list, open and delete. Limit: the editor refuses to delete the home being edited; the dev router answers a delete only with the page's `X-Delete-Home` header (below) |
+| List saved designs | works | `open goes to the list page, whose link opens the design` (`backend-editor.spec.ts`); `design-names.spec.ts`: names with a `%` and a backslash are listed, opened and saved. Delete is not in the page: the backend owns the list (P6-E) |
 | Export a `.sh3x` file to the user's computer | works with limits | `export`: only in upstream's local-file mode (a test-only variant of the page). The server-mode page has Save to computer instead (next row) |
 | Save to computer (a `.sh3d` file) | works | `computer-files.spec.ts`, `Save to computer: the download is a .sh3d zip with Home.xml and every content the home uses` and `textures and a background image go inside the file and come out byte for byte after open, save and reopen`. Not opened in desktop Sweet Home 3D (below) |
-| Open from computer (`.sh3d`, `.sh3x`) | works | `computer-files.spec.ts`: a file opens as an unsaved home that Save stores on the server; a file that is not a home, or names a content outside itself and the catalogue (the save scripts, another site), is refused with the editor's dialog before anything is fetched; `home-files.spec.ts`: the chooser opens first, then Save, Do not save or Cancel for a modified home |
+| Open from computer (`.sh3d`, `.sh3x`) | works | `computer-files.spec.ts`: a file opens as an unsaved home that Save stores on the backend; a file that is not a home, or names a content outside itself and the catalogue (the backend's own routes, another site), is refused with the editor's dialog before anything is fetched; `home-files.spec.ts`: the chooser opens first, then Save, Do not save or Cancel for a modified home |
 | Import texture | works | `computer-files.spec.ts`, `Import texture opens the wizard and adds the image to the textures catalogue` |
 | Export to CSV | works with limits | `computer-files.spec.ts`: the furniture list as UTF-8 text separated by tabs, its numbers in the user's formats, as desktop's export writes it; the row order and a few details differ (`docs/REFACTOR.md`, carried item 113) |
 | The 3D view lit by the real sun, moon and stars | works | `sky.spec.ts`, `lights.spec.ts`; the sun is Java's (`CompassSun.test.mjs`, from OpenJDK 21), the moon is the Almanac's low-precision series checked against Meeus's examples and the US Naval Observatory's phase instants (`Astronomy.test.mjs`). The place is the home's compass (latitude, longitude, time zone, north), the time is the camera's. A realistic sky (gradient, sun, moon with its phase, haze, stars that wheel through the night), or Plain colour (today's sky); a home's sky texture and light colour still work. Where the sun never sets or never rises, and at the poles, the sky stays continuous |
@@ -40,23 +40,20 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
 - **Vegetation: trees and bushes are an option, off by default (ruling GW-1).** The generated garden is grass and flowers; "Trees and bushes" (gear menu, Vegetation)
   turns on the generated trees and bushes (`<density> <seed> woody`). A home saved before this (`normal 7`) opens as grass and flowers until the box is ticked (its
   tufts and flowers keep their places; the trees and bushes come back in the same places). The box is disabled while Vegetation is None.
-- **The upstream PHP is unsafe and localhost only.** `dev/writeData.php`, `dev/deleteHome.php` and `dev/listHomes.php` come from
-  upstream: path traversal allows an arbitrary file write, delete is a GET, there is no authentication. The only guard is
-  `bin/lib/dev-router.php`, which accepts only `127.0.0.1`/`localhost` and same-origin requests, `writeData.php` only by POST and
-  `deleteHome.php` only with the page's `X-Delete-Home` header, under any spelling of their paths (`docs/FORK.md`, "Dev harness"). Never expose
+- **The backend is a localhost mock.** The page's backend is `bin/lib/dev-backend.php`, answered inside `bin/lib/dev-router.php` (`docs/FORK.md`): two fixed users, no real login,
+  every write a POST with the CSRF header. Upstream's PHP save scripts (`writeData.php`, `deleteHome.php`, `listHomes.php`, with their path traversal and delete-by-GET) were deleted
+  with the page's move to the backend contract. The router accepts only `127.0.0.1`/`localhost` and same-origin requests, and answers 404 to every `.php` path. Never expose
   this harness. Replacing it is Step 2.
-- **No login, no users.** Every visitor to the harness sees every home.
+- **No real login.** The mock has two fixed users, `dev` and `other` (`/login?user=`); the bare address opens design 1.
 - **Files to and from the computer (since 2026-12-21).** Upstream's server-mode page offered Save, Save as, Open and Delete against the server
   only; it now also has Open from computer, Save to computer, Import texture and Export to CSV (`docs/FORK.md`, "The file buttons"). Upstream's
   `.sh3x` export stays in its `LocalFileHomeController` mode, which the `export` test reaches by swapping the application's constructor configuration.
-- **Saved homes store absolute resource URLs.** The server-mode `.sh3x` holds only `Home.xml`, whose resources are absolute URLs:
-  imported textures and models (`image='http://127.0.0.1:8295/data/<uuid>.png'`) and the catalogue's own models
-  (`model='jar:http://127.0.0.1:8295/lib/resources/models/bath.zip!/bath.obj'`). A home is bound to the host it was saved on
-  (moving hosts breaks textures, imported models and catalogue models alike). This is a design input for Step 2
-  (relative URLs, or rewriting on read/write).
-- **Orphan resources.** Imported textures and models stay in `data/` after their home is deleted.
+- **A saved design names its contents relatively.** The backend page's `.sh3x` holds `Home.xml` alone; every image, texture and model it uses is stored once under its sha256
+  (`resources/<sha256>.<ext>`) and named relatively. A file saved before the conversion (absolute `http://host/...` URLs) still opens, as long as its host serves them
+  (`baseline.spec.ts`).
+- **Orphan resources.** The mock keeps every stored content; nothing deletes one.
 - **Expected 404s.** Upstream probes locale-variant files (`localization_en.json`, `DefaultFurnitureCatalog_en.json`, `DefaultTexturesCatalog_en.json` and `_en_US.json`; in the Spanish test `localization_es_ES.json`, `DefaultFurnitureCatalog_es_ES.json`, `DefaultTexturesCatalog_es_ES.json`) and
-  `data/userPreferences.json`, which do not exist. The e2e suite allowlists exactly these 404s and fails on any other.
+  the backend's two answers that are not faults (the 404 of HEAD `/resources/<name>`, a content not stored yet, and of a design's file before its first save). The e2e suite allowlists exactly these 404s and fails on any other.
 - **Catalogue licences are mixed.** `sh3djs/dist/lib/resources/DefaultFurnitureCatalog.json` holds 100 items, all with creator
   `eTeks`; the `license` field is:
   - 99 × `GNU GPL / CC-BY`
@@ -94,8 +91,8 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
   (`DefaultHomeInputStream.java:266-305` at bb90e71), and the file holds every content; open one in the desktop application once.
 - **Open from computer opens the chooser in every browser.** By design the chooser opens inside the click, before any question; Playwright opens a
   chooser even without a user activation, so check it once by hand in a headed Firefox or Safari (`docs/REFACTOR.md`, carried item 121).
-- **An exported `.sh3x` opens in desktop Sweet Home 3D 7.5.** Not tested by the suite. Do not use the files in `data/`: the
-  server-mode `.sh3x` holds only `Home.xml` with absolute `http://127.0.0.1:8295/...` URLs, so desktop Sweet Home 3D cannot show
+- **An exported `.sh3x` opens in desktop Sweet Home 3D 7.5.** Not tested by the suite. Do not use the design files of the backend mock
+  (`<run dir>.backend/designs/`): a saved design holds only `Home.xml`, with relative `resources/<sha256>.<ext>` URLs, so desktop Sweet Home 3D cannot show
   its models or textures. Use an **exported** file (upstream's local-file mode, `includeAllContent: true`, as the `export` test
   does): the test export of a home with 4 walls, a room with a floor texture and one catalogue piece (Bath) held `Home.xml`,
   `0/bath.obj` (the model), `1` (the piece's icon, a PNG) and `2` (the texture, a PNG), so models and textures travel inside the

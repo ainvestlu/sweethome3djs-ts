@@ -1357,6 +1357,84 @@ const CASES = [
       missingScript: ['error', 'no message'],
     },
   },
+  {
+    name: 'a template and the nodes Templates and Dom build and read: the content, importNode, the attributes, the text nodes, textContent and the page\'s base URI',
+    stubs: ['document', 'blob', 'template'],
+    serve: {},
+    run: function () {
+      const types = (parent) => {
+        const found = [];
+        for (let child = parent.firstChild; child !== null; child = child.nextSibling) {
+          found.push(child.nodeType);
+        }
+        return found;
+      };
+      const template = document.createElement('TEMPLATE');
+      const div = document.createElement('div');
+      div.setAttribute('Title', 'a<b');
+      div.setAttribute('data-name', 5);
+      div.appendChild(document.createTextNode('x '));
+      const bold = document.createElement('b');
+      bold.textContent = 'bold';
+      div.appendChild(bold);
+      const inner = document.createElement('template');
+      inner.content.appendChild(document.createTextNode('inner'));
+      div.appendChild(inner);
+      template.content.appendChild(div);
+      const fragment = document.importNode(template.content, true);
+      const copy = fragment.firstChild;
+      const answer = {
+        tagName: template.tagName,
+        template: [template.ownerDocument === document, template.content.ownerDocument === document, template.content.nodeType],
+        fragment: [fragment.nodeType, fragment.ownerDocument === document, copy.parentNode === fragment, copy.ownerDocument === document, types(fragment)],
+        attributes: [div.getAttribute('title'), div.getAttribute('data-name'), div.getAttribute('missing'), div.hasAttribute('TITLE'), div.hasAttribute('missing')],
+        text: [copy.firstChild.nodeValue, copy.nodeValue, fragment.nodeValue, types(copy)],
+        textContent: [copy.textContent, fragment.textContent, copy.getAttribute('title')],
+      };
+      copy.setAttribute('title', 'changed');
+      copy.firstChild.nodeValue = 'y ';
+      answer.independent = [div.getAttribute('title'), div.firstChild.nodeValue, copy.getAttribute('title'), copy.textContent];
+      const clone = copy.lastChild;
+      answer.nested = [clone.content.firstChild.nodeValue, clone.content.ownerDocument === document, clone.content === inner.content, clone.childNodes.length];
+      const holder = document.createElement('div');
+      holder.appendChild(fragment);
+      answer.moved = [fragment.firstChild === null, holder.firstChild === copy, copy.parentNode === holder];
+      holder.appendChild(bold);
+      answer.reparented = [bold.parentNode === holder, div.childNodes.length, holder.lastChild === bold];
+      holder.removeChild(copy);
+      answer.removed = [copy.parentNode === null, holder.firstChild === bold];
+      holder.textContent = 'z';
+      answer.written = [types(holder), holder.textContent];
+      holder.textContent = '';
+      answer.emptied = [holder.firstChild === null, holder.textContent];
+      const reflected = document.createElement('div');
+      const before = reflected.tabIndex;
+      reflected.className = 'a b';
+      reflected.id = 'i';
+      reflected.title = 't';
+      reflected.tabIndex = 3;
+      answer.reflected = [before, reflected.getAttribute('class'), reflected.getAttribute('id'), reflected.getAttribute('title'), reflected.getAttribute('tabindex'), reflected.tabIndex];
+      answer.baseURI = [new URL('lib/a.png', document.baseURI).origin === new URL(document.baseURI).origin, new URL('https://elsewhere.test/a.png', document.baseURI).origin === new URL(document.baseURI).origin];
+      return answer;
+    },
+    expected: {
+      tagName: 'TEMPLATE',
+      template: [true, false, 11],
+      fragment: [11, true, true, true, [1]],
+      attributes: ['a<b', '5', null, true, false],
+      text: ['x ', null, null, [3, 1, 1]],
+      textContent: ['x bold', 'x bold', 'a<b'],
+      independent: ['a<b', 'x ', 'changed', 'y bold'],
+      nested: ['inner', false, false, 0],
+      moved: [true, true, true],
+      reparented: [true, 2, true],
+      removed: [true, true],
+      written: [[3], 'z'],
+      emptied: [true, ''],
+      reflected: [-1, 'a b', 'i', 't', '3', 3],
+      baseURI: [true, false],
+    },
+  },
 ];
 
 module.exports = { ORIGIN, CASES };

@@ -20,13 +20,13 @@ const DEV_SERVE = join(ROOT, 'bin', 'dev-serve');
 const PAGE = readFileSync(join(ROOT, 'dev', 'index.html'), 'utf8');
 const POLYHAVEN = 'assets/polyhaven/PolyHavenCatalog.json';
 
-test('the dev page\'s configuration is read from its editor-config element: the mode "server", no furniture catalogue of its own', () => {
-  assert.deepEqual(editorConfigOf(PAGE), { mode: 'server' });
+test('the dev page\'s configuration is read from its editor-config element: the mode "backend", no furniture catalogue of its own', () => {
+  assert.deepEqual(editorConfigOf(PAGE), { mode: 'backend' });
 });
 
 test('withFurnitureCatalogs adds the catalogues to the configuration and changes nothing else of the page', () => {
   const rewritten = withFurnitureCatalogs(PAGE, [POLYHAVEN]);
-  assert.deepEqual(editorConfigOf(rewritten), { mode: 'server', furnitureCatalogs: [POLYHAVEN] });
+  assert.deepEqual(editorConfigOf(rewritten), { mode: 'backend', furnitureCatalogs: [POLYHAVEN] });
   const start = PAGE.indexOf('<script type="application/json" id="editor-config">');
   const end = PAGE.indexOf('</script>', start);
   assert.equal(rewritten.slice(0, start), PAGE.slice(0, start));
@@ -41,7 +41,7 @@ test('withFurnitureCatalogs with no catalogue gives the page back unchanged', ()
 
 test('a page without the element, with two of them, or whose configuration is not a JSON object, is refused', () => {
   assert.throws(() => editorConfigOf('<html></html>'), /editor-config/);
-  const element = '<script type="application/json" id="editor-config">{"mode": "server"}</script>';
+  const element = '<script type="application/json" id="editor-config">{"mode": "backend"}</script>';
   assert.throws(() => editorConfigOf(element + element), /editor-config/);
   assert.throws(() => editorConfigOf('<script type="application/json" id="editor-config">[1]</script>'), /editor-config/);
   assert.throws(() => editorConfigOf('<script type="application/json" id="editor-config">{"mode": </script>'));
@@ -102,7 +102,7 @@ test('bin/dev-serve serves the committed catalogue by default: assets/polyhaven 
   try {
     const served = await devServe(dir, []);
     assert.equal(served.code, null, served.stderr);
-    assert.deepEqual(editorConfigOf(readFileSync(join(served.run, 'index.html'), 'utf8')), { mode: 'server', furnitureCatalogs: [POLYHAVEN] });
+    assert.deepEqual(editorConfigOf(readFileSync(join(served.run, 'index.html'), 'utf8')), { mode: 'backend', furnitureCatalogs: [POLYHAVEN] });
     assert.ok(lstatSync(join(served.run, 'assets', 'polyhaven')).isSymbolicLink(), 'a link, not a copy');
     assert.equal(realpathSync(join(served.run, 'assets', 'polyhaven')), realpathSync(join(ROOT, 'assets', 'polyhaven')));
     assert.ok(existsSync(join(served.run, 'assets', 'polyhaven', 'PolyHavenCatalog.json')));

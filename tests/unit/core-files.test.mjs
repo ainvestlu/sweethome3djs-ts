@@ -31,7 +31,8 @@ test('the table holds the projects in build order, each with its config, referen
     ['graphics2d', 'sh3djs/tsconfig.graphics2d.json', ['bridges', 'zip', 'recorder', 'logic'], 'graphics2d.min.js', 'Graphics2D.js'],
     ['triangulator', 'sh3djs/tsconfig.triangulator.json', [], 'triangulator.min.js', 'Triangulator.js'],
     ['view', 'sh3djs/tsconfig.view.json', ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator'], 'sweethome3d.min.js', 'View.js'],
-    ['three', 'sh3djs/tsconfig.three.json', ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view'], 'sweethome3d.min.js', 'Three.js']]);
+    ['three', 'sh3djs/tsconfig.three.json', ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view'], 'sweethome3d.min.js', 'Three.js'],
+    ['ui', 'sh3djs/tsconfig.ui.json', ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view', 'three'], 'sweethome3d.min.js', 'UI.js']]);
   for (const p of PROJECTS) {
     assert.ok(existsSync(join(ROOT, p.config)), p.config);
     assert.ok(existsSync(join(ROOT, 'sh3djs/dist/lib', p.script)), p.script);

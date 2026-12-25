@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the relief of the natural ground textures, their normal and roughness maps (the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, section 10, ruling L-P; the controller's rulings P-F22 and T5-D of the lighting plan: the maps are found by
  * catalogue id, in the folder of that id's colour map in the loaded textures catalogue).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

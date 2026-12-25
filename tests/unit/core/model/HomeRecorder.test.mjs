@@ -1,7 +1,7 @@
 // Unit tests of the core's HomeRecorder (sh3djs/src/core/model/HomeRecorder.ts): the Type enum and the subclassing. Expected values:
 // HomeRecorder.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/model/HomeRecorder.java`), cited HR:<line>.
 //
-// HomeRecorder is a TypeScript class (page-code wave, plan 4, Task 6) with the Type enum merged into it; DirectHomeRecorder.js / IncrementalHomeRecorder.js
+// HomeRecorder is a TypeScript class (page-code wave, plan 4, Task 6) with the Type enum merged into it; DirectHomeRecorder.ts (and the former IncrementalHomeRecorder.js)
 // subclass it with `HomeRecorder.call(this, configuration)` and `Object.create(HomeRecorder.prototype)`.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ test('HomeRecorder.Type: DEFAULT then COMPRESSED, in Java order (HR:31-39)', () 
   assert.deepEqual(Object.keys(HomeRecorder.Type).filter((k) => Number.isNaN(Number(k))), ['DEFAULT', 'COMPRESSED']);
 });
 
-// Review Focus 3: a subclass built the way the page builds DirectHomeRecorder and IncrementalHomeRecorder
+// Review Focus 3: a subclass built the way the page builds DirectHomeRecorder
 test('a JS subclass made with HomeRecorder.call(this, configuration) gets the recorder\'s state and methods, and Type stays on HomeRecorder', () => {
   // the namespace merged Type onto the page's constructor, not onto a new object
   assert.equal(typeof HomeRecorder, 'function');
@@ -40,7 +40,8 @@ test('a JS subclass made with HomeRecorder.call(this, configuration) gets the re
   assert.equal(recorder.configuration, configuration);
   assert.equal(recorder.readHome, HomeRecorder.prototype.readHome);
   assert.equal(recorder.writeHome, HomeRecorder.prototype.writeHome);
-  assert.deepEqual(Object.keys(new Subclass()), ['configuration']);
+  // the state of the saves in flight (the worker's request ids, defect 861) is the recorder's too
+  assert.deepEqual(Object.keys(new Subclass()), ['writesInFlight', 'lastWriteRequestId', 'configuration']);
   assert.deepEqual({ ...new Subclass().configuration }, {});
   assert.equal(HomeRecorder.Type.COMPRESSED, 1);
 });

@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the logic of the time and season bar over the home's 3D view, with no DOM (the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, sections 3 and 9; the controller's ruling P-F16 of the lighting plan). LightingBar draws it.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

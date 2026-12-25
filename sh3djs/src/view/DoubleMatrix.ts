@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the 4x4 matrices of double precision that Java 3D's Transform3D computes with, for the 3DS and DAE loaders
  * (Max3DSLoader.ts, DAELoader.ts), which turn a node's transformation into a float matrix once, as Java 3D does when it gives it to a TransformGroup.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

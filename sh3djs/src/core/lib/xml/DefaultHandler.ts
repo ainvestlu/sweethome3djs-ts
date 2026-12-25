@@ -1,6 +1,8 @@
 /*
  * Written for sweethome3djs-ts (docs/FORK.md, "The libraries wave"): the base class of the XML handlers, replacing the
  * DefaultHandler of jsXmlSaxParser (Apache License 2.0).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 /**
  * The base class of the handlers of <code>XmlReader.parse</code> (Java's <code>org.xml.sax.helpers.DefaultHandler</code>): every

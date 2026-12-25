@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the time and season bar over the home's 3D view, with the light settings menu (the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, sections 3, 8 and 9). Its look is sh3djs/lib/lighting-bar.css; its logic is LightingBarModel's.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

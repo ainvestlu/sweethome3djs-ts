@@ -33,6 +33,8 @@ backend (which is built privately, outside this repository).
 
 - A catalogue of the owner's own furniture, importers, workflow changes of the user interface (Step 3).
 - Import of 3D models (upstream disables it; it stays off).
+  - *Superseded by the owner's decision of 2026-12-24:* the import wizard (built 2026-12-22) stays on, and its uploads go through the
+    contract's resource endpoint (section 5). Every page file left is converted before the editor goes live, with no exception folder.
 
 ## Design
 

@@ -173,7 +173,7 @@ export const lightingBar = {
       })),
 };
 
-// The popup menus (JSPopupMenu, toolkit.js): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
+// The popup menus (JSPopupMenu, sh3djs/src/ui/JSPopupMenu.ts): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
 // (label in its last `span`, a nested `ul` for a sub-menu), `li.separator` between groups and a first `li.back` (the "×" for touch screens), which is not an entry.
 // The page leaves a disabled action out of a menu, so every entry listed is one that can be chosen.
 
@@ -254,7 +254,7 @@ export async function chooseMenuItem(page: Page, label: string, subMenu?: string
   await expect(menu).toHaveCount(0);
 }
 
-// The dialogs (JSDialog, toolkit.js): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
+// The dialogs (JSDialog, sh3djs/src/ui/JSDialog.ts): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
 // `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (dev/index.html `*-dialog-template`), and the field is the first
 // control inside that text's own `<label>` or the `<label>` around it (a check box, a radio button), or else the first control after it in the document.
 
@@ -630,7 +630,7 @@ export function buttonTexture(dialog: Dialog, slot: string): Promise<string> {
   return inlineStyle(slotButton(dialog, slot).locator('.texture-preview'), 'backgroundImage');
 }
 
-/** The parts of the colour picker dialog (`ColorButton.js`): the swatches, the hexadecimal field, the custom colour preview with the browser's own colour input, the current colour and the recent colours. */
+/** The parts of the colour picker dialog (`sh3djs/src/ui/JSColorChooser.ts`): the swatches, the hexadecimal field, the custom colour preview with the browser's own colour input, the current colour and the recent colours. */
 export function colorChooser(dialog: Dialog): { tiles: Locator; selectedTiles: Locator; hex: Locator; customPreview: Locator; nativeInput: Locator; currentPreview: Locator; recentTiles: Locator } {
   const chooser = dialog.locator('.color-chooser');
   return {
@@ -644,7 +644,7 @@ export function colorChooser(dialog: Dialog): { tiles: Locator; selectedTiles: L
   };
 }
 
-/** The parts of the texture picker dialog (`TextureChoiceComponent.js`): the search field, the catalogue items, the recent textures, the preview of the selected texture. */
+/** The parts of the texture picker dialog (`sh3djs/src/ui/JSTextureDialog.ts`): the search field, the catalogue items, the recent textures, the preview of the selected texture. */
 export function textureChooser(dialog: Dialog): { search: Locator; items: Locator; selectedItems: Locator; recentItems: Locator; preview: Locator } {
   return {
     search: dialog.locator('.texture-search input'),
@@ -655,7 +655,7 @@ export function textureChooser(dialog: Dialog): { search: Locator; items: Locato
   };
 }
 
-/** The list of materials of the furniture materials dialog (`ModelMaterialsComponent.js`): one entry per material, the selected one has the class the page sets. */
+/** The list of materials of the furniture materials dialog (`sh3djs/src/ui/JSModelMaterialsSelectorDialog.ts`): one entry per material, the selected one has the class the page sets. */
 export function materialsList(dialog: Dialog): { items: Locator; selected: Locator; canvas: Locator } {
   return {
     items: dialog.locator('[data-name="materials-list"] > div'),
@@ -747,11 +747,6 @@ export function dialogByText(page: Page, text: RegExp): Dialog {
   return page.locator('.dialog-container.visible').filter({ hasText: text });
 }
 
-/** The homes listed in the Open dialog. */
-export function homeList(dialog: Dialog): Locator {
-  return dialog.locator('.home-list .item');
-}
-
 /** The `index`th element (from 0) of a list of equal controls (a colour tile, a material). */
 export function itemAt(list: Locator, index: number): Locator {
   return list.nth(index);
@@ -767,7 +762,7 @@ export function optionsOf(select: Locator): Locator {
   return select.locator('option');
 }
 
-// The wizards (JSWizardDialog in toolkit.js; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
+// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
 // of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Cancel".
 
 /** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Cancel"). */

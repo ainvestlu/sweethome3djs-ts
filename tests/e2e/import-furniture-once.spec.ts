@@ -1,4 +1,4 @@
-// The Import furniture wizard ends once, and lets go of what it read (sh3djs/src/toolkit.js, JSWizardDialog and the document's Enter handler;
+// The Import furniture wizard ends once, and lets go of what it read (sh3djs/src/ui/JSWizardDialog.ts and the document's Enter handler, sh3djs/src/ui/DocumentListeners.ts;
 // JSViewFactory.createImportedFurnitureWizardStepsView), on the server-mode page (bin/dev-serve). Spec docs/superpowers/specs/2026-12-22-import-wizard-design.md,
 // sections 3.1, 5 and 8, and the final review's findings F1, F4 and F6:
 //   1. one Enter on Finish, a double click on Finish, and Finish then Enter during the dialog's 500 ms fade each put one piece in the home, one undo step (defect 855);
@@ -7,9 +7,8 @@
 //      content gone from the URL contents; the ZIP of a finished import stays (defect 854: the home recorder finds it again).
 // The fixtures are made by the tests (./support/import-fixtures). The tests share one page and run in order (ruling IW-K).
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { snapshotDataDir } from './support/data-dir';
 import { BOX_OBJ, boxZip, file, openAndChoose, wizardDialog } from './support/import-fixtures';
 
 interface PageHome {
@@ -21,11 +20,6 @@ interface PageApplication {
 declare const application: PageApplication;
 declare const URLContent: { urlContents: Record<string, unknown> };
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 /** The page's record of the ZIP blob URLs made and revoked (installed by `recordZips`). */
 const ZIPS = '__importWizardZips';
 
@@ -33,11 +27,11 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-/** What data/ held before this file's tests: the other specs share the run's data/ and expect to find it as it was. */
-let dataBefore: Set<string>;
+/** Puts the mock backend's data back as this file found it: the other specs share it and expect to find it as it was. */
+let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -51,11 +45,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {

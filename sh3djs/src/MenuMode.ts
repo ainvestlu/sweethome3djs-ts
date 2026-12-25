@@ -5,6 +5,10 @@
  * bar above the toolbar) or Legacy (the toolbar only), kept in the browser. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms
  * <info@sweethome3d.com> (the code it extends).
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
+ * Upstream's notice, for the Sweet Home 3D code this file extends:
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or

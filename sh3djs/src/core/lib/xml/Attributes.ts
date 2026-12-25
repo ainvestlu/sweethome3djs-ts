@@ -1,6 +1,8 @@
 /*
  * Written for sweethome3djs-ts (docs/FORK.md, "The libraries wave"): the attributes of a start tag, replacing the
  * AttributesImpl of jsXmlSaxParser (Apache License 2.0).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 /**
  * The attributes of a start tag, in document order (Java's <code>org.xml.sax.Attributes</code>, namespace-unaware: a name is

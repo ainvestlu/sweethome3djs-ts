@@ -1295,7 +1295,7 @@ test('a change of a node of the scene, or an image that finished loading, asks o
   const view = new page.HTMLCanvas3D('view');
   const appearance = new kit.Appearance3D();
   const listeners = [];
-  const image = { url: 'http://t/a.png', src: 'http://t/a.png', width: 0, height: 0, addEventListener: (t, l) => listeners.push(l), removeEventListener() {}, finish() { this.width = this.height = 4; listeners.forEach((l) => l()); } };
+  const image = { url: 'http://t/a.png', src: 'http://t/a.png', width: 0, height: 0, addEventListener: (t, l) => { if (t === 'load') listeners.push(l); }, removeEventListener() {}, finish() { this.width = this.height = 4; listeners.forEach((l) => l()); } };
   appearance.setTextureImage(image);
   view.setScene(kit.branch(kit.shape(appearance, kit.triangles())));
   runTimers();

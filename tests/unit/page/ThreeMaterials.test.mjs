@@ -1326,3 +1326,30 @@ test('vegetation design S5: outdoor(material) gives a material the caller keeps 
   materials.setLampRooms(rooms);
   assert.equal(own.uniforms.lampRooms.value, rooms);
 });
+
+test('a texture image that failed to decode is never shown: the shape keeps the colour of its material, at the failure and at every later update (defect 867)', () => {
+  const { materials, textures, make } = setup();
+  let fail = () => {};
+  const broken = { url: 'broken', width: 0, height: 0, transparent: false, addEventListener: (type, l) => { if (type === 'error') fail = l; }, removeEventListener() {} };
+  const appearance = new Appearance3D();
+  appearance.setDiffuseColor([0.6, 0.1, 0.1]);
+  appearance.setTextureImage(broken);
+  const mesh = make(appearance);
+  const before = colour(mesh.material.color);
+  assert.equal(mesh.material.map, null, 'while it decodes');
+  fail();
+  assert.equal(textures.isLoadingCompleted(), true);
+  materials.setAmbientLight([0.5, 0.5, 0.5]);
+  materials.update(mesh, 'DIFFUSE_COLOR');
+  assert.equal(mesh.material.map, null, 'after the failure and a material update');
+  near(colour(mesh.material.color), before, 'the colour is the diffuse colour, not white');
+  materials.setAmbientLight([1, 1, 1]);
+  assert.equal(mesh.material.map, null);
+  // a clone of the appearance made later (the model cache shares the image) is ended too
+  const later = new Appearance3D();
+  later.setDiffuseColor([0.6, 0.1, 0.1]);
+  later.setTextureImage(Object.assign({}, broken, { complete: true, naturalWidth: 0, src: 'blob:x' }));
+  const second = make(later);
+  assert.equal(second.material.map, null);
+  assert.equal(textures.isLoadingCompleted(), true);
+});

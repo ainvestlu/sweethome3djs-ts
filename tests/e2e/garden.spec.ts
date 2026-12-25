@@ -5,19 +5,11 @@
 // plain colour (scene-page.ts, plainGround; the controller's ruling P-F12): only this spec sees the grass. The guards see no unexpected 404 (a missing icon or map),
 // no Content-Security-Policy report and no console error.
 import { test, expect, type Page } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
-import { copyHomeFixture } from './support/home-fixture';
+import { snapshotDataDir } from './support/data-dir';
+import { designAddress, FIXTURE_NAME, seedFixtureDesign } from './support/backend';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { hideLightingBar, LOW, noVegetation, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
-const HOME_FIXTURE_DIR = path.join(__dirname, 'fixtures', 'home-bb90e71');
-const FIXTURE_NAME = 'Casa Fixture ñ';
 
 const VIEW = `window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView()`;
 
@@ -31,17 +23,19 @@ const groundId = (page: Page): Promise<string | null> => page.evaluate(() => {
  * Opens the editor at Low (the physical materials are on at every quality), the lighting bar hidden; the new home as it is made (its ground, not modified), then,
  * unless `clock` is false, the sky at noon in Madrid.
  */
-async function open(page: Page, clock = true): Promise<void> {
+async function open(page: Page, clock = true, address = '/'): Promise<void> {
   await page.setViewportSize({ width: 700, height: 632 });
   await setLightingSettings(page, LOW);
   await hideLightingBar(page);
-  await page.goto('/');
+  await page.goto(address);
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes().length)).toBe(1);
-  // the server mode reads the catalogues after the first home is made: its grass comes with them
-  await expect.poll(() => groundId(page)).toBe('polyhaven#leafy_grass');
-  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].isModified()), 'the grass does not modify the new home').toBe(false);
-  await noVegetation(page);
+  if (address === '/') {
+    // the page reads the catalogues after the first home is made: its grass comes with them (a design that was saved keeps the ground it has)
+    await expect.poll(() => groundId(page)).toBe('polyhaven#leafy_grass');
+    expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].isModified()), 'the grass does not modify the new home').toBe(false);
+    await noVegetation(page);
+  }
   if (clock) {
     await setSkyClock(page, '2026-06-21T12:00');
   }
@@ -169,21 +163,16 @@ test('ruling T5-D: a home with Grass saved to a file (with its contents) and ope
   await guards.expectClean();
 });
 
-test('S10, ruling L-O: the home saved by bb90e71 keeps its ground (no texture) when opened', async ({ page }) => {
-  const copied = copyHomeFixture(HOME_FIXTURE_DIR, DATA_DIR);
+test('S10, ruling L-O: the home saved by bb90e71 keeps its ground (no texture) when opened', async ({ page, request }) => {
+  const restoreData = snapshotDataDir();
   try {
+    const design = await seedFixtureDesign(request);
     const guards = await attachGuards(page, EN_404_PATHS);
-    await open(page, false);
-    await page.locator('#toolbar-button-OPEN').click();
-    const openDialog = page.locator('.dialog-container.open-dialog.visible:not(.closing)');
-    await openDialog.locator('.home-list .item', { hasText: FIXTURE_NAME }).click();
-    await openDialog.locator('.dialog-ok-button').click();
+    await open(page, false, designAddress(design));
     await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getName())).toBe(FIXTURE_NAME);
     expect(await groundId(page)).toBeNull();
     await guards.expectClean();
   } finally {
-    for (const file of copied) {
-      fs.rmSync(path.join(DATA_DIR, file), { force: true });
-    }
+    restoreData();
   }
 });

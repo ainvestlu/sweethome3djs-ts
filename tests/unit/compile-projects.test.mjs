@@ -44,10 +44,12 @@ test('compileProjects writes one script per project, in build order, each from i
     put('sh3djs/tsconfig.view.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }, { path: 'tsconfig.logic.json' }, { path: 'tsconfig.graphics2d.json' }], files: ['src/view/V.ts'] }));
     put('sh3djs/src/three/W.ts', 'var drawn2: number = shown + 1;\n');
     put('sh3djs/tsconfig.three.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }, { path: 'tsconfig.logic.json' }, { path: 'tsconfig.graphics2d.json' }, { path: 'tsconfig.view.json' }], files: ['src/three/W.ts'] }));
+    put('sh3djs/src/ui/U.ts', 'var built: number = drawn2 + 1;\n');
+    put('sh3djs/tsconfig.ui.json', JSON.stringify({ compilerOptions: options, references: [{ path: 'tsconfig.bridges.json' }, { path: 'tsconfig.zip.json' }, { path: 'tsconfig.recorder.json' }, { path: 'tsconfig.logic.json' }, { path: 'tsconfig.graphics2d.json' }, { path: 'tsconfig.view.json' }, { path: 'tsconfig.three.json' }], files: ['src/ui/U.ts'] }));
     const out = join(root, 'out');
     const compiled = compileProjects(out, { root });
-    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view', 'three']);
-    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js'), join(out, 'Graphics2D.js'), join(out, 'Triangulator.js'), join(out, 'View.js'), join(out, 'Three.js')]);
+    assert.deepEqual(Object.keys(compiled), ['bridges', 'zip', 'recorder', 'logic', 'graphics2d', 'triangulator', 'view', 'three', 'ui']);
+    assert.deepEqual(Object.values(compiled), [join(out, 'Bridges.js'), join(out, 'Zip.js'), join(out, 'Recorder.js'), join(out, 'SweetHome3D.js'), join(out, 'Graphics2D.js'), join(out, 'Triangulator.js'), join(out, 'View.js'), join(out, 'Three.js'), join(out, 'UI.js')]);
     const text = (name) => readFileSync(compiled[name], 'utf8');
     assert.match(text('bridges'), /var Bridge = /);
     assert.match(text('zip'), /var ZipThing = /);

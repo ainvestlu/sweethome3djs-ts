@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the setting of a home's generated vegetation and where its plants grow (the vegetation design,
  * docs/superpowers/specs/2026-12-22-vegetation-design.md, sections 2 and 3). Pure: no Three.js, no drawing; the same seed gives the same garden.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**
