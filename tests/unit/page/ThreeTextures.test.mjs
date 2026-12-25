@@ -218,6 +218,11 @@ test('an image that fails to decode ends the wait: loading completed, no listene
   image.fail();
   assert.equal(textures.isLoadingCompleted(), false, 'the other image is still loading');
   assert.equal(image.listeners.length + image.errorListeners.length, 0);
+  // a late load of the same image (it is not a real event, the listener is gone): nothing changes, no repaint is asked, the texture stays unuploaded
+  image.finish();
+  assert.equal(repaints.count, 0);
+  assert.equal(t.version, 0);
+  assert.equal(textures.isReady(t), false, 'a failed image has no texture to show');
   other.fail();
   assert.equal(textures.isLoadingCompleted(), true);
   assert.equal(repaints.count, 0);
@@ -382,4 +387,24 @@ test('the lighting plan, Task 5 (S10, the natural ground\'s relief): a texture a
   textures.release(data);
   assert.equal(gone.count, 1);
   assert.equal(textures.acquire(image, transform), colour, 'the sRGB texture stays');
+});
+
+test('an image that already failed when its scene asks for it (the model cache hands one image to every later scene) is ended at once, with no texture and no listener', () => {
+  // the browser's own state of a decode that failed is `complete` with no pixels; an image with no source yet is `complete` too and is still waited for
+  const { textures, repaints } = setup();
+  const failed = Object.assign(fakeImage({ url: 'cached' }), { complete: true, naturalWidth: 0 });
+  const t = textures.acquire(failed, undefined);
+  assert.equal(textures.isLoadingCompleted(), true);
+  assert.equal(failed.listeners.length + failed.errorListeners.length, 0);
+  assert.equal(textures.isReady(t), false);
+  const second = new (page().ThreeTextures)(() => { repaints.count++; });
+  second.acquire(Object.assign(fakeImage({ url: 'cached' }), { complete: true, naturalWidth: 0 }), undefined);
+  assert.equal(second.isLoadingCompleted(), true, 'the next canvas of the same model does not wait either');
+  const unset = Object.assign(fakeImage({ url: 'later', src: '' }), { complete: true, naturalWidth: 0 });
+  textures.acquire(unset, undefined);
+  assert.equal(textures.isLoadingCompleted(), false, 'an image with no source yet is still being waited for');
+  const decoding = Object.assign(fakeImage({ url: 'busy' }), { complete: false, naturalWidth: 0 });
+  second.acquire(decoding, undefined);
+  assert.equal(second.isLoadingCompleted(), false);
+  assert.equal(repaints.count, 0);
 });

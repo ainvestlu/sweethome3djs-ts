@@ -111,6 +111,70 @@ namespace ModelPreviewModel {
         return inverted;
     }
 
+    /**
+     * Returns the inverse of <code>matrix</code>, or <code>null</code> when it has none, as gl-matrix gives it: the base kept the <code>null</code> and failed only where it used it
+     * (the drag, for the matrix back to the origin of a node).
+     */
+    export function inverseOrNull(matrix: ArrayLike<number>): Float32Array | null {
+        return mat4.invert(mat4.create(), matrix);
+    }
+
+    /** Returns the translation to <code>center</code> (the start of the matrix from the origin of a pivot, MPC:216-219). */
+    export function translationTo(center: ArrayLike<number>): Float32Array {
+        const translation = mat4.create();
+        translation[12] = center[0];
+        translation[13] = center[1];
+        translation[14] = center[2];
+        return translation;
+    }
+
+    /** What the view's angles turn: the rotation of the yaw, that of the pitch, and the inverse of the yaw then the pitch, which takes an axis of the model to the screen (MPC:221-225, :240-243). */
+    export interface ViewRotations {
+        yaw: Float32Array;
+        pitch: Float32Array;
+        atScreen: Float32Array;
+    }
+
+    export function viewRotations(state: State): ViewRotations {
+        const pitch = mat4.create();
+        mat4.fromXRotation(pitch, state.pitch);
+        const yaw = mat4.create();
+        mat4.fromYRotation(yaw, state.yaw);
+        const atScreen = mat4.clone(yaw);
+        mat4.mul(atScreen, atScreen, pitch);
+        mat4.invert(atScreen, atScreen);
+        return {yaw: yaw, pitch: pitch, atScreen: atScreen};
+    }
+
+    /**
+     * Returns the matrix from the origin of a hinge or a rail (MPC:262-270): the translation to the pivot, the inverse of <code>rootToModel</code> (kept as it is when it has no inverse,
+     * as gl-matrix's in place inversion did in the base) and the <code>rotation</code> to the node's largest dimension.
+     */
+    export function hingeFromOrigin(translation: Float32Array, rootToModel: Float32Array, rotation: Float32Array): Float32Array {
+        const fromOrigin = mat4.clone(translation);
+        mat4.invert(rootToModel, rootToModel);
+        mat4.mul(fromOrigin, fromOrigin, rootToModel);
+        mat4.mul(fromOrigin, fromOrigin, rotation);
+        return fromOrigin;
+    }
+
+    /** Returns the matrix from the origin of a ball or a mannequin's part (MPC:272-277): the translation, the inverse of the transform to the model node, then the yaw and the pitch. */
+    export function ballFromOrigin(translation: Float32Array, nodeToModelInverse: Float32Array, rotations: ViewRotations): Float32Array {
+        const fromOrigin = mat4.clone(translation);
+        mat4.mul(fromOrigin, fromOrigin, nodeToModelInverse);
+        mat4.mul(fromOrigin, fromOrigin, rotations.yaw);
+        mat4.mul(fromOrigin, fromOrigin, rotations.pitch);
+        return fromOrigin;
+    }
+
+    /** Returns what a step changes in the node: the step taken around the pivot, that is back to the origin, the step, then from the origin (MPC:326-327). */
+    export function aroundPivot(fromOrigin: Float32Array, step: Float32Array, toOrigin: Float32Array): Float32Array {
+        const additionalTransform = mat4.clone(step);
+        mat4.mul(additionalTransform, additionalTransform, toOrigin);
+        mat4.mul(additionalTransform, fromOrigin, additionalTransform);
+        return additionalTransform;
+    }
+
     /** Returns the distance between two points (MPC:140-142). */
     export function distance(x1: number, y1: number, x2: number, y2: number): number {
         return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
@@ -196,7 +260,7 @@ namespace ModelPreviewModel {
     /**
      * Returns the transformation that one step of a drag adds to a node, from where the pointer was to where it is, around <code>pivot</code> in pixels (MPC:314-329): a rail slides
      * by the distance the pointer moved (towards the left when the pointer goes left), a hinge or a ball turns by the angle the pointer made around the pivot. The result is applied
-     * after the transformation to the origin of the node and before the one back (MPC:331-332).
+     * after the transformation to the origin of the node and before the one back (MPC:326-327).
      */
     export function dragTransform(rail: boolean, pivot: Point, last: Point, now: Point): Float32Array {
         const additionalTransform = mat4.create();

@@ -3635,8 +3635,8 @@
       "total": 341
     },
     "branches": {
-      "covered": 37,
-      "total": 37
+      "covered": 36,
+      "total": 36
     },
     "functions": {
       "covered": 21,
@@ -9208,16 +9208,16 @@
   },
   "sh3djs/src/three/ThreeTextures.ts": {
     "lines": {
-      "covered": 284,
-      "total": 284
+      "covered": 299,
+      "total": 299
     },
     "branches": {
-      "covered": 90,
-      "total": 90
+      "covered": 99,
+      "total": 99
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "setAside": {
       "branches": {
@@ -10033,16 +10033,16 @@
   },
   "sh3djs/src/ui/ModelPreviewComponent.ts": {
     "lines": {
-      "covered": 979,
-      "total": 979
+      "covered": 960,
+      "total": 960
     },
     "branches": {
-      "covered": 188,
-      "total": 189
+      "covered": 192,
+      "total": 193
     },
     "functions": {
-      "covered": 78,
-      "total": 78
+      "covered": 77,
+      "total": 77
     },
     "setAside": {
       "branches": {
@@ -10066,16 +10066,16 @@
   },
   "sh3djs/src/ui/ModelPreviewModel.ts": {
     "lines": {
-      "covered": 266,
-      "total": 266
+      "covered": 330,
+      "total": 330
     },
     "branches": {
-      "covered": 55,
-      "total": 55
+      "covered": 61,
+      "total": 61
     },
     "functions": {
-      "covered": 20,
-      "total": 20
+      "covered": 26,
+      "total": 26
     },
     "setAside": {
       "branches": {

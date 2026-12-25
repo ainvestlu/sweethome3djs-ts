@@ -114,7 +114,8 @@ test('the 128 px plan icon of a plain, a textured and a transparent piece draws 
 });
 
 // Carried item 110 (defect 867): a texture image whose bytes do not decode fires `error`, never `load`; the texture loading count then never dropped, `isLoadingCompleted()` stayed false
-// and a preview's `getSnapshot` waited its full 5 s. The model here is a box whose material names the texture "bad.png", a file of garbage bytes.
+// and a preview's `getSnapshot` waited its full 5 s. The model here is a box whose material names the texture "bad.png", a file of garbage bytes. The model manager hands every scene
+// a clone of the model it cached, which shares the one image: the second canvas gets an image whose `error` fired before it asked, and must not wait either.
 const FAILING_MATERIAL = 'mtllib box.mtl\n' + BOX_OBJ.replace('mtllib box.mtl\n', '').replace('usemtl red', 'usemtl textured');
 const FAILING_MTL = 'newmtl textured\nKd 0.8 0.8 0.8\nmap_Kd bad.png\n';
 
@@ -126,26 +127,36 @@ test('an image that fails to decode ends the preview\'s wait', async ({ page }) 
     { name: 'box.mtl', data: Buffer.from(FAILING_MTL) },
     { name: 'bad.png', data: Buffer.from('these bytes are not a picture') },
   ]);
-  const result = await page.evaluate<{ completed: boolean; waited: number }, string>(`
+  const result = await page.evaluate<{ first: { completed: boolean; waited: number }; second: { completed: boolean; waited: number } }, string>(`
     (async () => {
       const blob = new Blob([Uint8Array.from(atob(${JSON.stringify(zip.toString('base64'))}), (c) => c.charCodeAt(0))]);
       const content = new URLContent('jar:' + URL.createObjectURL(blob) + '!/box.obj');
-      const canvas = document.createElement('canvas');
-      canvas.style.width = '200px'; canvas.style.height = '200px';
-      document.body.appendChild(canvas);
-      const preview = new ModelPreviewComponent(canvas, false);
-      preview.setModel(content, 0, null, 100, 20, 50);
-      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
-      while (preview.previewedPiece === null || preview.previewedPiece === undefined || preview.canvas3D.getScene() === null) await frame();
-      const started = performance.now();
-      await new Promise((resolve) => preview.getSnapshot(resolve));
-      const waited = performance.now() - started;
-      const completed = preview.canvas3D.isLoadingCompleted();
-      preview.canvas3D.clear();
-      canvas.remove();
-      return { completed, waited };
+      // the model is read once through the manager's callback, so that each preview below is shown at once, from the manager's cache
+      await new Promise((resolve) => ModelManager.getInstance().loadModel(content, false, { modelUpdated: resolve, modelError: resolve }));
+      const measure = async () => {
+        const canvas = document.createElement('canvas');
+        canvas.style.width = '200px'; canvas.style.height = '200px';
+        document.body.appendChild(canvas);
+        const preview = new ModelPreviewComponent(canvas, false);
+        preview.setModel(content, 0, null, 100, 20, 50);
+        if (preview.previewedPiece === null || preview.previewedPiece === undefined || preview.canvas3D.getScene() === null) throw new Error('the cached model was not shown at once');
+        // the canvas makes the textures of its scene when it draws it: a few frames, as many as it takes to draw once (never a wait for a condition)
+        for (let i = 0; i < 4; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+        const started = performance.now();
+        await new Promise((resolve) => preview.getSnapshot(resolve));
+        const waited = performance.now() - started;
+        const completed = preview.canvas3D.isLoadingCompleted();
+        preview.canvas3D.clear();
+        canvas.remove();
+        return { completed, waited };
+      };
+      const first = await measure();
+      const second = await measure();
+      return { first, second };
     })()`);
-  expect(result.completed).toBe(true);
-  expect(result.waited).toBeLessThan(3000);
+  expect(result.first.completed).toBe(true);
+  expect(result.first.waited).toBeLessThan(3000);
+  expect(result.second.completed).toBe(true);
+  expect(result.second.waited).toBeLessThan(3000);
   await guards.expectClean();
 });

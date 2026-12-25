@@ -366,8 +366,9 @@ class ModelPreviewComponent {
     public setPresetModelTransformations(transformations: Transformation[] | null): void {
         if (this.previewedPiece != null) {
             const modelManager = ModelManager.getInstance();
-            const modelNode = this.requireModelNode();
-            const oldBounds = modelManager.getBounds(modelNode);
+            // With no model node (a scene whose model group is empty) the base read the bounds of null, which ModelManager takes for an empty group: it carried on
+            const modelNode = this.getModelNode();
+            const oldBounds = modelManager.getBounds(modelNode != null ? modelNode : new Group3D());
             const oldLower = vec3.create();
             oldBounds.getLower(oldLower);
             const oldUpper = vec3.create();
@@ -375,7 +376,8 @@ class ModelPreviewComponent {
 
             this.setNodeTransformations(modelNode, transformations);
 
-            const newBounds = modelManager.getBounds(this.requireModelNode());
+            const newNode = this.getModelNode();
+            const newBounds = modelManager.getBounds(newNode != null ? newNode : new Group3D());
             const newLower = vec3.create();
             newBounds.getLower(newLower);
             const newUpper = vec3.create();
@@ -395,16 +397,7 @@ class ModelPreviewComponent {
         this.setPresetModelTransformations(null);
     }
 
-    /** Returns the model node of a piece being shown (the base read its bounds, a TypeError when there was none). */
-    public requireModelNode(): Node3D {
-        const node = this.getModelNode();
-        if (node == null) {
-            throw new TypeError("The preview has no model node");
-        }
-        return node;
-    }
-
-    private setNodeTransformations(node: Node3D, transformations: Transformation[] | null): void {
+    private setNodeTransformations(node: Node3D | null, transformations: Transformation[] | null): void {
         if (node instanceof Group3D) {
             if (ModelManager.getInstance().isDeformableGroup(node)) {
                 node.setTransform(mat4.create());
@@ -583,7 +576,8 @@ namespace ModelPreviewComponent {
         group: TransformGroup3D;
         pixel: ModelPreviewModel.Point;
         fromOrigin: Float32Array;
-        toOrigin: Float32Array;
+        /** The inverse of <code>fromOrigin</code>, <code>null</code> when it has none: the base kept the <code>null</code> and failed at the first drag (MPC:324). */
+        toOrigin: Float32Array | null;
         bounds: BoundingBox3D;
     }
 
@@ -846,17 +840,10 @@ namespace ModelPreviewComponent {
             const pixel = ModelPreviewModel.pivotPixel(nodeCenterAtScreen[0], nodeCenterAtScreen[1], rect.width, rect.height);
 
             const transformationName = ModelPreviewComponent.nameOf(pickedTransformGroup);
-            const fromOrigin = mat4.create();
-            fromOrigin[12] = nodeCenter[0];
-            fromOrigin[13] = nodeCenter[1];
-            fromOrigin[14] = nodeCenter[2];
+            const translation = ModelPreviewModel.translationTo(nodeCenter);
+            const rotations = ModelPreviewModel.viewRotations(this.preview.getViewState());
 
-            const view = this.preview.getViewState();
-            const pitchRotation = mat4.create();
-            mat4.fromXRotation(pitchRotation, view.pitch);
-            const yawRotation = mat4.create();
-            mat4.fromYRotation(yawRotation, view.yaw);
-
+            let fromOrigin: Float32Array;
             const rail = transformationName.indexOf(ModelManager.RAIL_PREFIX) === 0;
             if (transformationName.indexOf(ModelManager.HINGE_PREFIX) === 0 || rail) {
                 const nodeSize = modelManager.getSize(referenceNode);
@@ -867,25 +854,16 @@ namespace ModelPreviewComponent {
                 const transformBetweenRootAndModelNode = UserActions.getTransformBetweenNodes(modelRoot, modelNode, true);
                 vec3.transformMat4(nodeSize, nodeSize, transformBetweenRootAndModelNode);
 
-                const modelRotationAtScreen = mat4.clone(yawRotation);
-                mat4.mul(modelRotationAtScreen, modelRotationAtScreen, pitchRotation);
-                mat4.invert(modelRotationAtScreen, modelRotationAtScreen);
-
                 // Set rotation around (or translation along) hinge largest dimension
                 // taking into account the direction of the axis at screen
-                const rotation = ModelPreviewModel.pivotRotation(rail, nodeSize, modelRotationAtScreen);
-
-                mat4.invert(transformBetweenRootAndModelNode, transformBetweenRootAndModelNode);
-                mat4.mul(fromOrigin, fromOrigin, transformBetweenRootAndModelNode);
-                mat4.mul(fromOrigin, fromOrigin, rotation);
+                const rotation = ModelPreviewModel.pivotRotation(rail, nodeSize, rotations.atScreen);
+                fromOrigin = ModelPreviewModel.hingeFromOrigin(translation, transformBetweenRootAndModelNode, rotation);
             } else {
                 // Set rotation in the screen plan for mannequin or ball handling
-                mat4.mul(fromOrigin, fromOrigin, ModelPreviewModel.inverse(UserActions.getTransformBetweenNodes(group, modelNode, true)));
-                mat4.mul(fromOrigin, fromOrigin, yawRotation);
-                mat4.mul(fromOrigin, fromOrigin, pitchRotation);
+                fromOrigin = ModelPreviewModel.ballFromOrigin(translation, ModelPreviewModel.inverse(UserActions.getTransformBetweenNodes(group, modelNode, true)), rotations);
             }
 
-            return {group: pickedTransformGroup, pixel: pixel, fromOrigin: fromOrigin, toOrigin: ModelPreviewModel.inverse(fromOrigin), bounds: modelManager.getBounds(modelNode)};
+            return {group: pickedTransformGroup, pixel: pixel, fromOrigin: fromOrigin, toOrigin: ModelPreviewModel.inverseOrNull(fromOrigin), bounds: modelManager.getBounds(modelNode)};
         }
 
         /** Returns the transformation that takes the coordinates of <code>node</code> to those of its ancestor <code>parent</code> (MPC:280-298). */
@@ -921,9 +899,10 @@ namespace ModelPreviewComponent {
         }
 
         private mouseDragged(x: number, y: number, altKeyPressed: boolean): void {
-            if (this.preview.getModelNode() != null) {
+            const modelNode = this.preview.getModelNode();
+            if (modelNode != null) {
                 if (this.pivot != null) {
-                    this.dragPickedTransformGroup(this.pivot, x, y);
+                    this.dragPickedTransformGroup(this.pivot, modelNode, x, y);
                 } else if (altKeyPressed) {
                     // A drag with the alt key zooms (MPC:373-391)
                     this.zoomUpdater(y - this.yLastMove);
@@ -938,17 +917,19 @@ namespace ModelPreviewComponent {
         }
 
         /** Moves the picked transform group by the drag from the last position to (<code>x</code>, <code>y</code>) and follows the piece to the model's new bounds (MPC:313-370). */
-        private dragPickedTransformGroup(pivot: ModelPreviewComponent.Pivot, x: number, y: number): void {
+        private dragPickedTransformGroup(pivot: ModelPreviewComponent.Pivot, modelNode: Node3D, x: number, y: number): void {
             const groupName = ModelPreviewComponent.nameOf(pivot.group);
             const additionalTransform = ModelPreviewModel.dragTransform(groupName.indexOf(ModelManager.RAIL_PREFIX) === 0, pivot.pixel,
                 {x: this.xLastMove, y: this.yLastMove}, {x: x, y: y});
 
-            mat4.mul(additionalTransform, additionalTransform, pivot.toOrigin);
-            mat4.mul(additionalTransform, pivot.fromOrigin, additionalTransform);
+            if (pivot.toOrigin == null) {
+                throw new TypeError("The matrix back to the origin of the pivot does not exist");
+            }
+            const aroundPivot = ModelPreviewModel.aroundPivot(pivot.fromOrigin, additionalTransform, pivot.toOrigin);
 
             const newTransform = mat4.create();
             pivot.group.getTransform(newTransform);
-            mat4.mul(newTransform, additionalTransform, newTransform);
+            mat4.mul(newTransform, aroundPivot, newTransform);
             pivot.group.setTransform(newTransform);
 
             // Update size with model normalization and main transformation
@@ -956,7 +937,7 @@ namespace ModelPreviewComponent {
             pivot.bounds.getLower(modelLower);
             const modelUpper = vec3.create();
             pivot.bounds.getUpper(modelUpper);
-            const newBounds = ModelManager.getInstance().getBounds(this.preview.requireModelNode());
+            const newBounds = ModelManager.getInstance().getBounds(modelNode);
             const newLower = vec3.create();
             newBounds.getLower(newLower);
             const newUpper = vec3.create();

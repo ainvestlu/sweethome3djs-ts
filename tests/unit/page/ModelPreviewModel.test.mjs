@@ -113,17 +113,17 @@ test('a hinge turns and a rail slides around the largest dimension of its node, 
   const aboutY = (angle) => matrix(rotateY(angle));
   const same = (actual, expected, message) => actual.forEach((value, index) => near(value, expected[index], `${message} [${index}]`));
   const none = matrix(identity);
-  // the tallest dimension (MPC:236-247): the y axis at the screen decides, `yAxis[2] < 0` for a hinge and `yAxis[1] > 0` for a rail
+  // the tallest dimension (MPC:232-241): the y axis at the screen decides, `yAxis[2] < 0` for a hinge and `yAxis[1] > 0` for a rail
   same(rotation(false, [1, 5, 2], identity), aboutX(-Math.PI / 2), 'hinge, tall, y axis facing');
   same(rotation(true, [1, 5, 2], identity), aboutX(Math.PI / 2), 'rail, tall, y axis up');
   same(rotation(false, [1, 5, 2], rotateX(-Math.PI / 2)), aboutX(Math.PI / 2), 'hinge, tall, y axis away');
   same(rotation(true, [1, 5, 2], rotateX(Math.PI)), aboutX(-Math.PI / 2), 'rail, tall, y axis down');
-  // the deepest dimension (MPC:248-256): the z axis decides, `zAxis[2] < 0` for a hinge and `zAxis[0] > 0` for a rail; the rotation stays the identity otherwise
+  // the deepest dimension (MPC:242-249): the z axis decides, `zAxis[2] < 0` for a hinge and `zAxis[0] > 0` for a rail; the rotation stays the identity otherwise
   same(rotation(false, [1, 2, 5], identity), none, 'hinge, deep, z axis facing');
   same(rotation(true, [1, 2, 5], identity), none, 'rail, deep, z axis facing');
   same(rotation(false, [1, 2, 5], rotateY(Math.PI)), aboutX(Math.PI), 'hinge, deep, z axis away');
   same(rotation(true, [1, 2, 5], rotateY(Math.PI / 2)), aboutX(Math.PI), 'rail, deep, z axis to the side');
-  // the widest (MPC:257-265), and every tie: the x axis decides, `xAxis[2] < 0` for a hinge and `xAxis[0] > 0` for a rail
+  // the widest (MPC:250-260), and every tie: the x axis decides, `xAxis[2] < 0` for a hinge and `xAxis[0] > 0` for a rail
   same(rotation(false, [5, 2, 1], identity), aboutY(Math.PI / 2), 'hinge, wide, x axis facing');
   same(rotation(true, [5, 2, 1], identity), aboutY(-Math.PI / 2), 'rail, wide, x axis right');
   same(rotation(false, [5, 2, 1], rotateY(Math.PI / 2)), aboutY(-Math.PI / 2), 'hinge, wide, x axis away');
@@ -140,12 +140,12 @@ test('a hinge turns and a rail slides around the largest dimension of its node, 
 test('a drag makes the slide of a rail by the distance the pointer went and the turn of a hinge by the angle it made around the pivot', () => {
   const { dragTransform } = ModelPreviewModel;
   const pivot = { x: 0, y: 0 };
-  // MPC:317-321: the rail goes -5 (the pointer went right and down: 3 and 4, so 5 away) when the pointer goes right, +5 when it goes left, and nothing when it goes straight down
+  // MPC:316-319: the rail goes -5 (the pointer went right and down: 3 and 4, so 5 away) when the pointer goes right, +5 when it goes left, and nothing when it goes straight down
   assert.equal(matrix(dragTransform(true, pivot, { x: 10, y: 10 }, { x: 13, y: 14 }))[14], -5);
   assert.equal(matrix(dragTransform(true, pivot, { x: 10, y: 10 }, { x: 7, y: 6 }))[14], 5);
   assert.equal(matrix(dragTransform(true, pivot, { x: 10, y: 10 }, { x: 10, y: 14 }))[14], 0);
   assert.equal(matrix(dragTransform(true, pivot, { x: 10, y: 10 }, { x: 10, y: 14 }))[0], 1);
-  // MPC:322-326: atan2(pivot.y - y, x - pivot.x) now minus the same for the last point: the pointer at (10, 0) then (0, 10) around (0, 0): atan2(-10, 0) - atan2(0, 10) = -PI / 2
+  // MPC:320-323: atan2(pivot.y - y, x - pivot.x) now minus the same for the last point: the pointer at (10, 0) then (0, 10) around (0, 0): atan2(-10, 0) - atan2(0, 10) = -PI / 2
   const quarter = matrix(dragTransform(false, pivot, { x: 10, y: 0 }, { x: 0, y: 10 }));
   near(quarter[1], -1);
   near(quarter[0], 0);
@@ -188,4 +188,45 @@ test('a moved group replaces the transformation of its name in the list of the p
   // no transformation yet: the list starts with the new one; only the first of two of the same name leaves
   assert.deepEqual(rowsOf(ModelPreviewModel.replaceTransformation(null, 'a', moved)), [['a', row(7, 8, 9)]]);
   assert.deepEqual(rowsOf(ModelPreviewModel.replaceTransformation([first, second, first], 'a', moved)), [['b', row(2, 2, 2)], ['a', row(1, 1, 1)], ['a', row(7, 8, 9)]]);
+});
+
+test('the matrices of a pivot: the translation to the centre, the view rotations, the matrix from the origin of a hinge and of a ball, the step around the pivot and the inverse that may not exist', () => {
+  const { mat4: m } = page;
+  const near = (matrix, expected) => matrix.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 1e-5, `${i}: ${v} != ${expected[i]}`));
+  const translation = ModelPreviewModel.translationTo([1, 2, 3]);
+  near(translation, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 3, 1]);
+  // a yaw of a quarter turn and no pitch: the rotation about y, and the inverse that undoes it
+  const rotations = ModelPreviewModel.viewRotations({ yaw: Math.PI / 2, pitch: 0, distanceFactor: 1 });
+  near(rotations.yaw, [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]);
+  near(rotations.pitch, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  near(rotations.atScreen, [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1]);
+  // the hinge: the translation, then the inverse of the transform to the model (turned in place), then the rotation
+  const toModel = m.fromYRotation(m.create(), Math.PI / 2);
+  const hinge = ModelPreviewModel.hingeFromOrigin(translation, toModel, m.fromXRotation(m.create(), Math.PI));
+  near(toModel, m.invert(m.create(), m.fromYRotation(m.create(), Math.PI / 2)), 'the argument is inverted in place');
+  const expectedHinge = m.clone(translation);
+  m.mul(expectedHinge, expectedHinge, toModel);
+  m.mul(expectedHinge, expectedHinge, m.fromXRotation(m.create(), Math.PI));
+  near(hinge, expectedHinge);
+  // a matrix with no inverse stays as it is, as in the base
+  const flat = Float32Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);
+  const kept = ModelPreviewModel.hingeFromOrigin(translation, flat, m.create());
+  assert.equal(flat[0], 0);
+  near(kept.slice(0, 11), Array(11).fill(0));
+  assert.equal(ModelPreviewModel.inverseOrNull(flat), null);
+  near(ModelPreviewModel.inverseOrNull(translation), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1, -2, -3, 1]);
+  // the ball: the translation, the inverse given, the yaw then the pitch
+  const ball = ModelPreviewModel.ballFromOrigin(translation, m.create(), rotations);
+  const expectedBall = m.clone(translation);
+  m.mul(expectedBall, expectedBall, rotations.yaw);
+  m.mul(expectedBall, expectedBall, rotations.pitch);
+  near(ball, expectedBall);
+  // the step around the pivot: from * step * to
+  const step = m.fromZRotation(m.create(), 0.5);
+  const around = ModelPreviewModel.aroundPivot(translation, step, ModelPreviewModel.inverse(translation));
+  const expected = m.clone(step);
+  m.mul(expected, expected, ModelPreviewModel.inverse(translation));
+  m.mul(expected, translation, expected);
+  near(around, expected);
+  near(around.slice(0, 3), [Math.cos(0.5), Math.sin(0.5), 0]);
 });

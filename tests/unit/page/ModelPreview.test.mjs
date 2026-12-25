@@ -742,16 +742,40 @@ test('a drag that cannot find the model\'s root, its transforms or a name throws
   assert.deepEqual(trace, ['threw TypeError', 'threw Error', 'threw TypeError', 'threw TypeError']);
 });
 
-test('a scene whose model group is empty while a piece is shown throws a TypeError when its transformations are preset (the base read the bounds of nothing and went on: a state the component never makes)', () => {
-  // departure from the base, recorded in docs/REFACTOR.md, P6-T12-1: ModelManager.getBounds takes a node
-  Rig.models.root = modelRoot('hinge');
-  const component = new page.ModelPreviewComponent('canvas', true);
-  component.setModel(url('piece'), 0, null, 100, 20, 100);
-  const empty = new page.BranchGroup3D();
-  empty.addChild(new page.TransformGroup3D(mat4.create()));
-  component.canvas3D.scene = empty;
-  assert.throws(() => component.setPresetModelTransformations(null), { name: 'TypeError' });
-  assert.throws(() => component.resetModelTransformations(), { name: 'TypeError' });
+test('a scene whose model group is empty while a piece is shown carries on when its transformations are preset or reset, as the base did (the bounds of no node are those of an empty group)', () => {
+  const trace = both((make) => {
+    Rig.models.root = modelRoot('hinge');
+    const component = make(true);
+    component.setModel(url('piece'), 0, null, 100, 20, 100);
+    const empty = new page.BranchGroup3D();
+    empty.addChild(new page.TransformGroup3D(mat4.create()));
+    component.canvas3D.scene = empty;
+    const before = dump(component);
+    const hinge = new page.Transformation(`${page.ModelManager.HINGE_PREFIX}door`, [[1, 0, 0, 3], [0, 1, 0, 0], [0, 0, 1, 0]]);
+    return [before, tryOrName(() => component.setPresetModelTransformations([hinge])), dump(component), tryOrName(() => component.resetModelTransformations()), dump(component)];
+  });
+  assert.equal(trace[1], undefined);
+  assert.equal(trace[3], undefined);
+});
+
+test('a hinge whose matrix to the model has no inverse: the press goes on and each move throws a TypeError, as in the base (the matrix back to the origin was null)', () => {
+  const trace = both((make) => {
+    const parts = {};
+    Rig.models.root = () => {
+      const root = new page.TransformGroup3D(Float32Array.of(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1));
+      const inner = modelRoot('hinge', parts)();
+      inner.getChildren().slice().forEach((child) => { inner.removeChild(child); root.addChild(child); });
+      return root;
+    };
+    const component = make(true, true);
+    component.setModel(url('piece'), 0, null, 100, 20, 100);
+    component.canvas3D.shape = parts.door;
+    const steps = [tryOrName(() => press(component, 60, 70))];
+    steps.push(tryOrName(() => move(80, 90)), tryOrName(() => move(30, 20)), dump(component).view);
+    release();
+    return steps;
+  });
+  assert.deepEqual(trace.slice(0, 3), [undefined, 'threw TypeError', 'threw TypeError']);
 });
 
 test('a press that finds no model node does not pick, a shape with no material picks none, and a move of a model with no node is only remembered', () => {
