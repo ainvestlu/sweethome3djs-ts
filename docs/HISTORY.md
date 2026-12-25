@@ -16,7 +16,7 @@ read [`FORK.md`](FORK.md). The project is standalone: the editor has no link to 
 | 6 | The audit | 2026-12-07 to 2026-12-08 |
 | 7 | The libraries waves | 2026-12-12 to 2026-12-13 |
 | 8 | The frozen resources and assets | 2026-11-22 on |
-| 9 | The page-code wave, plans 1 to 5 (plan 6 under way) | 2026-12-13 to 2026-12-17 |
+| 9 | The page-code wave, plans 1 to 6 | 2026-12-13 to 2026-12-25 |
 | 10 | The 3D drawing on Three.js | 2026-12-17 to 2026-12-21 |
 | 11 | The lighting | 2026-12-21 to 2026-12-24 |
 | 12 | Ground textures and the garden catalogue | 2026-12-21 to 2026-12-22 |
@@ -127,7 +127,7 @@ become source.
 **What came out.** `sh3djs/resources/`, committed as source, copied into `dist/lib/resources/` by the build.
 **Read:** [FORK.md "Node build, frozen resources, vendored libraries"](FORK.md), [INSTALL.md](INSTALL.md).
 
-## 9. The page-code wave, plans 1 to 5 (2026-12-13 to 2026-12-17)
+## 9. The page-code wave, plans 1 to 6 (2026-12-13 to 2026-12-25)
 
 **Why.** The page (dialogs, panes, loaders, 3D scene) was 45 upstream JavaScript files, outside the strict TypeScript of the core.
 **Approach.** Leaves first, one plan at a time, each in its own TypeScript project, each file strict from its first commit, each with
@@ -142,13 +142,16 @@ Java-derived tests:
 | [3c](superpowers/plans/2026-12-14-page-code-wave-plan-3c.md) | the `Triangulator`, checked against Java 3D 1.6.2 | 12-14 |
 | [4](superpowers/plans/2026-12-14-page-code-wave-plan-4.md) | save, open and configure: catalogues, preferences, `HomeRecorder` and the save worker | 12-14 to 12-15 |
 | [5](superpowers/plans/2026-12-15-page-code-wave-plan-5.md) | the 3D scene graph, the OBJ, 3DS and COLLADA loaders, `ModelManager`, the 3D builders, checked against a Java 3D scene oracle and pictures | 12-15 to 12-17 |
+| [6](superpowers/plans/2026-12-24-page-code-wave-plan-6.md) | the editor on a backend contract (a localhost mock replaces upstream's PHP scripts), the dialog toolkit, pickers, model preview, materials dialog, furniture catalogue list and table | 12-24 to 12-25 |
 
-**What came out.** The 3D scene, the loaders, saving and opening are strict TypeScript. 13 page files are still JavaScript:
-`ColorButton`, `FurnitureCatalogListPanel`, `FurnitureTablePanel`, `HomeComponent3D`, `HomePane`, `IncrementalHomeRecorder`,
-`JSViewFactory`, `ModelMaterialsComponent`, `ModelPreviewComponent`, `PlanComponent`, `SweetHome3DJSApplication`,
-`TextureChoiceComponent` and `toolkit` (`sh3djs/src/*.js`). Plan 6 converts them; it is under way on its own branch and is not merged yet.
+**What came out.** The 3D scene, the loaders, saving and opening are strict TypeScript, and since plan 6 (2026-12-24 to 2026-12-25) so are the dialog toolkit, the colour and
+texture pickers, the model preview, the furniture materials dialog, the furniture catalogue list and the furniture table, each as a logic half and a DOM half. Plan 6 also made the editor
+speak a backend contract (designs saved, opened, locked, recovered and promoted through it, a banner for a read-only design, a lost lock or an ended login), answered on localhost by a
+mock that replaced upstream's PHP scripts and `IncrementalHomeRecorder.js`, and fixed defects 857 to 869 (markup in names parsed as HTML, a failed texture image that blocked the 3D
+view's loading, a closed tab that lost its last minute of work). Its measures: page `.js` files 13 to 5 (28 013 to 19 680 lines), `innerHTML`-family uses 64 to 24, 329 e2e tests in
+81 files. Five page files are still JavaScript (`sh3djs/src/*.js`): `HomeComponent3D`, `HomePane`, `JSViewFactory`, `PlanComponent` and `SweetHome3DJSApplication`; plan 7 converts them.
 **Read:** [design, section 8](superpowers/specs/2026-12-12-editor-conversion-design.md), [PAGE-WAVE.md](PAGE-WAVE.md) (measurements),
-[REFACTOR.md](REFACTOR.md) ("The page-code wave, plan 1" to "plan 5"), [TESTING.md](TESTING.md).
+[REFACTOR.md](REFACTOR.md) ("The page-code wave, plan 1" to "plan 6"), [TESTING.md](TESTING.md).
 
 ## 10. The 3D drawing on Three.js (2026-12-17 to 2026-12-21)
 

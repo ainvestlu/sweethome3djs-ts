@@ -1,6 +1,8 @@
 /*
  * Written for sweethome3djs-ts (docs/FORK.md, "The libraries wave"): the exception of the XML reader, replacing the one of
  * jsXmlSaxParser (Apache License 2.0). Sweet Home 3D's handlers throw it as Java's org.xml.sax.SAXException.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 /**
  * The exception thrown for a malformed document and by the handlers (Java's <code>org.xml.sax.SAXException</code>).

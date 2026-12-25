@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the page's listeners on the window and the document that close what is open and answer Enter in a dialog (the page-code wave, plan 6,
  * Task 10). They were the "global initializations" of the base toolkit.js (`git show 78d70cf7:sh3djs/src/toolkit.js`, :1420-1460): code run when the script loaded. A converted class
  * runs no code at load (the unit harness has no <code>window</code>), so the application installs them when it is made.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

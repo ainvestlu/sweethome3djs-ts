@@ -2,6 +2,8 @@
  * Written for sweethome3djs-ts on 2026-12-15 (docs/FORK.md): the URLs of the browser's storage, which the contents, the preferences and the
  * home recorders each parsed their own way. Upstream's header follows.
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *
  * This program is free software; you can redistribute it and/or modify

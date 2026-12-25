@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the plants made in code (the vegetation design, docs/superpowers/specs/2026-12-22-vegetation-design.md,
  * section 4.1). Each geometry is made once, at unit height, the same for every home: no seed and no random number, only a fixed internal hash.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /** The geometries of the generated plants: unit height, base at the origin, vertex colours in linear RGB. */

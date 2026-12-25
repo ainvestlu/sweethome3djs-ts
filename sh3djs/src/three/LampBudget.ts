@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the lamps of the home's 3D view and the light slots of a frame (the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, section 6; ruling L-J).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

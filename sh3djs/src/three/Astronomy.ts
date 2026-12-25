@@ -6,6 +6,8 @@
  * AbstractPhotoRenderer.getSunDirection does (AbstractPhotoRenderer.java:278-285 at bb90e71); the moon is the Astronomical Almanac's low-precision formulas
  * (valid 1900-2100: 0.3 degrees in longitude, 0.2 in latitude), pinned to the published examples of Meeus's Astronomical Algorithms (47.a, 48.a, 13.b) and
  * to the phase instants of the U.S. Naval Observatory.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

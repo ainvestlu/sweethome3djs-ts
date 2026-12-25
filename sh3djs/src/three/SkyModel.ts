@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the look of the home's 3D view as a function of the sun's elevation, the table of the lighting design
  * (docs/superpowers/specs/2026-12-21-lighting-design.md, section 5.1), and the light of the moon.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

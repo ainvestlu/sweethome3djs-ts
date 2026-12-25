@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's 3D model preview decides with no DOM (the page-code wave, plan 6, Task 12, ruling P6-B): how a pointer, a wheel or the
  * animation moves the view, the view platform's matrix, the box a model is fitted in, and the arithmetic of a hinge, a rail or a ball dragged. The decisions are those of the base
  * ModelPreviewComponent.js (`git show 78d70cf7:sh3djs/src/ModelPreviewComponent.js`, cited MPC:<line>).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

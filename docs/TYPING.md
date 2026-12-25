@@ -58,6 +58,23 @@ keeps its own idiom table; these bans are for page files only. `bin/lib/build-di
 reads at load a global that a later part defines (`bin/lib/load-order.mjs`: every identifier read at the top level and in a wrapper called at once, which
 covers `extends`, `Object.create(X.prototype)`, static `new X()` and static reads, and aliases).
 
+## The page files converted and the page files left (page-code wave, plan 6)
+
+Plan 6 converted, into strict TypeScript, the page toolkit and the small components built on it. The `ui` project (`sh3djs/tsconfig.ui.json`, `outFile` `.tsc-out/UI.js`, loaded in
+`sweethome3d.min.js` after the logic and view projects and before the application sources) holds 40 files in `sh3djs/src/ui/` (`ls sh3djs/src/ui/*.ts | wc -l`): the dialog toolkit
+(`JSComponent`, `JSDialog`, `DialogModel`, `JSWizardDialog`, `JSPopupMenu`, `JSComboBox` and their models), the templates (`Dom`, `Templates`, `TemplateText`, `SwingHtml`, `PanelText`), the
+colour and texture pickers, the model preview and the furniture materials dialog, the furniture catalogue list and the furniture table (each a DOM half and a logic half) and the
+backend's page side (`BackendBanner`, `BackendHomeController`, `AutoRecoveryManager`, `RecoveryModel`). The backend contract's own files are in the logic project
+(`BackendSettings`, `BackendSession`, `BackendTexts`, `BackendHomeRecorder`, `BackendImageEncoder`). Every one is on the strict list, with no `any`, no directive and no ban of the page
+files (`innerHTML` and the rest: 24 uses left, all in the files below).
+
+**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `PlanComponent.js`
+(6 763 lines), `JSViewFactory.js` (5 985), `HomePane.js` (3 320), `HomeComponent3D.js` (2 977) and `SweetHome3DJSApplication.js` (635): 19 680 lines in five files, of 28 013 in
+13 at the base of plan 6. They are plan 7's, in this order (`docs/REFACTOR.md`, the plan 6 closing account): `PlanComponent` in six parts, `HomeComponent3D` in two, `HomePane` in
+three, `JSViewFactory` as one file per view, then the rest of `SweetHome3DJSApplication` and an `EditorBootstrap.ts` that replaces `dev/main.js`. Two rules wait for that last step:
+`APPLICATION_SOURCES` is then empty and `alwaysStrict` turns on (P1-C). A class converted in parts keeps its unconverted members as `X.prototype.m = function` in the `.js` file,
+declared to the class by an `interface X` merge typed exactly, which shrinks with each part and is gone at the last (the part's step checks `grep -c '^interface PlanComponent'` prints 0).
+
 ## Known limits of the declarations
 
 - **The bridged exceptions are `Error`s (item 57).** `IllegalArgumentError`, `IllegalStateError`,

@@ -5,6 +5,8 @@
  * category and a search keep, which categories show their label, the lines of a piece's tooltip, where the tooltip is put in the window, where a new category goes in the
  * category selector and what a point inside a rectangle is. The decisions are those of the base FurnitureCatalogListPanel.js (`git show
  * 78d70cf7:sh3djs/src/FurnitureCatalogListPanel.js`, cited FCL:<line>).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

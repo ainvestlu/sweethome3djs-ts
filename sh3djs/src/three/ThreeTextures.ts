@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the textures of the 3D drawing, which HTMLCanvas3D.js made with WebGL calls (prepareTexture, bindTexture),
  * as Three.js textures.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

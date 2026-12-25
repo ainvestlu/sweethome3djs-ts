@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's tree table decides with no DOM (the page-code wave, plan 6, Task 10, ruling P6-B): the list of rows a tree of
  * nodes makes, which of them show, how sibling nodes are sorted, which rows are selected or expanded, and the width of each column. The decisions are those of the base toolkit.js
  * (`git show 78d70cf7:sh3djs/src/toolkit.js`, JSTreeTable: generateTableRows :2467-2600, generateRowElement :2604, getColumnsWidthByName :2774).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

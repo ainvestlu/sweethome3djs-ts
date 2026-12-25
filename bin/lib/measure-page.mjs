@@ -421,8 +421,11 @@ export default defineConfig({
   // 3. the dev router on the copy (its report collector in a private directory of the scratch), then the specs
   const reports = path.join(dir, 'reports');
   fs.mkdirSync(reports, { mode: 0o700 });
-  const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', runDir, path.join(ROOT, 'bin', 'lib', 'dev-router.php')],
-    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port), RENDER_DEV_REPORTS: reports }, stdio: 'ignore' });
+  // the backend contract's mock keeps its data in a private folder beside the docroot (bin/dev-serve: RENDER_DEV_BACKEND), with the limits dev-serve gives php
+  const backend = `${runDir}.backend`; // where the specs read it (tests/e2e/support)
+  fs.mkdirSync(backend, { mode: 0o700 });
+  const server = spawn('php', ['-d', 'post_max_size=48M', '-d', 'memory_limit=512M', '-d', 'display_errors=0', '-S', `127.0.0.1:${port}`, '-t', runDir, path.join(ROOT, 'bin', 'lib', 'dev-router.php')],
+    { cwd: runDir, env: { ...process.env, RENDER_DEV_PORT: String(port), RENDER_DEV_REPORTS: reports, RENDER_DEV_BACKEND: backend }, stdio: 'ignore' });
   let tests = '';
   try {
     await waitFor(`http://127.0.0.1:${port}/`, 15000);

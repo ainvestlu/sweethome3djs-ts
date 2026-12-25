@@ -2,6 +2,8 @@
  * Written for sweethome3djs-ts on 2026-12-14 (docs/FORK.md), after Sweet Home 3D 7.5's ResourceBundleTools.java; the two catalogue readers it serves,
  * DefaultFurnitureCatalog.js and DefaultTexturesCatalog.js, each held a copy of these methods. Upstream's header follows.
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *
  * This program is free software; you can redistribute it and/or modify

@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's texture button and texture chooser decide with no DOM (the page-code wave, plan 6, Task 11, ruling P6-B): which
  * catalogue textures a search keeps, how an item is named, where the list scrolls, what the transform fields show and mean, and which catalogue texture an image is (the recent textures are the controller's rule: ruling P6-T11-2 of docs/REFACTOR.md). The decisions are those of the base TextureChoiceComponent.js (`git show 78d70cf7:sh3djs/src/TextureChoiceComponent.js`: `createTextureListItem` :128-145,
  * `selectTexture` :368-409, `updateTextureTransform` :411-420, `initCatalogTextureSearch` :454-480, `setSelectedTexture` :326-366, `getSelectedTexture` :305-324).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

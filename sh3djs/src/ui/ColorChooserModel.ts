@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's colour button and colour chooser decide with no DOM (the page-code wave, plan 6, Task 11, ruling P6-B): how a
  * typed hexadecimal text is read, how a colour is written, and how the list of recent colours changes. The decisions are those of the base ColorButton.js
  * (`git show 78d70cf7:sh3djs/src/ColorButton.js`: the input listener of `initCustomColorEditor` :209-237, `getTileColor` :298-300, `openColorDialog` :98-127).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

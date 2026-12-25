@@ -416,6 +416,37 @@ gate of a commit or of a task: it runs once at the end of a plan, or in a task t
 
 **The floor shadow (2026-12-23, `floor-shadow.spec.ts` and `floor-shadow-window.spec.ts`, 4 tests, the last one the edge of the sunlit floor against the analytic value; helpers in `tests/e2e/support/floor-shadow.ts`).** Every visible ceiling and floor slab casts the sun's shadow and the rooms, walls and pieces of a level the view hides (an upper level while a lower one is selected) are built and cast shadow-only (`ThreeMaterials.setShadowOnly`: no colour, no depth, not pickable); glass receives shadows and casts none. The tests (Luxembourg, a 90 cm overhang at 250 cm) show the overhang's shadow on the south wall at summer noon and not at winter noon, the equinox patch through a window cut by the overhang, and the slab's shape as the floor's shadow. A closed room still lets sun through where its polygon stops short of the walls (the fixture's room is 5 cm inside the outer walls and 6.25 cm from the partition): that is the geometry, as Java builds it, not a leak. `high-dpi.spec.ts`'s recorded `built-aerial-medium.png` changes with it (ceiling and glass shade); the sun fixes of 2026-12-24 moved it again; re-recorded 2026-12-24 with the owner's approval.
 
+## The backend mock and the page code's suites (page-code wave, plan 6)
+
+**The mock.** The editor page saves, opens, locks and recovers designs through a backend contract (`docs/superpowers/specs/2026-12-12-editor-conversion-design.md`,
+section 5; `docs/REFACTOR.md`, "The page-code wave, plan 6"). `bin/lib/dev-backend.php` is a localhost mock of it, called by `bin/lib/dev-router.php` after the router's own host,
+origin and path rules: `GET /?design=<id>` (the editor page with the design's settings), `/designs` (list, make), `/designs/<id>/file` (the zip, a save with `X-Started-From`),
+`/designs/<id>/promote`, the lock and its renewal, `/resources`, `/preferences` and `/login?user=<name>` (two fixed users, `other` being the second: no real login). Its data is in
+`<run folder>.backend`, private, beside the docroot (`RENDER_DEV_BACKEND`, set by `bin/dev-serve`; the measuring tool `bin/lib/measure-page.mjs` sets it too). It is never deployed and it
+replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2e/` with their helpers in `tests/e2e/support/backend.ts`:
+
+| spec | what it proves |
+| --- | --- |
+| `backend-contract.spec.ts` | the mock answers the contract as written (the stub's fidelity half) |
+| `backend-editor.spec.ts` | save, reload, open, promote a design from the editor |
+| `backend-save-error.spec.ts` | a refused save tells why and keeps the work |
+| `backend-lock.spec.ts`, `backend-session.spec.ts` | the lock taken, renewed, lost or expired; a login that ended; the second user's read-only view |
+| `backend-recovery.spec.ts`, `backend-stale.spec.ts` | the work recovered after a crash; a newer file stored meanwhile |
+| `backend-closed-tab.spec.ts` | a hidden page keeps its unsaved work (defect 869) |
+| `backend-resource-base.spec.ts` | a design reopens when the page's resources are served from another base |
+| `backend-banner.spec.ts` | the banner's lines, and that the read-only line stays inside the 3D view and covers no control, at 1280x720 and 700x632 |
+
+**The logic and DOM halves.** A converted page file that decides something is two files: a logic half with no DOM (`*Model.ts`, `BackendSession.ts`, `RecoveryModel.ts`, ...), tested in
+`tests/unit/page/` to 100 % of lines, branches and functions against the base's behaviour (each citing the base's lines), and a DOM half (`JSDialog`, `JSPopupMenu`, `JSComboBox`,
+`ColorPickers`, `TexturePickers`, `ModelPreviewComponent`, `JSModelMaterialsSelectorDialog`, `FurnitureCatalogListPanel`, `FurnitureTablePanel`, `BackendBanner`, ...) tested on the stub
+document with the page's templates (`tests/unit/support/template-dom.mjs`, the stub plan 6 added; `Templates.test.mjs`, `Dom.test.mjs`). The pairs: `DialogModel`/`JSDialog`,
+`PopupMenuModel`/`JSPopupMenu`, `ComboBoxModel`/`JSComboBox`, `ColorChooserModel`/`ColorPickers`, `TextureChoiceModel`/`TexturePickers`, `ModelPreviewModel`/`ModelPreview`,
+`ModelMaterialsModel`/`ModelMaterialsDialog`, `CatalogListModel`/`FurnitureCatalogListPanel`, `FurnitureTableModel`/`FurnitureTablePanel`, `BackendSession`/`BackendHomeController` and
+`RecoveryModel`/`AutoRecoveryManager`. Every file of both halves is in the coverage record (341 files after plan 6).
+
+**A banner or dialog check at the smallest size.** A control the page lays over the editor (the banner, a dialog) is checked by rectangle, not by eye: `backend-banner.spec.ts` reads
+`getBoundingClientRect` of the banner and of every control it could cover, at 1280x720 and at 700x632 (the smallest size the suite uses), and clicks the time slider.
+
 ## The 3D drawing's unit suites (Three.js)
 
 `tests/unit/page/ThreeTextures.test.mjs`, `ThreeMaterials.test.mjs`, `ThreeScene.test.mjs` and `HTMLCanvas3D.test.mjs` run the four classes of the `three` project

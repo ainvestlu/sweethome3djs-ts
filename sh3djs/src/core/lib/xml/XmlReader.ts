@@ -1,6 +1,8 @@
 /*
  * Written for sweethome3djs-ts (docs/FORK.md, "The libraries wave"): the XML reader of Home.xml and COLLADA files, replacing
  * jsXmlSaxParser (Apache License 2.0), which fetched a document's external entities.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 /**
  * A non-validating, namespace-unaware SAX-style reader of XML 1.0 documents. It reads what OpenJDK's SAX parser reads, with

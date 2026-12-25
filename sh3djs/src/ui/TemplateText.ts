@@ -2,6 +2,8 @@
  * TemplateText.ts
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the place holders of the page's templates, with no DOM (the page-code wave, plan 6, Task 2, ruling P6-C).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

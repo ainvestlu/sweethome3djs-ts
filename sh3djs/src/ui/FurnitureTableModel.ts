@@ -5,6 +5,8 @@
  * shows, the kind and the text of each cell, the comparator of a sort, the tree of the furniture, the expanded groups a home stores, and which rows a change of a piece's
  * property refreshes. The decisions are those of the base FurnitureTablePanel.js (`git show 78d70cf7:sh3djs/src/FurnitureTablePanel.js`, cited FTP:<line>) and, for the text a
  * column shows, of Java's FurnitureTable (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/swing/FurnitureTable.java`, cited FT:<line>).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

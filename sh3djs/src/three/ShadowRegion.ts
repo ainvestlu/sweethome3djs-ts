@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the part of the sun's shadow map that a change of the scene reached, drawn again alone (the speed bench of the lighting
  * plan's Task 6, fix round 1: an edit at Medium drew the whole map of the 300-wall home again, 7 000 meshes; the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, section 11).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

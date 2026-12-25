@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the scene graph of scene3d.ts as Three.js objects, and the listeners that follow it, which HTMLCanvas3D.js did with
  * its prepareScene, prepareGeometry, updateChildrenTransformation, removeDisplayedItems and removeNodeListeners (HTMLCanvas3D.js at 841d2e0e, 426-925).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

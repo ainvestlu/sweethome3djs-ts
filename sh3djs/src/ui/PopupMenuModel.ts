@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's popup menus decide with no DOM (the page-code wave, plan 6, Task 9, ruling P6-B): which separators stay, which item the
  * arrow keys reach, where a menu is placed, how a shortcut is written. The decisions are those of the base toolkit.js (JSPopupMenu and its Builder).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

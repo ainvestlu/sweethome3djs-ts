@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the lighting of one home's 3D view, the real sun, moon and sky of its compass at its camera's time, its lamps and its
  * shadows (the lighting design, docs/superpowers/specs/2026-12-21-lighting-design.md, sections 5.1, 6, 7 and 8; the controller's rulings P-F5, P-F7 and P-F9 of the
  * lighting plan).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the two small decisions that the furniture catalogue list and the furniture table share (the page-code wave, plan 6, Task 14,
  * ruling P6-B): the text a missing value shows and the content a texture load takes. Cited FCL:<line> for the base's FurnitureCatalogListPanel.js and FTP:<line> for its
  * FurnitureTablePanel.js (`git show 78d70cf7:sh3djs/src/<file>`).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

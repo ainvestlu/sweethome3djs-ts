@@ -64,6 +64,8 @@ deleting anything. The mock backend has no real login: never expose it (`docs/FO
 `npm run e2e` (`bin/lib/run-e2e.mjs`) starts its own four `bin/dev-serve` on ports 8320, 8321, 8322 and 8323, which must be free (it checks them first and never
 reuses a running server); with arguments it runs one process on 8320 (`docs/TESTING.md`, "The e2e suite").
 
+**The mock replaces upstream's PHP scripts.** The harness no longer holds any PHP script of upstream's (`writeData.php`, `deleteHome.php`, `listHomes.php` and the rest were deleted in plan 6): the page saves, opens, locks and recovers designs through the backend contract, answered on localhost by the mock `bin/lib/dev-backend.php` behind the router (`docs/TESTING.md`, "The backend mock and the page code's suites"). `dev/` holds the harness page (`index.html`, `main.js`, `editor.css`, `designs.css`, `fidelity-worker.js`) and nothing that runs on a server; the mock has two fixed users and no real login, and nothing of it is ever deployed. A host that embeds the editor provides its own backend for the same contract (`docs/superpowers/specs/2026-12-12-editor-conversion-design.md`, section 5).
+
 `bin/dev-serve` copies `dist/` and `dev/` only when it starts. After `npm run build` (or an edit of `dev/`) restart it, or it keeps serving the old code; `--keep` keeps the saved homes across the restart.
 
 ## Garden models: the committed Poly Haven catalogue

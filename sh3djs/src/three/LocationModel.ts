@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the logic of the location panel of the time and season bar (sh3djs/src/three/LightingBar.ts), with no DOM: the
  * place's texts and their reading, the time zones offered and the panel's words (the lighting plan, Task 4, the owner's request T4-E).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

@@ -5,6 +5,8 @@
  * list shows, in which order and with which icon; what a material's radio buttons, colour and texture show; the material each choice makes; the colour the selected material blinks
  * with; and what a click on the list, on the preview or on the shininess slider means. The decisions are those of the base ModelMaterialsComponent.js
  * (`git show 78d70cf7:sh3djs/src/ModelMaterialsComponent.js`, cited MMC:<line>).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

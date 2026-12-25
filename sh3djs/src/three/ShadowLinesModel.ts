@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): the logic of the shadow lines of the windows (beta), with no DOM and no Three.js: the setting, the sun at the solstice
  * noons, the profile angle, the search for a line's height along a column of the glass, the share of the glass in shade and the words (the design
  * docs/superpowers/specs/2026-12-23-shadow-lines-design.md). ShadowLines draws it.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

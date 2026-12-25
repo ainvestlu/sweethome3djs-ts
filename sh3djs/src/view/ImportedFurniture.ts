@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md, the Import furniture wizard, spec docs/superpowers/specs/2026-12-22-import-wizard-design.md, section 3): the parts of the wizard
  * that need no DOM, the files chosen by the user, the rotation of the model, the size that follows it and the icon. Sweet Home 3D's wizard
  * (ImportedFurnitureWizardStepsPanel.java, FileContentManager.java, bb90e71) reads one file on disk; the page reads the files the browser gives it.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

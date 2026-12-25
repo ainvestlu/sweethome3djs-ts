@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the settings of the lighting of the home's 3D view, kept in the browser's local storage (the lighting design,
  * docs/superpowers/specs/2026-12-21-lighting-design.md, section 8; ruling L-M), and the quality level Auto starts at.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

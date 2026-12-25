@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's spinner decides with no DOM (the page-code wave, plan 6, Task 10, ruling P6-B): how a typed text is read, whether
  * the value is within its limits, how a step changes the value and how a value is written. The decisions are those of the base toolkit.js
  * (`git show 78d70cf7:sh3djs/src/toolkit.js`, JSSpinner :1479-1905: the input and blur listeners in the constructor, parseValueFromInput :1740, the buttons :1801), and for the step those of Java's <code>javax.swing.SpinnerNumberModel</code> (see <code>step</code>).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

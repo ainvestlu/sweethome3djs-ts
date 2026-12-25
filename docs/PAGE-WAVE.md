@@ -1,36 +1,29 @@
 # Page-code wave: measurements
 
-Measured at commit 2a11b82ae66d (with uncommitted changes) on 2026-12-22. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 405173df19ec (with uncommitted changes) on 2026-12-25. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
-Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`HomeZipWorker.ts`) is not measured: page coverage does not see workers.
+Chromium JS coverage (`page.coverage`, every page of the 25 tests of `smoke.spec.ts` and `baseline.spec.ts`, reloads merged) on an unminified bundle built in a scratch folder (the committed dist is not touched). A function is "reached" when V8 ran it at least once; the total is counted on the source (functions, methods, accessors and arrows). The compiled logic project (the core and the converted page files) is one row: it is not mapped to its files. The recorder's web worker (`HomeZipWorker.ts`) is not measured: page coverage does not see workers.
 
 | file | script | functions | reached by e2e | % |
 | --- | --- | --- | --- | --- |
-| `ColorButton.js` | `sweethome3d.min.js` | 25 | 0 | 0 % |
-| `compiled bridges project` | `core.min.js` | 254 | 159 | 63 % |
+| `compiled bridges project` | `core.min.js` | 254 | 158 | 62 % |
 | `compiled graphics2d project` | `graphics2d.min.js` | 58 | 43 | 74 % |
-| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5560 | 2038 | 37 % |
-| `compiled recorder project` | `recorderworker.min.js` | 212 | 88 | 42 % |
-| `compiled three project` | `sweethome3d.min.js` | 616 | 467 | 76 % |
+| `compiled logic project (core + converted page files)` | `sweethome3d.min.js` | 5722 | 2077 | 36 % |
+| `compiled recorder project` | `recorderworker.min.js` | 212 | 86 | 41 % |
+| `compiled three project` | `sweethome3d.min.js` | 771 | 488 | 63 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
-| `compiled view project` | `sweethome3d.min.js` | 636 | 350 | 55 % |
+| `compiled ui project` | `sweethome3d.min.js` | 915 | 188 | 21 % |
+| `compiled view project` | `sweethome3d.min.js` | 666 | 353 | 53 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
-| `FurnitureCatalogListPanel.js` | `sweethome3d.min.js` | 38 | 12 | 32 % |
-| `FurnitureTablePanel.js` | `sweethome3d.min.js` | 43 | 18 | 42 % |
-| `HomeComponent3D.js` | `sweethome3d.min.js` | 157 | 67 | 43 % |
-| `HomePane.js` | `sweethome3d.min.js` | 168 | 63 | 38 % |
-| `JSViewFactory.js` | `sweethome3d.min.js` | 462 | 6 | 1 % |
-| `ModelMaterialsComponent.js` | `sweethome3d.min.js` | 63 | 0 | 0 % |
-| `ModelPreviewComponent.js` | `sweethome3d.min.js` | 54 | 0 | 0 % |
+| `HomeComponent3D.js` | `sweethome3d.min.js` | 157 | 66 | 42 % |
+| `HomePane.js` | `sweethome3d.min.js` | 202 | 68 | 34 % |
+| `JSViewFactory.js` | `sweethome3d.min.js` | 552 | 6 | 1 % |
 | `PlanComponent.js` | `sweethome3d.min.js` | 307 | 163 | 53 % |
-| `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 112 | 48 | 43 % |
-| `TextureChoiceComponent.js` | `sweethome3d.min.js` | 42 | 0 | 0 % |
-| `toolkit.js` | `sweethome3d.min.js` | 179 | 49 | 27 % |
+| `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 61 | 36 | 59 % |
 
-Page files (every row but the compiled project): 426 of 1691 functions reached (25 %). With the compiled project: 3687 of 9218 (40 %); 0 reached V8 functions matched no source function (not counted).
-
+Page files (every row but the compiled project): 339 of 1279 functions reached (27 %). With the compiled project: 3848 of 10068 (38 %); 0 reached V8 functions matched no source function (not counted).
 
 ## Unit coverage and branch counts (R6)
 
@@ -38,33 +31,31 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 
 | file | lines | functions (static) | branch points (static) | c8 lines | c8 branches | c8 functions |
 | --- | --- | --- | --- | --- | --- | --- |
-| `ColorButton.js` | 378 | 25 | 40 | not run | not run | not run |
-| `ComputerFiles.ts` | 379 | 28 | 95 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendHomeRecorder.ts` | 786 | 94 | 235 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendImageEncoder.ts` | 63 | 7 | 6 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendSession.ts` | 288 | 19 | 76 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendSettings.ts` | 215 | 7 | 70 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendTexts.ts` | 286 | 9 | 24 | in the coverage record | in the coverage record | in the coverage record |
+| `ComputerFiles.ts` | 374 | 27 | 95 | in the coverage record | in the coverage record | in the coverage record |
 | `ContentDigestManager.ts` | 279 | 26 | 50 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultFurnitureCatalog.ts` | 842 | 33 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultPatternTexture.ts` | 95 | 7 | 4 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultTexturesCatalog.ts` | 206 | 11 | 28 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultUserPreferences.ts` | 121 | 9 | 8 | in the coverage record | in the coverage record | in the coverage record |
-| `DirectHomeRecorder.ts` | 491 | 46 | 114 | in the coverage record | in the coverage record | in the coverage record |
-| `FurnitureCatalogListPanel.js` | 523 | 38 | 140 | not run | not run | not run |
-| `FurnitureTablePanel.js` | 710 | 43 | 143 | 184/710 (26 %) | 4/4 (100 %) | 1/21 (5 %) |
-| `HomeComponent3D.js` | 2977 | 157 | 737 | 526/2977 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
-| `HomePane.js` | 2898 | 168 | 551 | 736/2898 (25 %) | 1/1 (100 %) | 0/86 (0 %) |
-| `JSViewFactory.js` | 5132 | 462 | 606 | not run | not run | not run |
+| `DirectHomeRecorder.ts` | 461 | 39 | 109 | in the coverage record | in the coverage record | in the coverage record |
+| `HomeComponent3D.js` | 2977 | 157 | 739 | 526/2977 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
+| `HomePane.js` | 3320 | 202 | 652 | 799/3320 (24 %) | 1/1 (100 %) | 0/93 (0 %) |
+| `JSViewFactory.js` | 5985 | 552 | 815 | not run | not run | not run |
 | `LengthUnit.ts` | 897 | 73 | 124 | in the coverage record | in the coverage record | in the coverage record |
-| `ModelMaterialsComponent.js` | 809 | 63 | 161 | not run | not run | not run |
-| `ModelPreviewComponent.js` | 859 | 54 | 166 | 225/859 (26 %) | 4/5 (80 %) | 1/30 (3 %) |
+| `MenuMode.ts` | 76 | 4 | 9 | in the coverage record | in the coverage record | in the coverage record |
 | `PlanComponent.js` | 6763 | 307 | 1783 | not run | not run | not run |
-| `RecordedUserPreferences.ts` | 1007 | 69 | 199 | in the coverage record | in the coverage record | in the coverage record |
-| `ResourceBundleTools.ts` | 114 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
+| `RecordedUserPreferences.ts` | 1266 | 87 | 257 | in the coverage record | in the coverage record | in the coverage record |
+| `ResourceBundleTools.ts` | 116 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
-| `SweetHome3DJSApplication.js` | 1237 | 112 | 222 | 632/1237 (51 %) | 67/86 (78 %) | 28/55 (51 %) |
-| `TextureChoiceComponent.js` | 531 | 42 | 54 | not run | not run | not run |
+| `SweetHome3DJSApplication.js` | 635 | 61 | 105 | 376/635 (59 %) | 35/39 (90 %) | 14/34 (41 %) |
 | `UserPreferences.ts` | 1056 | 105 | 120 | in the coverage record | in the coverage record | in the coverage record |
-| `toolkit.js` | 2455 | 179 | 465 | not run | not run | not run |
 
-Total, 25 files (19 without a c8 entry): 2109 functions and 6206 branch points (static); c8 of the files that ran: lines 2552/9425, branches 113/137 (82 %), functions 33/278 (12 %).
-
+Total, 23 files (20 without a c8 entry): 1847 functions and 5492 branch points (static); c8 of the files that ran: lines 1701/6932, branches 46/52 (88 %), functions 16/194 (8 %).
 
 ## Localised HTML (R3)
 
@@ -72,32 +63,32 @@ Total, 25 files (19 without a c8 entry): 2109 functions and 6206 branch points (
 
 | file | keys | keys with tags | tag set differs from base | tagged, absent from base | entities | tags (count) |
 | --- | --- | --- | --- | --- | --- | --- |
-| `localization.json` | 1969 | 77 | - | - | 2 | br 143, html 63, b 28, i 21, font 15, p 15, a 12, li 5, td 4, style 3, h2 2, center 2, tr 2, ul 2, span 2, h1 1, hr 1, table 1, img 1, sup 1 |
-| `localization_bg.json` | 1705 | 69 | 12 | 1 | 2 | br 128, html 55, b 23, i 18, font 15, a 12, p 10, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, table 1, img 1, sup 1 |
-| `localization_cs.json` | 1690 | 67 | 13 | 0 | 2 | br 120, html 54, b 25, i 20, font 14, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_de.json` | 1753 | 70 | 18 | 0 | 2 | br 143, html 57, b 27, i 19, font 15, a 12, p 11, td 4, li 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_el.json` | 1715 | 70 | 10 | 1 | 2 | br 140, html 57, b 26, i 20, font 15, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_en_AU.json` | 28 | 0 | 0 | 0 | 0 | none |
-| `localization_en_CA.json` | 28 | 0 | 0 | 0 | 0 | none |
-| `localization_en_US.json` | 28 | 0 | 0 | 0 | 0 | none |
-| `localization_es.json` | 1755 | 70 | 9 | 0 | 2 | br 132, html 57, b 27, i 19, font 15, a 12, p 11, td 4, li 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_fr.json` | 1774 | 76 | 5 | 0 | 3 | br 147, html 63, b 28, i 21, font 15, p 15, a 12, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_hu.json` | 1707 | 70 | 10 | 1 | 2 | br 136, html 57, b 27, i 19, font 14, a 12, p 11, td 4, li 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_it.json` | 1756 | 69 | 9 | 0 | 1 | br 136, html 55, b 27, i 21, font 14, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_ja.json` | 1751 | 61 | 28 | 0 | 2 | br 109, html 51, b 23, font 15, a 12, p 11, i 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_nl.json` | 1727 | 75 | 5 | 2 | 2 | br 144, html 60, b 28, i 21, p 15, font 14, a 12, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_pl.json` | 1710 | 69 | 15 | 1 | 2 | br 125, html 55, b 27, i 18, font 13, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, span 2, h1 1, center 1, table 1, img 1, ul 1, sup 1, ol 1 |
-| `localization_pt.json` | 1782 | 76 | 4 | 1 | 2 | br 143, html 62, b 29, i 20, font 15, p 15, a 12, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_pt_BR.json` | 1755 | 71 | 8 | 0 | 2 | br 134, html 58, b 28, i 21, font 15, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_ru.json` | 1724 | 74 | 18 | 1 | 2 | br 150, html 61, b 27, i 17, font 15, p 15, a 12, td 4, style 3, li 3, h2 2, tr 2, span 2, h1 1, center 1, table 1, img 1, sup 1, ul 1 |
-| `localization_sv.json` | 1747 | 68 | 9 | 0 | 2 | br 133, html 55, b 27, i 19, font 15, a 12, p 11, td 4, li 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_vi.json` | 1713 | 66 | 15 | 0 | 2 | br 119, html 53, b 23, i 21, font 15, a 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, table 1, img 1, sup 1 |
-| `localization_zh_CN.json` | 1744 | 68 | 30 | 0 | 2 | br 118, html 55, b 36, a 13, p 11, i 8, font 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
-| `localization_zh_TW.json` | 1759 | 68 | 33 | 0 | 2 | br 118, html 55, b 33, i 17, a 13, font 10, p 10, li 5, td 4, style 3, h2 2, tr 2, ul 2, span 2, h1 1, center 1, table 1, img 1, sup 1 |
+| `localization.json` | 1979 | 77 | - | - | 0 | br 146, html 63, b 28, i 21, font 15, p 15, a 14, li 5, td 4, style 3, h2 2, center 2, tr 2, ul 2, span 2, h1 1, hr 1, table 1, img 1 |
+| `localization_bg.json` | 1709 | 68 | 11 | 1 | 0 | br 119, html 55, b 22, i 18, font 13, p 6, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, table 1, img 1 |
+| `localization_cs.json` | 1694 | 66 | 12 | 0 | 0 | br 109, html 54, b 24, i 20, font 12, p 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_de.json` | 1759 | 70 | 17 | 0 | 0 | br 145, html 57, b 27, i 19, font 15, a 14, p 10, td 4, li 4, style 3, h2 2, center 2, tr 2, ul 2, span 2, h1 1, table 1, img 1 |
+| `localization_el.json` | 1719 | 69 | 9 | 1 | 0 | br 129, html 57, b 25, i 20, font 13, p 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_en_AU.json` | 34 | 0 | 0 | 0 | 0 | none |
+| `localization_en_CA.json` | 34 | 0 | 0 | 0 | 0 | none |
+| `localization_en_US.json` | 34 | 0 | 0 | 0 | 0 | none |
+| `localization_es.json` | 1761 | 70 | 8 | 0 | 0 | br 134, html 57, b 27, i 19, font 15, a 14, p 10, td 4, li 4, style 3, h2 2, center 2, tr 2, ul 2, span 2, h1 1, table 1, img 1 |
+| `localization_fr.json` | 1780 | 76 | 4 | 0 | 0 | br 150, html 63, b 28, i 21, font 15, p 15, a 14, li 5, td 4, style 3, h2 2, center 2, tr 2, ul 2, span 2, h1 1, table 1, img 1 |
+| `localization_hu.json` | 1711 | 69 | 9 | 1 | 0 | br 127, html 57, b 26, i 19, font 12, p 7, td 4, li 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_it.json` | 1760 | 68 | 8 | 0 | 0 | br 126, html 55, b 26, i 21, font 12, p 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_ja.json` | 1755 | 60 | 27 | 0 | 0 | br 99, html 51, b 22, font 13, p 7, i 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_nl.json` | 1731 | 74 | 4 | 2 | 0 | br 134, html 60, b 27, i 21, font 12, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_pl.json` | 1714 | 68 | 14 | 1 | 0 | br 114, html 55, b 26, i 18, font 11, p 7, li 5, td 4, style 3, h2 2, tr 2, h1 1, a 1, center 1, table 1, img 1, ul 1, ol 1 |
+| `localization_pt.json` | 1786 | 75 | 3 | 1 | 0 | br 134, html 62, b 28, i 20, font 13, p 11, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_pt_BR.json` | 1759 | 70 | 7 | 0 | 0 | br 123, html 58, b 27, i 21, font 13, p 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_ru.json` | 1728 | 73 | 17 | 1 | 0 | br 140, html 61, b 26, i 17, font 13, p 11, td 4, style 3, li 3, h2 2, tr 2, h1 1, a 1, center 1, table 1, img 1, ul 1 |
+| `localization_sv.json` | 1751 | 67 | 8 | 0 | 0 | br 123, html 55, b 26, i 19, font 13, p 7, td 4, li 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_vi.json` | 1717 | 65 | 14 | 0 | 0 | br 110, html 53, b 22, i 21, font 13, p 7, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, table 1, img 1 |
+| `localization_zh_CN.json` | 1747 | 67 | 29 | 0 | 0 | br 109, html 55, b 35, i 8, p 7, font 5, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
+| `localization_zh_TW.json` | 1762 | 67 | 32 | 0 | 0 | br 109, html 55, b 32, i 17, font 8, p 6, li 5, td 4, style 3, h2 2, tr 2, ul 2, h1 1, a 1, center 1, table 1, img 1 |
 
-All files together: br 2518, html 1083, b 519, i 347, font 266, a 230, p 227, li 89, td 76, style 57, h2 38, tr 38, span 38, ul 36, h1 19, table 19, img 19, sup 19, center 18, hr 1, ol 1.
+All files together: br 2380, html 1083, b 504, i 347, font 236, p 165, li 89, td 76, a 71, style 57, h2 38, tr 38, ul 36, center 21, h1 19, table 19, img 19, span 8, hr 1, ol 1.
 
-Tag set of the base file: a, b, br, center, font, h1, h2, hr, html, i, img, li, p, span, style, sup, table, td, tr, ul. Attributes in the base file: font (face, size); h1 (class); p (class); a (href, target); style (type); h2 (class); hr (width); td (align, rowspan, valign); img (src); span (class, style).
+Tag set of the base file: a, b, br, center, font, h1, h2, hr, html, i, img, li, p, span, style, table, td, tr, ul. Attributes in the base file: font (face, size); h1 (class); p (class); a (href, target); style (type); h2 (class); hr (width); td (align, rowspan, valign); img (src); span (class).
 
 Keys of `localization.json` holding tags, with the tag counts of each:
 
@@ -166,7 +157,7 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `BackgroundImageWizardStepsPanel.scaleLabel.text` | html 1, br 3 |
 | `PhotosPanel.confirmOverwrite.message` | html 1, br 2 |
 | `HomePane.CREATE_ROOMS.tipMessage` | html 1, style 1, p 1, ul 1, li 2, br 4, i 2, b 1 |
-| `HomePane.about.message` | font 2, center 1, span 2, sup 1, br 9, b 1, p 3, a 11 |
+| `HomePane.about.message` | font 2, center 1, span 2, br 12, b 1, p 3, a 13 |
 | `VideoPanel.quality2DescriptionLabel.text` | br 3 |
 | `HomeController.checkUpdatesIOError` | html 1, br 2, font 1 |
 | `PhotoSizeAndQualityPanel.quality3DescriptionLabel.text` | br 2 |
@@ -185,12 +176,8 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 
 | file | placeholders | distinct keys | keys whose base value holds tags | keys absent from the base file |
 | --- | --- | --- | --- | --- |
-| `dev/index.html` | 172 | 172 | 4 | 0 |
-| `sh3djs/src/HomePane.js` | 6 | 5 | 1 | 0 |
-| `sh3djs/src/JSViewFactory.js` | 41 | 41 | 3 | 0 |
-| `sh3djs/src/ModelMaterialsComponent.js` | 11 | 11 | 0 | 0 |
-| `sh3djs/src/SweetHome3DJSApplication.js` | 2 | 2 | 0 | 0 |
-| `sh3djs/src/TextureChoiceComponent.js` | 7 | 7 | 0 | 0 |
-| `sh3djs/src/toolkit.js` | 5 | 4 | 0 | 0 |
+| `dev/index.html` | 234 | 233 | 12 | 0 |
+| `sh3djs/src/HomePane.js` | 2 | 1 | 0 | 0 |
+| `sh3djs/src/JSViewFactory.js` | 22 | 22 | 0 | 0 |
 
-Total: 244 placeholders, 242 distinct keys, 8 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `HomePane.confirmDeleteCameras.message`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
+Total: 258 placeholders, 256 distinct keys, 12 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text`, `ImportedFurnitureWizardStepsPanel.orientationLabel.text`, `ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text`, `ImportedFurnitureWizardStepsPanel.attributesLabel.text`, `ImportedFurnitureWizardStepsPanel.iconLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.

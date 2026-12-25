@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's combo box decides with no DOM (the page-code wave, plan 6, Task 9, ruling P6-B): when two values are the same and
  * which value a requested one becomes. The decisions are those of the base toolkit.js (JSComboBox.areValuesEqual and setSelectedItem).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): the plants the 3D view draws around a home (the vegetation design,
  * docs/superpowers/specs/2026-12-22-vegetation-design.md, sections 4.1 and 5; the controller's rulings V7 to V11, V19 and V21 of the vegetation plan).
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**

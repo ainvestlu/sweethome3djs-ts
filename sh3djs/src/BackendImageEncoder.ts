@@ -4,6 +4,8 @@
  * Written for sweethome3djs-ts (2026-12-25, docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md, no Java original): the browser's half of the backend recorder, kept
  * out of BackendHomeRecorder.ts so that file holds no DOM. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com> (the texture wizard's choice of PNG or JPEG).
  *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
+ *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or

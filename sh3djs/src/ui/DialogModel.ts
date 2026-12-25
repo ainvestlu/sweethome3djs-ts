@@ -3,6 +3,8 @@
  *
  * Written for sweethome3djs-ts (docs/FORK.md): what the page's dialogs decide with no DOM, their keys and their stacking order (the page-code wave, plan 6, Task 3, ruling P6-B).
  * The decisions are those of the base toolkit.js: the document's Enter handler (the toolkit's global initializations) and <code>JSDialog.getTopMostDialog</code>.
+ *
+ * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
  */
 
 /**
