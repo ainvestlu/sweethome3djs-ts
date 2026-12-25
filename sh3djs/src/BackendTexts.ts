@@ -34,9 +34,13 @@ namespace BackendTexts {
         readOnlyFrozen: string;
         /** The banner of a design another user is editing: <code>{holder}</code> and <code>{since}</code>. */
         readOnlyLock: string;
+        /** The same when the host did not name the holder. */
+        readOnlyLockUnknown: string;
         /** The dialog of a lock another user took while this page was open: <code>{holder}</code> and <code>{since}</code>. */
         lockLostTitle: string;
         lockLostMessage: string;
+        /** The same when the host did not name the holder. */
+        lockLostUnknown: string;
         /** The dialog of a login that ended: the work is kept and the user logs in again. */
         sessionEndedTitle: string;
         sessionEndedMessage: string;
@@ -64,7 +68,8 @@ namespace BackendTexts {
         renewalFailed: string;
         /** The question of unsaved work found in this browser for this design: its <code>{time}</code>; and what is added when it started from an older file than the stored one. */
         recoverTitle: string;
-        recoverQuestion: string;
+        /** What the note of the recovery question says of the time the work was kept ({time}). */
+        recoverTime: string;
         recoverOlder: string;
         recoverYes: string;
         recoverNo: string;
@@ -77,8 +82,10 @@ namespace BackendTexts {
             readOnlyRights: "You can look at this design but not change it: you do not have the right to save it.",
             readOnlyFrozen: "This design is frozen: you can look at it but not save it.",
             readOnlyLock: "{holder} has been editing this design since {since}. You can look at it but not save it.",
+            readOnlyLockUnknown: "Another user is editing this design. You can look at it but not save it.",
             lockLostTitle: "Design taken over",
             lockLostMessage: "{holder} is now editing this design (since {since}). Your changes are kept in this page but cannot be saved here: save them to your computer.",
+            lockLostUnknown: "Another user is now editing this design. Your changes are kept in this page but cannot be saved here: save them to your computer.",
             sessionEndedTitle: "Session ended",
             sessionEndedMessage: "Your login has ended. Your changes are kept in this browser: log in again to save them.",
             loginButton: "Log in",
@@ -99,7 +106,7 @@ namespace BackendTexts {
             renewalNoAnswer: "The server did not answer: your editing lock may expire. Your changes are kept in this page.",
             renewalFailed: "The server could not renew your editing lock (error {status}): it may expire. Your changes are kept in this page.",
             recoverTitle: "Unsaved work found",
-            recoverQuestion: "Unsaved work on this design from {time} was found in this browser. Recover it?",
+            recoverTime: "The work was kept in this browser on {time}.",
             recoverOlder: "It started from an older version of this design: a newer one has been saved since, so saving it will ask what to do.",
             recoverYes: "Recover",
             recoverNo: "Discard",
@@ -109,8 +116,10 @@ namespace BackendTexts {
             readOnlyRights: "Vous pouvez consulter ce projet mais pas le modifier\u00a0: vous n’avez pas le droit de l’enregistrer.",
             readOnlyFrozen: "Ce projet est gelé\u00a0: vous pouvez le consulter mais pas l’enregistrer.",
             readOnlyLock: "{holder} modifie ce projet depuis {since}. Vous pouvez le consulter mais pas l’enregistrer.",
+            readOnlyLockUnknown: "Un autre utilisateur modifie ce projet. Vous pouvez le consulter mais pas l’enregistrer.",
             lockLostTitle: "Projet repris par un autre",
             lockLostMessage: "{holder} modifie maintenant ce projet (depuis {since}). Vos modifications restent dans cette page mais ne peuvent pas être enregistrées ici\u00a0: enregistrez-les sur votre ordinateur.",
+            lockLostUnknown: "Un autre utilisateur modifie maintenant ce projet. Vos modifications restent dans cette page mais ne peuvent pas être enregistrées ici\u00a0: enregistrez-les sur votre ordinateur.",
             sessionEndedTitle: "Session terminée",
             sessionEndedMessage: "Votre connexion a pris fin. Vos modifications sont gardées dans ce navigateur\u00a0: reconnectez-vous pour les enregistrer.",
             loginButton: "Se connecter",
@@ -131,7 +140,7 @@ namespace BackendTexts {
             renewalNoAnswer: "Le serveur n’a pas répondu\u00a0: votre verrou de modification peut expirer. Vos modifications restent dans cette page.",
             renewalFailed: "Le serveur n’a pas pu renouveler votre verrou de modification (erreur {status})\u00a0: il peut expirer. Vos modifications restent dans cette page.",
             recoverTitle: "Travail non enregistré retrouvé",
-            recoverQuestion: "Un travail non enregistré sur ce projet, du {time}, a été retrouvé dans ce navigateur. Le récupérer\u00a0?",
+            recoverTime: "Le travail a été gardé dans ce navigateur le {time}.",
             recoverOlder: "Il part d’une version plus ancienne de ce projet\u00a0: une plus récente a été enregistrée depuis, l’enregistrer demandera quoi faire.",
             recoverYes: "Récupérer",
             recoverNo: "Abandonner",
@@ -141,8 +150,10 @@ namespace BackendTexts {
             readOnlyRights: "Puede ver este diseño pero no modificarlo: no tiene derecho a guardarlo.",
             readOnlyFrozen: "Este diseño está congelado: puede verlo pero no guardarlo.",
             readOnlyLock: "{holder} edita este diseño desde {since}. Puede verlo pero no guardarlo.",
+            readOnlyLockUnknown: "Otro usuario edita este diseño. Puede verlo pero no guardarlo.",
             lockLostTitle: "Diseño tomado por otra persona",
             lockLostMessage: "{holder} edita ahora este diseño (desde {since}). Sus cambios se conservan en esta página pero no se pueden guardar aquí: guárdelos en su ordenador.",
+            lockLostUnknown: "Otro usuario edita ahora este diseño. Sus cambios se conservan en esta página pero no se pueden guardar aquí: guárdelos en su ordenador.",
             sessionEndedTitle: "Sesión terminada",
             sessionEndedMessage: "Su sesión ha terminado. Sus cambios se conservan en este navegador: vuelva a iniciar sesión para guardarlos.",
             loginButton: "Iniciar sesión",
@@ -163,7 +174,7 @@ namespace BackendTexts {
             renewalNoAnswer: "El servidor no respondió: su bloqueo de edición puede caducar. Sus cambios se conservan en esta página.",
             renewalFailed: "El servidor no pudo renovar su bloqueo de edición (error {status}): puede caducar. Sus cambios se conservan en esta página.",
             recoverTitle: "Trabajo sin guardar encontrado",
-            recoverQuestion: "Se encontró en este navegador trabajo sin guardar de este diseño, del {time}. ¿Recuperarlo?",
+            recoverTime: "El trabajo se conservó en este navegador el {time}.",
             recoverOlder: "Parte de una versión más antigua de este diseño: desde entonces se guardó una más reciente, así que al guardarlo se preguntará qué hacer.",
             recoverYes: "Recuperar",
             recoverNo: "Descartar",
@@ -173,8 +184,10 @@ namespace BackendTexts {
             readOnlyRights: "Sie können diesen Entwurf ansehen, aber nicht ändern: Sie haben kein Recht, ihn zu speichern.",
             readOnlyFrozen: "Dieser Entwurf ist eingefroren: Sie können ihn ansehen, aber nicht speichern.",
             readOnlyLock: "{holder} bearbeitet diesen Entwurf seit {since}. Sie können ihn ansehen, aber nicht speichern.",
+            readOnlyLockUnknown: "Ein anderer Benutzer bearbeitet diesen Entwurf. Sie können ihn ansehen, aber nicht speichern.",
             lockLostTitle: "Entwurf übernommen",
             lockLostMessage: "{holder} bearbeitet diesen Entwurf jetzt (seit {since}). Ihre Änderungen bleiben auf dieser Seite, können hier aber nicht gespeichert werden: speichern Sie sie auf Ihrem Computer.",
+            lockLostUnknown: "Ein anderer Benutzer bearbeitet diesen Entwurf jetzt. Ihre Änderungen bleiben auf dieser Seite, können hier aber nicht gespeichert werden: speichern Sie sie auf Ihrem Computer.",
             sessionEndedTitle: "Sitzung beendet",
             sessionEndedMessage: "Ihre Anmeldung ist abgelaufen. Ihre Änderungen bleiben in diesem Browser erhalten: melden Sie sich erneut an, um sie zu speichern.",
             loginButton: "Anmelden",
@@ -195,7 +208,7 @@ namespace BackendTexts {
             renewalNoAnswer: "Der Server hat nicht geantwortet: Ihre Bearbeitungssperre kann ablaufen. Ihre Änderungen bleiben auf dieser Seite.",
             renewalFailed: "Der Server konnte Ihre Bearbeitungssperre nicht erneuern (Fehler {status}): sie kann ablaufen. Ihre Änderungen bleiben auf dieser Seite.",
             recoverTitle: "Nicht gespeicherte Arbeit gefunden",
-            recoverQuestion: "In diesem Browser wurde nicht gespeicherte Arbeit an diesem Entwurf vom {time} gefunden. Wiederherstellen?",
+            recoverTime: "Die Arbeit wurde am {time} in diesem Browser behalten.",
             recoverOlder: "Sie geht von einer älteren Version dieses Entwurfs aus: seitdem wurde eine neuere gespeichert, beim Speichern wird daher nachgefragt.",
             recoverYes: "Wiederherstellen",
             recoverNo: "Verwerfen",
@@ -236,6 +249,9 @@ namespace BackendTexts {
         } else if (readOnly.reason === "frozen") {
             return texts.readOnlyFrozen;
         }
+        if (readOnly.holder == null || readOnly.holder.length === 0) {
+            return texts.readOnlyLockUnknown;
+        }
         return format(texts.readOnlyLock, holderAndSince(readOnly.holder, readOnly.since));
     }
 
@@ -243,6 +259,9 @@ namespace BackendTexts {
     export function conflictText(texts: Texts, error: "lock" | "stale", holder: string | null, since: string | null): {title: string, message: string} {
         if (error === "stale") {
             return {title: texts.staleTitle, message: texts.staleMessage};
+        }
+        if (holder == null || holder.length === 0) {
+            return {title: texts.lockLostTitle, message: texts.lockLostUnknown};
         }
         return {title: texts.lockLostTitle, message: format(texts.lockLostMessage, holderAndSince(holder, since))};
     }
@@ -252,9 +271,9 @@ namespace BackendTexts {
         return status === 0 ? texts.renewalNoAnswer : format(texts.renewalFailed, {status: String(status)});
     }
 
-    /** The places a lock holder fills: the name (empty when the host gave none) and the time. */
-    function holderAndSince(holder: string | null, since: string | null): {[name: string]: string} {
-        return {holder: holder == null ? "" : holder, since: since == null ? "" : formatTime(since)};
+    /** The places a named lock holder fills: the name and the time (empty when the host gave none). */
+    function holderAndSince(holder: string, since: string | null): {[name: string]: string} {
+        return {holder, since: since == null ? "" : formatTime(since)};
     }
 
     /** Returns <code>text</code> with each <code>{name}</code> replaced by <code>values[name]</code> (a place with no value stays as it is). */

@@ -30,6 +30,8 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
     private readonly preferences: UserPreferences;
     private readonly template: HTMLTemplateElement;
     private readonly navigator: BackendHomeController.Navigator;
+    /** Whether a log-in dialog is open: a second report of the ended login (a save answered 401, then a renewal) does not stack another one. */
+    private sessionEndedOpen: boolean = false;
 
     /**
      * @param template the page's <code>backend-notice-template</code>
@@ -63,8 +65,14 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
      * (<code>saveToComputer</code>) stays: the work is never lost by leaving.
      */
     public showSessionEnded(loginUrl: string, keep: (done: (kept: boolean) => void) => void, saveToComputer: () => void): void {
+        if (this.sessionEndedOpen) {
+            return;
+        }
+        this.sessionEndedOpen = true;
         const texts = this.texts();
-        const dialog = this.notice(texts.sessionEndedTitle, texts.sessionEndedMessage, "");
+        const dialog = this.notice(texts.sessionEndedTitle, texts.sessionEndedMessage, "", {disposer: (): void => {
+            this.sessionEndedOpen = false;
+        }});
         this.relabelClose(dialog, texts.keepEditing);
         const login = this.addButton(dialog, texts.loginButton, (): void => this.navigator.go(loginUrl));
         login.disabled = true;

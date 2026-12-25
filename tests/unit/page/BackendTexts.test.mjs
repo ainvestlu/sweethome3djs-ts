@@ -63,13 +63,14 @@ test('Task 8: formatTime shows a number of milliseconds or an ISO 8601 text as Y
   assert.equal(BackendTexts.formatTime('<b>x</b>'), '<b>x</b>');
 });
 
-test('Task 8: the banner of a read-only design names the reason, and for a lock the holder and the time (an unnamed holder leaves its place empty)', () => {
+test('Task 8: the banner of a read-only design names the reason, and for a lock the holder and the time (an unnamed holder reads "Another user")', () => {
   const texts = BackendTexts.get('en');
   const since = new Date(2026, 11, 4, 10, 30).toISOString();
   assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'rights', holder: null, since: null }), texts.readOnlyRights);
   assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'frozen', holder: null, since: null }), texts.readOnlyFrozen);
   assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'lock', holder: 'other', since }), 'other has been editing this design since 2026-12-04 10:30. You can look at it but not save it.');
-  assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'lock', holder: null, since: null }), ' has been editing this design since . You can look at it but not save it.');
+  assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'lock', holder: null, since: null }), 'Another user is editing this design. You can look at it but not save it.');
+  assert.equal(BackendTexts.readOnlyLine(texts, { reason: 'lock', holder: '', since }), texts.readOnlyLockUnknown);
   // a holder's name is text: it is put in as it is
   assert.match(BackendTexts.readOnlyLine(texts, { reason: 'lock', holder: '<img src=x onerror=alert(1)>', since }), /^<img src=x onerror=alert\(1\)> has been/);
 });
@@ -81,7 +82,8 @@ test('Task 8: a conflict is a lock another user took or a newer stored file; a f
   const lock = BackendTexts.conflictText(texts, 'lock', 'other', since);
   assert.equal(lock.title, texts.lockLostTitle);
   assert.match(lock.message, /^other is now editing this design \(since 2026-12-04 10:30\)\./);
-  assert.match(BackendTexts.conflictText(texts, 'lock', null, null).message, /^ is now editing this design \(since \)\./);
+  assert.match(BackendTexts.conflictText(texts, 'lock', null, null).message, /^Another user is now editing this design\. Your changes/);
+  assert.doesNotMatch(BackendTexts.conflictText(texts, 'lock', '', '2026-12-04T10:00:00Z').message, /since/);
   assert.equal(BackendTexts.renewalLine(texts, 0), texts.renewalNoAnswer);
   assert.match(BackendTexts.renewalLine(texts, 502), /\(error 502\)/);
 });

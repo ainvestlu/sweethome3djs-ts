@@ -21,6 +21,7 @@ const consoleLines = [];
 const page = loadCore({
   application: ['HomePane.js', 'FurnitureTablePanel.js', 'SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'],
   prepare: (context) => {
+    context.URL = URL;
     context.console = { log: (...parts) => consoleLines.push(parts.join(' ')) };
     context.setInterval = (task, delay) => intervals.push({ task, delay });
     context.clearInterval = (id) => cleared.push(id);
@@ -330,8 +331,8 @@ test('Task 8: a design\'s work in the store is read and offered with its time, a
   assert.equal(dialogs.asks.length, 1);
   const ask = dialogs.asks[0];
   assert.equal(ask.title, 'Unsaved work found');
-  assert.equal(ask.message, 'Unsaved work on this design from 2026-12-25 09:05 was found in this browser. Recover it?');
-  assert.match(ask.note, /older version of this design/);
+  assert.equal(ask.message, 'SweetHome3DJSApplication.confirmRecoverHome', 'the base page\'s localized question');
+  assert.equal(ask.note, 'The work was kept in this browser on 2026-12-25 09:05. It started from an older version of this design: a newer one has been saved since, so saving it will ask what to do.');
   assert.equal([ask.yes, ask.no].join('/'), 'Recover/Discard');
   assert.equal(application.getHomes()[0], opened, 'nothing changes before the answer');
   ask.answer(true);
@@ -345,14 +346,14 @@ test('Task 8: a design\'s work in the store is read and offered with its time, a
   assert.equal(recovered.getProperty(RecoveryModel.SAVED_AT), null);
 });
 
-test('Task 8: work that started from the stored file has no note; with no time kept the base question is asked; Discard deletes the record, follows the home and keeps its file', async () => {
+test('Task 8: work that started from the stored file has no note; with no time kept there is no time in the note; Discard deletes the record, follows the home and keeps its file', async () => {
   const same = backendApplication({ currentFile: 5 });
   same.recorder.records.add('design-3');
   same.recorder.homes = new Map([['design-3', storedHome(page, 'Casa 3', { [RecoveryModel.STARTED_FROM]: '5' })]]);
   addModifiedHome(same.application);
   await settle();
-  assert.equal(same.dialogs.asks[0].note, '');
-  assert.equal(same.dialogs.asks[0].message, 'SweetHome3DJSApplication.confirmRecoverHome', 'no time was kept: the localized question of the base page');
+  assert.equal(same.dialogs.asks[0].note, '', 'no time was kept and no older file: no note');
+  assert.equal(same.dialogs.asks[0].message, 'SweetHome3DJSApplication.confirmRecoverHome');
   same.dialogs.asks[0].answer(false);
   await settle();
   assert.ok(same.recorder.log.includes('delete design-3'), same.recorder.log.join(' | '));
@@ -604,4 +605,93 @@ test('the store is not emptied while the application\'s other homes still have a
   manager.recoveredKeys.push('kept');
   manager.forgetKey(null);
   assert.deepEqual([...manager.recoveredKeys], ['kept']);
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The page's own wiring (SweetHome3DJSApplication.js): the session's listener and the manager's backend options, run on a HomeApplication that borrows the page's prototype methods
+
+const proto = page.SweetHome3DJSApplication.prototype;
+const SETTINGS_BLOCK = {
+  designId: 5, designName: 'My design', csrfToken: 'tok', currentFile: 4, readOnly: null, canCreate: true,
+  urls: { file: '/designs/5/file', lock: '/designs/5/lock', lockRelease: '/designs/5/lock/release', resources: '/resources', preferences: '/preferences', list: '/designs', login: '/login', promote: '/designs/5/promote' },
+};
+
+/** A banner that records what it is told. */
+function bannerDouble() {
+  const told = [];
+  const record = (name) => (...args) => told.push([name, ...args]);
+  return { told, lockLost: record('lockLost'), sessionEnded: record('sessionEnded'), newerFile: record('newerFile'), renewalFailed: record('renewalFailed'), renewed: record('renewed'), recovered: record('recovered'), showReadOnly: record('showReadOnly') };
+}
+
+/** An application with the page's getBackend, a banner double, and one open home whose controller records reportSessionEnded. */
+function pageApplication() {
+  const application = new page.HomeApplication();
+  const banner = bannerDouble();
+  const reported = [];
+  const home = new page.Home();
+  application.configuration = { backend: page.BackendSettings.read(SETTINGS_BLOCK, 'https://editor.test/') };
+  application.getBanner = () => banner;
+  application.getHomeController = (given) => ({ reportSessionEnded: () => reported.push(given) });
+  application.addHome(home);
+  application.getBackend = proto.getBackend;
+  return { application, banner, reported, home, backend: proto.getBackend.call(application) };
+}
+
+test('Task 8: the page\'s session listener tells the banner a lost lock, a failed renewal, an answered one and a newer file, and for an ended login tells the banner and the first home\'s controller', () => {
+  const { banner, reported, home, backend } = pageApplication();
+  const listener = backend.session.listener;
+  listener.lockLost('Ana', '2026-12-25T09:05:00Z');
+  listener.renewalFailed(500);
+  listener.renewed();
+  listener.newerFile(9);
+  assert.deepEqual(banner.told, [['lockLost', 'Ana', '2026-12-25T09:05:00Z'], ['renewalFailed', 500], ['renewed'], ['newerFile', 9]]);
+  listener.sessionEnded();
+  assert.deepEqual(banner.told.at(-1), ['sessionEnded']);
+  assert.deepEqual(reported, [home]);
+  assert.equal(backend.recorder.getCurrentFile(), 4, 'the recorder starts from the file the design was opened with');
+});
+
+test('Task 8: an ended login with no home open still tells the banner', () => {
+  const { application, banner, reported, home, backend } = pageApplication();
+  application.deleteHome(home);
+  backend.session.listener.sessionEnded();
+  assert.deepEqual(banner.told, [['sessionEnded']]);
+  assert.deepEqual(reported, []);
+});
+
+test('Task 8: the manager the page makes for a design keeps its work under the design\'s key, saves from the recorder\'s file, and tells the banner what was recovered (older work adds the newer-file line)', () => {
+  const { application, banner } = pageApplication();
+  const preferences = newApplication().preferences;
+  application.getUserPreferences = () => preferences;
+  const dialogs = dialogsDouble();
+  application.getDialogs = () => dialogs;
+  application.configuration.silentAutoRecovery = true;
+  application.configuration.autoRecoveryDatabase = 'Copies';
+  application.configuration.autoRecoveryObjectstore = 'Records';
+  const manager = proto.createAutoRecoveryManager.call(application);
+  assert.equal(manager.keys.keyOf('whatever'), 'design-5');
+  assert.equal(manager.files, application.getBackend().recorder);
+  assert.equal(manager.dialogs, dialogs);
+  assert.equal(manager.silent, true);
+  assert.equal(manager.databaseUrlBase, 'indexeddb://Copies/Records');
+  manager.recovered(false, 4);
+  manager.recovered(true, 7);
+  assert.deepEqual(banner.told, [['recovered'], ['recovered'], ['newerFile', 7]]);
+  manager.stopTimer();
+});
+
+test('Task 8: without a backend the manager the page makes keeps a home under its name and has no file to follow', () => {
+  const application = new page.HomeApplication();
+  application.getBackend = () => null;
+  application.configuration = {};
+  const preferences = newApplication().preferences;
+  application.getUserPreferences = () => preferences;
+  application.getDialogs = () => dialogsDouble();
+  const manager = proto.createAutoRecoveryManager.call(application);
+  assert.equal(manager.keys.keyOf('Casa'), 'Casa');
+  assert.equal(manager.files, undefined);
+  assert.equal(manager.recovered, undefined);
+  assert.equal(manager.silent, false);
+  assert.equal(manager.databaseUrlBase, 'indexeddb://SweetHome3DJS/Recovery');
+  manager.stopTimer();
 });

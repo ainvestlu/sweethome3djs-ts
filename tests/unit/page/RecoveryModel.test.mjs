@@ -16,7 +16,8 @@ test('the work of a design is kept under design-<id>, whatever the design is cal
   assert.equal(keys.keyOf('another name'), 'design-7');
 });
 
-test('the recovery of another design is not offered: a record is the design\'s own only when its key is exactly design-<id> (design-3 is not design-30)', () => {
+// a record is the design's own only when its key is exactly design-<id> (design-3 is not design-30)
+test('the recovery of another design is not offered', () => {
   const keys = RecoveryModel.designKeys(3);
   assert.equal(keys.same('design-3', 'design-3'), true);
   assert.equal(keys.same('design-3', 'design-30'), false);
@@ -27,7 +28,8 @@ test('the recovery of another design is not offered: a record is the design\'s o
   assert.equal(RecoveryModel.find([], keys, 'Casa'), null);
 });
 
-test('a recovered home keeps the file it started from: the property says its id, none for a design with no file, and a value that names no file reads as none', () => {
+// the property says the file's id, none for a design with no file, and a value that names no file reads as none
+test('a recovered home keeps the file it started from', () => {
   assert.equal(RecoveryModel.STARTED_FROM, 'sweethome3djs-ts.backend.startedFrom');
   assert.equal(RecoveryModel.startedFromValue(12), '12');
   assert.equal(RecoveryModel.startedFromValue(null), 'none');
@@ -50,7 +52,8 @@ test('the time the work was kept is a property that reads back as the same numbe
   }
 });
 
-test('an older recovery than the stored file is offered with its time: older when the design has a file and the work started from none or from an earlier one', () => {
+// older when the design has a file and the work started from none or from an earlier one
+test('an older recovery than the stored file is offered with its time', () => {
   const time = new Date(2026, 11, 25, 9, 5).getTime();
   assert.deepEqual({ ...RecoveryModel.offer(3, 5, time) }, { time: '2026-12-25 09:05', older: true });
   assert.deepEqual({ ...RecoveryModel.offer(null, 5, time) }, { time: '2026-12-25 09:05', older: true });

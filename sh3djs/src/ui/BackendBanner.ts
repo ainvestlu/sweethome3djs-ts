@@ -2,9 +2,9 @@
  * BackendBanner.ts
  *
  * Written for sweethome3djs-ts (2026-12-25, docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md, Task 8, no Java original): the banner a design opened from a backend shows at the
- * top of the page: why it is read-only, that its lock was taken by someone else or may lapse, that a newer file was stored, that the login ended, that unsaved work was recovered
- * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5; ruling P6-J). It is the <code>BackendSessionListener</code> of the page: a lost or failed lock is
- * told as it happens, before the next save. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com> (the code it extends).
+ * bottom of the page: why it is read-only, that its lock was taken by someone else or may lapse, that a newer file was stored, that the login ended, that unsaved work was recovered
+ * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5; ruling P6-J). The page's session listener (a composite in SweetHome3DJSApplication.js, which also opens the log-in dialog) forwards to it, with the methods of
+ * <code>BackendSessionListener</code>: a lost or failed lock is told as it happens, before the next save. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com> (the code it extends).
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

@@ -4300,12 +4300,16 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
   - *The key and what a recovered home keeps.* A design's work is stored under `design-<id>` whatever the home is called (a rename leaves the record alone); without a backend the key is the home's name, as before (defects 850 and 851 keep their tests). The file the
     work started from and the time are written as the home properties `sweethome3djs-ts.backend.startedFrom` and `...savedAt` on the **copy** written to the store only, and taken off the home when it is read back, so a live home and a saved design never carry them.
     A recovered home sets `BackendHomeRecorder.setCurrentFile(startedFrom)`, so its first save names that file in `X-Started-From` and a newer stored file answers 409 `stale` (the dialog, with the work kept). The manager's field is `recoveredKeys` (was `recoveredHomeNames`).
-  - *Failure paths keep the work.* Every failure leaves the home modified and offers Save to computer (the conflict dialog, the login dialog, and the banner lines).
+  - *Failure paths keep the work.* Every failure leaves the home modified. The conflict and log-in dialogs offer Save to computer; the banner lines do not have a button (only the lock-lost line's text says to save to the computer).
   - *`DirectHomeRecorder.writeHome` (deferred from Task 7).* An abort that comes while the resources are being written to IndexedDB no longer stores the home or tells an error afterwards: the last write's callback checks the abort, and the requests the abort cancels are not told. Its unit test sweeps the abort across every step.
-  - *Not done: a stale-recovery e2e.* The mock has no hook to give a design a second file, so "work that started from an older file" is covered by the unit tests (`AutoRecoveryManager.test.mjs`, `RecoveryModel.test.mjs`) and the e2e checks the 401 path and the `X-Started-From` of the first save after Recover.
-  - *Specs.* `backend-session.spec.ts` (lock taken, second user read-only, 409 dialog), `backend-lock.spec.ts` (no input no ping, one input one ping with Playwright's clock, release on close) and `backend-recovery.spec.ts`, each under 20 s, with `SPEC_SECONDS` entries.
-    The brief's five session cases are split over two files to stay under 20 s each.
-
+  - *Specs.* `backend-session.spec.ts` (lock taken, second user read-only, 409 dialog), `backend-lock.spec.ts` (no input no ping, one input one ping with Playwright's clock, release on close), `backend-banner.spec.ts` (the lock POST answered 500, 409 and 401 by `page.route`: the banner and the dialog),
+    `backend-recovery.spec.ts` (an ended login keeps the work, Recover after the login) and `backend-stale.spec.ts` (a second context logged in as the same user saves a newer file; the question says the work is older; the first save after Recover is refused 409 `stale`).
+    The mock needs no hook for it: the same user may save while holding the lock. Checked that it can fail: with `files.setCurrentFile(stored)` instead of `setCurrentFile(startedFrom)` it fails (the save goes through). Each spec is under 20 s; the brief's session cases are split over two files for that.
+  - *Save to computer is a `.sh3d`.* The brief says `.sh3x`; the computer-file actions write `<design>.sh3d`, and the e2e asserts that exact name.
+  - *The recovery question is the base page's localized one* (`confirmRecoverHome`, P6-D: the texts are the same localized strings); what the backend adds (the time the work was kept, and that it started from an older file) is the note, in `BackendTexts` (en, fr, es, de).
+  - *One log-in dialog.* `BackendDialogs.showSessionEnded` does nothing while its dialog is open, so a save answered 401 and then a renewal answered 401 do not stack two (and keep the work once).
+  - *An unnamed lock holder* (a 409 or a read-only lock whose body has no holder) reads "Another user ...", with no empty "(since )".
+  - *Coverage.* `RecoveryModel`, `BackendBanner` and `BackendDialogs` are at 100%; `AutoRecoveryManager.ts` is at 106 of 108 branches, the two being tsc's own ES5 output (P6-B).
 
 ### The survey (measured at 78d70cf7)
 

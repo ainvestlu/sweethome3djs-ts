@@ -104,8 +104,8 @@
       "total": 213
     },
     "branches": {
-      "covered": 80,
-      "total": 80
+      "covered": 79,
+      "total": 79
     },
     "functions": {
       "covered": 7,
@@ -133,12 +133,12 @@
   },
   "sh3djs/src/BackendTexts.ts": {
     "lines": {
-      "covered": 265,
-      "total": 265
+      "covered": 284,
+      "total": 284
     },
     "branches": {
-      "covered": 30,
-      "total": 30
+      "covered": 36,
+      "total": 36
     },
     "functions": {
       "covered": 8,
@@ -9340,8 +9340,8 @@
   },
   "sh3djs/src/ui/AutoRecoveryManager.ts": {
     "lines": {
-      "covered": 537,
-      "total": 537
+      "covered": 544,
+      "total": 544
     },
     "branches": {
       "covered": 106,
@@ -9406,16 +9406,16 @@
   },
   "sh3djs/src/ui/BackendDialogs.ts": {
     "lines": {
-      "covered": 169,
-      "total": 169
+      "covered": 177,
+      "total": 177
     },
     "branches": {
-      "covered": 24,
-      "total": 24
+      "covered": 27,
+      "total": 27
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

@@ -1,6 +1,6 @@
-// The DOM the page's template components read, over the 'template' stub of browser-stubs.mjs: classList, querySelector(All), parentElement, listeners (dispatch, click), focus, style
-// and contains (the same additions as tests/unit/page/JSDialog.test.mjs makes, which this file is the shared copy of for the later suites). `installTemplateDom(page)` adds them to
-// the page's elements once.
+// The DOM the page's template components read, over the 'template' stub of browser-stubs.mjs: classList, querySelector(All), parentElement, listeners (dispatch, click), focus, style,
+// contains and insertBefore. The one copy: JSDialog.test.mjs and BackendBanner.test.mjs use it. `installTemplateDom(page)` adds them to
+// the page's elements once and returns `{ tokens }`, the class names of an element.
 
 export function installTemplateDom(page) {
   // ---- the stub's missing parts
@@ -77,4 +77,5 @@ export function installTemplateDom(page) {
   page.HTMLTextAreaElement = kindOf('TEXTAREA');
   page.HTMLButtonElement = kindOf('BUTTON');
   page.document.body = page.document.createElement('body');
+  return { tokens };
 }

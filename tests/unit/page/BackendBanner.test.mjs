@@ -184,7 +184,7 @@ test('a login that ended with the work not kept says so in the dialog and keeps 
   const dialog = shown();
   kept(false);
   assert.equal(buttonsOf(dialog)[0].disabled, true);
-  assert.match(textOf(dialog.querySelector("[data-name='note']")), /could not be kept|not be kept|could not/i);
+  assert.equal(textOf(dialog.querySelector("[data-name='note']")), page.BackendTexts.get('en').keepFailed);
   press(dialog, 'Save to computer');
   assert.deepEqual(computer, ['computer']);
 });
@@ -222,4 +222,21 @@ test('a template with no places for the message and the note still makes the dia
   const bare = new page.BackendDialogs(preferences, templateOf(make('p')), { go() {} });
   bare.tell('Title', 'Message');
   assert.equal(titleOf(shown()), 'Title');
+});
+
+test('a second report of the ended login does not stack another dialog while one is open; once it is closed, a later one shows again', () => {
+  const kept = [];
+  const count = () => page.document.body.querySelectorAll('.dialog-container').length;
+  const before = count();
+  dialogs.showSessionEnded('/login', (done) => kept.push(done), () => {});
+  const first = shown();
+  dialogs.showSessionEnded('/login', (done) => kept.push(done), () => {});
+  runTimers();
+  assert.equal(count(), before + 1, 'one dialog');
+  assert.equal(kept.length, 1, 'the work is kept once');
+  press(first, 'Keep editing');
+  dialogs.showSessionEnded('/login', (done) => kept.push(done), () => {});
+  assert.equal(count(), before + 1, 'a new one after the first was closed');
+  assert.equal(kept.length, 2);
+  press(shown(), 'Keep editing');
 });

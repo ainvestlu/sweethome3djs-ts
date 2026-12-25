@@ -1,5 +1,6 @@
 // What the specs that open a design of the backend mock need (bin/lib/dev-backend.php): a design made through the test hook, its address, and the mock's state.
 import type { APIRequestContext, Page } from '@playwright/test';
+import type { Guards } from './guards';
 import { fixtureBytes } from './home-fixture';
 import path from 'node:path';
 
@@ -61,4 +62,23 @@ export function recoveredCopies(page: Page): Promise<number> {
       };
     };
   }));
+}
+
+const NOT_FOUND_TEXT = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
+
+/** The console errors of the page other than the 404 line the contract's own answers cause (a design with no file yet, a resource asked before it is sent). */
+export function consoleErrorsBesides404(guards: Guards): string[] {
+  return guards.consoleErrors.filter((text) => text !== NOT_FOUND_TEXT);
+}
+
+/** The console line of a failed request answered with <status> (Chromium's own wording), for a spec that makes the backend answer an error on purpose. */
+export function failedLoadLine(status: number): string {
+  const reasons: Record<number, string> = { 401: 'Unauthorized', 409: 'Conflict', 500: 'Internal Server Error' };
+  return `Failed to load resource: the server responded with a status of ${status} (${reasons[status]})`;
+}
+
+/** Takes the console errors a spec has just asserted out of the guard, so that `expectClean` judges only what is left. */
+export function acceptConsoleErrors(guards: Guards): void {
+  const left = guards.consoleErrors.filter((text) => text === NOT_FOUND_TEXT);
+  guards.consoleErrors.splice(0, guards.consoleErrors.length, ...left);
 }

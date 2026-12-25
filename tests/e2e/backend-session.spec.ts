@@ -1,15 +1,16 @@
 // The backend contract's visible side (page-code wave, plan 6, Task 8, defect 863): the edit lock taken on opening, a second user opening the design read-only with the holder and the time
-// in the banner, a save after a lost lock answered with the three choices of the dialog (the work stays in the page), the lock renewed only after real input, and released when the page closes.
+// in the banner, and a save after a lost lock answered with the three choices of the dialog (the work stays in the page). The lock's renewal and release are in backend-lock.spec.ts, the
+// banner's lines for what a renewal answers in backend-banner.spec.ts.
 // Each user is a browser context of its own (the mock keys its session by cookie): `dev` by default, `other` through /login?user=other.
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { designAddress, seedDesign } from './support/backend';
+import { acceptConsoleErrors, consoleErrorsBesides404, designAddress, failedLoadLine, seedDesign } from './support/backend';
 import { snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { answerDialog, dialogButtons, dialogByTitle, toolbarButton } from './support/ui';
 
-interface PageHome { isModified(): boolean; setModified(modified: boolean): void }
+interface PageHome { isModified(): boolean }
 declare const application: { getHomes(): PageHome[]; getBackend(): { session: { stop(): void } } };
-interface MockState { readonly designs: Record<string, { readonly holder: string | null; readonly since: string | null; readonly files: number }> }
+interface MockState { readonly designs: Record<string, { readonly holder: string | null }> }
 
 let restoreData: () => void;
 test.beforeAll(() => {
@@ -50,7 +51,8 @@ async function build(page: Page): Promise<void> {
 
 const banner = (page: Page) => page.locator('.backend-banner');
 
-test('opening takes the lock: the mock names the user who opened the design as its holder', async ({ page, request }) => {
+// the mock's /__mock/state names the user who opened the design (dev) as its holder
+test('opening takes the lock', async ({ page, request }) => {
   const id = await seedDesign(request, null, 'Lock taken');
   expect(await holderOf(page, id)).toBeNull();
   const guards = await openDesign(page, id);
@@ -59,7 +61,7 @@ test('opening takes the lock: the mock names the user who opened the design as i
   await guards.expectClean();
 });
 
-test('a second user opens the design read-only, with the holder and the time in the banner, and Save disabled', async ({ page, request, browser }) => {
+test('a second user opens read-only, with the holder and time in the banner, and Save disabled', async ({ page, request, browser }) => {
   const id = await seedDesign(request, null, 'Held design');
   await openDesign(page, id);
   await expect.poll(() => holderOf(page, id)).toBe('dev');
@@ -78,7 +80,8 @@ test('a second user opens the design read-only, with the holder and the time in 
   }
 });
 
-test('a save after a lost lock shows the 409 dialog with its three choices; Keep editing leaves the home modified, Save to computer gives a .sh3d', async ({ page, request, browser }) => {
+// Keep editing leaves the home modified; Save to computer downloads the design as a .sh3d (the file the computer-file actions write, not the brief's .sh3x)
+test('a save after a lost lock shows the 409 dialog with its three choices', async ({ page, request, browser }) => {
   const id = await seedDesign(request, null, 'Lock lost');
   const guards = await openDesign(page, id);
   await expect.poll(() => holderOf(page, id)).toBe('dev');
@@ -103,12 +106,11 @@ test('a save after a lost lock shows the 409 dialog with its three choices; Keep
     await expect(again).toBeVisible();
     const download = page.waitForEvent('download');
     await dialogButtons(again).filter({ hasText: 'Save to computer' }).click();
-    expect((await download).suggestedFilename()).toMatch(/\.sh3d$/);
+    expect((await download).suggestedFilename()).toBe('Lock lost.sh3d');
     expect(await page.evaluate(() => application.getHomes()[0].isModified())).toBe(true);
-    // the console error of the 409 is the one the page's answer causes
-    expect(guards.consoleErrors.filter((text) => !text.includes('404 (Not Found)'))).toEqual(
-      expect.arrayContaining(['Failed to load resource: the server responded with a status of 409 (Conflict)']));
-    guards.consoleErrors.length = 0;
+    // the two saves' 409s are the only console errors besides the contract's 404s
+    expect(consoleErrorsBesides404(guards)).toEqual([failedLoadLine(409), failedLoadLine(409)]);
+    acceptConsoleErrors(guards);
     await guards.expectClean();
   } finally {
     await second.context.close();

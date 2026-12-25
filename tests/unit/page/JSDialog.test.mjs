@@ -6,77 +6,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
+import { installTemplateDom } from '../support/template-dom.mjs';
 
 const page = loadCore({ stubs: ['document', 'blob', 'template', 'navigator', 'setTimeout'] });
 const { JSComponent, JSDialog, UserPreferences, Locales, PropertyChangeSupport } = page;
 
-// ---- the stub's missing parts
+// ---- the stub's missing parts (shared with the other suites of template components)
+const { tokens } = installTemplateDom(page);
 const sample = page.document.createElement('div');
-const ElementPrototype = Object.getPrototypeOf(sample);
-const tokens = (element) => element.className.split(' ').filter((token) => token !== '');
-Object.defineProperties(ElementPrototype, {
-  classList: { get() {
-    const element = this;
-    return {
-      add: (name) => { if (!tokens(element).includes(name)) element.className = [...tokens(element), name].join(' '); },
-      remove: (name) => { element.className = tokens(element).filter((token) => token !== name).join(' '); },
-      contains: (name) => tokens(element).includes(name),
-    };
-  } },
-  parentElement: { get() { return this.parentNode !== null && this.parentNode.nodeType === 1 ? this.parentNode : null; } },
-  style: { get() { return this.styleValues ?? (this.styleValues = {}); } },
-});
-/** Whether `element` matches one compound selector: a tag, classes, [attribute='value'] and :not(.class). */
-function matches(element, compound) {
-  let rest = compound;
-  const tag = /^[a-z]+/.exec(rest);
-  if (tag !== null) {
-    if (element.tagName.toLowerCase() !== tag[0]) return false;
-    rest = rest.slice(tag[0].length);
-  }
-  for (const part of rest.match(/\.[\w-]+|\[[\w-]+='[^']*'\]|:not\(\.[\w-]+\)/g) ?? []) {
-    if (part[0] === '.') { if (!tokens(element).includes(part.slice(1))) return false; }
-    else if (part[0] === '[') {
-      const [, name, value] = /^\[([\w-]+)='([^']*)'\]$/.exec(part);
-      if (element.getAttribute(name) !== value) return false;
-    } else if (tokens(element).includes(part.slice(6, -1))) return false;
-  }
-  return true;
-}
-function select(root, selector) {
-  const steps = selector.split(' ');
-  const found = [];
-  const walk = (node, depth) => {
-    for (const child of node.childNodes) {
-      if (child.nodeType !== 1) continue;
-      let next = depth;
-      if (matches(child, steps[depth])) {
-        if (depth === steps.length - 1) found.push(child); else next = depth + 1;
-      }
-      walk(child, next);
-    }
-  };
-  walk(root, 0);
-  return found;
-}
-Object.assign(ElementPrototype, {
-  querySelector(selector) { return select(this, selector)[0] ?? null; },
-  querySelectorAll(selector) { return Object.assign(new page.NodeList(), select(this, selector)); },
-  addEventListener(type, listener) { (this.listenersOf ??= new Map()).set(type, [...(this.listenersOf.get(type) ?? []), listener]); },
-  removeEventListener(type, listener) { this.listenersOf?.set(type, (this.listenersOf.get(type) ?? []).filter((one) => one !== listener)); },
-  dispatch(type, event = {}) { for (const listener of this.listenersOf?.get(type) ?? []) listener(event); },
-  click() { this.dispatch('click'); },
-  focus() { page.focused.push(this); },
-  contains(node) { for (let up = node; up !== null; up = up.parentNode) if (up === this) return true; return false; },
-});
-page.focused = [];
-page.NodeList = class NodeList extends Array { static get [Symbol.species]() { return Array; } };
-page.HTMLCollection = class HTMLCollection extends Array {};
-page.HTMLTemplateElement = Object.getPrototypeOf(page.document.createElement('template')).constructor;
-const kindOf = (tag) => class { static [Symbol.hasInstance](value) { return value !== null && typeof value === 'object' && value.tagName === tag; } };
-page.HTMLTextAreaElement = kindOf('TEXTAREA');
-page.HTMLButtonElement = kindOf('BUTTON');
-page.document.body = page.document.createElement('body');
 
 // ---- helpers
 Locales.setDefault('en');

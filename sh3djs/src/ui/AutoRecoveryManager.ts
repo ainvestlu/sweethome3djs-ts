@@ -194,9 +194,16 @@ class AutoRecoveryManager {
                 }
                 const preferences = this.application.getUserPreferences();
                 const texts = BackendTexts.get(preferences.getLanguage());
-                const message = offer.time.length > 0 ? BackendTexts.format(texts.recoverQuestion, {time: offer.time})
-                    : preferences.getLocalizedString("SweetHome3DJSApplication", "confirmRecoverHome");
-                this.dialogs.ask(texts.recoverTitle, message, offer.older ? texts.recoverOlder : "", texts.recoverYes, texts.recoverNo, (yes: boolean): void => {
+                // the question is the localized one of the base page; what the backend adds (the time, the older file) goes in the note
+                const message = preferences.getLocalizedString("SweetHome3DJSApplication", "confirmRecoverHome");
+                const notes: string[] = [];
+                if (offer.time.length > 0) {
+                    notes.push(BackendTexts.format(texts.recoverTime, {time: offer.time}));
+                }
+                if (offer.older) {
+                    notes.push(texts.recoverOlder);
+                }
+                this.dialogs.ask(texts.recoverTitle, message, notes.join(" "), texts.recoverYes, texts.recoverNo, (yes: boolean): void => {
                     if (yes) {
                         replace();
                     } else {
