@@ -51,6 +51,26 @@ namespace FurnitureTableModel {
         { name: "LEVEL", titleKey: "levelColumn" }
     ];
 
+    /** The formats of an angle, a model size and a percentage, made once as the base made them (FTP:66-67); the currency format stays per call (FTP:640-645). */
+    let integerFormat: IntegerFormat | undefined;
+    let decimalFormat: DecimalFormat | undefined;
+
+    /** Returns the format of whole numbers, made at its first use (a format reads the page's locale, which a script that is only loaded must not). */
+    function integerFormatOf(): IntegerFormat {
+        if (integerFormat === undefined) {
+            integerFormat = new IntegerFormat();
+        }
+        return integerFormat;
+    }
+
+    /** Returns the default decimal format, made at its first use. */
+    function decimalFormatOf(): DecimalFormat {
+        if (decimalFormat === undefined) {
+            decimalFormat = new DecimalFormat();
+        }
+        return decimalFormat;
+    }
+
     /** One more refresh of the table that a change of a property asks for: of the changed piece's row, or of the rows of the groups that hold the piece. */
     export interface RowUpdate {
         readonly groups: boolean;
@@ -202,15 +222,15 @@ namespace FurnitureTableModel {
     export function cellText(piece: HomePieceOfFurniture, property: string, preferences: UserPreferences): string {
         switch (property) {
             case "CATALOG_ID":
-                return CatalogListModel.textOf(piece.getCatalogId());
+                return PanelText.textOf(piece.getCatalogId());
             case "NAME":
-                return CatalogListModel.textOf(piece.getName());
+                return PanelText.textOf(piece.getName());
             case "DESCRIPTION":
-                return CatalogListModel.textOf(piece.getDescription());
+                return PanelText.textOf(piece.getDescription());
             case "CREATOR":
-                return CatalogListModel.textOf(creatorOf(piece));
+                return PanelText.textOf(creatorOf(piece));
             case "LICENSE":
-                return CatalogListModel.textOf(piece.getLicense());
+                return PanelText.textOf(piece.getLicense());
             case "WIDTH":
                 return sizeText(piece.getWidth(), preferences);
             case "DEPTH":
@@ -224,14 +244,14 @@ namespace FurnitureTableModel {
             case "ELEVATION":
                 return sizeText(piece.getElevation(), preferences);
             case "ANGLE":
-                return new IntegerFormat().format(Math.round(Angles.toDegrees(piece.getAngle()) + 360) % 360);
+                return integerFormatOf().format(Math.round(Angles.toDegrees(piece.getAngle()) + 360) % 360);
             case "LEVEL": {
                 const level = piece.getLevel();
-                return level != null ? CatalogListModel.textOf(level.getName()) : "";
+                return level != null ? PanelText.textOf(level.getName()) : "";
             }
             case "MODEL_SIZE": {
                 const modelSize = piece.getModelSize();
-                return modelSize != null && modelSize > 0 ? new IntegerFormat().format(Math.max(1, Math.round(modelSize / 1000))) : "";
+                return modelSize != null && modelSize > 0 ? integerFormatOf().format(Math.max(1, Math.round(modelSize / 1000))) : "";
             }
             case "COLOR":
                 return piece.getColor() != null ? "" : "-";
@@ -244,7 +264,7 @@ namespace FurnitureTableModel {
                 return priceText(piece, piece.getPrice(), preferences);
             case "VALUE_ADDED_TAX_PERCENTAGE": {
                 const percentage = piece.getValueAddedTaxPercentage();
-                return percentage != null ? new DecimalFormat().format(percentage.doubleValue() * 100) : "";
+                return percentage != null ? decimalFormatOf().format(percentage.doubleValue() * 100) : "";
             }
             case "VALUE_ADDED_TAX":
                 return priceText(piece, piece.getValueAddedTax(), preferences);
@@ -253,6 +273,27 @@ namespace FurnitureTableModel {
             default:
                 return "-";
         }
+    }
+
+    /** What the check box of a boolean cell shows: whether it is checked and whether it can be changed (FTP:644-695). */
+    export interface BooleanCell {
+        readonly checked: boolean;
+        readonly editable: boolean;
+    }
+
+    /**
+     * Returns the state of the check box of <code>piece</code> in the boolean column <code>columnName</code>: checked as the piece is movable, visible or a door or window,
+     * and editable only for the visibility of a piece that is not in a group, which the table's own rows <code>data</code> tell (FTP:644-695).
+     */
+    export function booleanCell(piece: HomePieceOfFurniture, columnName: string, data: JSTreeTable.Node[]): BooleanCell {
+        const visible = columnName == "VISIBLE";
+        const value = columnName == "MOVABLE" ? piece.isMovable() : visible ? piece.isVisible() : piece.isDoorOrWindow();
+        return { checked: value === true, editable: visible && isRoot(data, piece) };
+    }
+
+    /** Returns whether <code>piece</code> is one of the roots <code>data</code> of the table, that is not nested in a group (FTP:698-702). */
+    export function isRoot(data: JSTreeTable.Node[], piece: HomePieceOfFurniture): boolean {
+        return data.some((node: JSTreeTable.Node): boolean => node.value == piece);
     }
 
     function sizeText(size: number, preferences: UserPreferences): string {
@@ -314,7 +355,7 @@ namespace FurnitureTableModel {
             return new URLContent(ZIPTools.getScriptFolder() + "resources/groupIcon.png");
         }
         const icon = piece.getIcon();
-        return icon == null ? null : CatalogListModel.urlContentOf(icon);
+        return icon == null ? null : PanelText.urlContentOf(icon);
     }
 
     /**

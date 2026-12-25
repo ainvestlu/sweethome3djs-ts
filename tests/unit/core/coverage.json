@@ -4625,8 +4625,8 @@
       "total": 221
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 3,
@@ -9472,16 +9472,16 @@
   },
   "sh3djs/src/ui/CatalogListModel.ts": {
     "lines": {
-      "covered": 211,
-      "total": 211
+      "covered": 220,
+      "total": 220
     },
     "branches": {
       "covered": 61,
       "total": 61
     },
     "functions": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -9703,12 +9703,12 @@
   },
   "sh3djs/src/ui/FurnitureCatalogListPanel.ts": {
     "lines": {
-      "covered": 523,
-      "total": 523
+      "covered": 517,
+      "total": 517
     },
     "branches": {
-      "covered": 111,
-      "total": 111
+      "covered": 110,
+      "total": 110
     },
     "functions": {
       "covered": 26,
@@ -9736,16 +9736,16 @@
   },
   "sh3djs/src/ui/FurnitureTableModel.ts": {
     "lines": {
-      "covered": 374,
-      "total": 374
+      "covered": 415,
+      "total": 415
     },
     "branches": {
-      "covered": 124,
-      "total": 124
+      "covered": 135,
+      "total": 135
     },
     "functions": {
-      "covered": 18,
-      "total": 18
+      "covered": 22,
+      "total": 22
     },
     "setAside": {
       "branches": {
@@ -9769,16 +9769,16 @@
   },
   "sh3djs/src/ui/FurnitureTablePanel.ts": {
     "lines": {
-      "covered": 322,
-      "total": 322
+      "covered": 313,
+      "total": 313
     },
     "branches": {
-      "covered": 76,
-      "total": 76
+      "covered": 69,
+      "total": 69
     },
     "functions": {
-      "covered": 28,
-      "total": 28
+      "covered": 27,
+      "total": 27
     },
     "setAside": {
       "branches": {
@@ -10136,8 +10136,8 @@
       "total": 558
     },
     "branches": {
-      "covered": 141,
-      "total": 141
+      "covered": 142,
+      "total": 142
     },
     "functions": {
       "covered": 29,
@@ -10307,6 +10307,39 @@
     "functions": {
       "covered": 26,
       "total": 26
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PanelText.ts": {
+    "lines": {
+      "covered": 28,
+      "total": 28
+    },
+    "branches": {
+      "covered": 7,
+      "total": 7
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
     },
     "setAside": {
       "branches": {

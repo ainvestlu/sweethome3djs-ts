@@ -168,7 +168,7 @@ test('the category choice and the search leave the matching pieces, and their la
 });
 
 test('the search field: Escape empties it and filters again, the other keys do not go up the page, the pointer over it or the selector hides the tooltip (FCL:97-160)', () => {
-  const { search, select, entries, filterDiv } = makePanel();
+  const { search, select, entries } = makePanel();
   search.value = 'chair';
   search.dispatch('input');
   assert.equal(entries()[2].style.display, 'none');
@@ -205,7 +205,6 @@ test('the search field: Escape empties it and filters again, the other keys do n
   assert.equal(search.selectedAll, false);
   assert.equal(scrollsTo.length, scrollCount);
   page.document.body.scrollTop = 0;
-  assert.ok(filterDiv);
 });
 
 test('a click in the list outside the search field takes the focus out of it (FCL:112-120)', () => {
@@ -219,7 +218,7 @@ test('a click in the list outside the search field takes the focus out of it (FC
 });
 
 test('a press on a piece selects it for the controller, without scrolling to it; another button does nothing (FCL:160-212)', () => {
-  const { entries, controller, told, chair } = makePanel();
+  const { entries, told } = makePanel();
   scrolled.length = 0;
   page.fire(entries()[1], 'mousedown', { button: 2 });
   assert.deepEqual(told, []);
@@ -227,11 +226,6 @@ test('a press on a piece selects it for the controller, without scrolling to it;
   assert.deepEqual(told, [['Chair']]);
   assert.deepEqual(entries().map((one) => classes(one).includes('selected')), [false, true, false, false, false, false]);
   assert.deepEqual(scrolled, []);
-  // the controller's own selection scrolls to the piece in the list
-  controller.setSelectedFurniture = function setSelectedFurniture(pieces) { this.selection = pieces; for (const listener of controllerListenersOf()) listener.selectionChanged({}); };
-  function controllerListenersOf() { return listenersOfCurrent; }
-  const listenersOfCurrent = [];
-  assert.ok(chair);
 });
 
 test('the controller selects pieces: the list marks them and scrolls to the first, or waits for a rebuild when a piece is not there yet (FCL:204-226)', () => {
@@ -340,10 +334,7 @@ test('a piece added to the catalogue adds its category to the selector in order,
 });
 
 test('the tooltip: shown a second after the pointer stops over a piece, with its category, name, dimensions, size and creator, kept inside the window, hidden after 3 seconds, or when the pointer leaves (FCL:477-577)', () => {
-  const { windowMove, entries, panel, list, container } = makePanel();
-  const tip = page.document.body.childNodes[page.document.body.childNodes.length - 1];
-  const tipNode = () => page.document.body.childNodes.find((one) => classes(one).includes('furniture-tooltip') && one === panel.toolTipDiv);
-  assert.equal(tipNode(), panel.toolTipDiv);
+  const { windowMove, entries, panel, list } = makePanel();
   assert.equal(panel.toolTipDiv.style.display, 'none');
   page.measure(panel.toolTipDiv, { rect: { x: 110, y: 210, width: 200, height: 120 } });
   // over the panel but on no piece: nothing is shown
@@ -393,7 +384,6 @@ test('the tooltip: shown a second after the pointer stops over a piece, with its
   runTimers(1000);
   page.fire(entries()[1], 'mousedown', { button: 0 });
   assert.equal(panel.toolTipDiv.style.display, 'none');
-  assert.ok(tip && container);
 });
 
 test('a piece whose icon has not loaded has no tooltip (FCL:480-484); a piece with no name or creator shows what it has', () => {
@@ -427,4 +417,19 @@ test('dispose removes the selection and language listeners, the list, the filter
   assert.equal(list.childNodes.length, 0);
   assert.equal(container.childNodes.includes(filterDiv), false);
   assert.equal(page.document.body.childNodes.includes(tip), false);
+});
+
+test('a category with no name shows as the base showed it: "null" in the selector, nothing in its label, last in the selector (FCL:240-241, 337)', () => {
+  const unnamed = categoryOf(null, piece('Orphan'));
+  const { select, entries, catalog } = makePanel({ categories: [unnamed] });
+  assert.deepEqual(select.options.map((option) => option.value), ['categoryFilterComboBox.noCategory', 'null']);
+  assert.equal(entries()[0].textContent, '');
+  // a piece added to it, then deleted from the catalogue: the option has no name to be found by, so it stays
+  const added = piece('Added');
+  added.category = unnamed;
+  for (const listener of catalog.listeners) listener({ getItem: () => added, getType: () => CollectionEvent.Type.ADD });
+  assert.equal(select.options.length, 3);
+  catalog.categories.length = 0;
+  for (const listener of catalog.listeners) listener({ getItem: () => added, getType: () => CollectionEvent.Type.DELETE });
+  assert.equal(select.options.length, 3);
 });

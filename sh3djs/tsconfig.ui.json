@@ -37,6 +37,7 @@
     "src/ui/TextureChoiceModel.ts",
     "src/ui/ModelPreviewModel.ts",
     "src/ui/ModelMaterialsModel.ts",
+    "src/ui/PanelText.ts",
     "src/ui/CatalogListModel.ts",
     "src/ui/FurnitureTableModel.ts",
     "src/ui/JSComponent.ts",

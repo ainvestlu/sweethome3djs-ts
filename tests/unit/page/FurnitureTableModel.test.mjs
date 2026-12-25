@@ -5,7 +5,7 @@
 // (ruling I-4 of Task 10, wired in Task 14). The DOM half is run in Chromium by the e2e suite (the ui-* specs, hostile-furniture-currency.spec.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCore } from '../support/core.mjs';
+import { loadCore, pageArray } from '../support/core.mjs';
 import { installUiDom } from '../support/ui-dom.mjs';
 
 const page = loadCore({ stubs: ['document', 'blob', 'template', 'navigator', 'setTimeout'] });
@@ -124,6 +124,12 @@ test('cellText: a piece of each kind, column by column (FTP:624-695; FT:1799-213
   const door = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Door', null, null, null, null, null, null, null, null, 90, 10, 210, 0, false, true, null, null, false, null, null,
     true, true, true, true, null, null, null, null));
   assert.equal(text(door, 'WIDTH'), '90');
+  // a light: the cells of any piece (HomeLight adds light sources, no column)
+  const light = new page.HomeLight(new page.CatalogLight(null, 'Light', null, null, null, null, null, null, null, null, 100, 50, 80, 0, false, true, pageArray(page, []), null, null, false, null,
+    null, true, true, true, true, null, null, null));
+  light.setPrice(new BigDecimal('30'));
+  assert.deepEqual(['NAME', 'WIDTH', 'DEPTH', 'HEIGHT', 'PRICE', 'MOVABLE'].map((column) => text(light, column)), ['Light', '100', '50', '80', '€30.00', '']);
+  assert.equal(FurnitureTableModel.cellKind('NAME'), 'name');
   // a group: its own size (the group is a piece)
   const group = new HomeFurnitureGroup([pieceOf('G1', 40), pieceOf('G2', 40)], 'Group');
   assert.equal(text(group, 'NAME'), 'Group');
@@ -235,11 +241,28 @@ test('the sort: per column, ascending and descending, equal pieces keeping their
   // descending: the opposite order
   assert.deepEqual(sortedNames(pieces, { columnName: 'NAME', direction: 'desc' }), ['c', 'b', 'A', 'a']);
   // by width: 10, 20, 30 (b, a tied, in the table's order), and descending 30 (b, a still tied in that order, not reversed), 20, 10
-  const byWidth = (direction) => FurnitureTableModel.nodes(pieces).length && sortedNames(pieces, { columnName: 'WIDTH', direction });
+  const byWidth = (direction) => sortedNames(pieces, { columnName: 'WIDTH', direction });
   assert.deepEqual(byWidth('asc'), ['c', 'A', 'b', 'a']);
   assert.deepEqual(byWidth('desc'), ['b', 'a', 'A', 'c']);
   // the comparator is the ascending one, over pieces only
   const compare = FurnitureTableModel.comparator({ columnName: 'WIDTH', direction: 'desc' });
   assert.ok(compare(c1, b1) < 0 && compare(b1, c1) > 0 && compare(b1, a1) === 0);
   assert.throws(() => compare({}, b1), { name: 'TypeError' });
+});
+
+test('booleanCell: checked as the piece is, the visible box editable for a piece that is a root of the table only (FTP:644-698)', () => {
+  const movable = pieceOf('M');
+  const inGroup = pieceOf('In');
+  const group = new HomeFurnitureGroup([inGroup], 'Group');
+  const roots = FurnitureTableModel.nodes([movable, group]);
+  const cell = (piece, column) => plain(FurnitureTableModel.booleanCell(piece, column, roots));
+  assert.deepEqual(cell(movable, 'VISIBLE'), { checked: true, editable: true });
+  assert.deepEqual(cell(group, 'VISIBLE'), { checked: true, editable: true });
+  assert.deepEqual(cell(inGroup, 'VISIBLE'), { checked: true, editable: false });
+  movable.setVisible(false);
+  assert.deepEqual(cell(movable, 'VISIBLE'), { checked: false, editable: true });
+  assert.deepEqual(cell(movable, 'MOVABLE'), { checked: true, editable: false });
+  assert.deepEqual(cell(movable, 'DOOR_OR_WINDOW'), { checked: false, editable: false });
+  assert.equal(FurnitureTableModel.isRoot(roots, movable), true);
+  assert.equal(FurnitureTableModel.isRoot(roots, inGroup), false);
 });

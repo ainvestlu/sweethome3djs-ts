@@ -9,7 +9,7 @@ import { loadCore } from '../support/core.mjs';
 const page = loadCore();
 /** A value of the page's realm as one of the test's. */
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const { CatalogListModel, URLContent, BlobURLContent } = page;
+const { CatalogListModel } = page;
 
 /** A piece as the model reads it; its category is set by `categoryOfPieces`. */
 function piece(name, { tags = [], creator = null, width = 100, depth = 60, height = 80, modelSize = null } = {}) {
@@ -157,21 +157,43 @@ test('contains and containsInclusive: the sides a point may be on (FCL:169-170, 
   assert.ok(!CatalogListModel.containsInclusive(bounds, 50, 19));
 });
 
-test('nameOf, categoryOf, textOf and urlContentOf say what the base took for granted', () => {
-  assert.equal(CatalogListModel.nameOf({ getName: () => 'Sofas' }), 'Sofas');
-  assert.throws(() => CatalogListModel.nameOf({ getName: () => null }), { name: 'TypeError' });
+test('the texts of a category: an option and a tooltip write a missing name as "null", a label as nothing (FCL:240-241, 337)', () => {
+  const named = { getName: () => 'Sofas' };
+  const nameless = { getName: () => null };
+  assert.equal(CatalogListModel.optionTextOf(named), 'Sofas');
+  assert.equal(CatalogListModel.optionTextOf(nameless), 'null');
+  assert.equal(CatalogListModel.labelTextOf(named), 'Sofas');
+  assert.equal(CatalogListModel.labelTextOf(nameless), '');
+});
+
+test('categoryOf says what the base took for granted: a piece has a category', () => {
   const withCategory = piece('P');
   const category = categoryOf('C', withCategory);
   assert.equal(CatalogListModel.categoryOf(withCategory), category);
   assert.throws(() => CatalogListModel.categoryOf(piece('Q')), { name: 'TypeError', message: "Cannot read properties of null (reading 'getName')" });
-  // setting textContent to null shows nothing
-  assert.equal(CatalogListModel.textOf(null), '');
-  assert.equal(CatalogListModel.textOf('Name'), 'Name');
-  assert.equal(CatalogListModel.textOf(''), '');
-  // loadTexture reads the content's URL: an URL content (of any kind) is one, a null or another content is a TypeError
-  const url = new URLContent('http://x.test/i.png');
-  assert.equal(CatalogListModel.urlContentOf(url), url);
-  assert.throws(() => CatalogListModel.urlContentOf(null), { name: 'TypeError' });
-  assert.throws(() => CatalogListModel.urlContentOf({ getURL() { return 'x'; } }), { name: 'TypeError' });
-  assert.ok(BlobURLContent !== undefined);
+});
+
+test('categoryOptionIndex and optionToRemove with a category that has no name: nothing equals it, nothing is after it, so it goes last and removes nothing (FCL:220-237)', () => {
+  const values = ['All', 'Bath', 'Kitchen'];
+  assert.equal(CatalogListModel.categoryOptionIndex(values, null), 3);
+  assert.equal(CatalogListModel.optionToRemove(values, null), -1);
+});
+
+test('optionToRemove: the first option with the name, the first one included (FCL:220-226)', () => {
+  const values = ['All', 'Bath', 'Kitchen', 'Bath'];
+  assert.equal(CatalogListModel.optionToRemove(values, 'Bath'), 1);
+  assert.equal(CatalogListModel.optionToRemove(values, 'All'), 0);
+  assert.equal(CatalogListModel.optionToRemove(values, 'Kitchen'), 2);
+  assert.equal(CatalogListModel.optionToRemove(values, 'Zoo'), -1);
+  assert.equal(CatalogListModel.optionToRemove([], 'Zoo'), -1);
+});
+
+test('showsEntry: the label and separator of a category show with it when more than one category shows, a piece when the search kept it (FCL:291-299)', () => {
+  const kept = piece('Kept');
+  const dropped = piece('Dropped');
+  const match = (showLabel) => ({ category: null, pieces: [kept], showLabel });
+  assert.equal(CatalogListModel.showsEntry(match(true), undefined), true);
+  assert.equal(CatalogListModel.showsEntry(match(false), undefined), false);
+  assert.equal(CatalogListModel.showsEntry(match(false), kept), true);
+  assert.equal(CatalogListModel.showsEntry(match(true), dropped), false);
 });

@@ -276,7 +276,7 @@ class FurnitureTablePanel {
             const showImage = (image: TextureManager.TextureImage): void => {
                 previewSquare.style.backgroundImage = "url('" + image.src + "')";
             };
-            TextureManager.getInstance().loadTexture(CatalogListModel.urlContentOf(texture.getImage()), 0, false, {
+            TextureManager.getInstance().loadTexture(PanelText.urlContentOf(texture.getImage()), 0, false, {
                 textureUpdated: showImage,
                 textureError: (): void => showImage(TextureManager.getInstance().getErrorImage())
             });
@@ -290,11 +290,9 @@ class FurnitureTablePanel {
     private renderBooleanCell(piece: HomePieceOfFurniture, columnName: string, cell: HTMLElement): void {
         Dom.clear(cell);
         cell.classList.add("boolean");
-        const visible = columnName == "VISIBLE";
-        const value = columnName == "MOVABLE" ? piece.isMovable() : visible ? piece.isVisible() : piece.isDoorOrWindow();
-        const editEnabled = visible && this.isRootPieceOfFurniture(piece);
-        const checkbox = Dom.element("input", { type: "checkbox", disabled: !editEnabled, checked: value === true, tabIndex: -1 });
-        if (visible) {
+        const state = FurnitureTableModel.booleanCell(piece, columnName, this.treeTable.getData());
+        const checkbox = Dom.element("input", { type: "checkbox", disabled: !state.editable, checked: state.checked, tabIndex: -1 });
+        if (columnName == "VISIBLE") {
             const controller = this.controller;
             checkbox.addEventListener("click", (): void => {
                 if (controller != null) {
@@ -303,13 +301,6 @@ class FurnitureTablePanel {
             }, true);
         }
         cell.appendChild(checkbox);
-    }
-
-    /**
-     * Returns false if furniture is nested in a group.
-     */
-    private isRootPieceOfFurniture(piece: HomePieceOfFurniture): boolean {
-        return this.treeTable.getData().some((node: JSTreeTable.Node): boolean => node.value == piece);
     }
 
     /**

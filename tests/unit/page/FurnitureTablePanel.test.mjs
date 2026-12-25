@@ -48,7 +48,7 @@ const flush = () => { for (const [callback] of page.timers.splice(0)) callback()
 const plain = (value) => JSON.parse(JSON.stringify(value));
 let panelCount = 0;
 /** A table panel over a home with a loose piece, a group of two pieces and another loose one; the controller double records what it is told. */
-function makePanel({ withController = true, furniture } = {}) {
+function makePanel({ withController = true, furniture, storesProperty = false } = {}) {
   const container = page.document.createElement('div');
   const id = `table-${++panelCount}`;
   container.setAttribute('id', id);
@@ -65,7 +65,7 @@ function makePanel({ withController = true, furniture } = {}) {
   const controller = withController ? {
     setSelectedFurniture: (pieces, flag) => told.push(['select', Array.from(pieces, (piece) => piece.getName()), flag]),
     modifySelectedFurniture: () => told.push(['modify']),
-    setHomeProperty: (name, value) => told.push(['property', name, value]),
+    setHomeProperty: (name, value) => { told.push(['property', name, value]); if (storesProperty) home.setProperty(name, value); },
     sortFurniture: (name) => told.push(['sort', name]),
     toggleSelectedFurnitureVisibility: () => told.push(['toggle']),
   } : null;
@@ -79,6 +79,7 @@ function makePanel({ withController = true, furniture } = {}) {
   };
   return { panel, container, home, preferences, told, rows, cellOf, loose, group, inner1, inner2, last };
 }
+const classes = (element) => element.className.split(' ');
 const names = (rows) => Array.from(rows, (row) => row.childNodes[0].textContent.replace(/^.*?(?=[A-Za-z])/, ''));
 
 test('a panel needs the element of its id (FTP:61-65) and gives it back', () => {
@@ -211,7 +212,7 @@ test('a change of the home sorts the table again, shows other columns, or select
 });
 
 test('a change of a piece refreshes its cells, and those of the groups above it for a price (FTP:354-394)', () => {
-  const { home, cellOf, inner1, loose, group } = makePanel();
+  const { home, cellOf, inner1, loose } = makePanel();
   home.setFurnitureVisibleProperties(['NAME', 'PRICE', 'VALUE_ADDED_TAX', 'PRICE_VALUE_ADDED_TAX_INCLUDED', 'VALUE_ADDED_TAX_PERCENTAGE']);
   // rows: Loose, Group, Inner1, Inner2, Last
   inner1.setPrice(new BigDecimal('10'));
@@ -224,7 +225,6 @@ test('a change of a piece refreshes its cells, and those of the groups above it 
   assert.equal(cellOf(2, 'PRICE').textContent, '$10.00');
   loose.setName('Renamed');
   assert.equal(cellOf(0, 'NAME').childNodes[1].textContent, 'Renamed');
-  assert.ok(group);
 });
 
 test('a change with no property name refreshes nothing (FTP:354-357)', () => {
@@ -309,4 +309,29 @@ test('a change of the unit or the language draws the table again, another prefer
   panel.dispose();
   assert.equal(preferences.listeners.length, 0);
   flush();
+});
+
+test('expanded groups survive the table being made again: a group opened by a click is stored in the home\'s property and still open after the model is rebuilt (FTP:258-271, 697-702)', () => {
+  const { home, rows, told } = makePanel({ storesProperty: true });
+  const isOpen = () => !classes(rows()[1]).includes('collapsed');
+  const visibleRows = () => Array.from(rows()).filter((row) => row.style.display !== 'none').length;
+  assert.equal(isOpen(), false);
+  assert.equal(visibleRows(), 3);
+  // a click near the left edge of the group's first cell opens it
+  page.fire(rows()[1].childNodes[0], 'click', { clientX: 5 });
+  assert.equal(isOpen(), true);
+  assert.equal(visibleRows(), 5);
+  assert.deepEqual(told.filter((one) => one[0] === 'property'), [['property', FurnitureTableModel.EXPANDED_ROWS_VISUAL_PROPERTY, '1']]);
+  assert.equal(home.getProperty(FurnitureTableModel.EXPANDED_ROWS_VISUAL_PROPERTY), '1');
+  // the model is made again (another column set): the stored index opens the same group
+  home.setFurnitureVisibleProperties(['NAME', 'WIDTH']);
+  assert.equal(isOpen(), true);
+  assert.equal(visibleRows(), 5);
+  assert.equal(home.getProperty(FurnitureTableModel.EXPANDED_ROWS_VISUAL_PROPERTY), '1');
+  assert.deepEqual(Array.from(FurnitureTableModel.expandedRows(home)), [1]);
+  // closed again: the stored value is the empty text, which opens nothing when the model is made again
+  page.fire(rows()[1].childNodes[0], 'click', { clientX: 5 });
+  assert.equal(home.getProperty(FurnitureTableModel.EXPANDED_ROWS_VISUAL_PROPERTY), '');
+  home.setFurnitureVisibleProperties(['NAME']);
+  assert.equal(isOpen(), false);
 });

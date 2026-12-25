@@ -22,7 +22,7 @@ namespace CatalogListModel {
         readonly height: number;
     }
 
-    /** The category of a piece of a catalogue (a catalogue's category always has a name: a null one would stop <code>FurnitureCatalog.add</code>'s next sorted insertion). */
+    /** The category of a piece of a catalogue; its name may be <code>null</code>, which the base showed as the text "null" in an option and a tooltip and as nothing in a label. */
     export interface Category {
         getName(): string | null;
     }
@@ -35,21 +35,17 @@ namespace CatalogListModel {
         readonly showLabel: boolean;
     }
 
-    /** Returns <code>text</code>, or nothing when it is <code>null</code> (what setting <code>textContent</code> to <code>null</code> shows). */
-    export function textOf(text: string | null): string {
-        return text == null ? "" : text;
+    /**
+     * Returns the text of the selector's option of <code>category</code>, and of its name in a tooltip: the name as the base wrote it into an option or a string, "null" for a
+     * category with no name (FCL:240-241).
+     */
+    export function optionTextOf(category: Category): string {
+        return String(category.getName());
     }
 
-    /**
-     * Returns the name of <code>category</code>.
-     * @throws TypeError if it has none
-     */
-    export function nameOf(category: Category): string {
-        const name = category.getName();
-        if (name == null) {
-            throw new TypeError("A category of the catalogue has a name");
-        }
-        return name;
+    /** Returns the text of the label of <code>category</code> in the list: nothing for a category with no name (<code>textContent</code> set to <code>null</code>, FCL:337). */
+    export function labelTextOf(category: Category): string {
+        return PanelText.textOf(category.getName());
     }
 
     /**
@@ -62,17 +58,6 @@ namespace CatalogListModel {
             throw new TypeError("Cannot read properties of null (reading 'getName')");
         }
         return category;
-    }
-
-    /**
-     * Returns <code>content</code> as the URL content the texture manager loads.
-     * @throws TypeError if it is not one (FCL:475 and FurnitureTablePanel.js:455 passed it to <code>loadTexture</code>, which reads its URL)
-     */
-    export function urlContentOf(content: Content | null): URLContent {
-        if (!(content instanceof URLContent)) {
-            throw new TypeError("The icon of a piece is an URL content");
-        }
-        return content;
     }
 
     /**
@@ -188,15 +173,39 @@ namespace CatalogListModel {
      * category" option: -1 when an option has that value already, else the index of the first option from the second one whose value is after the name, or the number of
      * options (FCL:228-237).
      */
-    export function categoryOptionIndex(values: string[], name: string): number {
+    export function categoryOptionIndex(values: string[], name: string | null): number {
         for (let i = 1; i < values.length; i++) {
             if (values[i] == name) {
                 return -1;
-            } else if (values[i] > name) {
+            } else if (name != null && values[i] > name) {
                 return i;
             }
         }
         return values.length;
+    }
+
+    /**
+     * Returns the index of the option of a deleted category named <code>name</code>: the first option, the "no category" one included, with that value, or -1 (FCL:220-226).
+     * A category with no name has none: the base compared the values with <code>null</code>.
+     */
+    export function optionToRemove(values: string[], name: string | null): number {
+        for (let i = 0; i < values.length; i++) {
+            if (values[i] == name) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Returns whether a filter shows an element of the list for <code>match</code>, one category: its label and its separator (<code>entryPiece</code> is <code>undefined</code>)
+     * when the label shows, a piece when the search kept it (FCL:291-299).
+     */
+    export function showsEntry(match: Match, entryPiece: CatalogPieceOfFurniture | undefined): boolean {
+        if (entryPiece === undefined) {
+            return match.showLabel;
+        }
+        return match.pieces.indexOf(entryPiece) !== -1;
     }
 
     /** Returns <code>true</code> if the point is in <code>bounds</code>, its right and bottom sides excluded (FCL:169-170, 441-442). */

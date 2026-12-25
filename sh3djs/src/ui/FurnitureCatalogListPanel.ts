@@ -83,7 +83,7 @@ class FurnitureCatalogListPanel {
         this.setNoCategoryText();
         this.categorySelector.appendChild(this.noCategoryOption);
         for (const category of catalog.getCategories()) {
-            this.categorySelector.appendChild(this.createCategoryOption(CatalogListModel.nameOf(category)));
+            this.categorySelector.appendChild(this.createCategoryOption(CatalogListModel.optionTextOf(category)));
         }
         const filterChangeHandler = (): void => this.filterCatalog(this.categorySelector.selectedIndex, this.searchInput.value);
         this.categorySelector.addEventListener("change", filterChangeHandler);
@@ -236,15 +236,14 @@ class FurnitureCatalogListPanel {
             values.push(options[i].value);
         }
         if (this.catalog.getCategories().indexOf(category) === -1) {
-            const index = values.indexOf(CatalogListModel.nameOf(category));
+            const index = CatalogListModel.optionToRemove(values, category.getName());
             if (index >= 0) {
                 this.categorySelector.removeChild(options[index]);
             }
         } else if (ev.getType() === CollectionEvent.Type.ADD) {
-            const name = CatalogListModel.nameOf(category);
-            const insertIndex = CatalogListModel.categoryOptionIndex(values, name);
+            const insertIndex = CatalogListModel.categoryOptionIndex(values, category.getName());
             if (insertIndex >= 0) {
-                const categoryOption = this.createCategoryOption(name);
+                const categoryOption = this.createCategoryOption(CatalogListModel.optionTextOf(category));
                 if (insertIndex === options.length) {
                     this.categorySelector.appendChild(categoryOption);
                 } else {
@@ -274,13 +273,8 @@ class FurnitureCatalogListPanel {
         // Show all elements that are not filtered out
         for (const match of CatalogListModel.visible(this.catalog.getCategories(), categoryIndex, search)) {
             for (const entry of this.entries) {
-                if (entry.category === match.category) {
-                    if (match.showLabel && entry.kind !== "piece") {
-                        entry.element.style.display = "";
-                    }
-                    if (entry.kind === "piece" && match.pieces.indexOf(entry.piece) !== -1) {
-                        entry.element.style.display = "";
-                    }
+                if (entry.category === match.category && CatalogListModel.showsEntry(match, entry.kind === "piece" ? entry.piece : undefined)) {
+                    entry.element.style.display = "";
                 }
             }
         }
@@ -300,7 +294,7 @@ class FurnitureCatalogListPanel {
         for (let i = 0; i < categories.length; i++) {
             const category = categories[i];
             const categoryLabel = Dom.element("div", { className: "furniture-category-label" });
-            categoryLabel.textContent = CatalogListModel.nameOf(category);
+            categoryLabel.textContent = CatalogListModel.labelTextOf(category);
             this.list.appendChild(categoryLabel);
             this.entries.push({ kind: "label", element: categoryLabel, category });
 
@@ -417,7 +411,7 @@ class FurnitureCatalogListPanel {
             });
         }
 
-        TextureManager.getInstance().loadTexture(CatalogListModel.urlContentOf(piece.getIcon()), {
+        TextureManager.getInstance().loadTexture(PanelText.urlContentOf(piece.getIcon()), {
             textureUpdated: (image: TextureManager.TextureImage): void => {
                 image.classList.add("furniture-icon");
                 pieceContainer.appendChild(image);
@@ -477,10 +471,10 @@ class FurnitureCatalogListPanel {
             tipElement.appendChild(Dom.element("b", {}, [text]));
         };
         appendText("- ");
-        appendBold(CatalogListModel.nameOf(CatalogListModel.categoryOf(piece)));
+        appendBold(CatalogListModel.optionTextOf(CatalogListModel.categoryOf(piece)));
         appendText(" -");
         tipElement.appendChild(document.createElement("br"));
-        appendBold(CatalogListModel.textOf(piece.getName()));
+        appendBold(PanelText.textOf(piece.getName()));
         for (const line of lines) {
             tipElement.appendChild(document.createElement("br"));
             appendText(line);
