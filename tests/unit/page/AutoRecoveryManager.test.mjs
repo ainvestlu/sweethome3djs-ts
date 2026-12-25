@@ -252,6 +252,9 @@ test('Task 7: the page builds the preferences\' read URL with the recorder\'s re
   const created = [];
   const original = page.RecordedUserPreferences;
   page.RecordedUserPreferences = function (configuration) { created.push(configuration); };
+  // the application's constructor installs the document's listeners (DocumentListeners.install, Task 10): the page has no window or document to listen to here
+  page.addEventListener = () => {};
+  page.document = { addEventListener() {} };
   try {
     for (const resources of ['http://h/resources', 'http://h/resources/']) {
       const backend = {

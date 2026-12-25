@@ -9536,6 +9536,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/DocumentListeners.ts": {
+    "lines": {
+      "covered": 51,
+      "total": 51
+    },
+    "branches": {
+      "covered": 17,
+      "total": 17
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/Dom.ts": {
     "lines": {
       "covered": 138,
@@ -9734,6 +9767,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/JSSpinner.ts": {
+    "lines": {
+      "covered": 364,
+      "total": 364
+    },
+    "branches": {
+      "covered": 76,
+      "total": 76
+    },
+    "functions": {
+      "covered": 36,
+      "total": 36
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSTreeTable.ts": {
+    "lines": {
+      "covered": 561,
+      "total": 561
+    },
+    "branches": {
+      "covered": 138,
+      "total": 138
+    },
+    "functions": {
+      "covered": 27,
+      "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/JSWizardDialog.ts": {
     "lines": {
       "covered": 195,
@@ -9833,6 +9932,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/SpinnerModel.ts": {
+    "lines": {
+      "covered": 155,
+      "total": 155
+    },
+    "branches": {
+      "covered": 70,
+      "total": 70
+    },
+    "functions": {
+      "covered": 15,
+      "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/SwingHtml.ts": {
     "lines": {
       "covered": 309,
@@ -9911,6 +10043,39 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/TreeTableModel.ts": {
+    "lines": {
+      "covered": 140,
+      "total": 140
+    },
+    "branches": {
+      "covered": 36,
+      "total": 36
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {

@@ -153,6 +153,9 @@ const pageWithApplication = loadCore({ application: ['HomePane.js', 'FurnitureTa
   'SweetHome3DJSApplication.js'] });
 
 function pageApplication() {
+  // the application's constructor installs the document's listeners (DocumentListeners.install, Task 10): the page has no window or document to listen to here
+  pageWithApplication.addEventListener = () => {};
+  pageWithApplication.document = { addEventListener() {} };
   const application = new pageWithApplication.SweetHome3DJSApplication();
   application.createHomeController = () => ({ getView() {} });
   return application;

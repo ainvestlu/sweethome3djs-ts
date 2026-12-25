@@ -1,4 +1,4 @@
-// The Import furniture wizard ends once, and lets go of what it read (sh3djs/src/toolkit.js, JSWizardDialog and the document's Enter handler;
+// The Import furniture wizard ends once, and lets go of what it read (sh3djs/src/ui/JSWizardDialog.ts and the document's Enter handler, sh3djs/src/ui/DocumentListeners.ts;
 // JSViewFactory.createImportedFurnitureWizardStepsView), on the server-mode page (bin/dev-serve). Spec docs/superpowers/specs/2026-12-22-import-wizard-design.md,
 // sections 3.1, 5 and 8, and the final review's findings F1, F4 and F6:
 //   1. one Enter on Finish, a double click on Finish, and Finish then Enter during the dialog's 500 ms fade each put one piece in the home, one undo step (defect 855);

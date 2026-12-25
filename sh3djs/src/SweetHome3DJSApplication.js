@@ -284,6 +284,8 @@ LocalFileHomeController.prototype.close = function() {
  */
 function SweetHome3DJSApplication(configuration) {
   HomeApplication.call(this);
+  // The document's listeners that close the open menu or dialog and answer Enter (they were run when toolkit.js loaded)
+  DocumentListeners.install();
   this.homeControllers = [];
   this.configuration = configuration;
   var application = this;

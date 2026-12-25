@@ -732,6 +732,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   text-align: right;
 }
 
+/* a typed text that is not a value (JSSpinner) */
+.spinner input[type="text"].invalid {
+  color: var(--wg-error);
+}
+
 .spinner button {
   display: block;
   width: 20px;

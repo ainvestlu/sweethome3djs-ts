@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * The bundles of dist/lib that hold ASCII only (measured at the base of plan 3b): the bridges, the zip library, the recorder worker, graphics2d,
- * the triangulator and three.min.js (esbuild --charset=ascii). Not sweethome3d.min.js: the compiled logic project, JSViewFactory.js and toolkit.js hold raw accented letters in
+ * the triangulator and three.min.js (esbuild --charset=ascii). Not sweethome3d.min.js: the compiled logic project and JSViewFactory.js hold raw accented letters in
  * their regexes and strings.
  */
 export const ASCII_BUNDLES = ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'graphics2d.min.js', 'triangulator.min.js', 'three.min.js'];

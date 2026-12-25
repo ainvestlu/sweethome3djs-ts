@@ -173,7 +173,7 @@ export const lightingBar = {
       })),
 };
 
-// The popup menus (JSPopupMenu, toolkit.js): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
+// The popup menus (JSPopupMenu, sh3djs/src/ui/JSPopupMenu.ts): four `.popup-menu` elements always exist, one is open with the class `visible`; its `ul.items` holds one `li.item` per entry
 // (label in its last `span`, a nested `ul` for a sub-menu), `li.separator` between groups and a first `li.back` (the "×" for touch screens), which is not an entry.
 // The page leaves a disabled action out of a menu, so every entry listed is one that can be chosen.
 
@@ -254,7 +254,7 @@ export async function chooseMenuItem(page: Page, label: string, subMenu?: string
   await expect(menu).toHaveCount(0);
 }
 
-// The dialogs (JSDialog, toolkit.js): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
+// The dialogs (JSDialog, sh3djs/src/ui/JSDialog.ts): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
 // `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (dev/index.html `*-dialog-template`), and the field is the first
 // control inside that text's own `<label>` or the `<label>` around it (a check box, a radio button), or else the first control after it in the document.
 
@@ -762,7 +762,7 @@ export function optionsOf(select: Locator): Locator {
   return select.locator('option');
 }
 
-// The wizards (JSWizardDialog in toolkit.js; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
+// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
 // of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Cancel".
 
 /** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Cancel"). */

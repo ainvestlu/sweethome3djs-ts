@@ -20,7 +20,6 @@
 
 // Requires SweetHome3D.js
 // Requires UserPreferences.js
-// Requires toolkit.js
 
 /**
  * Creates a new furniture tree table that displays <code>home</code> furniture.
