@@ -1,6 +1,6 @@
 # Page-code wave: measurements
 
-Measured at commit 405173df19ec (with uncommitted changes) on 2026-12-25. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
+Measured at commit 5a90b58e7b3f on 2026-12-25. Regenerate: `node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md` (about 15 minutes; `unit`, `e2e` and `html` alone print one section; `e2e --names` lists the reached functions).
 
 ## E2E reach (R4)
 
@@ -14,7 +14,7 @@ Chromium JS coverage (`page.coverage`, every page of the 25 tests of `smoke.spec
 | `compiled recorder project` | `recorderworker.min.js` | 212 | 86 | 41 % |
 | `compiled three project` | `sweethome3d.min.js` | 771 | 488 | 63 % |
 | `compiled triangulator project` | `triangulator.min.js` | 105 | 73 | 70 % |
-| `compiled ui project` | `sweethome3d.min.js` | 915 | 188 | 21 % |
+| `compiled ui project` | `sweethome3d.min.js` | 915 | 187 | 20 % |
 | `compiled view project` | `sweethome3d.min.js` | 666 | 353 | 53 % |
 | `compiled zip project` | `zip.min.js` | 86 | 43 | 50 % |
 | `HomeComponent3D.js` | `sweethome3d.min.js` | 157 | 66 | 42 % |
@@ -23,7 +23,7 @@ Chromium JS coverage (`page.coverage`, every page of the 25 tests of `smoke.spec
 | `PlanComponent.js` | `sweethome3d.min.js` | 307 | 163 | 53 % |
 | `SweetHome3DJSApplication.js` | `sweethome3d.min.js` | 61 | 36 | 59 % |
 
-Page files (every row but the compiled project): 339 of 1279 functions reached (27 %). With the compiled project: 3848 of 10068 (38 %); 0 reached V8 functions matched no source function (not counted).
+Page files (every row but the compiled project): 339 of 1279 functions reached (27 %). With the compiled project: 3847 of 10068 (38 %); 0 reached V8 functions matched no source function (not counted).
 
 ## Unit coverage and branch counts (R6)
 
@@ -31,12 +31,12 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 
 | file | lines | functions (static) | branch points (static) | c8 lines | c8 branches | c8 functions |
 | --- | --- | --- | --- | --- | --- | --- |
-| `BackendHomeRecorder.ts` | 786 | 94 | 235 | in the coverage record | in the coverage record | in the coverage record |
-| `BackendImageEncoder.ts` | 63 | 7 | 6 | in the coverage record | in the coverage record | in the coverage record |
-| `BackendSession.ts` | 288 | 19 | 76 | in the coverage record | in the coverage record | in the coverage record |
-| `BackendSettings.ts` | 215 | 7 | 70 | in the coverage record | in the coverage record | in the coverage record |
-| `BackendTexts.ts` | 286 | 9 | 24 | in the coverage record | in the coverage record | in the coverage record |
-| `ComputerFiles.ts` | 374 | 27 | 95 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendHomeRecorder.ts` | 788 | 94 | 235 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendImageEncoder.ts` | 65 | 7 | 6 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendSession.ts` | 290 | 19 | 76 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendSettings.ts` | 217 | 7 | 70 | in the coverage record | in the coverage record | in the coverage record |
+| `BackendTexts.ts` | 288 | 9 | 24 | in the coverage record | in the coverage record | in the coverage record |
+| `ComputerFiles.ts` | 376 | 27 | 95 | in the coverage record | in the coverage record | in the coverage record |
 | `ContentDigestManager.ts` | 279 | 26 | 50 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultFurnitureCatalog.ts` | 842 | 33 | 120 | in the coverage record | in the coverage record | in the coverage record |
 | `DefaultPatternTexture.ts` | 95 | 7 | 4 | in the coverage record | in the coverage record | in the coverage record |
@@ -47,15 +47,150 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `HomePane.js` | 3320 | 202 | 652 | 799/3320 (24 %) | 1/1 (100 %) | 0/93 (0 %) |
 | `JSViewFactory.js` | 5985 | 552 | 815 | not run | not run | not run |
 | `LengthUnit.ts` | 897 | 73 | 124 | in the coverage record | in the coverage record | in the coverage record |
-| `MenuMode.ts` | 76 | 4 | 9 | in the coverage record | in the coverage record | in the coverage record |
+| `MenuMode.ts` | 78 | 4 | 9 | in the coverage record | in the coverage record | in the coverage record |
 | `PlanComponent.js` | 6763 | 307 | 1783 | not run | not run | not run |
 | `RecordedUserPreferences.ts` | 1266 | 87 | 257 | in the coverage record | in the coverage record | in the coverage record |
-| `ResourceBundleTools.ts` | 116 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
+| `ResourceBundleTools.ts` | 120 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
 | `ShapeTools.ts` | 140 | 5 | 41 | in the coverage record | in the coverage record | in the coverage record |
 | `SweetHome3DJSApplication.js` | 635 | 61 | 105 | 376/635 (59 %) | 35/39 (90 %) | 14/34 (41 %) |
 | `UserPreferences.ts` | 1056 | 105 | 120 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Angles.ts` | 47 | 2 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Arrays.ts` | 101 | 6 | 22 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Booleans.ts` | 43 | 1 | 2 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Chars.ts` | 74 | 2 | 21 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Collator.ts` | 194 | 12 | 22 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Collections.ts` | 73 | 5 | 9 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Currency.ts` | 71 | 2 | 9 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/CurrencyFormat.ts` | 90 | 5 | 11 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/DecimalFormat.ts` | 135 | 4 | 29 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Doubles.ts` | 62 | 2 | 15 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Enums.ts` | 50 | 1 | 6 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Errors.ts` | 189 | 4 | 7 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/EventObject.ts` | 46 | 2 | 2 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Floats.ts` | 574 | 35 | 179 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Format.ts` | 95 | 4 | 20 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/HashMapKeySet.ts` | 112 | 12 | 4 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/HashMapKeys.ts` | 720 | 24 | 228 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/IntegerFormat.ts` | 51 | 2 | 4 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Ints.ts` | 114 | 4 | 40 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/KeyStrokes.ts` | 162 | 1 | 16 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Locales.ts` | 71 | 2 | 13 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Longs.ts` | 52 | 3 | 2 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/NumberFormat.ts` | 244 | 14 | 66 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Objects.ts` | 143 | 7 | 27 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/ParsePosition.ts` | 55 | 5 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/PropertyChangeEvent.ts` | 57 | 4 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/PropertyChangeListenerProxy.ts` | 66 | 4 | 2 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/PropertyChangeSupport.ts` | 236 | 19 | 62 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Rounding.ts` | 90 | 3 | 18 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/StringBuilder.ts` | 70 | 4 | 5 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/StringWriter.ts` | 43 | 2 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Strings.ts` | 152 | 7 | 29 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/TimeZone.ts` | 356 | 12 | 72 | in the coverage record | in the coverage record | in the coverage record |
+| `bridges/Uuids.ts` | 44 | 2 | 5 | in the coverage record | in the coverage record | in the coverage record |
+| `graphics2d/AbstractAction.ts` | 256 | 11 | 27 | in the coverage record | in the coverage record | in the coverage record |
+| `graphics2d/Font.ts` | 109 | 3 | 17 | in the coverage record | in the coverage record | in the coverage record |
+| `graphics2d/FontMetrics.ts` | 142 | 6 | 16 | in the coverage record | in the coverage record | in the coverage record |
+| `graphics2d/Graphics2D.ts` | 417 | 35 | 29 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/BlobURLContent.ts` | 106 | 6 | 10 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/ColorTools.ts` | 112 | 7 | 14 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/CoreTools.ts` | 417 | 25 | 98 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/HomeURLContent.ts` | 32 | 0 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/HomeZipWorker.ts` | 81 | 6 | 5 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/HomeZipWriter.ts` | 367 | 33 | 60 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/ImageTools.ts` | 79 | 4 | 8 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/IndexedDBStore.ts` | 214 | 33 | 14 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/IndexedDBURLContent.ts` | 165 | 11 | 36 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/LocalStorageURLContent.ts` | 106 | 5 | 23 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/LocalURLContent.ts` | 231 | 19 | 39 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/OperatingSystem.ts` | 86 | 6 | 7 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/SimpleURLContent.ts` | 32 | 0 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/StorageURLs.ts` | 226 | 12 | 29 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/URLContent.ts` | 188 | 10 | 35 | in the coverage record | in the coverage record | in the coverage record |
+| `recorder/ZIPTools.ts` | 263 | 18 | 75 | in the coverage record | in the coverage record | in the coverage record |
+| `three/Astronomy.ts` | 178 | 11 | 4 | in the coverage record | in the coverage record | in the coverage record |
+| `three/HTMLCanvas3D.ts` | 1124 | 81 | 210 | in the coverage record | in the coverage record | in the coverage record |
+| `three/HomeLighting.ts` | 1069 | 75 | 241 | in the coverage record | in the coverage record | in the coverage record |
+| `three/HomeVegetation.ts` | 672 | 48 | 171 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LampBudget.ts` | 137 | 10 | 24 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LightingBar.ts` | 500 | 51 | 68 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LightingBarModel.ts` | 295 | 32 | 46 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LightingSettings.ts` | 133 | 7 | 39 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LocationModel.ts` | 158 | 16 | 39 | in the coverage record | in the coverage record | in the coverage record |
+| `three/LocationPanel.ts` | 207 | 19 | 16 | in the coverage record | in the coverage record | in the coverage record |
+| `three/NaturalGround.ts` | 156 | 11 | 28 | in the coverage record | in the coverage record | in the coverage record |
+| `three/RoomTags.ts` | 297 | 26 | 66 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ShadowLines.ts` | 835 | 65 | 205 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ShadowLinesModel.ts` | 455 | 32 | 125 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ShadowRegion.ts` | 374 | 15 | 128 | in the coverage record | in the coverage record | in the coverage record |
+| `three/SkyModel.ts` | 242 | 20 | 6 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ThreeMaterials.ts` | 780 | 45 | 220 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ThreeScene.ts` | 824 | 49 | 244 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ThreeSky.ts` | 508 | 20 | 27 | in the coverage record | in the coverage record | in the coverage record |
+| `three/ThreeTextures.ts` | 301 | 19 | 77 | in the coverage record | in the coverage record | in the coverage record |
+| `three/VegetationLayout.ts` | 696 | 36 | 166 | in the coverage record | in the coverage record | in the coverage record |
+| `three/VegetationModels.ts` | 326 | 30 | 27 | in the coverage record | in the coverage record | in the coverage record |
+| `triangulator/Triangulator.ts` | 1693 | 93 | 448 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/AutoRecoveryManager.ts` | 538 | 44 | 96 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/BackendBanner.ts` | 151 | 14 | 16 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/BackendDialogs.ts` | 181 | 18 | 18 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/BackendHomeController.ts` | 423 | 70 | 63 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/CatalogListModel.ts` | 222 | 14 | 52 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ColorButton.ts` | 125 | 9 | 13 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ColorChooserModel.ts` | 66 | 6 | 8 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ComboBoxModel.ts` | 47 | 3 | 8 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/DialogModel.ts` | 91 | 7 | 14 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/DocumentListeners.ts` | 53 | 3 | 16 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/Dom.ts` | 140 | 8 | 40 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/FurnitureCatalogListPanel.ts` | 517 | 46 | 100 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/FurnitureTableModel.ts` | 417 | 25 | 128 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/FurnitureTablePanel.ts` | 313 | 30 | 51 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSColorChooser.ts` | 213 | 13 | 27 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSColorChooserDialog.ts` | 81 | 5 | 8 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSComboBox.ts` | 195 | 14 | 19 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSComponent.ts` | 234 | 17 | 33 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSDialog.ts` | 268 | 24 | 45 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSImageResizingDialog.ts` | 89 | 6 | 7 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSModelMaterialsSelectorDialog.ts` | 538 | 58 | 93 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSPopupMenu.ts` | 630 | 38 | 189 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSSpinner.ts` | 359 | 44 | 32 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSTextureDialog.ts` | 407 | 43 | 57 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSTreeTable.ts` | 558 | 41 | 146 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/JSWizardDialog.ts` | 195 | 19 | 28 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ModelMaterialsComponent.ts` | 60 | 4 | 0 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ModelMaterialsModel.ts` | 341 | 24 | 88 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ModelPreviewComponent.ts` | 960 | 80 | 145 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/ModelPreviewModel.ts` | 332 | 26 | 36 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/PanelText.ts` | 30 | 2 | 4 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/PopupMenuModel.ts` | 164 | 11 | 39 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/RecoveryModel.ts` | 156 | 16 | 26 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/SpinnerModel.ts` | 180 | 17 | 68 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/SwingHtml.ts` | 311 | 15 | 99 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/TemplateText.ts` | 65 | 4 | 7 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/Templates.ts` | 95 | 6 | 23 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/TextureChoiceComponent.ts` | 121 | 12 | 12 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/TextureChoiceModel.ts` | 158 | 11 | 21 | in the coverage record | in the coverage record | in the coverage record |
+| `ui/TreeTableModel.ts` | 207 | 16 | 43 | in the coverage record | in the coverage record | in the coverage record |
+| `view/DAELoader.ts` | 1227 | 56 | 517 | in the coverage record | in the coverage record | in the coverage record |
+| `view/DimensionLine3D.ts` | 250 | 6 | 47 | in the coverage record | in the coverage record | in the coverage record |
+| `view/DoubleMatrix.ts` | 208 | 12 | 8 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Ground3D.ts` | 464 | 11 | 117 | in the coverage record | in the coverage record | in the coverage record |
+| `view/HomePieceOfFurniture3D.ts` | 906 | 41 | 293 | in the coverage record | in the coverage record | in the coverage record |
+| `view/ImportedFurniture.ts` | 410 | 29 | 118 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Label3D.ts` | 270 | 5 | 57 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Max3DSLoader.ts` | 1250 | 59 | 253 | in the coverage record | in the coverage record | in the coverage record |
+| `view/ModelLoader.ts` | 312 | 18 | 49 | in the coverage record | in the coverage record | in the coverage record |
+| `view/ModelManager.ts` | 1785 | 90 | 466 | in the coverage record | in the coverage record | in the coverage record |
+| `view/OBJLoader.ts` | 1693 | 45 | 208 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Object3DBranch.ts` | 439 | 22 | 115 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Polyline3D.ts` | 207 | 6 | 33 | in the coverage record | in the coverage record | in the coverage record |
+| `view/ResourceAction.ts` | 197 | 9 | 41 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Room3D.ts` | 825 | 20 | 295 | in the coverage record | in the coverage record | in the coverage record |
+| `view/TextureManager.ts` | 333 | 25 | 65 | in the coverage record | in the coverage record | in the coverage record |
+| `view/Wall3D.ts` | 1353 | 33 | 387 | in the coverage record | in the coverage record | in the coverage record |
+| `view/scene3d.ts` | 1688 | 137 | 250 | in the coverage record | in the coverage record | in the coverage record |
 
-Total, 23 files (20 without a c8 entry): 1847 functions and 5492 branch points (static); c8 of the files that ran: lines 1701/6932, branches 46/52 (88 %), functions 16/194 (8 %).
+Total, 158 files (155 without a c8 entry): 4613 functions and 14843 branch points (static); c8 of the files that ran: lines 1701/6932, branches 46/52 (88 %), functions 16/194 (8 %).
 
 ## Localised HTML (R3)
 
@@ -179,5 +314,10 @@ Keys of `localization.json` holding tags, with the tag counts of each:
 | `dev/index.html` | 234 | 233 | 12 | 0 |
 | `sh3djs/src/HomePane.js` | 2 | 1 | 0 | 0 |
 | `sh3djs/src/JSViewFactory.js` | 22 | 22 | 0 | 0 |
+| `sh3djs/src/ui/JSDialog.ts` | 2 | 1 | 0 | 1 |
+| `sh3djs/src/ui/JSModelMaterialsSelectorDialog.ts` | 1 | 1 | 0 | 0 |
+| `sh3djs/src/ui/TemplateText.ts` | 2 | 2 | 0 | 2 |
+| `sh3djs/src/ui/Templates.ts` | 1 | 1 | 0 | 1 |
+| `sh3djs/src/ui/TextureChoiceComponent.ts` | 1 | 1 | 0 | 0 |
 
-Total: 258 placeholders, 256 distinct keys, 12 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text`, `ImportedFurnitureWizardStepsPanel.orientationLabel.text`, `ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text`, `ImportedFurnitureWizardStepsPanel.attributesLabel.text`, `ImportedFurnitureWizardStepsPanel.iconLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
+Total: 265 placeholders, 260 distinct keys, 12 of them with tags in the base file: `HomeFurniturePanel.mirroredModelCheckBox.tooltip`, `HomeFurniturePanel.basePlanItemCheckBox.tooltip`, `Home3DAttributesPanel.backgroundImageVisibleOnGround3DCheckBox.text`, `RoomPanel.splitSurroundingWallsCheckBox.tooltip`, `BackgroundImageWizardStepsPanel.scaleLabel.text`, `BackgroundImageWizardStepsPanel.originLabel.text`, `ImportedFurnitureWizardStepsPanel.modelChoiceLabel.text`, `ImportedFurnitureWizardStepsPanel.orientationLabel.text`, `ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text`, `ImportedFurnitureWizardStepsPanel.attributesLabel.text`, `ImportedFurnitureWizardStepsPanel.iconLabel.text`, `ModelTransformationsPanel.transformationsLabel.text`.
