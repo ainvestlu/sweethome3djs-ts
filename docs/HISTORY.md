@@ -148,7 +148,7 @@ Java-derived tests:
 texture pickers, the model preview, the furniture materials dialog, the furniture catalogue list and the furniture table, each as a logic half and a DOM half. Plan 6 also made the editor
 speak a backend contract (designs saved, opened, locked, recovered and promoted through it, a banner for a read-only design, a lost lock or an ended login), answered on localhost by a
 mock that replaced upstream's PHP scripts and `IncrementalHomeRecorder.js`, and fixed defects 857 to 869 (markup in names parsed as HTML, a failed texture image that blocked the 3D
-view's loading, a closed tab that lost its last minute of work). Its measures: page `.js` files 13 to 5 (28 013 to 19 680 lines), `innerHTML`-family uses 64 to 24, 329 e2e tests in
+view's loading, a closed tab that lost its last minute of work). Its measures: page `.js` files 13 to 5 (28 013 to 19 680 lines), `innerHTML`-family uses 64 to 24, 328 e2e tests in
 81 files. Five page files are still JavaScript (`sh3djs/src/*.js`): `HomeComponent3D`, `HomePane`, `JSViewFactory`, `PlanComponent` and `SweetHome3DJSApplication`; plan 7 converts them.
 **Read:** [design, section 8](superpowers/specs/2026-12-12-editor-conversion-design.md), [PAGE-WAVE.md](PAGE-WAVE.md) (measurements),
 [REFACTOR.md](REFACTOR.md) ("The page-code wave, plan 1" to "plan 6"), [TESTING.md](TESTING.md).
