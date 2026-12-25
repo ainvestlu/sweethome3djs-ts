@@ -797,8 +797,8 @@
       "total": 71
     },
     "branches": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "functions": {
       "covered": 2,
@@ -4658,8 +4658,8 @@
       "total": 1004
     },
     "branches": {
-      "covered": 171,
-      "total": 171
+      "covered": 172,
+      "total": 172
     },
     "functions": {
       "covered": 74,
@@ -5285,8 +5285,8 @@
       "total": 1246
     },
     "branches": {
-      "covered": 231,
-      "total": 236
+      "covered": 232,
+      "total": 237
     },
     "functions": {
       "covered": 84,
@@ -9470,6 +9470,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/CatalogListModel.ts": {
+    "lines": {
+      "covered": 211,
+      "total": 211
+    },
+    "branches": {
+      "covered": 61,
+      "total": 61
+    },
+    "functions": {
+      "covered": 12,
+      "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/ColorButton.ts": {
     "lines": {
       "covered": 125,
@@ -9647,6 +9680,105 @@
     "functions": {
       "covered": 7,
       "total": 7
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/FurnitureCatalogListPanel.ts": {
+    "lines": {
+      "covered": 523,
+      "total": 523
+    },
+    "branches": {
+      "covered": 111,
+      "total": 111
+    },
+    "functions": {
+      "covered": 26,
+      "total": 26
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/FurnitureTableModel.ts": {
+    "lines": {
+      "covered": 374,
+      "total": 374
+    },
+    "branches": {
+      "covered": 124,
+      "total": 124
+    },
+    "functions": {
+      "covered": 18,
+      "total": 18
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/FurnitureTablePanel.ts": {
+    "lines": {
+      "covered": 322,
+      "total": 322
+    },
+    "branches": {
+      "covered": 76,
+      "total": 76
+    },
+    "functions": {
+      "covered": 28,
+      "total": 28
     },
     "setAside": {
       "branches": {
@@ -10000,12 +10132,12 @@
   },
   "sh3djs/src/ui/JSTreeTable.ts": {
     "lines": {
-      "covered": 553,
-      "total": 553
+      "covered": 558,
+      "total": 558
     },
     "branches": {
-      "covered": 138,
-      "total": 138
+      "covered": 141,
+      "total": 141
     },
     "functions": {
       "covered": 29,
@@ -10466,8 +10598,8 @@
       "total": 205
     },
     "branches": {
-      "covered": 59,
-      "total": 59
+      "covered": 60,
+      "total": 60
     },
     "functions": {
       "covered": 11,

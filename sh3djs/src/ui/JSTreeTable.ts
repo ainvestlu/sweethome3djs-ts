@@ -332,15 +332,17 @@ class JSTreeTable extends JSComponent {
         // Generate simplified table model: a sorted list of items
         const comparator = this.getValueComparator();
         const compare = comparator == null ? null : (node1: JSTreeTable.Node, node2: JSTreeTable.Node): number => comparator(node1.value, node2.value);
+        // the comparator is the ascending one: the order of a descending sort is TreeTableModel's, which keeps the rows that tie in the order they were in
+        const descending = this.state.sort != null && this.state.sort.direction == "desc";
         // the roots are sorted in a copy, each group's children where they are (the base's way: tied rows keep the order of the previous sort)
         const childrenOf = (node: JSTreeTable.Node): JSTreeTable.Node[] => {
             const children = Array.isArray(node.children) ? node.children : [];
             if (compare != null) {
-                TreeTableModel.sortInPlace(children, compare, false);
+                TreeTableModel.sortInPlace(children, compare, descending);
             }
             return children;
         };
-        const roots = compare == null ? data : TreeTableModel.sort(data, compare, false);
+        const roots = compare == null ? data : TreeTableModel.sort(data, compare, descending);
         const laidOut = TreeTableModel.layout(roots, childrenOf, (node: JSTreeTable.Node): unknown => node.value, this.state.expandedRowsValues, this.state.expandedRowsIndices);
         const rows = laidOut.rows;
         if (this.state.expandedRowsValues != null) {
@@ -522,7 +524,7 @@ namespace JSTreeTable {
      * rows; the values are kept up to date and take precedence.
      */
     export type State = {
-        visibleColumnNames?: string[];
+        visibleColumnNames?: ReadonlyArray<string | null>;
         expandedRowsIndices?: number[];
         expandedRowsValues?: unknown[];
         sort?: Sort;
@@ -533,7 +535,10 @@ namespace JSTreeTable {
         columns: Column[];
         /** Renders the cell of a value and a column name into the given element. */
         renderCell(value: unknown, columnName: string, cell: HTMLElement): void;
-        /** Returns the comparator of the values for a sort (<code>null</code> for the order of the data). */
+        /**
+         * Returns the comparator of the values for a sort, the ascending one whatever the direction of the sort (the table gives the descending order itself:
+         * <code>TreeTableModel.sort</code>); <code>null</code> for the order of the data.
+         */
         getValueComparator(sortConfig: Sort | undefined): ((value1: unknown, value2: unknown) => number) | null;
         /** Called when a row selection changes, passing updated selected values. */
         selectionChanged?(values: unknown[]): void;

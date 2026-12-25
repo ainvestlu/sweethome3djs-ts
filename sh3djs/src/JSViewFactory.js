@@ -20,7 +20,6 @@
 
 // Requires SweetHome3D.js
 // Requires UserPreferences.js
-// Requires FurnitureCatalogListPanel.js
 // Requires PlanComponent.js
 // Requires HomeComponent3D.js
 // Requires HomePane.js

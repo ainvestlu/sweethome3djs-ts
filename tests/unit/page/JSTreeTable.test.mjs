@@ -30,7 +30,7 @@ function makeTable(options = {}) {
     columns: [{ name: 'NAME', label: 'Name', defaultWidth: '10em' }, { name: 'PRICE', label: 'Price' }],
     renderCell: (value, columnName, cell) => { told.rendered.push(`${value}/${columnName}`); cell.textContent = `${value} ${columnName}`; },
     getValueComparator: (sort) => (sort === undefined || sort.columnName == null ? null
-      : (v1, v2) => (sort.direction === 'desc' ? -1 : 1) * (v1 < v2 ? -1 : v1 > v2 ? 1 : 0)),
+      : (v1, v2) => (v1 < v2 ? -1 : v1 > v2 ? 1 : 0)),
     selectionChanged: (values) => told.selected.push([...values]),
     rowDoubleClicked: (value) => told.double.push(value),
     expandedRowsChanged: (values, indices) => told.expanded.push([[...values], indices === undefined ? undefined : [...indices]]),
@@ -289,8 +289,12 @@ test('the order of tied rows inside a group keeps the previous sort\'s order: ea
   table.setModel({ ...model, initialState: { sort: { columnName: 'PRICE', direction: 'asc' } } });
   flush();
   assert.deepEqual(names(), ['p1', 'r2', 'q2', 'G', 'b1', 'c1', 'a2', 'b2', 'a3']);
+  // descending (the comparator is the ascending one: the table reverses it): the rows that tie keep the order the last sort gave them, they are not reversed
+  table.setModel({ ...model, initialState: { sort: { columnName: 'PRICE', direction: 'desc' } } });
+  flush();
+  assert.deepEqual(names(), ['G', 'a3', 'a2', 'b2', 'b1', 'c1', 'r2', 'q2', 'p1']);
   // no sort: the group keeps the last order, the roots are the data's
   table.setModel({ ...model, initialState: { sort: {} } });
   flush();
-  assert.deepEqual(names(), ['G', 'b1', 'c1', 'a2', 'b2', 'a3', 'r2', 'q2', 'p1']);
+  assert.deepEqual(names(), ['G', 'a3', 'a2', 'b2', 'b1', 'c1', 'r2', 'q2', 'p1']);
 });

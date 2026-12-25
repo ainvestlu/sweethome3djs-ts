@@ -11,9 +11,10 @@ export function installTemplateDom(page) {
     classList: { get() {
       const element = this;
       return {
-        add: (name) => { if (!tokens(element).includes(name)) element.className = [...tokens(element), name].join(' '); },
+        add: (...names) => { for (const name of names) if (!tokens(element).includes(name)) element.className = [...tokens(element), name].join(' '); },
         remove: (name) => { element.className = tokens(element).filter((token) => token !== name).join(' '); },
         contains: (name) => tokens(element).includes(name),
+        toggle: (name, force) => { const on = force === undefined ? !tokens(element).includes(name) : force; element.className = [...tokens(element).filter((token) => token !== name), ...(on ? [name] : [])].join(' '); return on; },
       };
     } },
     parentElement: { get() { return this.parentNode !== null && this.parentNode.nodeType === 1 ? this.parentNode : null; } },
