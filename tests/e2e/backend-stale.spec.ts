@@ -2,7 +2,7 @@
 // same user saves a newer file, and after the login the recovery question says the work started from an older version; Recover, then the first save is refused (409, "A newer version
 // exists") and the work stays. A wrong started-from (the stored file instead of the work's own) makes this test fail: the save would go through.
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { acceptConsoleErrors, consoleErrorsBesides404, designAddress, failedLoadLine, recoveredCopies, seedDesign } from './support/backend';
+import { acceptConsoleErrors, consoleErrorsBesides404, designAddress, editorReopened, failedLoadLine, recoveredCopies, seedDesign } from './support/backend';
 import { snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { answerDialog, dialogBody, dialogButtons, dialogByTitle, toolbarButton } from './support/ui';
@@ -71,7 +71,7 @@ test('a recovered home saves from the file its work started from: a newer stored
   const logIn = await endSession(page, id);
   await saveNewerFile(browser, id);
   await logIn.click();
-  await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search, { timeout: 10_000 }).toBe(designAddress(id));
+  await editorReopened(page, id);
   const question = dialogByTitle(page, 'Unsaved work found');
   await expect(question).toBeVisible();
   await expect(dialogBody(question)).toContainText('It started from an older version of this design');

@@ -13,6 +13,16 @@ export function designAddress(id: number, query = ''): string {
   return `/?design=${id}${query}`;
 }
 
+/**
+ * Waits for the editor of design <id> to be up again after a navigation the page makes itself (the login's return): the page is at the design's address and loaded, and its design is open
+ * (the application holds its home). The recovery question is asked only after that boot, which a loaded machine stretches to seconds, so a wait for the question alone would count the boot
+ * in its own 5 s. Both waits end on the page's own event (a navigation, the home added), as `goto` does, not on a number.
+ */
+export async function editorReopened(page: Page, id: number): Promise<void> {
+  await page.waitForURL((url) => url.pathname + url.search === designAddress(id), { waitUntil: 'load' });
+  await page.waitForFunction(() => Reflect.get(window, 'application')?.getHomes().length === 1);
+}
+
 /** Makes a design through the mock's test hook (with <zip> as its first file when given), and returns its id. */
 export async function seedDesign(request: APIRequestContext, zip: Buffer | null = null, name?: string): Promise<number> {
   const response = await request.post(`/__mock/designs${name === undefined ? '' : `?name=${encodeURIComponent(name)}`}`, {

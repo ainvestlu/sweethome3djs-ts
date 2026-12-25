@@ -2,7 +2,7 @@
 // first, and after the login the design reopens with the question "Unsaved work found", whose Recover brings the work back; the first save then names the file the work started from.
 // (The newer stored file case is in backend-stale.spec.ts.)
 import { test, expect, type Page } from '@playwright/test';
-import { acceptConsoleErrors, consoleErrorsBesides404, designAddress, failedLoadLine, recoveredCopies, seedDesign } from './support/backend';
+import { acceptConsoleErrors, consoleErrorsBesides404, designAddress, editorReopened, failedLoadLine, recoveredCopies, seedDesign } from './support/backend';
 import { snapshotDataDir } from './support/data-dir';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { answerDialog, dialogButtons, dialogByTitle, toolbarButton } from './support/ui';
@@ -54,7 +54,7 @@ test('an expired session keeps the work, asks to log in, and the design reopens 
   const logIn = await endSession(page, id);
   await logIn.click();
   // the mock's login signs in as dev and returns to the design
-  await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search, { timeout: 10_000 }).toBe(designAddress(id));
+  await editorReopened(page, id);
   const question = dialogByTitle(page, 'Unsaved work found');
   await expect(question).toBeVisible();
   await answerDialog(question, 'Recover');
