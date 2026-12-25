@@ -174,7 +174,7 @@ test('the component is a button that opens the dialog', () => {
   assert.equal(button.disabled, false);
   component.setEnabled(false);
   assert.equal(button.disabled, true);
-  // MMC:44-47, :54-57: a click opens the dialog and displays it
+  // MMC:42-44, :60-63: a click opens the dialog and displays it
   page.shownDialogs.length = 0;
   button.click();
   assert.equal(page.shownDialogs.length, 1);
@@ -206,7 +206,7 @@ test('the dialog lists the materials of the model, selects the first and shows i
   assert.deepEqual(checkedRadio(dialog), ['DEFAULT']);
   assert.equal(dialog.colorButton.getColor(), 0xFF808080);
   assert.equal(slider(dialog).value, '0');
-  // MMC:143, :760-767: every control is enabled
+  // MMC:143, :799-808: every control is enabled
   assert.deepEqual([...Object.values(radios(dialog)).map((element) => element.disabled), slider(dialog).disabled], [false, false, false, false, false]);
   assert.equal(dialog.findElement('.color-button').disabled, false);
   assert.equal(dialog.findElement('.texture-button').disabled, false);
@@ -228,20 +228,19 @@ test('the radio buttons, the buttons and the slider follow the selected material
   const dialog = open(controller);
   // the first material is not changed: "Unchanged"
   assert.deepEqual(checkedRadio(dialog), ['DEFAULT']);
-  // the second has a colour (MMC:583-587): "Color", the texture cleared, the colour on the button, the slider at 0.5 * 128
+  // the second has a colour (MMC:576-580): "Color", the texture cleared, the colour on the button, the slider at 0.5 * 128
   page.fire(items(dialog)[1], 'click');
   assert.deepEqual([checkedRadio(dialog), controller.textureController.texture, dialog.colorButton.getColor(), slider(dialog).value], [['COLOR'], null, 0xFF336699, '64']);
   assert.deepEqual(selected(dialog), [1]);
-  // the fourth has a texture (MMC:566-569): "Texture", the colour button cleared, the texture chosen, the slider at 128
+  // the fourth has a texture (MMC:558-561): "Texture", the colour button cleared, the texture chosen, the slider at 128
   page.fire(items(dialog)[3], 'click');
   assert.deepEqual([checkedRadio(dialog), controller.textureController.texture === tile, dialog.colorButton.getColor(), slider(dialog).value], [['TEXTURE'], true, null, '128']);
-  // the third is not changed (MMC:545-565): "Unchanged" with the default colour on the button, and the texture cleared; the slider is back to 0
+  // the third is not changed (MMC:544-557): "Unchanged" with the default colour on the button, and the texture cleared; the slider is back to 0
   page.fire(items(dialog)[2], 'click');
   assert.deepEqual([checkedRadio(dialog), controller.textureController.texture, dialog.colorButton.getColor(), slider(dialog).value], [['DEFAULT'], null, 0xFFFFFFFF, '0']);
-  // the model's own colour has the default's shininess when the material has none: 0.25 * 128
+  // neither the first material nor its default has a shininess: the slider is at 0 (MMC:585-587)
   page.fire(items(dialog)[0], 'click');
   assert.equal(slider(dialog).value, '0');
-  controller.changed = null;
   dialog.dispose();
 });
 
@@ -369,7 +368,7 @@ test('a material that the model does not have is dropped, and an empty model has
   okOf(dialog).click();
   assert.deepEqual(unknown.set, [null]);
   dialog.dispose();
-  // MMC:130-143, :760-767: no material, no selection, and everything disabled
+  // MMC:130-143, :799-808: no material, no selection, and everything disabled
   const empty = controllerOf([]);
   const emptyDialog = open(empty);
   assert.deepEqual([names(emptyDialog), selected(emptyDialog)], [[], []]);
@@ -453,6 +452,7 @@ test('a click on the preview selects the material that is picked', () => {
   page.fire(preview.canvas, 'mousedown', { [modifier]: true });
   assert.deepEqual(selected(dialog), [0]);
   page.fire(preview.canvas, 'mousedown', { [modifier]: true });
+  assert.deepEqual(selected(dialog), [0, 1], 'toggled on again');
   // a material that is not in the list selects nothing
   preview.picked = material('zzz');
   page.fire(preview.canvas, 'mousedown');
@@ -538,11 +538,11 @@ test('a template or a view that lacks what the dialog needs is refused', () => {
 
 test('with IE or legacy Edge the preview listens to the pointer and the mouse, elsewhere to the touch and the mouse', () => {
   const heard = (canvas) => ['pointerdown', 'touchstart', 'mousedown'].filter((type) => (canvas.listenersOf?.get(type) ?? []).length > 0);
-  // MMC:654-662: elsewhere
+  // MMC:655-658: elsewhere
   const dialog = open(controllerOf([grey]));
   assert.deepEqual(heard(previews.at(-1).canvas), ['touchstart', 'mousedown']);
   dialog.dispose();
-  // MMC:654-657: with IE or legacy Edge, when the browser has pointer events
+  // MMC:650-654: with IE or legacy Edge, when the browser has pointer events
   const real = OperatingSystem.isInternetExplorerOrLegacyEdge;
   OperatingSystem.isInternetExplorerOrLegacyEdge = () => true;
   page.PointerEvent = class PointerEvent {};

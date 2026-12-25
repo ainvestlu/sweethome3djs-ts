@@ -59,7 +59,7 @@ test('each material\'s radio state follows its modification', () => {
   const wood = texture('wood');
   const tile = texture('tile');
   const plainDefault = material('m', 0xFF123456, null, 0.25);
-  // neither colour nor texture (MMC:545-565): "Unchanged"; the buttons show the default colour (the texture cleared first), and the slider the default shininess
+  // neither colour nor texture (MMC:544-557): "Unchanged"; the buttons show the default colour (the texture cleared first), and the slider the default shininess
   eq(Model.display(material('m'), plainDefault),
     { choice: 'DEFAULT', steps: [{ kind: 'texture', texture: null }, { kind: 'color', color: 0xFF123456 }], shininess: 32 });
   // the default texture wins over its colour, and clears the colour button first
@@ -67,19 +67,19 @@ test('each material\'s radio state follows its modification', () => {
     { choice: 'DEFAULT', steps: [{ kind: 'color', color: null }, { kind: 'texture', texture: tile }], shininess: 0 });
   // a default with neither leaves the buttons as they were
   eq(Model.display(material('m'), material('m')), { choice: 'DEFAULT', steps: [], shininess: 0 });
-  // a texture (MMC:566-569): "Texture", the colour button cleared, then the texture shown, whatever the colour
+  // a texture (MMC:558-561): "Texture", the colour button cleared, then the texture shown, whatever the colour
   eq(Model.display(material('m', 0xFF123456, wood, 0.5), plainDefault),
     { choice: 'TEXTURE', steps: [{ kind: 'color', color: null }, { kind: 'texture', texture: wood }], shininess: 64 });
-  // a colour with no alpha (MMC:570-582): "Invisible", the buttons show the default's look as for "Unchanged"
+  // a colour with no alpha (MMC:562-575): "Invisible", the buttons show the default's look as for "Unchanged"
   eq(Model.display(material('m', 0), plainDefault),
     { choice: 'INVISIBLE', steps: [{ kind: 'texture', texture: null }, { kind: 'color', color: 0xFF123456 }], shininess: 32 });
   assert.equal(Model.display(material('m', 0x00FFFFFF), material('m')).choice, 'INVISIBLE');
   eq(Model.display(material('m', 0), material('m', null, tile)).steps, [{ kind: 'color', color: null }, { kind: 'texture', texture: tile }]);
-  // any other colour (MMC:583-587): "Color", the texture cleared, then the colour shown
+  // any other colour (MMC:576-580): "Color", the texture cleared, then the colour shown
   eq(Model.display(material('m', 0xFF336699, null, 1), plainDefault),
     { choice: 'COLOR', steps: [{ kind: 'texture', texture: null }, { kind: 'color', color: 0xFF336699 }], shininess: 128 });
   assert.equal(Model.display(material('m', 0x01000000), plainDefault).choice, 'COLOR');
-  // the slider (MMC:589-595): the material's shininess times 128, else the default's, else 0; a shininess of 0 is a shininess
+  // the slider (MMC:582-588): the material's shininess times 128, else the default's, else 0; a shininess of 0 is a shininess
   assert.equal(Model.display(material('m', null, null, 0), material('m', null, null, 1)).shininess, 0);
   assert.equal(Model.display(material('m'), material('m', null, null, 1)).shininess, 128);
   assert.equal(Model.display(material('m'), material('m')).shininess, 0);
