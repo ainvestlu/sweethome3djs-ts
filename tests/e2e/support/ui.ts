@@ -655,7 +655,7 @@ export function textureChooser(dialog: Dialog): { search: Locator; items: Locato
   };
 }
 
-/** The list of materials of the furniture materials dialog (`ModelMaterialsComponent.js`): one entry per material, the selected one has the class the page sets. */
+/** The list of materials of the furniture materials dialog (`sh3djs/src/ui/JSModelMaterialsSelectorDialog.ts`): one entry per material, the selected one has the class the page sets. */
 export function materialsList(dialog: Dialog): { items: Locator; selected: Locator; canvas: Locator } {
   return {
     items: dialog.locator('[data-name="materials-list"] > div'),

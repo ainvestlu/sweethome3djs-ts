@@ -9098,3 +9098,9 @@ The e2e specs are `tests/e2e/hostile-texture-names.spec.ts` and `tests/e2e/textu
 snapshot wait, the pivot and drag maths of a hinge, a rail or a ball, the piece's bounds change, the transformation names and rows). The component keeps the base's behaviour, event for event (a mouse, a touch, the IE and legacy Edge pointer events, the wheel, the visibility change);
 `tests/unit/page/ModelPreview.test.mjs` runs each scenario on the base file (`tests/unit/fixtures/BaseModelPreviewComponent.js`, edited only by the rename of the class and a header of 3 lines) and on the new class and compares the two traces. An image that fails to decode ends the preview's wait (defect 867, carried item 110).
 Rulings: `docs/REFACTOR.md`, P6-T12-1 and P6-T12-2.
+
+## The furniture materials dialog in TypeScript (2026-12-25, page-code wave plan 6, Task 13; no defect)
+
+`ModelMaterialsComponent` (the "Modify..." button of the furniture dialog) is `sh3djs/src/ui/ModelMaterialsComponent.ts` and the dialog it opens is `JSModelMaterialsSelectorDialog` (`sh3djs/src/ui/JSModelMaterialsSelectorDialog.ts`, the DOM half), with the logic half
+`ModelMaterialsModel.ts` (the list's lines and icons, what the radio buttons, the colour and texture buttons and the slider show for the selected material, the material each choice makes, the colour the selected material blinks with, what a click, a pick in the preview and a double click mean).
+The dialog is built from the page's `model-materials-dialog-template`; a material's name is text. `tests/unit/page/ModelMaterialsModel.test.mjs` and `ModelMaterialsDialog.test.mjs` cite the base's lines for every value. Rulings: `docs/REFACTOR.md`, P6-T13-1; carried item 128.

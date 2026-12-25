@@ -19,7 +19,7 @@ export function installTemplateDom(page) {
     parentElement: { get() { return this.parentNode !== null && this.parentNode.nodeType === 1 ? this.parentNode : null; } },
     style: { get() { return this.styleValues ?? (this.styleValues = {}); } },
   });
-  /** Whether `element` matches one compound selector: a tag, classes, [attribute='value'] and :not(.class). */
+  /** Whether `element` matches one compound selector: a tag, classes, #id, [attribute='value'] and :not(.class). */
   function matches(element, compound) {
     let rest = compound;
     const tag = /^[a-z]+/.exec(rest);
@@ -27,8 +27,9 @@ export function installTemplateDom(page) {
       if (element.tagName.toLowerCase() !== tag[0]) return false;
       rest = rest.slice(tag[0].length);
     }
-    for (const part of rest.match(/\.[\w-]+|\[[\w-]+(?:='[^']*')?\]|:not\(\.[\w-]+\)/g) ?? []) {
+    for (const part of rest.match(/\.[\w-]+|#[\w-]+|\[[\w-]+(?:='[^']*')?\]|:not\(\.[\w-]+\)/g) ?? []) {
       if (part[0] === '.') { if (!tokens(element).includes(part.slice(1))) return false; }
+      else if (part[0] === '#') { if (element.getAttribute('id') !== part.slice(1)) return false; }
       else if (part[0] === '[') {
         const [, name, value] = /^\[([\w-]+)(?:='([^']*)')?\]$/.exec(part);
         if (value === undefined ? !element.hasAttribute(name) : element.getAttribute(name) !== value) return false;

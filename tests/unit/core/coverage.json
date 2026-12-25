@@ -1490,8 +1490,8 @@
       "total": 236
     },
     "branches": {
-      "covered": 63,
-      "total": 63
+      "covered": 64,
+      "total": 64
     },
     "functions": {
       "covered": 11,
@@ -9773,8 +9773,8 @@
       "total": 234
     },
     "branches": {
-      "covered": 53,
-      "total": 53
+      "covered": 54,
+      "total": 54
     },
     "functions": {
       "covered": 16,
@@ -9845,6 +9845,39 @@
     "functions": {
       "covered": 4,
       "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSModelMaterialsSelectorDialog.ts": {
+    "lines": {
+      "covered": 538,
+      "total": 538
+    },
+    "branches": {
+      "covered": 124,
+      "total": 125
+    },
+    "functions": {
+      "covered": 43,
+      "total": 43
     },
     "setAside": {
       "branches": {
@@ -10023,6 +10056,72 @@
     },
     "emitted": {
       "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/ModelMaterialsComponent.ts": {
+    "lines": {
+      "covered": 60,
+      "total": 60
+    },
+    "branches": {
+      "covered": 5,
+      "total": 5
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/ModelMaterialsModel.ts": {
+    "lines": {
+      "covered": 339,
+      "total": 339
+    },
+    "branches": {
+      "covered": 103,
+      "total": 103
+    },
+    "functions": {
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
       "namespaceMerge": 0
     },
     "leftovers": {
