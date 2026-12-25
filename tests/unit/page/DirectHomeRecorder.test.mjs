@@ -141,17 +141,6 @@ async function storesOf(page) {
 
 const IDB_BASE = 'indexeddb://Rec/Recovery';
 const SCENARIOS = {
-  server: {
-    configuration: {
-      readHomeURL: `${SERVER}read?name=%s`, writeHomeURL: `${SERVER}write?name=%s`, writeResourceURL: `${SERVER}res?name=%s`,
-      readResourceURL: `${SERVER}readres?name=%s`, listHomesURL: `${SERVER}list`, deleteHomeURL: `${SERVER}delete?name=%s`,
-    },
-    prepare: (page) => {
-      page.xhr.files.set(`${SERVER}list`, Buffer.from(JSON.stringify(['house', 'other home'])));
-      page.xhr.files.set(`${SERVER}read`, zipOf([{ name: 'Home.xml', data: HOME_XML }]));
-      page.xhr.files.set(`${SERVER}delete`, Buffer.from(''));
-    },
-  },
   localStorage: {
     configuration: { writeHomeURL: 'localstorage://%s', listHomesURL: 'localstorage://^(h.*)', deleteHomeURL: 'localstorage://%s' },
     prepare: (page) => page.localStorage.setItem('old.sh3x', 'data:text/plain;base64,AA=='),
@@ -189,7 +178,7 @@ async function runScenario(className, scenario) {
 }
 
 for (const [name, scenario] of Object.entries(SCENARIOS)) {
-  test(`a home saved, listed, read and deleted ${name === 'server' ? 'on a server' : 'in ' + name} leaves what the base left: the same requests, bodies and stored items (DHR:66-523)`, async () => {
+  test(`a home saved, listed, read and deleted in ${name} leaves what the base left: the same requests, bodies and stored items (DHR:66-523)`, async () => {
     const base = await runScenario('BaseDirectHomeRecorder', scenario);
     const now = await runScenario('DirectHomeRecorder', scenario);
     // the base told homeSaved the home alone (defect 734: the data of the zip comes second)
@@ -200,15 +189,7 @@ for (const [name, scenario] of Object.entries(SCENARIOS)) {
   });
 }
 
-test('the three scenarios do what a server, a storage and a database are expected to: the contents are written under their names, the home last, then listed and deleted (DHR:66-160, :279-523)', async () => {
-  const server = await runScenario('DirectHomeRecorder', SCENARIOS.server);
-  const methods = server.requests.map(([method, url]) => `${method} ${url.replace(/[?&](requestId|editionId)=.*/, '').replace(/name=[0-9a-f-]+\./, 'name=<uuid>.')}`);
-  assert.deepEqual(methods, [
-    `POST ${SERVER}res?name=<uuid>.dat`, `POST ${SERVER}res?name=<uuid>.jpg`, `POST ${SERVER}res?name=<uuid>.png`,
-    `POST ${SERVER}write?name=house`, `GET ${SERVER}list`, `GET ${SERVER}read?name=house`, `GET ${SERVER}delete?name=house`, `GET ${SERVER}list`,
-  ]);
-  assert.deepEqual(server.calls, [['saved', 'house', 1], ['homes', ['house', 'other home']], ['loaded', 'a home'], ['deleted', 'house'], ['homes', ['house', 'other home']]]);
-
+test('the two scenarios do what a storage and a database are expected to: the contents are written under their names, the home last, then listed and deleted (DHR:66-160, :279-523)', async () => {
   const local = await runScenario('DirectHomeRecorder', SCENARIOS.localStorage);
   assert.deepEqual(Object.keys(local.stored.localStorage), ['old.sh3x']);
   assert.deepEqual(local.calls, [['saved', 'house', 1], ['homes', ['house']], ['deleted', 'house'], ['homes', []]]);
@@ -322,30 +303,6 @@ test('an empty URL of the configuration is a URL that is not given, as the cache
   await settle(page);
   assert.deepEqual(plainOf(calls), [['loaded', 'a home']]);
   assert.deepEqual(page.xhr.created.map((r) => r.url), [`${SERVER}a.sh3x`]);
-});
-
-test('a server whose list is not a JSON array of names is told by homesError, where the base threw in the request\'s listener (DHR:393, defect 727)', async () => {
-  for (const answer of ['not json', '{"a": 1}', '[1, 2]']) {
-    const page = newPage();
-    page.xhr.files.set(`${SERVER}list`, Buffer.from(answer));
-    const { calls, observer } = recording();
-    recorderOf(page, { listHomesURL: `${SERVER}list` }).getAvailableHomes(observer);
-    await settle(page);
-    assert.equal(calls.length, 1, answer);
-    assert.equal(calls[0][0], 'homesError', answer);
-    assert.equal(typeof calls[0][2], 'string', answer);
-  }
-});
-
-test('a request that fails is told with a text, "Can\'t get <url>", where the base told the Event: the application logs it (DHR:399-403, :510-516, SweetHome3DJSApplication.js:351, :362, defect 728)', async () => {
-  const page = newPage();
-  page.xhr.failures = { has: () => true };
-  const { calls, observer } = recording();
-  const recorder = recorderOf(page, { listHomesURL: `${SERVER}list`, deleteHomeURL: `${SERVER}delete?name=%s` });
-  recorder.getAvailableHomes(observer);
-  recorder.deleteHome('a', observer);
-  await settle(page);
-  assert.deepEqual(plainOf(calls).map(([kind, status, text]) => [kind, status, typeof text === 'string' && text.startsWith("Can't get " + SERVER)]), [['homesError', 0, true], ['error', 0, true]]);
 });
 
 test('a list or delete URL that cannot be read is told by homesError or homeError, where the base threw to the caller: a bad regular expression, a key that is not well encoded (DHR:285, :306, :426, :440, defect 729)', () => {
@@ -597,26 +554,6 @@ test('readHome asks the URL of the configuration with an edition id, after a ? o
   assert.match(page.xhr.created[0].url, new RegExp(`^${SERVER}home/a%20b\\?editionId=home-[0-9a-f-]+$`));
 });
 
-test('a server that answers its list or a deletion with an error is told by homesError and homeError, with its status and text (DHR:394-396, :506-508)', async () => {
-  const page = newPage();
-  page.xhr.files.set(`${SERVER}list?x=1`, Buffer.from('[]'));
-  const { calls, observer } = recording();
-  const recorder = recorderOf(page, { listHomesURL: `${SERVER}nothing?x=1`, deleteHomeURL: `${SERVER}nothing?name=%s` });
-  const requests = [recorder.getAvailableHomes(observer), recorder.deleteHome('a', observer)];
-  await settle(page);
-  assert.deepEqual(plainOf(calls), [['homesError', 404, 'Not Found'], ['error', 404, 'Not Found']]);
-  assert.deepEqual(requests.map((request) => typeof request.abort), ['function', 'function']);
-  assert.match(page.xhr.created[0].url, /nothing\?x=1&requestId=/);
-  assert.match(page.xhr.created[1].url, /nothing\?name=a&requestId=/);
-  // with no observer of errors
-  recorderOf(page, { listHomesURL: `${SERVER}nothing`, deleteHomeURL: `${SERVER}nothing/%s` }).getAvailableHomes({ availableHomes: () => assert.fail('no list') });
-  recorderOf(page, { deleteHomeURL: `${SERVER}nothing/%s` }).deleteHome('a', { homeDeleted: () => assert.fail('no deletion') });
-  page.xhr.failures = { has: () => true };
-  recorderOf(page, { listHomesURL: `${SERVER}nothing`, deleteHomeURL: `${SERVER}nothing/%s` }).getAvailableHomes({ availableHomes: () => assert.fail('no list') });
-  recorderOf(page, { deleteHomeURL: `${SERVER}nothing/%s` }).deleteHome('a', { homeDeleted: () => assert.fail('no deletion') });
-  await settle(page);
-});
-
 test('a list or delete in storage with no observer of errors fails silently, and the places that cannot be aborted answer an operation that does nothing (DHR:292-295, :427-429)', async () => {
   const page = newPage();
   const recorder = recorderOf(page, { listHomesURL: 'localstorage://(', deleteHomeURL: 'indexeddb://db' });
@@ -691,12 +628,17 @@ test('an indexeddb:// list or delete URL with no database name is told as an err
   assert.equal(page.indexedDB.databases.size, 0);
 });
 
-test('a deletion on a server is a GET that carries the header the dev router asks for (X-Delete-Home: 1), so that no image or texture load can make it', async () => {
+
+test('Task 7: a list or delete URL that is neither localstorage:// nor indexeddb:// (the former PHP scripts\' server URLs) is told as an error at once and sends nothing: the recorder has no server branch left', async () => {
   const page = newPage();
-  const recorder = new page.DirectHomeRecorder(SCENARIOS.server.configuration);
-  recorder.deleteHome('house', { homeDeleted: () => {} });
-  const request = page.xhr.created.at(-1);
-  assert.equal(request.method, 'GET');
-  assert.match(request.url, /^https:\/\/s\.test\/delete\?name=house/);
-  assert.deepEqual(request.headers, { 'X-Delete-Home': '1' });
+  const { calls, observer } = recording();
+  const recorder = recorderOf(page, { listHomesURL: `${SERVER}list`, deleteHomeURL: `${SERVER}delete?name=%s` });
+  const requests = [recorder.getAvailableHomes(observer), recorder.deleteHome('a', observer)];
+  await settle(page);
+  assert.deepEqual(plainOf(calls), [['homesError', 1, `${SERVER}list is neither a localstorage nor an indexeddb url`], ['error', 1, `${SERVER}delete?name=a is neither a localstorage nor an indexeddb url`]]);
+  assert.deepEqual(requests.map((request) => request.abort()), [undefined, undefined]);
+  assert.deepEqual(page.xhr.created, []);
+  // with no observer of errors
+  recorder.getAvailableHomes({ availableHomes: () => assert.fail('no list') });
+  recorder.deleteHome('a', { homeDeleted: () => assert.fail('no deletion') });
 });

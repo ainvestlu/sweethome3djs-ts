@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
 // indexedDB: the manager empties the store with a recorder of its own when no copy is left; setTimeout: the manager deletes the copy of a home saved meanwhile a second later (SweetHome3DJSApplication.js, homeModificationListener); its callbacks wait in page.timers
-const page = loadCore({ application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'] });
+const page = loadCore({ application: ['HomePane.js', 'FurnitureTablePanel.js', 'SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'] });
 const DEFAULT_NAME = 'home-default';
 
 /** Lets the pending promises run and answers the requests of the IndexedDB stub, `rounds` times. */
@@ -181,7 +181,7 @@ test('final review B, 2: a recovered home that is no longer recovered, whose nam
     });
     return { abort() {} };
   };
-  application.getHomeController = (home) => ({ close: () => application.deleteHome(home) });
+  application.getHomeController = (home) => ({ discard: () => application.deleteHome(home) });
   const opened = new page.Home();
   opened.setName('Casa.sh3d');
   application.addHome(opened);

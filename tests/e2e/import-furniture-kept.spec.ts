@@ -8,7 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
 import { BOX_OBJ, boxZip, file, openAndChoose, catalogMenu, wizardDialog } from './support/import-fixtures';
-import { snapshotDataDir } from './support/data-dir';
+import { seedDesign, designAddress } from './support/backend';
+import { DATA_DIR, snapshotDataDir, storedFiles, storedPreferencesRecord } from './support/data-dir';
 import { zipEntries } from './support/zip';
 
 interface PagePiece {
@@ -22,12 +23,6 @@ interface PageApplication {
 declare const application: PageApplication;
 declare const ModelManager: { getInstance(): { loadModel(content: unknown, async: boolean, observer: { modelUpdated(model: unknown): void; modelError(ex: unknown): void }): void } };
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
-const PREFERENCES_FILE = path.join(DATA_DIR, 'userPreferences.json');
 const HOME_NAME = 'Import fixture';
 
 test.describe.configure({ mode: 'serial' });
@@ -87,7 +82,7 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
   // The preferences hold it once the icon and the model are uploaded: no blob URL, the model a jar: URL of the upload
   const preferences = (): Record<string, string> | null => {
     try {
-      return JSON.parse(fs.readFileSync(PREFERENCES_FILE, 'utf8')) as Record<string, string>;
+      return storedPreferencesRecord();
     } catch {
       return null;
     }
@@ -111,7 +106,10 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
   await expect(page.locator('#furniture-catalog .furniture-category-label', { hasText: 'Imports' })).toHaveCount(1);
   await expect.poll(() => piece.locator('img.furniture-icon').evaluate((icon) => icon instanceof HTMLImageElement && icon.naturalWidth)).toBeGreaterThan(0);
 
-  // A home piece: imported from the toolbar, saved with the home, the home opened again
+  // A home piece: imported from the toolbar into a design of its own, saved with the home, the design opened again
+  const design = await seedDesign(page.request, null, HOME_NAME);
+  await page.goto(designAddress(design));
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   dialog = await openAndChoose(page, file('box.obj', BOX_OBJ));
   next = dialog.locator('.wizard-next-button');
   await expect(next).toBeEnabled();
@@ -124,18 +122,11 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
   await expect(page.locator('.wizard-dialog')).toHaveCount(0);
   expect(await page.evaluate(() => application.getHomes()[0].getFurniture().map((furniture) => furniture.getName()))).toEqual(['Kept box']);
 
-  promptAnswers.push(HOME_NAME);
-  await page.locator('#toolbar-button-SAVE_AS').click();
-  await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${HOME_NAME}.sh3x`))).toBe(true);
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
-  await page.locator('#toolbar-button-NEW_HOME').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getFurniture().length)).toBe(0);
-  await page.locator('#toolbar-button-OPEN').click();
-  const openDialog = page.locator('.dialog-container.open-dialog.visible:not(.closing)');
-  await openDialog.locator('.home-list .item', { hasText: HOME_NAME }).click();
-  await openDialog.locator('.dialog-ok-button').click();
-  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getName())).toBe(HOME_NAME);
-  expect(await page.evaluate(() => application.getHomes()[0].getFurniture().map((furniture) => furniture.getName()))).toEqual(['Kept box']);
+  await page.locator('#toolbar-button-SAVE').click();
+  await expect.poll(() => storedFiles().includes(`designs/${design}/1.sh3x`)).toBe(true);
+  await page.goto(designAddress(design));
+  await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => application.getHomes()[0].getFurniture().map((furniture) => furniture.getName()))).toEqual(['Kept box']);
   // Defect 854: the piece holds no blob: URL (the archive's blob is still alive in this page, so a load alone would not tell), nor does the saved home's entry
   const urls = await page.evaluate(() => {
     const furniture = application.getHomes()[0].getFurniture()[0];
@@ -143,7 +134,7 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
   });
   expect(urls[0]).toMatch(/^jar:.+!\/box\.obj$/);
   expect(urls.join(' ')).not.toContain('blob:');
-  expect(fs.readFileSync(path.join(DATA_DIR, `${HOME_NAME}.sh3x`)).toString('latin1')).not.toContain('blob:');
+  expect(fs.readFileSync(path.join(DATA_DIR, 'designs', String(design), '1.sh3x')).toString('latin1')).not.toContain('blob:');
   // Its model loads
   const loaded = await page.evaluate(() => new Promise<boolean>((resolve) => ModelManager.getInstance().loadModel(
     application.getHomes()[0].getFurniture()[0].getModel(), false, { modelUpdated: () => resolve(true), modelError: () => resolve(false) })));
@@ -151,7 +142,7 @@ test('Kept: the catalogue piece after a reload; the home piece after Save and re
 
   // Save to computer writes the model into the file
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#toolbar-button-SAVE_TO_COMPUTER').click()]);
-  const target = path.join(RUN_DIR, `${HOME_NAME}.download.sh3d`);
+  const target = path.join(DATA_DIR, `${HOME_NAME}.download.sh3d`);
   await download.saveAs(target);
   const entries = zipEntries(fs.readFileSync(target));
   fs.rmSync(target, { force: true });

@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
-const page = loadCore({ three: true, application: ['HomePane.js', 'FurnitureTablePanel.js', 'IncrementalHomeRecorder.js', 'SweetHome3DJSApplication.js'] });
+const page = loadCore({ three: true, application: ['HomePane.js', 'FurnitureTablePanel.js', 'SweetHome3DJSApplication.js'] });
 const { VegetationLayout, SweetHome3DJSApplication, TexturesCatalog, TexturesCategory, CatalogTexture, URLContent, Home } = page;
 
 /** An application whose preferences hold a textures catalogue of <textures> ([category, id, name] each); the page's createHome is called on it. */

@@ -21,7 +21,6 @@ Chromium JS coverage (`page.coverage`, every page of the 24 tests of `smoke.spec
 | `FurnitureTablePanel.js` | `sweethome3d.min.js` | 43 | 18 | 42 % |
 | `HomeComponent3D.js` | `sweethome3d.min.js` | 157 | 67 | 43 % |
 | `HomePane.js` | `sweethome3d.min.js` | 168 | 63 | 38 % |
-| `IncrementalHomeRecorder.js` | `sweethome3d.min.js` | 41 | 0 | 0 % |
 | `JSViewFactory.js` | `sweethome3d.min.js` | 462 | 6 | 1 % |
 | `ModelMaterialsComponent.js` | `sweethome3d.min.js` | 63 | 0 | 0 % |
 | `ModelPreviewComponent.js` | `sweethome3d.min.js` | 54 | 0 | 0 % |
@@ -51,7 +50,6 @@ c8 over the unit run (`npm test`'s suites, the vm harness loading the page files
 | `FurnitureTablePanel.js` | 710 | 43 | 143 | 184/710 (26 %) | 4/4 (100 %) | 1/21 (5 %) |
 | `HomeComponent3D.js` | 2977 | 157 | 737 | 526/2977 (18 %) | 10/12 (83 %) | 2/67 (3 %) |
 | `HomePane.js` | 2898 | 168 | 551 | 736/2898 (25 %) | 1/1 (100 %) | 0/86 (0 %) |
-| `IncrementalHomeRecorder.js` | 744 | 41 | 213 | 249/744 (33 %) | 27/29 (93 %) | 1/19 (5 %) |
 | `JSViewFactory.js` | 5132 | 462 | 606 | not run | not run | not run |
 | `LengthUnit.ts` | 897 | 73 | 124 | in the coverage record | in the coverage record | in the coverage record |
 | `ModelMaterialsComponent.js` | 809 | 63 | 161 | not run | not run | not run |

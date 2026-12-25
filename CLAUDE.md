@@ -6,8 +6,8 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 ## Rules
 - **One-time fork.** No upstream tracking or merging; imported once, sources and checksums in `docs/FORK.md`. Keep every upstream
   licence notice.
-- **Never deploy `dev/`.** It holds upstream's PHP scripts (`writeData.php`, `listHomes.php`, `deleteHome.php`): no auth,
-  arbitrary file write from `$_GET['path']`, delete via GET. Localhost only. Nothing is deployed until Step 2's design is built.
+- **Never deploy `dev/`.** It holds the localhost harness page and its config; the page's only backend is the mock of the backend contract (`bin/lib/dev-backend.php`, answered by
+  the dev router): two fixed users and no real login. Upstream's PHP save scripts are gone. Localhost only. Nothing is deployed until Step 2's design is built.
 - **Rebuild after any change** in `sh3djs/src` (the TypeScript core in `sh3djs/src/core/` included): `npm run build`, then `npm run check:build`
   must pass; commit sources and the generated output (`sh3djs/dist/`, committed and compared by `bin/check-build`) together.
 - **Typing ratchet:** the `any` count and the `@ts-expect-error` count of the logic project (`sh3djs/src/core`, `types/` excluded, and the converted page `.ts` files) never rise above and must equal

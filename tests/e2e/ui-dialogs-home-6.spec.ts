@@ -57,7 +57,7 @@ async function expectSaveQuestion(): Promise<Dialog> {
   await expect(dialog).toBeVisible();
   await expectDialogChrome(dialog, { ok: 'Save', middle: 'Do not save', cancel: 'Cancel' });
   await expectShown(dialogBody(dialog), 'the question');
-  await expect(dialogBody(dialog)).toContainText(/Do you want to save home\s+\?/);
+  await expect(dialogBody(dialog)).toContainText(/Do you want to save home\s+"Design 1"\s+\?/);
   await expect(dialogBody(dialog)).toContainText("Modifications will be lost if you don't save them.");
   return dialog;
 }
@@ -88,11 +88,10 @@ test('save confirmation asks', async () => {
 });
 
 test('save confirmation Do not save', async () => {
-  // the answer that does not cancel: the home is replaced by a new one, with no question after it
+  // the answer that does not cancel: the page leaves for the backend's list of designs (P6-T7: no home replaces this one in the page), with no question after it
   await modifyHome();
   await toolbarButton(page, 'Create a new home').click();
   const dialog = await expectSaveQuestion();
   await answerDialog(dialog, 'Do not save');
-  await expect.poll(homesState).toEqual({ homes: 1, marked: false, modified: false });
-  expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getWalls().length)).toBe(0);
+  await page.waitForURL('**/designs');
 });

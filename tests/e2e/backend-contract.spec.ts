@@ -1,13 +1,23 @@
 // The localhost mock of the backend contract (bin/lib/dev-backend.php, P6-T6-*): what it answers to the requests the editor's client sends
 // (BackendSession, BackendHomeRecorder, RecordedUserPreferences) and what it refuses. Requests only, no page: the contract's client side is
-// tested by its unit suites, and Task 7 points the page at this mock.
+// tested by its unit suites, and the page's own use of it by the other specs. The mock's data is shared by the specs of a shard (the page reads the stored preferences of
+// the user `dev`): this file puts it back as it found it.
 import { createHash, randomBytes } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import { expect, test, type APIRequestContext, type APIResponse, type Playwright } from '@playwright/test';
 import { DEV_PORT } from './support/constants';
+import { snapshotDataDir } from './support/data-dir';
 import { makeZip } from './support/zip';
 
 const BASE = `http://127.0.0.1:${DEV_PORT}`;
+
+let restoreData: () => void;
+test.beforeAll(() => {
+  restoreData = snapshotDataDir();
+});
+test.afterAll(() => {
+  restoreData();
+});
 const CONFIG = /<script type="application\/json" id="editor-config">([\s\S]*?)<\/script>/;
 const BASE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 function textChunk(value: string): Buffer {
@@ -397,7 +407,7 @@ test('preferences round-trip', async ({ request, playwright }) => {
   expect(await (await request.get('/preferences')).text()).toBe(document);
 });
 
-test('any .php path is 404 (except the three upstream scripts until Task 7), and the mock\'s data is never served', async ({ request }) => {
+test('any .php path is 404, and the mock\'s data is never served', async ({ request }) => {
   const { csrf } = await settingsOf(request, 1);
   const name = `${SHA(PNG)}.png`;
   await upload(request, csrf, PNG, name, 'image/png');
@@ -407,10 +417,10 @@ test('any .php path is 404 (except the three upstream scripts until Task 7), and
     expect(await response.text(), path).not.toMatch(/<\?php/);
     expect((await request.post(path, { data: '<?php echo 1;' })).status(), `POST ${path}`).toBe(404);
   }
-  // The exception: dev/'s three upstream scripts are still the page's backend. Task 7 deletes them, and these lines with them.
-  expect((await request.get('/writeData.php')).status()).toBe(405);
-  expect((await request.get('/deleteHome.php')).status()).toBe(405);
-  expect((await request.get('/listHomes.php')).status()).toBe(200);
+  // dev/'s three upstream scripts (writeData, deleteHome, listHomes) were deleted with the page's move to the backend: they are .php paths like any other
+  for (const path of ['/writeData.php', '/deleteHome.php', '/listHomes.php']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
   for (const path of [
     '/data/designs.json', '/data/sessions.json', '/data/designs/1/1.sh3x', '/backend/designs.json', '/designs.json', '/sessions.json', '/preferences.json',
     '/designs/1/1.sh3x', '/designs/1', '/designs/1/', `/resources/${SHA(PNG)}`, `/resources/${SHA(PNG)}.PNG`, `/resources/${SHA(PNG)}.png/x`, '/resources/', '/resources',
@@ -501,7 +511,9 @@ test('the text kinds are judged as the client judges them', async ({ request }) 
   const late = Buffer.from(`<?xml version="1.0"?><!-- ${'x'.repeat(4200)} --><COLLADA/>`);
   const early = Buffer.from(`<?xml version="1.0"?><!-- ${'x'.repeat(100)} --><COLLADA/>`);
   const mtl = Buffer.from(`# ${'y'.repeat(50)}\n  newmtl m\nKd 1 1 1\n`);
-  for (const [bytes, extension] of [[latin1, 'obj'], [noVertex, 'obj'], [late, 'obj'], [early, 'dae'], [mtl, 'mtl']] as [Buffer, string][]) {
+  // a MTL whose lines end in a lone CR (an old Mac file): the client's `^` after a line terminator is also after "\r", so the mock's `(*ANYCRLF)` must be too (P6-T7 carry)
+  const crMtl = Buffer.from('# c\rnewmtl m\r');
+  for (const [bytes, extension] of [[latin1, 'obj'], [noVertex, 'obj'], [late, 'obj'], [early, 'dae'], [mtl, 'mtl'], [crMtl, 'mtl']] as [Buffer, string][]) {
     const name = `${SHA(bytes)}.${extension}`;
     expect(await jsonOf(await upload(request, csrf, bytes, name)), name).toEqual({ url: `resources/${name}` });
     expect((await upload(request, csrf, bytes, `${SHA(bytes)}.${extension === 'obj' ? 'dae' : 'obj'}`)).status()).toBe(422);

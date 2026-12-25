@@ -4,9 +4,8 @@
 //   one Enter on Finish and a double click on Finish each add one catalogue piece, kept once in the user preferences (defect 855).
 // The fixtures are made by the tests (./support/import-fixtures).
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
+import { snapshotDataDir, storedPreferencesRecord } from './support/data-dir';
 import { boxZip, file, catalogMenu as chooseInMenu, wizardDialog } from './support/import-fixtures';
 
 interface PagePiece {
@@ -24,26 +23,19 @@ interface PageApplication {
 }
 declare const application: PageApplication;
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
-const PREFERENCES_FILE = path.join(DATA_DIR, 'userPreferences.json');
 
 /** A name with markup: it must show as these characters, never as HTML. */
 const MARKUP_NAME = '<b>Box</b> & "door"';
 
 let page: Page;
 let guards: Guards;
-let dataBefore: Set<string>;
-let preferencesBefore: Buffer | null;
+/** Puts the mock backend's data back as this file found it: the other specs share it. */
+let restoreData: () => void;
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
-  dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
-  preferencesBefore = fs.existsSync(PREFERENCES_FILE) ? fs.readFileSync(PREFERENCES_FILE) : null;
+  restoreData = snapshotDataDir();
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
@@ -57,15 +49,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
 
 test.afterAll(async () => {
   await page.context().close();
-  for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-    if (!dataBefore.has(name)) {
-      fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
-  }
-  // The pieces this file stored are not left for the next spec of the shard
-  if (preferencesBefore !== null) {
-    fs.writeFileSync(PREFERENCES_FILE, preferencesBefore);
-  }
+  restoreData();
 });
 
 test.afterEach(async () => {
@@ -191,7 +175,7 @@ test('Import furniture into the catalogue from its popup menu: a door or window,
 function storedNames(name: string): string[] | null {
   let stored: Record<string, string>;
   try {
-    stored = JSON.parse(fs.readFileSync(PREFERENCES_FILE, 'utf8')) as Record<string, string>;
+    stored = storedPreferencesRecord();
   } catch {
     return null;
   }

@@ -140,24 +140,17 @@ test('the router refuses an encoded slash or backslash in the path, in any case'
   }
 });
 
-test('the save scripts answer only the request the page makes: writeData.php a POST, deleteHome.php a GET with the page\'s header', async ({ request }) => {
-  // none of these reaches the script (a script that ran would write or delete a file)
-  expect((await request.get('/writeData.php?path=router-probe.sh3x')).status()).toBe(405);
-  expect((await request.put('/writeData.php?path=router-probe.sh3x', { data: 'x' })).status()).toBe(405);
-  expect((await request.get('/deleteHome.php?home=router-probe')).status()).toBe(405);
-  expect((await request.post('/deleteHome.php?home=router-probe', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(405);
-  expect((await request.get('/deleteHome.php?home=router-probe', { headers: { 'X-Delete-Home': '0' } })).status()).toBe(405);
+test('the save scripts of the former page are gone: every method answers 404 and nothing is written or deleted', async ({ request }) => {
+  // the page saves to the backend's own routes now (bin/lib/dev-backend.php); the three scripts of upstream's dev server were deleted
+  for (const path of ['/writeData.php?path=router-probe.sh3x', '/deleteHome.php?home=router-probe', '/listHomes.php', '/data/router-probe.sh3x']) {
+    expect((await request.get(path)).status(), `GET ${path}`).toBe(404);
+    expect((await request.post(path, { data: 'x', headers: { 'X-Delete-Home': '1' } })).status(), `POST ${path}`).toBe(404);
+    expect((await request.put(path, { data: 'x' })).status(), `PUT ${path}`).toBe(404);
+  }
+  expect((await request.get('/listHomes.php?x', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(404);
 });
 
-test('the page\'s own requests still work: a POST saves through writeData.php and a GET with the header deletes through deleteHome.php', async ({ request }) => {
-  const saved = await request.post('/writeData.php?path=router-probe-ok.sh3x', { data: 'x' });
-  expect(saved.status()).toBe(200);
-  expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(200);
-  expect((await request.get('/deleteHome.php?home=router-probe-ok', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
-  expect((await request.get('/data/router-probe-ok.sh3x')).status()).toBe(404);
-});
-
-test('no spelling of the save scripts\' paths gets past the router\'s rules: the victim file is never touched', async ({ request }, testInfo) => {
+test('no spelling of the former save scripts\' paths gets past the router\'s rules: each is refused and nothing is written', async ({ request }, testInfo) => {
   const base = new URL(String(testInfo.project.use.baseURL));
   // a raw request: the path goes out exactly as written (a URL parser would read "//x" as a host and tidy "/./")
   const raw = (method: string, path: string, headers: Record<string, string> = {}): Promise<number> => new Promise((resolve, reject) => {
@@ -168,35 +161,22 @@ test('no spelling of the save scripts\' paths gets past the router\'s rules: the
     outgoing.on('error', reject);
     outgoing.end(method === 'GET' ? undefined : 'x');
   });
-  const victim = 'router-victim.sh3x';
-  expect((await request.post(`/writeData.php?path=${victim}`, { data: 'keep me' })).status()).toBe(200);
-  const intact = async (): Promise<void> => {
-    const answer = await request.get(`/data/${victim}`);
-    expect(answer.status()).toBe(200);
-    expect(await answer.text()).toBe('keep me');
-  };
+  const before = (await (await request.get('/__mock/state')).json()) as unknown;
   const spellings = [
     '/%77riteData.php', '/%57riteData.php', '/writeData%2ephp', '/writeData%2Ephp', '//writeData.php', '//..%2fwriteData.php', '/./writeData.php',
     '/writeData.php/x', '/writeData.php/', '/WriteData.php', '/WRITEDATA.PHP', '/lib/../writeData.php', '/lib/%2e%2e/writeData.php', '/writeData.php%00', '/writeData.php%2500',
     '/%2577riteData.php', '/lib/resources/..%2fwriteData.php',
   ];
+  const refused = [400, 404, 405];
   for (const spelling of spellings) {
-    const refused = [400, 404, 405];
-    expect(refused, spelling).toContain(await raw('GET', `${spelling}?path=${victim}`));
-    expect(refused, `PUT ${spelling}`).toContain(await raw('PUT', `${spelling}?path=${victim}`));
-    await intact();
+    expect(refused, spelling).toContain(await raw('GET', `${spelling}?path=router-victim.sh3x`));
+    expect(refused, `PUT ${spelling}`).toContain(await raw('PUT', `${spelling}?path=router-victim.sh3x`));
   }
   for (const spelling of spellings.map((spelling) => spelling.replace(/writeData/gi, 'deleteHome').replace(/%77riteData/g, '%64eleteHome').replace(/%57riteData/g, '%44eleteHome'))) {
-    const refused = [400, 404, 405];
     expect(refused, spelling).toContain(await raw('GET', `${spelling}?home=router-victim`));
     expect(refused, `POST ${spelling}`).toContain(await raw('POST', `${spelling}?home=router-victim`, { 'X-Delete-Home': '1' }));
-    await intact();
   }
-  // the page's own requests, by their plain spellings: a POST saves, the header-GET deletes, the list answers
-  expect((await request.post(`/writeData.php?path=${victim}`, { data: 'keep me' })).status()).toBe(200);
-  expect((await request.get('/listHomes.php')).status()).toBe(200);
-  expect((await request.get('/deleteHome.php?home=router-victim', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
-  expect((await request.get(`/data/${victim}`)).status()).toBe(404);
+  expect((await (await request.get('/__mock/state')).json()) as unknown, 'the backend holds what it held').toEqual(before);
 });
 
 test('the list page runs under the policy, with no violation', async ({ page }) => {

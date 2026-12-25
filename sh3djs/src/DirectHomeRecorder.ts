@@ -21,8 +21,8 @@
  */
 
 /**
- * The configuration of a <code>DirectHomeRecorder</code>. Each URL is a server URL, a <code>localstorage://</code> URL or an
- * <code>indexeddb://</code> URL (see <code>StorageURLs</code>), and may hold a <code>%s</code> place holder for the name it is given; an empty URL is absent.
+ * The configuration of a <code>DirectHomeRecorder</code>. The URLs that list and delete homes are <code>localstorage://</code> or <code>indexeddb://</code> URLs
+ * (see <code>StorageURLs</code>), and so are the ones the recovery uses; every URL may hold a <code>%s</code> place holder for the name it is given, and an empty URL is absent.
  */
 interface DirectHomeRecorderConfiguration extends HomeRecorderConfiguration {
     /** Where a home is read, with a place holder for its name: when it is missing, the name given to <code>readHome</code> is the URL of the home. */
@@ -33,9 +33,9 @@ interface DirectHomeRecorderConfiguration extends HomeRecorderConfiguration {
     writeResourceURL?: string;
     /** Where a content written to <code>writeResourceURL</code> is read, with a place holder for its name. */
     readResourceURL?: string;
-    /** Where the names of the homes are listed: a server URL, <code>localstorage://regExp</code> or <code>indexeddb://database/objectstore?keyPathField=regExp</code>. */
+    /** Where the names of the homes are listed: <code>localstorage://regExp</code> or <code>indexeddb://database/objectstore?keyPathField=regExp</code>. */
     listHomesURL?: string;
-    /** Where a home is deleted (a server is asked with a GET), with a place holder for its name. */
+    /** Where a home is deleted, with a place holder for its name. */
     deleteHomeURL?: string;
     /** The name of the object store of IndexedDB that holds the data of the homes recovered after a failure (<code>Recovery</code> by default). */
     autoRecoveryObjectstore?: string;
@@ -72,8 +72,8 @@ interface LocalContentEntry {
 }
 
 /**
- * Creates a home recorder able to save homes and its resources directly on server,
- * in local storage or in indexedDB.
+ * Creates a home recorder able to save homes and its resources in local storage or in indexedDB (the recovery of unsaved work uses it; a backend's designs are
+ * saved by <code>BackendHomeRecorder</code>).
  * @param configuration the recorder configuration
  * @author Emmanuel Puybaret
  */
@@ -86,7 +86,7 @@ class DirectHomeRecorder extends HomeRecorder {
 
     /**
      * Reads a home with this recorder.
-     * @param homeName the home name on the server
+     * @param homeName the home name in the store
      *                 or the URL of the home if <code>readHomeURL</code> service is missing
      * @param observer callbacks used to follow the reading of the home
      */
@@ -102,7 +102,7 @@ class DirectHomeRecorder extends HomeRecorder {
     /**
      * Writes a home instance using <code>writeHomeURL</code> and <code>writeResourceURL</code> URLs in configuration.
      * @param home saved home
-     * @param homeName the home name on the server
+     * @param homeName the home name in the store
      * @param observer The callbacks used to follow the writing operation of the home
      * @return an object whose <code>abort</code> method aborts the writing operation if needed
      */
@@ -357,18 +357,7 @@ class DirectHomeRecorder extends HomeRecorder {
     }
 
     /**
-     * Returns the names of the homes a server lists, a JSON array of texts.
-     * @throws Error if the answer is not an array of texts
-     */
-    private static homeNamesOf(answer: unknown): string[] {
-        if (!Array.isArray(answer) || answer.some((name: unknown): boolean => typeof name !== "string")) {
-            throw new Error("not an array of names");
-        }
-        return answer as string[];
-    }
-
-    /**
-     * Requests the available homes on server.
+     * Lists the available homes, those kept in local storage or in IndexedDB.
      * @param observer called with the names of the homes, or with an error
      * @return an object whose <code>abort</code> method aborts the request, or <code>null</code> if no request was performed
      */
@@ -405,29 +394,13 @@ class DirectHomeRecorder extends HomeRecorder {
             }
             return DirectHomeRecorder.nothingToAbort();
         } else {
-            const request = new XMLHttpRequest();
-            const querySeparator = url.indexOf("?") !== -1 ? "&" : "?";
-            request.open("GET", url + querySeparator + "requestId=" + Uuids.randomUUID(), true);
-            request.addEventListener("load", (): void => {
-                if (request.status === 200) {
-                    const homes = DirectHomeRecorder.attempt((): string[] => DirectHomeRecorder.homeNamesOf(JSON.parse(request.responseText)), failed);
-                    if (homes != null) {
-                        observer.availableHomes(homes);
-                    }
-                } else {
-                    failed(request.status, request.responseText);
-                }
-            });
-            const errorListener = (): void => failed(0, "Can't get " + url);
-            request.addEventListener("error", errorListener);
-            request.addEventListener("timeout", errorListener);
-            request.send();
-            return request;
+            failed(1, url + " is neither a localstorage nor an indexeddb url");
+            return DirectHomeRecorder.nothingToAbort();
         }
     }
 
     /**
-     * Deletes on server a home from its name.
+     * Deletes a home from its name, in local storage or in IndexedDB (no request is sent to a server: a backend's designs are deleted by its own pages).
      * @param homeName the name of the home
      * @param observer called when the home is deleted, or with an error
      * @return an object whose <code>abort</code> method aborts the deletion, or <code>null</code> if no deletion was performed
@@ -437,7 +410,7 @@ class DirectHomeRecorder extends HomeRecorder {
         if (!DirectHomeRecorder.isSet(deleteHomeURL)) {
             return null;
         }
-        let url = DirectHomeRecorder.expand(deleteHomeURL, homeName);
+        const url = DirectHomeRecorder.expand(deleteHomeURL, homeName);
         const failed = (status: unknown, error: string): void => {
             if (observer.homeError !== undefined) {
                 observer.homeError(status, error);
@@ -467,25 +440,8 @@ class DirectHomeRecorder extends HomeRecorder {
             }
             return DirectHomeRecorder.nothingToAbort();
         } else {
-            if (url.indexOf("?") > 0) {
-                url += "&requestId=" + Uuids.randomUUID();
-            }
-            const request = new XMLHttpRequest();
-            request.open("GET", url, true);
-            // The dev router (bin/lib/dev-router.php) answers a delete only with this header: a GET an image or a texture makes carries none
-            request.setRequestHeader("X-Delete-Home", "1");
-            request.addEventListener("load", (): void => {
-                if (request.status === 200) {
-                    observer.homeDeleted(homeName);
-                } else {
-                    failed(request.status, request.responseText);
-                }
-            });
-            const errorListener = (): void => failed(0, "Can't get " + url);
-            request.addEventListener("error", errorListener);
-            request.addEventListener("timeout", errorListener);
-            request.send();
-            return request;
+            failed(1, url + " is neither a localstorage nor an indexeddb url");
+            return DirectHomeRecorder.nothingToAbort();
         }
     }
 }

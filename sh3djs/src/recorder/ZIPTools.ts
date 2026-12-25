@@ -37,6 +37,12 @@ interface ZipObserver {
 namespace ZIPTools {
     export const READING = "Reading";
 
+    /**
+     * The longest an asynchronous request for an archive may take, in milliseconds (the limit of the backend's transport, <code>BackendSession</code>):
+     * a server that never answers ends in a reported error, never in a wait without end (Review Focus 4 of plan 6).
+     */
+    export const REQUEST_TIMEOUT: number = 120000;
+
     let openedZips: Record<string, ZipArchive> = {};
     const runningRequests: XMLHttpRequest[] = [];
 
@@ -73,6 +79,10 @@ namespace ZIPTools {
                         request.responseType = "arraybuffer";
                         request.withCredentials = true;
                         request.overrideMimeType("application/octet-stream");
+                        if (!synchronous) {
+                            // A synchronous request of a document has no timeout (the browser refuses it); the timeout ends the request with status 0, which the handler below reports
+                            request.timeout = REQUEST_TIMEOUT;
+                        }
                         request.addEventListener("readystatechange", () => {
                             if (request.readyState === XMLHttpRequest.DONE) {
                                 if ((request.status === 200 || request.status === 0)

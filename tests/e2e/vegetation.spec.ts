@@ -6,9 +6,10 @@
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { snapshotDataDir } from './support/data-dir';
+import { designAddress, recoveredCopies, seedFixtureDesign } from './support/backend';
+import { snapshotDataDir, storedFiles } from './support/data-dir';
 import { attachGuards, EN_404_PATHS, type Guards } from './support/guards';
-import { fixtureBytes, zipOf } from './support/home-fixture';
+import { zipOf } from './support/home-fixture';
 import { LOW, nextFrames, setCamera, setLightingSettings, setSkyClock, type Place } from './support/scene-page';
 
 const VIEW = 'window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView()';
@@ -20,11 +21,6 @@ interface Render { programs: number; calls: number; triangles: number; vegetatio
 interface Plant { kind: string; x: number; y: number; height: number; variant: number }
 interface Point { x: number; y: number }
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
 const PROPERTY = 'sweethome3djs-ts.vegetation';
 
 test.describe.configure({ mode: 'serial' });
@@ -260,10 +256,10 @@ test('S5: a pick passes through the plants: over a bush the aerial pick answers 
   const withoutBush = (await read([onBush])).values[0];
   expect(Math.abs(withBush - withoutBush), `the bush is drawn at the probed pixel (${withBush.toFixed(1)} with, ${withoutBush.toFixed(1)} without)`).toBeGreaterThan(8);
   await setPlants('dense 3 woody');
-  // a click selects in the 3D view only with 3D editing on (ruling M2 of the final review): the preference is saved by the editor to the server's data folder,
+  // a click selects in the 3D view only with 3D editing on (ruling M2 of the final review): the preference is saved by the editor to the backend's preferences,
   // which the next spec would read, so the save is answered here, not made, and the preference is put back after
-  const SAVE = /writeData\.php\?path=userPreferences\.json/;
-  await page.route(SAVE, (route) => route.fulfill({ status: 200, body: '' }));
+  const SAVE = /\/preferences\?updateId=/;
+  await page.route(SAVE, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"saved":true}' }));
   await page.evaluate(() => { Reflect.get(window, 'application').getUserPreferences().setEditingIn3DViewEnabled(true); });
   await page.evaluate(`${HOME}.setSelectedItems([])`);
   await page.mouse.click(onBush.x, onBush.y);
@@ -547,8 +543,8 @@ test('S4.2, V22, FW-1: with a catalogue of trees and bushes served (the editor-c
   });
   await second.route((url) => url.pathname === '/', async (route) => {
     const response = await route.fetch();
-    const body = (await response.text()).replace(/(<script type="application\/json" id="editor-config">\s*)(\{[^}]*\})/, (_, open: string, json: string) =>
-      open + JSON.stringify({ ...JSON.parse(json), furnitureCatalogs: [CATALOGUE] }));
+    const body = (await response.text()).replace(/(<script type="application\/json" id="editor-config">\s*)(\{[\s\S]*?\})(\s*<\/script>)/, (_, open: string, json: string, close: string) =>
+      open + JSON.stringify({ ...JSON.parse(json), furnitureCatalogs: [CATALOGUE] }) + close);
     await route.fulfill({ response, body });
   });
   try {
@@ -600,38 +596,37 @@ test('S4.2, V22, FW-1: with a catalogue of trees and bushes served (the editor-c
   }
 });
 
-test('S2, S6: the setting is saved with the home and read again by the radios and the counts; an old home with no setting opens with no plants and not modified', async ({}, testInfo) => {
-  const dataBefore = new Set(fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []);
-  const saved = `Jardin ${testInfo.workerIndex} ñ`;
-  const old = `Casa vieja ${testInfo.workerIndex} ñ`;
+test('S2, S6: the setting is saved with the home and read again by the radios and the counts; an old home with no setting opens with no plants and not modified', async ({ request }) => {
+  const restoreData = snapshotDataDir();
   try {
+    // the page is loaded again below, at the quality the init script keeps (Low): the counts are compared at it
+    await setQuality('low');
     await clearHome();
     await page.evaluate(BUILD_HOUSE);
     await setPlants('dense 7 woody');
     const made = await vegetation();
     expect(total(made)).toBeGreaterThan(0);
-    // stored on the server (Save asks for the name); a home made before the vegetation is the bb90e71 fixture put there
-    answers.push(saved);
+    // stored on the backend (design 1, the page's own); a home made before the vegetation is the bb90e71 fixture seeded as a design
     await page.locator('#toolbar-button-SAVE').click();
-    await expect.poll(() => fs.existsSync(path.join(DATA_DIR, `${saved}.sh3x`))).toBe(true);
+    await expect.poll(() => storedFiles().some((file) => file.startsWith('designs/1/'))).toBe(true);
     await expect.poll(() => page.evaluate(`${HOME}.isModified()`)).toBe(false);
-    fs.writeFileSync(path.join(DATA_DIR, `${old}.sh3x`), fixtureBytes(path.join(__dirname, 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x')));
-    const openServerHome = async (name: string): Promise<void> => {
-      await page.locator('#toolbar-button-OPEN').click();
-      const dialog = page.locator('.dialog-container.open-dialog.visible:not(.closing)');
-      await dialog.locator('.home-list .item', { hasText: name }).click();
-      await dialog.locator('.dialog-ok-button').click();
-      await expect.poll(() => page.evaluate(`${HOME}.getName()`)).toBe(name);
+    const old = await seedFixtureDesign(request);
+    // the copy kept for a crash is deleted a second after the save: a reload before that would offer it
+    await expect.poll(() => recoveredCopies(page), 'the auto-recovery store').toBe(0);
+    const openDesign = async (address: string): Promise<void> => {
+      await page.goto(address);
+      await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+      await expect.poll(() => page.evaluate(`application.getHomes().length`)).toBe(1);
       await nextFrames(page);
     };
-    await openServerHome(saved);
+    await openDesign('/');
     expect(await settingText()).toBe('dense 7 woody');
     await expect.poll(async () => total(await vegetation())).toBe(total(made));
     await openSettings();
     await expect(vegetationRadio('dense')).toBeChecked();
     await expect(page.locator('.lighting-bar-woody'), 'a reopened home keeps its trees and bushes').toBeChecked();
     expect(await page.evaluate(`${HOME}.isModified()`), 'opened, not modified').toBe(false);
-    await openServerHome(old);
+    await openDesign(designAddress(old));
     expect(await settingText(), 'an old home has no setting').toBeNull();
     const counts = await vegetation();
     expect([counts.tufts, counts.flowers, counts.bushes, counts.trees]).toEqual([0, 0, 0, 0]);
@@ -639,11 +634,8 @@ test('S2, S6: the setting is saved with the home and read again by the radios an
     await expect(vegetationRadio('off')).toBeChecked();
     expect(await page.evaluate(`${HOME}.isModified()`), 'opening an old home does not modify it').toBe(false);
     expect(guards.dialogs, 'no question was asked').toEqual([]);
-    expect(answers, 'every prompt came').toEqual([]);
     await guards.expectClean();
   } finally {
-    for (const name of fs.existsSync(DATA_DIR) ? fs.readdirSync(DATA_DIR) : []) {
-      if (!dataBefore.has(name)) fs.rmSync(path.join(DATA_DIR, name), { recursive: true, force: true });
-    }
+    restoreData();
   }
 });

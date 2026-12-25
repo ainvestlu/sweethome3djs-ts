@@ -54,7 +54,7 @@ GPL v2 or later, as upstream Sweet Home 3D (Copyright eTeks). Every upstream not
 
     sh3djs/    forked Sweet Home 3D JS: src/ (the page code: hand-written JS and the converted page `.ts` files, and core/: the editor core in TypeScript), lib/ (CSS and images), resources/; dist/ is committed build output
     licenses/  the upstream licence files, copied into sh3djs/dist/licenses/
-    dev/       localhost-only harness with upstream's PHP scripts: never deployed
+    dev/       localhost-only harness page (its backend is the mock in bin/lib/dev-backend.php): never deployed
     bin/       build, check-build, dev-serve
     tests/e2e/ Playwright e2e tests (smoke, baseline, csp-guard)
     tests/unit/ node:test unit tests (the core's suites, the page suites in `tests/unit/page/`, the harness, the gate tools)

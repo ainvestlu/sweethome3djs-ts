@@ -9026,6 +9026,7 @@ fork came from, and the build still copies `licenses/` to `dist/licenses/`. The 
 `du -sh` after the fork edits (2026-11-20): sh3d 33M (src 32M, libtest 836K), sh3djs 15M. No single file over 20 MB. Since the Java removal `sh3d/` is gone.
 
 ## Modification notices and deployment
+| 862 | Plan 6, Task 7 (page effect: the editor saves to the host's backend; the upstream PHP save scripts and `IncrementalHomeRecorder.js` are gone; the details are in the section "The editor on the backend contract" below): a lock renewal that failed was lost with no word and the session never asked again, the design read and `readBytes` requests had no time limit, the lock requests did not carry `X-Started-From`, the preferences' resources were named by a random UUID the backend never serves, and the mock's `newmtl` pattern did not see a lone CR as a line end. `tests/unit/page/BackendSession.test.mjs` "a failed renewal is told and asked again at the next interval" and "X-Started-From is sent on every lock request" (fail at the base: no `renewalFailed`, no header), `ZIPTools.test.mjs` and `BackendHomeRecorder.test.mjs` timeout tests, `RecordedUserPreferences.test.mjs` "resourceStore" tests, `tests/e2e/backend-contract.spec.ts` "the text kinds are judged as the client judges them" (a MTL with lone CR) | `git log --grep "defect 862"` |
 
 GPL v2 section 2(a): every file of the converted core (`sh3djs/src/core/`) carries a dated notice, `Converted from the Sweet Home 3D 7.5 Java
 sources with JSweet 3.2.0 on 2026-11-22, modified for sweethome3djs-ts (docs/FORK.md)` (section "Conversion to TypeScript"), under the
@@ -9056,3 +9057,11 @@ and every write carries the CSRF header and `X-Started-From`. A design that name
 id (defect 861).
 Fix round 1: a save works on a copy of the home taken at its start; GIF, BMP and WebP images are re-encoded to PNG or JPEG by `BackendImageEncoder` (a canvas, as the texture wizard) before they are hashed; a failed
 save names the piece and the entry; the name of a failed upload is never remembered; the file of an aborted save that the backend stored is still the next save's start; `RecordedUserPreferences` sends `requestHeaders` with its resource writes too.
+
+## The editor on the backend contract (2026-12-25, page-code wave plan 6, Task 7; defect 862)
+
+The page's only backend is the mock of the backend contract (`bin/lib/dev-backend.php`, called by `bin/lib/dev-router.php`; rulings P6-T6-1 to P6-T6-3 and P6-T7 in `docs/REFACTOR.md`). `dev/writeData.php`, `dev/listHomes.php`, `dev/deleteHome.php` and
+`sh3djs/src/IncrementalHomeRecorder.js` are deleted, with the router's rules for them and the `data/` directory of `bin/dev-serve`. `BackendHomeController` (`sh3djs/src/ui/BackendHomeController.ts`, no Java original) is the home controller of the page:
+Save (to the design), Save as (promote, then the new editor), New home and Open (the save question, then the host's list), the computer-file actions, and `discard()` for the recovery. `DirectHomeRecorder` keeps only its `localstorage://` and
+`indexeddb://` branches for the list and the delete (the recovery store). Defect 862 is the set of small behaviour changes that came with it: the renewal that failed asks again and tells the page, the lock requests carry `X-Started-From`,
+the design read has a time limit, the preferences' resources are stored through the recorder's hash-and-`HEAD` path and read by the name the host answered, and the mock sees a lone CR as a line end.

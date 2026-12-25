@@ -29,14 +29,14 @@ interface BackendResponse {
 
 /**
  * What an answer means for the editor. <code>ok</code> carries the parsed JSON; <code>session-ended</code> (401, 419) asks to log in again;
- * <code>conflict</code> (409) is a lock held by someone else (<code>lock</code>, also when the answer names no error, as the lock endpoint's) or a newer stored file (<code>stale</code>); <code>refused</code> (413, 422) carries the host's message
+ * <code>conflict</code> (409) is a lock held by someone else (<code>lock</code>, also when the answer names no error, as the lock endpoint's) or a newer stored file (<code>stale</code>); <code>refused</code> (413, 422) carries the status and the host's message
  * (empty when it gave none); <code>failed</code> is anything else (a 500 page, a body that is not JSON, no answer).
  */
 type BackendOutcome =
     {kind: "ok", json: unknown}
     | {kind: "session-ended"}
     | {kind: "conflict", error: "lock" | "stale", current: number | null, holder: string | null, since: string | null}
-    | {kind: "refused", message: string}
+    | {kind: "refused", status: 413 | 422, message: string}
     | {kind: "failed", status: number};
 
 /** How a request reaches the backend: <code>send</code> calls <code>done</code> once, with status 0 when no answer came; <code>beacon</code> is <code>navigator.sendBeacon</code>. */
@@ -60,6 +60,11 @@ interface BackendSessionListener {
     sessionEnded(): void;
     /** A renewal found a stored file newer than the one the page holds, told once for each file id. */
     newerFile(fileId: number): void;
+    /**
+     * A renewal got no usable answer (<code>status</code> 0 when none came, else the HTTP status, 500 for example): the lock may lapse. The session asks again at the next interval
+     * whatever the user does, so a passing failure heals itself; nothing is lost, as a save is refused (409) if someone took the lock meanwhile. Optional: the editor may show a banner.
+     */
+    renewalFailed?(status: number): void;
 }
 
 /**
@@ -72,7 +77,8 @@ interface BackendSessionListener {
 class BackendSession {
     private static readonly MAX_MESSAGE: number = 300;
     private static readonly MAX_NAME: number = 200;
-    private static readonly TIMEOUT: number = 120000;
+    /** The longest a request may take, the same limit as the reading of an archive (<code>ZIPTools.REQUEST_TIMEOUT</code>). */
+    public static readonly TIMEOUT: number = ZIPTools.REQUEST_TIMEOUT;
 
     /** The page's <code>XMLHttpRequest</code> and <code>navigator.sendBeacon</code>. */
     public static readonly XHR_TRANSPORT: BackendTransport = {
@@ -102,6 +108,7 @@ class BackendSession {
     private readonly transport: BackendTransport;
     private readonly clock: BackendClock;
     private readonly listener: BackendSessionListener;
+    private readonly startedFrom: (() => number | null) | undefined;
     private started: boolean = false;
     /** Whether a lock may be held: after <code>start</code> of an editable design, until the lock is lost, the login ends or <code>stop</code>. */
     private holding: boolean = false;
@@ -110,11 +117,16 @@ class BackendSession {
     private timer: number | null = null;
     private readonly newerFiles: number[] = [];
 
-    public constructor(settings: BackendSettings, transport: BackendTransport, clock: BackendClock, listener: BackendSessionListener) {
+    /**
+     * @param startedFrom the id of the file the page's next save starts from (<code>BackendHomeRecorder.getCurrentFile</code>), or null for a design with no file: every lock request names it
+     *     (<code>X-Started-From</code>, <code>none</code> for null), which is how the backend tells a renewal that a newer file exists (<code>newerFile</code>)
+     */
+    public constructor(settings: BackendSettings, transport: BackendTransport, clock: BackendClock, listener: BackendSessionListener, startedFrom?: () => number | null) {
         this.settings = settings;
         this.transport = transport;
         this.clock = clock;
         this.listener = listener;
+        this.startedFrom = startedFrom;
     }
 
     /**
@@ -180,7 +192,7 @@ class BackendSession {
         }
         if (status === 413 || status === 422) {
             const text = BackendSession.isRecord(json) ? json.message : /^text\/plain\b/i.test(response.contentType) ? response.text : "";
-            return {kind: "refused", message: typeof text === "string" ? text.substring(0, BackendSession.MAX_MESSAGE) : ""};
+            return {kind: "refused", status, message: typeof text === "string" ? text.substring(0, BackendSession.MAX_MESSAGE) : ""};
         }
         return {kind: "failed", status};
     }
@@ -229,7 +241,12 @@ class BackendSession {
     private renew(): void {
         this.input = false;
         this.waiting = true;
-        this.transport.send("POST", this.settings.urls.lock, null, this.headers(), (response: BackendResponse): void => {
+        const headers = this.headers();
+        if (this.startedFrom !== undefined) {
+            const file = this.startedFrom();
+            headers["X-Started-From"] = file == null ? "none" : String(file);
+        }
+        this.transport.send("POST", this.settings.urls.lock, null, headers, (response: BackendResponse): void => {
             this.waiting = false;
             if (this.holding) {
                 this.answered(BackendSession.classify(response));
@@ -246,6 +263,12 @@ class BackendSession {
             this.holding = false;
             this.clear();
             this.listener.lockLost(outcome.holder, outcome.since);
+        } else if (outcome.kind === "failed" || outcome.kind === "refused") {
+            // Ask again at the next interval, with or without new input: a lock that lapsed unseen must come back as soon as the backend answers
+            this.input = true;
+            if (this.listener.renewalFailed !== undefined) {
+                this.listener.renewalFailed(outcome.status);
+            }
         } else if (outcome.kind === "ok" && BackendSession.isRecord(outcome.json)) {
             const newer = outcome.json.newerFile;
             if (typeof newer === "number" && Math.floor(newer) === newer && newer > 0 && this.newerFiles.indexOf(newer) < 0) {

@@ -59,10 +59,10 @@ final class DevBackendRefusal extends Exception
 function devBackendHandle(string $path, string $policy): bool
 {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    $page = ($path === '/' && isset($_GET['design']));
+    $page = ($path === '/');
     $mock = preg_match('#^/(designs(/|$)|resources(/|$)|preferences$|login$|__mock/)#', $path) === 1;
-    // Uploaded bytes must never be executed: no .php path is answered by the PHP server. The upstream save scripts of dev/ stay until the page stops using them.
-    $php = preg_match('/\.php\z/i', $path) === 1 && preg_match('#^/(writeData|deleteHome|listHomes)\.php\z#i', $path) !== 1;
+    // Uploaded bytes must never be executed: no .php path is answered by the PHP server (the page has no script of its own any more)
+    $php = preg_match('/\.php\z/i', $path) === 1;
     if (!$page && !$mock && !$php) {
         return false;
     }
@@ -556,7 +556,7 @@ function devBackendKind(string $bytes): string
     if (str_contains($head, '<COLLADA')) {
         return 'dae';
     }
-    return preg_match('/^[\s\xA0]*newmtl\b/m', $head) === 1 ? 'mtl' : 'obj';
+    return preg_match('/(*ANYCRLF)^[\s\xA0]*newmtl\b/m', $head) === 1 ? 'mtl' : 'obj';
 }
 
 function devBackendStoreResource(): never
@@ -725,7 +725,8 @@ function devBackendReport(): void
 /** The editor page with the settings of the design of <code>?design=</code>. */
 function devBackendEditor(string $policy): void
 {
-    $design = $_GET['design'] ?? '';
+    // the bare address opens design 1, the one every fresh mock holds
+    $design = $_GET['design'] ?? '1';
     if (!is_string($design) || preg_match('/^[1-9][0-9]{0,8}\z/', $design) !== 1) {
         devBackendJson(404, ['message' => 'No such design.']);
     }

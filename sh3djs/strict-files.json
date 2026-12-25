@@ -282,6 +282,7 @@
   "sh3djs/src/three/VegetationLayout.ts",
   "sh3djs/src/three/VegetationModels.ts",
   "sh3djs/src/triangulator/Triangulator.ts",
+  "sh3djs/src/ui/BackendHomeController.ts",
   "sh3djs/src/ui/DialogModel.ts",
   "sh3djs/src/ui/Dom.ts",
   "sh3djs/src/ui/JSComponent.ts",

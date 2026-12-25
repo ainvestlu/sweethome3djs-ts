@@ -158,7 +158,7 @@ LocalFileHomeController.prototype.save = function(postSaveTask) {
             } 
           });
     if (this.application.getHomeRecorder().configuration && this.application.getHomeRecorder().configuration.writeHomeWithWorker) {
-      savingTaskDialog.findElement(".dialog-cancel-button").innerHTML = 
+      savingTaskDialog.findElement(".dialog-cancel-button").textContent = 
           ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
     } else {
      savingTaskDialog.findElement(".dialog-cancel-button").style = "display: none";
@@ -225,6 +225,13 @@ LocalFileHomeController.prototype.saveAs = function(postSaveTask) {
 }
 
 /**
+ * Removes home from application homes list, with no question (what the recovery of a home does with the home it replaces).
+ */
+LocalFileHomeController.prototype.discard = function() {
+  this.close();
+}
+
+/**
  * Removes home from application homes list.
  */
 LocalFileHomeController.prototype.close = function() {
@@ -235,473 +242,21 @@ LocalFileHomeController.prototype.close = function() {
 
 
 /**
- * Creates a home controller handling savings from user interface.
- * @param {Home} [home] the home controlled by this controller
- * @param {HomeApplication} [application] 
- * @param {ViewFactory} [viewFactory]
- * @constructor
- * @author Emmanuel Puybaret
- * @ignore
- */
-function DirectRecordingHomeController(home, application, viewFactory) {
-  HomeController.call(this, home, application, viewFactory);  
-}
-DirectRecordingHomeController.prototype = Object.create(HomeController.prototype);
-DirectRecordingHomeController.prototype.constructor = DirectRecordingHomeController;
-
-/**
- * Creates a new home after saving and closing the current home.
- */
-DirectRecordingHomeController.prototype.newHome = function() {
-  var controller = this;
-  var newHomeTask = function() {
-      controller.close();
-      controller.application.addHome(controller.application.createHome());
-    };
-
-  if (this.home.isModified() || this.home.isRecovered()) {
-    this.getView().confirmSave(this.application.configuration === undefined || this.home.getName() !== this.application.configuration.defaultHomeName ? this.home.getName() : null, 
-        function(save) {
-          if (save) {
-            controller.save(newHomeTask);
-          } else {
-            newHomeTask();
-          } 
-        });
-  } else {
-    newHomeTask();
-  }
-}
-
-/**
- * Opens a home after saving and deleting the current home.
- */
-DirectRecordingHomeController.prototype.open = function() {
-  var controller = this;
-  var preferences = controller.application.getUserPreferences();
-  var readTask = function(homeName) {
-      if (homeName != null && homeName.length > 0) {
-        controller.application.getHomeRecorder().readHome(homeName, 
-          {
-            homeLoaded: function(home) {
-              home.setName(homeName);
-              controller.close();
-              controller.application.addHome(home);
-            },
-            homeError: function(error) {
-              var message = preferences.getLocalizedString("HomeController", "openError", homeName) + "\n" + error;
-              console.log(error);
-              alert(message);
-            },
-            progression: function(part, info, percentage) {
-            }
-          });
-      }
-    };
-  var selectHome = function() {
-      var request = controller.application.getHomeRecorder().getAvailableHomes({
-          availableHomes: function(homes) {
-            if (homes.length == 0) {
-              var message = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.noAvailableHomes");
-              alert(message);
-            } else {
-              var fileDialog = new JSDialog(preferences, "@{FileContentManager.openDialog.title}", document.getElementById("open-home-dialog-template"), 
-                {
-                  size: "small", 
-                  applier: function(dialog) {
-                    var selectedItem = fileDialog.findElement(".selected");
-                    if (selectedItem != null) {
-                      readTask(selectedItem.innerText);
-                    }
-                  },
-                });
-              fileDialog.getHTMLElement().classList.add("open-dialog");
-              var okButton = fileDialog.findElement(".dialog-ok-button");
-              okButton.innerHTML = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.open");
-              okButton.disabled = true;
-              var cancelButton = fileDialog.findElement(".dialog-cancel-button");
-              cancelButton.innerHTML = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.cancel");
-              var deleteButton = document.createElement("button");
-              deleteButton.innerHTML = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.delete");
-              deleteButton.disabled = true;
-              cancelButton.parentElement.insertBefore(deleteButton, cancelButton);
-              var homeList = fileDialog.findElement(".home-list");
-                  
-              for (var i = 0; i < homes.length; i++) {
-                var item = document.createElement("div");
-                item.classList.add("item"); 
-                item.innerHTML = homes [i];
-                homeList.appendChild(item);
-              }
-              
-              var items = homeList.childNodes;
-              fileDialog.registerEventListener(items, "click", function(ev) {
-                  for (var i = 0; i < items.length; i++) {
-                    if (ev.target == items [i]) {
-                      items [i].classList.add("selected");
-                      okButton.disabled = false;
-                      deleteButton.disabled = ev.target.innerHTML == controller.home.getName();
-                    } else {
-                      items [i].classList.remove("selected");
-                    }
-                  }
-                });
-              fileDialog.registerEventListener(items, "dblclick", function() {
-                  fileDialog.validate();
-                });
-              fileDialog.registerEventListener(deleteButton, "click", function(ev) {
-                  var item = fileDialog.findElement(".selected");
-                  controller.confirmDeleteHome(item.innerText, function() {
-                      controller.application.getHomeRecorder().deleteHome(item.innerText, {
-                          homeDeleted: function() {
-                            item.remove();
-                            okButton.disabled = true;
-                            deleteButton.disabled = true;
-                          },
-                          homeError: function(status, error) {
-                            var message = preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.errorMessage", item.innerText);
-                            console.log(message + " : " + error); 
-                            alert(message);
-                          }
-                        });
-                    });
-                });
-              fileDialog.displayView();
-            }
-          }, 
-          homesError: function(status, error) {
-            var message = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.availableHomesError");
-            console.log(message + " : " + error); 
-            alert(message);
-          }
-        });
-        
-      if (request == null) {
-        var message = preferences.getLocalizedString("AppletContentManager", "showOpenDialog.message");
-        readTask(prompt(message));
-      }
-    };  
-  
-  if (this.home.isModified() || this.home.isRecovered()) {
-    this.getView().confirmSave(this.application.configuration === undefined || this.home.getName() !== this.application.configuration.defaultHomeName ? this.home.getName() : null, 
-        function(save) {
-          if (save) {
-            controller.save(selectHome);
-          } else {
-            selectHome();
-          } 
-        });
-  } else {
-    selectHome();
-  }
-}
-
-/**
- * Saves the home managed by this controller. If home name doesn't exist,
- * this method will act as {@link #saveAs() saveAs} method.
- * @param {function} [postSaveTask]
- */
-DirectRecordingHomeController.prototype.save = function(postSaveTask) {
-  if (this.home.getName() == null
-      || (this.application.configuration !== undefined && this.home.getName() === this.application.configuration.defaultHomeName)) {
-    this.saveAs(postSaveTask);
-  } else {
-    var preferences = this.application.getUserPreferences();
-    var savingTaskDialog = createMessageDialog(preferences, 
-        preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), 
-        preferences.getLocalizedString("HomeController", "saveMessage"), 
-          { 
-            size: "small", 
-            disposer: function(dialog) { 
-              if (dialog.writingOperation !== undefined) { 
-                dialog.writingOperation.abort(); 
-              } 
-            } 
-          });
-    savingTaskDialog.findElement(".dialog-cancel-button").innerHTML = 
-        ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
-    savingTaskDialog.displayView();
-    
-    var controller = this;
-    savingTaskDialog.writingOperation = this.application.getHomeRecorder().writeHome(this.home, this.home.getName(), { 
-        homeSaved: function(home) { 
-          delete savingTaskDialog.writingOperation;
-          savingTaskDialog.close(); 
-          home.setModified(false);
-          home.setRecovered(false);
-          if (postSaveTask !== undefined) {
-            postSaveTask();
-          }
-        }, 
-        homeError: function(status, error) { 
-          savingTaskDialog.close();
-          createMessageDialog(preferences, 
-              preferences.getLocalizedString("HomePane", "error.title"),
-              SwingHtml.format(function(parameters) {
-                  return preferences.getLocalizedString("HomeController", "saveError", parameters);
-                }, [controller.home.getName(), String(error)]),  
-             { size: "small" }).displayView(); 
-        } 
-      }); 
-  }
-}
-
-/**
- * Saves the home managed by this controller with a different name.
- * @param {function} [postSaveTask]
- */
-DirectRecordingHomeController.prototype.saveAs = function(postSaveTask) {
-  var preferences = this.application.getUserPreferences();
-  var message = preferences.getLocalizedString("AppletContentManager", "showSaveDialog.message");
-  var homeName = prompt(message, this.home.getName() != null
-      && (this.application.configuration === undefined
-          || this.home.getName() !== this.application.configuration.defaultHomeName)
-      ? this.home.getName()
-      : this.home.suggestedName); // the name of the file the home was opened from, if any
- 
-  if (homeName != null && homeName.length > 0) {
-    var controller = this;
-    var request = controller.application.getHomeRecorder().getAvailableHomes({
-        availableHomes: function(homeNames) {
-          var homeExists = false;
-          for (var i = 0; i < homeNames.length; i++) {
-            if (homeName == homeNames [i]) {
-              homeExists = true;
-            }
-          }
-          if (!homeExists) {
-            controller.home.setName(homeName);
-            controller.save(postSaveTask);    
-          } else {
-            var message = SwingHtml.format(function(parameters) {
-                return preferences.getLocalizedString("FileContentManager", "confirmOverwrite.message", parameters [0]);
-              }, [homeName]).replace(/\<br\>/g, " ");
-            var confirmOverwriteDialog = createMessageDialog(preferences, 
-                preferences.getLocalizedString("FileContentManager", "confirmOverwrite.title"), 
-                message, 
-                { 
-                  size: "small", 
-                  applier: function() {
-                    controller.home.setName(homeName);
-                    controller.save(postSaveTask);
-                  }
-                });
-            confirmOverwriteDialog.findElement(".dialog-ok-button").innerHTML = 
-                preferences.getLocalizedString("FileContentManager", "confirmOverwrite.overwrite");
-            var cancelButton = confirmOverwriteDialog.findElement(".dialog-cancel-button");
-            cancelButton.innerHTML = preferences.getLocalizedString("FileContentManager", "confirmOverwrite.cancel");
-            confirmOverwriteDialog.displayView();
-          }
-        }, 
-        homesError: function(status, error) {
-          var message = preferences.getLocalizedString("AppletContentManager", "showSaveDialog.checkHomeError");
-          console.log(message + " : " + error); 
-          alert(message);
-        }
-      });
-        
-    if (request == null) {
-      this.home.setName(homeName);
-      this.save(postSaveTask);    
-    };  
-  }
-}
-
-/**
- * Opens a home file chosen on the user's computer (.sh3d or .sh3x), after saving and closing the current home if the user wants.
- * The file chooser opens first, inside the user's click (a browser shows it only while the click's activation lasts, which a save
- * that went to the server first would have outlived); once a file is chosen, a modified home asks Save / Do not save / Cancel, and
- * Cancel keeps the current home and drops the file. The opened home is not a server home yet: it has no name and is modified, so
- * Save asks for the name to store it under on the server (the file's name is suggested) and closing or opening another home asks
- * first. The URL of the file lives until the page closes: a texture of the file kept in Recent textures (and a later home using it) reads its image
- * from that URL, so nothing here can tell when it is unused (carried, docs/REFACTOR.md).
- */
-DirectRecordingHomeController.prototype.openFromComputer = function() {
-  var controller = this;
-  var preferences = this.application.getUserPreferences();
-  var readFile = function(file) {
-      var openingTaskDialog = createMessageDialog(preferences,
-          preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
-          preferences.getLocalizedString("HomeController", "openMessage"), { size: "small" });
-      openingTaskDialog.findElement(".dialog-cancel-button").style.display = "none";
-      openingTaskDialog.displayView();
-      var homeName = ComputerFiles.homeNameFromFile(file.name);
-      var fileURL = URL.createObjectURL(file);
-      setTimeout(function() {
-          controller.application.getComputerFileRecorder().readHome(fileURL, {
-              homeLoaded: function(home) {
-                // fileURL is never revoked here, not even when this home closes: its models and images are read from that file when they are used and
-                // saved, and a texture of it kept in Recent textures (jar:blob:<fileURL>!/N, session-wide preferences) is used by later homes
-                // Not a server home: no name (a new home's), a suggestion for Save, and unsaved
-                home.setName(controller.application.configuration.defaultHomeName);
-                home.suggestedName = homeName;
-                controller.close();
-                openingTaskDialog.close();
-                var application = controller.application;
-                application.addHome(home);
-                home.setModified(true);
-              },
-              homeError: function(error) {
-                // The home never opened: no texture or model of it was handed to anything that outlives it
-                URL.revokeObjectURL(fileURL);
-                openingTaskDialog.close();
-                console.log(error);
-                // The file name and the error come from the file: they are shown as text
-                var errorDialog = createMessageDialog(preferences,
-                    preferences.getLocalizedString("HomePane", "error.title"),
-                    SwingHtml.format(function(parameters) {
-                        return preferences.getLocalizedString("HomeController", "openError", parameters);
-                      }, [file.name]),
-                    { size: "small" });
-                var errorBody = errorDialog.findElement(".dialog-body");
-                errorBody.appendChild(document.createElement("br"));
-                errorBody.appendChild(document.createTextNode(String(error)));
-                errorDialog.displayView();
-              }
-            });
-        }, 100);
-    };
-  ComputerFiles.chooseFile(ComputerFiles.HOME_EXTENSIONS.join(","), function(file) {
-      var home = controller.home;
-      if (home.isModified() || home.isRecovered()) {
-        // Cancel calls nothing: the current home stays and the file is dropped
-        controller.getView().confirmSave(controller.application.configuration === undefined || home.getName() !== controller.application.configuration.defaultHomeName ? home.getName() : null,
-            function(save) {
-              if (save) {
-                controller.save(function() {
-                    readFile(file);
-                  });
-              } else {
-                readFile(file);
-              }
-            });
-      } else {
-        readFile(file);
-      }
-    });
-}
-
-/**
- * Downloads the home managed by this controller as a .sh3d file: a zip with Home.xml and every content the home uses (models,
- * textures, icons, background images), which Sweet Home 3D desktop opens. It neither changes the server's copy nor the home's name or modified state.
- */
-DirectRecordingHomeController.prototype.saveToComputer = function() {
-  var controller = this;
-  var preferences = this.application.getUserPreferences();
-  var recorder = this.application.getComputerFileRecorder();
-  var fileName = ComputerFiles.homeFileName(this.home.getName(), this.application.configuration.defaultHomeName, this.home.suggestedName);
-  var savingTaskDialog = createMessageDialog(preferences,
-      preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"),
-      preferences.getLocalizedString("HomeController", "saveMessage"),
-      {
-        size: "small",
-        disposer: function(dialog) {
-          if (dialog.writingOperation !== undefined) {
-            dialog.writingOperation.abort();
-          }
-        }
-      });
-  savingTaskDialog.findElement(".dialog-cancel-button").textContent =
-      ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
-  savingTaskDialog.displayView();
-  setTimeout(function() {
-      savingTaskDialog.writingOperation = recorder.writeHome(controller.home, fileName, {
-          homeSaved: function(home, blob) {
-            delete savingTaskDialog.writingOperation;
-            savingTaskDialog.close();
-            ComputerFiles.download(blob, fileName);
-          },
-          homeError: function(status, error) {
-            delete savingTaskDialog.writingOperation;
-            savingTaskDialog.close();
-            console.log(status + " " + error);
-            createMessageDialog(preferences,
-                preferences.getLocalizedString("HomePane", "error.title"),
-                SwingHtml.format(function(parameters) {
-                    return preferences.getLocalizedString("HomeController", "saveError", parameters [0], parameters [1] + "<br>" + parameters [2]);
-                  }, [fileName, String(status), String(error)]),
-                { size: "small" }).displayView();
-          }
-        });
-    }, 200); // A little delay so that savingTaskDialog is displayed at once
-}
-
-/**
- * Downloads the furniture list of the home as a CSV file, written as Sweet Home 3D desktop's furniture export writes it: fields
- * separated by tabs, lengths, prices and percentages in the formats of the user's unit and language (ComputerFiles.furnitureCsv).
- */
-DirectRecordingHomeController.prototype.exportToCSV = function() {
-  var preferences = this.application.getUserPreferences();
-  var csv = ComputerFiles.furnitureCsv(this.home, function(columnName) {
-      return ResourceAction.getLocalizedLabelText(preferences, "FurnitureTable", ComputerFiles.COLUMN_TITLES[columnName]);
-    }, preferences.getLengthUnit(), preferences.getCurrency());
-  var homeName = ComputerFiles.homeNameFromFile(ComputerFiles.homeFileName(this.home.getName(),
-      this.application.configuration.defaultHomeName, this.home.suggestedName));
-  ComputerFiles.download(new Blob([csv], { type: "text/csv;charset=utf-8" }), homeName + ".csv");
-}
-
-/**
- * Removes home from application homes list.
- */
-DirectRecordingHomeController.prototype.close = function() {
-  this.home.setRecovered(false);
-  this.application.deleteHome(this.home);  
-  this.getView().dispose();
-}
-
-/**
- * Displays a dialog that lets user choose whether he wants to delete
- * a home or not, then calls <code>confirm</code>.
- * @param {function} confirm 
- * @private
- */
-DirectRecordingHomeController.prototype.confirmDeleteHome = function(homeName, confirm) {
-  var preferences = this.application.getUserPreferences();
-  var message = SwingHtml.format(function(parameters) {
-      return preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.message", parameters [0]);
-    }, [homeName]).replace(/\<br\>/g, " ");
-  var confirmDeletionDialog = createMessageDialog(preferences, 
-      preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.title"), 
-      message, 
-      { 
-        size: "small", 
-        applier: function() {
-          confirm();
-        }
-      });
-  confirmDeletionDialog.findElement(".dialog-ok-button").innerHTML = 
-      preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.delete");
-  var cancelButton = confirmDeletionDialog.findElement(".dialog-cancel-button");
-  cancelButton.innerHTML = preferences.getLocalizedString("AppletContentManager", "confirmDeleteHome.cancel");
-  confirmDeletionDialog.displayView();
-}
-
-
-/**
  * <code>HomeApplication</code> implementation for JavaScript.
  * @param {{furnitureCatalogURLs: string[],
  *          furnitureResourcesURLBase: string,
  *          texturesCatalogURLs: string[],
  *          texturesResourcesURLBase: string,
- *          readHomeURL: string,
- *          writeHomeEditsURL|writeHomeURL: string,
- *          closeHomeURL: string,
- *          writeResourceURL: string,
- *          readResourceURL: string,
+ *          backend: BackendSettings,
+ *          navigator: {go: function(string)},
  *          writePreferencesURL: string,
  *          readPreferencesURL: string,
  *          writePreferencesResourceURL: string,
  *          readPreferencesResourceURL: string,
- *          pingURL: string,
- *          autoWriteDelay: number,
- *          trackedHomeProperties: string[],
- *          autoWriteTrackedStateChange: boolean,
  *          defaultUserLanguage: string,
  *          writeCacheResourceURL: string,
  *          readCacheResourceURL: string,
  *          listCacheResourcesURL: string,
- *          listHomesURL: string,
- *          deleteHomeURL: string,
  *          autoRecovery: boolean,
  *          autoRecoveryDatabase: string,
  *          autoRecoveryObjectstore: string,
@@ -718,13 +273,11 @@ DirectRecordingHomeController.prototype.confirmDeleteHome = function(homeName, c
  *                            connectionLost: Function}}  [configuration] 
  *              the URLs of resources and services required on server
  *              (if undefined, will use local files for testing).
- *              If writePreferencesResourceURL / readPreferencesResourceURL is missing,
- *              writeResourceURL / readResourceURL will be used.
- *              If writeHomeEditsURL and readHomeURL are missing, application recorder will be 
- *              an instance of <code>HomeRecorder</code>.
- *              If writeHomeEditsURL is missing, application recorder will be 
- *              an instance of <code>DirectHomeRecorder</code>.
- *              Auto recovery not available for incremental recorder.
+ *              <code>backend</code> (the settings the page's editor-config block gives, read by <code>BackendSettings.read</code>) makes the application
+ *              the editor of one design of a backend: its recorder is a <code>BackendHomeRecorder</code>, its home controllers are
+ *              <code>BackendHomeController</code>s (they leave the page with <code>navigator.go</code>, <code>window.location.assign</code> by default),
+ *              the lock of the design is kept by a <code>BackendSession</code>, and the user preferences are those of the backend (<code>urls.preferences</code>,
+ *              their resources stored by the backend's recorder). Without it the application recorder is an instance of <code>HomeRecorder</code>.
  * @constructor
  * @author Emmanuel Puybaret
  * @author Renaud Pawlak
@@ -738,21 +291,14 @@ function SweetHome3DJSApplication(configuration) {
       if (ev.getType() == CollectionEvent.Type.ADD) {
         var homeController = application.createHomeController(ev.getItem());
         application.homeControllers.push(homeController); 
-        if (application.getHomeRecorder() instanceof IncrementalHomeRecorder) {
-          application.getHomeRecorder().addHome(ev.getItem(), homeController);
-        }
         homeController.getView();
       } else if (ev.getType() == CollectionEvent.Type.DELETE) {
         application.homeControllers.splice(ev.getIndex(), 1); 
-        if (application.getHomeRecorder() instanceof IncrementalHomeRecorder) {
-          application.getHomeRecorder().removeHome(ev.getItem());
-        }
       }
     });
     
   if (this.configuration !== undefined
-      && this.configuration.autoRecovery 
-      && this.configuration.writeHomeEditsURL === undefined) {
+      && this.configuration.autoRecovery) {
     setTimeout(function() {
         // Launch auto recovery manager
         application.autoRecoveryManager = new AutoRecoveryManager(application);
@@ -768,13 +314,85 @@ SweetHome3DJSApplication.prototype.getVersion = function() {
 
 SweetHome3DJSApplication.prototype.getHomeRecorder = function() {
   if (!this.homeRecorder) {
-    this.homeRecorder = this.configuration === undefined || this.configuration.readHomeURL === undefined
-      ? new HomeRecorder(this.configuration)
-      : (this.configuration.writeHomeEditsURL !== undefined
-          ? new IncrementalHomeRecorder(this, this.configuration)
-          : new DirectHomeRecorder(this.configuration));
+    this.homeRecorder = this.getBackend() !== null
+      ? this.getBackend().recorder
+      : new HomeRecorder(this.configuration);
   }
   return this.homeRecorder;
+}
+
+/**
+ * Opens the design of the backend in the application: its current file (the home is named after the design), or a new home when the design has no file yet.
+ * The edit lock is taken once the design is open. A login that ended goes to the backend's login page (nothing is unsaved yet), and a design that can't be read
+ * opens nothing (an empty home saved over it would lose it) and says why.
+ */
+SweetHome3DJSApplication.prototype.openDesign = function() {
+  var application = this;
+  var backend = this.getBackend();
+  var preferences = this.getUserPreferences();
+  var navigator = this.configuration.navigator !== undefined ? this.configuration.navigator
+      : {go: function(url) { window.location.assign(url); }};
+  backend.recorder.readDesign(null, {
+      homeLoaded: function(home) {
+        application.addHome(home);
+        backend.session.start();
+      },
+      noFile: function() {
+        var home = application.createHome();
+        home.setName(backend.settings.designName);
+        application.addHome(home);
+        backend.session.start();
+      },
+      sessionEnded: function() {
+        navigator.go(backend.settings.urls.login);
+      },
+      homeError: function(error) {
+        console.log(error);
+        var dialog = new JSDialog(preferences, preferences.getLocalizedString("HomePane", "error.title"), null, { size: "small" });
+        dialog.setMessage(SwingHtml.format(function(parameters) {
+            return preferences.getLocalizedString("HomeController", "openError", parameters [0]);
+          }, [backend.settings.designName]) + "\n" + String(error.message));
+        dialog.displayView();
+      }
+    });
+}
+
+/**
+ * Returns what the application keeps for the design of its backend: the <code>settings</code>, the <code>session</code> that holds the edit lock, and the
+ * <code>recorder</code> that reads and saves the design; <code>null</code> when the application has no backend.
+ * @return {{settings: BackendSettings, session: BackendSession, recorder: BackendHomeRecorder}}
+ */
+SweetHome3DJSApplication.prototype.getBackend = function() {
+  if (this.backend === undefined) {
+    if (this.configuration === undefined || this.configuration.backend === undefined) {
+      this.backend = null;
+    } else {
+      var settings = this.configuration.backend;
+      var backend = {settings: settings};
+      // What the session tells the page: the unsaved work stays in the page whatever it says (a save that finds the lock lost or the login ended says so by itself)
+      var listener = {
+          lockLost: function(holder, since) {
+          },
+          sessionEnded: function() {
+          },
+          newerFile: function(fileId) {
+          },
+          renewalFailed: function(status) {
+          }
+        };
+      backend.session = new BackendSession(settings, BackendSession.XHR_TRANSPORT, {
+          now: function() { return Date.now(); },
+          setTimeout: function(task, ms) { return window.setTimeout(task, ms); },
+          clearTimeout: function(id) { window.clearTimeout(id); }
+        }, listener, function() { return backend.recorder.getCurrentFile(); });
+      backend.recorder = new BackendHomeRecorder({
+          writeHomeWithWorker: this.configuration.writeHomeWithWorker,
+          compressionLevel: this.configuration.compressionLevel
+        }, settings, backend.session, BackendSession.XHR_TRANSPORT);
+      this.backend = backend;
+    }
+  }
+  return this.backend;
 }
 
 /**
@@ -799,6 +417,23 @@ SweetHome3DJSApplication.prototype.getUserPreferences = function() {
   if (this.preferences == null) {
     if (this.configuration === undefined) {
       this.preferences = new DefaultUserPreferences();
+    } else if (this.getBackend() !== null) {
+      // The preferences live in the backend, their images and models are stored as its resources by their content (the answered name is what they read back by)
+      var backend = this.getBackend();
+      var urls = backend.settings.urls;
+      var preferencesConfiguration = {};
+      for (var name in this.configuration) {
+        if (Object.prototype.hasOwnProperty.call(this.configuration, name)) {
+          preferencesConfiguration [name] = this.configuration [name];
+        }
+      }
+      preferencesConfiguration.readPreferencesURL = urls.preferences;
+      preferencesConfiguration.writePreferencesURL = urls.preferences;
+      preferencesConfiguration.writeResourceURL = urls.resources;
+      preferencesConfiguration.readResourceURL = urls.resources + "/%s";
+      preferencesConfiguration.requestHeaders = backend.session.headers();
+      preferencesConfiguration.resourceStore = backend.recorder;
+      this.preferences = new RecordedUserPreferences(preferencesConfiguration);
     } else {
       this.preferences = new RecordedUserPreferences(this.configuration);
     }
@@ -882,11 +517,15 @@ SweetHome3DJSApplication.prototype.getViewFactory = function() {
  * @param {Home} home
  */
 SweetHome3DJSApplication.prototype.createHomeController = function(home) {
-  return this.configuration === undefined || this.configuration.readHomeURL === undefined
-      ? new LocalFileHomeController(home, this, this.getViewFactory())
-      : (this.configuration.writeHomeEditsURL !== undefined
-          ? new HomeController(home, this, this.getViewFactory())
-          : new DirectRecordingHomeController(home, this, this.getViewFactory()));
+  var backend = this.getBackend();
+  if (backend === null) {
+    return new LocalFileHomeController(home, this, this.getViewFactory());
+  }
+  var application = this;
+  var navigator = this.configuration.navigator !== undefined ? this.configuration.navigator
+      : {go: function(url) { window.location.assign(url); }};
+  return new BackendHomeController(home, this, this.getViewFactory(), backend.recorder, backend.settings, navigator,
+      function() { return application.getComputerFileRecorder(); });
 }
 
 /**
@@ -997,7 +636,7 @@ function AutoRecoveryManager(application) {
                         manager.autoSaveRecorder.readHome(homeNames [i], {
                             homeLoaded: function(replacingHome) {
                               application.removeHomesListener(homesListener);
-                              application.getHomeController(home).close();
+                              application.getHomeController(home).discard();
                               var homeName = replacingHome.getName();
                               replacingHome.setRecovered(true);
                               replacingHome.addPropertyChangeListener("RECOVERED", function(ev) {

@@ -42,8 +42,10 @@ test('mode switch is exact: Preferences changes the mode at once, and the panes 
     await expect(popupEntries(openPopupMenus(page)).filter({ hasText: 'Create walls' })).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(openPopupMenus(page)).toHaveCount(0);
-    // a new home in the same page, then Legacy and Modern again: the same
+    // a new home leaves for the backend's list (P6-T7: the page no longer replaces its home), and the editor opened again is a new page: Legacy and Modern again, the same
     await toolbarButton(page, 'Create a new home').click();
+    await page.waitForURL('**/designs');
+    await page.goto('/');
     await expect(menuButtons(page)).toHaveCount(6);
     await chooseMenus(page, 'Legacy');
     await expect(menuButtons(page)).toHaveCount(0);

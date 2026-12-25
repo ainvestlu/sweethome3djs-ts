@@ -20,7 +20,7 @@ function settings(overrides = {}) {
 }
 
 /** A fake clock whose timers run when the test advances it, a transport that records its requests and answers when told, and a listener that records its calls. */
-function rig(session_settings = settings()) {
+function rig(session_settings = settings(), startedFrom = undefined) {
   const page = load();
   const timers = new Map();
   let nextId = 1;
@@ -42,7 +42,7 @@ function rig(session_settings = settings()) {
     sessionEnded: () => calls.push(['sessionEnded']),
     newerFile: (id) => calls.push(['newerFile', id])
   };
-  const session = new page.BackendSession(session_settings, transport, clock, listener);
+  const session = new page.BackendSession(session_settings, transport, clock, listener, startedFrom);
   /** Runs the timers due within the next <seconds> seconds, one interval at a time (a timer set by a task runs when its time comes). */
   const advance = (seconds) => {
     const end = time + seconds * 1000;
@@ -277,7 +277,7 @@ test('classify: 413 and 422 are refused, the message cut to 300 characters and t
   const { page } = rig();
   const classify = (response) => ({ ...page.BackendSession.classify(response) });
   for (const status of [413, 422]) {
-    assert.deepEqual(classify(json(status, { message: 'Too big' })), { kind: 'refused', message: 'Too big' });
+    assert.deepEqual(classify(json(status, { message: 'Too big' })), { kind: 'refused', status, message: 'Too big' });
     assert.equal(classify(json(status, { message: 'x'.repeat(400) })).message, 'x'.repeat(300));
     assert.equal(classify(json(status, { message: '<img src=x onerror=alert(1)>' })).message, '<img src=x onerror=alert(1)>');
     assert.equal(classify(json(status, { message: 5 })).message, '');
@@ -393,4 +393,51 @@ test('stop called from a listener at once leaves no timer armed', () => {
   r.session.noteInput();
   r.advance(100);
   assert.equal(r.transport_sent, 2);
+});
+
+test('every lock request names the file the page starts from: X-Started-From is its id, or none (the first request and each renewal), and a lock answer naming a newer file tells newerFile', () => {
+  let file = null;
+  const { session, sent, calls, advance } = rig(settings(), () => file);
+  session.start();
+  assert.deepEqual(sent[0].headers, { 'X-CSRF-TOKEN': 'tok', 'X-Started-From': 'none' });
+  sent[0].done(json(200, { expires: 1, newerFile: 9 }));
+  file = 7;
+  session.noteInput();
+  advance(10);
+  assert.deepEqual(sent[1].headers, { 'X-CSRF-TOKEN': 'tok', 'X-Started-From': '7' });
+  assert.deepEqual(calls, [['newerFile', 9]]);
+  assert.deepEqual({ ...session.headers() }, { 'X-CSRF-TOKEN': 'tok' }, 'the headers of a write carry no started-from: a save names its own');
+});
+
+test('a renewal with no usable answer is told (status 0, 500, 413) and asked again at the next interval with no new input, until the backend answers', () => {
+  const { session, sent, calls, advance, listener } = rig();
+  listener.renewalFailed = (status) => calls.push(['renewalFailed', status]);
+  session.start();
+  sent[0].done({ status: 0, contentType: '', text: '' });
+  advance(10);
+  assert.equal(sent.length, 2, 'no input, and yet the lock is asked for again');
+  sent[1].done({ status: 500, contentType: 'text/html', text: '<h1>oops</h1>' });
+  advance(10);
+  assert.equal(sent.length, 3);
+  sent[2].done(json(413, { message: 'big' }));
+  advance(10);
+  assert.equal(sent.length, 4);
+  sent[3].done(json(200, { expires: 1 }));
+  advance(30);
+  assert.equal(sent.length, 4, 'an answered renewal is back to asking only after input');
+  assert.deepEqual(calls, [['renewalFailed', 0], ['renewalFailed', 500], ['renewalFailed', 413]]);
+});
+
+test('a failed renewal of a session whose listener has no renewalFailed is asked again all the same', () => {
+  const { session, sent, advance } = rig();
+  session.start();
+  sent[0].done({ status: 0, contentType: '', text: '' });
+  advance(10);
+  assert.equal(sent.length, 2);
+});
+
+test('the transport waits as long as the archive reader does: BackendSession.TIMEOUT is ZIPTools.REQUEST_TIMEOUT, 120 s', () => {
+  const { page } = rig();
+  assert.equal(page.BackendSession.TIMEOUT, 120000);
+  assert.equal(page.ZIPTools.REQUEST_TIMEOUT, 120000);
 });

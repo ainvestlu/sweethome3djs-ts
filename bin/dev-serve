@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # bin/dev-serve: serves the editor on this machine only (127.0.0.1), in the foreground, for development and the e2e test.
 #
-# It assembles $RUN (dev/* and sh3djs/dist/*: index.html, the PHP save scripts and lib/) and runs php -S there. Saved homes go
-# to $RUN/data/. The PHP scripts have no authentication and allow path traversal: they are for localhost only (docs/FORK.md);
+# It assembles $RUN (dev/* and sh3djs/dist/*: index.html and lib/) and runs php -S there. The designs the editor saves go to the mock of the backend contract
+# (below), whose data is $RUN.backend, never inside $RUN. The mock has no real login (two fixed users): it is for localhost only (docs/FORK.md);
 # bin/lib/dev-router.php refuses cross-site requests and foreign Host headers. Run it only while needed.
 #
 # The committed Poly Haven catalogue (assets/polyhaven/, 521 models, docs/INSTALL.md "Garden models") is served as assets/polyhaven by default: $RUN/assets/polyhaven is a
@@ -10,11 +10,11 @@
 # bin/lib/dev-router.php serves the files under that link and nothing else outside $RUN.
 #
 # The backend contract's mock (bin/lib/dev-backend.php: /designs, /resources, /preferences, /login; the editor page with a design's settings at /?design=<id>)
-# answers inside the router and keeps its data in $RUN.backend (never served). Localhost only, like the scripts: it has two fixed users and no real login.
+# answers inside the router and keeps its data in $RUN.backend (never served). The bare address / opens design 1; no .php path is ever run.
 #
 # Usage: bin/dev-serve [--port N] [--keep] [--no-polyhaven]
 #   --port N        port (default 8295)
-#   --keep          keep $RUN/data (saved homes) and $RUN.backend (the mock's designs, resources and preferences) from the previous run; without it both are wiped first
+#   --keep          keep $RUN.backend (the mock's designs, resources and preferences) from the previous run; without it, it is wiped first
 #   --no-polyhaven  serve nothing of assets/polyhaven and do not register it (the e2e suite: a page that lists 521 more pieces fetches 521 icons; the specs that
 #                   need models route their own small catalogue)
 # Environment: RENDER_DEV_DIR = $RUN (default ${TMPDIR:-/tmp}/render-dev); its name must start with "render-dev".
@@ -59,18 +59,9 @@ command -v php > /dev/null || { echo "dev-serve: php is not on PATH" >&2; exit 1
 [ ! -L "$RUN" ] || { echo "dev-serve: refusing $RUN: it is a symbolic link (point RENDER_DEV_DIR at a real directory)" >&2; exit 1; }
 mkdir -p "$RUN"
 RUN="$(cd "$RUN" && pwd)"
-if [ "$KEEP" -eq 1 ] && [ -d "$RUN/data" ]; then
-  KEPT="$(mktemp -d "$RUN.keep.XXXXXX")"
-  mv "$RUN/data" "$KEPT/data"
-  find "$RUN" -mindepth 1 -delete
-  mv "$KEPT/data" "$RUN/data"
-  rmdir "$KEPT"
-else
-  find "$RUN" -mindepth 1 -delete
-fi
+find "$RUN" -mindepth 1 -delete
 cp -r "$ROOT"/dev/. "$RUN"/
 cp -r "$ROOT"/sh3djs/dist/. "$RUN"/
-mkdir -p "$RUN/data"
 if [ "$POLYHAVEN" -eq 1 ]; then
   mkdir -p "$RUN/assets"
   ln -s "$ROOT/assets/polyhaven" "$RUN/assets/polyhaven"
@@ -88,7 +79,7 @@ REPORTS="$RUN.reports"
 rm -rf "$REPORTS"
 mkdir -m 700 "$REPORTS"
 export RENDER_DEV_REPORTS="$REPORTS"
-# The backend mock's data (designs, resources, sessions, preferences): private, beside $RUN and never inside the docroot; --keep keeps it with data/
+# The backend mock's data (designs, resources, sessions, preferences): private, beside $RUN and never inside the docroot; --keep keeps it
 BACKEND="$RUN.backend"
 if [ "$KEEP" -eq 1 ] && [ -d "$BACKEND" ] && [ ! -L "$BACKEND" ]; then chmod 700 "$BACKEND"; else rm -rf "$BACKEND"; mkdir -m 700 "$BACKEND"; fi
 export RENDER_DEV_BACKEND="$BACKEND"

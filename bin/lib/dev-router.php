@@ -1,6 +1,6 @@
 <?php
 // Router of bin/dev-serve (php -S): refuses what a web page open in the developer's browser could send to the unauthenticated
-// save scripts of dev/ (cross-site requests, DNS rebinding). The port comes from RENDER_DEV_PORT.
+// mock of the backend (cross-site requests, DNS rebinding). The port comes from RENDER_DEV_PORT.
 $port = getenv('RENDER_DEV_PORT');
 if ($port === false || !preg_match('/^[0-9]+$/', $port)) {
     http_response_code(500);
@@ -29,42 +29,21 @@ if ($deny) {
 // The path, as the router judges it: REQUEST_URI up to the first "?" (parse_url answers NULL for a path that starts with "//"), taken apart the way php -S does
 // before it runs a script: decoded once. An encoded slash or backslash (%2f, %5c, any case), a backslash, a path starting with "//", a second level of encoding
 // (a "%" left after the decoding) and a control character are refused: php -S decodes before it resolves "..", so none of them is a spelling to guess.
-// One exception, for the page's own requests: a server home is read as data/<encodeURIComponent(name)>.sh3x (DirectHomeRecorder), and a name may hold a "%" or a
-// backslash ("50% casa" is data/50%25%20casa.sh3x), so a path that is one .sh3x file of data/ keeps them (a file php -S serves as it is and never runs: no "/" in its
-// name, no "." or ".." between backslashes, no control character). A script's name never ends with .sh3x, so the rules of the save scripts below miss no spelling.
 $rawPath = (string) strstr(($_SERVER['REQUEST_URI'] ?? '/') . '?', '?', true);
 $decodedPath = rawurldecode($rawPath);
-$homeFile = preg_match('#^/data/([^/]+)\.sh3x$#i', $decodedPath, $homeMatch) === 1
-    && count(array_intersect(explode('\\', $homeMatch[1] . '.sh3x'), ['', '.', '..'])) === 0;
 if (preg_match('/%2f/i', $rawPath) === 1 || strpos($rawPath, '//') === 0
-        || (!$homeFile && (preg_match('/%5c/i', $rawPath) === 1 || strpos($rawPath, '\\') !== false))) {
+        || preg_match('/%5c/i', $rawPath) === 1 || strpos($rawPath, '\\') !== false) {
     http_response_code(400);
     header('Content-Type: text/plain');
     echo "400 dev-serve: encoded slash, backslash or empty first segment in the path\n";
     return true;
 }
 if (preg_match('/[\x00-\x1f\x7f]/', $decodedPath) === 1
-        || (!$homeFile && (strpos($decodedPath, '%') !== false || strpos($decodedPath, '\\') !== false))) {
+        || strpos($decodedPath, '%') !== false || strpos($decodedPath, '\\') !== false) {
     http_response_code(400);
     header('Content-Type: text/plain');
     echo "400 dev-serve: encoded path refused (control character, backslash or a second level of encoding)\n";
     return true;
-}
-
-// The save scripts do what the page's own requests ask: writeData.php takes a POST (the page saves with one); deleteHome.php deletes on a GET,
-// so it also needs the header the page's delete request sets (DirectHomeRecorder.deleteHome), which a plain GET (an image, a texture, a link) never carries.
-// The rule applies to every spelling that reaches the script: any segment of the decoded path (writeData.php/x runs writeData.php as PATH_INFO; "/./", "/../",
-// "//" and the case of the name change nothing) that is the script's name, whatever its case.
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-foreach (explode('/', $decodedPath) as $segment) {
-    $writes = strcasecmp($segment, 'writeData.php') === 0;
-    $deletes = strcasecmp($segment, 'deleteHome.php') === 0;
-    if (($writes && $method !== 'POST') || ($deletes && ($method !== 'GET' || ($_SERVER['HTTP_X_DELETE_HOME'] ?? '') !== '1'))) {
-        http_response_code(405);
-        header('Content-Type: text/plain');
-        echo "405 dev-serve: that request is not the one the page makes to the save scripts\n";
-        return true;
-    }
 }
 
 // Dev-only Content-Security-Policy report collector (the policy's report-uri): a POST appends one small report to a bounded

@@ -938,3 +938,102 @@ test('the failure names a piece of a group by its own name, and only the path fo
   nameless.getFurniture()[0].setName(null);
   assert.match((await write(rigged, nameless))[0][1], /\(model\.obj\)/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Task 7: the read of a content's bytes has the transport's limit; the preferences' resources go through the hash-and-HEAD path (carry items of P6-T6-3, Review Focus 4)
+
+test('the read of the bytes of a content has the transport\'s limit (120 s) and a read that times out fails the save naming the file, never a hang', async () => {
+  const rigged = rig();
+  const told = [];
+  rigged.recorder.writeDesign(homeOf(rigged.page, [[blobOf(rigged.page, PNG), blobOf(rigged.page, PNG), blobOf(rigged.page, PNG)]]), {
+    homeSaved: () => told.push(['homeSaved']), conflict: () => told.push(['conflict']), sessionEnded: () => told.push(['sessionEnded']),
+    refused: (message) => told.push(['refused', message]), failed: (message) => told.push(['failed', message])
+  });
+  // let the save reach its reads, answering none
+  for (let round = 0; round < 10; round++) {
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  const reads = rigged.page.xhr.created.filter((request) => request.responseType === 'arraybuffer' && request.method === 'GET');
+  assert.ok(reads.length > 0, 'the save read the bytes of its contents');
+  for (const request of reads) {
+    assert.equal(request.timeout, 120000);
+  }
+  rigged.page.xhr.pending.splice(0);
+  for (const request of reads) {
+    request.status = 0;
+    request.fire('timeout');
+  }
+  await settle(rigged.page);
+  assert.equal(told.length, 1, JSON.stringify(told));
+  assert.equal(told[0][0], 'failed');
+  assert.match(told[0][1], /^A file of the design could not be sent \(.+\)\. Nothing was saved\.$/);
+  assert.equal(posts(rigged.server, FILE).length, 0);
+});
+
+/** storeResource told: the calls of its observer. */
+async function storeResource(rigged, bytes, type = 'image/png') {
+  const told = [];
+  const operation = rigged.recorder.storeResource(new rigged.page.Blob([bytes], { type }), {
+    stored: (name) => told.push(['stored', name]), failed: (status, message) => told.push(['failed', status, message])
+  });
+  await settle(rigged.page);
+  return { told, operation };
+}
+
+test('storeResource names a blob by its sha256: a HEAD asks, a POST with the CSRF header and the name sends it, and the name is told (what the preferences keep and read back by)', async () => {
+  const rigged = rig();
+  const { told } = await storeResource(rigged, PNG);
+  const name = `${sha(PNG)}.png`;
+  assert.deepEqual(told, [['stored', name]]);
+  assert.deepEqual(rigged.server.calls.map((call) => `${call.method} ${call.url}`), [`HEAD ${ORIGIN}/resources/${name}`, `POST ${ORIGIN}/resources`]);
+  const [, post] = rigged.server.calls;
+  assert.equal(post.headers['X-CSRF-TOKEN'], 'tok');
+  assert.equal(post.headers['X-Resource-Name'], name);
+  assert.equal(post.headers['Content-Type'], 'image/png');
+  assert.ok(Buffer.from(await post.body.arrayBuffer()).equals(PNG));
+  // the same bytes again are found by the HEAD: no second POST
+  const again = await storeResource(rigged, PNG);
+  assert.deepEqual(again.told, [['stored', name]]);
+  assert.equal(posts(rigged.server, `${ORIGIN}/resources`).length, 1);
+});
+
+test('storeResource tells what stopped it: the host\'s refusal with its status, a 500 or a missing answer as status 0, a login that ended as 401, a conflict as 409, data that is no kind of the contract', async () => {
+  const cases = [
+    [(call) => (call.method === 'POST' ? json(422, { message: 'Not a PNG' }) : undefined), ['failed', 422, 'Not a PNG']],
+    [(call) => (call.method === 'POST' ? json(413, {}) : undefined), ['failed', 413, 'The server could not save the design (error 413). Your changes are kept in this page: try again.']],
+    [(call) => (call.method === 'POST' ? html(500) : undefined), ['failed', 0, 'The server could not save the design (error 500). Your changes are kept in this page: try again.']],
+    [(call) => (call.method === 'POST' ? { status: 419, contentType: '', text: '' } : undefined), ['failed', 401]],
+    [(call) => (call.method === 'POST' ? json(409, {}) : undefined), ['failed', 409]],
+    [(call) => (call.method === 'HEAD' ? { status: 401, contentType: '', text: '' } : undefined), ['failed', 401]],
+    [(call) => (call.method === 'HEAD' ? { status: 500, contentType: '', text: '' } : undefined), ['failed', 0]],
+    [(call) => (call.method === 'POST' ? json(200, { url: 'resources/other.png' }) : undefined), ['failed', 0]]
+  ];
+  for (const [answer, expected] of cases) {
+    const rigged = rig();
+    rigged.server.answer = answer;
+    const { told } = await storeResource(rigged, PNG);
+    assert.equal(told.length, 1, JSON.stringify(told));
+    assert.deepEqual(told[0].slice(0, expected.length), expected);
+  }
+  const unknown = rig({ imageEncoder: (bytes, done) => done(null) });
+  const { told } = await storeResource(unknown, Buffer.from('GIF89a....'), 'image/gif');
+  assert.equal(told[0][0], 'failed');
+  assert.equal(told[0][1], 0);
+  assert.deepEqual(unknown.server.calls, []);
+  // a blob with no type is told as "preferences" in the failure's text
+  const untyped = rig({ imageEncoder: (bytes, done) => done(null) });
+  const untypedTold = (await storeResource(untyped, Buffer.from('GIF89a....'), '')).told;
+  assert.equal(untypedTold[0][0], 'failed');
+  assert.match(untypedTold[0][2], /preferences/);
+  assert.match(told[0][2], /image\/gif/);
+});
+
+test('storeResource re-encodes an image the contract has no kind for, as a save does, and tells the name of the PNG; an aborted one tells nothing', async () => {
+  const rigged = rig({ imageEncoder: (bytes, done) => done(new Uint8Array(PNG)) });
+  const { told } = await storeResource(rigged, Buffer.from('GIF89a....'), 'image/gif');
+  assert.deepEqual(told, [['stored', `${sha(PNG)}.png`]]);
+  const aborted = rig();
+  const operation = aborted.recorder.storeResource(new aborted.page.Blob([PNG], { type: 'image/png' }), { stored: () => assert.fail('told'), failed: () => assert.fail('told') });
+  operation.abort();
+  await settle(aborted.page);
+});

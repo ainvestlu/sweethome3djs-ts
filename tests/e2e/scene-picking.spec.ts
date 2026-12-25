@@ -150,8 +150,8 @@ const ITEMS_OF_KIND = (kind: string, index: number): string => `(() => {
 
 test('one real mouse click on a wall, a room, a piece and a window selects that item', async ({ page }) => {
   const guards = await attachGuards(page, EN_404_PATHS);
-  // the preference below is saved by the editor to the server's data folder, which the next spec would read (it changes what is drawn): the save is answered here, not made
-  await page.route(/writeData\.php\?path=userPreferences\.json/, (route) => route.fulfill({ status: 200, body: '' }));
+  // the preference below is saved by the editor to the backend's preferences, which the next spec would read (it changes what is drawn): the save is answered here, not made
+  await page.route(/\/preferences\?updateId=/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"saved":true}' }));
   await openEditor(page);
   await page.evaluate(LOAD_ALL);
   await page.evaluate(BUILD_HOME);

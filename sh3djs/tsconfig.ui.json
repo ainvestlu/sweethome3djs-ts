@@ -30,6 +30,7 @@
     "src/ui/Templates.ts",
     "src/ui/DialogModel.ts",
     "src/ui/JSComponent.ts",
-    "src/ui/JSDialog.ts"
+    "src/ui/JSDialog.ts",
+    "src/ui/BackendHomeController.ts"
   ]
 }

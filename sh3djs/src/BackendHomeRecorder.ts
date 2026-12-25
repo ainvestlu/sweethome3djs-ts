@@ -145,6 +145,39 @@ class BackendHomeRecorder extends HomeRecorder {
     }
 
     /**
+     * Stores <code>blob</code> (an image or a model of the user's preferences) as a resource of the backend, by the same path as the contents of a saved design: its sha256 names it, a
+     * <code>HEAD</code> asks whether the backend has it, a <code>POST</code> sends it if not, and the name the backend answers is what the caller keeps. Exactly one method of
+     * <code>observer</code> is told, unless the returned operation was aborted.
+     */
+    public storeResource(blob: Blob, observer: BackendHomeRecorder.ResourceObserver): AbortableOperation {
+        const state = {aborted: false};
+        let ended = false;
+        const end = (tell: () => void): void => {
+            if (!ended && !state.aborted) {
+                ended = true;
+                tell();
+            }
+        };
+        const failures: BackendHomeRecorder.Failures = {
+            conflict: (): void => end((): void => observer.failed(409, this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: "409"}))),
+            sessionEnded: (): void => end((): void => observer.failed(401, this.text((texts: BackendTexts.Texts): string => texts.sessionEndedMessage, {}))),
+            refused: (message: string, status: number): void => end((): void => observer.failed(status, message.length > 0 ? message
+                : this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: String(status)}))),
+            failed: (message: string): void => end((): void => observer.failed(0, message))
+        };
+        const failed = (): void => failures.failed(this.text((texts: BackendTexts.Texts): string => texts.uploadFailed, {name: blob.type.length > 0 ? blob.type : "preferences"}));
+        const stop = (tell: () => void): void => tell();
+        blob.arrayBuffer().then((buffer: ArrayBuffer): void => {
+            this.storeData(new Uint8Array(buffer), [], failed, stop, failures, (name: string): void => end((): void => observer.stored(name)));
+        }, failed);
+        return {
+            abort(): void {
+                state.aborted = true;
+            }
+        };
+    }
+
+    /**
      * Returns the handler that reads the stored resources' relative names and refuses every other URL that is not inside the page's catalogue (<code>lib/resources/</code>).
      */
     protected getHomeXMLHandler(): HomeXMLHandler {
@@ -259,7 +292,7 @@ class BackendHomeRecorder extends HomeRecorder {
         } else if (outcome.kind === "conflict") {
             observer.conflict(outcome);
         } else if (outcome.kind === "refused") {
-            observer.refused(outcome.message);
+            observer.refused(outcome.message, outcome.status);
         } else {
             observer.failed(outcome.status === 0
                 ? this.text((texts: BackendTexts.Texts): string => texts.saveNoAnswer, {})
@@ -406,28 +439,39 @@ class BackendHomeRecorder extends HomeRecorder {
         const failed = (): void => stop((): void => observer.failed(this.text((texts: BackendTexts.Texts): string => texts.uploadFailed,
             {name: upload.label})));
         this.bytesOf(upload, (read: Uint8Array): void => {
-            const known = BackendHomeRecorder.kindOf(read);
-            if (known != null) {
-                this.storeBytes(upload, read, known, claimed, failed, stop, observer, done);
-            } else {
-                // An image the contract has no kind for (GIF, BMP, WebP...) is stored as the PNG or JPEG the browser draws of it; any other data can not be stored
-                this.imageEncoder(read, (encoded: Uint8Array | null): void => {
-                    const kind = encoded == null ? null : BackendHomeRecorder.kindOf(encoded);
-                    if (encoded == null || kind == null || (kind.extension !== "png" && kind.extension !== "jpg")) {
-                        failed();
-                    } else {
-                        this.storeBytes(upload, encoded, kind, claimed, failed, stop, observer, done);
-                    }
-                });
-            }
+            this.storeData(read, claimed, failed, stop, observer, (name: string): void => {
+                upload.name = name;
+                done();
+            });
         }, failed);
     }
 
     /**
-     * Stores <code>bytes</code> (of <code>kind</code>) for <code>upload</code> under their sha256.
+     * Stores <code>read</code> (the bytes of a content) under their sha256 and tells <code>stored</code> the name: the kinds of the contract as they are, an image the contract has no kind for
+     * (GIF, BMP, WebP...) as the PNG or JPEG the browser draws of it; any other data can not be stored (<code>failed</code>).
      */
-    private storeBytes(upload: BackendUpload, bytes: Uint8Array, kind: {extension: string; type: string}, claimed: string[], failed: () => void,
-                       stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures, done: () => void): void {
+    private storeData(read: Uint8Array, claimed: string[], failed: () => void, stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures,
+                      stored: (name: string) => void): void {
+        const known = BackendHomeRecorder.kindOf(read);
+        if (known != null) {
+            this.storeBytes(read, known, claimed, failed, stop, observer, stored);
+        } else {
+            this.imageEncoder(read, (encoded: Uint8Array | null): void => {
+                const kind = encoded == null ? null : BackendHomeRecorder.kindOf(encoded);
+                if (encoded == null || kind == null || (kind.extension !== "png" && kind.extension !== "jpg")) {
+                    failed();
+                } else {
+                    this.storeBytes(encoded, kind, claimed, failed, stop, observer, stored);
+                }
+            });
+        }
+    }
+
+    /**
+     * Stores <code>bytes</code> (of <code>kind</code>) under their sha256 and tells <code>stored</code> the file name.
+     */
+    private storeBytes(bytes: Uint8Array, kind: {extension: string; type: string}, claimed: string[], failed: () => void,
+                       stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures, stored: (name: string) => void): void {
         const cryptoApi: Crypto | undefined = window.crypto;
         const subtle = cryptoApi == null ? undefined : cryptoApi.subtle;
         if (subtle == null) {
@@ -436,18 +480,14 @@ class BackendHomeRecorder extends HomeRecorder {
         }
         subtle.digest("SHA-256", bytes).then((hash: ArrayBuffer): void => {
             const name = BackendHomeRecorder.hexOf(new Uint8Array(hash)) + "." + kind.extension;
-            const stored = (): void => {
-                upload.name = name;
-                done();
-            };
             if (claimed.indexOf(name) >= 0) {
-                stored();
+                stored(name);
                 return;
             }
             claimed.push(name);
             this.transport.send("HEAD", this.resourceBase() + name, null, {}, (found: BackendResponse): void => {
                 if (found.status === 200) {
-                    stored();
+                    stored(name);
                 } else if (found.status === 404) {
                     const headers = this.session.headers();
                     headers["Content-Type"] = kind.type;
@@ -456,7 +496,7 @@ class BackendHomeRecorder extends HomeRecorder {
                         const outcome = BackendSession.classify(answer);
                         if (outcome.kind === "ok") {
                             if (BackendHomeRecorder.textOf(outcome.json, "url") === this.settings.resourcePrefix + name) {
-                                stored();
+                                stored(name);
                             } else {
                                 failed();
                             }
@@ -512,6 +552,7 @@ class BackendHomeRecorder extends HomeRecorder {
                     const request = new XMLHttpRequest();
                     request.open("GET", url, true);
                     request.responseType = "arraybuffer";
+                    request.timeout = ZIPTools.REQUEST_TIMEOUT;
                     request.addEventListener("load", (): void => {
                         if ((request.status === 200 || request.status === 0) && request.response != null) {
                             ready(new Uint8Array(request.response));
@@ -520,6 +561,7 @@ class BackendHomeRecorder extends HomeRecorder {
                         }
                     });
                     request.addEventListener("error", failed);
+                    request.addEventListener("timeout", failed);
                     request.send();
                 } catch (ex) {
                     failed();
@@ -657,18 +699,24 @@ namespace BackendHomeRecorder {
 
     /**
      * What a save tells when it does not succeed: the login ended (the work stays in the page and in the recovery), a conflict, the host's refusal (its message, empty when
-     * it gave none), or a failure (a text in the page's language, ready to show).
+     * it gave none, with the HTTP status 413 or 422), or a failure (a text in the page's language, ready to show).
      */
     export interface Failures {
         conflict(outcome: Conflict): void;
         sessionEnded(): void;
-        refused(message: string): void;
+        refused(message: string, status: number): void;
         failed(message: string): void;
     }
 
     /** What <code>writeDesign</code> tells: the id of the file saved, or one of the <code>Failures</code>. */
     export interface WriteObserver extends Failures {
         homeSaved(fileId: number): void;
+    }
+
+    /** What <code>storeResource</code> tells: the file name the backend stores the resource as (<code>&lt;sha256&gt;.&lt;ext&gt;</code>), or the HTTP status (0 when none) and the text of a failure. */
+    export interface ResourceObserver {
+        stored(name: string): void;
+        failed(status: number, message: string): void;
     }
 
     /** What <code>promote</code> tells: the editor URL of the new design (on the page's origin), or one of the <code>Failures</code>. */

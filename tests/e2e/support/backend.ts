@@ -1,0 +1,64 @@
+// What the specs that open a design of the backend mock need (bin/lib/dev-backend.php): a design made through the test hook, its address, and the mock's state.
+import type { APIRequestContext, Page } from '@playwright/test';
+import { fixtureBytes } from './home-fixture';
+import path from 'node:path';
+
+/** The home the bb90e71 build saved (tests/e2e/fixtures/home-bb90e71), its name in the file and the name its design gets. */
+export const FIXTURE_FILE = path.join(__dirname, '..', 'fixtures', 'home-bb90e71', 'Casa Fixture ñ.sh3x');
+export const FIXTURE_NAME = 'Casa Fixture ñ';
+
+/** The address of the editor of design <id>. */
+export function designAddress(id: number, query = ''): string {
+  return `/?design=${id}${query}`;
+}
+
+/** Makes a design through the mock's test hook (with <zip> as its first file when given), and returns its id. */
+export async function seedDesign(request: APIRequestContext, zip: Buffer | null = null, name?: string): Promise<number> {
+  const response = await request.post(`/__mock/designs${name === undefined ? '' : `?name=${encodeURIComponent(name)}`}`, {
+    data: zip ?? '', headers: { 'Content-Type': 'application/zip' },
+  });
+  if (response.status() !== 200) {
+    throw new Error(`the mock refused to make a design: ${response.status()} ${await response.text()}`);
+  }
+  const answer = (await response.json()) as { design?: unknown };
+  if (typeof answer.design !== 'number') {
+    throw new Error(`the mock answered no design: ${JSON.stringify(answer)}`);
+  }
+  return answer.design;
+}
+
+/** Makes a design of the home a bb90e71 build saved (the fixture, its URLs given this run's port), named "Casa Fixture ñ". */
+export function seedFixtureDesign(request: APIRequestContext): Promise<number> {
+  return seedDesign(request, fixtureBytes(FIXTURE_FILE), FIXTURE_NAME);
+}
+
+/** What the mock says about itself: its designs with their files, for a spec that asks how many files a design holds. */
+export async function mockState(request: APIRequestContext): Promise<unknown> {
+  const response = await request.get('/__mock/state');
+  return response.json();
+}
+
+/**
+ * How many homes the auto-recovery store (IndexedDB, SweetHome3DJS / Recovery) holds: its `<name>.recovered` records (the other records are their contents). A home that was modified is
+ * copied there while it is edited, and the copy is deleted a second after the home is saved: a reload before that offers the copy (a native confirm).
+ */
+export function recoveredCopies(page: Page): Promise<number> {
+  return page.evaluate(() => new Promise<number>((resolve) => {
+    const opening = indexedDB.open('SweetHome3DJS');
+    opening.onerror = () => resolve(-1);
+    opening.onsuccess = () => {
+      const db = opening.result;
+      if (!db.objectStoreNames.contains('Recovery')) {
+        db.close();
+        resolve(0);
+        return;
+      }
+      const reading = db.transaction('Recovery').objectStore('Recovery').getAllKeys();
+      reading.onerror = () => resolve(-1);
+      reading.onsuccess = () => {
+        db.close();
+        resolve(reading.result.filter((key) => typeof key === 'string' && key.endsWith('.recovered')).length);
+      };
+    };
+  }));
+}

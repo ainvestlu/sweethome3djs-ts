@@ -17,18 +17,12 @@ import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEV_PORT } from './support/constants';
-import { copyHomeFixture } from './support/home-fixture';
+import { snapshotDataDir } from './support/data-dir';
+import { designAddress, FIXTURE_NAME, seedFixtureDesign } from './support/backend';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { BUILD_GLASS, BUILD_HOME, LOAD_ALL, LOW, openEditor, setCamera, setLightingSettings, setSkyClock } from './support/scene-page';
 
-const RUN_DIR = process.env.RENDER_E2E_RUN_DIR;
-if (RUN_DIR === undefined || RUN_DIR === '') {
-  throw new Error('RENDER_E2E_RUN_DIR is not set: run the suite with `npm run e2e` (playwright.config.ts sets it)');
-}
-const DATA_DIR = path.join(RUN_DIR, 'data');
-const HOME_FIXTURE_DIR = path.join(__dirname, 'fixtures', 'home-bb90e71');
 const PIXELS_DIR = path.join(__dirname, 'fixtures', 'scene-pixels');
-const FIXTURE_NAME = 'Casa Fixture ñ';
 const UPDATE = process.env.RENDER_UPDATE_SCENE_PIXELS === '1';
 
 // Runs in the page: the home of the third image, one piece mirrored, rotated and resized.
@@ -176,15 +170,12 @@ test('a mirrored, rotated and resized piece draws the same pixels', async ({ pag
   await guards.expectClean();
 });
 
-test('the home saved by bb90e71 draws the same pixels', async ({ page }) => {
-  const copied = copyHomeFixture(HOME_FIXTURE_DIR, DATA_DIR);
+test('the home saved by bb90e71 draws the same pixels', async ({ page, request }) => {
+  const restoreData = snapshotDataDir();
   try {
+    const design = await seedFixtureDesign(request);
     const guards = await attachGuards(page, EN_404_PATHS);
-    await openEditor(page);
-    await page.locator('#toolbar-button-OPEN').click();
-    const dialog = page.locator('.dialog-container.open-dialog.visible:not(.closing)');
-    await dialog.locator('.home-list .item', { hasText: FIXTURE_NAME }).click();
-    await dialog.locator('.dialog-ok-button').click();
+    await openEditor(page, designAddress(design));
     await expect.poll(() => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getName())).toBe(FIXTURE_NAME);
     await setSkyClock(page, '2026-06-21T12:00');
     await page.evaluate(LOAD_ALL);
@@ -203,8 +194,6 @@ test('the home saved by bb90e71 draws the same pixels', async ({ page }) => {
     await expectPixels(page, 'fixture-visitor');
     await guards.expectClean();
   } finally {
-    for (const file of copied) {
-      fs.rmSync(path.join(DATA_DIR, file), { force: true });
-    }
+    restoreData();
   }
 });
