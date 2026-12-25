@@ -301,7 +301,7 @@ function SweetHome3DJSApplication(configuration) {
       && this.configuration.autoRecovery) {
     setTimeout(function() {
         // Launch auto recovery manager
-        application.autoRecoveryManager = new AutoRecoveryManager(application);
+        application.autoRecoveryManager = application.createAutoRecoveryManager();
       });
   }  
 }
@@ -330,8 +330,11 @@ SweetHome3DJSApplication.prototype.openDesign = function() {
   var application = this;
   var backend = this.getBackend();
   var preferences = this.getUserPreferences();
-  var navigator = this.configuration.navigator !== undefined ? this.configuration.navigator
-      : {go: function(url) { window.location.assign(url); }};
+  var navigator = this.getNavigator();
+  if (backend.settings.readOnly !== null) {
+    // a design that cannot be saved says why from the start; no lock is taken and none is renewed (ruling P6-J)
+    this.getBanner().showReadOnly(backend.settings.readOnly);
+  }
   backend.recorder.readDesign(null, {
       homeLoaded: function(home) {
         application.addHome(home);
@@ -369,15 +372,28 @@ SweetHome3DJSApplication.prototype.getBackend = function() {
     } else {
       var settings = this.configuration.backend;
       var backend = {settings: settings};
-      // What the session tells the page: the unsaved work stays in the page whatever it says (a save that finds the lock lost or the login ended says so by itself)
+      // What the session tells the page, at once and before the next save: the banner says it, and a login that ended also asks to log in again. The unsaved work
+      // stays in the page whatever is said
+      var application = this;
       var listener = {
           lockLost: function(holder, since) {
+            application.getBanner().lockLost(holder, since);
           },
           sessionEnded: function() {
+            application.getBanner().sessionEnded();
+            var homes = application.getHomes();
+            if (homes.length > 0) {
+              application.getHomeController(homes [0]).reportSessionEnded();
+            }
           },
           newerFile: function(fileId) {
+            application.getBanner().newerFile(fileId);
           },
           renewalFailed: function(status) {
+            application.getBanner().renewalFailed(status);
+          },
+          renewed: function() {
+            application.getBanner().renewed();
           }
         };
       backend.session = new BackendSession(settings, BackendSession.XHR_TRANSPORT, {
@@ -393,6 +409,73 @@ SweetHome3DJSApplication.prototype.getBackend = function() {
     }
   }
   return this.backend;
+}
+
+/**
+ * Returns what leaves the page for a URL: the configuration's <code>navigator</code>, or <code>window.location.assign</code>.
+ * @return {{go: function(string)}}
+ * @private
+ */
+SweetHome3DJSApplication.prototype.getNavigator = function() {
+  return this.configuration.navigator !== undefined ? this.configuration.navigator
+      : {go: function(url) { window.location.assign(url); }};
+}
+
+/**
+ * Returns the banner of the page (why the design is read-only, a lock lost or at risk, a login that ended, work recovered), made when it is first needed.
+ * @return {BackendBanner}
+ * @private
+ */
+SweetHome3DJSApplication.prototype.getBanner = function() {
+  if (this.banner === undefined) {
+    this.banner = new BackendBanner(this.getUserPreferences(), document.getElementById("backend-banner-template"));
+  }
+  return this.banner;
+}
+
+/**
+ * Returns the in-page dialogs of the backend contract and of the recovery question, made when first needed.
+ * @return {BackendDialogs}
+ * @private
+ */
+SweetHome3DJSApplication.prototype.getDialogs = function() {
+  if (this.dialogs === undefined) {
+    this.dialogs = new BackendDialogs(this.getUserPreferences(), document.getElementById("backend-notice-template"), this.getNavigator());
+  }
+  return this.dialogs;
+}
+
+/**
+ * Makes the manager that keeps the unsaved work of the homes (the recovery store of IndexedDB) and offers it back: the work of a design of a backend is kept
+ * under the design's own key, with the file it started from, and is offered with its time; without a backend a home is kept under its name.
+ * @return {AutoRecoveryManager}
+ * @private
+ */
+SweetHome3DJSApplication.prototype.createAutoRecoveryManager = function() {
+  var application = this;
+  var backend = this.getBackend();
+  var preferences = this.getUserPreferences();
+  var options = {
+      keys: backend !== null
+          ? RecoveryModel.designKeys(backend.settings.designId)
+          : RecoveryModel.nameKeys(preferences.getLocalizedString("FileContentManager", "homeExtension"),
+                preferences.getLocalizedString("FileContentManager", "homeExtension2")),
+      dialogs: this.getDialogs(),
+      silent: this.configuration.silentAutoRecovery === true,
+      database: this.configuration.autoRecoveryDatabase,
+      objectStore: this.configuration.autoRecoveryObjectstore
+    };
+  if (backend !== null) {
+    options.files = backend.recorder;
+    options.recovered = function(older, currentFile) {
+        var banner = application.getBanner();
+        banner.recovered();
+        if (older) {
+          banner.newerFile(currentFile);
+        }
+      };
+  }
+  return new AutoRecoveryManager(this, options);
 }
 
 /**
@@ -522,10 +605,16 @@ SweetHome3DJSApplication.prototype.createHomeController = function(home) {
     return new LocalFileHomeController(home, this, this.getViewFactory());
   }
   var application = this;
-  var navigator = this.configuration.navigator !== undefined ? this.configuration.navigator
-      : {go: function(url) { window.location.assign(url); }};
-  return new BackendHomeController(home, this, this.getViewFactory(), backend.recorder, backend.settings, navigator,
-      function() { return application.getComputerFileRecorder(); });
+  return new BackendHomeController(home, this, this.getViewFactory(), backend.recorder, backend.settings, this.getNavigator(), this.getDialogs(),
+      function() { return application.getComputerFileRecorder(); },
+      function(done) {
+        // the unsaved work goes to the recovery store now (a login that ended): with no manager nothing can be kept
+        if (application.autoRecoveryManager === undefined) {
+          done(false);
+        } else {
+          application.autoRecoveryManager.keepNow(done);
+        }
+      });
 }
 
 /**
@@ -534,366 +623,4 @@ SweetHome3DJSApplication.prototype.createHomeController = function(home) {
  */
 SweetHome3DJSApplication.prototype.getHomeController = function(home) {
   return this.homeControllers[this.getHomes().indexOf(home)];
-}
-
-/**
- * Manager able to automatically save open homes in recovery database with a timer.
- * The delay between two automatic save operations is specified by 
- * {@link UserPreferences#getAutoSaveDelayForRecovery() auto save delay for recovery}
- * property.
- * @constructor
- * @param {SweetHome3DJSApplication} application
- * @ignore
- * @author Emmanuel Puybaret
- */
-function AutoRecoveryManager(application) {
-  this.application = application;
-  var autoRecoveryDatabase = "SweetHome3DJS";
-  var autoRecoveryObjectstore = "Recovery";
-  if (application.configuration.autoRecoveryDatabase !== undefined) {
-    autoRecoveryDatabase = application.configuration.autoRecoveryDatabase;
-  }
-  if (application.configuration.autoRecoveryObjectstore !== undefined) {
-    autoRecoveryObjectstore = application.configuration.autoRecoveryObjectstore;
-  }
-  
-  var manager = this;
-  this.autoRecoveryDatabaseUrlBase = "indexeddb://" + autoRecoveryDatabase + "/" + autoRecoveryObjectstore;
-  // Auto recovery recorder stores data in autoRecoveryObjectstore object store of IndexedDB
-  function AutoRecoveryRecorder() {
-     HomeRecorder.call(this, {
-        readHomeURL: manager.autoRecoveryDatabaseUrlBase + "/content?name=%s.recovered", 
-        writeHomeURL: manager.autoRecoveryDatabaseUrlBase + "?keyPathField=name&contentField=content&dateField=date&name=%s.recovered", 
-        readResourceURL: manager.autoRecoveryDatabaseUrlBase + "/content?name=%s",
-        writeResourceURL: manager.autoRecoveryDatabaseUrlBase + "?keyPathField=name&contentField=content&dateField=date&name=%s", 
-        listHomesURL: manager.autoRecoveryDatabaseUrlBase + "?name=(.*).recovered",
-        deleteHomeURL: manager.autoRecoveryDatabaseUrlBase + "?name=%s.recovered",
-        writeHomeWithWorker: true
-      });
-  }
-  AutoRecoveryRecorder.prototype = Object.create(DirectHomeRecorder.prototype);
-  AutoRecoveryRecorder.prototype.constructor = DirectHomeRecorder;
-
-  // Reuse XML handler of application recorder
-  AutoRecoveryRecorder.prototype.getHomeXMLHandler = function() {
-    return application.getHomeRecorder().getHomeXMLHandler();
-  }
-  
-  // Reuse XML exporter of application recorder
-  AutoRecoveryRecorder.prototype.getHomeXMLExporter = function() {
-    return application.getHomeRecorder().getHomeXMLExporter();
-  }
-
-  this.autoSaveRecorder = new AutoRecoveryRecorder();
-  this.recoveredHomeNames = [];
-  // The operations on the recovery store waiting for their turn (runInTurn)
-  this.waitingTasks = [];
-  this.taskRunning = false;
-  var homeExtension1 = application.getUserPreferences().getLocalizedString("FileContentManager", "homeExtension");
-  var homeExtension2 = application.getUserPreferences().getLocalizedString("FileContentManager", "homeExtension2");
-  var homeModificationListener = function(ev) {
-      var home = ev.getSource(); 
-      if (!home.isModified()) {
-        home.removePropertyChangeListener("MODIFIED", homeModificationListener);
-        // Delete auto saved in 1s in case user was traversing quickly the undo/redo pile
-        setTimeout(function() {
-            if (!home.isModified()) {
-              manager.deleteRecoveredHome(home.getName());
-            }
-            home.addPropertyChangeListener("MODIFIED", homeModificationListener);
-          }, 1000);
-      }
-    }; 
-  var homeNameModificationListener = function(ev) {
-      manager.forgetHomeName(ev.getOldValue());
-      if (!ev.getSource().isRecovered()) {
-        manager.deleteRecoveredHome(ev.getOldValue());
-      }
-      manager.recoveredHomeNames.push(ev.getNewValue());
-    }; 
-  var homesListener = function(ev) {
-      var home = ev.getItem();
-      if (ev.getType() == CollectionEvent.Type.ADD) {
-        // Listed in its turn, after the operations asked before it: a copy of the same name still being written, then deleted, is gone by then (defect 850)
-        manager.runInTurn(function(next) {
-            if (application.getHomes().indexOf(home) < 0) {
-              // Closed before its turn: nothing to recover or to save for it
-              next();
-              return;
-            }
-            manager.autoSaveRecorder.getAvailableHomes({
-                availableHomes: function(homeNames) {
-                  if (home.getName() != null) {
-                    manager.recoveredHomeNames.push(home.getName());
-                  }
-                  var recoveredHome = false;
-                  for (var i = 0; i < homeNames.length; i++) {
-                    if (home.getName() != null 
-                        && this.homeNamesEqual(home.getName(), homeNames [i])) {
-                      if (application.configuration.silentAutoRecovery
-                          || confirm(application.getUserPreferences().getLocalizedString("SweetHome3DJSApplication", "confirmRecoverHome"))) {
-                        recoveredHome = true;
-                        manager.autoSaveRecorder.readHome(homeNames [i], {
-                            homeLoaded: function(replacingHome) {
-                              application.removeHomesListener(homesListener);
-                              application.getHomeController(home).discard();
-                              var homeName = replacingHome.getName();
-                              replacingHome.setRecovered(true);
-                              replacingHome.addPropertyChangeListener("RECOVERED", function(ev) {
-                                  if (!replacingHome.isRecovered()) {
-                                    manager.forgetHomeName(replacingHome.getName());
-                                    manager.deleteRecoveredHome(homeName);
-                                    replacingHome.addPropertyChangeListener("MODIFIED", homeModificationListener);
-                                  }
-                                });
-                              replacingHome.addPropertyChangeListener("NAME", homeNameModificationListener);
-                              application.addHome(replacingHome);
-                              application.addHomesListener(homesListener);
-                              next();
-                            },
-                            homeError: function(error) {
-                              var message = application.getUserPreferences().
-                                  getLocalizedString("HomeController", "openError", home.getName()) + "\n" + error; 
-                              console.log(message);
-                              alert(message);
-                              next();
-                            },
-                          });
-                      } else {
-                        manager.forgetHomeName(home.getName());
-                        manager.deleteRecoveredHome(homeNames [i]);
-                      }
-                      break;
-                    }
-                  }
-              
-                  if (!recoveredHome) {
-                    home.addPropertyChangeListener("MODIFIED", homeModificationListener);
-                    home.addPropertyChangeListener("NAME", homeNameModificationListener);
-                    if (home.isModified()) {
-                      manager.saveRecoveredHomes();
-                      manager.restartTimer();
-                    }
-                    next();
-                  }
-                },
-                homesError: function(status, error) {
-                  console.log("Couldn't retrieve homes from database : " + status + " " + error); 
-                  next();
-                },
-                homeNamesEqual: function(name1, name2) {
-                  // If both names ends by a home extension
-                  var name1Extension1Index = name1.indexOf(homeExtension1, name1.length - homeExtension1.length);
-                  var name1Extension2Index = name1.indexOf(homeExtension2, name1.length - homeExtension2.length);
-                  var name2Extension1Index = name2.indexOf(homeExtension1, name2.length - homeExtension1.length);
-                  var name2Extension2Index = name2.indexOf(homeExtension2, name2.length - homeExtension2.length);
-                  if ((name1Extension1Index > 0 || name1Extension2Index > 0)
-                      && (name2Extension1Index > 0 || name2Extension2Index > 0)) {
-                    var name1WithoutExtension = name1Extension1Index > 0 
-                        ? name1.substring(0, name1Extension1Index)
-                        : name1.substring(0, name1Extension2Index);
-                    var name2WithoutExtension = name2Extension1Index > 0 
-                        ? name2.substring(0, name2Extension1Index)
-                        : name2.substring(0, name2Extension2Index);
-                    return name1WithoutExtension === name2WithoutExtension;
-                  } else {
-                    return name1 === name2;
-                  }
-                }
-              });
-          });
-      } else if (ev.getType() == CollectionEvent.Type.DELETE
-                 && home.getName() != null) {
-        if (manager.recoveredHomeNames.indexOf(home.getName()) >= 0) {
-          manager.forgetHomeName(home.getName());
-          manager.deleteRecoveredHome(home.getName());
-        }
-        home.removePropertyChangeListener("MODIFIED", homeModificationListener);
-      }
-    };
-  application.addHomesListener(homesListener);
-    
-  this.lastAutoSaveTime = Date.now();
-  application.getUserPreferences().addPropertyChangeListener("AUTO_SAVE_DELAY_FOR_RECOVERY", function(ev) {
-      manager.restartTimer();
-    });
-  this.restartTimer();
-}
-
-/**
- * Saves now modified document in auto recovery.
- * @ignore
- */
-AutoRecoveryManager.prototype.saveRecoveredHomes = function() {
-  var manager = this;
-  var homes = this.application.getHomes();
-  for (var i = 0; i < homes.length; i++) {
-    this.saveRecoveredHome(homes [i]);
-  }
-  this.lastAutoSaveTime = Math.max(this.lastAutoSaveTime, Date.now());
-}
-
-/**
- * Saves <code>home</code> in auto recovery in its turn (runInTurn), if it is still open, named and modified then, under its name then; 
- * an unmodified home has its copy deleted if it is not one of the recovered homes.
- * @private
- */
-AutoRecoveryManager.prototype.saveRecoveredHome = function(home) {
-  var manager = this;
-  this.runInTurn(function(next) {
-      var homeName = home.getName();
-      if (manager.application.getHomes().indexOf(home) < 0 
-          || homeName == null) {
-        next();
-      } else if (home.isModified()) {
-        manager.autoSaveRecorder.writeHome(home, homeName, {
-            homeSaved: function(home) {
-              next();
-            },
-            homeError: function(status, error) {
-              console.log("Couldn't save home for recovery : " + status + " " + error); 
-              next();
-            }
-          });
-      } else {
-        if (manager.recoveredHomeNames.indexOf(homeName) < 0) {
-          manager.deleteRecoveredHome(homeName);
-        }
-        next();
-      }
-    });
-}
-
-/**
- * Restarts the timer that regularly saves application homes.
- * @ignore
- */
-AutoRecoveryManager.prototype.restartTimer = function() {
-  var manager = this;
-  this.stopTimer();
-  var autoSaveDelayForRecovery = application.getUserPreferences().getAutoSaveDelayForRecovery();
-  if (autoSaveDelayForRecovery > 0) {
-    var autoSaveTask = function() {
-        if (Date.now() - manager.lastAutoSaveTime > 5000) {
-          manager.saveRecoveredHomes();
-        }
-      };
-    this.timerIntervalId = setInterval(autoSaveTask, autoSaveDelayForRecovery);
-  }
-}
-
-/**
- * Restarts the timer that regularly saves application homes.
- * @ignore
- */
-AutoRecoveryManager.prototype.stopTimer = function() {
-  if (this.timerIntervalId) {
-    window.clearInterval(this.timerIntervalId);
-    delete this.timerIntervalId;
-  }
-}
-
-/**
- * Deletes the given home form auto recovery database, in its turn (runInTurn): after a write of that home still under way, which would 
- * otherwise store it again once deleted (defect 850).
- * @private
- */
-AutoRecoveryManager.prototype.deleteRecoveredHome = function(homeName) {
-  var manager = this;
-  this.runInTurn(function(next) {
-      manager.autoSaveRecorder.deleteHome(homeName, { 
-          homeDeleted: function() {
-            if (manager.recoveredHomeNames.length == 0) {
-              // Remove all data if no homes are left in Recovery database
-              // except if an opened home was previously recovered (saving it again will make its data necessary)
-              manager.autoSaveRecorder.getAvailableHomes({
-                  availableHomes: function(homeNames) {
-                    if (homeNames.length === 0) {
-                      var dummyRecorder = new DirectHomeRecorder({
-                          listHomesURL: manager.autoRecoveryDatabaseUrlBase + "?name=.*",
-                          deleteHomeURL: manager.autoRecoveryDatabaseUrlBase + "?name=%s"
-                        });
-                      dummyRecorder.getAvailableHomes({ 
-                          availableHomes: function(dataNames) {
-                            // The turn ends once every data is deleted, so that no write after it loses its contents
-                            var left = dataNames.length;
-                            var dataDeleted = function() {
-                                if (--left === 0) {
-                                  next();
-                                }
-                              };
-                            if (left === 0) {
-                              next();
-                            }
-                            for (var i = 0; i < dataNames.length; i++) {
-                              dummyRecorder.deleteHome(dataNames [i], { homeDeleted: dataDeleted, homeError: dataDeleted });
-                            }
-                          },
-                          homesError: next
-                        });
-                    } else {
-                      next();
-                    }
-                  },
-                  homesError: next
-                });
-            } else {
-              next();
-            }
-          },
-          homeError: next
-        });
-    });
-}
-
-/**
- * Runs <code>task</code> once the operations on the recovery database asked before it are over, one at a time, as Java's manager runs its saves and
- * deletes on a single thread executor (AutoRecoveryManager.java:85-91). <code>task</code> is called with the function it calls once its operation is over.
- * A write of a home is asynchronous (its contents, its zip and the home), so a delete or a listing of the homes that did not wait 
- * for it would come before its end: a home deleted while it was written was stored again (defect 850).
- * @param {function(function())} task
- * @private
- */
-AutoRecoveryManager.prototype.runInTurn = function(task) {
-  this.waitingTasks.push(task);
-  if (!this.taskRunning) {
-    this.runNextTask();
-  }
-}
-
-/**
- * Runs the first waiting task, if any.
- * @private
- */
-AutoRecoveryManager.prototype.runNextTask = function() {
-  var manager = this;
-  var task = this.waitingTasks.shift();
-  this.taskRunning = task !== undefined;
-  if (task !== undefined) {
-    // A task ends once, and a task that throws ends too, so that the ones after it still run
-    var ended = false;
-    var next = function() {
-        if (!ended) {
-          ended = true;
-          manager.runNextTask();
-        }
-      };
-    try {
-      task(next);
-    } catch (ex) {
-      next();
-      throw ex;
-    }
-  }
-}
-
-/**
- * Removes <code>homeName</code> from the names of the homes saved in recovery, if it is one of them.
- * @private
- */
-AutoRecoveryManager.prototype.forgetHomeName = function(homeName) {
-  var index = this.recoveredHomeNames.indexOf(homeName);
-  if (index >= 0) {
-    this.recoveredHomeNames.splice(index, 1);
-  }
 }

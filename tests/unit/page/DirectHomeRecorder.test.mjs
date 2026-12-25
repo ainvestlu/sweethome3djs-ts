@@ -551,6 +551,34 @@ test('Task 7: a home or a resource URL that is neither localstorage:// nor index
   }
 });
 
+test('Task 8 (deferred from Task 7, defect 863): a save aborted while its resources are being written to IndexedDB stores no home and tells nothing, wherever the abort comes: before the database is open, with a resource write pending, or after the last one (DHR:121-128, :245-247, :153-160)', async () => {
+  // the resources go to IndexedDB, as the recovery's do (before Task 7 the server scenario held this test: its requests were aborted, and nothing more was told)
+  const attempts = [];
+  for (let flushed = 0; flushed < 9; flushed++) {
+    // (the ninth event of the database ends the save: an abort after it comes too late to be one)
+    const page = newPage();
+    const { calls, observer } = recording();
+    const operation = recorderOf(page, IDB_WRITE).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', observer);
+    // the contents are read asynchronously, then each is written: `flushed` events of the database are delivered before the abort
+    await new Promise((resolve) => setImmediate(resolve));
+    page.indexedDB.flush(flushed);
+    operation.abort();
+    await settle(page);
+    const stored = await storesOf(page);
+    attempts.push([flushed, calls.length, Object.keys(stored.indexedDB['dst/files'] ?? {}).includes('house.h')]);
+  }
+  // none was told anything, and the base's earliest abort (before any write) used to store the whole home
+  assert.deepEqual(attempts.filter(([, told]) => told !== 0), []);
+  assert.deepEqual(attempts.filter(([, , homeStored]) => homeStored), []);
+  // the same save, not aborted, stores the home last
+  const page = newPage();
+  const finished = recording();
+  recorderOf(page, IDB_WRITE).writeHome(homeWith(page, [blobOf(page, 'a'), blobOf(page, 'b'), blobOf(page, 'c')]), 'house', finished.observer);
+  await settle(page);
+  assert.deepEqual(finished.calls.map(([kind]) => kind), ['saved']);
+  assert.ok(Object.keys((await storesOf(page)).indexedDB['dst/files']).includes('house.h'));
+});
+
 test('a save with no observer, and one with an observer that has no homeError, write all the same (DHR:116-135)', async () => {
   const page = newPage();
   const recorder = recorderOf(page, { writeHomeURL: 'localstorage://%s.h' });

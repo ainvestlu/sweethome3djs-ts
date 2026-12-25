@@ -67,7 +67,7 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   const home = new Home(250);
   if (named !== null) { home.setName(named); }
   home.setModified(modified);
-  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0 };
+  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0, conflicts: [], ended: [], kept: [] };
   const own = {
     setEnabled: (action, enabled) => log.enabled.push([action, enabled]),
     confirmSave: (name, saveHome) => log.questions.push({ name, answer: saveHome }),
@@ -87,7 +87,12 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
     readHome: (url, observer) => { log.computerReads.push({ url, observer }); }
   };
   log.computerReads = [];
-  const controller = new BackendHomeController(home, application, viewFactory(view), recorder, settings, navigator, () => computerRecorder);
+  // the dialogs of the contract are BackendDialogs' (run in Chromium by the e2e suite): the controller tells them what happened and what the choices do
+  const dialogs = {
+    showConflict: (outcome, choices) => log.conflicts.push({ outcome, choices }),
+    showSessionEnded: (loginUrl, keep, saveToComputer) => log.ended.push({ loginUrl, keep, saveToComputer })
+  };
+  const controller = new BackendHomeController(home, application, viewFactory(view), recorder, settings, navigator, dialogs, () => computerRecorder, (done) => log.kept.push(done));
   controller.getView();
   return { controller, home, log, application, settings, view };
 }
@@ -238,12 +243,12 @@ test('save as promotes the home and goes to the new editor; without canCreate (o
   }
 });
 
-test('what stops a save or a save as is said in a dialog and the home stays modified: a stale file, a lock lost, a login ended, the host\'s refusal, a failure', () => {
+test('what stops a save or a save as is said and the home stays modified: a stale file or a lock lost go to the conflict dialog, a login that ended to the login dialog, the host\'s refusal and a failure to a message', () => {
   for (const start of ['save', 'saveAs']) {
     const cases = [
-      [(o) => o.conflict({ kind: 'conflict', error: 'stale', current: 9, holder: null, since: null }), /newer version of this design/],
-      [(o) => o.conflict({ kind: 'conflict', error: 'lock', current: null, holder: 'Ana', since: '2026-12-24' }), /Ana is now editing this design \(since 2026-12-24\)/],
-      [(o) => o.sessionEnded(), /Your login has ended/],
+      [(o) => o.conflict({ kind: 'conflict', error: 'stale', current: 9, holder: null, since: null }), 'conflicts'],
+      [(o) => o.conflict({ kind: 'conflict', error: 'lock', current: null, holder: 'Ana', since: '2026-12-24' }), 'conflicts'],
+      [(o) => o.sessionEnded(), 'ended'],
       [(o) => o.refused('Not a PNG', 422), /Not a PNG/],
       [(o) => o.refused('', 413), /error 413/],
       [(o) => o.failed('The server could not save the design (error 500). Your changes are kept in this page: try again.'), /error 500/]
@@ -255,16 +260,65 @@ test('what stops a save or a save as is said in a dialog and the home stays modi
       const asked = start === 'save' ? log.writes[0] : log.promotes[0];
       const before = page.dialogs.length;
       tell(asked.observer);
-      const shown = page.dialogs.slice(before);
-      assert.equal(shown.length, 1, `${start} ${expected}`);
-      assert.match(shown[0].message, expected);
-      assert.equal(shown[0].displayed, true);
+      if (typeof expected === 'string') {
+        assert.equal(page.dialogs.length, before, `${start}: the dialogs of the contract are BackendDialogs', not a message`);
+        assert.equal(log[expected].length, 1, `${start} ${expected}`);
+      } else {
+        const shown = page.dialogs.slice(before);
+        assert.equal(shown.length, 1, `${start} ${expected}`);
+        assert.match(shown[0].message, expected);
+        assert.equal(shown[0].displayed, true);
+      }
       assert.equal(home.isModified(), true, `${start}: the work is kept`);
       assert.equal(after, 0);
       assert.deepEqual(log.went, []);
       assert.equal(page.dialogs[before - 1].closed, true, 'the progress dialog is closed');
     }
   }
+});
+
+test('Task 8: a conflict offers Save as a new design only to a user who may make designs, and Save to computer always; each choice does what it says and keeps the home modified', () => {
+  const taken = rig({}, { modified: true });
+  taken.controller.save();
+  taken.log.writes[0].observer.conflict({ kind: 'conflict', error: 'lock', current: null, holder: 'Ana', since: '2026-12-24T10:00:00Z' });
+  const { outcome, choices } = taken.log.conflicts[0];
+  assert.equal(outcome.holder, 'Ana');
+  assert.equal(typeof choices.saveAsNew, 'function');
+  choices.saveAsNew();
+  assert.equal(taken.log.promotes.length, 1, 'Save as a new design promotes the home');
+  choices.saveToComputer();
+  page.timers.pop()[0]();
+  assert.equal(taken.log.computerWrites.length, 1, 'Save to computer writes a file');
+  assert.equal(taken.home.isModified(), true);
+
+  for (const overrides of [{ canCreate: false }, { urls: { ...SETTINGS.urls, promote: null } }]) {
+    const may = rig(overrides, { modified: true });
+    may.controller.save();
+    may.log.writes[0].observer.conflict({ kind: 'conflict', error: 'stale', current: 3, holder: null, since: null });
+    assert.equal(may.log.conflicts[0].choices.saveAsNew, null, JSON.stringify(overrides));
+    assert.equal(typeof may.log.conflicts[0].choices.saveToComputer, 'function');
+  }
+});
+
+test('Task 8: a login that ended (a save answered 401, or the session\'s ping through reportSessionEnded) asks to log in again at the backend\'s login URL, keeps the work through the application\'s keepWork, and offers Save to computer', () => {
+  const { controller, log, home } = rig({}, { modified: true });
+  controller.reportSessionEnded();
+  const { loginUrl, keep, saveToComputer } = log.ended[0];
+  assert.equal(loginUrl, SETTINGS.urls.login);
+  keep((kept) => log.went.push(`kept ${kept}`));
+  assert.equal(log.kept.length, 1, 'keep asks the application to keep the work');
+  log.kept[0](true);
+  assert.deepEqual(log.went, ['kept true']);
+  saveToComputer();
+  page.timers.pop()[0]();
+  assert.equal(log.computerWrites.length, 1);
+  assert.equal(home.isModified(), true);
+
+  // with no way to keep the work, nothing is kept: the dialog is told so
+  const bare = new BackendHomeController(new Home(250), new (class extends HomeApplication { getHomeRecorder() { return null; } getUserPreferences() { return new StringPreferences(); } })(),
+    viewFactory(new Proxy({}, { get: () => () => {} })), {}, SETTINGS, { go() {} }, { showSessionEnded: (url, keepIt) => keepIt((kept) => log.went.push(`bare ${kept}`)) });
+  bare.reportSessionEnded();
+  assert.equal(log.went.at(-1), 'bare false');
 });
 
 test('Save to computer writes the home as a .sh3d named after the design and gives it to the browser; a failure is said in a dialog', () => {
@@ -407,7 +461,7 @@ test('a controller with no recorder of computer files says so when one is needed
   const preferences = new StringPreferences();
   const application = new (class extends HomeApplication { getHomeRecorder() { return null; } getUserPreferences() { return preferences; } })();
   const home = new Home(250);
-  const controller = new BackendHomeController(home, application, viewFactory(new Proxy({}, { get: () => () => {} })), {}, SETTINGS, { go() {} });
+  const controller = new BackendHomeController(home, application, viewFactory(new Proxy({}, { get: () => () => {} })), {}, SETTINGS, { go() {} }, {});
   assert.throws(() => controller.computerFileRecorder(), /no recorder of computer files/);
 });
 
@@ -432,15 +486,6 @@ test('Task 7: cancelling the progress dialog of Save as, or of Save to computer,
   const during = page.dialogs[page.dialogs.length - 1];
   during.behavior.disposer(during);
   assert.equal(writing.log.computerWrites.length, 1);
-});
-
-test('Task 7: the lock-lost message tells a holder or a date the host did not give as empty texts', () => {
-  const { controller, log } = rig({}, { modified: true });
-  controller.save();
-  const before = page.dialogs.length;
-  log.writes[0].observer.conflict({ kind: 'conflict', error: 'lock', current: null, holder: null, since: null });
-  assert.equal(page.dialogs.length, before + 1);
-  assert.equal(typeof page.dialogs[before].message, 'string');
 });
 
 test('Task 7: Save to computer gives the browser the file whatever data type the recorder wrote (a blob, a text, an ArrayBuffer, a Uint8Array, another array of bytes)', () => {

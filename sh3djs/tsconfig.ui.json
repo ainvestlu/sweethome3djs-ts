@@ -31,6 +31,10 @@
     "src/ui/DialogModel.ts",
     "src/ui/JSComponent.ts",
     "src/ui/JSDialog.ts",
+    "src/ui/RecoveryModel.ts",
+    "src/ui/AutoRecoveryManager.ts",
+    "src/ui/BackendBanner.ts",
+    "src/ui/BackendDialogs.ts",
     "src/ui/BackendHomeController.ts"
   ]
 }

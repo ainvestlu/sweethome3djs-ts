@@ -108,10 +108,11 @@ class DirectHomeRecorder extends HomeRecorder {
      */
     public writeHome(home: Home, homeName: string, observer?: DirectHomeWriteObserver): AbortableOperation {
         const writeHomeURL = this.configuration.writeHomeURL;
-        // The first error ends the writing
+        // The first error ends the writing; an aborted writing tells nothing (the abort makes the requests under way fail, and that is not an error to tell)
         let failed = false;
+        let aborted = false;
         const fail = (status: unknown, error: string): void => {
-            if (!failed) {
+            if (!failed && !aborted) {
                 failed = true;
                 if (observer != null && observer.homeError !== undefined) {
                     observer.homeError(status, error);
@@ -135,6 +136,10 @@ class DirectHomeRecorder extends HomeRecorder {
         const localEntries: LocalContentEntry[] = [];
         const contentsObserver: ContentsObserver = {
             contentsSaved: (savedContentNames: Record<string, string>): void => {
+                if (aborted) {
+                    // an abort that came while the last contents were being written: the home is not written
+                    return;
+                }
                 // Search contents included in home
                 const homeContents: URLContent[] = [];
                 this.searchContents(home, [], homeContents, (content: URLContent): boolean =>
@@ -200,6 +205,7 @@ class DirectHomeRecorder extends HomeRecorder {
         }
         return {
             abort(): void {
+                aborted = true;
                 for (let i = 0; i < abortableOperations.length; i++) {
                     abortableOperations[i].abort();
                 }

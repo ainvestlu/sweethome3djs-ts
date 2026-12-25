@@ -32,21 +32,28 @@ class BackendHomeController extends HomeController {
     private readonly backendRecorder: BackendHomeRecorder;
     private readonly backendSettings: BackendSettings;
     private readonly backendNavigator: BackendHomeController.Navigator;
+    private readonly backendDialogs: BackendDialogs;
     private readonly computerFileRecorder: () => HomeRecorder;
+    private readonly keepWork: (done: (kept: boolean) => void) => void;
     private adjustedView: HomeView | null = null;
 
     /**
      * @param navigator leaves the page for a URL (<code>window.location.assign</code> in the page)
+     * @param dialogs the dialogs of a save the backend refuses and of a login that ended
      * @param computerFileRecorder the recorder of the files of the user's computer (the application's)
+     * @param keepWork keeps the unsaved work in this browser's recovery store and tells whether it did (the application's <code>AutoRecoveryManager.keepNow</code>); without it nothing can be kept
      */
     public constructor(home: Home, application: HomeApplication, viewFactory: ViewFactory, recorder: BackendHomeRecorder, settings: BackendSettings,
-                       navigator: BackendHomeController.Navigator, computerFileRecorder?: () => HomeRecorder) {
+                       navigator: BackendHomeController.Navigator, dialogs: BackendDialogs, computerFileRecorder?: () => HomeRecorder,
+                       keepWork?: (done: (kept: boolean) => void) => void) {
         super(BackendHomeController.named(home, settings), application, viewFactory);
         this.backendHome = home;
         this.backendApplication = application;
         this.backendRecorder = recorder;
         this.backendSettings = settings;
         this.backendNavigator = navigator;
+        this.backendDialogs = dialogs;
+        this.keepWork = keepWork === undefined ? (done: (kept: boolean) => void): void => done(false) : keepWork;
         this.computerFileRecorder = computerFileRecorder === undefined ? (): HomeRecorder => {
             throw new IllegalStateError("BackendHomeController: no recorder of computer files");
         } : computerFileRecorder;
@@ -339,19 +346,24 @@ class BackendHomeController extends HomeController {
         return view as BackendHomeController.PageView;
     }
 
+    /**
+     * Tells that a save found the design taken or changed, with the ways out that keep the unsaved work (the home stays modified): save as a new design, when the user
+     * may make one, save to the computer, or keep editing.
+     */
     private reportConflict(outcome: BackendHomeRecorder.Conflict): void {
-        const texts = BackendTexts.get(this.backendApplication.getUserPreferences().getLanguage());
-        if (outcome.error === "stale") {
-            this.messageDialog(texts.staleTitle, texts.staleMessage).displayView();
-        } else {
-            const values = {holder: outcome.holder == null ? "" : outcome.holder, since: outcome.since == null ? "" : outcome.since};
-            this.messageDialog(texts.lockLostTitle, BackendTexts.format(texts.lockLostMessage, values)).displayView();
-        }
+        const settings = this.backendSettings;
+        this.backendDialogs.showConflict(outcome, {
+            saveAsNew: settings.readOnly == null && settings.canCreate && settings.urls.promote != null ? (): void => this.saveAs() : null,
+            saveToComputer: (): void => this.saveToComputer()
+        });
     }
 
-    private reportSessionEnded(): void {
-        const texts = BackendTexts.get(this.backendApplication.getUserPreferences().getLanguage());
-        this.messageDialog(texts.sessionEndedTitle, texts.sessionEndedMessage).displayView();
+    /**
+     * Tells that the login ended (a save, or a renewal of the lock, was answered 401 or 419): the unsaved work is kept in this browser, "Log in" goes to the backend's
+     * login page, and "Save to computer" keeps it in a file. The home stays modified.
+     */
+    public reportSessionEnded(): void {
+        this.backendDialogs.showSessionEnded(this.backendSettings.urls.login, this.keepWork, (): void => this.saveToComputer());
     }
 
     private reportFailure(message: string): void {

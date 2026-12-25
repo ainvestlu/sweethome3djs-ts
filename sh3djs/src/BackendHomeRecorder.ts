@@ -75,6 +75,14 @@ class BackendHomeRecorder extends HomeRecorder {
     }
 
     /**
+     * Sets the file the next save starts from: a home recovered in this browser saves from the file its work started from (<code>null</code> for none), so that a file
+     * stored since is found by that save, which is then refused (409), never overwritten.
+     */
+    public setCurrentFile(file: number | null): void {
+        this.currentFile = file;
+    }
+
+    /**
      * Reads the current file of the design, or the file of the given <code>version</code>, and tells <code>observer</code> the home, that the design has no file
      * (a 404), that the login ended (a 401 or a 419) or why it can't be read: a truncated zip, a resource of the design the backend lacks.
      */

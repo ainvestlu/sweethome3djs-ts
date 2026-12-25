@@ -441,3 +441,22 @@ test('the transport waits as long as the archive reader does: BackendSession.TIM
   assert.equal(page.BackendSession.TIMEOUT, 120000);
   assert.equal(page.ZIPTools.REQUEST_TIMEOUT, 120000);
 });
+
+test('Task 8: an answered renewal is told (renewed), also a 200 whose JSON is no object, so that a banner of a failed renewal can come down (the listener\'s renewed is optional)', () => {
+  const { session, sent, calls, advance, listener } = rig();
+  listener.renewalFailed = (status) => calls.push(['renewalFailed', status]);
+  listener.renewed = () => calls.push(['renewed']);
+  session.start();
+  sent[0].done({ status: 0, contentType: '', text: '' });
+  advance(10);
+  sent[1].done(json(200, { expires: 1 }));
+  session.noteInput();
+  advance(10);
+  sent[2].done(json(200, [1, 2]));
+  assert.deepEqual(calls, [['renewalFailed', 0], ['renewed'], ['renewed']]);
+  // a 409 and a login that ended are not "renewed"
+  session.noteInput();
+  advance(10);
+  sent[3].done(json(409, { holder: 'x', since: 'y' }));
+  assert.deepEqual(calls.at(-1), ['lockLost', 'x', 'y']);
+});

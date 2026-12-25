@@ -65,6 +65,8 @@ interface BackendSessionListener {
      * whatever the user does, so a passing failure heals itself; nothing is lost, as a save is refused (409) if someone took the lock meanwhile. Optional: the editor may show a banner.
      */
     renewalFailed?(status: number): void;
+    /** A renewal was answered (200): the lock is held, and what a failed renewal told is over. Optional: the editor may take its banner down. */
+    renewed?(): void;
 }
 
 /**
@@ -269,8 +271,12 @@ class BackendSession {
             if (this.listener.renewalFailed !== undefined) {
                 this.listener.renewalFailed(outcome.status);
             }
-        } else if (outcome.kind === "ok" && BackendSession.isRecord(outcome.json)) {
-            const newer = outcome.json.newerFile;
+        } else if (outcome.kind === "ok") {
+            if (this.listener.renewed !== undefined) {
+                this.listener.renewed();
+            }
+            const json = outcome.json;
+            const newer = BackendSession.isRecord(json) ? json.newerFile : undefined;
             if (typeof newer === "number" && Math.floor(newer) === newer && newer > 0 && this.newerFiles.indexOf(newer) < 0) {
                 this.newerFiles.push(newer);
                 this.listener.newerFile(newer);

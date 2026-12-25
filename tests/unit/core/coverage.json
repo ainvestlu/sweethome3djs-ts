@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 767,
-      "total": 767
+      "covered": 775,
+      "total": 775
     },
     "branches": {
-      "covered": 305,
-      "total": 307
+      "covered": 306,
+      "total": 308
     },
     "functions": {
-      "covered": 60,
-      "total": 60
+      "covered": 61,
+      "total": 61
     },
     "setAside": {
       "branches": {
@@ -67,12 +67,12 @@
   },
   "sh3djs/src/BackendSession.ts": {
     "lines": {
-      "covered": 280,
-      "total": 280
+      "covered": 286,
+      "total": 286
     },
     "branches": {
-      "covered": 83,
-      "total": 83
+      "covered": 85,
+      "total": 85
     },
     "functions": {
       "covered": 16,
@@ -133,16 +133,16 @@
   },
   "sh3djs/src/BackendTexts.ts": {
     "lines": {
-      "covered": 177,
-      "total": 177
+      "covered": 265,
+      "total": 265
     },
     "branches": {
-      "covered": 8,
-      "total": 8
+      "covered": 30,
+      "total": 30
     },
     "functions": {
-      "covered": 2,
-      "total": 2
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {
@@ -364,12 +364,12 @@
   },
   "sh3djs/src/DirectHomeRecorder.ts": {
     "lines": {
-      "covered": 455,
-      "total": 455
+      "covered": 461,
+      "total": 461
     },
     "branches": {
-      "covered": 125,
-      "total": 125
+      "covered": 130,
+      "total": 130
     },
     "functions": {
       "covered": 30,
@@ -1721,8 +1721,8 @@
       "total": 1203
     },
     "branches": {
-      "covered": 220,
-      "total": 221
+      "covered": 221,
+      "total": 222
     },
     "functions": {
       "covered": 73,
@@ -9338,18 +9338,117 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/ui/BackendHomeController.ts": {
+  "sh3djs/src/ui/AutoRecoveryManager.ts": {
     "lines": {
-      "covered": 404,
-      "total": 404
+      "covered": 537,
+      "total": 537
     },
     "branches": {
-      "covered": 115,
-      "total": 115
+      "covered": 106,
+      "total": 108
     },
     "functions": {
-      "covered": 42,
-      "total": 42
+      "covered": 37,
+      "total": 37
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/BackendBanner.ts": {
+    "lines": {
+      "covered": 145,
+      "total": 145
+    },
+    "branches": {
+      "covered": 28,
+      "total": 28
+    },
+    "functions": {
+      "covered": 13,
+      "total": 13
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/BackendDialogs.ts": {
+    "lines": {
+      "covered": 169,
+      "total": 169
+    },
+    "branches": {
+      "covered": 24,
+      "total": 24
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/BackendHomeController.ts": {
+    "lines": {
+      "covered": 416,
+      "total": 416
+    },
+    "branches": {
+      "covered": 118,
+      "total": 118
+    },
+    "functions": {
+      "covered": 45,
+      "total": 45
     },
     "setAside": {
       "branches": {
@@ -9443,8 +9542,8 @@
       "total": 234
     },
     "branches": {
-      "covered": 46,
-      "total": 46
+      "covered": 47,
+      "total": 47
     },
     "functions": {
       "covered": 16,
@@ -9482,6 +9581,39 @@
     "functions": {
       "covered": 16,
       "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/RecoveryModel.ts": {
+    "lines": {
+      "covered": 143,
+      "total": 143
+    },
+    "branches": {
+      "covered": 39,
+      "total": 39
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {

@@ -59,6 +59,17 @@ namespace BackendTexts {
         saved: string;
         /** The banner of work found in this browser after a closed tab or a crash. */
         recovered: string;
+        /** The banner of a lock renewal that failed: no answer from the server, or its HTTP <code>{status}</code>. */
+        renewalNoAnswer: string;
+        renewalFailed: string;
+        /** The question of unsaved work found in this browser for this design: its <code>{time}</code>; and what is added when it started from an older file than the stored one. */
+        recoverTitle: string;
+        recoverQuestion: string;
+        recoverOlder: string;
+        recoverYes: string;
+        recoverNo: string;
+        /** What the login dialog adds when the unsaved work could not be kept in this browser. */
+        keepFailed: string;
     }
 
     const TEXTS: {[language: string]: Texts} = {
@@ -84,7 +95,15 @@ namespace BackendTexts {
             uploadFailed: "A file of the design could not be sent ({name}). Nothing was saved.",
             saving: "Saving…",
             saved: "Saved",
-            recovered: "Unsaved work was recovered from this browser."
+            recovered: "Unsaved work was recovered from this browser.",
+            renewalNoAnswer: "The server did not answer: your editing lock may expire. Your changes are kept in this page.",
+            renewalFailed: "The server could not renew your editing lock (error {status}): it may expire. Your changes are kept in this page.",
+            recoverTitle: "Unsaved work found",
+            recoverQuestion: "Unsaved work on this design from {time} was found in this browser. Recover it?",
+            recoverOlder: "It started from an older version of this design: a newer one has been saved since, so saving it will ask what to do.",
+            recoverYes: "Recover",
+            recoverNo: "Discard",
+            keepFailed: "Your changes could not be kept in this browser: save them to your computer before logging in."
         },
         fr: {
             readOnlyRights: "Vous pouvez consulter ce projet mais pas le modifier\u00a0: vous n’avez pas le droit de l’enregistrer.",
@@ -108,7 +127,15 @@ namespace BackendTexts {
             uploadFailed: "Un fichier du projet n’a pas pu être envoyé ({name}). Rien n’a été enregistré.",
             saving: "Enregistrement…",
             saved: "Enregistré",
-            recovered: "Un travail non enregistré a été retrouvé dans ce navigateur."
+            recovered: "Un travail non enregistré a été retrouvé dans ce navigateur.",
+            renewalNoAnswer: "Le serveur n’a pas répondu\u00a0: votre verrou de modification peut expirer. Vos modifications restent dans cette page.",
+            renewalFailed: "Le serveur n’a pas pu renouveler votre verrou de modification (erreur {status})\u00a0: il peut expirer. Vos modifications restent dans cette page.",
+            recoverTitle: "Travail non enregistré retrouvé",
+            recoverQuestion: "Un travail non enregistré sur ce projet, du {time}, a été retrouvé dans ce navigateur. Le récupérer\u00a0?",
+            recoverOlder: "Il part d’une version plus ancienne de ce projet\u00a0: une plus récente a été enregistrée depuis, l’enregistrer demandera quoi faire.",
+            recoverYes: "Récupérer",
+            recoverNo: "Abandonner",
+            keepFailed: "Vos modifications n’ont pas pu être gardées dans ce navigateur\u00a0: enregistrez-les sur votre ordinateur avant de vous reconnecter."
         },
         es: {
             readOnlyRights: "Puede ver este diseño pero no modificarlo: no tiene derecho a guardarlo.",
@@ -132,7 +159,15 @@ namespace BackendTexts {
             uploadFailed: "No se pudo enviar un archivo del diseño ({name}). No se guardó nada.",
             saving: "Guardando…",
             saved: "Guardado",
-            recovered: "Se recuperó trabajo sin guardar de este navegador."
+            recovered: "Se recuperó trabajo sin guardar de este navegador.",
+            renewalNoAnswer: "El servidor no respondió: su bloqueo de edición puede caducar. Sus cambios se conservan en esta página.",
+            renewalFailed: "El servidor no pudo renovar su bloqueo de edición (error {status}): puede caducar. Sus cambios se conservan en esta página.",
+            recoverTitle: "Trabajo sin guardar encontrado",
+            recoverQuestion: "Se encontró en este navegador trabajo sin guardar de este diseño, del {time}. ¿Recuperarlo?",
+            recoverOlder: "Parte de una versión más antigua de este diseño: desde entonces se guardó una más reciente, así que al guardarlo se preguntará qué hacer.",
+            recoverYes: "Recuperar",
+            recoverNo: "Descartar",
+            keepFailed: "No se pudieron conservar sus cambios en este navegador: guárdelos en su ordenador antes de iniciar sesión."
         },
         de: {
             readOnlyRights: "Sie können diesen Entwurf ansehen, aber nicht ändern: Sie haben kein Recht, ihn zu speichern.",
@@ -156,7 +191,15 @@ namespace BackendTexts {
             uploadFailed: "Eine Datei des Entwurfs konnte nicht gesendet werden ({name}). Es wurde nichts gespeichert.",
             saving: "Speichern…",
             saved: "Gespeichert",
-            recovered: "Nicht gespeicherte Arbeit wurde in diesem Browser wiederhergestellt."
+            recovered: "Nicht gespeicherte Arbeit wurde in diesem Browser wiederhergestellt.",
+            renewalNoAnswer: "Der Server hat nicht geantwortet: Ihre Bearbeitungssperre kann ablaufen. Ihre Änderungen bleiben auf dieser Seite.",
+            renewalFailed: "Der Server konnte Ihre Bearbeitungssperre nicht erneuern (Fehler {status}): sie kann ablaufen. Ihre Änderungen bleiben auf dieser Seite.",
+            recoverTitle: "Nicht gespeicherte Arbeit gefunden",
+            recoverQuestion: "In diesem Browser wurde nicht gespeicherte Arbeit an diesem Entwurf vom {time} gefunden. Wiederherstellen?",
+            recoverOlder: "Sie geht von einer älteren Version dieses Entwurfs aus: seitdem wurde eine neuere gespeichert, beim Speichern wird daher nachgefragt.",
+            recoverYes: "Wiederherstellen",
+            recoverNo: "Verwerfen",
+            keepFailed: "Ihre Änderungen konnten nicht in diesem Browser behalten werden: speichern Sie sie auf Ihrem Computer, bevor Sie sich anmelden."
         }
     };
 
@@ -167,6 +210,51 @@ namespace BackendTexts {
     export function get(language: string): Texts {
         const base = language.split(/[-_]/)[0].toLowerCase();
         return LANGUAGES.indexOf(base) >= 0 ? TEXTS[base] : TEXTS["en"];
+    }
+
+    /** Pads <code>value</code> to two digits. */
+    function two(value: number): string {
+        return (value < 10 ? "0" : "") + value;
+    }
+
+    /**
+     * Returns a time as the banners and dialogs show it, <code>YYYY-MM-DD HH:MM</code> in the browser's time zone. <code>value</code> is a number of milliseconds
+     * or an ISO 8601 text (the backend's <code>since</code>); a text that is no date is shown as it is.
+     */
+    export function formatTime(value: number | string): string {
+        const date = new Date(value);
+        if (isNaN(date.getTime())) {
+            return String(value);
+        }
+        return date.getFullYear() + "-" + two(date.getMonth() + 1) + "-" + two(date.getDate()) + " " + two(date.getHours()) + ":" + two(date.getMinutes());
+    }
+
+    /** Returns the banner of a read-only design: the user's rights, a frozen design, or the lock another user holds (<code>holder</code> and <code>since</code>). */
+    export function readOnlyLine(texts: Texts, readOnly: BackendSettings.ReadOnly): string {
+        if (readOnly.reason === "rights") {
+            return texts.readOnlyRights;
+        } else if (readOnly.reason === "frozen") {
+            return texts.readOnlyFrozen;
+        }
+        return format(texts.readOnlyLock, holderAndSince(readOnly.holder, readOnly.since));
+    }
+
+    /** Returns the title and the message of a conflict: a lock another user took (<code>lock</code>) or a newer stored file (<code>stale</code>). */
+    export function conflictText(texts: Texts, error: "lock" | "stale", holder: string | null, since: string | null): {title: string, message: string} {
+        if (error === "stale") {
+            return {title: texts.staleTitle, message: texts.staleMessage};
+        }
+        return {title: texts.lockLostTitle, message: format(texts.lockLostMessage, holderAndSince(holder, since))};
+    }
+
+    /** Returns the banner of a lock renewal that failed (<code>status</code> 0: no answer). */
+    export function renewalLine(texts: Texts, status: number): string {
+        return status === 0 ? texts.renewalNoAnswer : format(texts.renewalFailed, {status: String(status)});
+    }
+
+    /** The places a lock holder fills: the name (empty when the host gave none) and the time. */
+    function holderAndSince(holder: string | null, since: string | null): {[name: string]: string} {
+        return {holder: holder == null ? "" : holder, since: since == null ? "" : formatTime(since)};
     }
 
     /** Returns <code>text</code> with each <code>{name}</code> replaced by <code>values[name]</code> (a place with no value stays as it is). */

@@ -3021,3 +3021,73 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   pointer-events: none;
   z-index: 1;
 }
+
+/* The backend's banner (BackendBanner): a line of plain text for each thing the person should know, at the bottom of the page above the views and below the dialogs */
+.backend-banner {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 150;
+  box-sizing: border-box;
+  max-width: min(80%, 60em);
+  font-family: var(--wg-font);
+  font-size: 0.9em;
+  color: var(--wg-text);
+}
+
+.backend-banner.visible {
+  display: block;
+}
+
+.backend-banner-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75em;
+  margin-top: 6px;
+  padding: 0.5em 0.9em;
+  background-color: var(--wg-dialog);
+  border: 1px solid var(--wg-line);
+  border-left: 4px solid var(--wg-accent);
+  border-radius: var(--wg-radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+
+.backend-banner-line span {
+  flex-grow: 1;
+  color: inherit;
+}
+
+.backend-banner-close {
+  flex-shrink: 0;
+  padding: 0 0.4em;
+  line-height: 1.4;
+  font-size: 1.1em;
+  cursor: pointer;
+  color: var(--wg-muted);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--wg-radius);
+}
+
+.backend-banner-close:hover {
+  color: var(--wg-text);
+  border-color: var(--wg-line);
+}
+
+/* The backend's dialogs: the message, and a note under it that is absent when empty */
+.backend-notice-message {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.backend-notice-note {
+  margin: 0.75em 0 0 0;
+  line-height: 1.5;
+  color: var(--wg-muted);
+}
+
+.backend-notice-note:empty {
+  display: none;
+}

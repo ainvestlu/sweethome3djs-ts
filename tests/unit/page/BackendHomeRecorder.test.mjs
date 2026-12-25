@@ -1037,3 +1037,16 @@ test('storeResource re-encodes an image the contract has no kind for, as a save 
   operation.abort();
   await settle(aborted.page);
 });
+
+test('Task 8: a recovered home saves from the file its work started from: setCurrentFile sets the file the next save names (a newer stored file is then found by that save, a 409), and null is none', async () => {
+  const { page, recorder, server } = rig({ overrides: { currentFile: 9 } });
+  assert.equal(recorder.getCurrentFile(), 9);
+  recorder.setCurrentFile(4);
+  assert.equal(recorder.getCurrentFile(), 4);
+  await write({ page, recorder, server }, homeOf(page, []));
+  assert.equal(posts(server, FILE)[0].headers['X-Started-From'], '4');
+  recorder.setCurrentFile(null);
+  assert.equal(recorder.getCurrentFile(), null);
+  await write({ page, recorder, server }, homeOf(page, []));
+  assert.equal(posts(server, FILE)[1].headers['X-Started-From'], 'none');
+});
