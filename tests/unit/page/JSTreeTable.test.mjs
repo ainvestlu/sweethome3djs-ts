@@ -233,7 +233,9 @@ test('a table made with no data is empty; a selection in a table not yet shown i
   display.value = 'none';
   const later = makeTable();
   display.value = 'block';
-  later.table.setSelectedRowsByValue(['B']);
+  const isTypeError = (error) => error.name === 'TypeError' && /reading 'children'/.test(error.message);
+  assert.throws(() => later.table.setSelectedRowsByValue(['B']), isTypeError, 'no rows yet: the base read bodyElement.children');
+  assert.throws(() => later.table.updateRowData('B', 'PRICE'), isTypeError);
   later.table.setData(later.data);
   flush();
   assert.deepEqual(shown(later.container), ['A', 'A1(hidden)', 'A2(hidden)', 'B*', 'C']);
@@ -266,4 +268,29 @@ test('the selection of a row inside two closed groups opens both, and the body s
   body.scrollTop = 20;
   table.setSelectedRowsByValue(['H']);
   assert.equal(body.scrollTop, 20, 'a row in view leaves the scroll alone');
+});
+
+test('the order of tied rows inside a group keeps the previous sort\'s order: each group\'s children are sorted where they are, and a removed sort leaves the last order (fix round 1, I-3)', () => {
+  display.value = 'block';
+  // the model sorts by the first character of the value or by its last one
+  const byName = { columnName: 'NAME', direction: 'asc' };
+  const sorts = { NAME: (v1, v2) => (v1[0] < v2[0] ? -1 : v1[0] > v2[0] ? 1 : 0), PRICE: (v1, v2) => (v1.slice(-1) < v2.slice(-1) ? -1 : v1.slice(-1) > v2.slice(-1) ? 1 : 0) };
+  const { container, table, model } = makeTable({
+    state: {},
+    data: [{ value: 'G', children: [{ value: 'b2' }, { value: 'a3' }, { value: 'c1' }, { value: 'a2' }, { value: 'b1' }] }, { value: 'r2' }, { value: 'q2' }, { value: 'p1' }],
+  });
+  model.getValueComparator = (sort) => (sort === undefined || sort.columnName == null ? null : sorts[sort.columnName]);
+  table.setSelectedRowsByValue([]);
+  const names = () => rowsOf(container).map((row) => row.childNodes[0].textContent.split(' ')[0]);
+  table.setModel({ ...model, initialState: { sort: byName } });
+  flush();
+  assert.deepEqual(names(), ['G', 'a3', 'a2', 'b2', 'b1', 'c1', 'p1', 'q2', 'r2']);
+  // sorted by the last character: ties (the 2s) keep what the first sort gave them (a2 before b2; the roots are copied, so r2 stays before q2, the data's order)
+  table.setModel({ ...model, initialState: { sort: { columnName: 'PRICE', direction: 'asc' } } });
+  flush();
+  assert.deepEqual(names(), ['p1', 'r2', 'q2', 'G', 'b1', 'c1', 'a2', 'b2', 'a3']);
+  // no sort: the group keeps the last order, the roots are the data's
+  table.setModel({ ...model, initialState: { sort: {} } });
+  flush();
+  assert.deepEqual(names(), ['G', 'b1', 'c1', 'a2', 'b2', 'a3', 'r2', 'q2', 'p1']);
 });

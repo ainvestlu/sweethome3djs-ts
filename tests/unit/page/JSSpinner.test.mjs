@@ -211,11 +211,20 @@ test('a spinner can be disabled, becomes not nullable with a default value, and 
   spinner.setNullable(true);
   spinner.setNullable(false);
   assert.equal(spinner.getValue(), 2, 'a value is kept');
-  // made not nullable with no value at all (undefined), a spinner takes the default value too (the base left it undefined: ruling P6-T10-1)
-  const empty = new JSSpinner(preferences, span(), { nullable: true, minimum: 4 });
+  // made not nullable with no value at all (undefined), a spinner keeps none, as the base did (its test was `=== null`): the setValue that follows (every caller makes one) then
+  // redraws, also with the default value (fix round 1, I-1: this failed when the default was written at once and setValue(default) saw no change)
+  const emptyElement = span();
+  const empty = new JSSpinner(preferences, emptyElement, { nullable: true, minimum: 4 });
   assert.equal(empty.getValue(), undefined);
   empty.setNullable(false);
-  assert.equal(empty.getValue(), 4);
+  assert.equal(empty.getValue(), undefined);
+  empty.setValue(4);
+  assert.deepEqual([empty.getValue(), parts(emptyElement).input.value], [4, '4']);
+  // a value that was set to null is made the default at once
+  const lost = new JSSpinner(preferences, span(), { nullable: true, value: 7, minimum: 4 });
+  lost.setValue(null);
+  lost.setNullable(false);
+  assert.equal(lost.getValue(), 4);
   spinner.width = '9rem';
   assert.deepEqual([spinner.width, element.style.width], ['9rem', '9rem']);
   assert.equal(spinner.parentElement, parent);

@@ -179,3 +179,19 @@ test('the limits and the step a spinner is given, the numbers it takes, and the 
   const bare = new Format();
   assert.equal(SpinnerModel.withoutGrouping(bare).constructor, Format);
 });
+
+test('resolve converts, defaults and clamps what a spinner is given, and onBlur says what the focus leaving gives (fix round 1, M-1)', () => {
+  assert.equal(SpinnerModel.resolve(5, false, 0, 10), 5);
+  assert.equal(SpinnerModel.resolve(15, false, 0, 10), 10);
+  assert.equal(SpinnerModel.resolve(-3, true, 0, 10), 0);
+  assert.equal(SpinnerModel.resolve(new BigDecimal('2.5'), false, 0, 10), 2.5);
+  assert.equal(SpinnerModel.resolve(null, false, 4, 10), 4, 'none: the default value');
+  assert.equal(SpinnerModel.resolve(undefined, false, null, -2), -2);
+  assert.equal(SpinnerModel.resolve(null, true, 4, 10), null);
+  assert.equal(SpinnerModel.resolve(undefined, true, 4, 10), undefined);
+  assert.throws(() => SpinnerModel.resolve('7', false, 0, 10), /Expected values of type number/);
+  assert.equal(SpinnerModel.onBlur(12, false, 3, 0, 20), 12);
+  assert.equal(SpinnerModel.onBlur(null, false, 3, 0, 20), 3, 'no number read: the value stays');
+  assert.equal(SpinnerModel.onBlur(null, false, undefined, 5, 20), 5, 'with none, the default');
+  assert.equal(SpinnerModel.onBlur(null, true, 3, 0, 20), null, 'a nullable spinner is emptied');
+});

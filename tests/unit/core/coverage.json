@@ -9769,12 +9769,12 @@
   },
   "sh3djs/src/ui/JSSpinner.ts": {
     "lines": {
-      "covered": 364,
-      "total": 364
+      "covered": 359,
+      "total": 359
     },
     "branches": {
-      "covered": 76,
-      "total": 76
+      "covered": 69,
+      "total": 69
     },
     "functions": {
       "covered": 36,
@@ -9802,16 +9802,16 @@
   },
   "sh3djs/src/ui/JSTreeTable.ts": {
     "lines": {
-      "covered": 561,
-      "total": 561
+      "covered": 553,
+      "total": 553
     },
     "branches": {
       "covered": 138,
       "total": 138
     },
     "functions": {
-      "covered": 27,
-      "total": 27
+      "covered": 29,
+      "total": 29
     },
     "setAside": {
       "branches": {
@@ -9934,16 +9934,16 @@
   },
   "sh3djs/src/ui/SpinnerModel.ts": {
     "lines": {
-      "covered": 155,
-      "total": 155
+      "covered": 178,
+      "total": 178
     },
     "branches": {
-      "covered": 70,
-      "total": 70
+      "covered": 80,
+      "total": 80
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -10066,16 +10066,16 @@
   },
   "sh3djs/src/ui/TreeTableModel.ts": {
     "lines": {
-      "covered": 140,
-      "total": 140
+      "covered": 205,
+      "total": 205
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 59,
+      "total": 59
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {

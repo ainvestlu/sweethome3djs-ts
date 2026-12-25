@@ -84,6 +84,7 @@ class JSTreeTable extends JSComponent {
                 const columnNames = this.getColumnNames();
                 const columnIndex = columnName !== undefined ? columnNames.indexOf(columnName) : 0;
                 if (columnIndex >= 0) {
+                    this.requireBody();
                     for (const bodyRow of this.bodyRows) {
                         if (bodyRow.model.node.value === value) {
                             if (columnName !== undefined) {
@@ -149,7 +150,7 @@ class JSTreeTable extends JSComponent {
                     }
                 }
             }
-            this.scrollToSelectedRowsIfNotVisible();
+            this.scrollToSelectedRowsIfNotVisible(this.requireBody());
         }
     }
 
@@ -176,46 +177,45 @@ class JSTreeTable extends JSComponent {
      */
     private expandGroupOfSelectedRows(values: unknown[]): void {
         if (this.isDisplayed()) {
-            for (const value of values) {
-                for (let j = 0; j < this.bodyRows.length; j++) {
-                    const row = this.bodyRows[j];
-                    if (row.model.node.value === value) {
-                        const parentGroup = row.model.parent;
-                        if (row.model.hidden && parentGroup != null) {
-                            this.expandOrCollapseRow(parentGroup, true);
-                            // Find parent group
-                            for (let k = j - 1; k >= 0; k--) {
-                                if (parentGroup.node.value === this.bodyRows[k].model.node.value) {
-                                    this.bodyRows[k].model.collapsed = false;
-                                    this.bodyRows[k].element.classList.remove("collapsed");
-                                    // Make sibling rows visible
-                                    for (k++; k < this.bodyRows.length; k++) {
-                                        const childrenRow = this.bodyRows[k];
-                                        const childrenParent = childrenRow.model.parent;
-                                        if (childrenParent != null && childrenParent.node.value === parentGroup.node.value) {
-                                            childrenRow.model.hidden = false;
-                                            childrenRow.element.style.display = "flex";
-                                        }
-                                    }
-                                    if (parentGroup.parent != null) {
-                                        this.expandGroupOfSelectedRows([parentGroup.node.value]);
-                                    }
-                                    break;
-                                }
-                            }
-                        }
+            this.requireBody();
+            const rows = this.bodyRows.map((bodyRow: JSTreeTable.BodyRow): TreeTableModel.Row<JSTreeTable.Node> => bodyRow.model);
+            const valueOf = (node: JSTreeTable.Node): unknown => node.value;
+            for (let value of values) {
+                for (;;) {
+                    const reveal = TreeTableModel.reveal(rows, value, valueOf);
+                    if (reveal == null) {
                         break;
                     }
+                    this.expandOrCollapseRow(reveal.group, true);
+                    const groupRow = this.bodyRows[reveal.groupIndex];
+                    groupRow.model.collapsed = false;
+                    groupRow.element.classList.remove("collapsed");
+                    for (const index of reveal.childIndices) {
+                        this.bodyRows[index].model.hidden = false;
+                        this.bodyRows[index].element.style.display = "flex";
+                    }
+                    if (reveal.group.parent == null) {
+                        break;
+                    }
+                    value = reveal.group.node.value;
                 }
             }
         }
     }
 
-    private scrollToSelectedRowsIfNotVisible(): void {
+    /**
+     * Returns the body of the table. A table that is displayed with no rows made yet has none: the base read <code>this.bodyElement.children</code> and threw a TypeError,
+     * and so does this.
+     */
+    private requireBody(): HTMLElement {
         const body = this.bodyElement;
         if (body == null) {
-            return;
+            throw new TypeError("Cannot read properties of undefined (reading 'children')");
         }
+        return body;
+    }
+
+    private scrollToSelectedRowsIfNotVisible(body: HTMLElement): void {
         const selectedRows = body.querySelectorAll<HTMLElement>(".selected");
         if (selectedRows.length > 0) {
             // If one selected row is visible, do not change scroll
@@ -331,32 +331,24 @@ class JSTreeTable extends JSComponent {
 
         // Generate simplified table model: a sorted list of items
         const comparator = this.getValueComparator();
-        const order = (nodes: JSTreeTable.Node[]): JSTreeTable.Node[] => comparator == null
-            ? nodes
-            : TreeTableModel.sort(nodes, (node1: JSTreeTable.Node, node2: JSTreeTable.Node): number => comparator(node1.value, node2.value), false);
-        const orderedChildren: Map<JSTreeTable.Node, JSTreeTable.Node[]> = new Map();
+        const compare = comparator == null ? null : (node1: JSTreeTable.Node, node2: JSTreeTable.Node): number => comparator(node1.value, node2.value);
+        // the roots are sorted in a copy, each group's children where they are (the base's way: tied rows keep the order of the previous sort)
         const childrenOf = (node: JSTreeTable.Node): JSTreeTable.Node[] => {
-            let children = orderedChildren.get(node);
-            if (children === undefined) {
-                children = order(Array.isArray(node.children) ? node.children : []);
-                orderedChildren.set(node, children);
+            const children = Array.isArray(node.children) ? node.children : [];
+            if (compare != null) {
+                TreeTableModel.sortInPlace(children, compare, false);
             }
             return children;
         };
-        const roots = order(data);
-        let rows = TreeTableModel.rows(roots, childrenOf, (): boolean => false);
+        const roots = compare == null ? data : TreeTableModel.sort(data, compare, false);
+        const laidOut = TreeTableModel.layout(roots, childrenOf, (node: JSTreeTable.Node): unknown => node.value, this.state.expandedRowsValues, this.state.expandedRowsIndices);
+        const rows = laidOut.rows;
+        if (this.state.expandedRowsValues != null) {
+            this.state.expandedRowsIndices = laidOut.indices;
+        }
         this.sortedRows = rows;
-
-        // Synchronize expandedRowsIndices/expandedRowsValues & flag groups as expanded, and children as visible
-        this.updateExpandedRowsIndices();
-        const expandedRowsIndices = this.state.expandedRowsIndices;
-        if (expandedRowsIndices != null && expandedRowsIndices.length > 0) {
-            const expandedNodes = TreeTableModel.nodesAt(rows, expandedRowsIndices);
-            if (expandedNodes.length > 0) {
-                this.state.expandedRowsValues = expandedNodes.map((node: JSTreeTable.Node): unknown => node.value);
-            }
-            rows = TreeTableModel.rows(roots, childrenOf, (node: JSTreeTable.Node): boolean => expandedNodes.indexOf(node) > -1);
-            this.sortedRows = rows;
+        if (laidOut.expandedNodes.length > 0) {
+            this.state.expandedRowsValues = laidOut.expandedNodes.map((node: JSTreeTable.Node): unknown => node.value);
         }
         TreeTableModel.markSelected(rows, (node: JSTreeTable.Node): boolean => this.selectedRowsValues.indexOf(node.value) > -1);
 

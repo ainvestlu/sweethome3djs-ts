@@ -84,3 +84,51 @@ test('column widths', () => {
     { NAME: '12em', WIDTH: '6rem', DEPTH: '6rem', HEIGHT: '40px' });
   assert.deepEqual(json(TreeTableModel.columnWidths([])), {});
 });
+
+test('sortInPlace writes the stable order into the array it is given, so ties keep the order of the last sort (fix round 1, I-3)', () => {
+  const first = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  const last = (a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+  const nodes = ['b1', 'a1', 'b2', 'a2', 'c1', 'a3', 'b3'];
+  TreeTableModel.sortInPlace(nodes, first, false);
+  assert.deepEqual(plain(nodes), ['a1', 'a2', 'a3', 'b1', 'b2', 'b3', 'c1']);
+  TreeTableModel.sortInPlace(nodes, last, false);
+  assert.deepEqual(plain(nodes), ['a1', 'b1', 'c1', 'a2', 'b2', 'a3', 'b3']);
+  TreeTableModel.sortInPlace(nodes, first, true);
+  assert.deepEqual(plain(nodes), ['c1', 'b1', 'b2', 'b3', 'a1', 'a2', 'a3']);
+});
+
+test('layout makes the rows with every group collapsed, finds the expanded ones by value or by index, and makes them again with those groups open (fix round 1, M-1)', () => {
+  const tree = { r: ['A', 'B'], A: ['A1', 'A2'], A1: ['A1a'] };
+  const children = (node) => tree[node] || [];
+  const valueOf = (node) => node;
+  const names = (result) => plain(result.rows.map((row) => row.node + (row.hidden ? '-' : '') + (row.collapsed ? '+' : '')));
+  const none = TreeTableModel.layout(['A', 'B'], children, valueOf, undefined, undefined);
+  assert.deepEqual(names(none), ['A+', 'A1-+', 'A1a-', 'A2-', 'B']);
+  assert.deepEqual([none.indices, plain(none.expandedNodes)], [undefined, []]);
+  // by value (the indices are looked up in the collapsed rows), the indices of the state ignored
+  const byValue = TreeTableModel.layout(['A', 'B'], children, valueOf, ['A', 'A1', 'nothing'], [4]);
+  assert.deepEqual(names(byValue), ['A', 'A1', 'A1a', 'A2', 'B']);
+  assert.deepEqual([plain(byValue.indices), plain(byValue.expandedNodes)], [[0, 1], ['A', 'A1']]);
+  // by index only
+  const byIndex = TreeTableModel.layout(['A', 'B'], children, valueOf, null, [0]);
+  assert.deepEqual(names(byIndex), ['A', 'A1+', 'A1a-', 'A2', 'B']);
+  assert.deepEqual([plain(byIndex.indices), plain(byIndex.expandedNodes)], [[0], ['A']]);
+  // an index with no row, and no values found: nothing is expanded
+  const missing = TreeTableModel.layout(['A', 'B'], children, valueOf, ['zzz'], undefined);
+  assert.deepEqual(names(missing), ['A+', 'A1-+', 'A1a-', 'A2-', 'B']);
+  assert.deepEqual([plain(missing.indices), plain(missing.expandedNodes)], [[], []]);
+  const stray = TreeTableModel.layout(['A', 'B'], children, valueOf, null, [9]);
+  assert.deepEqual([names(stray).length, plain(stray.expandedNodes)], [5, []]);
+});
+
+test('reveal says which group to open for a hidden row, the group\'s row and the rows of its children, and nothing for a row that shows (fix round 1, M-1)', () => {
+  const tree = { r: ['A', 'B'], A: ['A1', 'A2'], A1: ['A1a'] };
+  const rows = TreeTableModel.rows(['A', 'B'], (node) => tree[node] || [], () => false);
+  const valueOf = (node) => node;
+  const summary = (reveal) => (reveal === null ? null : { group: reveal.group.node, groupIndex: reveal.groupIndex, childIndices: plain(reveal.childIndices) });
+  assert.deepEqual(summary(TreeTableModel.reveal(rows, 'A1a', valueOf)), { group: 'A1', groupIndex: 1, childIndices: [2] });
+  assert.deepEqual(summary(TreeTableModel.reveal(rows, 'A2', valueOf)), { group: 'A', groupIndex: 0, childIndices: [1, 3] });
+  assert.equal(TreeTableModel.reveal(rows, 'A', valueOf), null, 'a root shows');
+  assert.equal(TreeTableModel.reveal(rows, 'B', valueOf), null);
+  assert.equal(TreeTableModel.reveal(rows, 'nothing', valueOf), null);
+});

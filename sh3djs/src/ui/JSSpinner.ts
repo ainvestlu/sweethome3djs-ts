@@ -86,7 +86,7 @@ class JSSpinner extends JSComponent {
         this.registerEventListener(this.textInput, "blur", (): void => {
             const typed = SpinnerModel.parseLeading(this.textInput.value, this.format);
             this.setInvalid(false);
-            this.setValue(typed == null && !this.nullable ? SpinnerModel.valueOrDefault(this.value, this.minimum, this.maximum) : typed);
+            this.setValue(SpinnerModel.onBlur(typed, this.nullable, this.value, this.minimum, this.maximum));
         });
 
         this.incrementButton = JSSpinner.createButton("increment", "+");
@@ -142,13 +142,7 @@ class JSSpinner extends JSComponent {
      * @param value the value of this spinner
      */
     public setValue(value: unknown): void {
-        let newValue = SpinnerModel.toNumber(value);
-        if (newValue == null && !this.nullable) {
-            newValue = SpinnerModel.defaultValue(this.minimum, this.maximum);
-        }
-        if (newValue != null) {
-            newValue = SpinnerModel.clamp(newValue, this.minimum, this.maximum);
-        }
+        const newValue = SpinnerModel.resolve(value, this.nullable, this.minimum, this.maximum);
         if (newValue != this.value) {
             this.value = newValue;
             this.updateUI();
@@ -166,7 +160,8 @@ class JSSpinner extends JSComponent {
      * @param nullable <code>true</code> if this spinner may contain no value
      */
     public setNullable(nullable: boolean): void {
-        const containsNullValue = this.nullable && this.value == null;
+        // a value never set (undefined) stays so, as in the base, whose test was `=== null`: the next setValue then redraws
+        const containsNullValue = this.nullable && this.value !== undefined && this.value == null;
         this.nullable = nullable;
         if (!nullable && containsNullValue) {
             this.value = SpinnerModel.defaultValue(this.minimum, this.maximum);

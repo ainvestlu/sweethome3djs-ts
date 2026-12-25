@@ -79,6 +79,71 @@ namespace TreeTableModel {
     }
 
     /**
+     * Sorts <code>nodes</code> where they are, by <code>compare</code> (the order of <code>sort</code>): the array a node holds keeps the order of the last sort, so rows that
+     * tie keep the order the previous sort gave them (the base sorted each group's children in place; it did not sort the roots, which it copied).
+     */
+    export function sortInPlace<T>(nodes: T[], compare: (node1: T, node2: T) => number, descending: boolean): void {
+        const sorted = sort(nodes, compare, descending);
+        for (let i = 0; i < sorted.length; i++) {
+            nodes[i] = sorted[i];
+        }
+    }
+
+    /**
+     * Lays out the tree of <code>roots</code> as the table shows it: the rows with every group collapsed; then the indices of the rows of the expanded groups
+     * (<code>expandedValues</code> looked up in those rows when given, else <code>expandedIndices</code> as they were); then, when those indices name rows, the rows again
+     * with those groups expanded. Returns the rows, the indices and the nodes of the expanded groups (none when the indices name no row).
+     */
+    export function layout<T>(roots: T[], children: (node: T) => T[], valueOf: (node: T) => unknown, expandedValues: unknown[] | null | undefined,
+                              expandedIndices: number[] | undefined): { rows: Row<T>[]; indices: number[] | undefined; expandedNodes: T[] } {
+        let result = rows(roots, children, (): boolean => false);
+        const indices = expandedValues != null ? indicesOf(result, expandedValues, valueOf) : expandedIndices;
+        let expandedNodes: T[] = [];
+        if (indices != null && indices.length > 0) {
+            expandedNodes = nodesAt(result, indices);
+            result = rows(roots, children, (node: T): boolean => expandedNodes.indexOf(node) > -1);
+        }
+        return { rows: result, indices, expandedNodes };
+    }
+
+    /** What opening the group above a hidden row changes: the group, its index in the rows, and the rows of its children. */
+    export interface Reveal<T> {
+        readonly group: Row<T>;
+        readonly groupIndex: number;
+        readonly childIndices: number[];
+    }
+
+    /**
+     * Returns what showing the first row whose value is <code>value</code> needs: null when that row is not hidden (or no row has the value), else its parent group, the
+     * group's row (the nearest one before it with the group's value, the group itself at the latest) and the rows after that one whose parent has the group's value.
+     */
+    export function reveal<T>(rows: Row<T>[], value: unknown, valueOf: (node: T) => unknown): Reveal<T> | null {
+        for (let j = 0; j < rows.length; j++) {
+            if (valueOf(rows[j].node) === value) {
+                const group = rows[j].parent;
+                if (!rows[j].hidden || group == null) {
+                    return null;
+                }
+                // the group's row comes before its children, so the search ends at the latest at the group itself
+                const groupValue = valueOf(group.node);
+                let groupIndex = j - 1;
+                while (valueOf(rows[groupIndex].node) !== groupValue) {
+                    groupIndex--;
+                }
+                const childIndices: number[] = [];
+                for (let k = groupIndex + 1; k < rows.length; k++) {
+                    const parent = rows[k].parent;
+                    if (parent != null && valueOf(parent.node) === groupValue) {
+                        childIndices.push(k);
+                    }
+                }
+                return { group, groupIndex, childIndices };
+            }
+        }
+        return null;
+    }
+
+    /**
      * Returns <code>true</code> if a group above <code>row</code> is collapsed.
      */
     export function isInCollapsedGroup<T>(row: Row<T>): boolean {

@@ -1,4 +1,4 @@
-// DocumentListeners (sh3djs/src/ui/DocumentListeners.ts; the page-code wave, plan 6, Task 10), against the base's toolkit.js (git show 78d70cf7:sh3djs/src/toolkit.js, :23-58, the
+// DocumentListeners (sh3djs/src/ui/DocumentListeners.ts; the page-code wave, plan 6, Task 10), against the base's toolkit.js (git show 78d70cf7:sh3djs/src/toolkit.js, :1420-1460, the
 // "global initializations" it ran when it loaded): a click or a touch outside the open popup menu closes it and goes no further, Escape closes the open selection panel of a combo box
 // or else the top most dialog and the open menu, Enter goes to `JSDialog.pressEnter`; any other key does nothing. The converted classes are replaced by spies, so the test asks what
 // the listeners decide; the classes themselves are tested in JSPopupMenu.test.mjs, JSComboBox.test.mjs and JSDialog.test.mjs, and the e2e suites (ui-menus, ui-dialogs-*) run them

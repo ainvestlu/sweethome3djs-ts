@@ -113,6 +113,29 @@ namespace SpinnerModel {
     }
 
     /**
+     * Returns the value a spinner takes when it is given <code>value</code>: the number it converts to, the default value for none when the spinner is not nullable, and the
+     * result kept within the limits (a nullable spinner keeps <code>null</code> and <code>undefined</code> as they are).
+     */
+    export function resolve(value: unknown, nullable: boolean, minimum: number | null | undefined, maximum: number | null | undefined): number | null | undefined {
+        let resolved = toNumber(value);
+        if (resolved == null && !nullable) {
+            resolved = defaultValue(minimum, maximum);
+        }
+        if (resolved != null) {
+            resolved = clamp(resolved, minimum, maximum);
+        }
+        return resolved;
+    }
+
+    /**
+     * Returns what a spinner is given when it loses the focus: the number read at the start of its text, or, when the text holds none and the spinner is not nullable, its value
+     * (its default value if it has none).
+     */
+    export function onBlur(typed: number | null, nullable: boolean, current: number | null | undefined, minimum: number | null | undefined, maximum: number | null | undefined): number | null {
+        return typed == null && !nullable ? valueOrDefault(current, minimum, maximum) : typed;
+    }
+
+    /**
      * Returns a copy of <code>format</code> that writes no grouping separator, the format of a spinner being edited (a grouped number cannot be read back by the parse).
      */
     export function withoutGrouping(format: Format): Format {
