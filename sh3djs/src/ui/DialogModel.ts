@@ -53,6 +53,17 @@ namespace DialogModel {
         return (): number => next++;
     }
 
+    /** How long, in milliseconds, a second touch of the same element after a first counts as a double touch. */
+    const DOUBLE_TOUCH_MILLISECONDS = 500;
+
+    /**
+     * Returns whether a touch at <code>now</code> (<code>Date.now()</code>) is the second of a double touch whose first was at <code>previous</code> (-1 for none yet): the base's
+     * test of the colour and texture pickers, which simulated a double click on a touch screen. The caller also checks that both touches were on the same element.
+     */
+    export function isDoubleTouch(previous: number, now: number): boolean {
+        return now - previous < DOUBLE_TOUCH_MILLISECONDS;
+    }
+
     /** The colours of the gradient that paints the icon panel of a wizard step when the localized text gives none. */
     const DEFAULT_STEP_ICON_COLORS: [string, string] = ["rgb(163, 168, 226)", "rgb(80, 86, 158)"];
 

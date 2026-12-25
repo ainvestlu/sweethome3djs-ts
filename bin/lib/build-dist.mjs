@@ -42,7 +42,7 @@ const APPLICATION_SOURCES = [
   'ModelPreviewComponent.js', 'HomeComponent3D.js',
   'PlanComponent.js', 'HomePane.js',
   'FurnitureCatalogListPanel.js',
-  'FurnitureTablePanel.js', 'ColorButton.js', 'TextureChoiceComponent.js', 'ModelMaterialsComponent.js',
+  'FurnitureTablePanel.js', 'ModelMaterialsComponent.js',
   'JSViewFactory.js', 'SweetHome3DJSApplication.js',
 ];
 // The scripts the home recorder's web worker runs, in order: recorderworker.min.js is its script (`new Worker(url)`, HomeZipWorker.ts), which imports the zip library

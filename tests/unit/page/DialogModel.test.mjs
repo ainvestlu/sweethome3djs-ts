@@ -63,3 +63,13 @@ test('a wizard step icon is read from the scripts folder unless it is a URL', ()
   assert.equal(DialogModel.stepIconUrl('https://host/icon.png', 'lib/'), 'https://host/icon.png');
   assert.equal(DialogModel.stepIconUrl('blob://x', 'lib/'), 'blob://x');
 });
+
+test('a second touch within half a second is a double touch, as the base\'s pickers simulated a double click', () => {
+  // the base: `time - lastTouchTime < 500` (the pickers also required the same element)
+  assert.equal(DialogModel.isDoubleTouch(1000, 1000), true);
+  assert.equal(DialogModel.isDoubleTouch(1000, 1499), true);
+  assert.equal(DialogModel.isDoubleTouch(1000, 1500), false);
+  assert.equal(DialogModel.isDoubleTouch(1000, 4000), false);
+  // no touch before (-1): the clock is far past it
+  assert.equal(DialogModel.isDoubleTouch(-1, 1700000000000), false);
+});

@@ -630,7 +630,7 @@ export function buttonTexture(dialog: Dialog, slot: string): Promise<string> {
   return inlineStyle(slotButton(dialog, slot).locator('.texture-preview'), 'backgroundImage');
 }
 
-/** The parts of the colour picker dialog (`ColorButton.js`): the swatches, the hexadecimal field, the custom colour preview with the browser's own colour input, the current colour and the recent colours. */
+/** The parts of the colour picker dialog (`sh3djs/src/ui/JSColorChooser.ts`): the swatches, the hexadecimal field, the custom colour preview with the browser's own colour input, the current colour and the recent colours. */
 export function colorChooser(dialog: Dialog): { tiles: Locator; selectedTiles: Locator; hex: Locator; customPreview: Locator; nativeInput: Locator; currentPreview: Locator; recentTiles: Locator } {
   const chooser = dialog.locator('.color-chooser');
   return {
@@ -644,7 +644,7 @@ export function colorChooser(dialog: Dialog): { tiles: Locator; selectedTiles: L
   };
 }
 
-/** The parts of the texture picker dialog (`TextureChoiceComponent.js`): the search field, the catalogue items, the recent textures, the preview of the selected texture. */
+/** The parts of the texture picker dialog (`sh3djs/src/ui/JSTextureDialog.ts`): the search field, the catalogue items, the recent textures, the preview of the selected texture. */
 export function textureChooser(dialog: Dialog): { search: Locator; items: Locator; selectedItems: Locator; recentItems: Locator; preview: Locator } {
   return {
     search: dialog.locator('.texture-search input'),

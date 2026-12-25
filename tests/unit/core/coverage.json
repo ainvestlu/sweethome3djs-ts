@@ -1325,8 +1325,8 @@
       "total": 244
     },
     "branches": {
-      "covered": 87,
-      "total": 87
+      "covered": 88,
+      "total": 88
     },
     "functions": {
       "covered": 15,
@@ -9470,6 +9470,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/ColorButton.ts": {
+    "lines": {
+      "covered": 125,
+      "total": 125
+    },
+    "branches": {
+      "covered": 16,
+      "total": 16
+    },
+    "functions": {
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/ColorChooserModel.ts": {
+    "lines": {
+      "covered": 47,
+      "total": 47
+    },
+    "branches": {
+      "covered": 13,
+      "total": 13
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/ComboBoxModel.ts": {
     "lines": {
       "covered": 45,
@@ -9505,16 +9571,16 @@
   },
   "sh3djs/src/ui/DialogModel.ts": {
     "lines": {
-      "covered": 78,
-      "total": 78
+      "covered": 89,
+      "total": 89
     },
     "branches": {
-      "covered": 21,
-      "total": 21
+      "covered": 22,
+      "total": 22
     },
     "functions": {
-      "covered": 5,
-      "total": 5
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {
@@ -9575,8 +9641,8 @@
       "total": 138
     },
     "branches": {
-      "covered": 39,
-      "total": 39
+      "covered": 40,
+      "total": 40
     },
     "functions": {
       "covered": 7,
@@ -9594,6 +9660,72 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSColorChooser.ts": {
+    "lines": {
+      "covered": 213,
+      "total": 213
+    },
+    "branches": {
+      "covered": 36,
+      "total": 36
+    },
+    "functions": {
+      "covered": 10,
+      "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSColorChooserDialog.ts": {
+    "lines": {
+      "covered": 81,
+      "total": 81
+    },
+    "branches": {
+      "covered": 13,
+      "total": 14
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {
@@ -9641,8 +9773,8 @@
       "total": 234
     },
     "branches": {
-      "covered": 50,
-      "total": 50
+      "covered": 51,
+      "total": 51
     },
     "functions": {
       "covered": 16,
@@ -9792,6 +9924,39 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/JSTextureDialog.ts": {
+    "lines": {
+      "covered": 405,
+      "total": 405
+    },
+    "branches": {
+      "covered": 93,
+      "total": 94
+    },
+    "functions": {
+      "covered": 29,
+      "total": 29
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {
@@ -10043,6 +10208,72 @@
     "functions": {
       "covered": 5,
       "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/TextureChoiceComponent.ts": {
+    "lines": {
+      "covered": 115,
+      "total": 115
+    },
+    "branches": {
+      "covered": 18,
+      "total": 18
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/TextureChoiceModel.ts": {
+    "lines": {
+      "covered": 181,
+      "total": 181
+    },
+    "branches": {
+      "covered": 41,
+      "total": 41
+    },
+    "functions": {
+      "covered": 11,
+      "total": 11
     },
     "setAside": {
       "branches": {

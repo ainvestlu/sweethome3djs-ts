@@ -37,19 +37,26 @@ export function installTemplateDom(page) {
     return true;
   }
   function select(root, selector) {
-    const steps = selector.split(' ');
+    // descendant steps, and `a > b` (b a child of a)
+    const steps = [];
+    let direct = false;
+    for (const word of selector.split(' ')) {
+      if (word === '>') direct = true;
+      else { steps.push({ compound: word, direct }); direct = false; }
+    }
     const found = [];
-    const walk = (node, depth) => {
-      for (const child of node.childNodes) {
-        if (child.nodeType !== 1) continue;
+    const walk = (node, depth, child) => {
+      for (const one of node.childNodes) {
+        if (one.nodeType !== 1) continue;
         let next = depth;
-        if (matches(child, steps[depth])) {
-          if (depth === steps.length - 1) found.push(child); else next = depth + 1;
+        let nextChild = false;
+        if ((child || !steps[depth].direct) && matches(one, steps[depth].compound)) {
+          if (depth === steps.length - 1) found.push(one); else { next = depth + 1; nextChild = true; }
         }
-        walk(child, next);
+        walk(one, next, nextChild);
       }
     };
-    walk(root, 0);
+    walk(root, 0, true);
     return found;
   }
   Object.assign(ElementPrototype, {
