@@ -9439,8 +9439,8 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 414,
-      "total": 414
+      "covered": 419,
+      "total": 419
     },
     "branches": {
       "covered": 116,

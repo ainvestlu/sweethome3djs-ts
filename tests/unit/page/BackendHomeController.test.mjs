@@ -155,7 +155,7 @@ test('close asks the same question and goes to the list; a recovered home counts
 test('save sends the design and marks the home saved and not recovered, then runs the task; a progress dialog shows meanwhile and closes', () => {
   const { controller, home, log } = rig({}, { modified: true });
   home.setRecovered(true);
-  BackendHomeController.openedFrom.set(home, 'plan');
+  home.suggestedName = 'plan';
   let after = 0;
   controller.save(() => { after++; });
   assert.equal(log.writes.length, 1);
@@ -169,7 +169,7 @@ test('save sends the design and marks the home saved and not recovered, then run
   assert.equal(progress.closed, true);
   assert.equal(home.isModified(), false);
   assert.equal(home.isRecovered(), false);
-  assert.equal(BackendHomeController.openedFrom.get(home), undefined, 'saved, the home is the design: the file it came from no longer names its downloads');
+  assert.equal(home.suggestedName, undefined, 'saved, the home is the design: the file it came from no longer names its downloads');
   assert.equal(after, 1);
   assert.deepEqual(log.went, []);
 });
@@ -351,7 +351,7 @@ test('Save to computer writes the home as a .sh3d named after the design and giv
 
     // a home opened from a file suggests the file's name
     const opened = rig({}, { modified: true });
-    BackendHomeController.openedFrom.set(opened.home, 'plan');
+    opened.home.suggestedName = 'plan';
     opened.controller.saveToComputer();
     page.timers.pop()[0]();
     assert.equal(opened.log.computerWrites[0].name, 'plan.sh3d');
@@ -406,7 +406,7 @@ test('Open from computer: the question comes after the file is chosen, Cancel dr
     opened.setName('plan');
     log.computerReads[0].observer.homeLoaded(opened);
     assert.equal(opened.getName(), 'Casa 4');
-    assert.equal(BackendHomeController.openedFrom.get(opened), 'plan', 'the file\'s name, which the downloads of the home suggest');
+    assert.equal(opened.suggestedName, 'plan', 'the file\'s name, which the downloads of the home suggest');
     assert.equal(opened.isModified(), true);
     assert.deepEqual(added, [opened]);
     assert.equal(log.disposed, 1, 'the replaced home\'s view is disposed');
