@@ -26,9 +26,9 @@ const DEV_BACKEND_MAX_UNCOMPRESSED = 67108864;
 const DEV_BACKEND_MAX_ENTRIES = 256;
 const DEV_BACKEND_MAX_PREFERENCES = 1048576;
 const DEV_BACKEND_MAX_SESSIONS = 200;
-const DEV_BACKEND_RESOURCE_NAME = '/^[0-9a-f]{64}\.(png|jpg|zip|3ds|obj|mtl|dae)$/';
-const DEV_BACKEND_STORED = '#^resources/([0-9a-f]{64}\.(?:png|jpg|zip|3ds|obj|mtl|dae))$#';
-const DEV_BACKEND_STORED_ENTRY = '#^jar:resources/([0-9a-f]{64}\.zip)!/([^\x00-\x1f\x7f\\\\]{1,200})$#';
+const DEV_BACKEND_RESOURCE_NAME = '/^[0-9a-f]{64}\.(png|jpg|zip|3ds|obj|mtl|dae)\z/';
+const DEV_BACKEND_STORED = '#^resources/([0-9a-f]{64}\.(?:png|jpg|zip|3ds|obj|mtl|dae))\z#';
+const DEV_BACKEND_STORED_ENTRY = '#^jar:resources/([0-9a-f]{64}\.zip)!/([^\x00-\x1f\x7f\\\\]{1,200})\z#';
 /** The two users, and whether each may make new designs ("Save as"). */
 const DEV_BACKEND_USERS = ['dev' => true, 'other' => false];
 const DEV_BACKEND_RESOURCE_TYPES = [
@@ -62,11 +62,17 @@ function devBackendHandle(string $path, string $policy): bool
     $page = ($path === '/' && isset($_GET['design']));
     $mock = preg_match('#^/(designs(/|$)|resources(/|$)|preferences$|login$|__mock/)#', $path) === 1;
     // Uploaded bytes must never be executed: no .php path is answered by the PHP server. The upstream save scripts of dev/ stay until the page stops using them.
-    $php = preg_match('/\.php$/i', $path) === 1 && preg_match('#^/(writeData|deleteHome|listHomes)\.php$#i', $path) !== 1;
+    $php = preg_match('/\.php\z/i', $path) === 1 && preg_match('#^/(writeData|deleteHome|listHomes)\.php\z#i', $path) !== 1;
     if (!$page && !$mock && !$php) {
         return false;
     }
+    // php -S runs one worker, but the read-modify-write of designs.json and sessions.json is made safe anyway: one request at a time holds this lock
+    $lock = false;
     try {
+        $lock = fopen(devBackendDir() . '/request.lock', 'c');
+        if ($lock !== false) {
+            flock($lock, LOCK_EX);
+        }
         if ($php) {
             devBackendSend(404, 'text/plain; charset=UTF-8', "404 dev-serve: not found\n");
         }
@@ -80,6 +86,11 @@ function devBackendHandle(string $path, string $policy): bool
         devBackendClean();
         error_log('dev-backend: ' . $failure->getMessage() . ' at ' . $failure->getFile() . ':' . $failure->getLine());
         devBackendAnswer(500, ['message' => 'The mock failed.']);
+    } finally {
+        if ($lock !== false) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
     }
     return true;
 }
@@ -176,7 +187,7 @@ function devBackendSave(string $name, array $data): void
     devBackendWrite(devBackendDir() . '/' . $name, devBackendEncode($data));
 }
 
-/** Writes <code>$bytes</code> to <code>$file</code> through a temporary file (a reader never sees half a file). */
+/** Writes <code>$bytes</code> to <code>$file</code> through a temporary file (a reader never sees half a file); concurrent requests are kept apart by the lock of <code>devBackendHandle</code>. */
 function devBackendWrite(string $file, string $bytes): void
 {
     $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
@@ -221,11 +232,30 @@ function devBackendNewDesign(array &$state, string $name, ?int $ping = null): in
     return $id;
 }
 
-/** Returns <code>$name</code> if it can be a design's name (1 to 200 characters of valid UTF-8, no control character), else a 422. */
+/** The length of <code>$text</code> in UTF-16 code units, which is what the page's <code>String.length</code> counts. */
+function devBackendUnits(string $text): int
+{
+    return intdiv(strlen(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')), 2);
+}
+
+/** The longest start of <code>$text</code> of at most <code>$units</code> UTF-16 code units, cut between characters. */
+function devBackendCut(string $text, int $units): string
+{
+    $cut = '';
+    foreach (mb_str_split($text, 1, 'UTF-8') as $character) {
+        if (devBackendUnits($cut . $character) > $units) {
+            break;
+        }
+        $cut .= $character;
+    }
+    return $cut;
+}
+
+/** Returns <code>$name</code> if it can be a design's name (1 to 200 UTF-16 code units of valid UTF-8, as BackendSettings.ts counts; no control character), else a 422. */
 function devBackendName(string $name): string
 {
-    if ($name === '' || preg_match('//u', $name) !== 1 || preg_match('/[\x00-\x1f\x7f]/', $name) === 1 || mb_strlen($name, 'UTF-8') > 200) {
-        devBackendRefuse(422, 'A design name has 1 to 200 characters and no control character.');
+    if ($name === '' || preg_match('//u', $name) !== 1 || preg_match('/[\x00-\x1f\x7f]/', $name) === 1 || devBackendUnits($name) > 200) {
+        devBackendRefuse(422, 'A design name has 1 to 200 UTF-16 units (as the page counts them) and no control character.');
     }
     return $name;
 }
@@ -264,7 +294,7 @@ function devBackendStoreFile(array &$state, int $id, string $zip): int
 function devBackendSession(): ?array
 {
     $sid = $_COOKIE['devsid'] ?? '';
-    if (!is_string($sid) || preg_match('/^[0-9a-f]{32}$/', $sid) !== 1) {
+    if (!is_string($sid) || preg_match('/^[0-9a-f]{32}\z/', $sid) !== 1) {
         return null;
     }
     $session = devBackendLoad('sessions.json', [])[$sid] ?? null;
@@ -322,7 +352,7 @@ function devBackendReader(): array
 function devBackendBody(int $cap): string
 {
     $length = $_SERVER['CONTENT_LENGTH'] ?? '0';
-    if (!is_string($length) || preg_match('/^[0-9]{1,15}$/', $length) !== 1) {
+    if (!is_string($length) || preg_match('/^[0-9]{1,15}\z/', $length) !== 1) {
         devBackendRefuse(400, 'The request has no valid Content-Length.');
     }
     if ((int) $length > $cap) {
@@ -509,27 +539,24 @@ function devBackendKind(string $bytes): string
         return 'zip';
     }
     if (strncmp($bytes, 'MM', 2) === 0) {
-        // the 3DS main chunk: id 0x4D4D and its length (a 32-bit little-endian number, at most the file's)
+        // the 3DS main chunk: id 0x4D4D and its length (a 32-bit little-endian number, at most the file's). Stricter than the client's kindOf (it takes any 'MM' start):
+        // a broken 3DS is refused either way
         $chunk = strlen($bytes) >= 6 ? unpack('V', $bytes, 2)[1] : 0;
         if ($chunk < 6 || $chunk > strlen($bytes)) {
             devBackendRefuse(422, 'The 3DS chunk header is wrong.');
         }
         return '3ds';
     }
-    if (strncmp($bytes, 'GIF8', 4) === 0 || strncmp($bytes, 'BM', 2) === 0 || strncmp($bytes, 'RIFF', 4) === 0 || $bytes === '' || str_contains($bytes, "\0")
-        || preg_match('//u', $bytes) !== 1) {
+    // The text kinds are judged exactly as the client's kindOf does (BackendHomeRecorder.ts:536-569), so the name it sends is the name computed here: GIF, BMP and RIFF
+    // and an empty body or a NUL anywhere are refused; then the first 4096 bytes (as Latin-1 characters) decide DAE, MTL or, by default, OBJ. No UTF-8 or vertex line is required.
+    if (strncmp($bytes, 'GIF8', 4) === 0 || strncmp($bytes, 'BM', 2) === 0 || strncmp($bytes, 'RIFF', 4) === 0 || $bytes === '' || str_contains($bytes, "\0")) {
         devBackendRefuse(422, 'The content is not a PNG, a JPEG, a zip, a 3DS file or the text of an OBJ, MTL or DAE file.');
     }
-    if (str_contains($bytes, '<COLLADA')) {
+    $head = substr($bytes, 0, 4096);
+    if (str_contains($head, '<COLLADA')) {
         return 'dae';
     }
-    if (preg_match('/^\s*newmtl\b/m', $bytes) === 1) {
-        return 'mtl';
-    }
-    if (preg_match('/^\s*v\s/m', $bytes) !== 1) {
-        devBackendRefuse(422, 'The text is not an OBJ, MTL or DAE file.');
-    }
-    return 'obj';
+    return preg_match('/^[\s\xA0]*newmtl\b/m', $head) === 1 ? 'mtl' : 'obj';
 }
 
 function devBackendStoreResource(): never
@@ -582,7 +609,7 @@ function devBackendRoute(string $method, string $path, string $policy): void
         }
         devBackendCreate();
     }
-    if (preg_match('#^/designs/([1-9][0-9]{0,8})/(file|promote|lock|lock/release)$#', $path, $match) === 1) {
+    if (preg_match('#^/designs/([1-9][0-9]{0,8})/(file|promote|lock|lock/release)\z#', $path, $match) === 1) {
         $id = (int) $match[1];
         switch ($match[2]) {
             case 'file':
@@ -606,7 +633,7 @@ function devBackendRoute(string $method, string $path, string $policy): void
         devBackendMethods($method, ['POST']);
         devBackendStoreResource();
     }
-    if (preg_match('#^/resources/([^/]+)$#', $path, $match) === 1) {
+    if (preg_match('#^/resources/([^/]+)\z#', $path, $match) === 1) {
         devBackendMethods($method, ['GET', 'HEAD']);
         devBackendServeResource($method, $match[1]);
     }
@@ -640,7 +667,7 @@ function devBackendLoginRoute(): void
     }
     $return = $_GET['return'] ?? '/designs';
     // Only a path of this origin: one slash, then not a second slash or a backslash (those start a URL of another host), no control character
-    if (!is_string($return) || strlen($return) > 300 || preg_match('#^/(?![/\\\\])[^\x00-\x1f\x7f\\\\]*$#', $return) !== 1) {
+    if (!is_string($return) || strlen($return) > 300 || preg_match('#^/(?![/\\\\])[^\x00-\x1f\x7f\\\\]*\z#', $return) !== 1) {
         $return = '/designs';
     }
     devBackendLogin($user);
@@ -699,7 +726,7 @@ function devBackendReport(): void
 function devBackendEditor(string $policy): void
 {
     $design = $_GET['design'] ?? '';
-    if (!is_string($design) || preg_match('/^[1-9][0-9]{0,8}$/', $design) !== 1) {
+    if (!is_string($design) || preg_match('/^[1-9][0-9]{0,8}\z/', $design) !== 1) {
         devBackendJson(404, ['message' => 'No such design.']);
     }
     $id = (int) $design;
@@ -707,7 +734,7 @@ function devBackendEditor(string $policy): void
     $record = devBackendDesign($state, $id);
     $ping = $_GET['ping'] ?? null;
     if ($ping !== null) {
-        if (!is_string($ping) || preg_match('/^[0-9]{1,3}$/', $ping) !== 1 || (int) $ping < 1 || (int) $ping > 600) {
+        if (!is_string($ping) || preg_match('/^[0-9]{1,3}\z/', $ping) !== 1 || (int) $ping < 1 || (int) $ping > 600) {
             devBackendJson(400, ['message' => 'ping is a whole number of seconds from 1 to 600.']);
         }
         $state['designs'][$id]['ping'] = (int) $ping;
@@ -793,7 +820,7 @@ function devBackendReadFile(int $id): void
     $version = $_GET['version'] ?? null;
     if ($version === null) {
         $file = $design['current'];
-    } elseif (is_string($version) && preg_match('/^[1-9][0-9]{0,8}$/', $version) === 1 && (int) $version < (int) $design['next']) {
+    } elseif (is_string($version) && preg_match('/^[1-9][0-9]{0,8}\z/', $version) === 1 && (int) $version < (int) $design['next']) {
         $file = (int) $version;
     } else {
         $file = null;
@@ -816,7 +843,7 @@ function devBackendSaveFile(int $id): void
         devBackendJson(409, ['error' => 'lock', 'current' => $current, 'holder' => $lock['user'], 'since' => devBackendIso((int) $lock['since'])]);
     }
     $started = $_SERVER['HTTP_X_STARTED_FROM'] ?? '';
-    if (!is_string($started) || preg_match('/^(none|[1-9][0-9]{0,8})$/', $started) !== 1) {
+    if (!is_string($started) || preg_match('/^(none|[1-9][0-9]{0,8})\z/', $started) !== 1) {
         devBackendRefuse(422, 'X-Started-From is a file id or none.');
     }
     if (($started === 'none' ? null : (int) $started) !== $current) {
@@ -840,7 +867,7 @@ function devBackendPromote(int $id): void
     }
     $bytes = devBackendBody(DEV_BACKEND_MAX_REQUEST);
     devBackendCheckHome((string) devBackendZip($bytes, 'home'));
-    $name = mb_substr('Copy of ' . $design['name'], 0, 200, 'UTF-8');
+    $name = devBackendCut('Copy of ' . $design['name'], 200);
     $new = devBackendNewDesign($state, $name);
     devBackendStoreFile($state, $new, $bytes);
     devBackendSave('designs.json', $state);
@@ -862,7 +889,7 @@ function devBackendTakeLock(int $id): void
     devBackendSave('designs.json', $state);
     // The page says which file it holds in X-Started-From, when it does: a newer stored file is then told to it
     $started = $_SERVER['HTTP_X_STARTED_FROM'] ?? '';
-    $newer = is_string($started) && preg_match('/^[1-9][0-9]{0,8}$/', $started) === 1 && $design['current'] !== null && $design['current'] > (int) $started
+    $newer = is_string($started) && preg_match('/^[1-9][0-9]{0,8}\z/', $started) === 1 && $design['current'] !== null && $design['current'] > (int) $started
         ? $design['current'] : null;
     devBackendJson(200, ['expires' => devBackendIso($expires), 'newerFile' => $newer]);
 }

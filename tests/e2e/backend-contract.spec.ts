@@ -1,14 +1,25 @@
 // The localhost mock of the backend contract (bin/lib/dev-backend.php, P6-T6-*): what it answers to the requests the editor's client sends
 // (BackendSession, BackendHomeRecorder, RecordedUserPreferences) and what it refuses. Requests only, no page: the contract's client side is
 // tested by its unit suites, and Task 7 points the page at this mock.
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
+import { crc32 } from 'node:zlib';
 import { expect, test, type APIRequestContext, type APIResponse, type Playwright } from '@playwright/test';
 import { DEV_PORT } from './support/constants';
 import { makeZip } from './support/zip';
 
 const BASE = `http://127.0.0.1:${DEV_PORT}`;
 const CONFIG = /<script type="application\/json" id="editor-config">([\s\S]*?)<\/script>/;
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const BASE_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+function textChunk(value: string): Buffer {
+  const body = Buffer.concat([Buffer.from('tEXt'), Buffer.from(`k\0${value}`)]);
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(body.length - 4);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+}
+/** A PNG no other test (or earlier run of this server) has stored: the base image with a random tEXt chunk before IEND. */
+const PNG = Buffer.concat([BASE_PNG.subarray(0, BASE_PNG.length - 12), textChunk(randomBytes(8).toString('hex')), BASE_PNG.subarray(BASE_PNG.length - 12)]);
 const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('JFIF test bytes')]);
 const OBJ = Buffer.from('# a cube\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
 const SHA = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
@@ -260,13 +271,12 @@ test('a resource that is not what it claims is 422', async ({ request }) => {
     ['a PNG named .jpg', PNG, `${SHA(PNG)}.jpg`],
     ['a PNG named by another hash', PNG, `${SHA(JPEG)}.png`],
     ['a name that is no hash', PNG, 'evil.php'],
-    ['PHP text', Buffer.from('<?php system($_GET["c"]); ?>'), `${SHA(Buffer.from('<?php system($_GET["c"]); ?>'))}.obj`],
     ['PHP bytes with a PNG name', Buffer.from('<?php echo 1;'), `${SHA(Buffer.from('<?php echo 1;'))}.png`],
     ['text with a NUL', Buffer.from('v 0 0 0\0\n'), null],
     ['an empty body', Buffer.alloc(0), null],
     ['a GIF', Buffer.from('GIF89a\x01\x00\x01\x00'), null],
     ['a 3DS with a bad chunk length', Buffer.concat([Buffer.from('MM'), Buffer.from([255, 255, 0, 0])]), null],
-    ['HTML', Buffer.from('<html><script>alert(1)</script></html>'), null],
+    ['PHP text named .php', Buffer.from('<?php system($_GET["c"]); ?>'), `${SHA(Buffer.from('<?php system($_GET["c"]); ?>'))}.php`],
     ['a zip holding a script', makeZip([{ name: 'a.obj', data: OBJ }, { name: 'shell.php', data: Buffer.from('<?php') }]), null],
     ['a zip with a fake PNG texture', makeZip([{ name: 'a.obj', data: OBJ }, { name: 't.png', data: Buffer.from('not a png') }]), null],
     ['bytes that are not a zip', Buffer.from('PK\x03\x04 truncated'), null],
@@ -387,7 +397,7 @@ test('preferences round-trip', async ({ request, playwright }) => {
   expect(await (await request.get('/preferences')).text()).toBe(document);
 });
 
-test('any .php path is 404, and the mock\'s data is never served', async ({ request }) => {
+test('any .php path is 404 (except the three upstream scripts until Task 7), and the mock\'s data is never served', async ({ request }) => {
   const { csrf } = await settingsOf(request, 1);
   const name = `${SHA(PNG)}.png`;
   await upload(request, csrf, PNG, name, 'image/png');
@@ -397,6 +407,10 @@ test('any .php path is 404, and the mock\'s data is never served', async ({ requ
     expect(await response.text(), path).not.toMatch(/<\?php/);
     expect((await request.post(path, { data: '<?php echo 1;' })).status(), `POST ${path}`).toBe(404);
   }
+  // The exception: dev/'s three upstream scripts are still the page's backend. Task 7 deletes them, and these lines with them.
+  expect((await request.get('/writeData.php')).status()).toBe(405);
+  expect((await request.get('/deleteHome.php')).status()).toBe(405);
+  expect((await request.get('/listHomes.php')).status()).toBe(200);
   for (const path of [
     '/data/designs.json', '/data/sessions.json', '/data/designs/1/1.sh3x', '/backend/designs.json', '/designs.json', '/sessions.json', '/preferences.json',
     '/designs/1/1.sh3x', '/designs/1', '/designs/1/', `/resources/${SHA(PNG)}`, `/resources/${SHA(PNG)}.PNG`, `/resources/${SHA(PNG)}.png/x`, '/resources/', '/resources',
@@ -477,4 +491,44 @@ test('the settings block cannot be closed by a design name holding </script>', a
   expect((await request.get('/?design=1&ping=0')).status()).toBe(400);
   expect((await request.get('/?design=abc')).status()).toBe(404);
   expect(member((await settingsOf(request, 1, '&ping=3')).backend, 'pingSeconds')).toBe(3);
+});
+
+test('the text kinds are judged as the client judges them', async ({ request }) => {
+  const { csrf } = await settingsOf(request, 1);
+  // a Latin-1 OBJ, an OBJ with no vertex line, a DAE whose COLLADA tag comes after a long prolog (past 4096 bytes: an OBJ to the client), and an MTL
+  const latin1 = Buffer.from('# caf\xe9\nv 0 0 0\n', 'latin1');
+  const noVertex = Buffer.from('# nothing but a comment\n');
+  const late = Buffer.from(`<?xml version="1.0"?><!-- ${'x'.repeat(4200)} --><COLLADA/>`);
+  const early = Buffer.from(`<?xml version="1.0"?><!-- ${'x'.repeat(100)} --><COLLADA/>`);
+  const mtl = Buffer.from(`# ${'y'.repeat(50)}\n  newmtl m\nKd 1 1 1\n`);
+  for (const [bytes, extension] of [[latin1, 'obj'], [noVertex, 'obj'], [late, 'obj'], [early, 'dae'], [mtl, 'mtl']] as [Buffer, string][]) {
+    const name = `${SHA(bytes)}.${extension}`;
+    expect(await jsonOf(await upload(request, csrf, bytes, name)), name).toEqual({ url: `resources/${name}` });
+    expect((await upload(request, csrf, bytes, `${SHA(bytes)}.${extension === 'obj' ? 'dae' : 'obj'}`)).status()).toBe(422);
+  }
+});
+
+test('a trailing newline never passes a pattern, and a name is counted in UTF-16 units', async ({ request }) => {
+  const id = await seed(request);
+  const { csrf } = await settingsOf(request, id);
+  const png = `${SHA(PNG)}.png`;
+  await upload(request, csrf, PNG, png, 'image/png');
+  const headers = { ...csrf, 'Content-Type': 'application/zip', 'X-Started-From': 'none' };
+  for (const value of [`resources/${png}&#10;`, `resources/${png}&#13;`]) {
+    expect((await request.post(`/designs/${id}/file`, { data: homeZip(homeXml(`icon="${value}"`)), headers })).status(), value).toBe(422);
+  }
+  expect((await request.get('/login?user=dev&return=%2Fa%0A', { maxRedirects: 0 })).headers()['location']).toBe('/designs');
+  expect((await request.get('/designs/1/file%0A')).status()).toBe(400);
+  // 101 emoji are 202 UTF-16 units: the page's BackendSettings refuses them, so the mock does
+  const emoji = '\u{1F3E0}'.repeat(101);
+  expect((await request.post(`/__mock/designs?name=${encodeURIComponent(emoji)}`, { data: '', headers: { 'Content-Type': 'application/zip' } })).status()).toBe(422);
+  const fits = '\u{1F3E0}'.repeat(100);
+  const ok = await seed(request, null, fits);
+  expect(text(member((await settingsOf(request, ok)).backend, 'designName'))).toBe(fits);
+  // "Save as" of a design named so keeps the copy's name inside 200 units
+  const promoted = await request.post(`/designs/${ok}/promote`, { data: homeZip(homeXml()), headers: { ...(await settingsOf(request, ok)).csrf, 'Content-Type': 'application/zip' } });
+  expect(promoted.status()).toBe(200);
+  const name = text(member((await settingsOf(request, number(member(await jsonOf(promoted), 'design')))).backend, 'designName'));
+  expect(name.length).toBeLessThanOrEqual(200);
+  expect(name.startsWith('Copy of ')).toBe(true);
 });

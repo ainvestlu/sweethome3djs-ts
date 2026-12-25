@@ -4257,13 +4257,18 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
 - **P6-T6-3, where the client's wire and the plan's contract needed a choice.** The client source wins:
   - `GET` and `HEAD` of a resource need no session (the page's `HEAD` sends no header; a content hash is no secret); every other request needs one: 401 without, 419 for a wrong token (the header, or the field `_token` for the lock's release
     and the list's form); a method the route lacks is 405 with `Allow`, checked first.
-  - `POST /resources` answers 200 `{"url": "resources/<name>"}` (the client reads only a 200). `X-Resource-Name` is optional: preferences' resource writes (`LocalURLContent.writeBlob`) send none; when it is given it must be the
-    name the mock computes from the content (kind by content: PNG and JPEG magic, a zip checked entry by entry (model files and images that are what their extension says), 3DS main chunk, text without NUL for OBJ (it needs a vertex line),
-    MTL and DAE; GIF, BMP and RIFF are refused as the client's `kindOf` does), else 422. The request's `Content-Type` is never trusted.
+  - `POST /resources` answers 200 `{"url": "resources/<name>"}` (the client reads only a 200). The mock is content-addressed: it computes the name from the content and, when `X-Resource-Name` is given, answers 422 unless it is that
+    name; without the header it stores under the computed name. The kind is judged by content, the text kinds exactly as the client's `kindOf` does (no NUL anywhere; `<COLLADA` in the first 4096 bytes is DAE, `newmtl` at the start of a line
+    there is MTL, any other text is OBJ; no UTF-8 or vertex requirement; GIF, BMP and RIFF refused); PNG and JPEG by their magic bytes, a zip entry by entry (model files, and images that are what their extension says), a 3DS by its main
+    chunk (stricter than `kindOf`: a broken 3DS is refused either way). The request's `Content-Type` is never trusted. **Binding ruling for Task 7 (owner of the change):** `RecordedUserPreferences` names a blob by a random UUID, ignores the
+    answer and reads back by that UUID name, which this mock never serves, so in backend mode the preferences' resource writes go through the recorder's hash-and-`HEAD` path and keep the answered `url`
+    (`resources/<sha256>.<ext>`) as the content URL. Until then, a preferences resource written by `writeBlob` is stored under its hash but is not readable by the name the preferences keep.
   - A saved zip holds `Home.xml` and no other entry (P6-I); every content attribute (`model`, `icon`, `planIcon`, `image` on any element, and the `value` of a `property` of type `CONTENT`, `HomeXMLExporter.ts:304-313, 413-415, 647, 1200`)
     must be `resources/<sha256>.<ext>` or `jar:resources/<sha256>.zip!/<entry>` of a stored resource. `Home.xml` is read by `XMLReader` with `LIBXML_NONET`, a DTD or an entity is refused. A design seeded by the test hook is only checked
     for safe entry names and sizes (a legacy home keeps its absolute URLs and entries), so Task 7's "opens a home saved before the conversion" can use it.
-  - A lock renewal answers `newerFile` only when the request carries `X-Started-From` (the client's lock request sends none today; the field is the contract's, and the unit-tested client reads it).
+  - A lock renewal answers `newerFile` only when the request carries `X-Started-From`. `BackendSession.renew` sends only the CSRF header today, so `newerFile` cannot fire. **Binding ruling for Task 7 (owner of the change):** the client sends
+    `X-Started-From` (the recorder's `getCurrentFile()`, or `none`) on every lock request; the mock stays as built.
+  - Design names are counted in UTF-16 units (as `BackendSettings.ts` counts them; "Copy of ..." is cut by the same count), patterns end with `\z` (no trailing newline passes), and every request holds an `flock` on `request.lock`.
   - The preferences are one JSON object of texts and numbers per user, at most 1 MiB; an empty store reads as `{}` (200), so the page logs no 404.
   - A zip entry name with a NUL cannot be tested: libzip changes it before PHP sees it, and the mock never extracts an entry.
 
