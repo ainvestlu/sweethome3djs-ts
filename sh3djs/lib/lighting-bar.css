@@ -209,6 +209,11 @@
   display: none;
 }
 
+/* While the menu is open the bar is over the backend's banner (sweethome3djs.css, z-index 150, just above the bar), which the menu, rising from the bar, would otherwise lie under (page-code wave, plan 6, Task 15) */
+.lighting-bar:has(.lighting-bar-menu:not([hidden])) {
+  z-index: 151;
+}
+
 .lighting-bar-group {
   display: flex;
   flex-wrap: wrap;

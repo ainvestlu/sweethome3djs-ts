@@ -3027,12 +3027,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   z-index: 1;
 }
 
-/* The backend's banner (BackendBanner): a line of plain text for each thing the person should know, at the bottom of the page above the views and below the dialogs */
+/* The backend's banner (BackendBanner): a line of plain text for each thing the person should know, at the bottom of the page above the views and below the dialogs.
+   It sits above the lighting bar (12 px from the bottom, 44 px high, lighting-bar.css), so that it covers none of its controls (page-code wave, plan 6, Task 15). */
 .backend-banner {
   display: none;
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  bottom: 68px;
   transform: translateX(-50%);
   z-index: 150;
   box-sizing: border-box;

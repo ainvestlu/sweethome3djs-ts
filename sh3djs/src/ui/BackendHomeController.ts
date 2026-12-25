@@ -27,6 +27,9 @@
  * (the dialogs and the file chooser are the e2e suite's).
  */
 class BackendHomeController extends HomeController {
+    /** The name, without its extension, of the file of the computer a home was opened from (<code>suggestedName</code>): a home that was not opened from one has none, and one saved since has it set to undefined. */
+    public static readonly openedFrom: WeakMap<Home, string | undefined> = new WeakMap<Home, string | undefined>();
+
     private readonly backendHome: Home;
     private readonly backendApplication: HomeApplication;
     private readonly backendRecorder: BackendHomeRecorder;
@@ -133,7 +136,7 @@ class BackendHomeController extends HomeController {
                 home.setModified(false);
                 home.setRecovered(false);
                 // saved, the home is the design: the file it was opened from no longer names its downloads
-                (home as unknown as BackendHomeController.OpenedFrom).suggestedName = undefined;
+                BackendHomeController.openedFrom.set(home, undefined);
                 if (postSaveTask !== undefined) {
                     postSaveTask();
                 }
@@ -241,8 +244,7 @@ class BackendHomeController extends HomeController {
 
     /** The name of the file this home was opened from, if it was (<code>suggestedName</code>, set by the page), else undefined. */
     private suggestedName(): string | undefined {
-        const name = (this.backendHome as unknown as BackendHomeController.OpenedFrom).suggestedName;
-        return typeof name === "string" ? name : undefined;
+        return BackendHomeController.openedFrom.get(this.backendHome);
     }
 
     /**
@@ -263,7 +265,7 @@ class BackendHomeController extends HomeController {
                     // texture of it kept in Recent textures (jar:blob:<fileURL>!/N, session-wide preferences) is used by later homes
                     home.setName(this.backendSettings.designName);
                     // the name of the file, which the downloads of this home suggest
-                    (home as unknown as BackendHomeController.OpenedFrom).suggestedName = ComputerFiles.homeNameFromFile(file.name);
+                    BackendHomeController.openedFrom.set(home, ComputerFiles.homeNameFromFile(file.name));
                     this.discard();
                     progress.close();
                     this.backendApplication.addHome(home);
@@ -409,8 +411,4 @@ namespace BackendHomeController {
         dispose(): void;
     }
 
-    /** What the page adds to a home it opened from a file of the computer: the file's name, without its extension. */
-    export interface OpenedFrom {
-        suggestedName?: unknown;
-    }
 }

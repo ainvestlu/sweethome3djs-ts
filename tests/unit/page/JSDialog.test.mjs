@@ -41,7 +41,7 @@ const runTimers = () => {
 };
 const dialogOf = (behavior = {}, template = null, title = null) => new JSDialog(preferences, title, template, behavior);
 const closeAll = () => {
-  for (const dialog of page.opened ?? []) dialog.close();
+  for (const dialog of [...JSDialog.opened]) dialog.close();
   runTimers();
 };
 

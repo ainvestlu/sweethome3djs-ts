@@ -140,4 +140,13 @@ namespace RecoveryModel {
         }
         return null;
     }
+
+    /**
+     * Returns whether the work of <code>homes</code> is kept in recovery now, when the page's visibility becomes <code>state</code> (page-code wave, plan 6, defect 869): when the
+     * page is hidden (which a closing tab does before <code>pagehide</code>, with time for an IndexedDB write that is under way to end) and at least one home has unsaved changes.
+     * A saved home writes nothing.
+     */
+    export function keepWhenHidden(state: string, homes: (Home | null)[]): boolean {
+        return state === "hidden" && homes.some((home: Home | null): boolean => home != null && home.isModified());
+    }
 }

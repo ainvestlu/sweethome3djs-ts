@@ -227,21 +227,30 @@ class BackendHomeRecorder extends HomeRecorder {
         if (remaining === 0) {
             observer.homeLoaded(home);
         }
-        for (let i = 0; i < urls.length; i++) {
-            const url = urls[i];
-            this.transport.send("HEAD", url, null, {}, (response: BackendResponse): void => {
-                if (response.status === 200) {
-                    remaining--;
-                    if (remaining === 0 && !failed) {
-                        observer.homeLoaded(home);
+        // At most CONCURRENCY questions at a time, as the writes: a design with hundreds of textures does not send hundreds of requests at once
+        let next = 0;
+        let running = 0;
+        const pump = (): void => {
+            while (running < BackendHomeRecorder.CONCURRENCY && next < urls.length) {
+                const url = urls[next++];
+                running++;
+                this.transport.send("HEAD", url, null, {}, (response: BackendResponse): void => {
+                    running--;
+                    if (response.status === 200) {
+                        remaining--;
+                        if (remaining === 0 && !failed) {
+                            observer.homeLoaded(home);
+                        }
+                    } else if (response.status === 401 || response.status === 419) {
+                        fail((): void => observer.sessionEnded());
+                    } else {
+                        fail((): void => observer.homeError(new Error("A resource of the design is missing (" + response.status + "): " + url)));
                     }
-                } else if (response.status === 401 || response.status === 419) {
-                    fail((): void => observer.sessionEnded());
-                } else {
-                    fail((): void => observer.homeError(new Error("A resource of the design is missing (" + response.status + "): " + url)));
-                }
-            });
-        }
+                    pump();
+                });
+            }
+        };
+        pump();
     }
 
     // ---- writing

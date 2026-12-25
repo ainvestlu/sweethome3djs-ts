@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 775,
-      "total": 775
+      "covered": 784,
+      "total": 784
     },
     "branches": {
-      "covered": 306,
-      "total": 308
+      "covered": 311,
+      "total": 313
     },
     "functions": {
-      "covered": 61,
-      "total": 61
+      "covered": 62,
+      "total": 62
     },
     "setAside": {
       "branches": {
@@ -9340,8 +9340,8 @@
   },
   "sh3djs/src/ui/AutoRecoveryManager.ts": {
     "lines": {
-      "covered": 544,
-      "total": 544
+      "covered": 538,
+      "total": 538
     },
     "branches": {
       "covered": 106,
@@ -9439,12 +9439,12 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 416,
-      "total": 416
+      "covered": 414,
+      "total": 414
     },
     "branches": {
-      "covered": 118,
-      "total": 118
+      "covered": 116,
+      "total": 116
     },
     "functions": {
       "covered": 45,
@@ -9938,8 +9938,8 @@
       "total": 268
     },
     "branches": {
-      "covered": 55,
-      "total": 55
+      "covered": 56,
+      "total": 56
     },
     "functions": {
       "covered": 16,
@@ -10396,16 +10396,16 @@
   },
   "sh3djs/src/ui/RecoveryModel.ts": {
     "lines": {
-      "covered": 143,
-      "total": 143
+      "covered": 152,
+      "total": 152
     },
     "branches": {
-      "covered": 39,
-      "total": 39
+      "covered": 43,
+      "total": 43
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {

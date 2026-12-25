@@ -292,6 +292,39 @@ test('a design that names a resource the backend lacks is a homeError naming it,
   assert.equal(found[0][0], 'homeLoaded');
 });
 
+// final review M3: the read side asks the backend about the stored resources at most as many at a time as the write side stores them (four)
+test('a design that names many resources asks about at most four at once, every one is still asked, and the answers tell the same: loaded once, or one error', async () => {
+  const pieces = (count) => Array.from({ length: count }, (value, i) => `<pieceOfFurniture id='p${i}' name='P${i}' icon='resources/${sha(`icon${i}`)}.png' model='resources/${HASH_B}.png' x='0' y='0' width='60' depth='60' height='60'/>`).join('');
+  const xml = `<?xml version='1.0'?><home version='7400' name='stored'>${pieces(12)}</home>`;
+  const asked = (rigged) => names(rigged.server, 'HEAD');
+  const stocked = () => {
+    const rigged = rig();
+    rigged.page.xhr.files.set(FILE, homeFile(xml));
+    rigged.server.stored.add(`${HASH_B}.png`);
+    for (let i = 0; i < 12; i++) rigged.server.stored.add(`${sha(`icon${i}`)}.png`);
+    return rigged;
+  };
+  const all = stocked();
+  const loaded = await read(all);
+  assert.deepEqual(loaded.map((told) => told[0]), ['homeLoaded'], 'told once, after the last answer');
+  assert.equal(asked(all).length, 13, 'every resource is asked, once');
+  assert.equal(new Set(asked(all)).size, 13);
+  assert.equal(all.server.mostInFlight, 4, 'four at once, never more');
+  // a missing resource among them: one error, and the others are still asked (the same questions as when all are stored)
+  const lacking = stocked();
+  lacking.server.stored.delete(`${sha('icon5')}.png`);
+  const failed = await read(lacking);
+  assert.deepEqual(failed.map((told) => told[0]), ['homeError']);
+  assert.match(failed[0][1].message, /missing \(404\)/);
+  assert.equal(asked(lacking).length, 13);
+  assert.ok(lacking.server.mostInFlight <= 4);
+  // a login that ended: told once
+  const ended = stocked();
+  ended.server.answer = (call) => (call.method === 'HEAD' && call.url.includes(sha('icon7')) ? { status: 401, contentType: '', text: '' } : undefined);
+  assert.deepEqual(await read(ended), [['sessionEnded']]);
+  assert.equal(asked(ended).length, 13);
+});
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 // writing
 

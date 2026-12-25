@@ -508,12 +508,6 @@ namespace AutoRecoveryManager {
         recovered?: (older: boolean, currentFile: number | null) => void;
     }
 
-    /** What <code>HomeRecorder</code> keeps protected and the recovery recorder reuses from the application's recorder. */
-    interface XmlSource {
-        getHomeXMLHandler(): HomeXMLHandler;
-        getHomeXMLExporter(): HomeXMLExporter;
-    }
-
     /** The recovery recorder: it stores in the object store of IndexedDB, and reads and writes a home's XML as the application's recorder does. */
     export class Recorder extends DirectHomeRecorder {
         private readonly application: Application;
@@ -531,14 +525,14 @@ namespace AutoRecoveryManager {
             this.application = application;
         }
 
-        /** Reuses the XML handler of the application recorder. */
+        /** Reuses the XML handler of the application recorder (<code>HomeRecorder</code> keeps it protected: the element access is typed, which a cast is not). */
         protected override getHomeXMLHandler(): HomeXMLHandler {
-            return (this.application.getHomeRecorder() as unknown as XmlSource).getHomeXMLHandler();
+            return this.application.getHomeRecorder()["getHomeXMLHandler"]();
         }
 
-        /** Reuses the XML exporter of the application recorder. */
+        /** Reuses the XML exporter of the application recorder (see <code>getHomeXMLHandler</code>). */
         protected override getHomeXMLExporter(): HomeXMLExporter {
-            return (this.application.getHomeRecorder() as unknown as XmlSource).getHomeXMLExporter();
+            return this.application.getHomeRecorder()["getHomeXMLExporter"]();
         }
     }
 }

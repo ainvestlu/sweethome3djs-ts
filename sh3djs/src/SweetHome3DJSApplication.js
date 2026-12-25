@@ -477,7 +477,14 @@ SweetHome3DJSApplication.prototype.createAutoRecoveryManager = function() {
         }
       };
   }
-  return new AutoRecoveryManager(this, options);
+  var manager = new AutoRecoveryManager(this, options);
+  // A tab that is closed is hidden first: the unsaved work is kept at that moment, not at the next timer (defect 869)
+  document.addEventListener("visibilitychange", function() {
+      if (RecoveryModel.keepWhenHidden(document.visibilityState, application.getHomes())) {
+        manager.keepNow(function() {});
+      }
+    });
+  return manager;
 }
 
 /**

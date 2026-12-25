@@ -82,3 +82,16 @@ test('without a backend a home is kept under its name, and two names are one hom
   assert.equal(RecoveryModel.find(['Otra.sh3x', 'Casa.sh3x'], keys, 'Casa.sh3d'), 'Casa.sh3x');
   assert.equal(RecoveryModel.find(['Casa.sh3x'], keys, null), null);
 });
+
+// defect 869: a tab that is closed is hidden first, and only a home with unsaved changes is written
+test('the work is kept when the page is hidden and a home has unsaved changes, and never for a saved home or a visible page', () => {
+  const modified = { isModified: () => true };
+  const saved = { isModified: () => false };
+  assert.equal(RecoveryModel.keepWhenHidden('hidden', [saved, modified]), true);
+  assert.equal(RecoveryModel.keepWhenHidden('hidden', [null, modified]), true);
+  assert.equal(RecoveryModel.keepWhenHidden('hidden', [saved]), false);
+  assert.equal(RecoveryModel.keepWhenHidden('hidden', [null]), false);
+  assert.equal(RecoveryModel.keepWhenHidden('hidden', []), false);
+  assert.equal(RecoveryModel.keepWhenHidden('visible', [modified]), false);
+  assert.equal(RecoveryModel.keepWhenHidden('prerender', [modified]), false);
+});

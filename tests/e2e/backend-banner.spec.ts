@@ -66,3 +66,59 @@ test('a renewal answered 401 shows the login that ended: the banner line and the
   acceptConsoleErrors(guards);
   await guards.expectClean();
 });
+
+// The read-only line stays up (it has no way to be closed while the design is held), so it must not cover the lighting bar: a reader looks, and lighting is looking (final review, I2).
+test('the read-only banner covers no control of the lighting bar, at 1280x720 and at 700x632', async ({ page, request, browser }) => {
+  const id = await seedDesign(request, null, 'Held design');
+  await openDesign(page, id);
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, locale: 'en-US', viewport: { width: 1280, height: 720 } });
+  try {
+    const reader = await context.newPage();
+    await reader.goto(`/login?user=other&return=${encodeURIComponent(designAddress(id))}`);
+    await expect(reader.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
+    await expect.poll(() => reader.evaluate(() => application.getHomes().length)).toBe(1);
+    await expect(banner(reader)).toContainText('has been editing this design since');
+    for (const size of [{ width: 1280, height: 720, at: 0.75 }, { width: 700, height: 632, at: 0.25 }]) {
+      await reader.setViewportSize(size);
+      const slider = reader.locator('.lighting-bar-time');
+      await expect(slider).toBeVisible();
+      // every point of the bar's own controls is the control, not the banner
+      const covered = await reader.evaluate(() => {
+        const bar = document.querySelector('.lighting-bar');
+        if (bar === null) return ['no bar'];
+        const rect = bar.getBoundingClientRect();
+        const found: string[] = [];
+        for (const fx of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+          const top = document.elementFromPoint(rect.left + rect.width * fx, rect.top + rect.height / 2);
+          if (top === null || !bar.contains(top)) found.push(String(fx));
+        }
+        return found;
+      });
+      expect(covered, `${size.width}x${size.height}`).toEqual([]);
+      // the settings menu, which opens upward from the bar, is not covered either
+      await reader.locator('.lighting-bar-settings').click();
+      const menuCovered = await reader.evaluate(() => {
+        const menu = document.querySelector('.lighting-bar-menu');
+        if (menu === null) return ['no menu'];
+        const rect = menu.getBoundingClientRect();
+        const found: string[] = [];
+        for (const [fx, fy] of [[0.1, 0.1], [0.9, 0.1], [0.5, 0.5], [0.1, 0.9], [0.9, 0.9]]) {
+          const top = document.elementFromPoint(rect.left + rect.width * fx, rect.top + rect.height * fy);
+          if (top === null || !menu.contains(top)) found.push(`${fx},${fy}`);
+        }
+        return found;
+      });
+      expect(menuCovered, `menu ${size.width}x${size.height}`).toEqual([]);
+      await reader.locator('.lighting-bar-settings').click();
+      // and a real click on the slider changes the time
+      await expect(reader.locator('.lighting-bar-menu').first()).toBeHidden();
+      const box = await slider.boundingBox();
+      if (box === null) throw new Error('the time slider is not shown');
+      const before = await reader.locator('.lighting-bar-time-label').textContent();
+      await reader.mouse.click(box.x + box.width * size.at, box.y + box.height / 2);
+      await expect(reader.locator('.lighting-bar-time-label')).not.toHaveText(before ?? '');
+    }
+  } finally {
+    await context.close();
+  }
+});
