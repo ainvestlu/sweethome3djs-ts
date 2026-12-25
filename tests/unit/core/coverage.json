@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 632,
-      "total": 632
+      "covered": 711,
+      "total": 711
     },
     "branches": {
-      "covered": 245,
-      "total": 247
+      "covered": 278,
+      "total": 280
     },
     "functions": {
-      "covered": 44,
-      "total": 44
+      "covered": 48,
+      "total": 48
     },
     "setAside": {
       "branches": {
@@ -32,14 +32,47 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/BackendImageEncoder.ts": {
+    "lines": {
+      "covered": 61,
+      "total": 61
+    },
+    "branches": {
+      "covered": 14,
+      "total": 14
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/BackendSession.ts": {
     "lines": {
       "covered": 257,
       "total": 257
     },
     "branches": {
-      "covered": 76,
-      "total": 76
+      "covered": 77,
+      "total": 77
     },
     "functions": {
       "covered": 16,
@@ -8350,12 +8383,12 @@
   },
   "sh3djs/src/recorder/LocalURLContent.ts": {
     "lines": {
-      "covered": 226,
-      "total": 226
+      "covered": 231,
+      "total": 231
     },
     "branches": {
-      "covered": 48,
-      "total": 48
+      "covered": 51,
+      "total": 51
     },
     "functions": {
       "covered": 17,

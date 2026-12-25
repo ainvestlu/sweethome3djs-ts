@@ -27,8 +27,8 @@ const BACKEND = {
  * the requests (method, url, headers, body) and `server.answer(call)` may return a response to replace the default one (resources are stored by their name; the file POST gives the next
  * file id, the promote POST a design 2).
  */
-function rig({ overrides = {}, configuration = {}, stubs = [] } = {}) {
-  const page = loadCore({ stubs: ['asyncXMLHttpRequest', 'crypto', 'blob', 'document', ...stubs], prepare: (context) => { context.FormData = FormData; } });
+function rig({ overrides = {}, configuration = {}, stubs = [], imageEncoder } = {}) {
+  const page = loadCore({ stubs: ['asyncXMLHttpRequest', 'crypto', 'blob', 'document', 'canvas', ...stubs], prepare: (context) => { context.FormData = FormData; } });
   page.Locales.setDefault('en');
   page.document.baseURI = `${ORIGIN}/`;
   const settings = page.BackendSettings.read({ ...BACKEND, ...overrides }, `${ORIGIN}/`);
@@ -65,7 +65,7 @@ function rig({ overrides = {}, configuration = {}, stubs = [] } = {}) {
     beacon: () => true
   };
   const session = new page.BackendSession(settings, transport, { now: () => 0, setTimeout: () => 0, clearTimeout: () => {} }, { lockLost() {}, sessionEnded() {}, newerFile() {} });
-  const recorder = new page.BackendHomeRecorder(configuration, settings, session, transport);
+  const recorder = new page.BackendHomeRecorder(configuration, settings, session, transport, imageEncoder);
   return { page, settings, server, recorder };
 }
 
@@ -364,7 +364,7 @@ test('every kind of the contract is stored with its extension: PNG, JPEG, zip, 3
     const told = await write(bad, homeOf(bad.page, [[blobOf(bad.page, bytes), blobOf(bad.page, PNG), blobOf(bad.page, PNG)]]));
     assert.equal(told.length, 1);
     assert.equal(told[0][0], 'failed');
-    assert.match(told[0][1], /^A file of the design could not be sent \(blob:/);
+    assert.match(told[0][1], /^A file of the design could not be sent \(Piece 0: blob:/);
     assert.equal(posts(bad.server, FILE).length, 0, 'the zip is not sent');
   }
 });
@@ -664,12 +664,17 @@ test('two saves in flight on one recorder, written by the worker, each get their
   const told = [];
   const observer = (label) => ({ homeSaved: (file) => told.push([label, 'saved', file]), conflict: () => told.push([label, 'conflict']), sessionEnded: () => told.push([label, 'ended']),
     refused: () => told.push([label, 'refused']), failed: (message) => told.push([label, 'failed', message]) });
-  const home = () => homeOf(page, [[blobOf(page, PNG), blobOf(page, PNG), blobOf(page, PNG)]]);
-  rigged.recorder.writeDesign(home(), observer('first'));
-  rigged.recorder.writeDesign(home(), observer('second'));
+  const home = (pieces) => homeOf(page, Array.from({ length: pieces }, () => [blobOf(page, PNG), blobOf(page, PNG), blobOf(page, PNG)]));
+  rigged.recorder.writeDesign(home(1), observer('first'));
+  rigged.recorder.writeDesign(home(2), observer('second'));
   await settle(page, 60);
   assert.deepEqual(told.map((entry) => entry.slice(0, 2).join(' ')).sort(), ['first saved', 'second saved']);
-  assert.equal(posts(server, FILE).length, 2);
+  // each post holds the zip of its own save (a reply taken by both would send the first save's zip twice)
+  const pieces = [];
+  for (const post of posts(server, FILE)) {
+    pieces.push((archiveOf(page, await bytesOfBlob(post.body)).entry('Home.xml').text().match(/<pieceOfFurniture /g) ?? []).length);
+  }
+  assert.deepEqual(pieces.sort(), [1, 2]);
   assert.equal(page.workers.created.length, 1, 'one worker, shared');
 });
 
@@ -701,7 +706,7 @@ test('a content whose URL ends with a slash is named by its whole URL when it ca
   const { page } = rigged;
   const told = await write(rigged, homeOf(page, [[page.URLContent.fromURL(`${ORIGIN}/dir/`), blobOf(page, PNG), blobOf(page, PNG)]]));
   assert.equal(told[0][0], 'failed');
-  assert.match(told[0][1], new RegExp(`\\(${ORIGIN.replace('.', '\\.')}/dir/\\)`));
+  assert.match(told[0][1], new RegExp(`\\(Piece 0: ${ORIGIN.replace('.', '\\.')}/dir/\\)`));
   page.Locales.setDefault('fr');
   const french = await write(rigged, homeOf(page, [[page.URLContent.fromURL(`${ORIGIN}/dir/`), blobOf(page, PNG), blobOf(page, PNG)]]));
   assert.match(french[0][1], /^Un fichier du projet n’a pas pu être envoyé/);
@@ -726,4 +731,210 @@ test('an answer that is JSON but not the object the contract gives is a failure:
   // an upload answered with a text
   server.answer = (call) => (call.method === 'POST' && call.url.endsWith('/resources') ? json(200, 'resources/x.png') : undefined);
   assert.equal((await write(rigged, homeOf(page, [[blobOf(page, PNG), blobOf(page, PNG), blobOf(page, PNG)]])))[0][0], 'failed');
+});
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Fix round 1
+
+const GIF = Buffer.from('GIF89a\x0a\x00\x0a\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff;', 'latin1');
+const BMP = Buffer.from([0x42, 0x4d, 0x3a, 0, 0, 0, 0, 0, 0, 0, 0x36, 0, 0, 0, 0x28, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
+const OPAQUE_JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 7, 7]);
+const ALPHA_PNG = Buffer.concat([PNG, Buffer.from([9, 9])]);
+/** An encoder that answers each image of `answers` (by its first bytes) and records what it was given. */
+const encoderOf = (answers) => {
+  const given = [];
+  const encoder = (bytes, done) => {
+    given.push(Buffer.from(bytes));
+    const answer = answers.get(Buffer.from(bytes).subarray(0, 2).toString('latin1'));
+    Promise.resolve().then(() => done(answer === undefined ? null : answer === null ? null : new (vm.runInContext('Uint8Array', rigged0.page))(answer)));
+  };
+  return { encoder, given };
+};
+let rigged0;
+
+test('an image that is not a PNG or a JPEG (GIF, BMP) is stored as the PNG or JPEG the encoder makes of it, and Home.xml names that resource; undecodable data still fails the save', async () => {
+  rigged0 = rig();
+  const answers = new Map([['GI', ALPHA_PNG], ['BM', OPAQUE_JPEG]]);
+  const { encoder, given } = encoderOf(answers);
+  const rigged = rig({ imageEncoder: encoder });
+  rigged0 = rigged;
+  const { page, server } = rigged;
+  const told = await write(rigged, homeOf(page, [[blobOf(page, GIF), blobOf(page, BMP), blobOf(page, PNG)]]));
+  assert.deepEqual(told, [['homeSaved', 12]]);
+  assert.deepEqual(given.map((bytes) => bytes.subarray(0, 2).toString('latin1')).sort(), ['BM', 'GI'], 'the GIF and the BMP, nothing else');
+  const uploaded = posts(server, `${ORIGIN}/resources`).map((call) => [call.headers['X-Resource-Name'], call.headers['Content-Type']]).sort();
+  assert.deepEqual(uploaded, [[`${sha(ALPHA_PNG)}.png`, 'image/png'], [`${sha(OPAQUE_JPEG)}.jpg`, 'image/jpeg'], [`${sha(PNG)}.png`, 'image/png']].sort());
+  const xml = archiveOf(page, await bytesOfBlob(posts(server, FILE)[0].body)).entry('Home.xml').text();
+  assert.equal(xml.includes(`icon='resources/${sha(ALPHA_PNG)}.png'`), true, xml);
+  assert.equal(xml.includes(`planIcon='resources/${sha(OPAQUE_JPEG)}.jpg'`), true, xml);
+  // an image the encoder can not decode, one it turns into something that is not an image, and data of no image kind at all
+  for (const [name, bytes, answer] of [['undecodable gif', GIF, null], ['not an image back', GIF, Buffer.from('plain text')], ['a zip back', GIF, zipOf([{ name: 'a', data: Buffer.from('x') }])], ['no signature', Buffer.from([0, 1, 2, 3]), null]]) {
+    const bad = rig({ imageEncoder: encoderOf(new Map([[bytes.subarray(0, 2).toString('latin1'), answer]])).encoder });
+    rigged0 = bad;
+    const result = await write(bad, homeOf(bad.page, [[blobOf(bad.page, bytes), blobOf(bad.page, PNG), blobOf(bad.page, PNG)]]));
+    assert.equal(result[0][0], 'failed', name);
+    assert.match(result[0][1], /^A file of the design could not be sent \(Piece 0: blob:/, name);
+    assert.equal(posts(bad.server, FILE).length, 0, name);
+  }
+});
+
+/** The page's canvas, drawn and read as the browser's, for the encoder of the page (BackendImageEncoder). */
+function encodeIn(page, source, bytes) {
+  page.URL.createObjectURL = () => source;
+  return new Promise((resolve) => {
+    page.BackendImageEncoder.encode(bytes, (encoded) => resolve(encoded));
+    settle(page, 5);
+  });
+}
+
+test('the page\'s encoder draws the image on a canvas: PNG when it has transparent pixels, JPEG when it is opaque, null when the browser can not decode it or has nothing to draw on', async (t) => {
+  const { page } = rig();
+  // the page's URL is Node's own: what this test replaces is put back
+  const originals = { create: page.URL.createObjectURL, revoke: page.URL.revokeObjectURL };
+  t.after(() => Object.assign(page.URL, { createObjectURL: originals.create, revokeObjectURL: originals.revoke }));
+  const canvas = (colour) => {
+    const c = page.document.createElement('canvas');
+    c.width = 2;
+    c.height = 2;
+    const context = c.getContext('2d');
+    context.fillStyle = colour;
+    context.fillRect(0, 0, 2, 2);
+    return c.toDataURL('image/png');
+  };
+  const text = (bytes) => (bytes === null ? null : Buffer.from(bytes).toString());
+  assert.equal(text(await encodeIn(page, canvas('rgba(255, 0, 0, 0.5)'), GIF)), 'stub image/png 2x2');
+  assert.equal(text(await encodeIn(page, canvas('rgb(255, 0, 0)'), BMP)), 'stub image/jpeg 2x2');
+  assert.equal(await encodeIn(page, 'blob:nothing-the-browser-can-draw', GIF), null);
+  const revoked = [];
+  page.URL.revokeObjectURL = (url) => revoked.push(url);
+  await encodeIn(page, 'blob:nothing', GIF);
+  assert.deepEqual(revoked, ['blob:nothing'], 'the object URL is released');
+  // no 2D context, a canvas with no blob, a blob that can not be read
+  const real = page.document.createElement;
+  const source = canvas('rgb(1, 2, 3)');
+  page.document.createElement = (tag) => {
+    const made = real.call(page.document, tag);
+    return tag === 'canvas' ? Object.assign(made, { getContext: () => null }) : made;
+  };
+  assert.equal(await encodeIn(page, source, GIF), null);
+  const withCanvas = (change) => {
+    page.document.createElement = (tag) => {
+      const made = real.call(page.document, tag);
+      if (tag === 'canvas') {
+        const toBlob = made.toBlob.bind(made);
+        made.toBlob = (callback, type, quality) => change(toBlob, callback, type, quality);
+      }
+      return made;
+    };
+  };
+  withCanvas((toBlob, callback) => callback(null));
+  assert.equal(await encodeIn(page, source, GIF), null);
+  withCanvas((toBlob, callback) => callback({ arrayBuffer: () => Promise.reject(new Error('unreadable')) }));
+  assert.equal(await encodeIn(page, source, GIF), null);
+  page.document.createElement = real;
+});
+
+test('the failure of a file of a home file names the piece and the entry (legacy.sh3x!/0), not the entry number alone', async () => {
+  const rigged = rig();
+  const { page } = rigged;
+  const legacyUrl = `${ORIGIN}/legacy.sh3x`;
+  page.xhr.files.set(legacyUrl, homeFile(HOME_PIECE('0', '0'), [{ name: '0', data: Buffer.from([0, 1, 2, 3]) }]));
+  const told = await write(rigged, homeOf(page, [[new page.HomeURLContent(`jar:${legacyUrl}!/0`), blobOf(page, PNG), blobOf(page, PNG)]]));
+  assert.match(told[0][1], /\(Piece 0: legacy\.sh3x!\/0\)/);
+});
+
+test('a content added to the home while an upload is unanswered is not in this save (and no absolute URL lands in Home.xml): it is in the next', async () => {
+  const rigged = rig();
+  const { page, server } = rigged;
+  const home = homeOf(page, [[blobOf(page, PNG), blobOf(page, PNG), blobOf(page, PNG)]]);
+  const extra = Buffer.concat([PNG, Buffer.from([42])]);
+  let added = false;
+  server.answer = (call) => {
+    if (!added && call.method === 'POST' && call.url === `${ORIGIN}/resources`) {
+      added = true;
+      home.addPieceOfFurniture(homeOf(page, [[blobOf(page, extra), blobOf(page, extra), blobOf(page, extra)]]).getFurniture()[0]);
+    }
+    return undefined;
+  };
+  assert.deepEqual(await write(rigged, home), [['homeSaved', 12]]);
+  const xml = archiveOf(page, await bytesOfBlob(posts(server, FILE)[0].body)).entry('Home.xml').text();
+  for (const forbidden of ['http', 'editor.test', 'lib/resources', 'blob:']) {
+    assert.equal(xml.includes(forbidden), false, `${forbidden} in Home.xml`);
+  }
+  assert.equal((xml.match(/<pieceOfFurniture /g) ?? []).length, 1, 'the piece added meanwhile is not in this save');
+  assert.deepEqual(await write(rigged, home), [['homeSaved', 13]]);
+  const next = archiveOf(page, await bytesOfBlob(posts(server, FILE)[1].body)).entry('Home.xml').text();
+  assert.equal((next.match(/<pieceOfFurniture /g) ?? []).length, 2);
+  assert.equal(next.includes(`resources/${sha(extra)}.png`), true, next);
+  assert.equal(next.includes('blob:'), false);
+});
+
+test('a name two uploads of one save share is not remembered when the upload that sent it failed: the next save asks again', async () => {
+  const rigged = rig();
+  const { page, server } = rigged;
+  // two contents (two URLs, two keys) with the same bytes: one name, claimed by the first upload
+  const first = blobOf(page, PNG);
+  const second = blobOf(page, PNG);
+  server.answer = (call) => (call.method === 'POST' && call.url === `${ORIGIN}/resources` ? html(500) : undefined);
+  assert.equal((await write(rigged, homeOf(page, [[first, second, second]])))[0][0], 'failed');
+  server.answer = () => undefined;
+  // the next save uses the second content alone: its name must not have been taken as stored
+  assert.deepEqual(await write(rigged, homeOf(page, [[second, second, second]])), [['homeSaved', 12]]);
+  assert.equal(posts(server, `${ORIGIN}/resources`).length, 2, 'the failed POST, then the one of the next save');
+  assert.deepEqual(names(server, 'HEAD'), [`${sha(PNG)}.png`, `${sha(PNG)}.png`]);
+  assert.equal(server.stored.has(`${sha(PNG)}.png`), true);
+});
+
+test('a save aborted while its zip is posted still moves the file the next save starts from: no 409 stale against its own file', async () => {
+  const rigged = rig();
+  const { page, server, recorder } = rigged;
+  server.hold = true;
+  const operation = recorder.writeDesign(homeOf(page, []), { homeSaved() { throw new Error('told'); }, conflict() {}, sessionEnded() {}, refused() {}, failed() {} });
+  await settle(page);
+  operation.abort();
+  server.held();
+  await settle(page);
+  assert.equal(recorder.getCurrentFile(), 12);
+  server.hold = false;
+  assert.deepEqual(await write(rigged, homeOf(page, [])), [['homeSaved', 13]]);
+  assert.equal(posts(server, FILE)[1].headers['X-Started-From'], '12');
+  // an aborted save the backend refused changes nothing
+  server.hold = true;
+  const refused = recorder.writeDesign(homeOf(page, []), { homeSaved() {}, conflict() { throw new Error('told'); }, sessionEnded() {}, refused() {}, failed() {} });
+  await settle(page);
+  refused.abort();
+  server.answer = (call) => (call.url === FILE ? json(409, { error: 'stale', current: 40 }) : undefined);
+  server.held = null;
+  server.hold = false;
+  assert.equal(recorder.getCurrentFile(), 13);
+});
+
+test('the zip of a directory of a home file has the same bytes in every session: it is stored once, whatever the day', async () => {
+  const hashes = [];
+  for (const time of [Date.UTC(2026, 0, 5, 10), Date.UTC(2026, 11, 25, 22)]) {
+    const rigged = rig();
+    const { page, server } = rigged;
+    const legacyUrl = `${ORIGIN}/legacy.sh3x`;
+    page.xhr.files.set(legacyUrl, homeFile(HOME_PIECE('0', '0'), [{ name: '1/model.obj', data: Buffer.from('v 1 1 1\n') }]));
+    vm.runInContext(`globalThis.Date = class extends Date { constructor(...args) { super(...(args.length === 0 ? [${time}] : args)); } static now() { return ${time}; } };`, page);
+    assert.deepEqual(await write(rigged, homeOf(page, [[new page.HomeURLContent(`jar:${legacyUrl}!/1/model.obj`), blobOf(page, PNG), blobOf(page, PNG)]])), [['homeSaved', 12]]);
+    hashes.push(posts(server, `${ORIGIN}/resources`).map((call) => call.headers['X-Resource-Name']).filter((name) => name.endsWith('.zip')));
+  }
+  assert.equal(hashes[0].length, 1);
+  assert.deepEqual(hashes[0], hashes[1]);
+});
+
+test('the failure names a piece of a group by its own name, and only the path for a piece with no name', async () => {
+  const rigged = rig();
+  const { page } = rigged;
+  const bad = (name) => page.URLContent.fromURL(`${ORIGIN}/${name}/model.obj`);
+  const home = homeOf(page, [[bad('grouped'), blobOf(page, PNG), blobOf(page, PNG)]]);
+  const grouped = home.getFurniture()[0];
+  home.deletePieceOfFurniture(grouped);
+  home.addPieceOfFurniture(new page.HomeFurnitureGroup(pageArray(page, [grouped]), 'Shelves'));
+  const told = await write(rigged, home);
+  assert.match(told[0][1], /\(Piece 0: model\.obj\)/, "a piece of a group is named by its own name");
+  const nameless = homeOf(page, [[bad('nameless'), blobOf(page, PNG), blobOf(page, PNG)]]);
+  nameless.getFurniture()[0].setName(null);
+  assert.match((await write(rigged, nameless))[0][1], /\(model\.obj\)/);
 });

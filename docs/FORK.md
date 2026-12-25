@@ -9054,3 +9054,5 @@ are left for that file's conversion.
 `docs/REFACTOR.md`): every content a saved design uses is stored once under its sha256 and `Home.xml` names it relatively (`resources/<sha256>.<ext>`, or `jar:resources/<sha256>.zip!/<entry>`), the zip holds `Home.xml` alone,
 and every write carries the CSRF header and `X-Started-From`. A design that names a content outside itself is refused when read. `RecordedUserPreferences` takes `requestHeaders`. The save worker's replies carry the request's
 id (defect 861).
+Fix round 1: a save works on a copy of the home taken at its start; GIF, BMP and WebP images are re-encoded to PNG or JPEG by `BackendImageEncoder` (a canvas, as the texture wizard) before they are hashed; a failed
+save names the piece and the entry; the name of a failed upload is never remembered; the file of an aborted save that the backend stored is still the next save's start; `RecordedUserPreferences` sends `requestHeaders` with its resource writes too.

@@ -4243,7 +4243,9 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
   `lib/resources/` (`document.baseURI`), else refused naming it.
 - **P6-T5-3, carry items 97 and 111.** 97 (defect 861): `HomeZipRequest` and `HomeZipReply` carry an `id`; a save in the worker keeps only the reply of its own request, and `abort` stops the worker only when no other save of that recorder waits for
   it (an abort after the reply no longer stops it). 111: `BackendHomeRecorder` reads a design with the content check; `DirectHomeRecorder` is deleted in Task 7. `RecordedUserPreferences` takes `requestHeaders` and sends them with every write to a
-  server; its reads and its resource writes send none (Task 7 gives it `session.headers()`).
+  server, its resource writes included (`LocalURLContent.writeBlob` takes optional request headers); its reads send none (Task 7 gives it `session.headers()`).
+  Fix round 1 of Task 5: a save works on a copy of the home taken when it starts; an image that is neither PNG nor JPEG (GIF, BMP, WebP) is re-encoded through a canvas (`BackendImageEncoder`, injected into the recorder; PNG when it has
+  transparent pixels, JPEG when opaque) and stored as that; a zip of a directory of a home file is written with a fixed date, so its sha256 is the same in every session.
 
 ### The survey (measured at 78d70cf7)
 

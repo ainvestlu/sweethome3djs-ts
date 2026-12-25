@@ -905,6 +905,20 @@ test('a modifiable piece is written as Java writes it once both uploads end: eve
   }
 });
 
+test('fix round 1: the uploads of the icon and the model of a piece (the resource writes) carry the headers of the configuration too', async () => {
+  const page = fresh();
+  const preferences = new page.RecordedUserPreferences({ ...STORAGES.localStorage(), ...FURNITURE_RESOURCES, requestHeaders: { 'X-CSRF-TOKEN': 'tok' } });
+  preferences.getFurnitureCatalog().add(new page.FurnitureCategory('Imports'), importedPiece(page, 'Box'));
+  preferences.write();
+  await settle(page);
+  await runTimers(page);
+  const uploads = page.server.posts.filter((call) => call.url.startsWith(ORIGIN + 'res/'));
+  assert.equal(uploads.length, 2);
+  for (const upload of uploads) {
+    assert.deepEqual(upload.headers, { 'X-CSRF-TOKEN': 'tok' });
+  }
+});
+
 test('review focus 5: before the icon and the model are uploaded the document holds neither key, and a reload in that time finds no half piece (FUP:1086-1089; textureImage# likewise)', async () => {
   const page = fresh();
   const preferences = furniturePreferences(page);

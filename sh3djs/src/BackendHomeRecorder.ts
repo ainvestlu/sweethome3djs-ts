@@ -25,6 +25,8 @@
 interface BackendUpload {
     readonly key: string;
     readonly content: URLContent;
+    /** What tells the user which file it is (the piece that uses it, and where it is). */
+    readonly label: string;
     name: string | null;
 }
 
@@ -49,12 +51,19 @@ class BackendHomeRecorder extends HomeRecorder {
     private currentFile: number | null;
     /** The name of the resource each key of an upload was stored as, kept for the life of the recorder (the same content is not read and hashed again by the next save). */
     private readonly storedNames: Map<string, string> = new Map<string, string>();
+    /** What turns the bytes of an image the contract has no kind for (GIF, BMP, WebP...) into PNG or JPEG bytes. */
+    private readonly imageEncoder: BackendHomeRecorder.ImageEncoder;
 
-    public constructor(configuration: HomeRecorderConfiguration, settings: BackendSettings, session: BackendSession, transport: BackendTransport) {
+    /**
+     * @param imageEncoder re-encodes an image that is not a PNG or a JPEG (the browser's, <code>BackendImageEncoder.encode</code>, when omitted); injected so that this file holds no DOM
+     */
+    public constructor(configuration: HomeRecorderConfiguration, settings: BackendSettings, session: BackendSession, transport: BackendTransport,
+                       imageEncoder?: BackendHomeRecorder.ImageEncoder) {
         super(configuration);
         this.settings = settings;
         this.session = session;
         this.transport = transport;
+        this.imageEncoder = imageEncoder === undefined ? BackendImageEncoder.encode : imageEncoder;
         this.currentFile = settings.currentFile;
     }
 
@@ -103,8 +112,13 @@ class BackendHomeRecorder extends HomeRecorder {
                 if (file == null) {
                     observer.failed(this.text((texts: BackendTexts.Texts): string => texts.saveFailed, {status: "200"}));
                 } else {
-                    this.currentFile = file;
                     observer.homeSaved(file);
+                }
+            }, (json: unknown): void => {
+                // The file the backend stored is the next save's start, even when this save was aborted meanwhile (the next one would be a stale 409 against its own file)
+                const file = BackendHomeRecorder.positiveIntegerOf(json, "file");
+                if (file != null) {
+                    this.currentFile = file;
                 }
             });
     }
@@ -192,14 +206,16 @@ class BackendHomeRecorder extends HomeRecorder {
     // ---- writing
 
     /**
-     * Stores the contents of <code>home</code>, then posts the zip of the home to <code>url</code> and tells <code>answered</code> the JSON of a 200;
-     * every other end is told to <code>observer</code>.
+     * Stores the contents of a copy of <code>home</code> taken now (a content added meanwhile is in the next save, never named by its absolute URL), then posts the
+     * zip of that copy to <code>url</code> and tells <code>answered</code> the JSON of a 200 (unless the save was aborted); <code>recorded</code>, when given, is told
+     * that JSON even then. Every other end is told to <code>observer</code>.
      */
     private send(home: Home, url: string, startHeaders: Record<string, string>, observer: BackendHomeRecorder.Failures,
-                 answered: (json: unknown) => void): AbortableOperation {
+                 answered: (json: unknown) => void, recorded?: (json: unknown) => void): AbortableOperation {
         const state = {aborted: false};
-        this.store(home, observer, state, (names: Record<string, string>): void => {
-            this.writeHomeToZip(home, this.settings.designName, [], names, "blob", {
+        const snapshot = home.clone();
+        this.store(snapshot, observer, state, (names: Record<string, string>): void => {
+            this.writeHomeToZip(snapshot, this.settings.designName, [], names, "blob", {
                 homeSaved: (savedHome: Home, data: HomeZipData): void => {
                     const headers = this.session.headers();
                     for (const name of Object.keys(startHeaders)) {
@@ -207,8 +223,11 @@ class BackendHomeRecorder extends HomeRecorder {
                     }
                     headers["Content-Type"] = "application/zip";
                     this.transport.send("POST", url, data as Blob, headers, (response: BackendResponse): void => {
+                        const outcome = BackendSession.classify(response);
+                        if (outcome.kind === "ok" && recorded !== undefined) {
+                            recorded(outcome.json);
+                        }
                         if (!state.aborted) {
-                            const outcome = BackendSession.classify(response);
                             if (outcome.kind === "ok") {
                                 answered(outcome.json);
                             } else {
@@ -316,6 +335,8 @@ class BackendHomeRecorder extends HomeRecorder {
     private store(home: Home, observer: BackendHomeRecorder.Failures, state: {aborted: boolean}, stored: (names: Record<string, string>) => void): void {
         const contents: URLContent[] = [];
         this.searchContents(home, [], contents);
+        const pieceNames = new Map<string, string>();
+        BackendHomeRecorder.pieceNamesOf(home.getFurniture(), pieceNames);
         const names = Object.create(null) as Record<string, string>;
         const uploads: BackendUpload[] = [];
         const byKey = new Map<string, BackendUpload>();
@@ -330,7 +351,7 @@ class BackendHomeRecorder extends HomeRecorder {
                 let upload = byKey.get(parts.key);
                 if (upload === undefined) {
                     const known = this.storedNames.get(parts.key);
-                    upload = {key: parts.key, content: content, name: known === undefined ? null : known};
+                    upload = {key: parts.key, content: content, label: BackendHomeRecorder.labelOf(content, pieceNames), name: known === undefined ? null : known};
                     byKey.set(parts.key, upload);
                     uploads.push(upload);
                 }
@@ -362,6 +383,10 @@ class BackendHomeRecorder extends HomeRecorder {
             }
             if (running === 0 && next >= uploads.length && !failed && !state.aborted && !finished) {
                 finished = true;
+                // Only a save that stored everything gives the names to the next saves: a name another upload of this save shares may be one whose POST failed
+                for (let i = 0; i < uploads.length; i++) {
+                    this.storedNames.set(uploads[i].key, String(uploads[i].name));
+                }
                 for (let i = 0; i < users.length; i++) {
                     const user = users[i];
                     const file = this.settings.resourcePrefix + user.upload.name;
@@ -379,53 +404,72 @@ class BackendHomeRecorder extends HomeRecorder {
      */
     private storeUpload(upload: BackendUpload, claimed: string[], stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures, done: () => void): void {
         const failed = (): void => stop((): void => observer.failed(this.text((texts: BackendTexts.Texts): string => texts.uploadFailed,
-            {name: BackendHomeRecorder.nameOf(upload.content)})));
-        this.bytesOf(upload, (bytes: Uint8Array): void => {
-            const kind = BackendHomeRecorder.kindOf(bytes);
-            const cryptoApi: Crypto | undefined = window.crypto;
-            const subtle = cryptoApi == null ? undefined : cryptoApi.subtle;
-            if (kind == null || subtle == null) {
-                failed();
-                return;
-            }
-            subtle.digest("SHA-256", bytes).then((hash: ArrayBuffer): void => {
-                const name = BackendHomeRecorder.hexOf(new Uint8Array(hash)) + "." + kind.extension;
-                const stored = (): void => {
-                    upload.name = name;
-                    this.storedNames.set(upload.key, name);
-                    done();
-                };
-                if (claimed.indexOf(name) >= 0) {
-                    stored();
-                    return;
-                }
-                claimed.push(name);
-                this.transport.send("HEAD", this.resourceBase() + name, null, {}, (found: BackendResponse): void => {
-                    if (found.status === 200) {
-                        stored();
-                    } else if (found.status === 404) {
-                        const headers = this.session.headers();
-                        headers["Content-Type"] = kind.type;
-                        headers["X-Resource-Name"] = name;
-                        this.transport.send("POST", this.settings.urls.resources, new Blob([bytes], {type: kind.type}), headers, (answer: BackendResponse): void => {
-                            const outcome = BackendSession.classify(answer);
-                            if (outcome.kind === "ok") {
-                                if (BackendHomeRecorder.textOf(outcome.json, "url") === this.settings.resourcePrefix + name) {
-                                    stored();
-                                } else {
-                                    failed();
-                                }
-                            } else {
-                                stop((): void => this.report(outcome, observer));
-                            }
-                        });
-                    } else if (found.status === 401 || found.status === 419) {
-                        stop((): void => observer.sessionEnded());
-                    } else {
+            {name: upload.label})));
+        this.bytesOf(upload, (read: Uint8Array): void => {
+            const known = BackendHomeRecorder.kindOf(read);
+            if (known != null) {
+                this.storeBytes(upload, read, known, claimed, failed, stop, observer, done);
+            } else {
+                // An image the contract has no kind for (GIF, BMP, WebP...) is stored as the PNG or JPEG the browser draws of it; any other data can not be stored
+                this.imageEncoder(read, (encoded: Uint8Array | null): void => {
+                    const kind = encoded == null ? null : BackendHomeRecorder.kindOf(encoded);
+                    if (encoded == null || kind == null || (kind.extension !== "png" && kind.extension !== "jpg")) {
                         failed();
+                    } else {
+                        this.storeBytes(upload, encoded, kind, claimed, failed, stop, observer, done);
                     }
                 });
-            }, failed);
+            }
+        }, failed);
+    }
+
+    /**
+     * Stores <code>bytes</code> (of <code>kind</code>) for <code>upload</code> under their sha256.
+     */
+    private storeBytes(upload: BackendUpload, bytes: Uint8Array, kind: {extension: string; type: string}, claimed: string[], failed: () => void,
+                       stop: (tell: () => void) => void, observer: BackendHomeRecorder.Failures, done: () => void): void {
+        const cryptoApi: Crypto | undefined = window.crypto;
+        const subtle = cryptoApi == null ? undefined : cryptoApi.subtle;
+        if (subtle == null) {
+            failed();
+            return;
+        }
+        subtle.digest("SHA-256", bytes).then((hash: ArrayBuffer): void => {
+            const name = BackendHomeRecorder.hexOf(new Uint8Array(hash)) + "." + kind.extension;
+            const stored = (): void => {
+                upload.name = name;
+                done();
+            };
+            if (claimed.indexOf(name) >= 0) {
+                stored();
+                return;
+            }
+            claimed.push(name);
+            this.transport.send("HEAD", this.resourceBase() + name, null, {}, (found: BackendResponse): void => {
+                if (found.status === 200) {
+                    stored();
+                } else if (found.status === 404) {
+                    const headers = this.session.headers();
+                    headers["Content-Type"] = kind.type;
+                    headers["X-Resource-Name"] = name;
+                    this.transport.send("POST", this.settings.urls.resources, new Blob([bytes], {type: kind.type}), headers, (answer: BackendResponse): void => {
+                        const outcome = BackendSession.classify(answer);
+                        if (outcome.kind === "ok") {
+                            if (BackendHomeRecorder.textOf(outcome.json, "url") === this.settings.resourcePrefix + name) {
+                                stored();
+                            } else {
+                                failed();
+                            }
+                        } else {
+                            stop((): void => this.report(outcome, observer));
+                        }
+                    });
+                } else if (found.status === 401 || found.status === 419) {
+                    stop((): void => observer.sessionEnded());
+                } else {
+                    failed();
+                }
+            });
         }, failed);
     }
 
@@ -450,7 +494,7 @@ class BackendHomeRecorder extends HomeRecorder {
             const zipOut = new ZipWriter();
             const level = this.configuration.compressionLevel;
             new HomeZipWriter(level === undefined ? 1 : level).writeHomeZipEntries(zipOut, "", content, {
-                contentSaved: (): void => ready(zipOut.toBytes(new Date())),
+                contentSaved: (): void => ready(zipOut.toBytes(new Date(0))),
                 contentError: failed
             });
         } else {
@@ -499,6 +543,9 @@ class BackendHomeRecorder extends HomeRecorder {
             return {extension: "zip", type: "application/zip"};
         } else if (is(0x4D, 0x4D)) {
             return {extension: "3ds", type: "application/octet-stream"};
+        } else if (is(0x47, 0x49, 0x46, 0x38) || is(0x42, 0x4D) || is(0x52, 0x49, 0x46, 0x46)) {
+            // GIF, BMP and WebP are images the contract has no kind for: they are not read as text
+            return null;
         }
         let text = "";
         for (let i = 0; i < bytes.length; i++) {
@@ -528,12 +575,41 @@ class BackendHomeRecorder extends HomeRecorder {
     }
 
     /**
-     * Returns a short name for <code>content</code> to tell the user which file could not be sent: the end of its URL.
+     * Returns what tells the user which file <code>content</code> is: the name of the piece that uses it (from <code>pieceNames</code>, by URL) and the end of its URL,
+     * with the zip it is an entry of (<code>legacy.sh3x!/0</code>).
      */
-    private static nameOf(content: URLContent): string {
+    private static labelOf(content: URLContent, pieceNames: Map<string, string>): string {
         const url = content.getURL();
-        const name = url.substring(url.lastIndexOf("/") + 1);
-        return name.length > 0 ? name.substring(0, 100) : url.substring(0, 100);
+        const last = (path: string): string => {
+            const name = path.substring(path.lastIndexOf("/") + 1);
+            return name.length > 0 ? name : path;
+        };
+        let path = last(url);
+        if (content.isJAREntry()) {
+            path = last(content.getJAREntryURL()) + "!/" + content.getJAREntryName();
+        }
+        const piece = pieceNames.get(url);
+        return (piece === undefined ? path : piece + ": " + path).substring(0, 100);
+    }
+
+    /**
+     * Gives to <code>pieceNames</code> the name of the piece (of a group, its pieces too) for the URL of each content it uses.
+     */
+    private static pieceNamesOf(furniture: HomePieceOfFurniture[], pieceNames: Map<string, string>): void {
+        for (let i = 0; i < furniture.length; i++) {
+            const piece = furniture[i];
+            const name = piece.getName();
+            const used = [piece.getIcon(), piece.getPlanIcon(), piece.getModel()];
+            for (let j = 0; j < used.length; j++) {
+                const content = used[j];
+                if (name != null && content instanceof URLContent && !pieceNames.has(content.getURL())) {
+                    pieceNames.set(content.getURL(), name);
+                }
+            }
+            if (piece instanceof HomeFurnitureGroup) {
+                BackendHomeRecorder.pieceNamesOf(piece.getFurniture(), pieceNames);
+            }
+        }
     }
 
     private static isRecord(value: unknown): value is {[key: string]: unknown} {
@@ -565,6 +641,9 @@ class BackendHomeRecorder extends HomeRecorder {
 }
 
 namespace BackendHomeRecorder {
+    /** Turns the bytes of an image that is neither a PNG nor a JPEG into the bytes of one (PNG, or JPEG for an opaque image), or null when the browser can't decode them. */
+    export type ImageEncoder = (bytes: Uint8Array, done: (encoded: Uint8Array | null) => void) => void;
+
     /** What <code>readDesign</code> tells: the home, that the design has no file, that the login ended, or the error that stopped the reading. */
     export interface ReadObserver {
         homeLoaded(home: Home): void;

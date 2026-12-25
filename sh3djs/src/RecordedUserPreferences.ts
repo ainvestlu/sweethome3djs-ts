@@ -1233,6 +1233,6 @@ class RecordedUserPreferences extends UserPreferences {
                     }
                 }, 10000);
             }
-        });
+        }, this.requestHeaders);
     }
 }

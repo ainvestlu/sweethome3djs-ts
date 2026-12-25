@@ -204,6 +204,7 @@
     "src/core/model/HomeRecorder.ts",
     "src/DirectHomeRecorder.ts",
     "src/ComputerFiles.ts",
+    "src/BackendImageEncoder.ts",
     "src/BackendHomeRecorder.ts",
     "src/MenuMode.ts"
   ]
