@@ -27,11 +27,11 @@ export function installTemplateDom(page) {
       if (element.tagName.toLowerCase() !== tag[0]) return false;
       rest = rest.slice(tag[0].length);
     }
-    for (const part of rest.match(/\.[\w-]+|\[[\w-]+='[^']*'\]|:not\(\.[\w-]+\)/g) ?? []) {
+    for (const part of rest.match(/\.[\w-]+|\[[\w-]+(?:='[^']*')?\]|:not\(\.[\w-]+\)/g) ?? []) {
       if (part[0] === '.') { if (!tokens(element).includes(part.slice(1))) return false; }
       else if (part[0] === '[') {
-        const [, name, value] = /^\[([\w-]+)='([^']*)'\]$/.exec(part);
-        if (element.getAttribute(name) !== value) return false;
+        const [, name, value] = /^\[([\w-]+)(?:='([^']*)')?\]$/.exec(part);
+        if (value === undefined ? !element.hasAttribute(name) : element.getAttribute(name) !== value) return false;
       } else if (tokens(element).includes(part.slice(6, -1))) return false;
     }
     return true;
@@ -53,7 +53,11 @@ export function installTemplateDom(page) {
     return found;
   }
   Object.assign(ElementPrototype, {
-    querySelector(selector) { return select(this, selector)[0] ?? null; },
+    querySelector(selector) {
+      // `:scope > <compound>`: a child of this element
+      if (selector.startsWith(':scope > ')) return this.childNodes.find((child) => child.nodeType === 1 && matches(child, selector.slice(9))) ?? null;
+      return select(this, selector)[0] ?? null;
+    },
     querySelectorAll(selector) { return Object.assign(new page.NodeList(), select(this, selector)); },
     addEventListener(type, listener) { (this.listenersOf ??= new Map()).set(type, [...(this.listenersOf.get(type) ?? []), listener]); },
     removeEventListener(type, listener) { this.listenersOf?.set(type, (this.listenersOf.get(type) ?? []).filter((one) => one !== listener)); },

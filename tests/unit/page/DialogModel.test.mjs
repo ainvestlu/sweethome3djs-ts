@@ -49,3 +49,17 @@ test('the last opened dialog is on top, and closing it gives the top back to the
   // a counter of its own numbers from 0 again
   assert.equal(DialogModel.createDisplayCounter()(), 0);
 });
+
+test('a wizard step icon is painted with the two colours of the localized text: one colour twice, two as they are, a longer text keeps the default second colour, no text both defaults', () => {
+  const defaults = ['rgb(163, 168, 226)', 'rgb(80, 86, 158)'];
+  assert.deepEqual([...DialogModel.stepIconColors('red blue')], ['red', 'blue']);
+  assert.deepEqual([...DialogModel.stepIconColors('  red  ')], ['red', 'red']);
+  assert.deepEqual([...DialogModel.stepIconColors('red green blue')], ['red', defaults[1]]);
+  assert.deepEqual([...DialogModel.stepIconColors(null)], defaults);
+});
+
+test('a wizard step icon is read from the scripts folder unless it is a URL', () => {
+  assert.equal(DialogModel.stepIconUrl('resources/wizard.png', 'lib/'), 'lib/resources/wizard.png');
+  assert.equal(DialogModel.stepIconUrl('https://host/icon.png', 'lib/'), 'https://host/icon.png');
+  assert.equal(DialogModel.stepIconUrl('blob://x', 'lib/'), 'blob://x');
+});

@@ -14,6 +14,15 @@ namespace Templates {
     const ELEMENT_NODE = 1;
     const TEXT_NODE = 3;
 
+    /** Returns the <code>&lt;template&gt;</code> of the page whose id is <code>id</code>. */
+    export function named(id: string): HTMLTemplateElement {
+        const template = document.getElementById(id);
+        if (!(template instanceof HTMLTemplateElement)) {
+            throw new IllegalStateError("The page has no template " + id);
+        }
+        return template;
+    }
+
     /** Returns a copy of the content of <code>template</code> with its place holders replaced by the texts of <code>preferences</code>' language. */
     export function instantiate(template: HTMLTemplateElement, preferences: UserPreferences): DocumentFragment {
         const fragment = template.ownerDocument.importNode(template.content, true);

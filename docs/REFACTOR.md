@@ -384,7 +384,29 @@ stage 0).
 Final numbers (2026-12-03): defects 291-337 fixed (47; 16-337 with Step 1d and the io wave; `docs/FORK.md`); the whole core 1536 `any`
 (1840 at the wave's start; 0 in the model, in `io/` and in the 30 files above, 1536 in the 15 files of plans 2-4) and 3890
 `tsc --strict` errors (5113; `docs/TYPING.md`); the strict list 96 files (66 at a651d6d); items 4, 5 and 23 closed, 32 and 36 resolved
-(`## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
+(`- **P6-T9-1 (the wizard, the image question, the popup menu and the combo box in TypeScript; defect 864).** What was decided where the brief and the base differ:
+  - *Where the code lives.* `ui/JSWizardDialog.ts`, `JSImageResizingDialog.ts`, `JSPopupMenu.ts` (with `JSPopupMenu.Builder`, `Item`, `Entry`, `Options`) and `JSComboBox.ts` (with `Options`) are the DOM halves; `ui/PopupMenuModel.ts` and `ui/ComboBoxModel.ts` the logic
+    halves, `DialogModel.stepIconColors` and `stepIconUrl` the wizard's, all at 100/100/100 (`tests/unit/page/PopupMenuModel.test.mjs` and the others). `Templates.named(id)` finds a page template and refuses a missing one. Cost if wrong: none.
+  - *`nextEnabled` and the arrows.* The brief says the arrows skip separators and disabled items. In the base the menu bar's arrows stop at a disabled item (it takes the focus and does nothing: `ui-menubar-5.spec.ts`, unedited), and only the item that takes
+    the focus when a menu opens skips the disabled ones (`focusItem`: the first or last enabled item, else the first or last). So `PopupMenuModel.nextEnabled` (separators and disabled skipped, wrapping, -1 when none) serves `focusItem`, and the arrows use
+    `PopupMenuModel.wrap` (the base's `(index + step + n) % n`, so ArrowUp with nothing active still reaches the item before the last). The test "arrows skip disabled items and separators and wrap" checks both. Cost if wrong: arrows that skip disabled items would
+    contradict an inventory spec.
+  - *`subMenuSide`.* The base never flips a sub menu to the left: it puts it at its parent's right edge, else against the window's right edge (at 0 when wider than the window), which can cover its parent. `subMenuSide` names that choice (`"right"` with room, else
+    `"left"`) and `subMenuPosition` is the base's arithmetic, so no menu moves. Cost if wrong: a sub menu that flipped would be a defect with its own test.
+  - *`JSComboBox.Options`.* The base's names stay (`availableValues`, `value`, `renderCell`, `selectionChanged`, `nullable`) because the six JavaScript callers use them; the brief's `render` and `nameFunction` do not exist in the base. Values are `unknown`.
+    `window.width` (undefined: the base's clamp never applied) is not written: the panel's left is the click's, as it always was. Cost if wrong: a one-line clamp to `innerWidth`.
+  - *`addMenuItem`'s three-argument form is dropped.* In the base the parameter `itemSelectedListener` was shadowed by a `var` of the same name, so `addMenuItem(icon, label, listener)` made a label of the icon path and never worked; nothing calls it. The action and
+    the `(label, listener)` forms are kept. Cost if wrong: none (nothing used it).
+  - *The document's listeners stay in `toolkit.js`* (a click outside, Escape, Enter: the base's "global initializations", now calling the converted classes). The unit harness loads every converted class with no `window`, so a listener written at load cannot live in a
+    `ui` file; Task 10 decides where it goes when it deletes `toolkit.js`. Cost if wrong: none.
+  - *Small changes with no effect.* `JSImageResizingDialog` makes its three buttons empty in `appendButtons` (which runs inside the dialog's constructor, before the subclass knows its texts) and sets their texts after; the wizard's next button text is set with
+    `textContent` (the base's `innerText`; the texts have no line break); a separator is an object `{separator: true}` (the base compared with a shared object); `JSPopupMenu.current` is a static getter over a holder (no static field is reassigned); a wizard whose step
+    view is not a component throws `IllegalStateError` (the base threw a TypeError). The check mark of a checkable item is set with `textContent` as in the base.
+  - *Defect 864* is `JSComboBox`'s focusout listener, which named a variable that does not exist: `tests/e2e/combo-box.spec.ts`.
+  - *Carried items.* None of the open items names the converted range (the survey's items for `toolkit.js` are the HTML strings, closed here: the image question's message is built by `Dom.swingLabel`, its buttons by `Dom.element`). `head.innerHTML = ""` of the tree
+    table (Task 10's part) is untouched.
+
+## Next: carried from the viewcontroller wave` below); 1951 unit tests (1814 at the io wave's close). Item 23 changed what the model stores: a constructor or mutator given a double now
 holds its float, so a catalogue piece of size `94.4` holds `Math.fround(94.4)`.
 
 The final review's fix round (2026-12-03; its findings I1-I5 and M1-M7): defects 338 and 339 (the two controllers' `setModelRotation`,

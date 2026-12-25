@@ -117,3 +117,13 @@ test('a label with nothing in it leaves an empty text node, and what follows it 
   const div = Templates.instantiate(template, preferences).firstChild;
   assert.deepEqual([...div.childNodes].map(describe), ['', ['i', {}, ['Next']]]);
 });
+
+test('named finds the template of the page by its id, and refuses a missing id or an element that is no template', () => {
+  const template = page.document.createElement('template');
+  const div = page.document.createElement('div');
+  page.HTMLTemplateElement = Object.getPrototypeOf(template).constructor;
+  page.document.getElementById = (id) => ({ wizard: template, other: div })[id] ?? null;
+  assert.equal(Templates.named('wizard'), template);
+  assert.throws(() => Templates.named('other'), /The page has no template other/);
+  assert.throws(() => Templates.named('missing'), /The page has no template missing/);
+});

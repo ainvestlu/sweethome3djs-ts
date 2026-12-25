@@ -52,4 +52,27 @@ namespace DialogModel {
         let next = 0;
         return (): number => next++;
     }
+
+    /** The colours of the gradient that paints the icon panel of a wizard step when the localized text gives none. */
+    const DEFAULT_STEP_ICON_COLORS: [string, string] = ["rgb(163, 168, 226)", "rgb(80, 86, 158)"];
+
+    /**
+     * Returns the two colours of the gradient behind a wizard step's icon from the localized text <code>WizardPane.stepIconBackgroundColors</code> (one colour, or two separated by a
+     * space; <code>null</code> for a text that is missing): one colour is used twice, a text of more than two keeps the default second colour, and a missing text gives both defaults.
+     */
+    export function stepIconColors(text: string | null): [string, string] {
+        if (text == null) {
+            return DEFAULT_STEP_ICON_COLORS;
+        }
+        const colors = text.trim().split(" ");
+        if (colors.length === 1) {
+            return [colors[0], colors[0]];
+        }
+        return [colors[0], colors.length === 2 ? colors[1] : DEFAULT_STEP_ICON_COLORS[1]];
+    }
+
+    /** Returns the URL of a wizard step's icon: a path is read from the folder of the page's scripts, an absolute URL as it is. */
+    export function stepIconUrl(icon: string, scriptFolder: string): string {
+        return icon.indexOf("://") === -1 ? scriptFolder + icon : icon;
+    }
 }
