@@ -4246,6 +4246,26 @@ Plan: `docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md`. It makes the
   server, its resource writes included (`LocalURLContent.writeBlob` takes optional request headers); its reads send none (Task 7 gives it `session.headers()`).
   Fix round 1 of Task 5: a save works on a copy of the home taken when it starts; an image that is neither PNG nor JPEG (GIF, BMP, WebP) is re-encoded through a canvas (`BackendImageEncoder`, injected into the recorder; PNG when it has
   transparent pixels, JPEG when opaque) and stored as that; a zip of a directory of a home file is written with a fixed date, so its sha256 is the same in every session.
+- **P6-T6-1, the mock (P6-H).** `bin/lib/dev-backend.php`, called by `dev-router.php` after its host, origin and path rules, answers the contract of "The backend contract as this plan builds it" and returns false for every other path.
+  Its data is in `$RUN.backend` (`RENDER_DEV_BACKEND`, mode 700, made by `bin/dev-serve`, wiped at each start unless `--keep`), beside the docroot and not in `$RUN/data/`: `data/` is served as static files by the router
+  while the upstream save scripts need it (they go in Task 7), and nothing of the mock may be reachable as a file. Every name stored is made by the mock (an integer id, a sha256 it computes); nothing is executed, included or
+  served raw; a resource is served only by its exact `<sha256>.<ext>` name, under a fixed type with `nosniff`, `Content-Security-Policy: default-src 'none'; sandbox` and `Cross-Origin-Resource-Policy: same-origin`
+  (DAE is `text/plain`, never an XML type). Two fixed users, `dev` (may "Save as") and `other` (may not: its page has `canCreate` false and no `promote` URL); the lock lasts 60 s or three of the design's ping intervals.
+  `dev-serve` runs PHP with `post_max_size=48M`, `memory_limit=512M` and `display_errors=0`, so that the 413 is the mock's. Cost if wrong: none (dev code).
+- **P6-T6-2, what Task 7 flips.** Until Task 7 the page still speaks to the upstream scripts: a bare `GET /` is served as before (mode `server`), and `GET /?design=<id>` is the page with the settings of design `<id>` (mode `backend`,
+  which `dev/main.js` does not read yet). The router's 404 for a `.php` path applies to every path but the three upstream scripts; Task 7 deletes them and the exception. The contract's `GET /` with design 1 becomes the bare path then.
+- **P6-T6-3, where the client's wire and the plan's contract needed a choice.** The client source wins:
+  - `GET` and `HEAD` of a resource need no session (the page's `HEAD` sends no header; a content hash is no secret); every other request needs one: 401 without, 419 for a wrong token (the header, or the field `_token` for the lock's release
+    and the list's form); a method the route lacks is 405 with `Allow`, checked first.
+  - `POST /resources` answers 200 `{"url": "resources/<name>"}` (the client reads only a 200). `X-Resource-Name` is optional: preferences' resource writes (`LocalURLContent.writeBlob`) send none; when it is given it must be the
+    name the mock computes from the content (kind by content: PNG and JPEG magic, a zip checked entry by entry (model files and images that are what their extension says), 3DS main chunk, text without NUL for OBJ (it needs a vertex line),
+    MTL and DAE; GIF, BMP and RIFF are refused as the client's `kindOf` does), else 422. The request's `Content-Type` is never trusted.
+  - A saved zip holds `Home.xml` and no other entry (P6-I); every content attribute (`model`, `icon`, `planIcon`, `image` on any element, and the `value` of a `property` of type `CONTENT`, `HomeXMLExporter.ts:304-313, 413-415, 647, 1200`)
+    must be `resources/<sha256>.<ext>` or `jar:resources/<sha256>.zip!/<entry>` of a stored resource. `Home.xml` is read by `XMLReader` with `LIBXML_NONET`, a DTD or an entity is refused. A design seeded by the test hook is only checked
+    for safe entry names and sizes (a legacy home keeps its absolute URLs and entries), so Task 7's "opens a home saved before the conversion" can use it.
+  - A lock renewal answers `newerFile` only when the request carries `X-Started-From` (the client's lock request sends none today; the field is the contract's, and the unit-tested client reads it).
+  - The preferences are one JSON object of texts and numbers per user, at most 1 MiB; an empty store reads as `{}` (200), so the page logs no 404.
+  - A zip entry name with a NUL cannot be tested: libzip changes it before PHP sees it, and the mock never extracts an entry.
 
 ### The survey (measured at 78d70cf7)
 

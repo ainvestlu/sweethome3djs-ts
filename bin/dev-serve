@@ -9,9 +9,12 @@
 # symbolic link to it (never a copy: the run directories of the e2e suite are in /tmp, a RAM disk), the page registers its catalogue (bin/lib/dev-config.mjs), and
 # bin/lib/dev-router.php serves the files under that link and nothing else outside $RUN.
 #
+# The backend contract's mock (bin/lib/dev-backend.php: /designs, /resources, /preferences, /login; the editor page with a design's settings at /?design=<id>)
+# answers inside the router and keeps its data in $RUN.backend (never served). Localhost only, like the scripts: it has two fixed users and no real login.
+#
 # Usage: bin/dev-serve [--port N] [--keep] [--no-polyhaven]
 #   --port N        port (default 8295)
-#   --keep          keep $RUN/data (saved homes) from the previous run; without it $RUN is wiped first
+#   --keep          keep $RUN/data (saved homes) and $RUN.backend (the mock's designs, resources and preferences) from the previous run; without it both are wiped first
 #   --no-polyhaven  serve nothing of assets/polyhaven and do not register it (the e2e suite: a page that lists 521 more pieces fetches 521 icons; the specs that
 #                   need models route their own small catalogue)
 # Environment: RENDER_DEV_DIR = $RUN (default ${TMPDIR:-/tmp}/render-dev); its name must start with "render-dev".
@@ -85,4 +88,9 @@ REPORTS="$RUN.reports"
 rm -rf "$REPORTS"
 mkdir -m 700 "$REPORTS"
 export RENDER_DEV_REPORTS="$REPORTS"
-exec php -S "127.0.0.1:$PORT" -t "$RUN" "$ROOT/bin/lib/dev-router.php"
+# The backend mock's data (designs, resources, sessions, preferences): private, beside $RUN and never inside the docroot; --keep keeps it with data/
+BACKEND="$RUN.backend"
+if [ "$KEEP" -eq 1 ] && [ -d "$BACKEND" ] && [ ! -L "$BACKEND" ]; then chmod 700 "$BACKEND"; else rm -rf "$BACKEND"; mkdir -m 700 "$BACKEND"; fi
+export RENDER_DEV_BACKEND="$BACKEND"
+# post_max_size and memory_limit above the mock's 32 MiB request cap, so a body over the cap is the mock's 413 and not PHP's; display_errors off: a warning never lands in an answer
+exec php -d post_max_size=48M -d memory_limit=512M -d display_errors=0 -S "127.0.0.1:$PORT" -t "$RUN" "$ROOT/bin/lib/dev-router.php"

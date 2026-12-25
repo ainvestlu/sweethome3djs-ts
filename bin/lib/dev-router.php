@@ -117,6 +117,11 @@ if (count(array_intersect(explode('/', $path), ['.', '..'])) > 0) {
     echo "404 dev-serve: not found\n";
     return true;
 }
+// The mock of the backend contract (bin/lib/dev-backend.php): its paths are answered there, the others go on below
+require_once __DIR__ . '/dev-backend.php';
+if (devBackendHandle($path, $policy)) {
+    return true;
+}
 $root = realpath($_SERVER['DOCUMENT_ROOT']);
 if ($root !== false) {
     $real = realpath($root . $path);

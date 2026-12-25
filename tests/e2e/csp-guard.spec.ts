@@ -198,3 +198,21 @@ test('no spelling of the save scripts\' paths gets past the router\'s rules: the
   expect((await request.get('/deleteHome.php?home=router-victim', { headers: { 'X-Delete-Home': '1' } })).status()).toBe(200);
   expect((await request.get(`/data/${victim}`)).status()).toBe(404);
 });
+
+test('the list page runs under the policy, with no violation', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  const response = await page.goto('/designs');
+  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
+  await expect(page.getByRole('heading', { name: 'Designs' })).toBeVisible();
+  // its stylesheet is the page's own file, and no style or script is inline
+  expect(await page.evaluate(() => document.querySelectorAll('script, [style], style').length)).toBe(0);
+  expect(await page.locator('body').evaluate((body) => getComputedStyle(body).maxWidth)).not.toBe('none');
+  expect(await page.locator('a[href^="/?design="]').first().getAttribute('href')).toBe('/?design=1');
+  // the form posts its hidden token, and the page that answers is the list again with one more design
+  const before = await page.locator('ul.designs li').count();
+  await page.getByPlaceholder('Design name').fill('A design from the form');
+  await page.getByRole('button', { name: 'New design' }).click();
+  await expect(page.locator('ul.designs li')).toHaveCount(before + 1);
+  await expect(page.getByRole('link', { name: 'A design from the form' })).toBeVisible();
+  await guards.expectClean();
+});

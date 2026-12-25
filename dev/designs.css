@@ -1,0 +1,47 @@
+/* The list page of the backend mock (bin/lib/dev-backend.php, GET /designs): plain, no script, under the page's Content-Security-Policy. */
+body {
+  font-family: sans-serif;
+  margin: 2em auto;
+  max-width: 40em;
+  padding: 0 1em;
+  color: #222;
+}
+
+header h1 {
+  margin-bottom: 0.2em;
+}
+
+.user {
+  margin: 0 0 1.5em;
+  color: #666;
+}
+
+.designs {
+  padding-left: 1.2em;
+}
+
+.designs li {
+  margin: 0.3em 0;
+  overflow-wrap: anywhere;
+}
+
+.lock {
+  margin-left: 0.5em;
+  padding: 0 0.4em;
+  border-radius: 3px;
+  background: #fde9c9;
+  color: #7a4a00;
+  font-size: 0.85em;
+}
+
+.new-design {
+  margin-top: 2em;
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+
+.new-design input[type="text"] {
+  flex: 1;
+  padding: 0.3em;
+}
