@@ -12,6 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { attachGuards, EN_404_PATHS } from './support/guards';
 import { LOAD_ALL, openEditor } from './support/scene-page';
+import { makeZip } from './support/zip';
+import { BOX_OBJ } from './support/import-fixtures';
 
 const CANVASES_DIR = path.join(__dirname, 'fixtures', 'model-canvases');
 const UPDATE = process.env.RENDER_UPDATE_MODEL_CANVASES === '1';
@@ -108,5 +110,42 @@ test('the 128 px plan icon of a plain, a textured and a transparent piece draws 
   for (const { kind, piece, texture } of PIECES) {
     expectCanvas(`icon-${kind}`, await page.evaluate<string>(ICON(piece, texture)), 128);
   }
+  await guards.expectClean();
+});
+
+// Carried item 110 (defect 867): a texture image whose bytes do not decode fires `error`, never `load`; the texture loading count then never dropped, `isLoadingCompleted()` stayed false
+// and a preview's `getSnapshot` waited its full 5 s. The model here is a box whose material names the texture "bad.png", a file of garbage bytes.
+const FAILING_MATERIAL = 'mtllib box.mtl\n' + BOX_OBJ.replace('mtllib box.mtl\n', '').replace('usemtl red', 'usemtl textured');
+const FAILING_MTL = 'newmtl textured\nKd 0.8 0.8 0.8\nmap_Kd bad.png\n';
+
+test('an image that fails to decode ends the preview\'s wait', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await openEditor(page);
+  const zip = makeZip([
+    { name: 'box.obj', data: Buffer.from(FAILING_MATERIAL) },
+    { name: 'box.mtl', data: Buffer.from(FAILING_MTL) },
+    { name: 'bad.png', data: Buffer.from('these bytes are not a picture') },
+  ]);
+  const result = await page.evaluate<{ completed: boolean; waited: number }, string>(`
+    (async () => {
+      const blob = new Blob([Uint8Array.from(atob(${JSON.stringify(zip.toString('base64'))}), (c) => c.charCodeAt(0))]);
+      const content = new URLContent('jar:' + URL.createObjectURL(blob) + '!/box.obj');
+      const canvas = document.createElement('canvas');
+      canvas.style.width = '200px'; canvas.style.height = '200px';
+      document.body.appendChild(canvas);
+      const preview = new ModelPreviewComponent(canvas, false);
+      preview.setModel(content, 0, null, 100, 20, 50);
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      while (preview.previewedPiece === null || preview.previewedPiece === undefined || preview.canvas3D.getScene() === null) await frame();
+      const started = performance.now();
+      await new Promise((resolve) => preview.getSnapshot(resolve));
+      const waited = performance.now() - started;
+      const completed = preview.canvas3D.isLoadingCompleted();
+      preview.canvas3D.clear();
+      canvas.remove();
+      return { completed, waited };
+    })()`);
+  expect(result.completed).toBe(true);
+  expect(result.waited).toBeLessThan(3000);
   await guards.expectClean();
 });

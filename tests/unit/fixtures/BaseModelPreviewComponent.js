@@ -1,5 +1,8 @@
+// The JavaScript of sh3djs/src/ModelPreviewComponent.js at 78d70cf7, the base of the page-code wave's plan 6, Task 12, renamed BaseModelPreviewComponent and edited only by that rename; never edited otherwise: it is the oracle.
+// tests/unit/page/ModelPreview.test.mjs runs it beside the TypeScript class and compares what the two do (MPC:<line> cites a line of the original file, which is 3 lines further down here). Upstream's licence header follows.
+
 /*
- * ModelPreviewComponent.js
+ * BaseModelPreviewComponent.js
  *
  * Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>
  *
@@ -31,7 +34,7 @@
  * @constructor
  * @author Emmanuel Puybaret
  */
-function ModelPreviewComponent(canvasId, pitchAndScaleChangeSupported, transformationsChangeSupported) {
+function BaseModelPreviewComponent(canvasId, pitchAndScaleChangeSupported, transformationsChangeSupported) {
   if (transformationsChangeSupported === undefined) {
     transformationsChangeSupported = false;
   }
@@ -423,14 +426,14 @@ function ModelPreviewComponent(canvasId, pitchAndScaleChangeSupported, transform
 /**
  * Returns the HTML element used to view this component at screen.
  */
-ModelPreviewComponent.prototype.getHTMLElement = function() {
+BaseModelPreviewComponent.prototype.getHTMLElement = function() {
   return this.canvas3D.getHTMLElement();
 }
 
 /**
  * @private
  */
-ModelPreviewComponent.prototype.setDefaultTransform = function() {
+BaseModelPreviewComponent.prototype.setDefaultTransform = function() {
   this.viewYaw = Math.PI / 8;
   this.viewPitch = -Math.PI / 16; 
   this.viewScale = 1;
@@ -442,7 +445,7 @@ ModelPreviewComponent.prototype.setDefaultTransform = function() {
  * @return {number}
  * @protected
  */
-ModelPreviewComponent.prototype.getViewYaw = function() {
+BaseModelPreviewComponent.prototype.getViewYaw = function() {
   return this.viewYaw;
 }
 
@@ -451,7 +454,7 @@ ModelPreviewComponent.prototype.getViewYaw = function() {
  * @param {number} viewYaw
  * @protected
  */
-ModelPreviewComponent.prototype.setViewYaw = function(viewYaw) {
+BaseModelPreviewComponent.prototype.setViewYaw = function(viewYaw) {
   this.viewYaw = viewYaw;
   this.updateViewPlatformTransform();
 }
@@ -461,7 +464,7 @@ ModelPreviewComponent.prototype.setViewYaw = function(viewYaw) {
  * @return {number}
  * @protected
  */
-ModelPreviewComponent.prototype.getViewScale = function() {
+BaseModelPreviewComponent.prototype.getViewScale = function() {
   return this.viewScale;
 }
 
@@ -470,7 +473,7 @@ ModelPreviewComponent.prototype.getViewScale = function() {
  * @param {number} viewScale
  * @protected
  */
-ModelPreviewComponent.prototype.setViewScale = function(viewScale) {
+BaseModelPreviewComponent.prototype.setViewScale = function(viewScale) {
   this.viewScale = viewScale;
   this.updateViewPlatformTransform();
 }
@@ -480,7 +483,7 @@ ModelPreviewComponent.prototype.setViewScale = function(viewScale) {
  * @return {number}
  * @protected
  */
-ModelPreviewComponent.prototype.getViewPitch = function() {
+BaseModelPreviewComponent.prototype.getViewPitch = function() {
   return this.viewPitch;
 }
 
@@ -489,7 +492,7 @@ ModelPreviewComponent.prototype.getViewPitch = function() {
  * @param {number} viewPitch
  * @protected
  */
-ModelPreviewComponent.prototype.setViewPitch = function(viewPitch) {
+BaseModelPreviewComponent.prototype.setViewPitch = function(viewPitch) {
   this.viewPitch = viewPitch;
   this.updateViewPlatformTransform();
 }
@@ -497,7 +500,7 @@ ModelPreviewComponent.prototype.setViewPitch = function(viewPitch) {
 /**
  * @private
  */
-ModelPreviewComponent.prototype.updateViewPlatformTransform = function() {
+BaseModelPreviewComponent.prototype.updateViewPlatformTransform = function() {
   // Default distance used to view a 2 unit wide scene
   var nominalDistanceToCenter = 1.4 / Math.tan(Math.PI / 8);  
   var translation = mat4.create();
@@ -526,7 +529,7 @@ ModelPreviewComponent.prototype.updateViewPlatformTransform = function() {
  * @param onerror       callback called in case of error while reading the model
  * @param onprogression callback to follow the reading of the model
  */
-ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRotation,
+BaseModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRotation,
                                                     width, depth, height,
                                                     onerror, onprogression) {
   if (depth === undefined 
@@ -630,7 +633,7 @@ ModelPreviewComponent.prototype.setModel = function(model, modelFlags, modelRota
  * The color is kept for the models this component shows next.
  * @param {number|null} color  an RGB or ARGB color
  */
-ModelPreviewComponent.prototype.setModelColor = function(color) {
+BaseModelPreviewComponent.prototype.setModelColor = function(color) {
   this.modelColor = color;
   if (this.previewedPiece != null) {
     this.previewedPiece.setColor(color);
@@ -642,7 +645,7 @@ ModelPreviewComponent.prototype.setModelColor = function(color) {
  * Sets the flags (<code>PieceOfFurniture.SHOW_BACK_FACE</code> and <code>HIDE_EDGE_COLOR_MATERIAL</code>) of the previewed piece.
  * @param {number} modelFlags
  */
-ModelPreviewComponent.prototype.setModelFlags = function(modelFlags) {
+BaseModelPreviewComponent.prototype.setModelFlags = function(modelFlags) {
   if (this.modelState != null) {
     this.modelState.flags = modelFlags;
   }
@@ -659,7 +662,7 @@ ModelPreviewComponent.prototype.setModelFlags = function(modelFlags) {
  * @param {number} depth
  * @param {number} height
  */
-ModelPreviewComponent.prototype.setModelRotationAndSize = function(modelRotation, width, depth, height) {
+BaseModelPreviewComponent.prototype.setModelRotationAndSize = function(modelRotation, width, depth, height) {
   if (this.modelState != null) {
     this.modelState.rotation = modelRotation;
     this.modelState.width = width;
@@ -686,7 +689,7 @@ ModelPreviewComponent.prototype.setModelRotationAndSize = function(modelRotation
  * Chooses between a perspective view (the default) and a parallel projection.
  * @param {boolean} parallel  <code>true</code> for a parallel projection
  */
-ModelPreviewComponent.prototype.setParallelProjection = function(parallel) {
+BaseModelPreviewComponent.prototype.setParallelProjection = function(parallel) {
   this.canvas3D.setProjectionPolicy(parallel ? HTMLCanvas3D.PARALLEL_PROJECTION : HTMLCanvas3D.PERSPECTIVE_PROJECTION);
 }
 
@@ -694,7 +697,7 @@ ModelPreviewComponent.prototype.setParallelProjection = function(parallel) {
  * Returns the picture of this component as a data URL, drawn at once.
  * @return {string}
  */
-ModelPreviewComponent.prototype.getSnapshotNow = function() {
+BaseModelPreviewComponent.prototype.getSnapshotNow = function() {
   this.canvas3D.updateViewportSize();
   // A frame is asked for and drawn at once: the picture of a canvas not drawn in the same task is empty
   this.canvas3D.repaint();
@@ -706,7 +709,7 @@ ModelPreviewComponent.prototype.getSnapshotNow = function() {
  * (as the plan's picture waits).
  * @param {function(string)} observer  receives the picture as a data URL
  */
-ModelPreviewComponent.prototype.getSnapshot = function(observer) {
+BaseModelPreviewComponent.prototype.getSnapshot = function(observer) {
   var previewComponent = this;
   var start = Date.now();
   var snapshotWhenReady = function() {
@@ -723,7 +726,7 @@ ModelPreviewComponent.prototype.getSnapshot = function(observer) {
  * Returns the 3D model node displayed by this component.
  * @private
  */
-ModelPreviewComponent.prototype.getModelNode = function() {
+BaseModelPreviewComponent.prototype.getModelNode = function() {
   var modelTransformGroup = this.canvas3D.getScene().getChild(0);
   if (modelTransformGroup.getChildren().length > 0) {
     return modelTransformGroup.getChild(0);
@@ -736,7 +739,7 @@ ModelPreviewComponent.prototype.getModelNode = function() {
  * Sets the materials applied to 3D model.
  * @param {Array} materials
  */
-ModelPreviewComponent.prototype.setModelMaterials = function(materials) {
+BaseModelPreviewComponent.prototype.setModelMaterials = function(materials) {
   if (this.previewedPiece != null) {
     this.previewedPiece.setModelMaterials(materials);
     this.getModelNode().update();
@@ -747,7 +750,7 @@ ModelPreviewComponent.prototype.setModelMaterials = function(materials) {
  * Sets the transformations applied to 3D model
  * @param {Array} transformations
  */
-ModelPreviewComponent.prototype.setModelTransformations = function(transformations) {
+BaseModelPreviewComponent.prototype.setModelTransformations = function(transformations) {
   if (this.previewedPiece != null) {
     this.previewedPiece.setModelTransformations(transformations);
     this.getModelNode().update();
@@ -758,7 +761,7 @@ ModelPreviewComponent.prototype.setModelTransformations = function(transformatio
  * @param {Array} transformations
  * @ignore
  */
-ModelPreviewComponent.prototype.setPresetModelTransformations = function(transformations) {
+BaseModelPreviewComponent.prototype.setPresetModelTransformations = function(transformations) {
   if (this.previewedPiece != null) {
     var modelManager = ModelManager.getInstance();
     var oldBounds = modelManager.getBounds(this.getModelNode());
@@ -787,7 +790,7 @@ ModelPreviewComponent.prototype.setPresetModelTransformations = function(transfo
 /**
  * @ignore
  */
-ModelPreviewComponent.prototype.resetModelTransformations = function() {
+BaseModelPreviewComponent.prototype.resetModelTransformations = function() {
   this.setPresetModelTransformations(null);
 }
 
@@ -796,7 +799,7 @@ ModelPreviewComponent.prototype.resetModelTransformations = function() {
  * @param {Array} transformations
  * @private
  */
-ModelPreviewComponent.prototype.setNodeTransformations = function(node, transformations) {
+BaseModelPreviewComponent.prototype.setNodeTransformations = function(node, transformations) {
   if (node instanceof Group3D) {
     if (ModelManager.getInstance().isDeformableGroup(node)) {
       node.setTransform(mat4.create());
@@ -829,7 +832,7 @@ ModelPreviewComponent.prototype.setNodeTransformations = function(node, transfor
  * Returns the transformations applied to 3D model.
  * @return {Array}
  */
-ModelPreviewComponent.prototype.getModelTransformations = function() {
+BaseModelPreviewComponent.prototype.getModelTransformations = function() {
   if (this.previewedPiece != null) {
     return this.previewedPiece.getModelTransformations();
   } else {
@@ -841,7 +844,7 @@ ModelPreviewComponent.prototype.getModelTransformations = function() {
  * Returns the abscissa of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelX = function() {
+BaseModelPreviewComponent.prototype.getModelX = function() {
   return this.previewedPiece.getX();
 }
 
@@ -849,7 +852,7 @@ ModelPreviewComponent.prototype.getModelX = function() {
  * Returns the ordinate of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelY = function() {
+BaseModelPreviewComponent.prototype.getModelY = function() {
   return this.previewedPiece.getY();
 }
 
@@ -857,7 +860,7 @@ ModelPreviewComponent.prototype.getModelY = function() {
  * Returns the elevation of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelElevation = function() {
+BaseModelPreviewComponent.prototype.getModelElevation = function() {
   return this.previewedPiece.getElevation();
 }
 
@@ -865,7 +868,7 @@ ModelPreviewComponent.prototype.getModelElevation = function() {
  * Returns the width of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelWidth = function() {
+BaseModelPreviewComponent.prototype.getModelWidth = function() {
   return this.previewedPiece.getWidth();
 }
 
@@ -873,7 +876,7 @@ ModelPreviewComponent.prototype.getModelWidth = function() {
  * Returns the depth of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelDepth = function() {
+BaseModelPreviewComponent.prototype.getModelDepth = function() {
   return this.previewedPiece.getDepth();
 }
 
@@ -881,7 +884,7 @@ ModelPreviewComponent.prototype.getModelDepth = function() {
  * Returns the height of the 3D model.
  * @return {number}
  */
-ModelPreviewComponent.prototype.getModelHeight = function() {
+BaseModelPreviewComponent.prototype.getModelHeight = function() {
   return this.previewedPiece.getHeight();
 }
 
@@ -889,14 +892,14 @@ ModelPreviewComponent.prototype.getModelHeight = function() {
  * Returns the material of the shape last picked by the user.
  * @return {HomeMaterial}
  */
-ModelPreviewComponent.prototype.getPickedMaterial = function() {
+BaseModelPreviewComponent.prototype.getPickedMaterial = function() {
   return this.pickedMaterial;
 }
 
 /**
  * Stops rotation animation and clears buffers used by its canvas.
  */
-ModelPreviewComponent.prototype.clear = function() {
+BaseModelPreviewComponent.prototype.clear = function() {
   this.stopRotationAnimation();
   this.canvas3D.clear();
 }
@@ -905,7 +908,7 @@ ModelPreviewComponent.prototype.clear = function() {
  * Removes listeners bound to global objects and clears this component.
  * This method should be called to free resources in the browser when this component is not needed anymore.
  */
-ModelPreviewComponent.prototype.dispose = function() {
+BaseModelPreviewComponent.prototype.dispose = function() {
   // A component made without pitch and scale changes has no listener on the window
   if (this.userActionsListener !== undefined) {
     if (OperatingSystem.isInternetExplorerOrLegacyEdge()
@@ -925,7 +928,7 @@ ModelPreviewComponent.prototype.dispose = function() {
  * Starts rotation animation.
  * @param {number} [roundsPerMinute]  the rotation speed in rounds per minute, 5rpm if missing
  */
-ModelPreviewComponent.prototype.startRotationAnimation = function(roundsPerMinute) {
+BaseModelPreviewComponent.prototype.startRotationAnimation = function(roundsPerMinute) {
   this.roundsPerMinute = roundsPerMinute !== undefined ? roundsPerMinute : 5;
   if (!this.rotationAnimationStarted) {
     this.rotationAnimationStarted = true;
@@ -936,7 +939,7 @@ ModelPreviewComponent.prototype.startRotationAnimation = function(roundsPerMinut
 /**
  * @private
  */
-ModelPreviewComponent.prototype.animate = function() {
+BaseModelPreviewComponent.prototype.animate = function() {
   if (this.rotationAnimationStarted) {
     var now = Date.now();
     if (this.lastRotationAnimationTime !== undefined) {
@@ -956,7 +959,7 @@ ModelPreviewComponent.prototype.animate = function() {
 /**
  * Stops the running rotation animation.
  */
-ModelPreviewComponent.prototype.stopRotationAnimation = function() {
+BaseModelPreviewComponent.prototype.stopRotationAnimation = function() {
   delete this.lastRotationAnimationTime;
   delete this.rotationAnimationStarted;
 }

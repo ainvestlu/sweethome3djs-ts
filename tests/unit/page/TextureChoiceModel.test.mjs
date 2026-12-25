@@ -13,8 +13,6 @@ const { TextureChoiceModel, CatalogTexture, HomeTexture, URLContent } = page;
 /** A catalogue texture as the search reads it. */
 const searchable = (name, category, creator = null) => ({ getName: () => name, getCreator: () => creator, getCategory: () => (category === null ? null : { getName: () => category }) });
 const kept = (textures, search) => [...TextureChoiceModel.filterCatalogue(textures, search)];
-const home = (id, xOffset = 0) => new HomeTexture(new CatalogTexture(id, id, new URLContent(`http://x.test/${id}.png`), 20, 20, null, false), xOffset, 0, 0, 1, false, true);
-const ids = (list) => [...list].map((texture) => texture.getName());
 
 test('the catalogue filter', () => {
   const textures = [searchable('Oak', 'Wood'), searchable('Pine', 'Wood', 'Mario Rossi'), searchable('Madère', 'Bois'), searchable('Brick', 'Walls')];

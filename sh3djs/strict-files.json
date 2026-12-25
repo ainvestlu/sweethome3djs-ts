@@ -303,6 +303,8 @@
   "sh3djs/src/ui/JSTextureDialog.ts",
   "sh3djs/src/ui/JSTreeTable.ts",
   "sh3djs/src/ui/JSWizardDialog.ts",
+  "sh3djs/src/ui/ModelPreviewComponent.ts",
+  "sh3djs/src/ui/ModelPreviewModel.ts",
   "sh3djs/src/ui/PopupMenuModel.ts",
   "sh3djs/src/ui/RecoveryModel.ts",
   "sh3djs/src/ui/SpinnerModel.ts",

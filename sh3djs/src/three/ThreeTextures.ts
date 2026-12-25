@@ -200,17 +200,14 @@ class ThreeTextures {
     }
 
     private createEntry(image: Appearance3D.TextureImage): ThreeTextures.Entry {
-        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, onload: null, cutout: null};
+        const entry: ThreeTextures.Entry = {image: image, uses: [], loading: false, waiting: null, cutout: null};
         this.entries.push(entry);
         if (image.width === 0) {
             // The image is still loading (or has no source yet: ModelLoader gives the image to the appearance, then its source): its textures are uploaded once it is there
             entry.loading = true;
             this.loadingCount++;
             const onload = (): void => {
-                image.removeEventListener("load", onload);
-                entry.onload = null;
-                entry.loading = false;
-                this.loadingCount--;
+                this.stopWaiting(entry, onload, onerror);
                 for (let i = 0; i < entry.uses.length; i++) {
                     entry.uses[i].texture.needsUpdate = true;
                 }
@@ -221,18 +218,29 @@ class ThreeTextures {
                 }
                 this.repaint();
             };
-            entry.onload = onload;
+            // An image that fails to decode ends the wait too (defect 867): its textures stay empty, as those of an image that has no pixels, and nothing waits for it for ever
+            const onerror = (): void => {
+                this.stopWaiting(entry, onload, onerror);
+            };
+            entry.waiting = {onload: onload, onerror: onerror};
             image.addEventListener("load", onload);
+            image.addEventListener("error", onerror);
         }
         return entry;
     }
 
+    /** Stops waiting for the image of <code>entry</code> (it is loaded, or it failed), which was waited for with these two listeners. */
+    private stopWaiting(entry: ThreeTextures.Entry, onload: () => void, onerror: () => void): void {
+        entry.image.removeEventListener("load", onload);
+        entry.image.removeEventListener("error", onerror);
+        entry.waiting = null;
+        entry.loading = false;
+        this.loadingCount--;
+    }
+
     private forget(entry: ThreeTextures.Entry): void {
-        if (entry.onload != null) {
-            entry.image.removeEventListener("load", entry.onload);
-            entry.onload = null;
-            entry.loading = false;
-            this.loadingCount--;
+        if (entry.waiting != null) {
+            this.stopWaiting(entry, entry.waiting.onload, entry.waiting.onerror);
         }
     }
 
@@ -268,7 +276,8 @@ namespace ThreeTextures {
         image: Appearance3D.TextureImage;
         uses: Use[];
         loading: boolean;
-        onload: (() => void) | null;
+        /** The listeners of the image being waited for (<code>null</code> once it is there, or failed). */
+        waiting: {onload: () => void; onerror: () => void} | null;
         /** Whether the image is a cutout, once measured. */
         cutout: boolean | null;
     }

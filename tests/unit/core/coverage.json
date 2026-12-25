@@ -3635,8 +3635,8 @@
       "total": 341
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 37,
+      "total": 37
     },
     "functions": {
       "covered": 21,
@@ -9208,16 +9208,16 @@
   },
   "sh3djs/src/three/ThreeTextures.ts": {
     "lines": {
-      "covered": 275,
-      "total": 275
+      "covered": 284,
+      "total": 284
     },
     "branches": {
-      "covered": 88,
-      "total": 88
+      "covered": 90,
+      "total": 90
     },
     "functions": {
-      "covered": 16,
-      "total": 16
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -10031,6 +10031,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/ModelPreviewComponent.ts": {
+    "lines": {
+      "covered": 979,
+      "total": 979
+    },
+    "branches": {
+      "covered": 188,
+      "total": 189
+    },
+    "functions": {
+      "covered": 78,
+      "total": 78
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/ModelPreviewModel.ts": {
+    "lines": {
+      "covered": 266,
+      "total": 266
+    },
+    "branches": {
+      "covered": 55,
+      "total": 55
+    },
+    "functions": {
+      "covered": 20,
+      "total": 20
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/PopupMenuModel.ts": {
     "lines": {
       "covered": 162,
@@ -10466,8 +10532,8 @@
       "total": 906
     },
     "branches": {
-      "covered": 259,
-      "total": 260
+      "covered": 260,
+      "total": 261
     },
     "functions": {
       "covered": 38,

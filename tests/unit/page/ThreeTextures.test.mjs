@@ -11,13 +11,19 @@ import { loadCore } from '../support/core.mjs';
 /** A page with Three.js and the drawing's classes. */
 const page = () => loadCore({ three: true });
 
-/** An image the test controls: `width` 0 until `finish()`, with the `load` listeners it was given. */
+/** An image the test controls: `width` 0 until `finish()` (or for ever when `fail()` ends it), with the `load` and `error` listeners it was given. */
 function fakeImage({ url, src = 'data:image/png;base64,AAAA', width = 0 } = {}) {
   const image = {
-    url, src, width, height: width, listeners: [],
-    addEventListener(type, listener) { assert.equal(type, 'load'); this.listeners.push(listener); },
-    removeEventListener(type, listener) { assert.equal(type, 'load'); this.listeners = this.listeners.filter((l) => l !== listener); },
+    url, src, width, height: width, listeners: [], errorListeners: [],
+    addEventListener(type, listener) { assert.ok(type === 'load' || type === 'error', type); (type === 'load' ? this.listeners : this.errorListeners).push(listener); },
+    removeEventListener(type, listener) {
+      assert.ok(type === 'load' || type === 'error', type);
+      if (type === 'load') this.listeners = this.listeners.filter((l) => l !== listener);
+      else this.errorListeners = this.errorListeners.filter((l) => l !== listener);
+    },
     finish() { this.width = this.height = 4; for (const l of this.listeners.slice()) l(); },
+    // a decode that failed: the browser sends `error` and the image keeps no pixels
+    fail() { for (const l of this.errorListeners.slice()) l(); },
   };
   return image;
 }
@@ -199,6 +205,36 @@ test('release: a texture is disposed at its last use, the image is forgotten wit
   // the image is forgotten: acquiring it again makes a new texture
   const fresh = textures.acquire(image, undefined);
   assert.notEqual(fresh, plain);
+});
+
+test('an image that fails to decode ends the wait: loading completed, no listener left, no repaint, and a late load does nothing (defect 867; carried item 110)', () => {
+  // base: ThreeTextures waited for `load` alone (HC3D:946-954 of the drawing it replaced did too), so an `error` left isLoadingCompleted() false for ever
+  const { textures, repaints } = setup();
+  const image = fakeImage({ url: 'broken' });
+  const other = fakeImage({ url: 'slow' });
+  const t = textures.acquire(image, undefined);
+  textures.acquire(other, undefined);
+  assert.equal(textures.isLoadingCompleted(), false);
+  image.fail();
+  assert.equal(textures.isLoadingCompleted(), false, 'the other image is still loading');
+  assert.equal(image.listeners.length + image.errorListeners.length, 0);
+  other.fail();
+  assert.equal(textures.isLoadingCompleted(), true);
+  assert.equal(repaints.count, 0);
+  // the texture of the failed image is still there and still released as any: nothing is waited for twice
+  textures.release(t);
+  assert.equal(textures.isLoadingCompleted(), true);
+});
+
+test('an image that loads removes its error listener, and one that is released while loading leaves neither listener', () => {
+  const { textures } = setup();
+  const loaded = fakeImage({ url: 'a' });
+  textures.acquire(loaded, undefined);
+  loaded.finish();
+  assert.equal(loaded.errorListeners.length, 0);
+  const released = fakeImage({ url: 'b' });
+  textures.release(textures.acquire(released, undefined));
+  assert.equal(released.listeners.length + released.errorListeners.length, 0);
 });
 
 test('releasing the last texture of an image that is loading stops waiting for it: no listener left, loading completed, no repaint when it comes', () => {
