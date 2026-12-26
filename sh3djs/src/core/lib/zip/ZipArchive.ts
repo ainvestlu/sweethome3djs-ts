@@ -104,6 +104,13 @@ class ZipArchive {
         return new ZipArchive(list, indexes);
     }
 
+    /** Returns an archive that holds only the file <code>data</code>, named <code>name</code>: what a reader of archives gets of a file that is none. */
+    public static ofFile(name: string, data: Uint8Array): ZipArchive {
+        const indexes = new Map<string, number>();
+        indexes.set(name, 0);
+        return new ZipArchive([new ZipEntry(name, data, 0, Crc32.of(data), data.length, data.length, 0)], indexes);
+    }
+
     /** Returns the entry named exactly <code>name</code>, or null. */
     public entry(name: string): ZipEntry | null {
         const index = this.indexes.get(name);

@@ -45,7 +45,7 @@ abstract class ModelLoader {
     /**
      * Loads the 3D model from the given URL. This method is reentrant when run asynchronously.
      * @param url The URL of a zip file containing an entry with the extension given in constructor
-     *            that will be loaded or an URL noted as jar:url!/modelEntry where modelEntry will be loaded.
+     *            that will be loaded, the URL of the model file itself, or an URL noted as jar:url!/modelEntry where modelEntry will be loaded.
      * @param synchronous optional parameter equal to false by default
      * @param loadingModelObserver
      *            the observer containing <code>modelLoaded(model)</code>, <code>modelError(error)</code>,
@@ -117,6 +117,10 @@ abstract class ModelLoader {
                 loadingModelObserver.progression(ModelLoader.READING_MODEL, info, percentage);
             }
         };
+        if (modelEntryName == null) {
+            // The URL may be the one of a model file and no archive (a stored resources/<sha256>.obj), which Java's loaders read too (defect 870)
+            zipObserver.loneFileName = "model";
+        }
         ZIPTools.getZIP(url, synchronous, zipObserver);
     }
 

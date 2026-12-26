@@ -22,9 +22,11 @@
 
 /**
  * The observer of <code>ZIPTools.getZIP</code>: <code>zipReady</code> is called with the archive once it is read,
- * <code>zipError</code> if it can't be, <code>progression</code> while it is requested.
+ * <code>zipError</code> if it can't be, <code>progression</code> while it is requested. An observer that also reads a file which is no archive
+ * (a model stored alone) gives <code>loneFileName</code>: it gets such a file as an archive of one entry with that name.
  */
 interface ZipObserver {
+    loneFileName?: string;
     zipReady(zip: ZipArchive): void;
     zipError?(error: unknown): void;
     progression?(part: string, info: string, percentage: number): void;
@@ -44,6 +46,8 @@ namespace ZIPTools {
     export const REQUEST_TIMEOUT: number = 120000;
 
     let openedZips: Record<string, ZipArchive> = {};
+    /** The files that are no archive, each as an archive of one entry: apart from the archives, whose readers must be told that these are none. */
+    let openedLoneFiles: Record<string, ZipArchive> = {};
     const runningRequests: XMLHttpRequest[] = [];
 
     /**
@@ -65,6 +69,8 @@ namespace ZIPTools {
         const synchronous = observer !== undefined && synchronousOrObserver === true;
         if (url in openedZips) {
             zipObserver.zipReady(openedZips[url]);
+        } else if (zipObserver.loneFileName !== undefined && url in openedLoneFiles) {
+            zipObserver.zipReady(openedLoneFiles[url]);
         } else {
             const urlContent = URLContent.fromURL(url);
             if (synchronous
@@ -89,9 +95,14 @@ namespace ZIPTools {
                                         && request.response != null) {
                                     try {
                                         runningRequests.splice(runningRequests.indexOf(request), 1);
-                                        const zip = ZipArchive.read(request.response);
-                                        openedZips[url] = zip;
-                                        zipObserver.zipReady(openedZips[url]);
+                                        const data = new Uint8Array(request.response);
+                                        if (zipObserver.loneFileName !== undefined && isLoneFile(data)) {
+                                            openedLoneFiles[url] = ZipArchive.ofFile(zipObserver.loneFileName, data);
+                                            zipObserver.zipReady(openedLoneFiles[url]);
+                                        } else {
+                                            openedZips[url] = ZipArchive.read(data);
+                                            zipObserver.zipReady(openedZips[url]);
+                                        }
                                     } catch (ex) {
                                         reportError(zipObserver, ex);
                                     }
@@ -125,6 +136,13 @@ namespace ZIPTools {
     }
 
     /**
+     * Returns <code>true</code> if the data is a file that is no archive: not empty, and without the "PK" every archive starts with (a damaged archive stays one).
+     */
+    function isLoneFile(data: Uint8Array): boolean {
+        return data.length > 0 && !(data[0] === 0x50 && data[1] === 0x4B);
+    }
+
+    /**
      * Tells the observer of a failed read, if it listens to errors.
      */
     function reportError(zipObserver: ZipObserver, error: unknown): void {
@@ -138,6 +156,7 @@ namespace ZIPTools {
      */
     export function clear(): void {
         openedZips = {};
+        openedLoneFiles = {};
         // Abort running requests
         while (runningRequests.length > 0) {
             const request = runningRequests[runningRequests.length - 1];
@@ -151,6 +170,7 @@ namespace ZIPTools {
      */
     export function disposeZIP(url: string): void {
         delete openedZips[url];
+        delete openedLoneFiles[url];
     }
 
     /**
