@@ -39,7 +39,7 @@ test('the header of three.min.js holds the MIT notice, and licenses/three/LICENS
 });
 
 test('the dev page loads three.min.js before sweethome3d.min.js, and the entry names no addon', () => {
-  const scripts = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'));
+  const scripts = pageScripts(readFileSync(join(ROOT, 'page/index.html'), 'utf8'));
   assert.ok(scripts.includes('lib/three.min.js'));
   assert.ok(scripts.indexOf('lib/three.min.js') < scripts.indexOf('lib/sweethome3d.min.js'));
   assert.doesNotMatch(readFileSync(join(ROOT, 'sh3djs/src/three/three-entry.mjs'), 'utf8'), /addons/);

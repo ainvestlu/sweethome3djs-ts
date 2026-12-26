@@ -1,5 +1,5 @@
 // Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com>; moved out of index.html (GPL v2 or later, see its header).
-// The dev page's bootstrap (it was an inline script of index.html): reads the application's configuration from the
+// The page's bootstrap (it was an inline script of index.html): reads the application's configuration from the
 // <script type="application/json" id="editor-config"> element, which the browser does not execute. Its "mode" is "backend"
 // (the editor of one design of a backend: the dev mock, bin/lib/dev-backend.php, writes the "backend" settings of the design into the block it serves) or "local-file"
 // (no backend: Open and Save as work on files). Its optional "furnitureCatalogs" lists more
@@ -7,7 +7,8 @@
 // --no-polyhaven), loaded after the default one and the garden catalogue (so the trees, shrubs and plants it carries under those categories are the only copy of their ids); the natural ground textures come after the default textures (the lighting design, section 10).
 var application;
 (function() {
-  var urlBase = window.location.href.substring(0, window.location.href.lastIndexOf("/") + 1);
+  // The page's files are beside it, or where its <base> says when a host serves the page at an address of its own
+  var urlBase = document.baseURI.substring(0, document.baseURI.lastIndexOf("/") + 1);
   var element = document.getElementById("editor-config");
   if (element === null) {
     throw new Error("editor-config is missing");

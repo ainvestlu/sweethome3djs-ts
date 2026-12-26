@@ -6,7 +6,7 @@ A browser home-design editor, forked once from Sweet Home 3D JS 7.5.2 + Sweet Ho
 ## Rules
 - **One-time fork.** No upstream tracking or merging; imported once, sources and checksums in `docs/FORK.md`. Keep every upstream
   licence notice.
-- **Never deploy `dev/`.** It holds the localhost harness page (`index.html`, `main.js`, the styles) and the contract it speaks; the backend of the page is the mock of the backend
+- **Never deploy `dev/`.** It holds the localhost harness (the style sheet of the mock's own pages, the tests' worker); the editor's page itself is `page/` (`index.html`, `main.js`, `editor.css`; a host serves it with its settings in `#editor-config` and, when the page has an address of its own, a `<base>` that names the folder of `lib/`); the backend of the page is the mock of the backend
   contract (`bin/lib/dev-backend.php`, answered by the dev router: two fixed users and no real login, its data beside the run folder). It has no script of upstream's: its PHP save
   scripts are gone. Localhost only. Nothing is deployed until Step 2's design is built.
 - **Rebuild after any change** in `sh3djs/src` (the TypeScript core in `sh3djs/src/core/` included): `npm run build`, then `npm run check:build`

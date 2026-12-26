@@ -14,7 +14,7 @@
 //                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
 //                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write and writeln,
 //                                                     DOMParser, createContextualFragment, setHTMLUnsafe, srcdoc, a write of .style (not `this.style`, a class's own field) or .style.cssText (P6-T1);
-//                                                     and the page's dev/*.html: no style, srcdoc or on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
+//                                                     and the page's page/*.html: no style, srcdoc or on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -393,15 +393,15 @@ export function historyProblems(repo, list, core) {
     .map((p) => `${LIST_PATH}: ${p} was on the list and is missing now (a file never leaves it)`);
 }
 
-/** The page's HTML files (`dev/*.html`): no inline code of any kind, templates included (P6-T1; the page's policy allows only `'self'` scripts and styles). As `path:line: <label>`. */
+/** The page's HTML files (`page/*.html`): no inline code of any kind, templates included (P6-T1; the page's policy allows only `'self'` scripts and styles). As `path:line: <label>`. */
 export function pageHtmlProblems(root) {
-  const dir = join(root, 'dev');
+  const dir = join(root, 'page');
   const out = [];
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir).filter((n) => n.endsWith('.html')).sort()) {
     const text = readFileSync(join(dir, name), 'utf8');
     const lineOf = (pos) => text.slice(0, pos).split('\n').length;
-    const add = (pos, label) => out.push(`dev/${name}:${lineOf(pos)}: ${label}`);
+    const add = (pos, label) => out.push(`page/${name}:${lineOf(pos)}: ${label}`);
     // tags and comments, in order; a script's or style's body is skipped as text
     const TAG = /<!--[\s\S]*?-->|<([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
     const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;

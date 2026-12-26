@@ -266,7 +266,7 @@ write('zip.min.js',
 write('recorderworker.min.js',
   licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
   minify(read(recorderPath), 'Recorder.js (the recorder project)', true));
-// The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
+// The page's order: every script page/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
 // a project's own files (not those of the projects it references: those are parts of their own scripts)
@@ -295,7 +295,7 @@ const PART_BUILDERS = {
   ],
   // Three.js: a library of its own (bin/lib/build-three.mjs), no part of ours reads a global of it while loading
   'lib/three.min.js': () => [{ name: 'lib/three.min.js', text: three.toString('latin1') }],
-  'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
+  'main.js': () => [{ name: 'page/main.js', text: read(path.join(ROOT, 'page', 'main.js')).toString('utf8') }],
 };
 // each script's parts are made once: the page's check and the worker's chain both read them
 const BUNDLE_PARTS = Object.fromEntries(Object.entries(PART_BUILDERS).map(([script, build]) => {
@@ -303,9 +303,9 @@ const BUNDLE_PARTS = Object.fromEntries(Object.entries(PART_BUILDERS).map(([scri
   return [script, () => (parts ??= build())];
 }));
 const pageParts = [];
-for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))) {
+for (const script of pageScripts(read(path.join(ROOT, 'page', 'index.html')).toString('utf8'))) {
   const parts = BUNDLE_PARTS[script];
-  if (!parts) fail(`dev/index.html loads ${script}, which the load-order check does not know: add its sources to BUNDLE_PARTS in bin/lib/build-dist.mjs`);
+  if (!parts) fail(`page/index.html loads ${script}, which the load-order check does not know: add its sources to BUNDLE_PARTS in bin/lib/build-dist.mjs`);
   pageParts.push(...parts());
 }
 const loadOrder = loadOrderProblems(pageParts);
@@ -326,8 +326,8 @@ write('sweethome3d.min.js',
 // compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2).
 const SHARED_NAMES = SHARED_HELPERS;
 const shipped = (script) => ({ name: script, text: fs.readFileSync(path.join(stageLib, script), 'utf8') });
-const pageShipped = pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))
-  .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'dev', script), 'utf8') }));
+const pageShipped = pageScripts(read(path.join(ROOT, 'page', 'index.html')).toString('utf8'))
+  .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'page', script), 'utf8') }));
 const workerShipped = WORKER_SCRIPTS.map((script) => shipped(path.basename(script)));
 const nameProblems = [
   ...sharedNameProblems(pageShipped, 'the page', SHARED_NAMES),

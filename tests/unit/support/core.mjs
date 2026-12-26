@@ -1,5 +1,5 @@
 // tests/unit/support/core.mjs: the unit-test harness of the editor core (sh3djs/src/core, TypeScript compiled to global scripts, one per
-// project of the table PROJECTS of bin/lib/core-files.mjs). It runs, in a Node vm context, what the page dev/index.html runs before its own inline script: the <script src>
+// project of the table PROJECTS of bin/lib/core-files.mjs). It runs, in a Node vm context, what the page page/index.html runs before its own inline script: the <script src>
 // tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
 // bin/build makes it from (see SOURCES; core.min.js is the compiled bridges alone, zip.min.js the compiled zip library alone).
 // sweethome3d.min.js is the compiled core followed by the hand-written view sources
@@ -46,7 +46,7 @@ import { installBrowserStubs } from './browser-stubs.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SH3DJS = path.join(ROOT, 'sh3djs');
 const TSCONFIGS = PROJECTS.map((project) => path.join(ROOT, project.config));
-const PAGE = path.join(ROOT, 'dev', 'index.html');
+const PAGE = path.join(ROOT, 'page', 'index.html');
 const TSC = path.join(ROOT, 'node_modules', '.bin', 'tsc');
 export const TEST_BUILD = path.join(ROOT, '.test-build');
 // The compiled scripts of each page script (`lib/<table's script>`), in build order: the table PROJECTS of bin/lib/core-files.mjs (sweethome3d.min.js is
@@ -137,10 +137,10 @@ export function scriptSources(html) {
       return scripts;
     }
   }
-  return fail(`dev/index.html has no <script src="${CORE_SCRIPT}">`);
+  return fail(`page/index.html has no <script src="${CORE_SCRIPT}">`);
 }
 
-/** The <script src> of dev/index.html in page order, up to and including the compiled core's script. */
+/** The <script src> of page/index.html in page order, up to and including the compiled core's script. */
 export function pageScripts() {
   return scriptSources(fs.readFileSync(PAGE, 'utf8'));
 }
@@ -153,7 +153,7 @@ function run(context, code, filename) {
 // `application`)
 function runScript(context, script) {
   if (!COMPILED.has(script) && !Object.hasOwn(SOURCES, script)) {
-    fail(`dev/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
+    fail(`page/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
   }
   for (const compiled of COMPILED.get(script) ?? []) {
     run(context, fs.readFileSync(compiled, 'utf8'), compiled);

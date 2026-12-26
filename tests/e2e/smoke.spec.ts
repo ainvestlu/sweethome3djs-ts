@@ -1,4 +1,4 @@
-// Smoke of the essential editor functions on our build, served by bin/dev-serve (upstream dev/index.html + the PHP save
+// Smoke of the essential editor functions on our build, served by bin/dev-serve (upstream page/index.html + the PHP save
 // scripts). Actions go through the real UI (toolbar, mouse on the plan, catalogue drag, dialogs, prompt()); state is read
 // through the page's `application` global. The tests share one page and run in order: each step builds on the home the
 // previous one left (bin/dev-serve starts the run with an empty data/, and the browser context is new, so its IndexedDB
@@ -750,7 +750,7 @@ test('save as makes a new design and opens it', async () => {
 
 test('export', async () => {
   // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The downloadLink path of SweetHome3DJSApplication.js belongs to
-  // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. dev/main.js picks that mode
+  // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. page/main.js picks that mode
   // from the "mode" of the page's JSON configuration: this test serves the static page (index.html, whose configuration is the backend's) with
   // "local-file" there, opens the home saved above from a file with its Open button, and exports it with Save as.
   // The file the export starts from: the open design saved to the computer (a design file refers to the backend's resources, so the copy with all its content is the one a file mode opens)

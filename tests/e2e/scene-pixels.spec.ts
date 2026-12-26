@@ -12,7 +12,7 @@
 //   front wall, a mirrored window and a glass door in the back wall on one line of sight (x = 300), a sofa behind the mirrored window, a selected dimension line, a polyline and a label.
 // The page is drawn only after every model and texture of the home reported that it was loaded (the page script `loadAll` waits for the
 // callbacks of ModelManager and TextureManager, no timer), then two animation frames are awaited so that the canvas holds the new frame.
-// The viewport is 700 x 632 so that the canvas is 400 x 300 (the dev page's layout, dev/editor.css).
+// The viewport is 700 x 632 so that the canvas is 400 x 300 (the dev page's layout, page/editor.css).
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';

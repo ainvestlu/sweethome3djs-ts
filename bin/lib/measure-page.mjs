@@ -217,8 +217,8 @@ function htmlSection() {
   out.push('### `@{Class.key}` placeholders', '');
   const baseStrings = new Map(Object.entries(base));
   const files = [
-    ['dev/index.html', path.join(ROOT, 'dev', 'index.html')],
-    ['dev/main.js', path.join(ROOT, 'dev', 'main.js')],
+    ['page/index.html', path.join(ROOT, 'page', 'index.html')],
+    ['page/main.js', path.join(ROOT, 'page', 'main.js')],
     ...pageSourceNames().map((name) => [`sh3djs/src/${name}`, path.join(SRC, name)]),
   ];
   const placeholderRows = [];
@@ -385,6 +385,7 @@ async function e2eSection(scratch, port, withNames) {
   // 1. the unminified bundle, in a copy of the editor: each compiled project in its script (the bridges, the zip library), the compiled logic project then the application sources
   const { logic: compiled, ...others } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
+  fs.cpSync(path.join(ROOT, 'page'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
   // each compiled project is a part of its script (sweethome3d.min.js: the logic project, then the view project, then the application sources)
   const scripts = {};

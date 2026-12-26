@@ -28,8 +28,8 @@ test('sharedNameProblems refuses a name two scripts declare, naming both, and le
 });
 
 test('the shipped page scripts declare no top-level name twice, nor do the worker\'s two (the one-letter helpers of --keep-names included)', () => {
-  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
-    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
+  const page = pageScripts(readFileSync(join(ROOT, 'page/index.html'), 'utf8'))
+    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'page', script), 'utf8') }));
   assert.ok(page.length >= 7, `${page.length} scripts`);
   assert.ok(page.some((script) => script.name === 'main.js'), 'the dev page\'s own main.js is checked too');
   assert.deepEqual(sharedNameProblems(page, 'the page', SHARED), []);
@@ -74,8 +74,8 @@ test('implicitGlobalProblems refuses a script that writes or reads another scrip
 });
 
 test('no shipped page script, nor the worker\'s chain, reads or writes another script\'s keep-names helper as an undeclared global', () => {
-  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
-    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
+  const page = pageScripts(readFileSync(join(ROOT, 'page/index.html'), 'utf8'))
+    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'page', script), 'utf8') }));
   assert.equal(page.filter((script) => keepNamesHelpers(script.text).length === 2).length, 6);
   assert.deepEqual(implicitGlobalProblems(page, 'the page'), []);
   assert.deepEqual(implicitGlobalProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain"), []);

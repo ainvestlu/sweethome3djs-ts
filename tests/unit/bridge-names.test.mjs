@@ -209,11 +209,11 @@ test('the collision scope is the core and page declarations and lib.es5, lib.dom
   assert.deepEqual(COLLISION_LIBS, ['lib.dom.d.ts', 'lib.webworker.d.ts', 'lib.es5.d.ts']);
   assert.deepEqual(bridgeNameCollisions(), []);
   // a file of the bridges project declares plain names (that is what a converted family is), so it never collides; nor does FloatPaths.ts, the logic project's file of the numbers family (P3-E)
-  const dir = scratch({ 'sh3djs/src/p.js': 'function Strings() {}\nvar Floats = 1;\nvar Notes = 2;\n', 'dev/main.js': 'var Chars = 1;\n', 'tests/unit/t.mjs': 'var Ints = 1;\n',
+  const dir = scratch({ 'sh3djs/src/p.js': 'function Strings() {}\nvar Floats = 1;\nvar Notes = 2;\n', 'page/main.js': 'var Chars = 1;\n', 'tests/unit/t.mjs': 'var Ints = 1;\n',
     'sh3djs/src/bridges/Errors.ts': 'var IllegalArgumentError = 1;\n', 'sh3djs/src/core/lib/geom/FloatPaths.ts': 'namespace FloatPaths {}\n' });
   try {
     assert.deepEqual(bridgeNameCollisions(dir), [
-      { name: 'Chars', where: ['dev/main.js'] }, { name: 'Floats', where: ['sh3djs/src/p.js'] }, { name: 'Strings', where: ['sh3djs/src/p.js'] },
+      { name: 'Chars', where: ['page/main.js'] }, { name: 'Floats', where: ['sh3djs/src/p.js'] }, { name: 'Strings', where: ['sh3djs/src/p.js'] },
     ]);
   } finally { rmSync(dir, { recursive: true }); }
 });

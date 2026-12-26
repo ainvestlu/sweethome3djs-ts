@@ -150,7 +150,7 @@ export const furnitureList = {
 /** The plan pane's drawing and the 3D view's. */
 export const plan = {
   canvas: (page: Page): Locator => page.locator('#home-plan canvas'),
-  /** The drop-down list of the home's levels over the plan (`<select id="level-selector">`, dev/index.html): the page shows it once the home has two levels. */
+  /** The drop-down list of the home's levels over the plan (`<select id="level-selector">`, page/index.html): the page shows it once the home has two levels. */
   levelSelector: (page: Page): Locator => page.locator('#level-selector'),
 };
 export const view3D = { canvas: (page: Page): Locator => page.locator('#home-3D-view') };
@@ -255,7 +255,7 @@ export async function chooseMenuItem(page: Page, label: string, subMenu?: string
 }
 
 // The dialogs (JSDialog, sh3djs/src/ui/JSDialog.ts): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
-// `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (dev/index.html `*-dialog-template`), and the field is the first
+// `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (page/index.html `*-dialog-template`), and the field is the first
 // control inside that text's own `<label>` or the `<label>` around it (a check box, a radio button), or else the first control after it in the document.
 
 /** The open dialog whose title is exactly `title`. */
@@ -595,7 +595,7 @@ export function baseboardButtons(dialog: Dialog): { left: Locator; right: Locato
 
 // The home and program dialogs, the pickers and the confirmations (docs/UI-INVENTORY.md, "Dialogs: home and program", "Pickers", "Confirmations").
 
-/** The control of a dialog template that has the given `name` attribute (dev/index.html): for a control whose label text shares its parent with other controls ("Icon size:"). */
+/** The control of a dialog template that has the given `name` attribute (page/index.html): for a control whose label text shares its parent with other controls ("Icon size:"). */
 export function fieldByName(dialog: Dialog, name: string): Locator {
   return dialog.locator(`[name="${name}"]`);
 }

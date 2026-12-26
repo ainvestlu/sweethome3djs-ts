@@ -48,7 +48,7 @@ const make = (tag, attributes = {}, children = []) => {
   return made;
 };
 const templates = new Map();
-/** The template of dev/index.html, `model-materials-dialog-template`; `broken` names the one part a test takes away or makes another kind of element. */
+/** The template of page/index.html, `model-materials-dialog-template`; `broken` names the one part a test takes away or makes another kind of element. */
 const dialogTemplate = (broken = '') => {
   const radio = (value) => make('label', {}, [make(broken === 'radio' ? 'div' : 'input', { type: 'radio', name: 'color-and-texture-checkbox', value })]);
   const template = page.document.createElement('template');

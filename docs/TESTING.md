@@ -33,7 +33,7 @@ set-aside checker reads; all git-ignored; `npm run test:suites` deletes `.covera
 is in `.test-build/` (git-ignored). `bin/check-build` runs the suites, and the record checks `npm test` ends with, on its copy of the tracked files too, once (below).
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
-pre-core scripts of `dev/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
+pre-core scripts of `page/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
 realm and the page's; `pageObject(page, entries)` makes an Object of the page's realm (what a Java Map is in the JS edition: the core's
 dispatchers test `instanceof Object` of the page's realm) and `pageError(page, message?)` an Error of that realm (its `.constructor` is the
 page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
@@ -309,7 +309,7 @@ Adding a library:
 
 1. The files go in `sh3djs/src/core/lib/<library>/`, each starting with the licence header of the existing ones, and are listed at the
    top of `sh3djs/tsconfig.logic.json` (before `types/` and the core, base classes before subclasses). They are global scripts compiled
-   with the core; remove the vendored script, its `<script>` line in `dev/index.html`, its entry in `bin/lib/build-dist.mjs` and its
+   with the core; remove the vendored script, its `<script>` line in `page/index.html`, its entry in `bin/lib/build-dist.mjs` and its
    `SOURCES` entry in `tests/unit/support/core.mjs`, and its declaration file in `types/`.
 2. Every file is on `sh3djs/strict-files.json` (sorted) from the commit that creates it, at 100 % lines, branches and functions (the
    `emitted` ES5 branches apart) in `tests/unit/core/coverage.json` (`npm run coverage:record`), with no `any` and no JSweet idiom

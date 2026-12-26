@@ -88,6 +88,9 @@ Deleted from the tree by the Java removal (git history keeps them; list from `gi
 
 ## Dev harness
 
+- The editor's page moved (git mv, 2026-12-26) from `dev/` to `page/`: `index.html`, `main.js`, `editor.css`. It is what a host serves; `dev/` keeps what is for localhost only.
+  `main.js` finds the catalogues from `document.baseURI` (it was the page's address), so a host may serve the page elsewhere with a `<base>` (`tests/unit/page-base.test.mjs`).
+  The sections below that name `dev/index.html` describe the time before the move.
 - Upstream's `sh3djs/deployDirectHomeRecorder/{index.html,writeData.php,listHomes.php,deleteHome.php}` moved (git mv) to `dev/`
   and got a `LOCALHOST ONLY: unauthenticated, path traversal; never deploy` banner (a `//` line after `<?php`, an HTML comment
   before the upstream header); nothing else changed. They are served only by `bin/dev-serve` on 127.0.0.1. The

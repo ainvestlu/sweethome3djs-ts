@@ -102,10 +102,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     // the triangulator project: the real file and config (the symlinked src/triangulator holds the real header the minified file's is made from)
     copyFileSync(join(root, 'sh3djs/tsconfig.triangulator.json'), join(tmp, 'sh3djs/tsconfig.triangulator.json'));
     // the view project: no file (its config is absent, as a commit before the project has none)
-    mkdirSync(join(tmp, 'dev'));
-    const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
-    writeFileSync(join(tmp, 'dev/index.html'), page);
-    copyFileSync(join(root, 'dev/main.js'), join(tmp, 'dev/main.js'));
+    mkdirSync(join(tmp, 'page'));
+    const page = readFileSync(join(root, 'page/index.html'), 'utf8');
+    writeFileSync(join(tmp, 'page/index.html'), page);
+    copyFileSync(join(root, 'page/main.js'), join(tmp, 'page/main.js'));
     const script = join(tmp, 'bin/lib/build-dist.mjs');
     // what bin/lib/compile-projects.mjs writes: one script per project
     mkdirSync(join(tmp, 'compiled'));
@@ -169,12 +169,12 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /the logic project's files are not written in the order it lists them:\nsh3djs\/src\/logic\/Early\.ts: Later\.ts would make tsc write it in another place/);
     logicConfig([]);
     // a script the page loads that the check does not know stops the build
-    writeFileSync(join(tmp, 'dev/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
+    writeFileSync(join(tmp, 'page/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /dev\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
+    assert.match(r.stderr, /page\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
     // a bundle that needs another's global, loaded before it, is found across bundles: the page's order is the judge
-    writeFileSync(join(tmp, 'dev/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
+    writeFileSync(join(tmp, 'page/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
     const names = ['Floats', 'Locales', 'Ints', 'Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Doubles', 'Longs', 'Booleans', 'Angles', 'Currency', 'TimeZone', 'Collator', 'NumberFormat', 'DecimalFormat', 'EventObject'];
     for (const n of names) writeFileSync(join(tmp, `sh3djs/src/bridges/${n}.ts`), `namespace ${n} {\n    export const y: number = 1;\n}\n`);
     bridgesConfig(['Errors.ts', ...names.map((n) => `${n}.ts`)]);
@@ -186,7 +186,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     logicConfig([]);
     // core.min.js: each file of the bridges project is its own part (carry item 78). A bridges file reading at load a namespace that a later file
     // of the project defines fails naming both files
-    writeFileSync(join(tmp, 'dev/index.html'), page);
+    writeFileSync(join(tmp, 'page/index.html'), page);
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'namespace Early {\n    export const x: number = Later.y;\n}\n');
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Later.ts'), 'namespace Later {\n    export const y: number = 1;\n}\n');
     bridgesConfig(['Errors.ts', 'Early.ts', 'Later.ts']);
@@ -286,7 +286,7 @@ test('pageScripts lists the src of every script of a page in its order, and skip
 
 test('the real page loads the six bundles, three.min.js and main.js, in that order, the zip library right after core.min.js (the chain itself is judged by the build)', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-  assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
+  assert.deepEqual(pageScripts(readFileSync(join(root, 'page/index.html'), 'utf8')), [
     'lib/core.min.js', 'lib/zip.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/three.min.js', 'lib/sweethome3d.min.js', 'main.js']);
 });
 

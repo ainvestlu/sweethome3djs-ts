@@ -20,7 +20,7 @@ test('scriptSources lists the script tags in order, up to the core, and ignores 
   assert.throws(() => scriptSources('<script src="a.js"></script>'), /no <script src="lib\/sweethome3d.min.js">/);
 });
 
-test('every pre-core script of dev/index.html has a SOURCES entry', () => {
+test('every pre-core script of page/index.html has a SOURCES entry', () => {
   const scripts = pageScripts().filter((s) => s !== 'lib/sweethome3d.min.js');
   for (const s of scripts) assert.ok(Object.hasOwn(SOURCES, s), `${s} has no SOURCES entry`);
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/dev-serve: serves the editor on this machine only (127.0.0.1), in the foreground, for development and the e2e test.
 #
-# It assembles $RUN (dev/* and sh3djs/dist/*: index.html and lib/) and runs php -S there. The designs the editor saves go to the mock of the backend contract
+# It assembles $RUN (page/*, dev/* and sh3djs/dist/*: index.html and lib/) and runs php -S there. The designs the editor saves go to the mock of the backend contract
 # (below), whose data is $RUN.backend, never inside $RUN. The mock has no real login (two fixed users): it is for localhost only (docs/FORK.md);
 # bin/lib/dev-router.php refuses cross-site requests and foreign Host headers. Run it only while needed.
 #
@@ -61,6 +61,7 @@ mkdir -p "$RUN"
 RUN="$(cd "$RUN" && pwd)"
 find "$RUN" -mindepth 1 -delete
 cp -r "$ROOT"/dev/. "$RUN"/
+cp -r "$ROOT"/page/. "$RUN"/
 cp -r "$ROOT"/sh3djs/dist/. "$RUN"/
 if [ "$POLYHAVEN" -eq 1 ]; then
   mkdir -p "$RUN/assets"

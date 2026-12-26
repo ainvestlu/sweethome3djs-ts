@@ -191,10 +191,10 @@ test('string mentions: Java code held in a string is listed (not checked), a lon
 });
 
 test('the scanned set includes dev/*.js', () => {
-  const dir = scratch({ 'dev/main.js': 'new java.awt.geom.Area();\n', 'dev/x.php': '<?php' });
+  const dir = scratch({ 'page/main.js': 'new java.awt.geom.Area();\n', 'dev/x.php': '<?php' });
   try {
-    assert.deepEqual(javaNameFiles(dir), ['dev/main.js']);
-    assert.equal(areaOf('dev/main.js'), 'page JS');
+    assert.deepEqual(javaNameFiles(dir), ['page/main.js']);
+    assert.equal(areaOf('page/main.js'), 'page JS');
   } finally { rmSync(dir, { recursive: true }); }
 });
 

@@ -2,7 +2,7 @@
 // the catalogue came from `--assets <dir>`; the lighting plan, Task 5, ruling P-F21: the rewrite of the editor's configuration lives in bin/lib/dev-config.mjs, which
 // dev-serve calls). By default dev-serve links the repository's assets/polyhaven into the run directory as assets/polyhaven (a symbolic link: the 297 MB are never
 // copied, and the run directories of the e2e suite are in /tmp, a RAM disk) and the editor-config element of $RUN/index.html gains
-// "furnitureCatalogs": ["assets/polyhaven/PolyHavenCatalog.json"], which dev/main.js appends to the catalogues; `--no-polyhaven` serves and asks for nothing of it.
+// "furnitureCatalogs": ["assets/polyhaven/PolyHavenCatalog.json"], which page/main.js appends to the catalogues; `--no-polyhaven` serves and asks for nothing of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -17,7 +17,7 @@ import { editorConfigOf, withFurnitureCatalogs } from '../../bin/lib/dev-config.
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TOOL = join(ROOT, 'bin', 'lib', 'dev-config.mjs');
 const DEV_SERVE = join(ROOT, 'bin', 'dev-serve');
-const PAGE = readFileSync(join(ROOT, 'dev', 'index.html'), 'utf8');
+const PAGE = readFileSync(join(ROOT, 'page', 'index.html'), 'utf8');
 const POLYHAVEN = 'assets/polyhaven/PolyHavenCatalog.json';
 
 test('the dev page\'s configuration is read from its editor-config element: the mode "backend", no furniture catalogue of its own', () => {
