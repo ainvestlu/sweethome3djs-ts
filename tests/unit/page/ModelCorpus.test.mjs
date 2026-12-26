@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CORPUS_DIR, catalogueModels, corpusLines, corpusFolders } from '../support/model-corpus.mjs';
+import { CORPUS_DIR, archiveOf, catalogueModels, corpusLines, corpusFolders, digestOf, loadModel, modelPage, summaryOf } from '../support/model-corpus.mjs';
 import { CATALOGUE_SHARDS } from '../support/catalogue-shards.mjs';
 import { box3ds, truncated3ds } from '../support/make-3ds.mjs';
 
@@ -63,4 +63,24 @@ test('the catalogue: 93 models, 93 lines in the snapshot, and every shard file t
     const file = path.join(path.dirname(fileURLToPath(import.meta.url)), `ModelCorpusCatalogue${part}.test.mjs`);
     assert.match(fs.readFileSync(file, 'utf8'), new RegExp(`registerSnapshotShard\\(${part}\\);`), file);
   }
+});
+
+test('a model that is one file and no archive (a stored resources/<sha256>.obj, .dae or .3ds) loads the scene its archive gives (defect 870)', () => {
+  // Java's ModelManager gives each loader the URL of a content that is not an entry (ModelManager.java, loadModel) and the loader reads the file itself: no archive is needed
+  const single = corpusFolders().filter(({ files }) => Object.keys(files).length === 1);
+  assert.ok(new Set(single.map(({ files }) => path.extname(Object.keys(files)[0]))).size === 3, 'the corpus has a model alone of each kind');
+  for (const { name, files } of single) {
+    const [bytes] = Object.values(files);
+    const alone = loadModel(modelPage(), bytes);
+    const archived = loadModel(modelPage(), archiveOf(files));
+    if (bytes.length > 0) {
+      assert.deepEqual([summaryOf(alone), digestOf(alone)], [summaryOf(archived), digestOf(archived)], name);
+    }
+  }
+});
+
+test('data that starts as an archive and is damaged is still reported as one, and so is an empty file (defect 870)', () => {
+  const [{ files }] = corpusFolders().filter(({ name }) => name === 'dae-triangle');
+  assert.match(loadModel(modelPage(), archiveOf(files).subarray(0, 60)).error, /zip: not a zip archive/);
+  assert.match(loadModel(modelPage(), Buffer.alloc(0)).error, /zip: not a zip archive/);
 });

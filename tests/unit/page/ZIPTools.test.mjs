@@ -386,3 +386,37 @@ test('an asynchronous getZIP gives its request the limit of the backend transpor
   synchronous.ZIPTools.getZIP(ZIP_URL, true, recorder([]));
   assert.equal(synchronous.xhr.created[0].timeout, undefined);
 });
+
+test('getZIP with the name of a lone file hands over data that is no archive as an archive of that one file; the others keep refusing it (defect 870)', () => {
+  const page = newPage();
+  const url = 'http://zip.test/stored.obj';
+  page.xhr.files.set(url, Buffer.from('v 0 0 0\n'));
+  const lone = [];
+  const observer = { loneFileName: 'model', zipReady: (zip) => lone.push(zip.entries(/.*/).map((entry) => [entry.name, entry.text()])), zipError: (error) => lone.push(error.message) };
+  page.ZIPTools.getZIP(url, observer);
+  page.xhr.flush();
+  assert.deepEqual(JSON.parse(JSON.stringify(lone)), [[['model', 'v 0 0 0\n']]]);
+  // kept: the next loader asks for the same file without a request
+  page.ZIPTools.getZIP(url, observer);
+  assert.equal(lone.length, 2);
+  assert.equal(page.xhr.created.length, 1);
+  // an observer that wants an archive is told that it is not one, whoever asked before
+  const events = [];
+  page.ZIPTools.getZIP(url, recorder(events));
+  page.xhr.flush();
+  assert.match(events.find((event) => event[0] === 'error')[1], /^zip: not a zip archive/);
+  // a disposed URL and a cleared cache are read again
+  page.ZIPTools.disposeZIP(url);
+  page.ZIPTools.getZIP(url, observer);
+  page.xhr.flush();
+  page.ZIPTools.clear();
+  page.ZIPTools.getZIP(url, observer);
+  page.xhr.flush();
+  assert.equal(page.xhr.created.length, 4);
+  assert.equal(lone.length, 4);
+  // an archive is an archive for it too
+  const archived = [];
+  page.ZIPTools.getZIP(ZIP_URL, { loneFileName: 'model', zipReady: (zip) => archived.push(zip.entry('a.txt').text()) });
+  page.xhr.flush();
+  assert.deepEqual(archived, ['hello']);
+});

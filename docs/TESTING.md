@@ -433,6 +433,7 @@ replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2
 | `backend-lock.spec.ts`, `backend-session.spec.ts` | the lock taken, renewed, lost or expired; a login that ended; the second user's read-only view |
 | `backend-recovery.spec.ts`, `backend-stale.spec.ts` | the work recovered after a crash; a newer file stored meanwhile |
 | `backend-closed-tab.spec.ts` | a hidden page keeps its unsaved work (defect 869) |
+| `backend-bare-model.spec.ts` | a model stored as a file of its own, no archive, loads when the design is reopened (defect 870) |
 | `backend-resource-base.spec.ts` | a design reopens when the page's resources are served from another base |
 | `backend-banner.spec.ts` | the banner's lines, and that the read-only line stays inside the 3D view and covers no control, at 1280x720 and 700x632 |
 

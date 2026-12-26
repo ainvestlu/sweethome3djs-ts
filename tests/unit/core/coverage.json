@@ -3899,8 +3899,8 @@
       "total": 376
     },
     "branches": {
-      "covered": 169,
-      "total": 169
+      "covered": 172,
+      "total": 172
     },
     "functions": {
       "covered": 23,
@@ -4225,16 +4225,16 @@
   },
   "sh3djs/src/core/lib/zip/ZipArchive.ts": {
     "lines": {
-      "covered": 159,
-      "total": 159
+      "covered": 166,
+      "total": 166
     },
     "branches": {
       "covered": 75,
       "total": 75
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -8548,16 +8548,16 @@
   },
   "sh3djs/src/recorder/ZIPTools.ts": {
     "lines": {
-      "covered": 263,
-      "total": 263
+      "covered": 283,
+      "total": 283
     },
     "branches": {
-      "covered": 88,
-      "total": 88
+      "covered": 97,
+      "total": 97
     },
     "functions": {
-      "covered": 14,
-      "total": 14
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {
@@ -10924,12 +10924,12 @@
   },
   "sh3djs/src/view/ModelLoader.ts": {
     "lines": {
-      "covered": 312,
-      "total": 312
+      "covered": 316,
+      "total": 316
     },
     "branches": {
-      "covered": 59,
-      "total": 59
+      "covered": 60,
+      "total": 60
     },
     "functions": {
       "covered": 12,
@@ -10961,8 +10961,8 @@
       "total": 1785
     },
     "branches": {
-      "covered": 452,
-      "total": 452
+      "covered": 451,
+      "total": 451
     },
     "functions": {
       "covered": 74,
