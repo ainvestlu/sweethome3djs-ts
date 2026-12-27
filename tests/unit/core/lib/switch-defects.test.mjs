@@ -156,7 +156,7 @@ function hexSegments(shape) {
 }
 
 // Curve.fairlyClose is 1E-8 in JDK 21 (Curve.java:1045-1065, used by Curve.compareTo when two curves are not lines); the old library had 1E-10.
-// The page builds PlanComponent.CAMERA_HUMAN_BODY (PlanComponent.js:304-308) as the Area of three overlapping Ellipse2D.Float: the sweep compares
+// The page builds PlanComponent.CAMERA_HUMAN_BODY (PlanShapes.CAMERA_HUMAN_BODY since the conversion; the base's PlanComponent.js:304-308) as the Area of three overlapping Ellipse2D.Float: the sweep compares
 // their curves, so the outline moves with the tolerance (12 of its 22 segments in the old library).
 const CAMERA_BODY = [
   '0 0000000000000000 bfdb333340000000',
@@ -201,7 +201,7 @@ test('defect 598: the Area of a room with a NaN point is empty, as in JDK 21 (th
 });
 
 test('defect 599: an Arc2D takes its angles to radians as JDK 21 does (angle * DEGREES_TO_RADIANS), not as the old library (angle * PI / 180)', () => {
-  // PlanComponent.js:5710 draws an Arc2D.Double with angles computed in radians and converted to degrees, so any angle comes in.
+  // The plan (PlanComponent.ts; the base's PlanComponent.js:5710) draws an Arc2D.Double with angles computed in radians and converted to degrees, so any angle comes in.
   assert.deepEqual(hexSegments(new Arc2D.Double(-1.7, -1.7, 3.4, 3.4, 37.3, 211.9, Arc2D.OPEN)), [
   '0 3ff5a30a7b2ae97b bff07b9e5158631c',
   '3 3fed48062b152422 bff9aaae0ee864d9 3fc4df52f7546025 bffd6ef09671b7ba bfe0c01491695270 bff9e0e55b29e7ad',

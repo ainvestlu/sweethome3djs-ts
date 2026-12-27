@@ -20,7 +20,7 @@
 
 // Requires SweetHome3D.js
 // Requires UserPreferences.js
-// Requires PlanComponent.js
+// Requires ui/PlanComponent.ts
 // Requires HomeComponent3D.js
 // Requires HomePane.js
 
@@ -5462,7 +5462,7 @@ JSViewFactory.prototype.createCompassView = function(preferences, controller) {
           canvasGraphics.scale(100, 100);
     
           canvasGraphics.setColor("#000000");
-          canvasGraphics.fill(PlanComponent.COMPASS);
+          canvasGraphics.fill(PlanShapes.COMPASS);
           canvasGraphics.setTransform(previousTransform);
     
           if (controller.getNorthDirectionInDegrees() == 0 || controller.getNorthDirectionInDegrees() == null) {

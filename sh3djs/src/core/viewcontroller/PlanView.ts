@@ -169,7 +169,7 @@ interface PlanView extends TransferableView, ExportableView {
     /**
      * Returns the size of the given piece of furniture in the horizontal plan.
      */
-    getPieceOfFurnitureSizeInPlan(piece: HomePieceOfFurniture): number[];
+    getPieceOfFurnitureSizeInPlan(piece: HomePieceOfFurniture): number[] | null;
 
     /**
      * Returns <code>true</code> if the view is able to compute the size of horizontally rotated furniture.

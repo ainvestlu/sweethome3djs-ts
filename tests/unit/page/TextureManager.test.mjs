@@ -116,7 +116,7 @@ test('the error and wait images are 2x2 images, red and white, each made once wi
   assert.equal(manager.getErrorImage(), error);
   assert.equal(manager.getWaitImage(), wait);
   assert.equal(canvases.length, 2);
-  // the page's other users compare with these images (PlanComponent.js:6409, :6416)
+  // the page's other users compare with these images (the plan's icons, PlanIcons.ts)
   assert.equal(page.TextureManager.getInstance().getErrorImage(), error);
 });
 

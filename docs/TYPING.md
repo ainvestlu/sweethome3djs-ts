@@ -68,12 +68,12 @@ backend's page side (`BackendBanner`, `BackendHomeController`, `AutoRecoveryMana
 (`BackendSettings`, `BackendSession`, `BackendTexts`, `BackendHomeRecorder`, `BackendImageEncoder`). Every one is on the strict list, with no `any`, no directive and no ban of the page
 files (`innerHTML` and the rest: 24 uses left, all in the files below).
 
-**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `PlanComponent.js`
-(6 763 lines), `JSViewFactory.js` (5 985), `HomePane.js` (3 320), `HomeComponent3D.js` (2 977) and `SweetHome3DJSApplication.js` (635): 19 680 lines in five files, of 28 013 in
-13 at the base of plan 6. They are plan 7's, in this order (`docs/REFACTOR.md`, the plan 6 closing account): `PlanComponent` in six parts, `HomeComponent3D` in two, `HomePane` in
+**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `JSViewFactory.js` (5 985
+lines), `HomePane.js` (3 320), `HomeComponent3D.js` (2 939) and `SweetHome3DJSApplication.js` (642): 12 886 lines in four files, of 28 013 in
+13 at the base of plan 6. They are plan 7's, in this order (`docs/REFACTOR.md`, "The page-code wave, plan 7"; `PlanComponent` is done): `HomeComponent3D` in two parts, `HomePane` in
 three, `JSViewFactory` as one file per view, then the rest of `SweetHome3DJSApplication` and an `EditorBootstrap.ts` that replaces `page/main.js`. Two rules wait for that last step:
 `APPLICATION_SOURCES` is then empty and `alwaysStrict` turns on (P1-C). A class converted in parts keeps its unconverted members as `X.prototype.m = function` in the `.js` file,
-declared to the class by an `interface X` merge typed exactly, which shrinks with each part and is gone at the last (the part's step checks `grep -c '^interface PlanComponent'` prints 0).
+declared to the class by an `interface X` merge typed exactly, which shrinks with each part and is gone at the last (the part's step checks `grep -c '^interface HomePane'` prints 0).
 
 ## Known limits of the declarations
 

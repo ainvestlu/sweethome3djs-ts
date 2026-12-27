@@ -26,13 +26,12 @@ interface UpstreamHome {
 interface UpstreamRectangle { getMinX(): number; getMinY(): number }
 interface UpstreamPlanComponent {
   canvas: HTMLCanvasElement;
-  scrollPane: HTMLElement;
+  scrollPane: HTMLElement | null;
   getInsets(): { left: number; top: number };
   getPlanBounds(): UpstreamRectangle;
   getPixelLength(): number;
   getScale(): number;
   setScale(scale: number): void;
-  isScrolled(): boolean;
   convertXModelToScreen(x: number): number;
   convertYModelToScreen(y: number): number;
 }
@@ -119,8 +118,8 @@ async function planPointOnScreen(x: number, y: number): Promise<{ x: number; y: 
     const insets = plan.getInsets();
     const bounds = plan.getPlanBounds();
     const pixelLength = plan.getPixelLength();
-    const scrollLeft = plan.isScrolled() ? plan.scrollPane.scrollLeft : 0;
-    const scrollTop = plan.isScrolled() ? plan.scrollPane.scrollTop : 0;
+    const scrollLeft = plan.scrollPane !== null ? plan.scrollPane.scrollLeft : 0;
+    const scrollTop = plan.scrollPane !== null ? plan.scrollPane.scrollTop : 0;
     return {
       x: rect.left + insets.left - scrollLeft + (xModel + PlanComponent.MARGIN - bounds.getMinX()) / pixelLength,
       y: rect.top + insets.top - scrollTop + (yModel + PlanComponent.MARGIN - bounds.getMinY()) / pixelLength,
@@ -520,8 +519,8 @@ test('the plan view answers int screen pixels, as Java\'s PlanComponent', async 
       // the plan view itself, but for a canvas whose offset on screen is fractional, and a scroll pane whose scroll is
       const view: UpstreamPlanComponent = Object.create(plan, scroll === null ? { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } } }
         : { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } }, scrollPane: { value: { scrollLeft: scroll[0], scrollTop: scroll[1] } } });
-      const scrollLeft = view.isScrolled() ? view.scrollPane.scrollLeft : 0;
-      const scrollTop = view.isScrolled() ? view.scrollPane.scrollTop : 0;
+      const scrollLeft = view.scrollPane !== null ? view.scrollPane.scrollLeft : 0;
+      const scrollTop = view.scrollPane !== null ? view.scrollPane.scrollTop : 0;
       for (let i = 0; i < 400; i++) {
         const model = -300 + i * 7.3;
         results.push({

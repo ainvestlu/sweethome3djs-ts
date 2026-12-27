@@ -142,7 +142,7 @@ test('a quadratic segment is drawn as the quadratic curve it is: control point, 
 });
 
 // The clip: OpenJDK 21 gives getClip in the user space of the moment, intersected with the earlier clips; the class keeps the shape of the last clip as it was given and saves the
-// context's state at the first one (ruling P3b-T5-3). The page's calls are measured there: PlanComponent.js:4562-4586 is the only place that clips (one getClip, one clip, one setClip
+// context's state at the first one (ruling P3b-T5-3). The page's calls are measured there: the base's PlanComponent.js:4562-4586 is the only place that clips (one getClip, one clip, one setClip
 // per piece of furniture, getClip being null each time).
 const CLIP_OURS = new Map([
   // clip 0 0 10 10, clip 5 5 10 10: Java gives the intersection 5 5 5 5
@@ -176,7 +176,7 @@ test('getClip, clip and setClip give the results of OpenJDK 21, except where the
   }
 });
 
-test('the page\'s clip sequence (getClip, clip, a transform, setTransform, setClip with what getClip gave) saves the context at the clip, restores it at setClip and leaves the transform as it was (PlanComponent.js:4562-4586)', () => {
+test('the page\'s clip sequence (getClip, clip, a transform, setTransform, setClip with what getClip gave) saves the context at the clip, restores it at setClip and leaves the transform as it was (the base\'s PlanComponent.js:4562-4586)', () => {
   const { g, context } = newGraphics();
   g.translate(7, 8);
   const previousClip = g.getClip();
@@ -194,7 +194,7 @@ test('the page\'s clip sequence (getClip, clip, a transform, setTransform, setCl
   assert.deepEqual(context.getTransform(), { a: 1, b: 0, c: 0, d: 1, e: 7, f: 8 });
 });
 
-test('dispose releases nothing: the canvas calls and the transform stay (PlanComponent.js:2470 calls it after drawing)', () => {
+test('dispose releases nothing: the canvas calls and the transform stay (the base\'s PlanComponent.js:2470 calls it after drawing)', () => {
   const { g, context } = newGraphics();
   g.translate(1, 2);
   context.calls.length = 0;

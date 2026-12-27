@@ -240,7 +240,7 @@ test('a map object holds a string key as a property and any other key in a list 
   assert.equal(map.entries.length, 1);
   assert.equal(map.entries[0].keyHashCode, 1);
   assert.equal(map.entries[0].key, first.key);
-  // PlanComponent.js:3735-3736 walks the entries of the wall areas with getKey and getValue
+  // the base's PlanComponent.js:3735-3736 walks the entries of the wall areas with getKey and getValue
   assert.equal(map.entries[0].getKey(), first.key);
   assert.equal(map.entries[0].getValue(), 'one');
   assert.equal(CoreTools.getFromMap(map, equalToFirst.key), 'one');

@@ -40,7 +40,7 @@ const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 // (the converted view files), the three project, the ui project (the converted DOM code), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
   'HomeComponent3D.js',
-  'PlanComponent.js', 'HomePane.js',
+  'HomePane.js',
   'JSViewFactory.js', 'SweetHome3DJSApplication.js',
 ];
 // The scripts the home recorder's web worker runs, in order: recorderworker.min.js is its script (`new Worker(url)`, HomeZipWorker.ts), which imports the zip library

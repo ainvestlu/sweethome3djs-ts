@@ -1,14 +1,13 @@
 // Unit test of the core's Object3DFactory (sh3djs/src/core/viewcontroller/Object3DFactory.ts), an interface with no code in the core.
-// The JS edition's implementation of its (Home, Selectable, boolean) shape is the hand-written Object3DBranchFactory of
-// sh3djs/src/HomeComponent3D.js (lines 2927-2960, upstream's): the test loads it, with the sources it needs, after the core
-// (loadCore's application option; tests/unit/support/core.mjs) and calls the interface method through it. The Java contract:
+// The JS edition's implementation of its (Home, Selectable, boolean) shape is Object3DBranchFactory
+// (sh3djs/src/ui/Object3DBranchFactory.ts; HomeComponent3D.js:2927-2960 at the base): the test calls the interface method through it. The Java contract:
 // Object3DFactory.java at bb90e71 (`git show bb90e71:sh3d/src/com/eteks/sweethome3d/viewcontroller/Object3DFactory.java`), cited O3F:<line>:
 // "Returns the 3D object matching a given item" (O3F:31-37). Label3D (TypeScript, in the core) makes its measuring canvas at its first label.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from '../../support/core.mjs';
 
-const page = loadCore({ application: ['HomeComponent3D.js'], stubs: ['document', 'canvas'] });
+const page = loadCore({ stubs: ['document', 'canvas'] });
 const { Object3DBranchFactory, Home, Wall, Room, Polyline, DimensionLine, Group3D, Wall3D, Room3D, Polyline3D, DimensionLine3D } = page;
 
 test('Object3DFactory.createObject3D(Home, Selectable, boolean) returns the 3D object of the item: one per kind of item, and an empty group for any other (O3F:31-37; HomeComponent3D.js:2940-2960)', () => {

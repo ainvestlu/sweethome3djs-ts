@@ -1,5 +1,5 @@
 // The plan view's pixels (page-code wave, plan 7, the pre-flight): homes drawn by the editor's own plan, its canvas compared byte for byte with the PNGs drawn at the base (edcffadb,
-// before PlanComponent.js is converted) and committed under fixtures/plan-pixels/. A part of the conversion keeps every picture; where a numbered defect changes one, the new picture is
+// before PlanComponent.js was converted) and committed under fixtures/plan-pixels/. A part of the conversion keeps every picture; where a numbered defect changes one, the new picture is
 // committed with the defect (`RENDER_UPDATE_PLAN_PIXELS=1 npm run e2e -- tests/e2e/plan-pixels.spec.ts` rewrites them).
 //
 // The canvas is read itself (toDataURL), not a screenshot: the rulers, the scroll bars and the level list over it are other elements. It is read once the models, icons and textures are loaded

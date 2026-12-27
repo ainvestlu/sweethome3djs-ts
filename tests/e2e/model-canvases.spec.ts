@@ -1,5 +1,5 @@
 // The two small 3D canvases of the editor (plan 6, Task 1, recorded before the 3D drawing moves to Three.js): the model preview
-// (`ModelPreviewComponent`, 200 x 200, what the furniture and model dialogs show) and the plan icon (`PlanComponent.PieceOfFurnitureModelIcon`,
+// (`ModelPreviewComponent`, 200 x 200, what the furniture and model dialogs show) and the plan icon (`PlanModelIcon`,
 // 128 x 128, what the plan draws for a piece in the "icon of the model" mode), each drawn for three pieces of the default catalogue and
 // compared byte for byte with the PNGs of fixtures/model-canvases/ (`RENDER_UPDATE_MODEL_CANVASES=1 npm run e2e -- tests/e2e/model-canvases.spec.ts`
 // rewrites them, at the base only):
@@ -65,7 +65,7 @@ const ICON = (pieceName: string, textureName: string | null): string => `
       piece.setTexture(new HomeTexture(texture));
     }
     let icon;
-    await new Promise((resolve) => { icon = new PlanComponent.PieceOfFurnitureModelIcon(piece, new Object3DBranchFactory(), { repaint: resolve }, 128); });
+    await new Promise((resolve) => { icon = new PlanModelIcon(piece, new Object3DBranchFactory(), resolve, 128); });
     return icon.image.src;
   })()`;
 

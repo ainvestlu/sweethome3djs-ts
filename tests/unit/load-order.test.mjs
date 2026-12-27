@@ -125,16 +125,16 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     };
     // the logic project: each file is its own part (carry item 78, P3c-G), the compiled script's text is not what the check reads. A logic file
     // whose `extends` or static field reads a page file's class that comes later fails naming both files
-    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early extends PlanComponent {\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early extends HomePane {\n}\n');
     logicConfig(['Early.ts']);
     let r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: HomePane is used while loading but src\/HomePane\.js defines it later in the bundle/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
-    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early {\n    static CACHE: unknown = new PlanComponent();\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early {\n    static CACHE: unknown = new HomePane();\n}\n');
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: HomePane is used while loading/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
     // a logic file reading at load a namespace that a later file of the logic project defines: both names in the message; the other order passes
     writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'namespace LogicEarly {\n    export const x: number = LogicLater.y;\n}\n');
@@ -147,11 +147,11 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.equal(run('var ok = 1;\n').status, 0);
     // the ui project (P6-A): each file is its own part, after the logic, view and three projects and before the application sources. A ui file that reads at load a class of a page
     // file still in JavaScript (which comes later) fails naming both; one that reads a namespace of a later file of its own project fails naming both, and passes in the other order
-    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'class UiEarly extends PlanComponent {\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'class UiEarly extends HomePane {\n}\n');
     uiConfig(['Early.ts']);
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: HomePane is used while loading but src\/HomePane\.js defines it later in the bundle/);
     writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'namespace UiEarly {\n    export const x: number = UiLater.y;\n}\n');
     writeFileSync(join(tmp, 'sh3djs/src/ui/Later.ts'), 'namespace UiLater {\n    export const y: number = 1;\n}\n');
     uiConfig(['Early.ts', 'Later.ts']);

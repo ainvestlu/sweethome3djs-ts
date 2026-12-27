@@ -665,8 +665,8 @@
       "total": 101
     },
     "branches": {
-      "covered": 31,
-      "total": 31
+      "covered": 32,
+      "total": 32
     },
     "functions": {
       "covered": 5,
@@ -1952,8 +1952,8 @@
       "total": 759
     },
     "branches": {
-      "covered": 230,
-      "total": 230
+      "covered": 232,
+      "total": 232
     },
     "functions": {
       "covered": 26,
@@ -2084,8 +2084,8 @@
       "total": 1000
     },
     "branches": {
-      "covered": 494,
-      "total": 494
+      "covered": 496,
+      "total": 496
     },
     "functions": {
       "covered": 25,
@@ -2150,8 +2150,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 147,
-      "total": 148
+      "covered": 143,
+      "total": 144
     },
     "functions": {
       "covered": 29,
@@ -2183,8 +2183,8 @@
       "total": 106
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 17,
+      "total": 17
     },
     "functions": {
       "covered": 5,
@@ -2414,8 +2414,8 @@
       "total": 113
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 17,
+      "total": 17
     },
     "functions": {
       "covered": 5,
@@ -2579,8 +2579,8 @@
       "total": 856
     },
     "branches": {
-      "covered": 255,
-      "total": 256
+      "covered": 254,
+      "total": 255
     },
     "functions": {
       "covered": 49,
@@ -2744,8 +2744,8 @@
       "total": 253
     },
     "branches": {
-      "covered": 94,
-      "total": 94
+      "covered": 92,
+      "total": 92
     },
     "functions": {
       "covered": 23,
@@ -2810,8 +2810,8 @@
       "total": 509
     },
     "branches": {
-      "covered": 148,
-      "total": 148
+      "covered": 149,
+      "total": 149
     },
     "functions": {
       "covered": 27,
@@ -3239,8 +3239,8 @@
       "total": 297
     },
     "branches": {
-      "covered": 41,
-      "total": 41
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 12,
@@ -3272,8 +3272,8 @@
       "total": 787
     },
     "branches": {
-      "covered": 153,
-      "total": 154
+      "covered": 151,
+      "total": 152
     },
     "functions": {
       "covered": 33,
@@ -7463,8 +7463,8 @@
       "total": 14942
     },
     "branches": {
-      "covered": 3466,
-      "total": 3532
+      "covered": 3467,
+      "total": 3533
     },
     "functions": {
       "covered": 1036,
@@ -8024,8 +8024,8 @@
       "total": 142
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 6,
@@ -8057,8 +8057,8 @@
       "total": 417
     },
     "branches": {
-      "covered": 58,
-      "total": 58
+      "covered": 60,
+      "total": 60
     },
     "functions": {
       "covered": 33,
@@ -10394,6 +10394,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/Object3DBranchFactory.ts": {
+    "lines": {
+      "covered": 58,
+      "total": 58
+    },
+    "branches": {
+      "covered": 18,
+      "total": 18
+    },
+    "functions": {
+      "covered": 2,
+      "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/PanelText.ts": {
     "lines": {
       "covered": 30,
@@ -10406,6 +10439,204 @@
     "functions": {
       "covered": 2,
       "total": 2
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanComponent.ts": {
+    "lines": {
+      "covered": 4552,
+      "total": 4552
+    },
+    "branches": {
+      "covered": 1220,
+      "total": 1221
+    },
+    "functions": {
+      "covered": 201,
+      "total": 201
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanIcons.ts": {
+    "lines": {
+      "covered": 405,
+      "total": 405
+    },
+    "branches": {
+      "covered": 114,
+      "total": 114
+    },
+    "functions": {
+      "covered": 31,
+      "total": 31
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanInput.ts": {
+    "lines": {
+      "covered": 644,
+      "total": 644
+    },
+    "branches": {
+      "covered": 201,
+      "total": 201
+    },
+    "functions": {
+      "covered": 47,
+      "total": 47
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanKeys.ts": {
+    "lines": {
+      "covered": 197,
+      "total": 197
+    },
+    "branches": {
+      "covered": 13,
+      "total": 13
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanShapes.ts": {
+    "lines": {
+      "covered": 152,
+      "total": 152
+    },
+    "branches": {
+      "covered": 7,
+      "total": 7
+    },
+    "functions": {
+      "covered": 4,
+      "total": 4
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/PlanTouchOverlay.ts": {
+    "lines": {
+      "covered": 127,
+      "total": 127
+    },
+    "branches": {
+      "covered": 20,
+      "total": 20
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -10532,8 +10763,8 @@
       "total": 311
     },
     "branches": {
-      "covered": 104,
-      "total": 104
+      "covered": 106,
+      "total": 106
     },
     "functions": {
       "covered": 14,
@@ -10862,8 +11093,8 @@
       "total": 906
     },
     "branches": {
-      "covered": 260,
-      "total": 261
+      "covered": 261,
+      "total": 262
     },
     "functions": {
       "covered": 38,
