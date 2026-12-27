@@ -11,7 +11,7 @@ const page = loadCore({ stubs: ['setTimeout', 'document'], prepare: (context) =>
 const { EditorBootstrap } = page;
 const URL_LIST = (names, base) => names.map((name) => base + name);
 const FURNITURE = ['lib/resources/DefaultFurnitureCatalog.json', 'lib/resources/GardenCatalog.json'];
-const TEXTURES = ['lib/resources/DefaultTexturesCatalog.json', 'lib/resources/NaturalTexturesCatalog.json'];
+const TEXTURES = ['lib/resources/DefaultTexturesCatalog.json', 'lib/resources/NaturalTexturesCatalog.json', 'lib/resources/MaterialTexturesCatalog.json'];
 const BACKEND = {
   designId: 5, designName: 'Casa', csrfToken: 'tok', currentFile: 4, readOnly: null, canCreate: true,
   urls: { file: '/designs/5/file', lock: '/designs/5/lock', lockRelease: '/designs/5/lock/release', resources: '/resources', preferences: '/preferences', list: '/designs', login: '/login', promote: '/designs/5/promote' },

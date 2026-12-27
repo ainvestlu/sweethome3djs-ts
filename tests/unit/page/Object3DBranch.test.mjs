@@ -206,6 +206,30 @@ test('a diffuse colour with no ambient colour makes the ambient colour black, as
   assert.deepEqual([...appearance.getDiffuseColor()], [Math.fround(0x33 / 255), Math.fround(0x66 / 255), Math.fround(0x99 / 255)]);
 });
 
+test('realistic materials 3: the image of a texture keeps the catalogue id it was asked with; one asked without an id, or that fails, keeps what it had', () => {
+  const { Object3DBranch, TextureManager, Appearance3D, URLContent } = page;
+  const saved = TextureManager.getInstance;
+  const observers = [];
+  const error = { url: 'error' };
+  TextureManager.getInstance = () => ({ loadTexture: (content, wait, observer) => { observers.push(observer); }, getErrorImage: () => error });
+  try {
+    const given = [];
+    const ask = (id) => Object3DBranch.requestTexture(new Appearance3D(), new URLContent('http://x/oak.jpg'), false, (image) => given.push(image), id);
+    const oak = { url: 'http://x/oak.jpg' };
+    ask('polyhaven#oak');
+    observers[0].textureUpdated(oak);
+    assert.equal(oak.catalogId, 'polyhaven#oak');
+    ask(null);
+    observers[1].textureUpdated(oak);
+    assert.equal(oak.catalogId, 'polyhaven#oak');
+    ask('polyhaven#oak');
+    observers[2].textureError('404');
+    assert.ok(given[2] === error && !('catalogId' in error));
+  } finally {
+    TextureManager.getInstance = saved;
+  }
+});
+
 test('Task 6 fix round 1 (I1): a branch has its shapes tone mapped unless it says otherwise (walls, rooms, pieces, the ground, dimension lines)', () => {
   assert.equal(branch().isToneMapped(), true);
 });

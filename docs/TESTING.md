@@ -483,7 +483,7 @@ facts (a shadow is darker, a lamp lights its room and not the next one, the nigh
   `LightingSettings` (`localStorage`, Auto), `RoomTags` (section 7: the tags of rooms, wall sides, pieces and lamps, the levels, the cache keys), `LampBudget` (the
   slots, the power, 227 on screen; 186 before BI-1), `HomeLighting` (listeners in pairs and removed at dispose, the quality table, the shadow fit and its stretch, the interior sun,
   the indoor exposure, the lamp POWER repaint, the 150 ms throttle with an injected clock, a lost context), `ShadowRegion` (the rectangle, the casters of a part, each
-  input of a caster's depth, a sheared caster), `NaturalGround`, `LightingBarModel`, `LocationModel`, `LightingBar` (the bar's DOM on a test-local fake document, T4-D;
+  input of a caster's depth, a sheared caster), `SurfaceRelief`, `LightingBarModel`, `LocationModel`, `LightingBar` (the bar's DOM on a test-local fake document, T4-D;
   the real DOM is the e2e's), `NewHome` (grass, 0/0/UTC), `AutoRecoveryManager`, `RecoveryModel`, `BackendBanner` and `BackendDialogs` (defects 850, 851 and 863; the last two on `tests/unit/support/template-dom.mjs`, the DOM a template component reads); changes in `ThreeMaterials`, `ThreeScene`, `ThreeTextures` and
   `HTMLCanvas3D` (the room tag attribute, the physical mode, the shader patches, the lost-object guard, the programs a disposed renderer deletes).
   `tests/unit/dev-config.test.mjs` and `tests/unit/vegetation-catalog.test.mjs` (with `tests/unit/fixtures/vegetation-catalogue/`) test the two dev tools.

@@ -6341,8 +6341,8 @@
       "total": 108
     },
     "branches": {
-      "covered": 18,
-      "total": 18
+      "covered": 19,
+      "total": 19
     },
     "functions": {
       "covered": 8,
@@ -8680,16 +8680,16 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 1069,
-      "total": 1069
+      "covered": 1108,
+      "total": 1108
     },
     "branches": {
-      "covered": 260,
-      "total": 261
+      "covered": 277,
+      "total": 278
     },
     "functions": {
-      "covered": 69,
-      "total": 69
+      "covered": 71,
+      "total": 71
     },
     "setAside": {
       "branches": {
@@ -8779,16 +8779,16 @@
   },
   "sh3djs/src/three/LightingBar.ts": {
     "lines": {
-      "covered": 500,
-      "total": 500
+      "covered": 516,
+      "total": 516
     },
     "branches": {
-      "covered": 102,
-      "total": 103
+      "covered": 104,
+      "total": 105
     },
     "functions": {
-      "covered": 31,
-      "total": 31
+      "covered": 32,
+      "total": 32
     },
     "setAside": {
       "branches": {
@@ -8812,8 +8812,8 @@
   },
   "sh3djs/src/three/LightingBarModel.ts": {
     "lines": {
-      "covered": 295,
-      "total": 295
+      "covered": 300,
+      "total": 300
     },
     "branches": {
       "covered": 72,
@@ -8935,39 +8935,6 @@
     "emitted": {
       "superReturn": 0,
       "namespaceMerge": 0
-    },
-    "leftovers": {
-      "dispatchChain": 0,
-      "lazyStatic": 0,
-      "fieldDefault": 0
-    }
-  },
-  "sh3djs/src/three/NaturalGround.ts": {
-    "lines": {
-      "covered": 156,
-      "total": 156
-    },
-    "branches": {
-      "covered": 42,
-      "total": 43
-    },
-    "functions": {
-      "covered": 9,
-      "total": 9
-    },
-    "setAside": {
-      "branches": {
-        "fieldDefault": 0,
-        "dispatch": 0,
-        "lazyStatic": 0,
-        "overloadThrow": 0
-      },
-      "lines": 0,
-      "functions": 0
-    },
-    "emitted": {
-      "superReturn": 0,
-      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -9140,18 +9107,51 @@
       "fieldDefault": 0
     }
   },
-  "sh3djs/src/three/ThreeMaterials.ts": {
+  "sh3djs/src/three/SurfaceRelief.ts": {
     "lines": {
-      "covered": 780,
-      "total": 780
+      "covered": 115,
+      "total": 115
     },
     "branches": {
-      "covered": 243,
-      "total": 244
+      "covered": 26,
+      "total": 27
     },
     "functions": {
-      "covered": 41,
-      "total": 41
+      "covered": 8,
+      "total": 8
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/three/ThreeMaterials.ts": {
+    "lines": {
+      "covered": 792,
+      "total": 792
+    },
+    "branches": {
+      "covered": 249,
+      "total": 250
+    },
+    "functions": {
+      "covered": 43,
+      "total": 43
     },
     "setAside": {
       "branches": {
@@ -9934,8 +9934,8 @@
   },
   "sh3djs/src/ui/EditorBootstrap.ts": {
     "lines": {
-      "covered": 127,
-      "total": 127
+      "covered": 128,
+      "total": 128
     },
     "branches": {
       "covered": 42,
@@ -13102,16 +13102,16 @@
   },
   "sh3djs/src/view/Object3DBranch.ts": {
     "lines": {
-      "covered": 439,
-      "total": 439
+      "covered": 446,
+      "total": 446
     },
     "branches": {
-      "covered": 114,
-      "total": 115
+      "covered": 117,
+      "total": 118
     },
     "functions": {
-      "covered": 19,
-      "total": 19
+      "covered": 20,
+      "total": 20
     },
     "setAside": {
       "branches": {
@@ -13234,8 +13234,8 @@
   },
   "sh3djs/src/view/TextureManager.ts": {
     "lines": {
-      "covered": 333,
-      "total": 333
+      "covered": 335,
+      "total": 335
     },
     "branches": {
       "covered": 72,

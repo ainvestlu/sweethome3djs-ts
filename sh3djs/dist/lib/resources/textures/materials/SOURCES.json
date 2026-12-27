@@ -1,0 +1,1216 @@
+{
+  "description": "The textures of MaterialTexturesCatalog.json: Poly Haven originals (1k JPEG), resized once (colour and normal (OpenGL convention) maps 1024 px, roughness maps 512 px); a texture with a \"change\" was then repainted, or its relief lowered",
+  "creator": "Poly Haven",
+  "licence": "CC0 1.0 Universal (public domain dedication), https://polyhaven.com/license",
+  "textures": [
+    {
+      "id": "laminate_floor",
+      "source": "https://polyhaven.com/a/laminate_floor",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "laminate_floor.jpg",
+          "original": "laminate_floor_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor-normal.jpg",
+          "original": "laminate_floor_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor-roughness.jpg",
+          "original": "laminate_floor_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "laminate_floor_02",
+      "source": "https://polyhaven.com/a/laminate_floor_02",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "laminate_floor_02.jpg",
+          "original": "laminate_floor_02_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor_02-normal.jpg",
+          "original": "laminate_floor_02_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor_02-roughness.jpg",
+          "original": "laminate_floor_02_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "laminate_floor_03",
+      "source": "https://polyhaven.com/a/laminate_floor_03",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "laminate_floor_03.jpg",
+          "original": "laminate_floor_03_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor_03-normal.jpg",
+          "original": "laminate_floor_03_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "laminate_floor_03-roughness.jpg",
+          "original": "laminate_floor_03_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "herringbone_parquet",
+      "source": "https://polyhaven.com/a/herringbone_parquet",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "herringbone_parquet.jpg",
+          "original": "herringbone_parquet_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "herringbone_parquet-normal.jpg",
+          "original": "herringbone_parquet_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "herringbone_parquet-roughness.jpg",
+          "original": "herringbone_parquet_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "rectangular_parquet",
+      "source": "https://polyhaven.com/a/rectangular_parquet",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "rectangular_parquet.jpg",
+          "original": "rectangular_parquet_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "rectangular_parquet-normal.jpg",
+          "original": "rectangular_parquet_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "rectangular_parquet-roughness.jpg",
+          "original": "rectangular_parquet_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "oak_wood_planks",
+      "source": "https://polyhaven.com/a/oak_wood_planks",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "oak_wood_planks.jpg",
+          "original": "oak_wood_planks_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_wood_planks-normal.jpg",
+          "original": "oak_wood_planks_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_wood_planks-roughness.jpg",
+          "original": "oak_wood_planks_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "wood_floor",
+      "source": "https://polyhaven.com/a/wood_floor",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "wood_floor.jpg",
+          "original": "wood_floor_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wood_floor-normal.jpg",
+          "original": "wood_floor_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wood_floor-roughness.jpg",
+          "original": "wood_floor_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "interior_tiles",
+      "source": "https://polyhaven.com/a/interior_tiles",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "interior_tiles.jpg",
+          "original": "interior_tiles_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "interior_tiles-normal.jpg",
+          "original": "interior_tiles_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "interior_tiles-roughness.jpg",
+          "original": "interior_tiles_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "grey_tiles",
+      "source": "https://polyhaven.com/a/grey_tiles",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "grey_tiles.jpg",
+          "original": "grey_tiles_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "grey_tiles-normal.jpg",
+          "original": "grey_tiles_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "grey_tiles-roughness.jpg",
+          "original": "grey_tiles_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "granite_tile",
+      "source": "https://polyhaven.com/a/granite_tile",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "granite_tile.jpg",
+          "original": "granite_tile_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "granite_tile-normal.jpg",
+          "original": "granite_tile_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "granite_tile-roughness.jpg",
+          "original": "granite_tile_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "terrazzo_tiles",
+      "source": "https://polyhaven.com/a/terrazzo_tiles",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "terrazzo_tiles.jpg",
+          "original": "terrazzo_tiles_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "terrazzo_tiles-normal.jpg",
+          "original": "terrazzo_tiles_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "terrazzo_tiles-roughness.jpg",
+          "original": "terrazzo_tiles_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "marble_01",
+      "source": "https://polyhaven.com/a/marble_01",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "marble_01.jpg",
+          "original": "marble_01_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "marble_01-normal.jpg",
+          "original": "marble_01_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "marble_01-roughness.jpg",
+          "original": "marble_01_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "patio_tiles",
+      "source": "https://polyhaven.com/a/patio_tiles",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "patio_tiles.jpg",
+          "original": "patio_tiles_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "patio_tiles-normal.jpg",
+          "original": "patio_tiles_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "patio_tiles-roughness.jpg",
+          "original": "patio_tiles_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "slate_floor",
+      "source": "https://polyhaven.com/a/slate_floor",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "slate_floor.jpg",
+          "original": "slate_floor_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "slate_floor-normal.jpg",
+          "original": "slate_floor_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "slate_floor-roughness.jpg",
+          "original": "slate_floor_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "white_stucco",
+      "source": "https://polyhaven.com/a/white_stucco",
+      "licence": "CC0",
+      "change": "relief x 0.6",
+      "files": [
+        {
+          "file": "white_stucco.jpg",
+          "original": "white_stucco_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_stucco-normal.jpg",
+          "original": "white_stucco_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_stucco-roughness.jpg",
+          "original": "white_stucco_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "white_stucco_02",
+      "source": "https://polyhaven.com/a/white_stucco_02",
+      "licence": "CC0",
+      "change": "relief x 0.35",
+      "files": [
+        {
+          "file": "white_stucco_02.jpg",
+          "original": "white_stucco_02_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_stucco_02-normal.jpg",
+          "original": "white_stucco_02_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_stucco_02-roughness.jpg",
+          "original": "white_stucco_02_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "plastered_wall",
+      "source": "https://polyhaven.com/a/plastered_wall",
+      "licence": "CC0",
+      "change": "relief x 0.5",
+      "files": [
+        {
+          "file": "plastered_wall.jpg",
+          "original": "plastered_wall_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plastered_wall-normal.jpg",
+          "original": "plastered_wall_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plastered_wall-roughness.jpg",
+          "original": "plastered_wall_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "plastered_wall_04",
+      "source": "https://polyhaven.com/a/plastered_wall_04",
+      "licence": "CC0",
+      "change": "relief x 0.7",
+      "files": [
+        {
+          "file": "plastered_wall_04.jpg",
+          "original": "plastered_wall_04_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plastered_wall_04-normal.jpg",
+          "original": "plastered_wall_04_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plastered_wall_04-roughness.jpg",
+          "original": "plastered_wall_04_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "painted_plaster_wall",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "licence": "CC0",
+      "change": "relief x 0.5",
+      "files": [
+        {
+          "file": "painted_plaster_wall.jpg",
+          "original": "painted_plaster_wall_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "painted_plaster_wall-normal.jpg",
+          "original": "painted_plaster_wall_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "painted_plaster_wall-roughness.jpg",
+          "original": "painted_plaster_wall_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "long_white_tiles",
+      "source": "https://polyhaven.com/a/long_white_tiles",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "long_white_tiles.jpg",
+          "original": "long_white_tiles_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "long_white_tiles-normal.jpg",
+          "original": "long_white_tiles_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "long_white_tiles-roughness.jpg",
+          "original": "long_white_tiles_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "stone_tile_wall",
+      "source": "https://polyhaven.com/a/stone_tile_wall",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "stone_tile_wall.jpg",
+          "original": "stone_tile_wall_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "stone_tile_wall-normal.jpg",
+          "original": "stone_tile_wall_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "stone_tile_wall-roughness.jpg",
+          "original": "stone_tile_wall_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "concrete_wall_008",
+      "source": "https://polyhaven.com/a/concrete_wall_008",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "concrete_wall_008.jpg",
+          "original": "concrete_wall_008_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "concrete_wall_008-normal.jpg",
+          "original": "concrete_wall_008_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "concrete_wall_008-roughness.jpg",
+          "original": "concrete_wall_008_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "concrete_wall_009",
+      "source": "https://polyhaven.com/a/concrete_wall_009",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "concrete_wall_009.jpg",
+          "original": "concrete_wall_009_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "concrete_wall_009-normal.jpg",
+          "original": "concrete_wall_009_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "concrete_wall_009-roughness.jpg",
+          "original": "concrete_wall_009_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "exterior_wall_cladding",
+      "source": "https://polyhaven.com/a/exterior_wall_cladding",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "exterior_wall_cladding.jpg",
+          "original": "exterior_wall_cladding_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "exterior_wall_cladding-normal.jpg",
+          "original": "exterior_wall_cladding_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "exterior_wall_cladding-roughness.jpg",
+          "original": "exterior_wall_cladding_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "exterior_wall_cladding_03",
+      "source": "https://polyhaven.com/a/exterior_wall_cladding_03",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "exterior_wall_cladding_03.jpg",
+          "original": "exterior_wall_cladding_03_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "exterior_wall_cladding_03-normal.jpg",
+          "original": "exterior_wall_cladding_03_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "exterior_wall_cladding_03-roughness.jpg",
+          "original": "exterior_wall_cladding_03_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "wood_planks_grey",
+      "source": "https://polyhaven.com/a/wood_planks_grey",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "wood_planks_grey.jpg",
+          "original": "wood_planks_grey_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wood_planks_grey-normal.jpg",
+          "original": "wood_planks_grey_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wood_planks_grey-roughness.jpg",
+          "original": "wood_planks_grey_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "japanese_cedar_planks",
+      "source": "https://polyhaven.com/a/japanese_cedar_planks",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "japanese_cedar_planks.jpg",
+          "original": "japanese_cedar_planks_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "japanese_cedar_planks-normal.jpg",
+          "original": "japanese_cedar_planks_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "japanese_cedar_planks-roughness.jpg",
+          "original": "japanese_cedar_planks_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "hinoki_planks",
+      "source": "https://polyhaven.com/a/hinoki_planks",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "hinoki_planks.jpg",
+          "original": "hinoki_planks_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "hinoki_planks-normal.jpg",
+          "original": "hinoki_planks_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "hinoki_planks-roughness.jpg",
+          "original": "hinoki_planks_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "wooden_planks",
+      "source": "https://polyhaven.com/a/wooden_planks",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "wooden_planks.jpg",
+          "original": "wooden_planks_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wooden_planks-normal.jpg",
+          "original": "wooden_planks_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "wooden_planks-roughness.jpg",
+          "original": "wooden_planks_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "container_side",
+      "source": "https://polyhaven.com/a/container_side",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "container_side.jpg",
+          "original": "container_side_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side-normal.jpg",
+          "original": "container_side_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side-roughness.jpg",
+          "original": "container_side_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "container_side_white",
+      "source": "https://polyhaven.com/a/container_side",
+      "licence": "CC0",
+      "change": "repainted white",
+      "files": [
+        {
+          "file": "container_side_white.jpg",
+          "original": "container_side_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side_white-normal.jpg",
+          "original": "container_side_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side_white-roughness.jpg",
+          "original": "container_side_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "container_side_anthracite",
+      "source": "https://polyhaven.com/a/container_side",
+      "licence": "CC0",
+      "change": "repainted anthracite",
+      "files": [
+        {
+          "file": "container_side_anthracite.jpg",
+          "original": "container_side_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side_anthracite-normal.jpg",
+          "original": "container_side_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "container_side_anthracite-roughness.jpg",
+          "original": "container_side_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "box_profile_metal_sheet",
+      "source": "https://polyhaven.com/a/box_profile_metal_sheet",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "box_profile_metal_sheet.jpg",
+          "original": "box_profile_metal_sheet_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet-normal.jpg",
+          "original": "box_profile_metal_sheet_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet-roughness.jpg",
+          "original": "box_profile_metal_sheet_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "box_profile_metal_sheet_white",
+      "source": "https://polyhaven.com/a/box_profile_metal_sheet",
+      "licence": "CC0",
+      "change": "repainted white",
+      "files": [
+        {
+          "file": "box_profile_metal_sheet_white.jpg",
+          "original": "box_profile_metal_sheet_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet_white-normal.jpg",
+          "original": "box_profile_metal_sheet_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet_white-roughness.jpg",
+          "original": "box_profile_metal_sheet_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "box_profile_metal_sheet_anthracite",
+      "source": "https://polyhaven.com/a/box_profile_metal_sheet",
+      "licence": "CC0",
+      "change": "repainted anthracite",
+      "files": [
+        {
+          "file": "box_profile_metal_sheet_anthracite.jpg",
+          "original": "box_profile_metal_sheet_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet_anthracite-normal.jpg",
+          "original": "box_profile_metal_sheet_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "box_profile_metal_sheet_anthracite-roughness.jpg",
+          "original": "box_profile_metal_sheet_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "corrugated_iron",
+      "source": "https://polyhaven.com/a/corrugated_iron",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "corrugated_iron.jpg",
+          "original": "corrugated_iron_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "corrugated_iron-normal.jpg",
+          "original": "corrugated_iron_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "corrugated_iron-roughness.jpg",
+          "original": "corrugated_iron_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "corrugated_iron_03",
+      "source": "https://polyhaven.com/a/corrugated_iron_03",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "corrugated_iron_03.jpg",
+          "original": "corrugated_iron_03_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "corrugated_iron_03-normal.jpg",
+          "original": "corrugated_iron_03_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "corrugated_iron_03-roughness.jpg",
+          "original": "corrugated_iron_03_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "oak_veneer_01",
+      "source": "https://polyhaven.com/a/oak_veneer_01",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "oak_veneer_01.jpg",
+          "original": "oak_veneer_01_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_veneer_01-normal.jpg",
+          "original": "oak_veneer_01_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_veneer_01-roughness.jpg",
+          "original": "oak_veneer_01_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "oak_veneer_03",
+      "source": "https://polyhaven.com/a/oak_veneer_03",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "oak_veneer_03.jpg",
+          "original": "oak_veneer_03_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_veneer_03-normal.jpg",
+          "original": "oak_veneer_03_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "oak_veneer_03-roughness.jpg",
+          "original": "oak_veneer_03_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "white_oak_veneer",
+      "source": "https://polyhaven.com/a/white_oak_veneer",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "white_oak_veneer.jpg",
+          "original": "white_oak_veneer_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_oak_veneer-normal.jpg",
+          "original": "white_oak_veneer_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_oak_veneer-roughness.jpg",
+          "original": "white_oak_veneer_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "black_oak_veneer",
+      "source": "https://polyhaven.com/a/black_oak_veneer",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "black_oak_veneer.jpg",
+          "original": "black_oak_veneer_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "black_oak_veneer-normal.jpg",
+          "original": "black_oak_veneer_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "black_oak_veneer-roughness.jpg",
+          "original": "black_oak_veneer_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "walnut_veneer",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "walnut_veneer.jpg",
+          "original": "walnut_veneer_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "walnut_veneer-normal.jpg",
+          "original": "walnut_veneer_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "walnut_veneer-roughness.jpg",
+          "original": "walnut_veneer_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "teak_veneer",
+      "source": "https://polyhaven.com/a/teak_veneer",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "teak_veneer.jpg",
+          "original": "teak_veneer_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "teak_veneer-normal.jpg",
+          "original": "teak_veneer_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "teak_veneer-roughness.jpg",
+          "original": "teak_veneer_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "white_maple_veneer",
+      "source": "https://polyhaven.com/a/white_maple_veneer",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "white_maple_veneer.jpg",
+          "original": "white_maple_veneer_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_maple_veneer-normal.jpg",
+          "original": "white_maple_veneer_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "white_maple_veneer-roughness.jpg",
+          "original": "white_maple_veneer_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "plywood",
+      "source": "https://polyhaven.com/a/plywood",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "plywood.jpg",
+          "original": "plywood_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plywood-normal.jpg",
+          "original": "plywood_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "plywood-roughness.jpg",
+          "original": "plywood_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "brown_leather",
+      "source": "https://polyhaven.com/a/brown_leather",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "brown_leather.jpg",
+          "original": "brown_leather_albedo_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "brown_leather-normal.jpg",
+          "original": "brown_leather_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "brown_leather-roughness.jpg",
+          "original": "brown_leather_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "leather_white",
+      "source": "https://polyhaven.com/a/leather_white",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "leather_white.jpg",
+          "original": "leather_white_diff_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "leather_white-normal.jpg",
+          "original": "leather_white_nor_gl_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "1024x1024"
+        },
+        {
+          "file": "leather_white-roughness.jpg",
+          "original": "leather_white_rough_1k.jpg",
+          "originalSize": "1024x1024",
+          "size": "512x512"
+        }
+      ]
+    },
+    {
+      "id": "denim_fabric_05",
+      "source": "https://polyhaven.com/a/denim_fabric_05",
+      "licence": "CC0",
+      "files": [
+        {
+          "file": "denim_fabric_05.jpg",
+          "original": "denim_fabric_05_diff_1k.jpg",
+          "originalSize": "1024x1029",
+          "size": "1024x1024"
+        },
+        {
+          "file": "denim_fabric_05-normal.jpg",
+          "original": "denim_fabric_05_nor_gl_1k.jpg",
+          "originalSize": "1024x1029",
+          "size": "1024x1024"
+        },
+        {
+          "file": "denim_fabric_05-roughness.jpg",
+          "original": "denim_fabric_05_rough_1k.jpg",
+          "originalSize": "1024x1029",
+          "size": "512x512"
+        }
+      ]
+    }
+  ]
+}

@@ -1172,103 +1172,85 @@ test('S5.1, Task 2\'s minor (a): in physical mode a lit line is tone mapped as t
   assert.equal(make(new Appearance3D(), lines()).material.toneMapped, false, 'today\'s line');
 });
 
-// --- The lighting plan, Task 5: the relief of the natural ground (S10) -------------------------------------------------------------------------------------------------------
+// --- The relief of the textures (docs/superpowers/specs/2026-12-27-realistic-materials-design.md, RM) -----------------------------------------------------------------------
 
-/** A ground (made with the depth bias) textured with the loaded image of <url>, and the maps of the natural ground whose colour map is at <colour>. */
-function groundSetup() {
+/** Surfaces textured with the image of a catalogue texture, and a relief that has the maps of the ids in `known`. */
+function reliefSetup(known = ['polyhaven#oak']) {
   const { materials, textures } = setup();
+  materials.setPhysical(true);
   const transform = [0.005, 0, 0, 0, 0.005, 0, 0, 0, 1];
-  const maps = (colour) => ({ color: colour, normal: image(false, 'grass-normal.jpg'), roughness: image(false, 'grass-roughness.jpg') });
-  const ground = (url, bias = true) => {
+  const maps = Object.fromEntries(['polyhaven#oak', 'polyhaven#tile'].map((id) => [id, { normal: image(false, `${id}-normal.jpg`), roughness: image(false, `${id}-roughness.jpg`) }]));
+  const relief = { mapsOf: (id) => (known.includes(id) ? maps[id] : null) };
+  const surface = (picture, change = () => {}, bias = false) => {
     const appearance = new Appearance3D();
-    appearance.setTextureImage(image(false, url));
+    appearance.setTextureImage(picture);
     appearance.setTextureTransform(transform);
-    const material = materials.create(appearance, triangles(), bias);
-    const mesh = new Three.Mesh(new Three.BufferGeometry(), material);
+    change(appearance);
+    const mesh = new Three.Mesh(new Three.BufferGeometry(), materials.create(appearance, triangles(), bias));
     materials.bind(mesh);
-    return { mesh, appearance };
+    return mesh;
   };
-  return { materials, textures, transform, maps, ground };
+  const of = (id) => Object.assign(image(false, `${id}.jpg`), { catalogId: id });
+  return { materials, textures, transform, maps, relief, known, surface, of };
 }
 
-test('S10: in physical mode the ground showing the colour map of the natural maps gets their normal map and roughness map (linear, with the colour map\'s transformation), and a roughness of 1 the map scales; without them neither', () => {
-  const { materials, transform, maps, ground } = groundSetup();
-  materials.setPhysical(true);
-  const { mesh } = ground('grass.jpg');
-  assert.equal(mesh.material.normalMap, null);
-  assert.equal(mesh.material.roughnessMap, null);
-  assert.equal(mesh.material.roughness, 0.85);
-  const grass = maps('grass.jpg');
+test('RM 3: a surface that shows a texture with maps gets them (linear, with the colour map\'s transformation) and the roughness of its map, the ground like a wall; without a relief neither', () => {
+  const { materials, transform, maps, relief, surface, of } = reliefSetup();
+  const meshes = [surface(of('polyhaven#oak')), surface(of('polyhaven#oak'), () => {}, true)];
+  for (const mesh of meshes) assert.deepEqual([mesh.material.normalMap, mesh.material.roughnessMap, mesh.material.roughness], [null, null, 0.85]);
   const before = materials.getChanges();
-  materials.setGroundMaps(grass);
-  assert.ok(materials.getChanges() > before, 'the ground was given another material');
-  const material = mesh.material;
-  assert.equal(material.normalMap.image, grass.normal);
-  assert.equal(material.roughnessMap.image, grass.roughness);
-  assert.equal(material.normalMap.colorSpace, Three.NoColorSpace);
-  assert.equal(material.roughnessMap.colorSpace, Three.NoColorSpace);
-  assert.deepEqual([...material.normalMap.matrix.elements], transform);
-  assert.deepEqual([...material.roughnessMap.matrix.elements], transform);
-  assert.equal(material.roughness, 1);
-  assert.equal(material.map.image.url, 'grass.jpg');
-  // the same maps again change nothing
-  const changes = materials.getChanges();
-  materials.setGroundMaps(grass);
-  assert.equal(materials.getChanges(), changes);
-  assert.equal(mesh.material, material);
-  // taken away: the ground of today, its maps released
-  const normalGone = disposedCount(material.normalMap);
-  const roughnessGone = disposedCount(material.roughnessMap);
-  materials.setGroundMaps(null);
-  assert.equal(mesh.material.normalMap, null);
-  assert.equal(mesh.material.roughnessMap, null);
-  assert.equal(mesh.material.roughness, 0.85);
-  assert.equal(normalGone.count, 1);
-  assert.equal(roughnessGone.count, 1);
+  materials.setRelief(relief);
+  assert.ok(materials.getChanges() > before, 'the surfaces were given other materials');
+  for (const { material } of meshes) {
+    assert.ok(material.normalMap.image === maps['polyhaven#oak'].normal && material.roughnessMap.image === maps['polyhaven#oak'].roughness);
+    for (const map of [material.normalMap, material.roughnessMap]) {
+      assert.equal(map.colorSpace, Three.NoColorSpace);
+      assert.deepEqual([...map.matrix.elements], transform);
+    }
+    assert.equal(material.roughness, 1);
+  }
+  const gone = [disposedCount(meshes[0].material.normalMap), disposedCount(meshes[0].material.roughnessMap)];
+  materials.setRelief(null);
+  for (const mesh of meshes) assert.deepEqual([mesh.material.normalMap, mesh.material.roughnessMap, mesh.material.roughness], [null, null, 0.85]);
+  assert.deepEqual(gone.map((g) => g.count), [1, 1], 'the maps are freed');
 });
 
-test('S10: the maps go only to the ground\'s own colour map: not to another image on the ground (a background image), not to a surface without the depth bias, not out of the physical mode, not before the colour map is there', () => {
-  const { materials, maps, ground } = groundSetup();
-  materials.setPhysical(true);
-  materials.setGroundMaps(maps('grass.jpg'));
-  const other = ground('background.png');
-  assert.equal(other.mesh.material.normalMap, null);
-  const wall = ground('grass.jpg', false);
-  assert.equal(wall.mesh.material.normalMap, null);
-  const own = ground('grass.jpg');
-  assert.notEqual(own.mesh.material.normalMap, null);
-  // shared by two grounds of the same values: one material, its maps released at the last use
-  const twin = ground('grass.jpg');
-  assert.equal(twin.mesh.material, own.mesh.material);
-  materials.release(twin.mesh);
-  const normalGone = disposedCount(own.mesh.material.normalMap);
-  materials.release(own.mesh);
-  assert.equal(normalGone.count, 1);
-  // a colour map still decoding: the ground shows its colour, no maps
-  const loading = new Appearance3D();
-  loading.setTextureImage({ url: 'grass.jpg#2', width: 0, height: 0, addEventListener() {}, removeEventListener() {} });
-  materials.setGroundMaps(maps('grass.jpg#2'));
-  const waiting = new Three.Mesh(new Three.BufferGeometry(), materials.create(loading, triangles(), true));
-  materials.bind(waiting);
-  assert.equal(waiting.material.normalMap, null);
-  // out of the physical mode (the model preview, the plan icons): Lambert's ground as today
-  materials.setGroundMaps(maps('grass.jpg'));
-  const plain = ground('grass.jpg');
-  assert.notEqual(plain.mesh.material.normalMap, null);
+test('RM 3: updateRelief(id) gives the maps that have loaded to the surfaces of that texture, and to no other', () => {
+  const { materials, relief, known, surface, of } = reliefSetup([]);
+  materials.setRelief(relief);
+  const oak = surface(of('polyhaven#oak'));
+  const tile = surface(of('polyhaven#tile'));
+  assert.equal(oak.material.normalMap, null, 'still loading');
+  known.push('polyhaven#oak', 'polyhaven#tile');
+  materials.updateRelief('polyhaven#oak');
+  assert.notEqual(oak.material.normalMap, null);
+  assert.equal(tile.material.normalMap, null);
+});
+
+test('RM 3: no maps for an image with no catalogue id, a canvas, no image, a texture without maps, or a colour map that is still decoding', () => {
+  const { materials, relief, surface, of } = reliefSetup();
+  materials.setRelief(relief);
+  const canvas = { width: 4, height: 4, addEventListener() {}, removeEventListener() {} };
+  const decoding = { url: 'late.jpg', catalogId: 'polyhaven#oak', width: 0, height: 0, addEventListener() {}, removeEventListener() {} };
+  for (const picture of [image(false, 'model.jpg'), canvas, null, of('polyhaven#tile'), decoding]) assert.equal(surface(picture).material.normalMap, null);
+});
+
+test('RM 4: a surface shinier than a plain one scales the roughness of the map; a transparent one takes no maps', () => {
+  const { materials, relief, surface, of } = reliefSetup();
+  materials.setRelief(relief);
+  const lacquer = surface(of('polyhaven#oak'), (appearance) => appearance.setName('varnish'));
+  assert.ok(Math.abs(lacquer.material.roughness - 0.3 / 0.85) < 1e-9 && lacquer.material.roughnessMap !== null);
+  const glass = surface(of('polyhaven#oak'), (appearance) => appearance.setTransparency(0.5));
+  assert.deepEqual([glass.material.normalMap, glass.material.roughness], [null, 0.05]);
+});
+
+test('RM 5: out of the physical mode (the previews, the plan icons) a texture has no maps', () => {
+  const { materials, relief, surface, of } = reliefSetup();
+  materials.setRelief(relief);
+  const wall = surface(of('polyhaven#oak'));
+  assert.notEqual(wall.material.normalMap, null);
   materials.setPhysical(false);
-  assert.equal(plain.mesh.material.type, 'MeshLambertMaterial');
-  assert.equal(plain.mesh.material.normalMap, null);
-});
-
-test('S10: a canvas texture on the ground (no url) never takes the maps', () => {
-  const { materials, maps } = groundSetup();
-  materials.setPhysical(true);
-  materials.setGroundMaps(maps('grass.jpg'));
-  const appearance = new Appearance3D();
-  appearance.setTextureImage({ width: 4, height: 4, addEventListener() {}, removeEventListener() {} });
-  const mesh = new Three.Mesh(new Three.BufferGeometry(), materials.create(appearance, triangles(), true));
-  materials.bind(mesh);
-  assert.equal(mesh.material.normalMap, null);
+  assert.deepEqual([wall.material.type, wall.material.normalMap], ['MeshLambertMaterial', null]);
 });
 
 test('ruling T5-C of the lighting plan: setFurniture(mesh, true) gives the physical material of a piece of furniture both sides in the shadow maps (shadowSide DoubleSide: a one-sided leaf casts), its drawn side unchanged; a wall or room mesh keeps Three.js\'s default (null); false takes it back; each change counted, none when nothing changes; an unknown mesh changes nothing', () => {

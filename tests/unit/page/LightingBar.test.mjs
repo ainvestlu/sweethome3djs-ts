@@ -101,16 +101,16 @@ function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(),
   };
 }
 
-test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/5 and its label, the date slider 1/365/1 and its label, the settings button and its menu', () => {
+test('S9: the bar is appended to the container: a glyph, the time slider 0/1435/5 and its label, the date slider 1/365/1 and its label, the no shade switch, the settings button and its menu', () => {
   const { container, element, time, date, timeLabel, dateLabel, glyph, button, menu, pin, panel } = barOf();
   assert.deepEqual(container.children, [element]);
   assert.equal(element.className, 'lighting-bar');
   assert.equal(element.tagName, 'DIV');
   // in order, left to right
-  assert.deepEqual(element.children.slice(0, 9), [glyph, time, timeLabel, date, dateLabel, pin, button, menu, panel]);
-  assert.equal(element.children.length, 10, 'and the shadow lines\' detail, hidden');
-  assert.equal(element.children[9].className, 'lighting-bar-shadow-detail');
-  assert.equal(element.children[9].hidden, true);
+  assert.deepEqual(element.children.slice(0, 10), [glyph, time, timeLabel, date, dateLabel, pin, one(element, 'lighting-bar-no-shade'), button, menu, panel]);
+  assert.equal(element.children.length, 11, 'and the shadow lines\' detail, hidden');
+  assert.equal(element.children[10].className, 'lighting-bar-shadow-detail');
+  assert.equal(element.children[10].hidden, true);
   assert.equal(glyph.namespaceURI, SVG);
   assert.equal(glyph.tagName, 'SVG');
   assert.equal(glyph.getAttribute('aria-hidden'), 'true');
@@ -313,6 +313,26 @@ test('S8 (ruling L-M): a choice in the menu writes the settings to local storage
   // settings changed elsewhere check their radio
   lighting.applySettings({ quality: 'low', toneMapping: 'neutral', sky: 'realistic' });
   assert.deepEqual(radios.filter((r) => r.checked).map((r) => r.value), ['low', 'neutral', 'realistic']);
+});
+
+test('no shade (2026-12-28): a button named in the page language switches the even light on and off, shows its state, follows a change made elsewhere, and changes neither the home nor the settings kept', () => {
+  for (const [language, name] of [['en', 'No shade'], ['es_ES', 'Sin sombras'], ['fr', 'Sans ombres'], ['de', 'No shade']]) {
+    const { home, lighting, storage, element } = barOf({ language });
+    const button = one(element, 'lighting-bar-no-shade');
+    const pressed = () => button.getAttribute('aria-pressed');
+    assert.equal(button.textContent, name);
+    assert.ok(button.getAttribute('title').length > name.length, 'the title says what it does');
+    assert.equal(button.type, 'button');
+    assert.equal(pressed(), 'false');
+    fire(button, 'click');
+    assert.deepEqual([lighting.isEvenLight(), pressed()], [true, 'true']);
+    fire(button, 'click');
+    assert.deepEqual([lighting.isEvenLight(), pressed()], [false, 'false']);
+    lighting.setEvenLight(true);
+    assert.equal(pressed(), 'true');
+    assert.equal(home.isModified(), false);
+    assert.equal(storage.map.get(LightingSettings.KEY), undefined);
+  }
 });
 
 test('S8: the bar reads the settings kept in local storage', () => {

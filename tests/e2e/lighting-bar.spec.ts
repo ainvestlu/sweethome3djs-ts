@@ -329,3 +329,30 @@ test('final review A, M5: at a 1024 × 700 window the compass dialog\'s time zon
   await dialog.locator('.dialog-cancel-button').click();
   await guards.expectClean();
 });
+
+test('no shade: the switch in the bar lights the view evenly and back, and every button stays inside the bar of a narrow view', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await page.setViewportSize({ width: 1236, height: 720 });
+  await page.goto('/');
+  const button = page.locator('.lighting-bar-no-shade');
+  await expect(button).toHaveText('No shade');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  const even = (): Promise<boolean> => page.evaluate(() => {
+    const application = Reflect.get(window, 'application');
+    return application.getHomeController(application.getHomes()[0]).getHomeController3D().getView().canvas3D.renderer.shadowMap.enabled;
+  });
+  await expect.poll(even).toBe(true);
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(even).toBe(false);
+  await button.click();
+  await expect.poll(even).toBe(true);
+  for (const width of [900, 800]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect.poll(() => page.evaluate(() => {
+      const right = (selector: string): number => document.querySelector(selector)?.getBoundingClientRect().right ?? NaN;
+      return right('.lighting-bar-settings') <= right('.lighting-bar') && right('.lighting-bar') <= innerWidth;
+    }), `${width} px`).toBe(true);
+  }
+  await guards.expectClean();
+});

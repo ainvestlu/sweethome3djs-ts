@@ -32,6 +32,10 @@ the catalogues. The notice is `licenses/polyhaven/README` (copied to `dist/licen
   `square_concrete_pavers` (Paving) and `wood_floor_deck` (Decking), at `https://polyhaven.com/a/<id>`. Colour maps 1024 px, normal (OpenGL convention) and roughness
   maps 512 px, JPEG quality 85, in `sh3djs/resources/textures/natural/`; `SOURCES.json` there lists every original file name and size, and
   `sh3djs/resources/NaturalTexturesCatalog.json` is the textures catalogue ("Ground").
+- **Realistic materials (since 2026-12-27, `docs/superpowers/specs/2026-12-27-realistic-materials-design.md`):** 48 textures for walls, floors and furniture made from
+  44 Poly Haven ones (1k JPEG), in `sh3djs/resources/textures/materials/`, colour and normal maps 1024 px, roughness maps 512 px; `SOURCES.json` there names each source
+  and change, `sh3djs/resources/MaterialTexturesCatalog.json` is the catalogue, with Spanish, French and German names. A `polyhaven#` texture of a catalogue has its relief
+  on any surface when `<name>-normal` and `<name>-roughness` are beside its colour map (`sh3djs/src/three/SurfaceRelief.ts`).
 - **The models, in the repository (ruling AR-1, 2026-12-22):** all 521 Poly Haven models the converter made (CC0, 297 MB: 521 zipped OBJ models and 521 icons), in
   `assets/polyhaven/` (`PolyHavenCatalog.json`, `models/<id>.zip`, `icons/<id>.png`), one catalogue with each id once; the 24 ids of
   `sh3djs/resources/vegetation-list.json` carry its trees, shrubs and plants categories. The converter is not part of this repository; `bin/lib/vegetation-catalog.mjs`

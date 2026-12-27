@@ -668,7 +668,7 @@ class HomePieceOfFurniture3D extends Object3DBranch {
                 if (--load.texturesCount === 0) {
                     this.reportLoadingEnd(load);
                 }
-            });
+            }, texture.getCatalogId());
     }
 
     /**

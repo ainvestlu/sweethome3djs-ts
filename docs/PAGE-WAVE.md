@@ -110,7 +110,7 @@ The coverage record of the unit suites (`tests/unit/core/coverage.json`, which `
 | `three/LightingSettings.ts` | 133 | 7 | 39 | 133/133 (100 %) | 42/42 (100 %) | 7/7 (100 %) |
 | `three/LocationModel.ts` | 158 | 16 | 40 | 158/158 (100 %) | 57/57 (100 %) | 15/15 (100 %) |
 | `three/LocationPanel.ts` | 207 | 19 | 16 | 207/207 (100 %) | 34/34 (100 %) | 9/9 (100 %) |
-| `three/NaturalGround.ts` | 156 | 11 | 28 | 156/156 (100 %) | 42/43 (98 %) | 9/9 (100 %) |
+| `three/SurfaceRelief.ts` | 156 | 11 | 28 | 156/156 (100 %) | 42/43 (98 %) | 9/9 (100 %) |
 | `three/RoomTags.ts` | 297 | 26 | 66 | 297/297 (100 %) | 88/88 (100 %) | 19/19 (100 %) |
 | `three/ShadowLines.ts` | 835 | 65 | 205 | 835/835 (100 %) | 251/252 (100 %) | 39/39 (100 %) |
 | `three/ShadowLinesModel.ts` | 455 | 32 | 125 | 455/455 (100 %) | 149/149 (100 %) | 27/27 (100 %) |

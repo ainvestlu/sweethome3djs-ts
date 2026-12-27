@@ -26,7 +26,7 @@ const ES_404_PATHS: readonly string[] = [
   '/lib/resources/GardenCatalog_es_ES.json',
   '/lib/resources/GardenCatalog_es.json',
   '/lib/resources/NaturalTexturesCatalog_es_ES.json',
-  '/lib/resources/NaturalTexturesCatalog_es.json',
+  '/lib/resources/MaterialTexturesCatalog_es_ES.json',
 ];
 
 const contexts: BrowserContext[] = [];

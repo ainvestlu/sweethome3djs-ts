@@ -20,6 +20,8 @@ class HomeLighting {
     private readonly storage: Storage | null;
     private settings: LightingSettings.Values;
     private autoLevel: LightingSettings.Level = "medium";
+    /** Whether the view is lit evenly in white ("No shade"), instead of by the hour ({@link #setEvenLight}). */
+    private evenLight = false;
     private readonly sky: ThreeSky = new ThreeSky();
     private readonly sun: ThreeTypes.DirectionalLight = new Three.DirectionalLight();
     private readonly backgroundSun: ThreeTypes.DirectionalLight = new Three.DirectionalLight();
@@ -29,7 +31,7 @@ class HomeLighting {
     private readonly backgroundFog: ThreeTypes.FogExp2 = new Three.FogExp2(0xFFFFFF, 0);
     private readonly tagger: RoomTags.Tagger;
     /** The relief of a natural ground (section 10): its normal and roughness maps, loaded once, found by catalogue id (ruling T5-D). */
-    private readonly ground: NaturalGround;
+    private readonly relief: SurfaceRelief;
     /** The generated plants of the home's view (the vegetation design): their group is in the scene, their casters in the sun's fit. */
     private readonly vegetation: HomeVegetation;
     private materials: ThreeMaterials | null = null;
@@ -134,14 +136,19 @@ class HomeLighting {
 
     /**
      * Makes the lighting of <code>home</code>, whose settings are kept in <code>storage</code> (the page's <code>localStorage</code>; <code>null</code>: kept in this
-     * lighting alone); the maps of a natural ground are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D), the models of the plants in
+     * lighting alone); the maps of the textures are found in <code>texturesCatalog</code>, the page's textures catalogue (ruling T5-D), the models of the plants in
      * <code>furnitureCatalog</code>, the page's furniture catalogue.
      */
     public constructor(home: Home, storage: Storage | null, texturesCatalog: TexturesCatalog | null = null, furnitureCatalog: FurnitureCatalog | null = null, language = "en") {
         this.home = home;
         this.language = language;
         this.vegetation = new HomeVegetation(home, furnitureCatalog);
-        this.ground = new NaturalGround(texturesCatalog);
+        this.relief = new SurfaceRelief(texturesCatalog, (id: string): void => {
+            if (this.materials != null) {
+                this.materials.updateRelief(id);
+            }
+            this.changed();
+        });
         this.storage = storage;
         this.tagger = new RoomTags.Tagger(home);
         this.settings = LightingSettings.read(storage);
@@ -274,6 +281,26 @@ class HomeLighting {
         }
     }
 
+    /** Returns whether the view is lit evenly in white ({@link #setEvenLight}). */
+    public isEvenLight(): boolean {
+        return this.evenLight;
+    }
+
+    /**
+     * Lights the view evenly in white ("No shade", the owner's request of 2026-12-28: the shade of the level above changes the colours of a room), or by the hour again:
+     * no sun, moon, lamp, shadow or reflection of the sky, a white fill and a weaker white light from the viewer, which keeps the shapes readable. The sky and the
+     * exposure stay. It is a way to look at the home: neither the home nor the settings keep it. A change tells the change listeners.
+     */
+    public setEvenLight(even: boolean): void {
+        if (even !== this.evenLight) {
+            this.evenLight = even;
+            // the light slots and the sun's shadow are made for the light of the view
+            this.level = null;
+            this.shadowRegion.forget();
+            this.changed();
+        }
+    }
+
     /** Sets the level that Auto measured for this renderer (HTMLCanvas3D tells it); a new level tells the change listeners. */
     public setAutoLevel(level: LightingSettings.Level): void {
         if (level !== this.autoLevel) {
@@ -400,6 +427,7 @@ class HomeLighting {
         this.vegetation.setMaterials(materials, this.changed);
         materials.setLampRooms(this.lampRooms);
         materials.setPhysical(true);
+        materials.setRelief(this.relief);
         threeScene.setSceneLights(false);
         this.setRendererLook(renderer);
     }
@@ -433,7 +461,7 @@ class HomeLighting {
         if (this.materials != null) {
             // Low has no shadow map: seen by the virtual visitor, the surfaces of the rooms whose ceiling shows keep the interior fill alone, or the sun would
             // shine through the walls (ruling FW-2; a room with its ceiling hidden keeps the sun, FW-11); the aerial view, which draws no ceiling, lets the sun into the rooms from above at every quality (at Low, which has no shadow map, the sun then lights them unshadowed)
-            this.materials.setInteriorSun(level !== "low" || aerial);
+            this.materials.setInteriorSun(level !== "low" || aerial || this.evenLight);
         }
         let direction = look.toSun;
         let color = state.sunColor;
@@ -442,6 +470,10 @@ class HomeLighting {
             direction = look.moon.direction;
             color = SkyModel.linearColor(SkyModel.MOON_COLOR);
             intensity = SkyModel.moonLight(look.moon.elevation, look.moon.illuminated);
+        }
+        if (this.evenLight) {
+            direction = camera.getWorldDirection(new Three.Vector3()).negate().toArray();
+            intensity = Math.PI * HomeLighting.EVEN_LIGHT_FROM_VIEWER / this.getExposure();
         }
         const lightColor = this.home.getEnvironment().getLightColor();
         const scale = [((lightColor >> 16) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT, ((lightColor >> 8) & 0xFF) / HomeLighting.LIGHT_COLOR_UNIT,
@@ -460,7 +492,11 @@ class HomeLighting {
         this.sun.target.position.set(fit.center[0], fit.center[1], fit.center[2]);
         this.backgroundSun.position.set(direction[0], direction[1], direction[2]);
         for (const light of [this.sun, this.backgroundSun]) {
-            light.color.setRGB(color[0] * balance[0] * scale[0], color[1] * balance[1] * scale[1], color[2] * balance[2] * scale[2]);
+            if (this.evenLight) {
+                light.color.setRGB(1, 1, 1);
+            } else {
+                light.color.setRGB(color[0] * balance[0] * scale[0], color[1] * balance[1] * scale[1], color[2] * balance[2] * scale[2]);
+            }
             light.intensity = intensity;
             // the scenes' world matrices are updated by hand (ThreeScene): the light's own
             light.updateMatrixWorld(true);
@@ -468,8 +504,13 @@ class HomeLighting {
         }
         const ambient = SkyModel.linearColor(SkyModel.AMBIENT_COLOR);
         for (const fill of [this.fill, this.backgroundFill]) {
-            fill.color.setRGB(ambient[0] * balance[0], ambient[1] * balance[1], ambient[2] * balance[2]);
-            fill.intensity = Math.PI * state.ambientFill;
+            if (this.evenLight) {
+                fill.color.setRGB(1, 1, 1);
+                fill.intensity = Math.PI * (1 - HomeLighting.EVEN_LIGHT_FROM_VIEWER) / this.getExposure();
+            } else {
+                fill.color.setRGB(ambient[0] * balance[0], ambient[1] * balance[1], ambient[2] * balance[2]);
+                fill.intensity = Math.PI * state.ambientFill;
+            }
         }
         // the haze is applied after the tone mapping, in the output's colours: the horizon's own colour
         HomeLighting.setColor(this.fog.color, state.horizon);
@@ -478,10 +519,6 @@ class HomeLighting {
         // scene, so that its haze meets the scene's ground's at the far edge of the ground
         HomeLighting.setColor(this.backgroundFog.color, state.horizon);
         this.backgroundFog.density = state.hazeDensity * Math.max(0, this.home.getCamera().getZ()) / HomeLighting.BACKGROUND_GROUND_DEPTH;
-        if (materials != null) {
-            // the natural ground's relief (section 10): its maps once loaded, which ask a frame then
-            materials.setGroundMaps(this.ground.mapsOf(this.home.getEnvironment().getGroundTexture(), this.changed));
-        }
         this.updateLamps(camera, scale);
         if (materials != null && materials.getChanges() !== this.materialChanges) {
             // a mesh shown or hidden, made transparent or opaque, or given a texture with holes (here too, the changes of this frame's tags and glow counted)
@@ -495,7 +532,7 @@ class HomeLighting {
         if (this.threeScene != null) {
             for (const scene of [this.threeScene.scene, this.threeScene.background]) {
                 scene.environment = this.environment;
-                scene.environmentIntensity = state.environmentIntensity;
+                scene.environmentIntensity = this.evenLight ? 0 : state.environmentIntensity;
             }
         }
         if (this.shadowsDirty) {
@@ -544,7 +581,7 @@ class HomeLighting {
             light.dispose();
         }
         this.slots = [];
-        const count = LampBudget.SLOTS[level];
+        const count = this.evenLight ? 0 : LampBudget.SLOTS[level];
         for (let i = 0; i < count; i++) {
             const light = new Three.PointLight(0xFFFFFF, 0, 0, HomeLighting.LAMP_DECAY);
             if (level === "high" && i < HomeLighting.LAMP_SHADOWS) {
@@ -566,7 +603,7 @@ class HomeLighting {
         if (this.materials != null) {
             this.materials.setLampRooms(this.lampRooms);
         }
-        const sunShadow = level !== "low" ? HomeLighting.SUN_SHADOW[level] : null;
+        const sunShadow = level !== "low" && !this.evenLight ? HomeLighting.SUN_SHADOW[level] : null;
         this.sun.castShadow = sunShadow != null;
         if (sunShadow != null) {
             const shadow = this.sun.shadow;
@@ -918,12 +955,14 @@ class HomeLighting {
     }
 
     private setRendererLook(renderer: HTMLCanvas3D.Renderer): void {
-        renderer.toneMapping = this.settings.toneMapping === "aces" ? Three.ACESFilmicToneMapping : Three.NeutralToneMapping;
+        // ACES changes the colours, which the even light is there to show
+        const aces = this.settings.toneMapping === "aces" && !this.evenLight;
+        renderer.toneMapping = aces ? Three.ACESFilmicToneMapping : Three.NeutralToneMapping;
         renderer.toneMappingExposure = this.getExposure();
         // the shadow maps are drawn when this lighting asks them (section 8), none at Low
-        renderer.shadowMap.enabled = this.getQuality() !== "low";
+        renderer.shadowMap.enabled = this.getQuality() !== "low" && !this.evenLight;
         renderer.shadowMap.autoUpdate = false;
-        this.sky.setNeutral(this.settings.toneMapping !== "aces");
+        this.sky.setNeutral(!aces);
     }
 
     /**
@@ -999,6 +1038,8 @@ namespace HomeLighting {
     export const SUN_LIGHT_FROM = 0;
     /** The channel value of the home's light colour that leaves the light as it is (Java's default 0xD0D0D0, ruling L-N). */
     export const LIGHT_COLOR_UNIT = 0xD0;
+    /** The share of the even light ("No shade") that comes from the viewer, for the shapes; the rest is the same on every side. */
+    export const EVEN_LIGHT_FROM_VIEWER = 0.2;
     /**
      * The environment map's size asked at each quality (section 8). Three.js 0.187's <code>PMREMGenerator</code> makes no map under 256 (its MIN_SIZE): Low's
      * 128 is drawn at 256, as Medium's.
@@ -1010,8 +1051,6 @@ namespace HomeLighting {
     export const COMPASS_PROPERTIES: readonly string[] = ["LATITUDE", "LONGITUDE", "TIME_ZONE", "NORTH_DIRECTION"];
     /** The home environment's properties the lighting reads. */
     export const ENVIRONMENT_PROPERTIES: readonly string[] = ["LIGHT_COLOR", "SKY_TEXTURE", "GROUND_COLOR", "GROUND_TEXTURE"];
-    /** The natural ground textures and their maps (section 10, {@link NaturalGround.NATURAL_GROUND}). */
-    export const NATURAL_GROUND: Readonly<Record<string, NaturalGround.Files>> = NaturalGround.NATURAL_GROUND;
     /** The levels' properties that change what the sun's shadow is fitted to and the rooms the observer is in (fix round 1 of Task 3, review item 3). */
     export const LEVEL_PROPERTIES: readonly string[] = ["VISIBLE", "VIEWABLE", "ELEVATION", "ELEVATION_INDEX", "HEIGHT"];
 

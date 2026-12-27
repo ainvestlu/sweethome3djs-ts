@@ -236,6 +236,8 @@ namespace LightingBarModel {
         time: string;
         date: string;
         settings: string;
+        noShade: string;
+        noShadeTitle: string;
         quality: string;
         auto: string;
         low: string;
@@ -249,11 +251,14 @@ namespace LightingBarModel {
         plain: string;
     }
 
-    const ENGLISH: Texts = {time: "Time of day", date: "Date", settings: "Light settings", quality: "Quality", auto: "Auto", low: "Low", medium: "Medium", high: "High",
+    const ENGLISH: Texts = {time: "Time of day", date: "Date", settings: "Light settings", noShade: "No shade",
+        noShadeTitle: "No shade: even white light, without sun or lamps, to see the colours as they are", quality: "Quality", auto: "Auto", low: "Low", medium: "Medium", high: "High",
         toneMapping: "Tone mapping", neutral: "Neutral", aces: "ACES", sky: "Sky", realistic: "Realistic sky", plain: "Plain colour"};
-    const SPANISH: Texts = {time: "Hora del día", date: "Fecha", settings: "Ajustes de la luz", quality: "Calidad", auto: "Auto", low: "Baja", medium: "Media",
+    const SPANISH: Texts = {time: "Hora del día", date: "Fecha", settings: "Ajustes de la luz", noShade: "Sin sombras",
+        noShadeTitle: "Sin sombras: luz blanca uniforme, sin sol ni lámparas, para ver los colores reales", quality: "Calidad", auto: "Auto", low: "Baja", medium: "Media",
         high: "Alta", toneMapping: "Mapeo de tonos", neutral: "Neutro", aces: "ACES", sky: "Cielo", realistic: "Cielo realista", plain: "Color liso"};
-    const FRENCH: Texts = {time: "Heure du jour", date: "Date", settings: "Réglages de la lumière", quality: "Qualité", auto: "Auto", low: "Basse", medium: "Moyenne",
+    const FRENCH: Texts = {time: "Heure du jour", date: "Date", settings: "Réglages de la lumière", noShade: "Sans ombres",
+        noShadeTitle: "Sans ombres : lumière blanche uniforme, sans soleil ni lampes, pour voir les vraies couleurs", quality: "Qualité", auto: "Auto", low: "Basse", medium: "Moyenne",
         high: "Haute", toneMapping: "Mappage des tons", neutral: "Neutre", aces: "ACES", sky: "Ciel", realistic: "Ciel réaliste", plain: "Couleur unie"};
 
     /** The vegetation group's texts: its label, None, Sparse, Normal, Dense, New layout, Trees and bushes. */

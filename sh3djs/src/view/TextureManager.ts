@@ -315,6 +315,8 @@ namespace TextureManager {
     export interface TextureImage extends HTMLImageElement {
         transparent?: boolean;
         url?: string;
+        /** The catalogue id of the texture this image is the colour map of (<code>Object3DBranch.requestTexture</code>). */
+        catalogId?: string;
     }
 
     /** What notifies a texture request: each method is optional. */

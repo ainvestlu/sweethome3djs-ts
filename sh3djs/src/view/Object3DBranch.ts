@@ -73,15 +73,22 @@ class Object3DBranch extends BranchGroup3D {
     /**
      * Asks for the image of a texture of <code>appearance</code>, in place of the one it was waiting for, and gives it to <code>imageLoaded</code> once
      * it is loaded, or the error image when it cannot be loaded (an image that is not given by an URL cannot be loaded). <code>current</code> is false
-     * when the appearance was given another texture or none in the meantime: the image is not for it any more.
+     * when the appearance was given another texture or none in the meantime: the image is not for it any more. The image keeps <code>catalogId</code>, the catalogue id
+     * of the texture, by which the 3D view finds the texture's relief (<code>SurfaceRelief</code>).
      */
     public static requestTexture(appearance: Appearance3D, image: Content | null, waitTextureLoadingEnd: boolean,
-                                 imageLoaded: (textureImage: TextureManager.TextureImage, current: boolean) => void): void {
+                                 imageLoaded: (textureImage: TextureManager.TextureImage, current: boolean) => void, catalogId: string | null = null): void {
         const request = {};
         Object3DBranch.textureRequests.set(appearance, request);
-        const textureUpdated = (textureImage: TextureManager.TextureImage): void =>
+        const imageReady = (textureImage: TextureManager.TextureImage): void =>
             imageLoaded(textureImage, Object3DBranch.textureRequests.get(appearance) === request);
-        const textureError = (): void => textureUpdated(TextureManager.getInstance().getErrorImage());
+        const textureUpdated = (textureImage: TextureManager.TextureImage): void => {
+            if (catalogId != null) {
+                textureImage.catalogId = catalogId;
+            }
+            imageReady(textureImage);
+        };
+        const textureError = (): void => imageReady(TextureManager.getInstance().getErrorImage());
         if (image instanceof URLContent) {
             TextureManager.getInstance().loadTexture(image, waitTextureLoadingEnd, {
                 textureUpdated: textureUpdated,
@@ -107,7 +114,7 @@ class Object3DBranch extends BranchGroup3D {
             if (current) {
                 appearance.setTextureImage(textureImage);
             }
-        });
+        }, texture.getCatalogId());
     }
 
     /**

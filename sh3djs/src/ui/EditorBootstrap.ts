@@ -84,7 +84,8 @@ namespace EditorBootstrap {
             furnitureCatalogURLs: ["lib/resources/DefaultFurnitureCatalog.json", "lib/resources/GardenCatalog.json"].concat(catalogsOf(editorConfig.furnitureCatalogs))
                 .map((path: string): string => urlBase + path),
             furnitureResourcesURLBase: urlBase,
-            texturesCatalogURLs: [urlBase + "lib/resources/DefaultTexturesCatalog.json", urlBase + "lib/resources/NaturalTexturesCatalog.json"],
+            texturesCatalogURLs: [urlBase + "lib/resources/DefaultTexturesCatalog.json", urlBase + "lib/resources/NaturalTexturesCatalog.json",
+                urlBase + "lib/resources/MaterialTexturesCatalog.json"],
             texturesResourcesURLBase: urlBase,
             writeHomeWithWorker: true,
             compressionLevel: 5

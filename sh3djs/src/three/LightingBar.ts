@@ -9,7 +9,7 @@
 
 /**
  * The time and season bar: a glyph of the light of the moment, the time slider and its label, the date slider and its label, the location button showing the home's
- * place, whose panel sets its latitude, longitude and time zone (LocationPanel), and a settings button whose menu chooses the quality, the tone mapping and the sky.
+ * place, whose panel sets its latitude, longitude and time zone (LocationPanel), the "No shade" switch of the even white light, and a settings button whose menu chooses the quality, the tone mapping and the sky.
  * The sliders set the time of both cameras of the home once per animation frame while they move, and mark the home modified when a move ends (not undoable, as
  * Java's photo panel); they follow the current camera's time when it changes elsewhere. The menu gives its choice to the lighting, which keeps it in the page's
  * storage. The bar is built with the DOM (no HTML text, no inline style: the tracks' colours are CSS custom properties) and placed by its stylesheet at the bottom
@@ -26,6 +26,8 @@ class LightingBar {
     private readonly date: HTMLInputElement;
     private readonly dateLabel: HTMLOutputElement;
     private readonly button: HTMLButtonElement;
+    /** The switch of the even white light ("No shade"). */
+    private readonly noShade: HTMLButtonElement;
     private readonly menu: HTMLElement;
     /** The place's button and panel (the owner's request T4-E). */
     private readonly location: LocationPanel;
@@ -50,6 +52,7 @@ class LightingBar {
         this.update();
     };
     private readonly settingsChanged = (): void => {
+        this.updateNoShade();
         this.updateMenu();
     };
     /** The home's vegetation changed, here or elsewhere (a reopened home): the radios follow it. */
@@ -100,6 +103,13 @@ class LightingBar {
         this.location = new LocationPanel(home, this.document, id, language);
         this.location.button.setAttribute("aria-expanded", "false");
         this.element.appendChild(this.location.button);
+        this.noShade = this.create("button", "lighting-bar-no-shade", this.element);
+        this.noShade.type = "button";
+        this.noShade.textContent = texts.noShade;
+        this.noShade.setAttribute("title", texts.noShadeTitle);
+        this.noShade.addEventListener("click", (): void => {
+            this.lighting.setEvenLight(!this.lighting.isEvenLight());
+        });
         this.button = this.create("button", "lighting-bar-settings", this.element);
         this.button.type = "button";
         this.button.setAttribute("aria-label", texts.settings);
@@ -164,6 +174,7 @@ class LightingBar {
         home.addSelectionListener(this.selectionListener);
         this.document.addEventListener("pointerdown", this.pressed);
         this.update();
+        this.updateNoShade();
         this.updateMenu();
         this.updateVegetation();
         this.updateDetail();
@@ -261,6 +272,11 @@ class LightingBar {
         this.time.setAttribute("aria-valuetext", clock);
         this.dateLabel.textContent = day;
         this.date.setAttribute("aria-valuetext", day);
+    }
+
+    /** Shows whether the even light is on. */
+    private updateNoShade(): void {
+        this.noShade.setAttribute("aria-pressed", String(this.lighting.isEvenLight()));
     }
 
     /** Checks the radios of the lighting's settings. */

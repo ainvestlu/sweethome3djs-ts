@@ -32,8 +32,8 @@ class ThreeMaterials {
      */
     private readonly interiorSun: {value: number} = {value: 1};
     private changes = 0;
-    /** The normal and roughness maps of the natural ground the home shows ({@link #setGroundMaps}), <code>null</code> for none. */
-    private groundMaps: NaturalGround.Maps | null = null;
+    /** Gives the normal and roughness maps of a texture by its catalogue id ({@link #setRelief}), <code>null</code> for none. */
+    private relief: SurfaceRelief | null = null;
 
     public constructor(textures: ThreeTextures) {
         this.textures = textures;
@@ -138,19 +138,28 @@ class ThreeMaterials {
     }
 
     /**
-     * Sets the relief of the ground (the lighting design, section 10): <code>maps</code>, the normal and roughness maps of the natural texture the ground shows, go to
-     * the physical material of a surface drawn with the depth bias (the ground) whose texture is the image of <code>maps.color</code>, once that image is there;
-     * <code>null</code> takes them away.
+     * Sets what gives the relief of the surfaces (docs/superpowers/specs/2026-12-27-realistic-materials-design.md): the normal and roughness maps of a texture go to
+     * the physical material of any opaque surface that shows it, once its colour map and its maps are there; <code>null</code> takes them away.
      */
-    public setGroundMaps(maps: NaturalGround.Maps | null): void {
-        if (maps !== this.groundMaps) {
-            this.groundMaps = maps;
-            for (const entry of this.all()) {
-                if (entry.depthBias) {
-                    this.assign(entry);
-                }
+    public setRelief(relief: SurfaceRelief | null): void {
+        this.relief = relief;
+        for (const entry of this.all()) {
+            this.assign(entry);
+        }
+    }
+
+    /** Gives their maps, now loaded, to the surfaces that show the texture of catalogue id <code>id</code>. */
+    public updateRelief(id: string): void {
+        for (const entry of this.all()) {
+            if (ThreeMaterials.catalogIdOf(entry.appearance.getTextureImage()) === id) {
+                this.assign(entry);
             }
         }
+    }
+
+    /** Returns the catalogue id of the texture <code>image</code> is of, <code>null</code> when it has none (no image, a canvas, a model's own texture). */
+    private static catalogIdOf(image: Appearance3D.TextureImage | null | undefined): string | null {
+        return image != null && "catalogId" in image && image.catalogId !== undefined ? image.catalogId : null;
     }
 
     /**
@@ -303,7 +312,7 @@ class ThreeMaterials {
                 return {roughness: 0.35, metalness: 0};
             }
         }
-        return {roughness: 0.85, metalness: 0};
+        return {roughness: ThreeMaterials.PLAIN_ROUGHNESS, metalness: 0};
     }
 
     /** Returns the average of the three parts of <code>color</code>, or <code>missing</code> when it is not set (no diffuse colour is white, no specular colour none). */
@@ -311,6 +320,8 @@ class ThreeMaterials {
         return color !== undefined ? (color[0] + color[1] + color[2]) / 3 : missing;
     }
 
+    /** The roughness of a surface no rule of section 5.2 matches. */
+    private static readonly PLAIN_ROUGHNESS = 0.85;
     private static readonly GLASS: ThreeMaterials.SurfaceValues = {roughness: 0.05, metalness: 0};
     private static readonly METAL: ThreeMaterials.SurfaceValues = {roughness: 0.3, metalness: 0.85};
 
@@ -608,10 +619,11 @@ class ThreeMaterials {
         const transparent = !cutout && (alpha !== 1 || (image != null && "transparent" in image && image.transparent === true));
         // the roughness, the metalness and the room tag of a physical material
         const physical = kind === "standard" ? ThreeMaterials.surface(appearance, this.ignoreShininess) : null;
-        // the natural ground's normal and roughness maps (section 10), on the ground's physical material once its colour map is there, with the colour map's transformation
-        const ground = this.groundMaps;
-        const relief = physical != null && depthBias && shown != null && ground != null && image != null && "url" in image && image.url === ground.color
-            ? [this.textures.acquire(ground.normal, appearance.getTextureTransform(), true), this.textures.acquire(ground.roughness, appearance.getTextureTransform(), true)]
+        // the normal and roughness maps of the texture, on an opaque physical material once its colour map is there, with the colour map's transformation
+        const catalogId = physical != null && shown != null && alpha === 1 ? ThreeMaterials.catalogIdOf(image) : null;
+        const maps = catalogId != null && this.relief != null ? this.relief.mapsOf(catalogId) : null;
+        const relief = maps != null
+            ? [this.textures.acquire(maps.normal, appearance.getTextureTransform(), true), this.textures.acquire(maps.roughness, appearance.getTextureTransform(), true)]
             : [];
         // the side of the class the mesh gets now, not of the one it had (orientationOf reads the entry's kind, which is set after this)
         const side = mesh != null && !(mesh instanceof Three.LineSegments)
@@ -644,10 +656,10 @@ class ThreeMaterials {
                 // a piece of furniture casts from both sides (ruling T5-C): Three.js draws only the back faces of a one-sided material into the shadow maps
                 material.shadowSide = furniture ? Three.DoubleSide : null;
                 if (relief.length > 0) {
-                    // the roughness map gives the roughness: Three.js multiplies the two
+                    // the roughness map gives the roughness (Three.js multiplies the two), less on a surface shinier than a plain one
                     material.normalMap = relief[0];
                     material.roughnessMap = relief[1];
-                    material.roughness = 1;
+                    material.roughness = physical.roughness / ThreeMaterials.PLAIN_ROUGHNESS;
                 }
                 if (glow != null) {
                     material.emissive.setRGB(glow.color[0], glow.color[1], glow.color[2]);

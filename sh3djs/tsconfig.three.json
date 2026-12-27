@@ -32,7 +32,7 @@
     "src/three/ThreeMaterials.ts",
     "src/three/ThreeScene.ts",
     "src/three/ThreeSky.ts",
-    "src/three/NaturalGround.ts",
+    "src/three/SurfaceRelief.ts",
     "src/three/VegetationLayout.ts",
     "src/three/VegetationModels.ts",
     "src/three/ShadowRegion.ts",

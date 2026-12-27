@@ -148,6 +148,38 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(242, 244, 248, 0.55);
 }
 
+/* The "No shade" switch: lit while the even white light is on */
+.lighting-bar-no-shade {
+  flex: none;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--wg-text);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lighting-bar-no-shade:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.lighting-bar-no-shade[aria-pressed="true"] {
+  background: #f2f4f8;
+  color: #10141c;
+}
+
+.lighting-bar-no-shade:focus {
+  outline: none;
+}
+
+.lighting-bar-no-shade:focus-visible {
+  box-shadow: 0 0 0 2px rgba(242, 244, 248, 0.6);
+}
+
 /* The settings button: a gear */
 .lighting-bar-settings {
   flex: none;
@@ -275,9 +307,12 @@
 }
 
 /* The location button (the owner's request T4-E): a pin and the home's place, always on the bar, one click from its panel. */
+/* in a narrow view the place gives up its room first, down to its pin: the buttons stay in the bar */
 .lighting-bar-location {
   display: inline-flex;
-  flex: none;
+  flex: 0 100 auto;
+  min-width: 28px;
+  overflow: hidden;
   align-items: center;
   gap: 4px;
   height: 30px;

@@ -927,6 +927,62 @@ function lampKit(settings = MEDIUM) {
   return Object.assign(kit, { roomA, roomB, between, a, b, floor, bulbA, footA, bulbB, moving, camera, meshOf, slots, render });
 }
 
+test('no shade (2026-12-28): even white light at every quality, hour and tone mapping: no lamp, no shadow map, a white fill and a white light from the viewer that show a white surface as white; off again, the light of the hour is back', () => {
+  for (const settings of [LOW, MEDIUM, { quality: 'high', toneMapping: 'aces', sky: 'realistic' }]) {
+    const kit = lampKit(settings);
+    try {
+      const { lighting, told, renderer, camera } = kit;
+      const read = () => {
+        const [sun] = objects(kit.threeScene.scene, (o) => o.isDirectionalLight);
+        const [fill] = objects(kit.threeScene.scene, (o) => o.isAmbientLight);
+        return { slots: kit.slots().length, casts: sun.castShadow, sun: rgb(sun.color).concat(sun.intensity), fill: rgb(fill.color).concat(fill.intensity), toward: toward(sun),
+          environment: kit.threeScene.scene.environmentIntensity, maps: renderer.shadowMap.enabled, tones: renderer.toneMapping, exposure: renderer.toneMappingExposure };
+      };
+      kit.home.getEnvironment().setLightColor(0x806040);
+      kit.render();
+      const before = read();
+      assert.equal(lighting.isEvenLight(), false, 'the light of the hour until it is asked');
+      told.count = 0;
+      lighting.setEvenLight(true);
+      lighting.setEvenLight(true);
+      assert.equal(told.count, 1, 'one frame asked');
+      assert.equal(lighting.isEvenLight(), true);
+      kit.render();
+      const even = read();
+      assert.deepEqual([even.slots, even.casts, even.maps, even.environment, even.tones], [0, false, false, 0, Three.NeutralToneMapping]);
+      assert.deepEqual([...even.sun.slice(0, 3), ...even.fill.slice(0, 3)], [1, 1, 1, 1, 1, 1], 'white, whatever the hour and the home\'s light colour');
+      closeAll(even.toward, camera.getWorldDirection(new Three.Vector3()).negate().toArray(), 'from the viewer');
+      // a surface facing the viewer: its own colour, once exposed
+      close((even.sun[3] + even.fill[3]) * even.exposure / Math.PI, 1, 'the light on a surface that faces the viewer');
+      assert.ok(even.fill[3] > even.sun[3], 'the most of it is the same on every side');
+      const [ground] = objects(kit.threeScene.background, (o) => o.isAmbientLight);
+      assert.deepEqual([...rgb(ground.color), ground.intensity], even.fill, 'the ground beyond the scene\'s is lit alike');
+      lighting.setEvenLight(false);
+      kit.render();
+      assert.deepEqual(read(), before);
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+});
+
+test('no shade, at Low in a covered room: the viewer\'s light reaches the surfaces the sun is kept off', () => {
+  const kit = lampKit(LOW);
+  try {
+    kit.home.setCamera(kit.home.getObserverCamera());
+    kit.render();
+    const sunOf = () => compiled(kit.meshOf(kit.footA).material).interiorSun.value;
+    assert.equal(sunOf(), 0);
+    kit.lighting.setEvenLight(true);
+    kit.render();
+    assert.equal(sunOf(), 1);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
 test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias half a texel of the map (sun accuracy, defect D4: it was 1.5 cm); High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
   for (const [settings, count] of [[LOW, 0], [MEDIUM, 4], [HIGH, 8]]) {
     const kit = lampKit(settings);
@@ -1699,34 +1755,39 @@ test('fix round 1 (review item 3): the sun\'s shadow fit follows the levels with
   }
 });
 
-test('the lighting plan, Task 5 (S10): each frame gives the materials the relief of the home\'s ground: the maps of a natural ground once loaded (a frame asked then), none for another ground', () => {
+test('RM 3: the materials get the relief of the page\'s textures catalogue: once the two maps of a texture are there its surfaces are updated and a frame is asked; before configure and after, a load is told without harm', () => {
   const kit = setup();
-  const { NaturalGround } = page;
-  const saved = NaturalGround.load;
+  const { SurfaceRelief, TexturesCatalog, TexturesCategory } = page;
+  const saved = SurfaceRelief.load;
   const calls = [];
-  NaturalGround.load = (url, done) => { calls.push({ url, done }); };
-  const given = [];
-  const setGroundMaps = kit.materials.setGroundMaps.bind(kit.materials);
-  kit.materials.setGroundMaps = (maps) => { given.push(maps); setGroundMaps(maps); };
+  SurfaceRelief.load = (url, done) => { calls.push({ url, done }); };
   try {
-    kit.lighting.configure(kit.renderer, kit.threeScene, kit.materials);
-    kit.lighting.beforeRender(kit.renderer, kit.camera);
-    assert.deepEqual(given, [null], 'no ground texture: no maps');
-    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('http://x/natural/grass.jpg'), 200, 200, 'Poly Haven')));
-    kit.lighting.beforeRender(kit.renderer, kit.camera);
-    assert.equal(given[1], null, 'not loaded yet');
-    assert.deepEqual(calls.map((c) => c.url), ['http://x/natural/grass-normal.jpg', 'http://x/natural/grass-roughness.jpg']);
-    const told = kit.told.count;
-    calls[0].done({ url: 'http://x/natural/grass-normal.jpg', width: 512, height: 512 });
-    calls[1].done({ url: 'http://x/natural/grass-roughness.jpg', width: 512, height: 512 });
-    assert.equal(kit.told.count, told + 1, 'a frame is asked once the maps are there');
-    kit.lighting.beforeRender(kit.renderer, kit.camera);
-    assert.equal(given[2].color, 'http://x/natural/grass.jpg');
-    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('eTeks#grass', 'Grass', new URLContent('http://x/grass.jpg'), 100, 100, 'eTeks')));
-    kit.lighting.beforeRender(kit.renderer, kit.camera);
-    assert.equal(given[3], null, 'the old catalogue\'s Grass has no relief');
+    const catalog = new TexturesCatalog();
+    for (const name of ['grass', 'oak']) {
+      catalog.add(new TexturesCategory('Ground'), new CatalogTexture(`polyhaven#${name}`, name, new URLContent(`http://x/lib/${name}.jpg`), 200, 200, 'Poly Haven'));
+    }
+    const lighting = new HomeLighting(kit.home, null, catalog);
+    const updated = [];
+    const updateRelief = kit.materials.updateRelief.bind(kit.materials);
+    kit.materials.updateRelief = (id) => { updated.push(id); updateRelief(id); };
+    let relief = null;
+    const setRelief = kit.materials.setRelief.bind(kit.materials);
+    kit.materials.setRelief = (given) => { relief = given; setRelief(given); };
+    lighting.configure(kit.renderer, kit.threeScene, kit.materials);
+    assert.ok(relief instanceof SurfaceRelief);
+    const load = (id) => {
+      calls.length = 0;
+      assert.equal(relief.mapsOf(id), null);
+      calls.forEach((call) => call.done({ url: call.url, width: 512, height: 512 }));
+      return calls.map((call) => call.url);
+    };
+    assert.deepEqual(load('polyhaven#grass'), ['http://x/lib/grass-normal.jpg', 'http://x/lib/grass-roughness.jpg']);
+    assert.deepEqual(updated, ['polyhaven#grass']);
+    lighting.dispose();
+    load('polyhaven#oak');
+    assert.deepEqual(updated, ['polyhaven#grass'], 'disposed: no materials to update');
   } finally {
-    NaturalGround.load = saved;
+    SurfaceRelief.load = saved;
     kit.restore();
   }
 });
@@ -1751,27 +1812,6 @@ test('ruling T5-C of the lighting plan: the meshes of a piece of furniture cast 
     assert.equal(kit.meshOf(kit.floor.getChild(0)).material.shadowSide, null, 'the floor');
   } finally {
     kit.lighting.dispose();
-    kit.restore();
-  }
-});
-
-test('ruling T5-D: a lighting made with the textures catalogue finds the maps of a ground read from a home\'s zip in the catalogue\'s folder', () => {
-  const kit = setup();
-  const { NaturalGround, TexturesCatalog, TexturesCategory } = page;
-  const saved = NaturalGround.load;
-  const calls = [];
-  NaturalGround.load = (url) => { calls.push(url); };
-  try {
-    const catalog = new TexturesCatalog();
-    catalog.add(new TexturesCategory('Ground'), new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('http://x/lib/natural/grass.jpg'), 200, 200, 'Poly Haven'));
-    const lighting = new HomeLighting(kit.home, null, catalog);
-    lighting.configure(kit.renderer, kit.threeScene, kit.materials);
-    kit.home.getEnvironment().setGroundTexture(new HomeTexture(new CatalogTexture('polyhaven#leafy_grass', 'Grass', new URLContent('jar:http://x/data/Home.sh3x!/3'), 200, 200, 'Poly Haven')));
-    lighting.beforeRender(kit.renderer, kit.camera);
-    assert.deepEqual(calls, ['http://x/lib/natural/grass-normal.jpg', 'http://x/lib/natural/grass-roughness.jpg']);
-    lighting.dispose();
-  } finally {
-    NaturalGround.load = saved;
     kit.restore();
   }
 });
