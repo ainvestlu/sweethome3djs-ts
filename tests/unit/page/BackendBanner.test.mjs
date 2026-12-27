@@ -66,7 +66,7 @@ test('the banner says nothing until a line comes, then shows the lines in the or
   banner.showReadOnly({ reason: 'lock', holder: 'Ana', since: '2026-12-25T09:05:00Z' });
   banner.lockLost('Ben', null);
   banner.sessionEnded();
-  banner.newerFile(7);
+  banner.newerFile(7, null);
   banner.renewalFailed(0);
   banner.recovered();
   const lines = banner.getElement('lines');
@@ -255,4 +255,10 @@ test('a second report of the ended login does not stack another dialog while one
   assert.equal(count(), before + 1, 'a new one after the first was closed');
   assert.equal(kept.length, 2);
   press(shown(), 'Keep editing');
+});
+
+test('a newer file that is a version the library published is told by its number', () => {
+  const banner = new page.BackendBanner(preferences, bannerTemplate());
+  banner.newerFile(7, 3);
+  assert.equal(textOf(banner.getElement('lines').firstChild.firstChild), 'The library has published version 3. Saving now would be refused.');
 });

@@ -14,7 +14,12 @@ declare(strict_types=1);
 //   POST /resources, HEAD|GET /resources/<sha256>.<ext>
 //   GET|POST /preferences
 //   GET /login?user=<dev|other>&return=<path>
-//   test hooks: POST /__mock/session/expire, POST /__mock/designs[?name=], GET /__mock/state
+//   GET /designs/<id>/library?version=<n>  a copy only: version n its library design published
+//   POST /designs/<id>/pull              a copy only: a save (X-Started-From) that took changes of version X-Library-Version, its new base
+//   test hooks: POST /__mock/session/expire, POST /__mock/designs[?name=][&copy_of=<id>] (a copy following that design), GET /__mock/state
+//
+// A design some copy was made of is a library design: here each of its saves is a published version (version n is its file n), and a copy that follows it
+// gets every new one as its own next file, until the copy's first save.
 //
 // Every name the mock stores is made by the mock (an integer id or a sha256 it computes), and the data lives in RENDER_DEV_BACKEND, a
 // private folder beside the docroot that nothing serves. What a client uploads is only ever stored and sent back under a fixed safe
@@ -285,7 +290,31 @@ function devBackendStoreFile(array &$state, int $id, string $zip): int
     devBackendWrite(devBackendFilePath($id, $file), $zip);
     $state['designs'][$id]['next'] = $file + 1;
     $state['designs'][$id]['current'] = $file;
+    foreach ($state['designs'] as $copy => $other) {
+        if (isset($other['copy']) && $other['copy']['library'] === $id && $other['copy']['following']) {
+            $state['designs'][$copy]['copy']['base'] = $file;
+            devBackendStoreFile($state, (int) $copy, $zip);
+        }
+    }
     return $file;
+}
+
+/** The copy <code>$design</code> is: its library design, whether it follows it and its base version; a 404 for a design that is none. */
+function devBackendCopy(array $design): array
+{
+    return $design['copy'] ?? devBackendRefuse(404, 'This design is no copy.');
+}
+
+function devBackendReadLibrary(int $id): void
+{
+    devBackendReader();
+    $copy = devBackendCopy(devBackendDesign(devBackendState(), $id));
+    $version = $_GET['version'] ?? '';
+    $path = is_string($version) && preg_match('/^[1-9][0-9]{0,8}\z/', $version) === 1 ? devBackendFilePath($copy['library'], (int) $version) : null;
+    if ($path === null || !is_file($path)) {
+        devBackendJson(404, ['message' => 'The library has no such version.']);
+    }
+    devBackendSend(200, 'application/zip', (string) file_get_contents($path));
 }
 
 // ---- sessions
@@ -609,7 +638,7 @@ function devBackendRoute(string $method, string $path, string $policy): void
         }
         devBackendCreate();
     }
-    if (preg_match('#^/designs/([1-9][0-9]{0,8})/(file|promote|lock|lock/release)\z#', $path, $match) === 1) {
+    if (preg_match('#^/designs/([1-9][0-9]{0,8})/(file|promote|lock|lock/release|library|pull)\z#', $path, $match) === 1) {
         $id = (int) $match[1];
         switch ($match[2]) {
             case 'file':
@@ -617,7 +646,13 @@ function devBackendRoute(string $method, string $path, string $policy): void
                 if ($method === 'GET') {
                     devBackendReadFile($id);
                 }
-                devBackendSaveFile($id);
+                devBackendSaveFile($id, false);
+            case 'library':
+                devBackendMethods($method, ['GET']);
+                devBackendReadLibrary($id);
+            case 'pull':
+                devBackendMethods($method, ['POST']);
+                devBackendSaveFile($id, true);
             case 'promote':
                 devBackendMethods($method, ['POST']);
                 devBackendPromote($id);
@@ -695,6 +730,15 @@ function devBackendSeed(): void
     }
     $state = devBackendState();
     $id = devBackendNewDesign($state, is_string($name) ? devBackendName($name) : 'Design ' . $state['next']);
+    $library = $_GET['copy_of'] ?? null;
+    if ($library !== null) {
+        $version = is_string($library) ? devBackendDesign($state, (int) $library)['current'] : null;
+        if ($version === null) {
+            devBackendRefuse(422, 'copy_of is a design with a file.');
+        }
+        $state['designs'][$id]['copy'] = ['library' => (int) $library, 'following' => true, 'base' => $version];
+        $bytes = (string) file_get_contents(devBackendFilePath((int) $library, $version));
+    }
     $file = $bytes === '' ? null : devBackendStoreFile($state, $id, $bytes);
     devBackendSave('designs.json', $state);
     devBackendJson(200, ['design' => $id, 'file' => $file]);
@@ -708,7 +752,7 @@ function devBackendReport(): void
         $lock = devBackendLock($state, (int) $id);
         $designs[$id] = [
             'name' => $design['name'], 'current' => $design['current'], 'files' => $design['next'] - 1,
-            'holder' => $lock === null ? null : $lock['user'], 'since' => $lock === null ? null : devBackendIso((int) $lock['since']),
+            'holder' => $lock === null ? null : $lock['user'], 'since' => $lock === null ? null : devBackendIso((int) $lock['since']), 'copy' => $design['copy'] ?? null,
         ];
     }
     $names = [];
@@ -750,12 +794,15 @@ function devBackendEditor(string $policy): void
     }
     $canCreate = DEV_BACKEND_USERS[$session['user']];
     $base = '/designs/' . $id;
+    $copy = $record['copy'] ?? null;
     $settings = [
         'designId' => $id, 'designName' => $record['name'], 'csrfToken' => $session['csrf'], 'csrfHeader' => 'X-CSRF-TOKEN', 'currentFile' => $record['current'],
         'readOnly' => $readOnly, 'canCreate' => $canCreate, 'pingSeconds' => is_int($record['ping']) ? $record['ping'] : 10, 'resourcePrefix' => 'resources/',
+        'copy' => $copy === null ? null : ['following' => $copy['following'], 'base' => $copy['base'], 'latest' => $state['designs'][$copy['library']]['current']],
         'urls' => [
             'file' => $base . '/file', 'lock' => $base . '/lock', 'lockRelease' => $base . '/lock/release', 'resources' => '/resources', 'preferences' => '/preferences',
             'list' => '/designs', 'login' => '/login?return=' . rawurlencode('/?design=' . $id), 'promote' => $canCreate ? $base . '/promote' : null,
+            'library' => $copy === null ? null : $base . '/library', 'pull' => $copy === null ? null : $base . '/pull',
         ],
     ];
     $file = rtrim((string) $_SERVER['DOCUMENT_ROOT'], '/') . '/index.html';
@@ -833,7 +880,8 @@ function devBackendReadFile(int $id): void
     devBackendSend(200, 'application/zip', (string) file_get_contents($path));
 }
 
-function devBackendSaveFile(int $id): void
+/** A save of the design; <code>$pull</code>: of a copy that took changes of the version X-Library-Version names. */
+function devBackendSaveFile(int $id, bool $pull): void
 {
     $session = devBackendWriter();
     $state = devBackendState();
@@ -850,9 +898,20 @@ function devBackendSaveFile(int $id): void
     if (($started === 'none' ? null : (int) $started) !== $current) {
         devBackendJson(409, ['error' => 'stale', 'current' => $current, 'holder' => null, 'since' => null]);
     }
+    if ($pull) {
+        $copy = devBackendCopy($design);
+        $version = $_SERVER['HTTP_X_LIBRARY_VERSION'] ?? '';
+        if (!is_string($version) || preg_match('/^[1-9][0-9]{0,8}\z/', $version) !== 1 || (int) $version > $state['designs'][$copy['library']]['current']) {
+            devBackendRefuse(422, 'X-Library-Version is a published version.');
+        }
+        $state['designs'][$id]['copy']['base'] = (int) $version;
+    }
     $bytes = devBackendBody(DEV_BACKEND_MAX_REQUEST);
     $xml = devBackendZip($bytes, 'home');
     devBackendCheckHome((string) $xml);
+    if (isset($design['copy'])) {
+        $state['designs'][$id]['copy']['following'] = false;
+    }
     $file = devBackendStoreFile($state, $id, $bytes);
     devBackendSave('designs.json', $state);
     devBackendJson(200, ['file' => $file]);
@@ -892,7 +951,8 @@ function devBackendTakeLock(int $id): void
     $started = $_SERVER['HTTP_X_STARTED_FROM'] ?? '';
     $newer = is_string($started) && preg_match('/^[1-9][0-9]{0,8}\z/', $started) === 1 && $design['current'] !== null && $design['current'] > (int) $started
         ? $design['current'] : null;
-    devBackendJson(200, ['expires' => devBackendIso($expires), 'newerFile' => $newer]);
+    devBackendJson(200, ['expires' => devBackendIso($expires), 'newerFile' => $newer,
+        'newerVersion' => $newer !== null && isset($design['copy']) && $design['copy']['following'] ? $design['copy']['base'] : null]);
 }
 
 function devBackendReleaseLock(int $id): void

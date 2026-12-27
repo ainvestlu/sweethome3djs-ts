@@ -57,6 +57,12 @@ namespace BackendTexts {
         keepEditing: string;
         /** The banner of a newer stored file found by a renewal of the lock. */
         newerFile: string;
+        /** The same when it is a version the library published: <code>{version}</code>. */
+        newerVersion: string;
+        /** The question before the first save of a copy that follows its library design. */
+        detachTitle: string;
+        detachMessage: string;
+        detachYes: string;
         /** The dialog of a save that failed: the host's <code>{message}</code> when it refused, the HTTP <code>{status}</code>, a file of the design that could not be sent (<code>{name}</code>). */
         saveFailedTitle: string;
         saveRefused: string;
@@ -99,6 +105,10 @@ namespace BackendTexts {
             saveToComputer: "Save to computer",
             keepEditing: "Keep editing",
             newerFile: "A newer version of this design has been saved. Saving now would be refused.",
+            newerVersion: "The library has published version {version}. Saving now would be refused.",
+            detachTitle: "Separate from the library?",
+            detachMessage: "Saving separates this copy from the library: it will no longer receive its new versions automatically.",
+            detachYes: "Save and separate",
             saveFailedTitle: "The design was not saved",
             saveRefused: "The server refused the design: {message}",
             saveFailed: "The server could not save the design (error {status}). Your changes are kept in this page: try again.",
@@ -133,6 +143,10 @@ namespace BackendTexts {
             saveToComputer: "Enregistrer sur l’ordinateur",
             keepEditing: "Continuer à modifier",
             newerFile: "Une version plus récente de ce projet a été enregistrée. Un enregistrement serait refusé.",
+            newerVersion: "La bibliothèque a publié la version {version}. Un enregistrement serait refusé.",
+            detachTitle: "Séparer de la bibliothèque\u00a0?",
+            detachMessage: "Enregistrer sépare cette copie de la bibliothèque\u00a0: elle ne recevra plus ses nouvelles versions automatiquement.",
+            detachYes: "Enregistrer et séparer",
             saveFailedTitle: "Le projet n’a pas été enregistré",
             saveRefused: "Le serveur a refusé le projet\u00a0: {message}",
             saveFailed: "Le serveur n’a pas pu enregistrer le projet (erreur {status}). Vos modifications restent dans cette page\u00a0: réessayez.",
@@ -167,6 +181,10 @@ namespace BackendTexts {
             saveToComputer: "Guardar en el ordenador",
             keepEditing: "Seguir editando",
             newerFile: "Se ha guardado una versión más reciente de este diseño. Guardar ahora sería rechazado.",
+            newerVersion: "La biblioteca publicó la versión {version}. Guardar ahora sería rechazado.",
+            detachTitle: "¿Separar de la biblioteca?",
+            detachMessage: "Guardar separa esta copia de la biblioteca: ya no recibirá sus nuevas versiones automáticamente.",
+            detachYes: "Guardar y separar",
             saveFailedTitle: "El diseño no se guardó",
             saveRefused: "El servidor rechazó el diseño: {message}",
             saveFailed: "El servidor no pudo guardar el diseño (error {status}). Sus cambios se conservan en esta página: inténtelo de nuevo.",
@@ -201,6 +219,10 @@ namespace BackendTexts {
             saveToComputer: "Auf dem Computer speichern",
             keepEditing: "Weiter bearbeiten",
             newerFile: "Eine neuere Version dieses Entwurfs wurde gespeichert. Ein Speichern würde abgelehnt.",
+            newerVersion: "Die Bibliothek hat Version {version} veröffentlicht. Ein Speichern würde abgelehnt.",
+            detachTitle: "Von der Bibliothek trennen?",
+            detachMessage: "Speichern trennt diese Kopie von der Bibliothek: Sie erhält deren neue Versionen nicht mehr automatisch.",
+            detachYes: "Speichern und trennen",
             saveFailedTitle: "Der Entwurf wurde nicht gespeichert",
             saveRefused: "Der Server hat den Entwurf abgelehnt: {message}",
             saveFailed: "Der Server konnte den Entwurf nicht speichern (Fehler {status}). Ihre Änderungen bleiben auf dieser Seite: versuchen Sie es erneut.",

@@ -62,8 +62,8 @@ interface BackendSessionListener {
     lockLost(holder: string | null, since: string | null): void;
     /** The login ended (401 or 419), told once: the unsaved work stays in the recovery and the user logs in again. */
     sessionEnded(): void;
-    /** A renewal found a stored file newer than the one the page holds, told once for each file id. */
-    newerFile(fileId: number): void;
+    /** A renewal found a stored file newer than the one the page holds, told once for each file id; <code>version</code> is its number when it is a version the library published. */
+    newerFile(fileId: number, version: number | null): void;
     /**
      * A renewal got no usable answer (<code>status</code> 0 when none came, else the HTTP status, 500 for example): the lock may lapse. The session asks again at the next interval
      * whatever the user does, so a passing failure heals itself; nothing is lost, as a save is refused (409) if someone took the lock meanwhile. Optional: the editor may show a banner.
@@ -192,7 +192,7 @@ class BackendSession {
         if (status === 409 && BackendSession.isRecord(json) && (json.error === undefined || json.error === "lock" || json.error === "stale")) {
             return {
                 kind: "conflict", error: json.error === "stale" ? "stale" : "lock",
-                current: typeof json.current === "number" && Math.floor(json.current) === json.current && json.current > 0 ? json.current : null,
+                current: BackendSession.positiveIntegerOf(json.current),
                 holder: BackendSession.nameOf(json.holder), since: BackendSession.nameOf(json.since)
             };
         }
@@ -218,6 +218,10 @@ class BackendSession {
         } catch (ex) {
             return undefined;
         }
+    }
+
+    private static positiveIntegerOf(value: unknown): number | null {
+        return typeof value === "number" && Math.floor(value) === value && value > 0 ? value : null;
     }
 
     private static nameOf(value: unknown): string | null {
@@ -280,10 +284,13 @@ class BackendSession {
                 this.listener.renewed();
             }
             const json = outcome.json;
-            const newer = BackendSession.isRecord(json) ? json.newerFile : undefined;
-            if (typeof newer === "number" && Math.floor(newer) === newer && newer > 0 && this.newerFiles.indexOf(newer) < 0) {
+            if (!BackendSession.isRecord(json)) {
+                return;
+            }
+            const newer = BackendSession.positiveIntegerOf(json.newerFile);
+            if (newer != null && this.newerFiles.indexOf(newer) < 0) {
                 this.newerFiles.push(newer);
-                this.listener.newerFile(newer);
+                this.listener.newerFile(newer, BackendSession.positiveIntegerOf(json.newerVersion));
             }
         }
     }

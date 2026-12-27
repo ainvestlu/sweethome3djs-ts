@@ -388,8 +388,8 @@ SweetHome3DJSApplication.prototype.getBackend = function() {
               application.getHomeController(homes [0]).reportSessionEnded();
             }
           },
-          newerFile: function(fileId) {
-            application.getBanner().newerFile(fileId);
+          newerFile: function(fileId, version) {
+            application.getBanner().newerFile(fileId, version);
           },
           renewalFailed: function(status) {
             application.getBanner().renewalFailed(status);
@@ -473,7 +473,7 @@ SweetHome3DJSApplication.prototype.createAutoRecoveryManager = function() {
         var banner = application.getBanner();
         banner.recovered();
         if (older) {
-          banner.newerFile(currentFile);
+          banner.newerFile(currentFile, null);
         }
       };
   }

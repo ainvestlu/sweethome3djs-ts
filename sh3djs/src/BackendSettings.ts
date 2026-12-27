@@ -48,6 +48,8 @@ interface BackendSettings {
     pingSeconds: number;
     /** The path segment and slash the stored resources' relative names start with, <code>resources/</code> by default. */
     resourcePrefix: string;
+    /** How a project's copy of a library design stands towards it, null for a design that is no copy. */
+    copy: BackendSettings.Copy | null;
     urls: BackendSettings.Urls;
 }
 
@@ -60,6 +62,16 @@ namespace BackendSettings {
         reason: ReadOnlyReason;
         holder: string | null;
         since: string | null;
+    }
+
+    /**
+     * A copy of a library design: it follows it (each version published replaces the copy's file) until its first save, made from the published version
+     * <code>base</code>; <code>latest</code> is the library's last one.
+     */
+    export interface Copy {
+        following: boolean;
+        base: number;
+        latest: number;
     }
 
     /** The endpoints, resolved against the page's URL. */
@@ -145,6 +157,16 @@ namespace BackendSettings {
         return {reason, holder: null, since: null};
     }
 
+    function copyOf(value: unknown): Copy | null {
+        if (value == null) {
+            return null;
+        }
+        if (!isRecord(value) || typeof value.following !== "boolean" || !isPositiveSafeInteger(value.base) || !isPositiveSafeInteger(value.latest) || value.base > value.latest) {
+            throw fail("copy", "must be null or {following, base, latest}, the base version not after the latest");
+        }
+        return {following: value.following, base: value.base, latest: value.latest};
+    }
+
     /**
      * Returns the settings of <code>json</code> (the <code>backend</code> member of the page's configuration), its URLs resolved against
      * <code>pageUrl</code>.
@@ -181,6 +203,7 @@ namespace BackendSettings {
             throw fail("currentFile", "must be a positive safe integer or null");
         }
         const readOnly = readOnlyOf(json.readOnly);
+        const copy = copyOf(json.copy);
         const canCreate = json.canCreate;
         if (typeof canCreate !== "boolean") {
             throw fail("canCreate", "must be true or false");
@@ -211,7 +234,7 @@ namespace BackendSettings {
             throw fail("urls.promote", "must be null when canCreate is false");
         }
         return {
-            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, urls: {file, lock, lockRelease, resources, preferences, list, login, promote}
+            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy, urls: {file, lock, lockRelease, resources, preferences, list, login, promote}
         };
     }
 }

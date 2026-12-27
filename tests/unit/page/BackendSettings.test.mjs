@@ -177,3 +177,18 @@ test('readOnly: holder and since are set exactly for a lock', () => {
     assert.throws(() => read({ reason: 'lock', holder: 'x', since: bad }), /readOnly\.since/, String(bad));
   }
 });
+
+test('copy says how a copy of a library design stands towards it; a design that is none has null, also when the host does not say', () => {
+  const BackendSettings = load();
+  assert.equal(BackendSettings.read(mockJson(), PAGE).copy, null);
+  assert.equal(BackendSettings.read(withField('copy', null), PAGE).copy, null);
+  assert.deepEqual({ ...BackendSettings.read(withField('copy', { following: true, base: 2, latest: 2, more: 1 }), PAGE).copy }, { following: true, base: 2, latest: 2 });
+  assert.deepEqual({ ...BackendSettings.read(withField('copy', { following: false, base: 1, latest: 3 }), PAGE).copy }, { following: false, base: 1, latest: 3 });
+});
+
+test('refuses a copy that is not {following, base, latest}, its versions from 1 and the base not after the latest', () => {
+  const BackendSettings = load();
+  for (const bad of ['x', 1, [], {}, { following: 1, base: 1, latest: 1 }, { following: true, base: 0, latest: 1 }, { following: true, base: 1 }, { following: true, base: 1.5, latest: 2 }, { following: true, base: 3, latest: 2 }]) {
+    assert.throws(() => BackendSettings.read(withField('copy', bad), PAGE), /BackendSettings: copy must be null or/, JSON.stringify(bad));
+  }
+});

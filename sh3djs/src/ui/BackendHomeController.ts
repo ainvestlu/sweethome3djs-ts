@@ -120,12 +120,27 @@ class BackendHomeController extends HomeController {
 
     /**
      * Saves the design: the home goes to the backend, and is marked saved when the backend has it. A read-only design is not saved (its action is disabled).
+     * The first save of a copy that follows its library design separates it, so it is asked about: No saves nothing.
      * @param postSaveTask what to do once the home is saved (never after a failure)
      */
     public save(postSaveTask?: () => void): void {
         if (this.backendSettings.readOnly != null) {
             return;
         }
+        const copy = this.backendSettings.copy;
+        if (copy != null && copy.following) {
+            const texts = BackendTexts.get(this.backendApplication.getUserPreferences().getLanguage());
+            this.backendDialogs.ask(texts.detachTitle, texts.detachMessage, "", texts.detachYes, texts.keepEditing, (yes: boolean): void => {
+                if (yes) {
+                    this.write(postSaveTask);
+                }
+            });
+        } else {
+            this.write(postSaveTask);
+        }
+    }
+
+    private write(postSaveTask?: () => void): void {
         const preferences = this.backendApplication.getUserPreferences();
         const texts = BackendTexts.get(preferences.getLanguage());
         const home = this.backendHome;
@@ -142,6 +157,10 @@ class BackendHomeController extends HomeController {
         };
         progress.operation = this.backendRecorder.writeDesign(home, {
             homeSaved: (): void => done((): void => {
+                // kept in the settings, which outlive this controller (a home opened from the computer gets another one)
+                if (this.backendSettings.copy != null) {
+                    this.backendSettings.copy.following = false;
+                }
                 home.setModified(false);
                 home.setRecovered(false);
                 // saved, the home is the design: the file it was opened from no longer names its downloads

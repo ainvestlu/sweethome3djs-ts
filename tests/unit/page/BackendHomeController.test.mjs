@@ -67,7 +67,7 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   const home = new Home(250);
   if (named !== null) { home.setName(named); }
   home.setModified(modified);
-  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0, conflicts: [], ended: [], kept: [] };
+  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0, conflicts: [], asked: [], ended: [], kept: [] };
   const own = {
     setEnabled: (action, enabled) => log.enabled.push([action, enabled]),
     confirmSave: (name, saveHome) => log.questions.push({ name, answer: saveHome }),
@@ -89,6 +89,7 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   log.computerReads = [];
   // the dialogs of the contract are BackendDialogs' (run in Chromium by the e2e suite): the controller tells them what happened and what the choices do
   const dialogs = {
+    ask: (title, message, note, yes, no, answer) => log.asked.push({ title, message, note, yes, no, answer }),
     showConflict: (outcome, choices) => log.conflicts.push({ outcome, choices }),
     showSessionEnded: (loginUrl, keep, saveToComputer) => log.ended.push({ loginUrl, keep, saveToComputer })
   };
@@ -526,4 +527,56 @@ test('Task 7: exportToCSV titles a column the table has no title for by the colu
     page.ComputerFiles.download = original;
     page.ComputerFiles.furnitureCsv = originalCsv;
   }
+});
+
+const following = () => ({ copy: { following: true, base: 2, latest: 2 } });
+
+test('the first save of a copy that follows its library design asks first: No saves nothing and keeps the work, Yes saves', () => {
+  const { controller, home, log } = rig(following(), { modified: true });
+  let after = 0;
+  controller.save(() => { after++; });
+  assert.equal(log.writes.length, 0);
+  const { answer, ...words } = log.asked[0];
+  assert.deepEqual(words, {
+    title: 'Separate from the library?', message: 'Saving separates this copy from the library: it will no longer receive its new versions automatically.', note: '',
+    yes: 'Save and separate', no: 'Keep editing'
+  });
+  answer(false);
+  assert.equal(log.writes.length, 0);
+  assert.equal(home.isModified(), true);
+  controller.save(() => { after++; });
+  assert.equal(log.asked.length, 2, 'refused once, it asks again');
+  log.asked[1].answer(true);
+  assert.equal(log.writes.length, 1);
+  assert.equal(after, 0);
+  log.writes[0].observer.homeSaved(12);
+  assert.equal(after, 1);
+  assert.equal(home.isModified(), false);
+});
+
+test('once saved the copy is separate and is not asked about again, by this controller or by another on the same settings; a save that failed left it following, so the next one asks', () => {
+  const { controller, log } = rig(following(), { modified: true });
+  controller.save();
+  log.asked[0].answer(true);
+  log.writes[0].observer.failed('no answer');
+  controller.save();
+  assert.equal(log.asked.length, 2);
+  log.asked[1].answer(true);
+  log.writes[1].observer.homeSaved(12);
+  controller.save();
+  assert.equal(log.asked.length, 2);
+  assert.equal(log.writes.length, 3);
+});
+
+test('a separate copy, a design that is no copy, and Save as are never asked about', () => {
+  for (const settings of [{ copy: { following: false, base: 1, latest: 2 } }, { copy: null }]) {
+    const { controller, log } = rig(settings, { modified: true });
+    controller.save();
+    assert.equal(log.asked.length, 0);
+    assert.equal(log.writes.length, 1);
+  }
+  const { controller, log } = rig(following(), { modified: true });
+  controller.saveAs();
+  assert.equal(log.asked.length, 0);
+  assert.equal(log.promotes.length, 1);
 });

@@ -62,9 +62,9 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
         this.show("session-ended", this.texts().sessionEndedMessage, true);
     }
 
-    /** A newer file than the one the page holds was stored. */
-    public newerFile(fileId: number): void {
-        this.show("newer-file", this.texts().newerFile, true);
+    /** A newer file than the one the page holds was stored: another save, or the <code>version</code> the library published. */
+    public newerFile(fileId: number, version: number | null): void {
+        this.show("newer-file", version == null ? this.texts().newerFile : BackendTexts.format(this.texts().newerVersion, {version: String(version)}), true);
     }
 
     /** A lock renewal got no usable answer: the lock may lapse. */

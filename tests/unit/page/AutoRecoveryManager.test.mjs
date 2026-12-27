@@ -646,8 +646,8 @@ test('Task 8: the page\'s session listener tells the banner a lost lock, a faile
   listener.lockLost('Ana', '2026-12-25T09:05:00Z');
   listener.renewalFailed(500);
   listener.renewed();
-  listener.newerFile(9);
-  assert.deepEqual(banner.told, [['lockLost', 'Ana', '2026-12-25T09:05:00Z'], ['renewalFailed', 500], ['renewed'], ['newerFile', 9]]);
+  listener.newerFile(9, 3);
+  assert.deepEqual(banner.told, [['lockLost', 'Ana', '2026-12-25T09:05:00Z'], ['renewalFailed', 500], ['renewed'], ['newerFile', 9, 3]]);
   listener.sessionEnded();
   assert.deepEqual(banner.told.at(-1), ['sessionEnded']);
   assert.deepEqual(reported, [home]);
@@ -679,7 +679,7 @@ test('Task 8: the manager the page makes for a design keeps its work under the d
   assert.equal(manager.databaseUrlBase, 'indexeddb://Copies/Records');
   manager.recovered(false, 4);
   manager.recovered(true, 7);
-  assert.deepEqual(banner.told, [['recovered'], ['recovered'], ['newerFile', 7]]);
+  assert.deepEqual(banner.told, [['recovered'], ['recovered'], ['newerFile', 7, null]]);
   manager.stopTimer();
 });
 
