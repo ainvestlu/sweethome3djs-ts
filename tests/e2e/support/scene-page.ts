@@ -18,7 +18,9 @@ export const LOAD_ALL = `
     for (const category of preferences.getTexturesCatalog().getCategories()) {
       category.getTextures().forEach(loadTexture);
     }
-    home.getFurniture().forEach(loadModel);
+    // a group has no model of its own: its pieces have
+    const loadPiece = (piece) => { if (piece instanceof HomeFurnitureGroup) piece.getFurniture().forEach(loadPiece); else loadModel(piece); };
+    home.getFurniture().forEach(loadPiece);
     for (const room of home.getRooms()) {
       for (const texture of [room.getFloorTexture(), room.getCeilingTexture()]) {
         if (texture !== null) loadTexture(texture);
