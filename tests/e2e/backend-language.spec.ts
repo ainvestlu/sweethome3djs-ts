@@ -16,7 +16,7 @@ test.afterAll(() => {
 });
 
 test('a host in Spanish gets the editor in Spanish in a Catalan browser', async ({ page, request }) => {
-  const guards = await attachGuards(page, ['/lib/resources/GardenCatalog_es.json']); // the hedge has no Spanish name yet
+  const guards = await attachGuards(page, []);
   const address = designAddress(await seedDesign(request, null, 'Idioma'));
   await page.route((url) => url.pathname + url.search === address, async (route) => {
     const response = await route.fetch();

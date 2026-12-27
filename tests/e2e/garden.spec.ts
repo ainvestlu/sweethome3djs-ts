@@ -176,3 +176,29 @@ test('S10, ruling L-O: the home saved by bb90e71 keeps its ground (no texture) w
     restoreData();
   }
 });
+
+test('every Mediterranean plant is in the catalogue at its own size, and its model draws', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await open(page);
+  const drawn = await page.evaluate(async () => {
+    const app = Reflect.get(window, 'application');
+    const out: { id: string; tall: boolean; triangles: boolean }[] = [];
+    for (const category of app.getUserPreferences().getFurnitureCatalog().getCategories()) {
+      if (category.getName() !== 'Mediterranean plants') continue;
+      for (const piece of category.getFurniture()) {
+        const box = await new Promise<number[]>((resolve, reject) => {
+          Reflect.get(window, 'ModelManager').getInstance().loadModel(piece.getModel(), {
+            modelUpdated: (node: unknown) => resolve(Array.from(Reflect.get(window, 'ModelManager').getInstance().getSize(node))),
+            modelError: (error: unknown) => reject(new Error(String(error))),
+          });
+        });
+        out.push({ id: piece.getId(), tall: piece.getHeight() > 40 && piece.getHeight() < 301, triangles: box.every((side) => side > 1) });
+      }
+    }
+    return out;
+  });
+  expect(drawn.map((plant) => plant.id.replace('sweethome3djs-ts#', '')).sort()).toEqual(['agave', 'bougainvillea', 'geranium_pot', 'lavender', 'lavender_row', 'lemon_tree', 'lemon_tree_potted',
+    'oleander', 'olive_tree', 'olive_tree_potted', 'orange_tree', 'rosemary']);
+  expect(drawn.filter((plant) => !plant.tall || !plant.triangles)).toEqual([]);
+  await guards.expectClean();
+});

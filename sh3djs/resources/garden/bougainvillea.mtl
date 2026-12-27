@@ -1,0 +1,32 @@
+newmtl bark
+Ka 0 0 0
+Kd 0.38 0.3 0.24
+Ks 0.03 0.03 0.03
+Ns 20
+d 1
+illum 2
+
+newmtl leafa
+Ka 0 0 0
+Kd 0.14 0.3 0.1
+Ks 0.03 0.03 0.03
+Ns 20
+d 1
+illum 2
+
+newmtl leafb
+Ka 0 0 0
+Kd 0.75 0.08 0.4
+Ks 0.03 0.03 0.03
+Ns 20
+d 1
+illum 2
+
+newmtl leafc
+Ka 0 0 0
+Kd 0.86 0.16 0.52
+Ks 0.03 0.03 0.03
+Ns 20
+d 1
+illum 2
+
