@@ -67,7 +67,7 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   const home = new Home(250);
   if (named !== null) { home.setName(named); }
   home.setModified(modified);
-  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0, conflicts: [], ended: [], kept: [] };
+  const log = { enabled: [], questions: [], went: [], writes: [], promotes: [], downloads: [], computerWrites: [], disposed: 0, conflicts: [], asked: [], ended: [], kept: [] };
   const own = {
     setEnabled: (action, enabled) => log.enabled.push([action, enabled]),
     confirmSave: (name, saveHome) => log.questions.push({ name, answer: saveHome }),
@@ -77,11 +77,18 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   // every other method of the home view (setTransferEnabled, setActionTipMessage...) does nothing
   const view = new Proxy(own, { get: (target, name) => (name in target ? target[name] : () => {}) });
   const recorder = {
-    writeDesign: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.writes.push({ home: written, observer, operation }); return operation; },
-    promote: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.promotes.push({ home: written, observer, operation }); return operation; }
+    writeDesign: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.writes.push({ home: written, observer: separating(observer), operation }); return operation; },
+    promote: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.promotes.push({ home: written, observer, operation }); return operation; },
+    libraryChanges: () => log.libraryChanges ?? null,
+    storedChanges: (current) => ({ stored: current }),
+    compare: (comparing, compared, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.compares.push({ comparing, home: compared, observer, operation }); return operation; },
+    writeMerged: (comparing, comparison, ticks, observer) => { log.merges.push({ comparing, comparison, ticks, observer: separating(observer) }); return { abort() {} }; }
   };
+  Object.assign(log, { compares: [], merges: [], shown: [], reloads: 0 });
   const settings = { ...SETTINGS, ...overrides };
-  const navigator = { go: (url) => log.went.push(url) };
+  // the recorder separates a copy from its library when a file of it is stored
+  const separating = (observer) => ({ ...observer, homeSaved: (file) => { if (settings.copy) { settings.copy.following = false; } observer.homeSaved(file); } });
+  const navigator = { go: (url) => log.went.push(url), reload: () => { log.reloads++; } };
   const computerRecorder = {
     writeHome: (written, name, observer) => { log.computerWrites.push({ home: written, name, observer }); return { abort() {} }; },
     readHome: (url, observer) => { log.computerReads.push({ url, observer }); }
@@ -89,6 +96,8 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   log.computerReads = [];
   // the dialogs of the contract are BackendDialogs' (run in Chromium by the e2e suite): the controller tells them what happened and what the choices do
   const dialogs = {
+    ask: (title, message, note, yes, no, answer) => log.asked.push({ title, message, note, yes, no, answer }),
+    showChanges: (comparison, save) => log.shown.push({ comparison, save }),
     showConflict: (outcome, choices) => log.conflicts.push({ outcome, choices }),
     showSessionEnded: (loginUrl, keep, saveToComputer) => log.ended.push({ loginUrl, keep, saveToComputer })
   };
@@ -178,13 +187,13 @@ test('cancelling the progress dialog aborts the write; a write that ended is no 
   const { controller, log } = rig({}, { modified: true });
   controller.save();
   const progress = page.dialogs[page.dialogs.length - 1];
-  progress.behavior.disposer(progress);
+  progress.behavior.closing();
   assert.equal(log.writes[0].operation.aborted, true);
   const second = rig({}, { modified: true });
   second.controller.save();
   const dialog = page.dialogs[page.dialogs.length - 1];
   second.log.writes[0].observer.homeSaved(3);
-  dialog.behavior.disposer(dialog);
+  dialog.behavior.closing();
   assert.equal(second.log.writes[0].operation.aborted, false);
 });
 
@@ -469,23 +478,21 @@ test('Task 7: cancelling the progress dialog of Save as, or of Save to computer,
   const promoting = rig({}, { modified: true });
   promoting.controller.saveAs();
   const promoteDialog = page.dialogs[page.dialogs.length - 1];
-  promoteDialog.behavior.disposer(promoteDialog);
+  promoteDialog.behavior.closing();
   assert.equal(promoting.log.promotes[0].operation.aborted, true);
   const ended = rig({}, { modified: true });
   ended.controller.saveAs();
   const endedDialog = page.dialogs[page.dialogs.length - 1];
   ended.log.promotes[0].observer.failed('boom');
-  endedDialog.behavior.disposer(endedDialog);
+  endedDialog.behavior.closing();
   assert.equal(ended.log.promotes[0].operation.aborted, false);
 
   const writing = rig({}, { modified: true });
   writing.controller.saveToComputer();
   const early = page.dialogs[page.dialogs.length - 1];
-  early.behavior.disposer(early);
+  early.behavior.closing();
   page.timers.pop()[0]();
-  const during = page.dialogs[page.dialogs.length - 1];
-  during.behavior.disposer(during);
-  assert.equal(writing.log.computerWrites.length, 1);
+  assert.equal(writing.log.computerWrites.length, 0, 'cancelled before the write began: nothing is written (defect 884)');
 });
 
 test('Task 7: Save to computer gives the browser the file whatever data type the recorder wrote (a blob, a text, an ArrayBuffer, a Uint8Array, another array of bytes)', () => {
@@ -526,4 +533,139 @@ test('Task 7: exportToCSV titles a column the table has no title for by the colu
     page.ComputerFiles.download = original;
     page.ComputerFiles.furnitureCsv = originalCsv;
   }
+});
+
+const following = () => ({ copy: { following: true, base: 2, latest: 2 } });
+
+test('the first save of a copy that follows its library design asks first: No saves nothing and keeps the work, Yes saves', () => {
+  const { controller, home, log } = rig(following(), { modified: true });
+  let after = 0;
+  controller.save(() => { after++; });
+  assert.equal(log.writes.length, 0);
+  const { answer, ...words } = log.asked[0];
+  assert.deepEqual(words, {
+    title: 'Separate from the library?', message: 'Saving separates this copy from the library: it will no longer receive its new versions automatically.', note: '',
+    yes: 'Save and separate', no: 'Keep editing'
+  });
+  answer(false);
+  assert.equal(log.writes.length, 0);
+  assert.equal(home.isModified(), true);
+  controller.save(() => { after++; });
+  assert.equal(log.asked.length, 2, 'refused once, it asks again');
+  log.asked[1].answer(true);
+  assert.equal(log.writes.length, 1);
+  assert.equal(after, 0);
+  log.writes[0].observer.homeSaved(12);
+  assert.equal(after, 1);
+  assert.equal(home.isModified(), false);
+});
+
+test('once saved the copy is separate and is not asked about again, by this controller or by another on the same settings; a save that failed left it following, so the next one asks', () => {
+  const { controller, log } = rig(following(), { modified: true });
+  controller.save();
+  log.asked[0].answer(true);
+  log.writes[0].observer.failed('no answer');
+  controller.save();
+  assert.equal(log.asked.length, 2);
+  log.asked[1].answer(true);
+  log.writes[1].observer.homeSaved(12);
+  controller.save();
+  assert.equal(log.asked.length, 2);
+  assert.equal(log.writes.length, 3);
+});
+
+test('a separate copy, a design that is no copy, and Save as are never asked about', () => {
+  for (const settings of [{ copy: { following: false, base: 1, latest: 2 } }, { copy: null }]) {
+    const { controller, log } = rig(settings, { modified: true });
+    controller.save();
+    assert.equal(log.asked.length, 0);
+    assert.equal(log.writes.length, 1);
+  }
+  const { controller, log } = rig(following(), { modified: true });
+  controller.saveAs();
+  assert.equal(log.asked.length, 0);
+  assert.equal(log.promotes.length, 1);
+});
+
+test('a copy behind its library: compareWithLibrary compares the open home, shows the changes, saves the ticked ones and loads the page again; nothing for a design with none', () => {
+  const none = rig();
+  none.controller.compareWithLibrary();
+  assert.equal(none.log.compares.length, 0);
+
+  const { controller, home, log, settings } = rig({ copy: { following: false, base: 1, latest: 2 } }, { modified: true });
+  log.libraryChanges = { url: 'pull' };
+  controller.compareWithLibrary();
+  assert.equal(log.compares[0].home, home);
+  assert.equal(log.compares[0].comparing, log.libraryChanges);
+  assert.equal(page.dialogs.at(-1).message, 'Comparing…');
+  const comparison = {};
+  log.compares[0].observer.compared(comparison);
+  assert.equal(page.dialogs.at(-1).closed, true);
+  assert.equal(log.shown[0].comparison, comparison);
+  assert.equal(home.isModified(), true);
+  log.shown[0].save(['label/a']);
+  assert.deepEqual([log.merges[0].comparing, log.merges[0].comparison, log.merges[0].ticks], [log.libraryChanges, comparison, ['label/a']]);
+  assert.equal(log.reloads, 0);
+  log.merges[0].observer.homeSaved(3);
+  assert.equal(home.isModified(), false);
+  assert.equal(log.reloads, 1);
+  assert.equal(settings.copy.following, false);
+});
+
+test('a comparison or its save that fails says why and keeps the work; its cancel button aborts it', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  log.libraryChanges = {};
+  controller.compareWithLibrary();
+  page.dialogs.at(-1).behavior.closing();
+  assert.equal(log.compares[0].operation.aborted, true);
+  controller.compareWithLibrary();
+  log.compares[1].observer.failed('why');
+  assert.equal(page.dialogs.at(-1).message, 'why');
+  controller.compareWithLibrary();
+  log.compares[2].observer.compared({});
+  log.shown[0].save([]);
+  log.merges[0].observer.conflict({ kind: 'conflict', error: 'lock', current: 4, holder: 'Ana', since: null });
+  assert.equal(log.conflicts.length, 1);
+  assert.equal(home.isModified(), true);
+  assert.equal(log.reloads, 0);
+});
+
+test('a save refused because a newer file is stored offers to compare with it; one refused for a lock does not', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  controller.save();
+  log.writes[0].observer.conflict({ kind: 'conflict', error: 'stale', current: 9, holder: null, since: null });
+  log.conflicts[0].choices.compare();
+  assert.deepEqual(log.compares[0].comparing, { stored: 9 });
+  assert.equal(log.compares[0].home, home);
+  controller.save();
+  log.writes[1].observer.conflict({ kind: 'conflict', error: 'lock', current: 9, holder: 'Ana', since: null });
+  assert.equal(log.conflicts[1].choices.compare, null);
+  controller.save();
+  log.writes[2].observer.conflict({ kind: 'conflict', error: 'stale', current: null, holder: null, since: null });
+  assert.equal(log.conflicts[2].choices.compare, null);
+});
+
+/** Changes the home as an action of the editor does. */
+const edit = (controller) => controller.getUndoableEditSupport().postEdit(new page.AbstractUndoableEdit());
+
+test('a change made while the design is being saved is still to be saved (defect 888)', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  controller.save();
+  edit(controller);
+  log.writes[0].observer.homeSaved(12);
+  assert.equal(home.isModified(), true);
+  controller.save();
+  log.writes[1].observer.homeSaved(13);
+  assert.equal(home.isModified(), false);
+});
+
+test('a change made while the changes of the library are compared is still to be saved (defect 888)', () => {
+  const { controller, home, log } = rig({ copy: { following: false, base: 1, latest: 2 } }, { modified: true });
+  log.libraryChanges = {};
+  controller.compareWithLibrary();
+  edit(controller);
+  log.compares[0].observer.compared({});
+  log.shown[0].save([]);
+  log.merges[0].observer.homeSaved(3);
+  assert.equal(home.isModified(), true);
 });

@@ -69,7 +69,7 @@ test('toolbar states stay visible', async () => {
 });
 
 test('focus ring', async () => {
-  // the page gives its toolbar buttons tabIndex -1 (HomePane.js), so Tab never reaches them: a key press, then a focus() call, is how a keyboard user's focus lands on one
+  // the page gives its toolbar buttons tabIndex -1 (HomeToolBar.ts), so Tab never reaches them: a key press, then a focus() call, is how a keyboard user's focus lands on one
   // (the browser then matches :focus-visible)
   await page.keyboard.press('Shift');
   await page.locator('#home-pane-toolbar button').first().focus();

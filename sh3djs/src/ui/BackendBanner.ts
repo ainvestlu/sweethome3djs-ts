@@ -3,7 +3,7 @@
  *
  * Written for sweethome3djs-ts (2026-12-25, docs/superpowers/plans/2026-12-24-page-code-wave-plan-6.md, Task 8, no Java original): the banner a design opened from a backend shows at the
  * bottom of the page: why it is read-only, that its lock was taken by someone else or may lapse, that a newer file was stored, that the login ended, that unsaved work was recovered
- * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5; ruling P6-J). The page's session listener (a composite in SweetHome3DJSApplication.js, which also opens the log-in dialog) forwards to it, with the methods of
+ * (docs/superpowers/specs/2026-12-12-editor-conversion-design.md, section 5; ruling P6-J). The page's session listener (a composite in SweetHome3DJSApplication.ts, which also opens the log-in dialog) forwards to it, with the methods of
  * <code>BackendSessionListener</code>: a lost or failed lock is told as it happens, before the next save. Sweet Home 3D, Copyright (c) 2024 Space Mushrooms <info@sweethome3d.com> (the code it extends).
  *
  * Copyright (c) 2026 AInvest. Licensed under the GNU GPL version 3 or later, with no warranty: licenses/sweethome3djs-ts/NOTICE.
@@ -62,9 +62,14 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
         this.show("session-ended", this.texts().sessionEndedMessage, true);
     }
 
-    /** A newer file than the one the page holds was stored. */
-    public newerFile(fileId: number): void {
-        this.show("newer-file", this.texts().newerFile, true);
+    /** A newer file than the one the page holds was stored: another save, or the <code>version</code> the library published. */
+    public newerFile(fileId: number, version: number | null): void {
+        this.show("newer-file", version == null ? this.texts().newerFile : BackendTexts.format(this.texts().newerVersion, {version: String(version)}), true);
+    }
+
+    /** The library published versions since <code>version</code>, the one this copy was made from: a button runs <code>compare</code>. */
+    public libraryChanged(version: number, compare: () => void): void {
+        this.show("library-changed", BackendTexts.format(this.texts().libraryChanged, {version: String(version)}), true, {text: this.texts().compare, run: compare});
     }
 
     /** A lock renewal got no usable answer: the lock may lapse. */
@@ -95,12 +100,12 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
         return -1;
     }
 
-    private show(kind: BackendBanner.Kind, text: string, dismissible: boolean): void {
+    private show(kind: BackendBanner.Kind, text: string, dismissible: boolean, action: BackendBanner.Action | null = null): void {
         const index = this.indexOf(kind);
         if (index >= 0) {
-            this.lines[index] = {kind, text, dismissible};
+            this.lines[index] = {kind, text, dismissible, action};
         } else {
-            this.lines.push({kind, text, dismissible});
+            this.lines.push({kind, text, dismissible, action});
         }
         this.render();
     }
@@ -123,6 +128,11 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
         const close = ResourceAction.getLocalizedLabelText(this.getUserPreferences(), "InternalFrameTitlePane", "closeButtonAccessibleName");
         for (const line of this.lines) {
             const row = Dom.element("div", {className: "backend-banner-line", dataName: line.kind}, [Dom.element("span", {}, [line.text])]);
+            if (line.action != null) {
+                const action = Dom.element("button", {className: "backend-banner-action"}, [line.action.text]);
+                action.addEventListener("click", line.action.run);
+                row.appendChild(action);
+            }
             if (line.dismissible) {
                 const button = Dom.element("button", {className: "backend-banner-close", ariaLabel: close, title: close}, ["\u00d7"]);
                 button.addEventListener("click", (): void => this.remove(line.kind));
@@ -141,11 +151,18 @@ class BackendBanner extends JSComponent implements BackendSessionListener {
 
 namespace BackendBanner {
     /** What a line is about; a new line of a kind replaces the one of that kind. */
-    export type Kind = "read-only" | "lock-lost" | "session-ended" | "newer-file" | "renewal-failed" | "recovered";
+    export type Kind = "read-only" | "lock-lost" | "session-ended" | "newer-file" | "renewal-failed" | "recovered" | "library-changed";
+
+    /** A button of a line, before the one that closes it. */
+    export interface Action {
+        text: string;
+        run: () => void;
+    }
 
     export interface Line {
         kind: Kind;
         text: string;
         dismissible: boolean;
+        action: Action | null;
     }
 }

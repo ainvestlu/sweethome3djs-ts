@@ -33,12 +33,10 @@ set-aside checker reads; all git-ignored; `npm run test:suites` deletes `.covera
 is in `.test-build/` (git-ignored). `bin/check-build` runs the suites, and the record checks `npm test` ends with, on its copy of the tracked files too, once (below).
 
 The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh global object of the page (a vm context) with the page's
-pre-core scripts of `dev/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
+pre-core scripts of `page/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
 realm and the page's; `pageObject(page, entries)` makes an Object of the page's realm (what a Java Map is in the JS edition: the core's
 dispatchers test `instanceof Object` of the page's realm) and `pageError(page, message?)` an Error of that realm (its `.constructor` is the
-page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
-that `sweethome3d.min.js` appends to it (`APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`, read from there), in their page order: for a
-core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`). `loadCore({ prepare })` runs `prepare(context)` on the new global object before any script of the page: `tests/unit/core/runtime-floor.test.mjs` removes a built-in there, as an older browser lacks it (`docs/TYPING.md`, "Known limits of the declarations").
+page's Error, for `instanceof`). Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`). `loadCore({ prepare })` runs `prepare(context)` on the new global object before any script of the page: `tests/unit/core/runtime-floor.test.mjs` removes a built-in there, as an older browser lacks it (`docs/TYPING.md`, "Known limits of the declarations").
 `npm test` runs with `TZ=UTC`; a test of code that must not depend on the browser's time zone (ruling U-2: camera time) is declared with
 `testInZones(name, page, body)` of `tests/unit/support/process-zone.mjs`, which runs it once per zone of `PROCESS_ZONES` (`UTC`, then
 `Pacific/Kiritimati`, UTC+14), checks that the page sees each zone and restores the previous one.
@@ -60,7 +58,7 @@ suite and the changed record together. No retries, skips, sleeps or `any`.
 The bridges (`sh3djs/src/bridges/*.ts`, the project `sh3djs/tsconfig.bridges.json`, compiled as `core.min.js`, the first script of the page: page-code wave, plan 3) are loaded by `loadCore()` before everything else; their suites stay in `tests/unit/core/` under the Java class they pin (`Float.test.mjs` tests `Floats`, `Integer.test.mjs` `Ints`, `JavaString.test.mjs` `Strings`; ruling P3-F), and call the bridges by their plain names. `bin/lib/bridge-names.mjs` (`npm run names:bridges`) counts any old Java-style name still used as code.
 
 A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, listed in `sh3djs/tsconfig.logic.json` after the core) is compiled with
-the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
+the core, so `loadCore()` has it; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
 `tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`projectFiles` of `bin/lib/core-files.mjs`, which reads the table of projects).
 
 The other compiled projects of the page (page-code wave, plan 3b: `zip`, `recorder`, `graphics2d` and `view`; plan 3c: `triangulator`, tested by `tests/unit/page/Triangulator.test.mjs` against the Java3D oracle below, on the compiled project and on the built `triangulator.min.js`, each its own `sh3djs/tsconfig.<project>.json`
@@ -309,7 +307,7 @@ Adding a library:
 
 1. The files go in `sh3djs/src/core/lib/<library>/`, each starting with the licence header of the existing ones, and are listed at the
    top of `sh3djs/tsconfig.logic.json` (before `types/` and the core, base classes before subclasses). They are global scripts compiled
-   with the core; remove the vendored script, its `<script>` line in `dev/index.html`, its entry in `bin/lib/build-dist.mjs` and its
+   with the core; remove the vendored script, its `<script>` line in `page/index.html`, its entry in `bin/lib/build-dist.mjs` and its
    `SOURCES` entry in `tests/unit/support/core.mjs`, and its declaration file in `types/`.
 2. Every file is on `sh3djs/strict-files.json` (sorted) from the commit that creates it, at 100 % lines, branches and functions (the
    `emitted` ES5 branches apart) in `tests/unit/core/coverage.json` (`npm run coverage:record`), with no `any` and no JSweet idiom
@@ -431,9 +429,14 @@ replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2
 | `backend-editor.spec.ts` | save, reload, open, promote a design from the editor |
 | `backend-save-error.spec.ts` | a refused save tells why and keeps the work |
 | `backend-lock.spec.ts`, `backend-session.spec.ts` | the lock taken, renewed, lost or expired; a login that ended; the second user's read-only view |
+| `backend-copy.spec.ts` | a copy that follows its library design: its first save asks before it is detached, and a version published meanwhile is told by its number |
+| `backend-pull.spec.ts` | a detached copy takes the ticked changes of a newer library version; a refused save compares with the stored file and saves both works together |
 | `backend-recovery.spec.ts`, `backend-stale.spec.ts` | the work recovered after a crash; a newer file stored meanwhile |
 | `backend-closed-tab.spec.ts` | a hidden page keeps its unsaved work (defect 869) |
 | `backend-bare-model.spec.ts` | a model stored as a file of its own, no archive, loads when the design is reopened (defect 870) |
+| `plan-pixels.spec.ts`, `plan-view.spec.ts` | the plan's 16 pictures, compared byte for byte; a polyline of one point (defect 871) and the plan's tool tips under the page's policy |
+| `application-menu.spec.ts` | the menu of a touch screen: a finger on its button opens it, and an entry works (defect 874) |
+| `view-3d.spec.ts` | the arrows over the 3D view, a key with its modifiers (item 83), and the pixels of the canvas at a screen ratio of 2 (item 117) |
 | `backend-resource-base.spec.ts` | a design reopens when the page's resources are served from another base |
 | `backend-banner.spec.ts` | the banner's lines, and that the read-only line stays inside the 3D view and covers no control, at 1280x720 and 700x632 |
 

@@ -92,7 +92,7 @@ test('HomeApplication.createHome() makes a home with the new wall height of the 
 
 // The homes listeners (HA:38-47): CollectionChangeSupport keeps them in a list (CS:47-57: add appends, remove(listener) removes its
 // first occurrence and ignores a listener it does not hold; CS:75-87 calls each listener's collectionChanged). A Java listener is an
-// object implementing CollectionListener; page code passes functions (SweetHome3DJSApplication.js:587, :840).
+// object implementing CollectionListener; page code passes functions (SweetHome3DJSApplication.ts).
 test('a homes listener function added twice is told twice, removed once is told once, and one never added is ignored (HA:38-47)', () => {
   const application = new TestApplication();
   let count = 0;
@@ -144,12 +144,11 @@ test('a null homes listener is kept and removed like any listener (HA:38-47, CS:
   assert.equal(application.getHomes().length, 2);
 });
 
-// Review Focus 2: the page subclasses HomeApplication as sh3djs/src/SweetHome3DJSApplication.js:582-613 does,
-// `HomeApplication.call(this)` then `SweetHome3DJSApplication.prototype = Object.create(HomeApplication.prototype)`; it adds its own
-// homes listener in its constructor and writes getHomeRecorder, getUserPreferences, getVersion and createHome itself. The page files
-// are loaded read-only. The page's listener makes a home controller for each added home, which needs the page's views (the DOM):
-// each test's instance is given its own createHomeController, which makes a controller with no view.
-const pageWithApplication = loadCore({ application: ['HomePane.js', 'SweetHome3DJSApplication.js'] });
+// Review Focus 2: the page's application (sh3djs/src/ui/SweetHome3DJSApplication.ts) subclasses HomeApplication; it adds its own homes
+// listener in its constructor and writes getHomeRecorder, getUserPreferences, getVersion and createHome itself. The page's listener makes a
+// home controller for each added home, which needs the page's views (the DOM): each test's instance is given its own createHomeController,
+// which makes a controller with no view.
+const pageWithApplication = loadCore();
 
 function pageApplication() {
   // the application's constructor installs the document's listeners (DocumentListeners.install, Task 10): the page has no window or document to listen to here
@@ -160,7 +159,7 @@ function pageApplication() {
   return application;
 }
 
-test('SweetHome3DJSApplication, made with HomeApplication.call(this), gets the application\'s state and methods (SweetHome3DJSApplication.js:582-613)', () => {
+test('SweetHome3DJSApplication gets the application\'s state and methods', () => {
   const application = pageApplication();
   const other = pageApplication();
   assert.ok(application instanceof pageWithApplication.HomeApplication);
@@ -175,7 +174,7 @@ test('SweetHome3DJSApplication, made with HomeApplication.call(this), gets the a
     controllersWhenTold.push(application.homeControllers.length);
   });
   const home = new pageWithApplication.Home();
-  // the page's own listener, added by its constructor (SweetHome3DJSApplication.js:587), is told first: listeners are told in the
+  // the page's own listener, added by its constructor , is told first: listeners are told in the
   // order added (CS:81-85), so it has made the home's controller when the test's listener is told
   application.addHome(home);
   assert.deepEqual(sources, [[application, 0, pageWithApplication.CollectionEvent.Type.ADD]]);
@@ -229,7 +228,7 @@ test('a homes listener object added twice and removed once is still told once of
 });
 
 test('SweetHome3DJSApplication keeps its homes listener objects as HomeApplication does: added twice, removed once, never added (HA:38-47) (defect 49)', () => {
-  // Review Focus 2 with listener objects (SweetHome3DJSApplication.js:582-613, HomeApplication.call(this))
+  // Review Focus 2 with listener objects
   const application = pageApplication();
   const other = pageApplication();
   let count = 0;

@@ -40,7 +40,7 @@ function rig(session_settings = settings(), startedFrom = undefined) {
   const listener = {
     lockLost: (holder, since) => calls.push(['lockLost', holder, since]),
     sessionEnded: () => calls.push(['sessionEnded']),
-    newerFile: (id) => calls.push(['newerFile', id])
+    newerFile: (id, version) => calls.push(version === null ? ['newerFile', id] : ['newerFile', id, version])
   };
   const session = new page.BackendSession(session_settings, transport, clock, listener, startedFrom);
   /** Runs the timers due within the next <seconds> seconds, one interval at a time (a timer set by a task runs when its time comes). */
@@ -459,4 +459,13 @@ test('Task 8: an answered renewal is told (renewed), also a 200 whose JSON is no
   advance(10);
   sent[3].done(json(409, { holder: 'x', since: 'y' }));
   assert.deepEqual(calls.at(-1), ['lockLost', 'x', 'y']);
+});
+
+test('a newer file that is a version the library published is told with its number; anything but a positive integer is none', () => {
+  for (const [newerVersion, told] of [[3, ['newerFile', 7, 3]], [null, ['newerFile', 7]], [undefined, ['newerFile', 7]], [0, ['newerFile', 7]], [1.5, ['newerFile', 7]], ['3', ['newerFile', 7]]]) {
+    const { session, sent, calls } = rig();
+    session.start();
+    sent[0].done(json(200, { newerFile: 7, newerVersion }));
+    assert.deepEqual(calls, [told], String(newerVersion));
+  }
 });

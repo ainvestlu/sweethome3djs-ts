@@ -83,7 +83,7 @@ test('preferences fields', async () => {
   expect(await comboImage(pattern)).toMatch(/hatchUp\.png/);
   await expectChoicePanel(dialog, 'New walls pattern in plan:', 8);
   for (const label of ['New walls thickness:', 'New walls height:', 'New levels floor thickness:']) await expectSteppers(fieldByLabel(dialog, label));
-  // what the page hides on purpose (code `&& false`, JSViewFactory.js, createUserPreferencesView): a restyle must not start showing it
+  // what the page hides on purpose (UserPreferencesDialog.ts): a restyle must not start showing it
   for (const hidden of ['Furniture catalog view:', 'Rulers:', 'Category folders', 'Searchable list']) {
     // the label exists (a renamed text finds none and fails here) and is not shown
     await expect(labelOf(dialog, hidden), `${hidden} exists`).toHaveCount(1);

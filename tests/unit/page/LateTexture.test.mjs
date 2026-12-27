@@ -5,12 +5,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION } from '../support/scene-cases.mjs';
 import { javaDefaultPreferences } from '../support/test-preferences.mjs';
 
 /** A page whose texture manager answers nothing until told: `pending` holds the observers in the order they were asked. */
 function heldPage() {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const pending = [];
   page.TextureManager.getInstance().loadTexture = (...args) => pending.push(args[args.length - 1]);
   const texture = (name) => new page.HomeTexture(new page.CatalogTexture(name, new page.URLContent(`http://textures.test/${name}.png`), 100, 100), 0, 0, 0, 1, false, true);

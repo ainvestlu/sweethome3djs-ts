@@ -28,8 +28,8 @@ test('sharedNameProblems refuses a name two scripts declare, naming both, and le
 });
 
 test('the shipped page scripts declare no top-level name twice, nor do the worker\'s two (the one-letter helpers of --keep-names included)', () => {
-  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
-    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
+  const page = pageScripts(readFileSync(join(ROOT, 'page/index.html'), 'utf8'))
+    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'page', script), 'utf8') }));
   assert.ok(page.length >= 7, `${page.length} scripts`);
   assert.ok(page.some((script) => script.name === 'main.js'), 'the dev page\'s own main.js is checked too');
   assert.deepEqual(sharedNameProblems(page, 'the page', SHARED), []);
@@ -41,7 +41,7 @@ test('the shipped page scripts declare no top-level name twice, nor do the worke
   assert.deepEqual(sharedNameProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain", SHARED), []);
   // the helpers exist: each compiled script starts with its pair
   for (const script of ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'sweethome3d.min.js']) {
-    assert.match(shipped(script).text, /\nvar [\w$]+=Object\.defineProperty;var [\w$]+=\(/, script);
+    assert.match(shipped(script).text, /\n"use strict";var [\w$]+=Object\.defineProperty;var [\w$]+=\(/, script);
   }
 });
 
@@ -49,6 +49,8 @@ const HELPERS = (a, b) => `\nvar ${a}=Object.defineProperty;var ${b}=(t,n)=>${a}
 
 test('keepNamesHelpers reads the pair at the top of a script, and nothing from one without', () => {
   assert.deepEqual(keepNamesHelpers(`// licence${HELPERS('i', 'o')}var x=1;`), ['i', 'o']);
+  // after the directive of a strict script
+  assert.deepEqual(keepNamesHelpers(`// licence${HELPERS('i', 'o').replace('\n', '\n"use strict";')}var x=1;`), ['i', 'o']);
   assert.deepEqual(keepNamesHelpers('var x=Object.defineProperty;var y=2;'), []);
 });
 
@@ -74,8 +76,8 @@ test('implicitGlobalProblems refuses a script that writes or reads another scrip
 });
 
 test('no shipped page script, nor the worker\'s chain, reads or writes another script\'s keep-names helper as an undeclared global', () => {
-  const page = pageScripts(readFileSync(join(ROOT, 'dev/index.html'), 'utf8'))
-    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'dev', script), 'utf8') }));
+  const page = pageScripts(readFileSync(join(ROOT, 'page/index.html'), 'utf8'))
+    .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: readFileSync(join(ROOT, 'page', script), 'utf8') }));
   assert.equal(page.filter((script) => keepNamesHelpers(script.text).length === 2).length, 6);
   assert.deepEqual(implicitGlobalProblems(page, 'the page'), []);
   assert.deepEqual(implicitGlobalProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain"), []);

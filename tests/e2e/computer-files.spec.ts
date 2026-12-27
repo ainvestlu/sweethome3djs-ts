@@ -1,5 +1,5 @@
 // The dev page's buttons for files on the user's computer (sh3djs/src/ComputerFiles.js, DirectRecordingHomeController in
-// SweetHome3DJSApplication.js, the "computer-files" group of HomePane.js's toolbar): Open from computer, Save to computer,
+// SweetHome3DJSApplication.ts, the "computer-files" group of HomeToolBar.ts): Open from computer, Save to computer,
 // Import texture and Export to CSV, on the server-mode page (bin/dev-serve). The tests share one page and run in order.
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import fs from 'node:fs';
@@ -45,10 +45,6 @@ test.describe.configure({ mode: 'serial' });
 let page: Page;
 let guards: Guards;
 let downloadDir: string;
-const promptAnswers: string[] = [];
-/** The alerts the test expects: while it is true, an alert's message is kept here and the alert is accepted. */
-let alertsExpected = false;
-const alerts: string[] = [];
 
 /** Puts the backend mock's data back as this file found it (the other specs share it), and the files it held when this file began (nothing in it saves a design but one test). */
 let restoreData: () => void;
@@ -67,16 +63,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   page = await context.newPage();
   guards = await attachGuards(page, EN_404_PATHS);
   page.on('dialog', async (dialog) => {
-    const answer = promptAnswers.shift();
-    if (dialog.type() === 'prompt' && answer !== undefined) {
-      await dialog.accept(answer);
-    } else if (dialog.type() === 'alert' && alertsExpected) {
-      alerts.push(dialog.message());
-      await dialog.accept();
-    } else {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-    }
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
 });
 
@@ -88,7 +76,6 @@ test.afterAll(async () => {
 
 test.afterEach(async () => {
   await guards.expectClean();
-  expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
 function openDialog(extraClass = ''): Locator {

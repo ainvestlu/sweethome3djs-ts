@@ -144,12 +144,12 @@ namespace LocationModel {
 
     /**
      * Returns the time zones offered for a home whose zone is <code>current</code>: the ids Java knows less its synonyms of GMT, sorted (CompassPanel.java:250-265),
-     * and <code>current</code> in its sorted place when it is not among them (a home saved with "GMT" or a custom offset). The compass dialog of desktop Sweet Home
+     * and <code>current</code> in its sorted place when it is not among them (a home saved with "GMT" or a custom offset); a null <code>current</code> adds none. The compass dialog of desktop Sweet Home
      * 3D also shows the ids "Etc/GMT-1"... by their English names ("GMT+01:00"); the bridge has no zone names, so they are offered by their ids.
      */
-    export function timeZoneIds(current: string): string[] {
+    export function timeZoneIds(current: string | null): string[] {
         const ids = TimeZone.getAvailableIDs().filter((id: string): boolean => GMT_SYNONYMS.indexOf(id) < 0);
-        if (ids.indexOf(current) < 0) {
+        if (current != null && ids.indexOf(current) < 0) {
             ids.push(current);
             ids.sort();
         }

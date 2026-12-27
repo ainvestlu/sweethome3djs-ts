@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { casesOf, differences } from '../support/builder-oracle.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION, readCases } from '../support/scene-cases.mjs';
+import { readCases } from '../support/scene-cases.mjs';
 import { runHomeCase } from '../support/home-cases.mjs';
 import { settle } from '../support/builder-cases.mjs';
 
@@ -33,7 +33,7 @@ for (const id of IDS) {
 
 /** The first stage of a one room home built with the given subpart size: `{ text, triangles }`, the dump and the number of triangles of its shapes. */
 async function built(subpart) {
-  const [{ text }] = await runHomeCase(loadScenePage(APPLICATION), { id: 'x', args: [`subpart=${subpart}`, 'room=0,0;400,0;400,300;0,300', 'build=room:0'] });
+  const [{ text }] = await runHomeCase(loadScenePage(), { id: 'x', args: [`subpart=${subpart}`, 'room=0,0;400,0;400,300;0,300', 'build=room:0'] });
   const counts = text.split('\n').map((line) => /triangles (\d+)$/.exec(line)).filter((m) => m !== null).map((m) => Number(m[1]));
   return { text, triangles: counts.reduce((sum, n) => sum + n, 0), shapes: counts.length };
 }
@@ -53,7 +53,7 @@ test('defect 818: a room built without its ceiling part can be updated', () => {
   // base: Room3D.js `updateRoomGeometry` updated the part at index 1 as the ceiling and the child 2 as the selection shape: with the ceiling part removed (`ignoreCeilingPart`,
   // Java's constructor argument) the selection shape was updated as a ceiling, then `getChild(2)` was undefined and the update threw a TypeError (Java throws the same
   // IndexOutOfBoundsException); no caller passes true today, so no page showed it. Measured at the base: `update()` throws `Cannot read properties of undefined (reading 'addGeometry')`.
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const room = new page.Room([[0, 0], [400, 0], [400, 300], [0, 300]]);
   home.addRoom(room);
@@ -72,13 +72,13 @@ test('defect 817: the border of a floor with a hole has the sides of the hole on
   // base: Object3DBranch.getAreaPoints returned the points of the outline in the very array it then joined the holes into (Java returns a copy, `toArray`): the border of the floor
   // of an upper level cut by a staircase got, besides the 4 sides of the outline and the 4 of the hole, 6 more vertical quads along the joining edges (shapes
   // drawn twice, a z-fight on the edge of the hole in the floor's thickness). Measured at the base on rm12: the border has 28 triangles, Java's and the head's 16.
-  const [{ text }] = await runHomeCase(loadScenePage(APPLICATION), readCases().find((c) => c.id === 'rm12'));
+  const [{ text }] = await runHomeCase(loadScenePage(), readCases().find((c) => c.id === 'rm12'));
   const geometries = text.split('\n').slice(0, 60).filter((line) => /^ {10}triangles \d+$/.test(line)).map((line) => Number(line.trim().split(' ')[1]));
   assert.deepEqual(geometries.slice(0, 3), [8, 16, 8]);
 });
 
 test('a room floor whose texture content is not an URL shows the error image, as its wall side counterpart does', async () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const room = new page.Room([[0, 0], [400, 0], [400, 300], [0, 300]]);
   room.setFloorTexture(new page.HomeTexture(new page.CatalogTexture('t', { getURL: () => 'http://textures.test/floor.png' }, 10, 10), 0, 0, 0, 1, false, true));
@@ -89,7 +89,7 @@ test('a room floor whose texture content is not an URL shows the error image, as
 });
 
 test('the ceiling part and the selection shape of a room are pickable, as its floor is (ruling P5-T7-8: Java makes both unpickable)', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const room = new page.Room([[0, 0], [400, 0], [400, 300], [0, 300]]);
   home.addRoom(room);

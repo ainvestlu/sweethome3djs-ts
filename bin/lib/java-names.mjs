@@ -32,7 +32,7 @@ const posix = (root, full) => relative(root, full).split(sep).join('/');
 
 /** The scanned set, relative to `root` with `/`: the page's and the core's sources, the tests and the tools; never `sh3djs/dist/` or a fixture. */
 export function javaNameFiles(root = ROOT) {
-  const dirs = [['sh3djs/src', /\.(ts|js)$/], ['dev', /\.js$/], ['tests', /\.(mjs|js|ts)$/], ['bin/lib', /\.mjs$/]];
+  const dirs = [['sh3djs/src', /\.(ts|js)$/], ['dev', /\.js$/], ['page', /\.js$/], ['tests', /\.(mjs|js|ts)$/], ['bin/lib', /\.mjs$/]];
   const out = [];
   for (const [dir, re] of dirs) {
     let full;
@@ -47,7 +47,7 @@ export function areaOf(path) {
   if ((path.startsWith('sh3djs/src/core/types/') || path.startsWith('sh3djs/src/types/')) && path.endsWith('.d.ts')) return 'd.ts';
   if (path.startsWith('sh3djs/src/core/')) return 'core TS';
   if (path.startsWith('sh3djs/src/bridges/')) return 'bridges TS';
-  if (path.startsWith('sh3djs/src/') || path.startsWith('dev/')) return 'page JS'; // the page's .js files, ShapeTools.ts and dev/main.js
+  if (path.startsWith('sh3djs/src/') || path.startsWith('dev/') || path.startsWith('page/')) return 'page JS'; // the page's .ts files (the .js ones of older commits too) and page/main.js
   if (path.startsWith('tests/')) return 'tests';
   return 'tools';
 }

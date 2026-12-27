@@ -1,4 +1,4 @@
-// Smoke of the essential editor functions on our build, served by bin/dev-serve (upstream dev/index.html + the PHP save
+// Smoke of the essential editor functions on our build, served by bin/dev-serve (upstream page/index.html + the PHP save
 // scripts). Actions go through the real UI (toolbar, mouse on the plan, catalogue drag, dialogs, prompt()); state is read
 // through the page's `application` global. The tests share one page and run in order: each step builds on the home the
 // previous one left (bin/dev-serve starts the run with an empty data/, and the browser context is new, so its IndexedDB
@@ -26,13 +26,12 @@ interface UpstreamHome {
 interface UpstreamRectangle { getMinX(): number; getMinY(): number }
 interface UpstreamPlanComponent {
   canvas: HTMLCanvasElement;
-  scrollPane: HTMLElement;
+  scrollPane: HTMLElement | null;
   getInsets(): { left: number; top: number };
   getPlanBounds(): UpstreamRectangle;
   getPixelLength(): number;
   getScale(): number;
   setScale(scale: number): void;
-  isScrolled(): boolean;
   convertXModelToScreen(x: number): number;
   convertYModelToScreen(y: number): number;
 }
@@ -50,7 +49,6 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-const promptAnswers: string[] = [];
 let exportedHome: Buffer = Buffer.alloc(0);
 const texturesLoaded: { url: string; status: number }[] = [];
 
@@ -67,15 +65,10 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
       texturesLoaded.push({ url: response.url(), status: response.status() });
     }
   });
-  // Upstream asks for home names with prompt(); each expected prompt has its answer queued by expectPrompt()
+  // no dialog of the browser is expected: the page asks in dialogs of its own
   page.on('dialog', async (dialog) => {
-    const answer = promptAnswers.shift();
-    if (dialog.type() === 'prompt' && answer !== undefined) {
-      await dialog.accept(answer);
-    } else {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-    }
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
 });
 
@@ -87,12 +80,7 @@ test.afterAll(async () => {
 
 test.afterEach(async () => {
   await guards.expectClean();
-  expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
-
-function expectPrompt(answer: string): void {
-  promptAnswers.push(answer);
-}
 
 /** Loads a page of the editor and waits until the toolbar, the catalogue and the new home are there. */
 async function openEditor(url: string): Promise<void> {
@@ -119,8 +107,8 @@ async function planPointOnScreen(x: number, y: number): Promise<{ x: number; y: 
     const insets = plan.getInsets();
     const bounds = plan.getPlanBounds();
     const pixelLength = plan.getPixelLength();
-    const scrollLeft = plan.isScrolled() ? plan.scrollPane.scrollLeft : 0;
-    const scrollTop = plan.isScrolled() ? plan.scrollPane.scrollTop : 0;
+    const scrollLeft = plan.scrollPane !== null ? plan.scrollPane.scrollLeft : 0;
+    const scrollTop = plan.scrollPane !== null ? plan.scrollPane.scrollTop : 0;
     return {
       x: rect.left + insets.left - scrollLeft + (xModel + PlanComponent.MARGIN - bounds.getMinX()) / pixelLength,
       y: rect.top + insets.top - scrollTop + (yModel + PlanComponent.MARGIN - bounds.getMinY()) / pixelLength,
@@ -272,14 +260,15 @@ test('ResourceAction is a global made by the view project in sweethome3d.min.js,
     const ResourceActionClass: unknown = Reflect.get(window, 'ResourceAction');
     const AbstractActionClass: unknown = Reflect.get(window, 'AbstractAction');
     const button = document.getElementById('toolbar-button-NEW_HOME');
-    const action: unknown = button === null ? null : Reflect.get(button, 'action');
+    const editor = Reflect.get(window, 'application');
+    const action: unknown = editor.getHomeController(editor.getHomes()[0]).getView().getAction('NEW_HOME');
     const call = (name: string, ...args: unknown[]): unknown => Reflect.apply(Reflect.get(Object(action), name), action, args);
     const prototypeOf = (cls: unknown): unknown => (typeof cls === 'function' ? Reflect.get(cls, 'prototype') : null);
     return {
       defined,
       name: typeof ResourceActionClass === 'function' ? ResourceActionClass.name : null,
       extendsAbstractAction: Reflect.getPrototypeOf(Object(prototypeOf(ResourceActionClass))) === prototypeOf(AbstractActionClass),
-      isInstance: Reflect.getPrototypeOf(Object(action)) === prototypeOf(ResourceActionClass),
+      isInstance: typeof ResourceActionClass === 'function' && action instanceof ResourceActionClass,
       prefix: call('getValue', 'ResourcePrefix'),
       label: call('getValue', 'Name'),
       description: call('getValue', 'ShortDescription'),
@@ -520,8 +509,8 @@ test('the plan view answers int screen pixels, as Java\'s PlanComponent', async 
       // the plan view itself, but for a canvas whose offset on screen is fractional, and a scroll pane whose scroll is
       const view: UpstreamPlanComponent = Object.create(plan, scroll === null ? { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } } }
         : { canvas: { value: { getBoundingClientRect: () => ({ left, top }) } }, scrollPane: { value: { scrollLeft: scroll[0], scrollTop: scroll[1] } } });
-      const scrollLeft = view.isScrolled() ? view.scrollPane.scrollLeft : 0;
-      const scrollTop = view.isScrolled() ? view.scrollPane.scrollTop : 0;
+      const scrollLeft = view.scrollPane !== null ? view.scrollPane.scrollLeft : 0;
+      const scrollTop = view.scrollPane !== null ? view.scrollPane.scrollTop : 0;
       for (let i = 0; i < 400; i++) {
         const model = -300 + i * 7.3;
         results.push({
@@ -749,8 +738,8 @@ test('save as makes a new design and opens it', async () => {
 });
 
 test('export', async () => {
-  // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The downloadLink path of SweetHome3DJSApplication.js belongs to
-  // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. dev/main.js picks that mode
+  // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The download of FileDialogs.ts belongs to
+  // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. page/main.js picks that mode
   // from the "mode" of the page's JSON configuration: this test serves the static page (index.html, whose configuration is the backend's) with
   // "local-file" there, opens the home saved above from a file with its Open button, and exports it with Save as.
   // The file the export starts from: the open design saved to the computer (a design file refers to the backend's resources, so the copy with all its content is the one a file mode opens)
@@ -776,11 +765,11 @@ test('export', async () => {
   })).toEqual([4, 1, 1]);
   await expectNoDialog();
 
-  expectPrompt(HOME_NAME);
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.locator('#toolbar-button-SAVE_AS').click(),
-  ]);
+  // the name is asked in a dialog of the page, ready to be typed; Enter is OK
+  await page.locator('#toolbar-button-SAVE_AS').click();
+  await expect(openDialog().locator('input[name="home-name"]')).toBeFocused();
+  await page.keyboard.type(HOME_NAME);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   expect(download.suggestedFilename()).toBe(`${HOME_NAME}.sh3x`);
   const exported = fs.readFileSync(await download.path());
   expect(exported.subarray(0, 2).toString('latin1')).toBe('PK');

@@ -48,6 +48,8 @@ interface BackendSettings {
     pingSeconds: number;
     /** The path segment and slash the stored resources' relative names start with, <code>resources/</code> by default. */
     resourcePrefix: string;
+    /** How a project's copy of a library design stands towards it, null for a design that is no copy. */
+    copy: BackendSettings.Copy | null;
     urls: BackendSettings.Urls;
 }
 
@@ -62,6 +64,16 @@ namespace BackendSettings {
         since: string | null;
     }
 
+    /**
+     * A copy of a library design: it follows it (each version published replaces the copy's file) until its first save, made from the published version
+     * <code>base</code>; <code>latest</code> is the library's last one.
+     */
+    export interface Copy {
+        following: boolean;
+        base: number;
+        latest: number;
+    }
+
     /** The endpoints, resolved against the page's URL. */
     export interface Urls {
         file: string;
@@ -73,6 +85,10 @@ namespace BackendSettings {
         login: string;
         /** The endpoint of "Save as", null when the design cannot be copied. */
         promote: string | null;
+        /** Where the versions the library of a copy published are read (<code>?version=</code>), null when the design is no copy. */
+        library: string | null;
+        /** Where a copy that took changes of its library is saved, null when the design is no copy. */
+        pull: string | null;
     }
 
     const DEFAULT_CSRF_HEADER: string = "X-CSRF-TOKEN";
@@ -145,6 +161,16 @@ namespace BackendSettings {
         return {reason, holder: null, since: null};
     }
 
+    function copyOf(value: unknown): Copy | null {
+        if (value == null) {
+            return null;
+        }
+        if (!isRecord(value) || typeof value.following !== "boolean" || !isPositiveSafeInteger(value.base) || !isPositiveSafeInteger(value.latest) || value.base > value.latest) {
+            throw fail("copy", "must be null or {following, base, latest}, the base version not after the latest");
+        }
+        return {following: value.following, base: value.base, latest: value.latest};
+    }
+
     /**
      * Returns the settings of <code>json</code> (the <code>backend</code> member of the page's configuration), its URLs resolved against
      * <code>pageUrl</code>.
@@ -181,6 +207,7 @@ namespace BackendSettings {
             throw fail("currentFile", "must be a positive safe integer or null");
         }
         const readOnly = readOnlyOf(json.readOnly);
+        const copy = copyOf(json.copy);
         const canCreate = json.canCreate;
         if (typeof canCreate !== "boolean") {
             throw fail("canCreate", "must be true or false");
@@ -210,8 +237,11 @@ namespace BackendSettings {
         } else if (urls.promote != null) {
             throw fail("urls.promote", "must be null when canCreate is false");
         }
+        const library = urls.library == null ? null : resolveUrl("urls.library", urls.library, page);
+        const pull = urls.pull == null ? null : resolveUrl("urls.pull", urls.pull, page);
         return {
-            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, urls: {file, lock, lockRelease, resources, preferences, list, login, promote}
+            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy,
+            urls: {file, lock, lockRelease, resources, preferences, list, login, promote, library, pull}
         };
     }
 }

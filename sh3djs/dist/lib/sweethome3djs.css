@@ -245,7 +245,7 @@ button:disabled {
 }
 
 /*
- * The icon is the button's own background image, set by the page's code (HomePane.js). It is dark line art, so it is drawn again on ::before (the button's
+ * The icon is the button's own background image, set by the page's code (HomeToolBar.ts). It is dark line art, so it is drawn again on ::before (the button's
  * own image is cancelled with background-size: 0 0) and only that copy takes filter: invert(1) hue-rotate(180deg), which shows it light on the dark chrome and
  * keeps its hues. The button itself carries no filter: its border, fill and focus ring have their real token colours.
  */
@@ -3081,6 +3081,41 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .backend-banner-close:hover {
   color: var(--wg-text);
   border-color: var(--wg-line);
+}
+
+.backend-banner-action {
+  flex-shrink: 0;
+  padding: 0.1em 0.7em;
+  cursor: pointer;
+  color: var(--wg-text);
+  background-color: transparent;
+  border: 1px solid var(--wg-accent);
+  border-radius: var(--wg-radius);
+}
+
+/* The changes a design may take of a newer version (HomeChangesDialog): a scrolling list by kind, a check box for each, its notes under it */
+.backend-changes {
+  max-height: 50vh;
+  margin-top: 0.75em;
+  overflow-y: auto;
+  text-align: left;
+}
+
+.backend-changes h3 {
+  margin: 0.75em 0 0.25em 0;
+  font-size: 1em;
+}
+
+.backend-changes label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding: 0.2em 0;
+}
+
+.backend-changes-note {
+  display: block;
+  color: var(--wg-muted);
 }
 
 /* The backend's dialogs: the message, and a note under it that is absent when empty */

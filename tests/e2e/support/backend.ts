@@ -38,6 +38,17 @@ export async function seedDesign(request: APIRequestContext, zip: Buffer | null 
   return answer.design;
 }
 
+/** Makes a copy of design <library> that follows it: from then on each save of <library> is a version it publishes (the mock's rule). */
+export async function seedCopy(request: APIRequestContext, library: number, name: string): Promise<number> {
+  const response = await request.post(`/__mock/designs?copy_of=${library}&name=${encodeURIComponent(name)}`);
+  const answer: unknown = await response.json();
+  const design: unknown = typeof answer === 'object' && answer !== null ? Reflect.get(answer, 'design') : undefined;
+  if (typeof design !== 'number') {
+    throw new Error(`the mock made no copy: ${response.status()} ${JSON.stringify(answer)}`);
+  }
+  return design;
+}
+
 /** Makes a design of the home a bb90e71 build saved (the fixture, its URLs given this run's port), named "Casa Fixture ñ". */
 export function seedFixtureDesign(request: APIRequestContext): Promise<number> {
   return seedDesign(request, fixtureBytes(FIXTURE_FILE), FIXTURE_NAME);

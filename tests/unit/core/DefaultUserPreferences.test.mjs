@@ -16,12 +16,11 @@ import { loadCore, plain } from '../support/core.mjs';
 
 const RESOURCES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'sh3djs', 'resources');
 const json = (name) => JSON.parse(fs.readFileSync(path.join(RESOURCES, name), 'utf8'));
-const APPLICATION = [];
 const STUBS = ['XMLHttpRequest', 'localStorage', 'setTimeout'];
 
 /** A page of the harness with the stubs, and a recorder of the property changes of `preferences`. */
 function fresh(locale) {
-  const page = loadCore({ application: APPLICATION, stubs: STUBS });
+  const page = loadCore({ stubs: STUBS });
   page.Locales.setDefault(locale);
   return page;
 }

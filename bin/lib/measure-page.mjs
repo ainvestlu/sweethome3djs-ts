@@ -3,8 +3,8 @@
 //
 // Usage: node bin/lib/measure-page.mjs <unit|e2e|html|all> [--scratch <dir>] [--port <n>] [--names]
 //   html   the localised strings that hold HTML tags, and the @{Class.key} placeholders (fast)
-//   unit   c8 over the unit run (`npm test`'s suites) of the page files sh3djs/src/*.js: lines, branches and functions per file
-//          (slow: the whole unit run), plus a static estimate of the branch points of every page file
+//   unit   the coverage record of the page files (tests/unit/core/coverage.json): lines, branches and functions per file,
+//          plus a static estimate of the branch points of every page file (fast)
 //   e2e    the functions of the page files the Playwright suite reaches (smoke.spec.ts and baseline.spec.ts, the 11 tests that load
 //          the editor): the bundle is rebuilt unminified in a scratch folder, served by the dev router on <port> (default 8320, the first e2e port: it waits for it to be free; the port reaches the specs as RENDER_E2E_PORT (home names 8295),
 //          and the specs are copied there with `test` replaced by one that records Chromium's JS coverage (page.coverage); the
@@ -26,7 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SRC = path.join(ROOT, 'sh3djs', 'src');
 const RESOURCES = path.join(ROOT, 'sh3djs', 'resources');
 const DEFAULT_PORT = 8320;
-const COMPILED_LABEL = 'compiled logic project (core + converted page files)';
+const COMPILED_LABEL = 'compiled logic project (core + page files)';
 // the label of a compiled project other than the logic project's, one row each (the table PROJECTS of core-files.mjs)
 const compiledLabel = (project) => `compiled ${project.name} project`;
 
@@ -150,15 +150,6 @@ export function table(headers, rows) {
 
 // ---------------------------------------------------------------- shared inputs
 
-/** The page JavaScript files a list of build-dist.mjs (`APPLICATION_SOURCES`) appends to a script. */
-function sourcesListed(listName) {
-  const text = fs.readFileSync(path.join(ROOT, 'bin', 'lib', 'build-dist.mjs'), 'utf8');
-  const list = text.match(new RegExp(`const ${listName} = \\[([^\\]]*)\\];`));
-  if (list === null) throw new Error(`build-dist.mjs has no ${listName} list`);
-  return Array.from(list[1].matchAll(/'([^']+)'/g), (match) => match[1]);
-}
-const applicationSources = () => sourcesListed('APPLICATION_SOURCES');
-
 const read = (file) => fs.readFileSync(file, 'utf8');
 const pct = (covered, total) => (total === 0 ? '-' : `${Math.round((100 * covered) / total)} %`);
 
@@ -217,8 +208,8 @@ function htmlSection() {
   out.push('### `@{Class.key}` placeholders', '');
   const baseStrings = new Map(Object.entries(base));
   const files = [
-    ['dev/index.html', path.join(ROOT, 'dev', 'index.html')],
-    ['dev/main.js', path.join(ROOT, 'dev', 'main.js')],
+    ['page/index.html', path.join(ROOT, 'page', 'index.html')],
+    ['page/main.js', path.join(ROOT, 'page', 'main.js')],
     ...pageSourceNames().map((name) => [`sh3djs/src/${name}`, path.join(SRC, name)]),
   ];
   const placeholderRows = [];
@@ -261,34 +252,19 @@ function pageFiles() {
   return pageSourceNames().map((name) => ({ name, text: read(path.join(SRC, name)) }));
 }
 
-function unitSection(scratch) {
-  const dir = path.join(scratch, 'unit');
-  fs.mkdirSync(dir, { recursive: true });
-  const rc = path.join(dir, 'c8rc.json');
-  fs.writeFileSync(rc, JSON.stringify({
-    reporter: ['json-summary'], 'reports-dir': path.join(dir, 'report'), 'temp-directory': path.join(dir, 'tmp'),
-    include: ['sh3djs/src/*.js'], all: false,
-  }));
-  const env = { ...process.env, TZ: 'UTC', LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' };
-  run('node', ['tests/unit/support/core.mjs'], { cwd: ROOT, env });
-  run(path.join(ROOT, 'node_modules', '.bin', 'c8'), ['--config', rc, 'node', '--test', 'tests/unit/**/*.test.mjs'], { cwd: ROOT, env, stdio: ['ignore', 'ignore', 'inherit'] });
-  const summary = JSON.parse(read(path.join(dir, 'report', 'coverage-summary.json')));
-  const byName = new Map(Object.entries(summary).filter(([key]) => key !== 'total').map(([key, value]) => [path.basename(key), value]));
+function unitSection() {
+  const record = JSON.parse(read(path.join(ROOT, 'tests', 'unit', 'core', 'coverage.json')));
   const rows = [];
-  const sum = { lines: [0, 0], branches: [0, 0], functions: [0, 0], estimate: 0, estimateFunctions: 0, notLoaded: 0 };
-  for (const { name, text } of pageFiles()) {
+  const sum = { lines: [0, 0], branches: [0, 0], functions: [0, 0], estimate: 0, estimateFunctions: 0 };
+  const files = pageFiles();
+  for (const { name, text } of files) {
     const estimate = branchPoints(text, name);
     const estimateFunctions = functionNodes(text, name).length;
     sum.estimate += estimate;
     sum.estimateFunctions += estimateFunctions;
-    const entry = byName.get(path.basename(name));
+    const entry = record[`sh3djs/src/${name}`];
     const lineCount = text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
-    if (entry === undefined) {
-      sum.notLoaded++;
-      const label = name.endsWith('.ts') ? 'in the coverage record' : 'not run';
-      rows.push([`\`${name}\``, lineCount, estimateFunctions, estimate, label, label, label]);
-      continue;
-    }
+    if (entry === undefined) throw new Error(`${name} is not in the coverage record: run npm run coverage:record`);
     for (const metric of ['lines', 'branches', 'functions']) {
       sum[metric][0] += entry[metric].covered;
       sum[metric][1] += entry[metric].total;
@@ -297,13 +273,11 @@ function unitSection(scratch) {
     rows.push([`\`${name}\``, lineCount, estimateFunctions, estimate, cell('lines'), cell('branches'), cell('functions')]);
   }
   const out = ['## Unit coverage and branch counts (R6)', ''];
-  out.push('c8 over the unit run (`npm test`\'s suites, the vm harness loading the page files from `APPLICATION_SOURCES`), `include: sh3djs/src/*.js`. '
+  out.push('The coverage record of the unit suites (`tests/unit/core/coverage.json`, which `npm test` checks). '
     + '"Branch points" and "functions (static)" are counted on the source, not run: if and `?:` 2 each, `&&` `||` `??` 1, case/default 1, catch 1, loop 1; every function, method, accessor and arrow. '
-    + 'c8 counts V8 blocks, and only inside functions that ran at least once, so its branch totals fall short of the estimate (a file whose functions never ran shows 1/1); "not run" = no test loads the file. '
-    + 'Converted `.ts` page files are in the coverage record (`tests/unit/core/coverage.json`).', '');
+    + 'c8 counts V8 blocks; the few it counts that are not in the source (docs/TESTING.md) are why a complete file can show less than 100 %.', '');
   out.push(table(['file', 'lines', 'functions (static)', 'branch points (static)', 'c8 lines', 'c8 branches', 'c8 functions'], rows), '');
-  const files = pageFiles().length;
-  out.push(`Total, ${files} files (${sum.notLoaded} without a c8 entry): ${sum.estimateFunctions} functions and ${sum.estimate} branch points (static); c8 of the files that ran: `
+  out.push(`Total, ${files.length} files: ${sum.estimateFunctions} functions and ${sum.estimate} branch points (static); c8: `
     + `lines ${sum.lines[0]}/${sum.lines[1]}, branches ${sum.branches[0]}/${sum.branches[1]} (${pct(...sum.branches)}), functions ${sum.functions[0]}/${sum.functions[1]} (${pct(...sum.functions)}).`, '');
   return out.join('\n');
 }
@@ -382,18 +356,18 @@ async function e2eSection(scratch, port, withNames) {
   const pw = path.join(dir, 'pw');
   const coverageDir = path.join(dir, 'coverage');
   for (const d of [runDir, path.join(runDir, 'data'), path.join(pw, 'tests', 'support'), coverageDir]) fs.mkdirSync(d, { recursive: true });
-  // 1. the unminified bundle, in a copy of the editor: each compiled project in its script (the bridges, the zip library), the compiled logic project then the application sources
+  // 1. the unminified bundle, in a copy of the editor: each compiled project in its script (the bridges, the zip library), the compiled logic, view, three and ui projects
   const { logic: compiled, ...others } = compileProjects(dir);
   fs.cpSync(path.join(ROOT, 'dev'), runDir, { recursive: true });
+  fs.cpSync(path.join(ROOT, 'page'), runDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'sh3djs', 'dist'), runDir, { recursive: true });
-  // each compiled project is a part of its script (sweethome3d.min.js: the logic project, then the view project, then the application sources)
+  // each compiled project is a part of its script (sweethome3d.min.js: the logic, view, three and ui projects)
   const scripts = {};
   for (const project of PROJECTS) {
     const script = `lib/${project.script}`;
     const part = project.name === 'logic' ? { name: COMPILED_LABEL, text: read(compiled) } : { name: compiledLabel(project), text: read(others[project.name]) };
     scripts[script] = [...(scripts[script] ?? []), part];
   }
-  scripts['lib/sweethome3d.min.js'].push(...applicationSources().map((name) => ({ name, text: read(path.join(SRC, name)) })));
   const offsets = {};
   for (const [script, parts] of Object.entries(scripts)) {
     fs.writeFileSync(path.join(runDir, script), parts.map((part) => part.text).join(''));
@@ -517,7 +491,7 @@ async function main(argv) {
         `Measured at commit ${head}${dirty} on ${new Date().toISOString().slice(0, 10)}. Regenerate: \`node bin/lib/measure-page.mjs all > docs/PAGE-WAVE.md\` (about 15 minutes; \`unit\`, \`e2e\` and \`html\` alone print one section; \`e2e --names\` lists the reached functions).`, '');
     }
     if (mode === 'all' || mode === 'e2e') parts.push(await e2eSection(scratch, port, argv.includes('--names')), '');
-    if (mode === 'all' || mode === 'unit') parts.push(unitSection(scratch), '');
+    if (mode === 'all' || mode === 'unit') parts.push(unitSection(), '');
     if (mode === 'all' || mode === 'html') parts.push(htmlSection(), '');
   } finally {
     if (given === undefined) fs.rmSync(scratch, { recursive: true, force: true });

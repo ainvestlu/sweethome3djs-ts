@@ -15,7 +15,6 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-let expectNative: ReturnType<typeof watchNativeDialogs>;
 let restoreData: () => void;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
@@ -23,7 +22,7 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
-  expectNative = watchNativeDialogs(page, guards);
+  watchNativeDialogs(page, guards);
   await buildSelectionHome(page);
 });
 

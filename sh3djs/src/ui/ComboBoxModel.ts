@@ -23,11 +23,11 @@ namespace ComboBoxModel {
      * Returns the value a combo box of <code>availableValues</code> selects when <code>requested</code> is asked: the available value equal to it, else <code>null</code>;
      * a combo box that is not <code>nullable</code> selects its first value instead of <code>null</code>.
      */
-    export function select(availableValues: unknown[], nullable: boolean, requested: unknown): unknown {
-        let selected: unknown = null;
+    export function select<V>(availableValues: V[], nullable: boolean, requested: V | null | undefined): V | null {
+        let selected: V | null = null;
         for (const available of availableValues) {
             if (areEqual(requested, available)) {
-                selected = requested;
+                selected = available;
                 break;
             }
         }

@@ -6,7 +6,7 @@
 //                     (tsconfig.zip.json: dist/lib/zip.min.js), Recorder.js (tsconfig.recorder.json: dist/lib/recorderworker.min.js, the save worker's script)
 //                     SweetHome3D.js (tsconfig.logic.json, which references the other projects: the first part of dist/lib/sweethome3d.min.js), Graphics2D.js
 //                     (tsconfig.graphics2d.json: dist/lib/graphics2d.min.js), View.js (tsconfig.view.json: the second part of dist/lib/sweethome3d.min.js), Three.js
-//                     (tsconfig.three.json: the third part) and UI.js (tsconfig.ui.json: the fourth part, before the application sources: the converted DOM code of the page)
+//                     (tsconfig.three.json: the third part) and UI.js (tsconfig.ui.json: the fourth part: the DOM code of the page, the application last)
 //   <scratch dir>     an empty directory outside the repo; dist/ is assembled there, then replaces sh3djs/dist/
 //
 // It does what upstream's Ant target applicationDist did (sh3djs/build.xml until 2026-11-22: applicationConcat,
@@ -36,13 +36,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const SH3DJS = path.join(ROOT, 'sh3djs');
 const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 
-// The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), the compiled view project
-// (the converted view files), the three project, the ui project (the converted DOM code), then these files of sh3djs/src
-const APPLICATION_SOURCES = [
-  'HomeComponent3D.js',
-  'PlanComponent.js', 'HomePane.js',
-  'JSViewFactory.js', 'SweetHome3DJSApplication.js',
-];
 // The scripts the home recorder's web worker runs, in order: recorderworker.min.js is its script (`new Worker(url)`, HomeZipWorker.ts), which imports the zip library
 // before anything else: a context of its own, without core.min.js
 const WORKER_SCRIPTS = ['lib/zip.min.js', 'lib/recorderworker.min.js'];
@@ -99,11 +92,6 @@ function lines(bytes) {
   return result;
 }
 
-// Ant's <headfilter lines="count" skip="skip">: the count lines after the first skip lines
-function headLines(bytes, count, skip = 0) {
-  return Buffer.concat(lines(bytes).slice(skip, skip + count));
-}
-
 // Ant's <replacestring from to> (inside a line-tokenized <tokenfilter>; the names replaced hold no line break)
 function replaceAll(bytes, from, to) {
   const fromBytes = Buffer.from(from, 'latin1');
@@ -135,9 +123,9 @@ function convertedLicenceHeader(sourceName, upstreamName, minifiedName, trailing
   return replaceAll(Buffer.from(header, 'latin1'), upstreamName, `${minifiedName}  version ${VERSION}`);
 }
 
-// The licence header of a minified file: the first count lines of a source, its name replaced by the minified file's
-function licenceHeader(sourceName, count, minifiedName) {
-  return replaceAll(headLines(src(sourceName), count), sourceName, `${minifiedName}  version ${VERSION}`);
+// The licence header of the scripts that had the application's: the 19 lines of upstream's SweetHome3DJSApplication.js
+function applicationLicenceHeader(minifiedName) {
+  return convertedLicenceHeader('ui/SweetHome3DJSApplication.ts', 'SweetHome3DJSApplication.js', minifiedName, false, 19);
 }
 
 // esbuild <file> --minify --log-level=warning (Ant's minify macro), given the bytes on stdin: the esbuild CLI then uses its
@@ -261,12 +249,12 @@ write('graphics2d.min.js',
   minify(read(graphics2dPath), 'Graphics2D.js (the graphics2d project)', true));
 // The zip library alone (sh3djs/tsconfig.zip.json), which the page loads after core.min.js and the recorder's worker imports before recorderworker.min.js
 write('zip.min.js',
-  licenceHeader('SweetHome3DJSApplication.js', 19, 'zip.min.js'),
+  applicationLicenceHeader('zip.min.js'),
   minify(read(zipPath), 'Zip.js (the zip project)', true));
 write('recorderworker.min.js',
-  licenceHeader('SweetHome3DJSApplication.js', 19, 'recorderworker.min.js'),
+  applicationLicenceHeader('recorderworker.min.js'),
   minify(read(recorderPath), 'Recorder.js (the recorder project)', true));
-// The page's order: every script dev/index.html loads, in the page's order, each as the parts it is built from; what a part uses
+// The page's order: every script page/index.html loads, in the page's order, each as the parts it is built from; what a part uses
 // while the script loads (an `extends`, an `Object.create(X.prototype)`) is defined earlier (P1-T2, P1-F). A script the page loads
 // that is not listed here stops the build: its sources must be added, so the check never skips a bundle.
 // a project's own files (not those of the projects it references: those are parts of their own scripts)
@@ -277,7 +265,6 @@ const sourceFiles = (project) => {
   if (moved.length > 0) fail(`the ${project} project's files are not written in the order it lists them:\n${moved.join('\n')}`);
   return files;
 };
-const sourcePart = (name) => ({ name: `src/${name}`, text: src(name).toString('utf8') });
 const three = threeScript();
 const PART_BUILDERS = {
   // each file of the bridges, zip, recorder, logic, graphics2d, triangulator and view projects is a part (carry item 78, P3b-G, P3c-G)
@@ -291,11 +278,10 @@ const PART_BUILDERS = {
     ...transpiledParts(ROOT, sourceFiles('view')),
     ...transpiledParts(ROOT, sourceFiles('three')),
     ...transpiledParts(ROOT, sourceFiles('ui')),
-    ...APPLICATION_SOURCES.map(sourcePart),
   ],
   // Three.js: a library of its own (bin/lib/build-three.mjs), no part of ours reads a global of it while loading
   'lib/three.min.js': () => [{ name: 'lib/three.min.js', text: three.toString('latin1') }],
-  'main.js': () => [{ name: 'dev/main.js', text: read(path.join(ROOT, 'dev', 'main.js')).toString('utf8') }],
+  'main.js': () => [{ name: 'page/main.js', text: read(path.join(ROOT, 'page', 'main.js')).toString('utf8') }],
 };
 // each script's parts are made once: the page's check and the worker's chain both read them
 const BUNDLE_PARTS = Object.fromEntries(Object.entries(PART_BUILDERS).map(([script, build]) => {
@@ -303,9 +289,9 @@ const BUNDLE_PARTS = Object.fromEntries(Object.entries(PART_BUILDERS).map(([scri
   return [script, () => (parts ??= build())];
 }));
 const pageParts = [];
-for (const script of pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))) {
+for (const script of pageScripts(read(path.join(ROOT, 'page', 'index.html')).toString('utf8'))) {
   const parts = BUNDLE_PARTS[script];
-  if (!parts) fail(`dev/index.html loads ${script}, which the load-order check does not know: add its sources to BUNDLE_PARTS in bin/lib/build-dist.mjs`);
+  if (!parts) fail(`page/index.html loads ${script}, which the load-order check does not know: add its sources to BUNDLE_PARTS in bin/lib/build-dist.mjs`);
   pageParts.push(...parts());
 }
 const loadOrder = loadOrderProblems(pageParts);
@@ -318,16 +304,16 @@ if (workerLoad.length > 0) fail(`the recorder's worker reads a global it does no
 // Three.js (the global `Three`, loaded before the application)
 write('three.min.js', three);
 write('sweethome3d.min.js',
-  licenceHeader('SweetHome3DJSApplication.js', 19, 'sweethome3d.min.js'),
-  minify(Buffer.concat([read(corePath), read(viewPath), read(threePath), read(uiPath), ...APPLICATION_SOURCES.map(src)]),
-    'sweethome3d.js (SweetHome3D.js + View.js + Three.js + UI.js + the application sources)', true));
+  applicationLicenceHeader('sweethome3d.min.js'),
+  minify(Buffer.concat([read(corePath), read(viewPath), read(threePath), read(uiPath)]),
+    'sweethome3d.js (SweetHome3D.js + View.js + Three.js + UI.js)', true));
 
 // The scripts that share the page's global scope (and the worker's) declare no top-level name twice (esbuild --keep-names adds one-letter helpers to each
 // compiled script, picked for that script alone), and none reads or writes such a helper's name as an undeclared global (ruling P3b-T8-2).
 const SHARED_NAMES = SHARED_HELPERS;
 const shipped = (script) => ({ name: script, text: fs.readFileSync(path.join(stageLib, script), 'utf8') });
-const pageShipped = pageScripts(read(path.join(ROOT, 'dev', 'index.html')).toString('utf8'))
-  .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'dev', script), 'utf8') }));
+const pageShipped = pageScripts(read(path.join(ROOT, 'page', 'index.html')).toString('utf8'))
+  .map((script) => (script.startsWith('lib/') ? shipped(script.slice(4)) : { name: script, text: fs.readFileSync(path.join(ROOT, 'page', script), 'utf8') }));
 const workerShipped = WORKER_SCRIPTS.map((script) => shipped(path.basename(script)));
 const nameProblems = [
   ...sharedNameProblems(pageShipped, 'the page', SHARED_NAMES),

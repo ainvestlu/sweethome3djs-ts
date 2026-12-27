@@ -185,12 +185,22 @@ class HTMLCanvas3D {
                 if (ratioChanged) {
                     this.rendererMade.setPixelRatio(ratio);
                 }
-                this.rendererMade.setSize(Math.floor(width), Math.floor(height), false);
+                this.rendererMade.setSize(HTMLCanvas3D.sizeFor(width, ratio), HTMLCanvas3D.sizeFor(height, ratio), false);
             }
             if (visible) {
                 this.repaint();
             }
         }
+    }
+
+    /**
+     * Returns the size to give Three.js for a canvas to have, at <code>ratio</code>, the pixels its box of <code>size</code> CSS pixels has on the screen (item 117).
+     * Three.js floors the size of the canvas and rounds the one of its viewport: a size a little over the pixels gives both the same when their quotient falls short of them.
+     */
+    private static sizeFor(size: number, ratio: number): number {
+        const pixels = Math.round(size * ratio);
+        const exact = pixels / ratio;
+        return Math.floor(exact * ratio) === pixels ? exact : (pixels + 0.25) / ratio;
     }
 
     /**
@@ -459,7 +469,7 @@ class HTMLCanvas3D {
             this.rendererMade = renderer;
             this.configure(renderer);
             renderer.setPixelRatio(this.pixelRatio);
-            renderer.setSize(Math.floor(this.viewportWidth), Math.floor(this.viewportHeight), false);
+            renderer.setSize(HTMLCanvas3D.sizeFor(this.viewportWidth, this.pixelRatio), HTMLCanvas3D.sizeFor(this.viewportHeight, this.pixelRatio), false);
         }
         return renderer;
     }

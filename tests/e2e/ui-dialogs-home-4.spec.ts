@@ -4,20 +4,19 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
-  answerDialog, buildSelectionHome, chooseMenuItem, closeDialog, closeWithX, dialogByText, dialogByTitle, dialogTitle, expectDialogChrome, expectFields, expectNothingOpen, expectTexts, fieldByLabel, homeModified, markUnmodified, okButton, openUi, plan, planPoint, popupMenu, popupSubMenu, view3D, watchNativeDialogs, type Dialog,
+  answerDialog, askPointOfViewName, buildSelectionHome, chooseMenuItem, closeDialog, closeWithX, dialogByText, dialogByTitle, dialogTitle, expectDialogChrome, expectFields, expectNothingOpen, expectTexts, fieldByLabel, homeModified, markUnmodified, okButton, openUi, plan, planPoint, popupMenu, popupSubMenu, view3D, watchNativeDialogs, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-let expectNative: ReturnType<typeof watchNativeDialogs>;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
-  expectNative = watchNativeDialogs(page, guards);
+  watchNativeDialogs(page, guards);
   await buildSelectionHome(page);
 });
 
@@ -37,18 +36,18 @@ test.afterEach(async ({}, testInfo) => {
 const cameraNames = (): Promise<string[]> => page.evaluate(() => Reflect.get(window, 'application').getHomes()[0].getStoredCameras().map((camera: { getName(): string }) => camera.getName()));
 
 test('store point of view asks', async () => {
-  // the 3D view's menu asks for a name with the browser's own question; its cancelling answer stores nothing
-  const store = async (answer: 'accept' | 'dismiss', name?: string) => {
-    await popupMenu(page, view3D.canvas(page));
-    return expectNative(answer, () => chooseMenuItem(page, 'Store point of view...'), name);
-  };
-  const asked = await store('dismiss');
-  expect(asked.type).toBe('prompt');
-  expect(asked.message).toBe('Give a name to the current point of view:');
-  expect(asked.defaultValue).not.toBe('');
+  // the 3D view's menu asks for a name; Cancel stores nothing
+  const asked = await askPointOfViewName(page);
+  await expect(asked.dialog.locator('.dialog-body')).toContainText('Give a name to the current point of view:');
+  await expect(asked.name).toBeFocused();
+  await expect(asked.name).not.toHaveValue('');
+  await closeDialog(asked.dialog, 'Cancel');
   expect(await cameraNames()).toEqual([]);
   expect(await homeModified(page)).toBe(false);
-  await store('accept', 'Front door');
+  const again = await askPointOfViewName(page);
+  await again.name.fill('Front door');
+  await page.keyboard.press('Enter');
+  await expect(again.dialog).toBeHidden();
   expect(await cameraNames()).toEqual(['Front door']);
   expect(await homeModified(page)).toBe(true);
   await markUnmodified(page);

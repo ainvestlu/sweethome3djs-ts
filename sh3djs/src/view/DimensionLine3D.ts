@@ -36,7 +36,7 @@ class DimensionLine3D extends Object3DBranch {
     /**
      * Creates the 3D object matching the given dimension line.
      */
-    public constructor(dimensionLine: DimensionLine, home: Home, preferences: UserPreferences, waitForLoading: boolean) {
+    public constructor(dimensionLine: DimensionLine, home: Home, preferences: UserPreferences | null, waitForLoading: boolean) {
         super(dimensionLine, home, preferences);
 
         this.setCapability(Group3D.ALLOW_CHILDREN_EXTEND);

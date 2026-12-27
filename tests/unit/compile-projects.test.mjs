@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compileProjects } from '../../bin/lib/compile-projects.mjs';
+import { PROJECTS } from '../../bin/lib/core-files.mjs';
 import { compiledOf } from './support/core.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -17,16 +18,18 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 // Both pins change whenever a zip source changes (any edit of a file of tsconfig.zip.json, a comment included): update them in that commit, after checking the diff of Zip.js is the intended one.
 const ZIP_JS_SHA256 = 'cfdcba8c59e70ebae4db3e0b5532d906a4126689b459bae0b724a39de196f794';
 const ZIP_MIN_JS_SHA256 = '0b228914afdd0cac9750763bf6ae0f3ff2b120405f8d70bec348204f9c5f9297';
-const sha256 = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+// both pins are of the script after its first line, "use strict" (alwaysStrict since page-code wave plan 7, step 6): the rest is what it was before
+const afterDirective = (text) => { assert.match(text, /^(\/\*[^]*?\*\/\s*)?"use strict";/); return text.replace(/"use strict";\n?/, ''); };
+const sha256 = (file) => createHash('sha256').update(afterDirective(readFileSync(file, 'utf8'))).digest('hex');
 // the harness's scripts carry a source map comment at their end: the script without it is what bin/build compiles
-const withoutSourceMap = (file) => createHash('sha256').update(readFileSync(file, 'utf8').replace(/\n?\/\/# sourceMappingURL=[^\n]*\n?$/, '\n')).digest('hex');
+const withoutSourceMap = (file) => createHash('sha256').update(afterDirective(readFileSync(file, 'utf8')).replace(/\n?\/\/# sourceMappingURL=[^\n]*\n?$/, '\n')).digest('hex');
 
 test('compileProjects writes one script per project, in build order, each from its own config; a project reads the declarations of the projects it references', () => {
   const root = mkdtempSync(join(tmpdir(), 'compile-projects-'));
   try {
     const put = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
     symlinkSync(join(ROOT, 'node_modules'), join(root, 'node_modules'));
-    const options = { target: 'ES5', outFile: '.tsc-out/x.js', types: [], composite: true, declaration: true, strict: true, alwaysStrict: false, newLine: 'LF' };
+    const options = { target: 'ES5', outFile: '.tsc-out/x.js', types: [], composite: true, declaration: true, strict: true, alwaysStrict: true, newLine: 'LF' };
     put('sh3djs/src/bridges/B.ts', 'class Bridge {\n    public static readonly N: number = 1;\n}\n');
     put('sh3djs/src/core/lib/zip/Z.ts', 'class ZipThing {\n    public static readonly N: number = 2;\n}\n');
     put('sh3djs/src/recorder/R.ts', 'var recorded: number = Bridge.N + ZipThing.N;\n');
@@ -71,6 +74,6 @@ test('the zip project compiles to what the zip files were in the worker\'s own b
   // the core's script no longer holds it, and the helper tsc emits for `extends` is in both scripts, once each
   assert.doesNotMatch(readFileSync(compiledOf('logic'), 'utf8'), /var (ZipArchive|ZipWriter|ZipException|Inflater|Deflater) = /);
   for (const name of ['zip', 'recorder', 'logic']) assert.equal(readFileSync(compiledOf(name), 'utf8').match(/^var __extends = /gm).length, 1, name);
-  // no script starts a "use strict" body: the projects compile strict with alwaysStrict false (P1-C)
-  for (const name of ['bridges', 'zip', 'recorder', 'logic']) assert.doesNotMatch(readFileSync(compiledOf(name), 'utf8'), /^\s*["']use strict["']/, name);
+  // every project's script starts with "use strict" (alwaysStrict, since no page file is JavaScript: page-code wave plan 7, step 6)
+  for (const { name } of PROJECTS) assert.match(readFileSync(compiledOf(name), 'utf8'), /^"use strict";\n/, name);
 });

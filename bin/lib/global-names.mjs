@@ -47,7 +47,7 @@ export function sharedNameProblems(scripts, scope, allowed = SHARED_HELPERS) {
 
 /** The two names esbuild --keep-names gives the helpers it writes at the top of a script (`var X=Object.defineProperty;var Y=(`), or [] when the script has none. */
 export function keepNamesHelpers(text) {
-  const m = /^var ([\w$]+)=Object\.defineProperty;var ([\w$]+)=\(/m.exec(text);
+  const m = /^(?:"use strict";)?var ([\w$]+)=Object\.defineProperty;var ([\w$]+)=\(/m.exec(text);
   return m ? [m[1], m[2]] : [];
 }
 

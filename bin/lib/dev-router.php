@@ -80,7 +80,8 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/__csp-report') {
 
 // Every HTML answer carries the page's Content-Security-Policy (the e2e suite runs under it and fails on any violation).
 // php -S sends a static file without the headers the router set, so the router serves the HTML pages itself.
-// img-src blob: and connect-src blob: are temporary (P1-E1; P5 reviews them with the recorder); the save worker is its own file (worker-src 'self'),
+// blob: in img-src and connect-src is a file the person has just chosen, shown and read from the browser until it is saved; data: is a texture or an icon the page makes
+// (docs/REFACTOR.md, "The policy, narrowed"); no script, style or worker comes from either. The save worker is its own file (worker-src 'self'),
 // and a worker loaded from a URL takes its policy from its own response, so the router sends the policy with that script too (carry item 79).
 $policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
     . "worker-src 'self'; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; "

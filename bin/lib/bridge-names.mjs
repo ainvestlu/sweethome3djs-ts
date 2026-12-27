@@ -221,7 +221,7 @@ export function bridgeNameCollisions(root = ROOT) {
   const add = (name, why) => where.set(name, [...(where.get(name) ?? []), why]);
   for (const f of bridgeNameFiles(root)) {
     // the bridges project declares the plain names itself (that is what a converted family is), and so does the one file of the logic project that holds a family's name (P3-E): not a collision
-    if ((!f.startsWith('sh3djs/src/') && !f.startsWith('dev/')) || f.startsWith('sh3djs/src/bridges/') || f === FLOAT_PATHS) continue;
+    if ((!f.startsWith('sh3djs/src/') && !f.startsWith('dev/') && !f.startsWith('page/')) || f.startsWith('sh3djs/src/bridges/') || f === FLOAT_PATHS) continue;
     for (const n of topLevelNames(f, readFileSync(join(root, f), 'utf8'))) if (plain.has(n)) add(n, f);
   }
   for (const lib of COLLISION_LIBS) {

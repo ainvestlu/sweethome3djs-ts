@@ -30,14 +30,12 @@
 // segments (each with its smaller corner first) of all the shapes of a case as sorted lists, apart from the raw arrays.
 import { loadCore } from './core.mjs';
 
-const SCENE_APPLICATION = [];
-
 /**
- * Loads the page with the scene graph and, when `application` names more of the page's sources, those (in page order), with the browser stubs the
+ * Loads the page with the browser stubs the
  * builders read while they load (Label3D.js makes a canvas at load) and the models and textures read (the asynchronous requests, a Blob).
  */
-export function loadScenePage(application = SCENE_APPLICATION) {
-  return loadCore({ application, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob'] });
+export function loadScenePage() {
+  return loadCore({ stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob'] });
 }
 
 const row = (m, i) => [m[i], m[i + 4], m[i + 8], m[i + 12]];

@@ -35,7 +35,7 @@ export function installUiDom(page) {
   page.windowListeners = (type) => windowListeners.get(type) ?? [];
   page.document.activeElement = null;
   Object.defineProperties(ElementPrototype, {
-    children: { get() { return this.childNodes.filter(isElement); } },
+    children: { configurable: true, get() { return this.childNodes.filter(isElement); } },
     clientWidth: { get() { return this.measures?.clientWidth ?? 0; } },
     clientHeight: { get() { return this.measures?.clientHeight ?? 0; } },
   });

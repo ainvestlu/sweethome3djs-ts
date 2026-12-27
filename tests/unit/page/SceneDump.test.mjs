@@ -20,14 +20,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { canonicalCase, dumpScene, parseAppearance, parseDump, sameAppearance, sameShapes } from '../support/scene-dump.mjs';
-import { APPLICATION, buildScene, JAVA_OUTPUT, programOf, readCases } from '../support/scene-cases.mjs';
+import { buildScene, JAVA_OUTPUT, programOf, readCases } from '../support/scene-cases.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
 import { needlessMasks } from '../support/builder-oracle.mjs';
 
 const javaText = fs.readFileSync(JAVA_OUTPUT, 'utf8');
 const java = new Map([...parseDump(javaText)].filter(([id]) => !id.includes('.')));
 const cases = readCases().filter((c) => ['box', 'wall'].includes(c.kind));
-const page = loadScenePage(APPLICATION);
+const page = loadScenePage();
 const js = new Map(cases.map((c) => [c.id, dumpScene(page, buildScene(page, c)).split('\n')]));
 const shapesOf = (lines) => lines.filter((line) => line.trim() === 'Shape').length;
 const skeleton = (lines) => lines.filter((line) => /^\s*(BranchGroup|Group|SharedGroup|Link|TransformGroup|Shape)\b/.test(line)).map((line) => line.replace(/ [-\d.E ]+$/, ''));
@@ -98,7 +98,7 @@ test('the page prints the same format: a Box3D is one shape of 12 triangles, a w
   assert.deepEqual(skeleton(js.get('wall2')), skeleton(java.get('wall2')));
   assert.equal(shapesOf(js.get('wall1')), 9);
   // printing is deterministic and does not change the scene
-  const again = loadScenePage(APPLICATION);
+  const again = loadScenePage();
   assert.deepEqual(dumpScene(again, buildScene(again, cases[1])).split('\n'), js.get('wall1'));
 });
 

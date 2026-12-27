@@ -1,4 +1,4 @@
-// The Import furniture wizard from the furniture catalogue's popup menu (sh3djs/src/HomePane.js, FurnitureCatalogListPanel.js), on the server-mode page
+// The Import furniture wizard from the furniture catalogue's popup menu (sh3djs/src/ui/HomeMenus.ts, FurnitureCatalogListPanel.js), on the server-mode page
 // (bin/dev-serve). Spec docs/superpowers/specs/2026-12-22-import-wizard-design.md, sections 4 and 5, section 8 test 3, Review Focus 1:
 //   a door or window imported into the catalogue is selected after Finish (defect 852) and shown as text (defect 853), Modify renames it, Cancel keeps the selection;
 //   one Enter on Finish and a double click on Finish each add one catalogue piece, kept once in the user preferences (defect 855).

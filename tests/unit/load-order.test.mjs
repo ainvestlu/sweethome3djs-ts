@@ -86,7 +86,9 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     // the ui project: its files, planted by the cases below
     mkdirSync(join(tmp, 'sh3djs/src/ui'), { recursive: true });
     const uiConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.ui.json'), JSON.stringify({ files: files.map((f) => `src/ui/${f}`) }));
-    uiConfig([]);
+    // the application's file is the real one: the scripts' licence header is made from its own
+    copyFileSync(join(root, 'sh3djs/src/ui/SweetHome3DJSApplication.ts'), join(tmp, 'sh3djs/src/ui/SweetHome3DJSApplication.ts'));
+    uiConfig(['SweetHome3DJSApplication.ts']);
     // the zip project: its files, planted by the cases below
     mkdirSync(join(tmp, 'sh3djs/src/zip'), { recursive: true });
     const zipConfig = (files) => writeFileSync(join(tmp, 'sh3djs/tsconfig.zip.json'), JSON.stringify({ files: files.map((f) => `src/zip/${f}`) }));
@@ -102,10 +104,10 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     // the triangulator project: the real file and config (the symlinked src/triangulator holds the real header the minified file's is made from)
     copyFileSync(join(root, 'sh3djs/tsconfig.triangulator.json'), join(tmp, 'sh3djs/tsconfig.triangulator.json'));
     // the view project: no file (its config is absent, as a commit before the project has none)
-    mkdirSync(join(tmp, 'dev'));
-    const page = readFileSync(join(root, 'dev/index.html'), 'utf8');
-    writeFileSync(join(tmp, 'dev/index.html'), page);
-    copyFileSync(join(root, 'dev/main.js'), join(tmp, 'dev/main.js'));
+    mkdirSync(join(tmp, 'page'));
+    const page = readFileSync(join(root, 'page/index.html'), 'utf8');
+    writeFileSync(join(tmp, 'page/index.html'), page);
+    copyFileSync(join(root, 'page/main.js'), join(tmp, 'page/main.js'));
     const script = join(tmp, 'bin/lib/build-dist.mjs');
     // what bin/lib/compile-projects.mjs writes: one script per project
     mkdirSync(join(tmp, 'compiled'));
@@ -125,16 +127,16 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     };
     // the logic project: each file is its own part (carry item 78, P3c-G), the compiled script's text is not what the check reads. A logic file
     // whose `extends` or static field reads a page file's class that comes later fails naming both files
-    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early extends PlanComponent {\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early extends SweetHome3DJSApplication {\n}\n');
     logicConfig(['Early.ts']);
     let r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: SweetHome3DJSApplication is used while loading but sh3djs\/src\/ui\/SweetHome3DJSApplication\.ts defines it later in the bundle/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
-    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early {\n    static CACHE: unknown = new PlanComponent();\n}\n');
+    writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'class Early {\n    static CACHE: unknown = new SweetHome3DJSApplication();\n}\n');
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: PlanComponent is used while loading/);
+    assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: SweetHome3DJSApplication is used while loading/);
     assert.equal(existsSync(join(tmp, 'sh3djs/dist')), false);
     // a logic file reading at load a namespace that a later file of the logic project defines: both names in the message; the other order passes
     writeFileSync(join(tmp, 'sh3djs/src/logic/Early.ts'), 'namespace LogicEarly {\n    export const x: number = LogicLater.y;\n}\n');
@@ -145,13 +147,13 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /sh3djs\/src\/logic\/Early\.ts:\d+: LogicLater is used while loading but sh3djs\/src\/logic\/Later\.ts defines it later in the bundle/);
     logicConfig(['Later.ts', 'Early.ts']);
     assert.equal(run('var ok = 1;\n').status, 0);
-    // the ui project (P6-A): each file is its own part, after the logic, view and three projects and before the application sources. A ui file that reads at load a class of a page
-    // file still in JavaScript (which comes later) fails naming both; one that reads a namespace of a later file of its own project fails naming both, and passes in the other order
-    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'class UiEarly extends PlanComponent {\n}\n');
-    uiConfig(['Early.ts']);
+    // the ui project (P6-A): each file is its own part, after the logic, view and three projects the application last. A ui file that reads at load the application's class
+    // (which comes later) fails naming both; one that reads a namespace of a later file of its own project fails naming both, and passes in the other order
+    writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'class UiEarly extends SweetHome3DJSApplication {\n}\n');
+    uiConfig(['Early.ts', 'SweetHome3DJSApplication.ts']);
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: PlanComponent is used while loading but src\/PlanComponent\.js defines it later in the bundle/);
+    assert.match(r.stderr, /sh3djs\/src\/ui\/Early\.ts:\d+: SweetHome3DJSApplication is used while loading but sh3djs\/src\/ui\/SweetHome3DJSApplication\.ts defines it later in the bundle/);
     writeFileSync(join(tmp, 'sh3djs/src/ui/Early.ts'), 'namespace UiEarly {\n    export const x: number = UiLater.y;\n}\n');
     writeFileSync(join(tmp, 'sh3djs/src/ui/Later.ts'), 'namespace UiLater {\n    export const y: number = 1;\n}\n');
     uiConfig(['Early.ts', 'Later.ts']);
@@ -169,12 +171,12 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     assert.match(r.stderr, /the logic project's files are not written in the order it lists them:\nsh3djs\/src\/logic\/Early\.ts: Later\.ts would make tsc write it in another place/);
     logicConfig([]);
     // a script the page loads that the check does not know stops the build
-    writeFileSync(join(tmp, 'dev/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
+    writeFileSync(join(tmp, 'page/index.html'), page.replace('</head>', '<script src="lib/other.min.js"></script></head>'));
     r = run('var ok = 1;\n');
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /dev\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
+    assert.match(r.stderr, /page\/index\.html loads lib\/other\.min\.js, which the load-order check does not know/);
     // a bundle that needs another's global, loaded before it, is found across bundles: the page's order is the judge
-    writeFileSync(join(tmp, 'dev/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
+    writeFileSync(join(tmp, 'page/index.html'), page.replace(/(<script[^>]*core\.min\.js[^>]*><\/script>)\s*/, '').replace('</head>', '<script src="lib/core.min.js"></script></head>'));
     const names = ['Floats', 'Locales', 'Ints', 'Objects', 'Arrays', 'Collections', 'Enums', 'Strings', 'Chars', 'Doubles', 'Longs', 'Booleans', 'Angles', 'Currency', 'TimeZone', 'Collator', 'NumberFormat', 'DecimalFormat', 'EventObject'];
     for (const n of names) writeFileSync(join(tmp, `sh3djs/src/bridges/${n}.ts`), `namespace ${n} {\n    export const y: number = 1;\n}\n`);
     bridgesConfig(['Errors.ts', ...names.map((n) => `${n}.ts`)]);
@@ -186,7 +188,7 @@ test('bin/lib/build-dist.mjs refuses a bundle whose converted file reads a class
     logicConfig([]);
     // core.min.js: each file of the bridges project is its own part (carry item 78). A bridges file reading at load a namespace that a later file
     // of the project defines fails naming both files
-    writeFileSync(join(tmp, 'dev/index.html'), page);
+    writeFileSync(join(tmp, 'page/index.html'), page);
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Early.ts'), 'namespace Early {\n    export const x: number = Later.y;\n}\n');
     writeFileSync(join(tmp, 'sh3djs/src/bridges/Later.ts'), 'namespace Later {\n    export const y: number = 1;\n}\n');
     bridgesConfig(['Errors.ts', 'Early.ts', 'Later.ts']);
@@ -286,7 +288,7 @@ test('pageScripts lists the src of every script of a page in its order, and skip
 
 test('the real page loads the six bundles, three.min.js and main.js, in that order, the zip library right after core.min.js (the chain itself is judged by the build)', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-  assert.deepEqual(pageScripts(readFileSync(join(root, 'dev/index.html'), 'utf8')), [
+  assert.deepEqual(pageScripts(readFileSync(join(root, 'page/index.html'), 'utf8')), [
     'lib/core.min.js', 'lib/zip.min.js', 'lib/triangulator.min.js', 'lib/graphics2d.min.js', 'lib/recorderworker.min.js', 'lib/three.min.js', 'lib/sweethome3d.min.js', 'main.js']);
 });
 
@@ -321,14 +323,14 @@ test('listedOrderProblems: a file with a reference directive or an import is wri
   for (const project of PROJECTS) assert.deepEqual(listedOrderProblems(root, projectFiles(root).filter((f) => f.project === project.name).map((f) => f.path)), [], project.name);
 });
 
-test('no emitted bundle of sh3djs/dist starts a script body with "use strict" (P1-C: tsc is told alwaysStrict false, the bridges project\'s strict included)', () => {
+test('every emitted bundle of sh3djs/dist starts its script body with "use strict": no page file is JavaScript any more (P1-C, page-code wave plan 7, step 6)', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   const dist = join(root, 'sh3djs/dist/lib');
-  // three.min.js is not ours: esbuild bundles the library's own modules into one IIFE under a directive of its own, which strictens that script alone
+  // three.min.js is not ours: esbuild bundles the library's own modules into one IIFE, under a directive of its own
   const bundles = readdirSync(dist).filter((f) => f.endsWith('.min.js') && f !== 'three.min.js');
   assert.ok(bundles.includes('core.min.js'));
   for (const f of bundles) {
     const body = readFileSync(join(dist, f), 'utf8').replace(/^(\/\*[^]*?\*\/\s*)+/, '');
-    assert.ok(!/^["']use strict["']/.test(body), `${f} starts with "use strict"`);
+    assert.ok(/^["']use strict["']/.test(body), `${f} starts with "use strict"`);
   }
 });

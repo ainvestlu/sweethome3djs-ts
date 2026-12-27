@@ -44,7 +44,7 @@ export async function settle(page) {
 }
 
 /** The page of the piece cases: the builders named by `application`, the model manager, the textures and the timers (`page.timers`). */
-export const piecePage = (application) => loadCore({ application, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
+export const piecePage = () => loadCore({ stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
 
 /**
  * Runs a case on a page made by piecePage; returns `[{ id, text }]`, one per stage (the text is the dump of the built objects, or an error line).

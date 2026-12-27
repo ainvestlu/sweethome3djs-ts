@@ -590,19 +590,19 @@ test('pageBanProblems refuses the HTML parsers and style writes (P6-T1)', () => 
 
 test('pageHtmlProblems refuses inline code in a page (P6-T1)', () => {
   const bans = {
-    '<p style="color: red">x</p>': /dev\/page\.html:2: style attribute/,
-    '<button onclick="go()">x</button>': /dev\/page\.html:2: onclick attribute/,
-    '<script>go();</script>': /dev\/page\.html:2: inline <script>/,
-    '<iframe srcdoc="<script>go()</script>"></iframe>': /dev\/page\.html:2: srcdoc attribute/,
-    '<template id="t"><iframe SRCDOC=x></iframe></template>': /dev\/page\.html:2: srcdoc attribute/,
-    '<a href="javascript:go()">x</a>': /dev\/page\.html:2: javascript: URL/,
-    '<template id="t"><p STYLE=\'x\'></p></template>': /dev\/page\.html:2: style attribute/,
-    '<template id="t"><i onmouseover=go()></i></template>': /dev\/page\.html:2: onmouseover attribute/,
-    '<template id="t"><script>go();</script></template>': /dev\/page\.html:2: inline <script>/,
-    '<template id="t"><a href=" JavaScript:go()">x</a></template>': /dev\/page\.html:2: javascript: URL/,
+    '<p style="color: red">x</p>': /page\/page\.html:2: style attribute/,
+    '<button onclick="go()">x</button>': /page\/page\.html:2: onclick attribute/,
+    '<script>go();</script>': /page\/page\.html:2: inline <script>/,
+    '<iframe srcdoc="<script>go()</script>"></iframe>': /page\/page\.html:2: srcdoc attribute/,
+    '<template id="t"><iframe SRCDOC=x></iframe></template>': /page\/page\.html:2: srcdoc attribute/,
+    '<a href="javascript:go()">x</a>': /page\/page\.html:2: javascript: URL/,
+    '<template id="t"><p STYLE=\'x\'></p></template>': /page\/page\.html:2: style attribute/,
+    '<template id="t"><i onmouseover=go()></i></template>': /page\/page\.html:2: onmouseover attribute/,
+    '<template id="t"><script>go();</script></template>': /page\/page\.html:2: inline <script>/,
+    '<template id="t"><a href=" JavaScript:go()">x</a></template>': /page\/page\.html:2: javascript: URL/,
   };
   for (const [code, expected] of Object.entries(bans)) {
-    const { root } = tree({ 'dev/page.html': `<p>ok</p>\n${code}\n` });
+    const { root } = tree({ 'page/page.html': `<p>ok</p>\n${code}\n` });
     try {
       const problems = pageHtmlProblems(root);
       assert.equal(problems.length, 1, code);
@@ -610,20 +610,20 @@ test('pageHtmlProblems refuses inline code in a page (P6-T1)', () => {
     } finally { rmSync(root, { recursive: true }); }
   }
   const clean = '<!-- <p style="x"> -->\n<script type="application/json" id="c">{"a": "<p style=1>"}</script>\n<script src="main.js"></script>\n<p class="a" data-style="x">onclick= style=</p>\n<a href="#x">javascript</a>\n';
-  const { root } = tree({ 'dev/page.html': clean, 'dev/notes.txt': '<p style="x">' });
+  const { root } = tree({ 'page/page.html': clean, 'page/notes.txt': '<p style="x">' });
   try { assert.deepEqual(pageHtmlProblems(root), []); } finally { rmSync(root, { recursive: true }); }
   const real = fileURLToPath(new URL('../..', import.meta.url));
-  assert.deepEqual(pageHtmlProblems(real), []); // dev/index.html
+  assert.deepEqual(pageHtmlProblems(real), []); // page/index.html
 });
 
-test('--check, spawned, fails on an inline style in dev/*.html, naming the file and the line (P6-T1)', () => {
+test('--check, spawned, fails on an inline style in page/*.html, naming the file and the line (P6-T1)', () => {
   const { root, put } = tree({ [GOOD]: 'var g = 1;\n' });
   try {
     put(LIST_PATH, JSON.stringify([]));
-    put('dev/page.html', '<p>ok</p>\n<p style="x">no</p>\n');
+    put('page/page.html', '<p>ok</p>\n<p style="x">no</p>\n');
     const r = spawnSync(process.execPath, [SCRIPT, '--check', root], { encoding: 'utf8' });
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /^dev\/page\.html:2: style attribute/m);
+    assert.match(r.stderr, /^page\/page\.html:2: style attribute/m);
   } finally { rmSync(root, { recursive: true }); }
 });
 
@@ -674,6 +674,13 @@ test('projectProblems: a page .ts file in no project and one listed twice (in a 
     assert.deepEqual(projectProblems(root), ['sh3djs/src/core/model/Good.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a file is in one project, once',
       'sh3djs/src/Page.ts: listed 2 times (tsconfig.logic.json, tsconfig.view.json): a file is in one project, once']);
   } finally { rmSync(root, { recursive: true }); }
+});
+
+test('projectProblems: a JavaScript file under sh3djs/src is a problem, in whatever folder; the repo has none (page-code wave, plan 7, step 6)', () => {
+  const { root } = tree({ 'sh3djs/src/ui/Old.js': 'var a = 1;\n', 'sh3djs/src/core/Old.mjs': 'export {};\n', 'sh3djs/src/three/three-entry.mjs': "export { Mesh } from 'three';\n" });
+  const about = (dir) => projectProblems(dir).filter((problem) => /JavaScript/.test(problem));
+  assert.deepEqual(about(root), ['sh3djs/src/core/Old.mjs: a JavaScript file (the sources are TypeScript only)', 'sh3djs/src/ui/Old.js: a JavaScript file (the sources are TypeScript only)']);
+  assert.deepEqual(about(new URL('../..', import.meta.url).pathname), []);
 });
 
 test('--check refuses a page .ts file that no project lists, the way main wires projectProblems (P1-T2)', () => {

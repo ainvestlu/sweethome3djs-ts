@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import {
   answerDialog, chooseMenuItem, closeDialog, dialogBody, dialogByTitle, expectNothingOpen, fieldByLabel, fieldValue, levelsTable, openByDoubleClick, markUnmodified, openUi, optionsOf, plan, planEmptyPoint, popupMenu,
-  select, toolbarButton, view3D, watchNativeDialogs, type Dialog,
+  askPointOfViewName, select, toolbarButton, view3D, watchNativeDialogs, type Dialog,
 } from './support/ui';
 
 test.describe.configure({ mode: 'serial' });
@@ -15,13 +15,12 @@ const HOSTILE = '<img src=x onerror=window.__pwned=1>';
 
 let page: Page;
 let guards: Guards;
-let expectNative: ReturnType<typeof watchNativeDialogs>;
 
 test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   const context = await browser.newContext({ baseURL, locale, viewport });
   page = await context.newPage();
   guards = await openUi(page);
-  expectNative = watchNativeDialogs(page, guards);
+  watchNativeDialogs(page, guards);
 });
 
 test.afterAll(async () => {
@@ -75,8 +74,9 @@ test('a hostile level name is text', async () => {
 });
 
 test('a hostile point of view name is text in the dialog that deletes it', async () => {
-  await popupMenu(page, view3D.canvas(page));
-  await expectNative('accept', () => chooseMenuItem(page, 'Store point of view...'), HOSTILE);
+  const asked = await askPointOfViewName(page);
+  await asked.name.fill(HOSTILE);
+  await closeDialog(asked.dialog, 'OK');
   await popupMenu(page, view3D.canvas(page));
   await chooseMenuItem(page, 'Delete points of view...');
   const dialog = dialogByTitle(page, 'Delete points of view');

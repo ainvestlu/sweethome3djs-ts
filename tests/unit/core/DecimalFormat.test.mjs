@@ -2,7 +2,7 @@
 // DecimalFormat.format rounds half even on the double's exact value, as java.text.DecimalFormat does (items 72 and 73 (a), defects 603 and 604), prints NaN and the
 // infinities with no fraction digits (defect 606) and with no default locale prints the separators of Locale.ROOT (defect 605).
 // Expected values: OpenJDK 21, tests/unit/fixtures/decimal-format/java-output.txt (the "#" lines are the program): every pattern the page builds (LengthUnit.js,
-// JSViewFactory.js), with grouping off and on, in the locales en, fr, de and the root locale, over doubles at exact ties, either side of them, powers of ten,
+// HomeFurnitureDialog.ts), with grouping off and on, in the locales en, fr, de and the root locale, over doubles at exact ties, either side of them, powers of ten,
 // subnormals, NaN and the infinities; NumberFormat.getIntegerInstance; a negative maximum of fraction digits and a maximum of 313.
 // Two differences from Java are kept, plus one class of large doubles, asserted as ours with Java's value cited (ruling P3-T6-2, carry item 85): the grouping separator of
 // French (Java's CLDR narrow no-break space U+202F, ours U+00A0), the positive prefix of +0 (Java prints "N 0.000", ours "0.000") and a double between 2^53 and 2^63 whose

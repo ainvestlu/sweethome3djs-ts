@@ -66,7 +66,7 @@ test('the banner says nothing until a line comes, then shows the lines in the or
   banner.showReadOnly({ reason: 'lock', holder: 'Ana', since: '2026-12-25T09:05:00Z' });
   banner.lockLost('Ben', null);
   banner.sessionEnded();
-  banner.newerFile(7);
+  banner.newerFile(7, null);
   banner.renewalFailed(0);
   banner.recovered();
   const lines = banner.getElement('lines');
@@ -255,4 +255,42 @@ test('a second report of the ended login does not stack another dialog while one
   assert.equal(count(), before + 1, 'a new one after the first was closed');
   assert.equal(kept.length, 2);
   press(shown(), 'Keep editing');
+});
+
+test('a newer file that is a version the library published is told by its number', () => {
+  const banner = new page.BackendBanner(preferences, bannerTemplate());
+  banner.newerFile(7, 3);
+  assert.equal(textOf(banner.getElement('lines').firstChild.firstChild), 'The library has published version 3. Saving now would be refused.');
+});
+
+test('the line of a library that changed names the version the copy was made from and has a button that compares', () => {
+  const banner = new page.BackendBanner(preferences, bannerTemplate());
+  let compared = 0;
+  banner.libraryChanged(2, () => compared++);
+  const row = banner.getHTMLElement().querySelectorAll('.backend-banner-line')[0];
+  assert.match(textOf(row), /The library has changed since version 2, the one this copy was made from\./);
+  const action = row.querySelectorAll('button')[0];
+  assert.equal(textOf(action), 'Compare and take changes');
+  action.click();
+  assert.equal(compared, 1);
+  assert.equal(banner.getHTMLElement().classList.contains('visible'), true, 'the line stays: the dialog may be closed');
+});
+
+test('a stale conflict offers to compare first, when the controller can', () => {
+  let compared = 0;
+  dialogs.showConflict({ kind: 'conflict', error: 'stale', current: 3, holder: null, since: null }, { compare: () => compared++, saveAsNew: null, saveToComputer: () => {} });
+  const dialog = shown();
+  assert.equal(labelsOf(dialog)[0], 'Compare and take changes');
+  press(dialog, 'Compare and take changes');
+  assert.equal(compared, 1);
+});
+
+test('showChanges shows the dialog of a comparison and tells the ticks', () => {
+  const told = [];
+  const template = templateOf(make('p', { 'data-name': 'message' }), make('div', { 'data-name': 'changes' }));
+  const withChanges = new page.BackendDialogs(preferences, noticeTemplate(), { go() {} }, template);
+  const empty = "<?xml version='1.0'?><home version='7400'/>";
+  withChanges.showChanges(new page.HomeComparison(empty, empty.replace('/>', "><room id='r'/></home>"), empty), (ticks) => told.push([...ticks]));
+  press(shown(), 'Save with the ticked changes');
+  assert.deepEqual(told, [['room/r']]);
 });

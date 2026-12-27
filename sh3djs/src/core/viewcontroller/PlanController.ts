@@ -2139,7 +2139,7 @@ class PlanController extends FurnitureController implements Controller {
             const piece = ev.getSource() as HomePieceOfFurniture;
             const propertyName = ev.getPropertyName();
             if (("MODEL" === propertyName) || ("MODEL_MIRRORED" === propertyName) || ("MODEL_ROTATION" === propertyName) || ("WIDTH" === propertyName) || ("DEPTH" === propertyName) || ("HEIGHT" === propertyName) || ("ROLL" === propertyName) || ("PITCH" === propertyName)) {
-                const size: number[] = this.getView().getPieceOfFurnitureSizeInPlan(piece);
+                const size = this.getView().getPieceOfFurnitureSizeInPlan(piece);
                 if (size != null) {
                     piece.setWidthInPlan(size[0]);
                     piece.setDepthInPlan(size[1]);

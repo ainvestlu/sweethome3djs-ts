@@ -82,7 +82,7 @@ test('P5-T8-1 and P5-T8-2 pin what the comparison leaves out: the window pane ke
 
 /** A page with the texture image, a home, and the pieces made by `piece`. */
 async function rig() {
-  const page = piecePage([]);
+  const page = piecePage();
   const home = new page.Home();
   const preferences = javaDefaultPreferences(page);
   page.imageFiles.set(TEXTURE_URL, { width: 16, height: 8 });

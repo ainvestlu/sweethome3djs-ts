@@ -2448,7 +2448,7 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
 - **P1-B, the logic project is `tsconfig.core.json` widened** (renamed `tsconfig.logic.json`), not a second project, until a DOM file is converted:
   TypeScript refuses a project with no inputs (TS18003), so the view project is created by the plan that converts its first file. Cost: none; the split is a rename plus a reference.
 - **P1-C, "use strict" stays a check, not an emit,** while JavaScript files remain in the bundle (implicit globals in `HomePane.js` and `scene3d.js` would throw).
-  P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then.
+  P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then. *Done (plan 7, step 6, 2026-12-27): every script starts with `"use strict"`.*
 - **P1-D, deletions.** `viewHome.js` and `viewModel.js` (in no bundle) go in this plan, closing carry item 65; `IncrementalHomeRecorder.js` goes in P5 with the
   section-5 contract; only "Export .sh3x" stays (P8). Cost if wrong: the upstream embeds come back from git history.
 - **P1-E, the page's CSP (amended by P1-E1: a third `blob:` allowance, `connect-src`, and a dev-only `report-uri`).** The dev router serves every HTML page under a strict policy (`default-src 'self'; script-src 'self'; style-src 'self'; ...`), with
@@ -4600,6 +4600,106 @@ The unit and e2e reach of the five files is in `docs/PAGE-WAVE.md` (regenerated)
 - **P6-T15-13 (a commit that does not build alone).** Commit 405173df (the banner rider) alone fails `bin/check-build`: its `dist/` and coverage record come in 4322c2b1. History is not rewritten; a bisect should skip 405173df. The commits of this fix round each pass `check-build` alone.
 - **P6-T15-14 (the e2e count).** Merging the banner's two tests into one (P6-T15-12 c) makes the suite 328 tests in 81 files (`node bin/lib/run-e2e.mjs --list`), not 329 as the closing account's table says; the final run of this round passed 72 + 70 + 88 + 98 = 328.
 
+## The page-code wave, plan 7
+
+Plan: `docs/superpowers/plans/2026-12-27-page-code-wave-plan-7.md`. Base of the comparisons: `edcffadb`.
+
+### Step 2: the plan view (2026-12-27)
+
+`PlanComponent.js` (6 763 lines) is seven strict files of `sh3djs/src/ui/`: `PlanComponent.ts` (the drawing and the view's answers), `PlanInput.ts` (mouse, touch, pointer and wheel), `PlanKeys.ts` (the keys by system), `PlanShapes.ts` (the fixed shapes),
+`PlanIcons.ts` (the furniture's icons and their cache), `PlanTouchOverlay.ts` (the touch indicators) and `Object3DBranchFactory.ts` (which was at the end of `HomeComponent3D.js`).
+
+- **P7-S2-1 (how the behaviour was held).** `tests/unit/page/PlanComponentBase.test.mjs` compares the class with the base's: 131 scenes and traces (every canvas call of a drawing; what the view asks of the controller for each gesture and key per system; its answers, scroll positions, cursors and listeners)
+  against `tests/unit/fixtures/page/plan-component/base-output.txt.gz`, printed by the base's own file (`node tests/unit/support/plan-scenes.mjs <base PlanComponent.js>`). `plan-pixels.spec.ts` compares 16 pictures in the browser.
+- **P7-S2-2 (what the base can't be compared on).** Where the base stops with an error or has no such case, `PlanComponent.test.mjs` tests the new class alone: defects 871 and 872, a plan without a controller, contents without a URL, a null tool tip.
+- **P7-S2-3 (item 74).** `getPixelLength` stays the double `1 / scale`, where Java's is a float: the difference is below one part in 10^7 of a pixel's length, and a change would move the base's snapping for no visible gain. The smoke test keeps pinning it.
+- **P7-S2-4 (item 116).** Adding a text label gives no `style-src-attr` violation, at the base or now, and no tool tip text of `PlanController` or of the resources carries a `style` attribute. `plan-view.spec.ts` keeps the check.
+- **P7-S2-5 (dead code left out).** `isTextureManagerAvailable`, the null style and null font branches of `getFont` and `getFontMetrics`, and the `includeCamera` parameter of `getSelectionBounds`, always true.
+- **P7-S2-6 (the statics).** What the plans of a page share (`WEBGL_AVAILABLE`, the first plan's colours, the default selection colour) is one private `shared` holder, as in the other converted files; whether WebGL 2 is there is asked when first needed, not while the file loads.
+
+### Step 3: the 3D view (2026-12-27)
+
+`HomeComponent3D.js` (2 939 lines) is strict files of `sh3djs/src/ui/`: `HomeComponent3D.ts` (the view and its answers), `View3DCamera.ts` (where the canvas looks from, and its moves), `View3DLandscape.ts` (sky, ground and lights),
+`HomeObjects3D.ts` (the objects of the home and what changes them), `HomeExtent.ts` (bounds and height, no DOM), `View3DInput.ts` (mouse, touch, pointer and wheel), `View3DKeys.ts` (the keys by system) and `View3DNavigationPanel.ts` (the arrows).
+`Gestures.ts` and `TouchOverlay.ts` (was `PlanTouchOverlay.ts`) are shared with the plan, whose `PlanInput.ts` lost its own copy of them.
+
+- **P7-S3-1 (how the behaviour was held).** `tests/unit/page/HomeComponent3DBase.test.mjs` compares the view with the base's in every scene of `view3d-scenes.mjs` (the scene tree, each change of the home, camera and preferences, gestures, every key with every
+  set of modifiers per system, the navigation panel, the listeners left after `dispose`) against `tests/unit/fixtures/page/view-3d/base-output.txt.gz`. It tells two differences: the keys of item 83, and numbers within one part in a million (the base kept them in floats).
+- **P7-S3-2 (what the base can't be compared on).** `HomeComponent3D.test.mjs`: items 107 and 109, defect 873, two fingers at once (the base stopped with an error, as defect 872 in the plan), a release after a drag with the context menu shown (the same), and the disc of a long touch,
+  which the base left in the page when the view was disposed.
+- **P7-S3-3 (item 83).** The keys are written in the order `KeyStrokes` writes them. The 15 misordered keys and `alt shift ESCAPE`, which lacked its `pressed`, now act; the fixture test lists each stroke by system.
+- **P7-S3-4 (no property on the items).** The object of an item is in a map of `HomeObjects3D`; the base wrote it on the item (`object3D`), which nothing else read.
+- **P7-S3-5 (dead code left out).** The page-given markup of the navigation panel (`navigationPanel.innerHTML`: no resource has it), simulated keys of elements outside the panel, the null preferences and null controller, `createSceneTree` without listeners, the old `wheelDelta`.
+- **P7-S3-6 (item 117).** `HTMLCanvas3D.sizeFor` gives Three.js the size whose floor and round are both the box's pixels at the screen's ratio, rounded once; before, the canvas had the floored CSS size times the ratio.
+
+### Step 4: the home's pane (2026-12-27)
+
+`HomePane.js` (3 320 lines) is 14 strict files of `sh3djs/src/ui/`: `HomePane.ts` (the view the controller speaks to, keys and focus), `HomeAction.ts` and `HomeActions.ts` (every action, with what it calls and when it is on), `HomeClipboard.ts`,
+`HomeMenus.ts` (what each menu holds), `HomeMenuBar.ts`, `HomeToolBar.ts`, `HomeSplitter.ts` and `HomeLayout.ts` (the places of the panes), `CatalogDragAndDrop.ts` and `View3DDropLocation.ts` (a piece dragged to the plan or the 3D view), `HomeLevelSelector.ts`,
+`HomeDialogs.ts`, and `HomeViews.ts` (the four views with what the pane needs of them).
+
+- **P7-S4-1 (how the behaviour was held).** `tests/unit/page/HomePaneBase.test.mjs` compares the pane with the base's in the 54 scenes of `home-pane-scenes.mjs` against `tests/unit/fixtures/page/home-pane/base-output.txt.gz`. Its table `CORRECTED` lists every line that differs, with why.
+- **P7-S4-2 (P6-D, no native dialog).** `showError`, `showMessage` and `showStoreCameraDialog` are dialogs of the page. The last one stores the point of view when it is answered and gives the controller null, as the other questions do. A message that is not Swing's HTML is text.
+  What is left of `alert` and `prompt` is in `JSViewFactory.js` and `SweetHome3DJSApplication.js` (steps 5 and 6).
+- **P7-S4-3 (one listener for the catalogue).** The catalogue itself listens for a finger on its pieces; the base gave each piece its own listener, and a piece added later had none for 100 ms.
+- **P7-S4-4 (what the pane leaves).** `dispose` also ends the listeners the pane had put on the home's levels, the preferences and the popup menus' elements; the base left them.
+- **P7-S4-5 (dead code left out).** The tests for views that do not exist, the action `EscapeDragFromFurnitureCatalog`, a tool bar icon of an action (no resource has one), the mouse sent to the plan at 0, 0 while a piece is over the furniture list, `button.action`.
+- **P7-S4-6 (actions are functions).** `HomeActions` gives each action a function, checked by the compiler; `bin/lib/java-signatures.mjs` no longer reads actions named by a string. `ResourceAction` keeps its controller and method name until `JSViewFactory.js` is converted.
+
+### Step 5: the dialogs and the wizards (2026-12-27)
+
+`JSViewFactory.js` (5 984 lines) is 27 strict files of `sh3djs/src/ui/`: `JSViewFactory.ts` (what the controllers ask for), one file per dialog (`CompassDialog`, `ObserverCameraDialog`, `Home3DAttributesDialog`, `LevelDialog`, `PolylineDialog`, `DimensionLineDialog`,
+`LabelDialog`, `WallDialog`, `BaseboardDialog` with `BaseboardChoiceComponent`, `RoomDialog`, `HomeFurnitureDialog` with `ModelTransformationsDialog`, `UserPreferencesDialog`), one per wizard (`BackgroundImageWizardPanel`, `ImportedTextureWizardPanel`,
+`ImportedFurniturePanel`), and what they share: `FormControls` (a control bound to a property of a controller, both ways), `WizardImage`, `WizardCanvas`, `ModelFiles`, `ModelStills`, `ModelTurnButtons`, `PatternDrawings`, `PolylineStyleDrawings`, `PreferenceNames`.
+
+- **P7-S5-1 (how the behaviour was held).** `tests/unit/page/DialogsBase.test.mjs` plays 26 scenes (every dialog and wizard, each control used once, each property changed from outside) against the lines the JavaScript gave (`fixtures/page/dialogs/base-output.txt.gz`).
+  `corrections.diff` holds every line that differs. Those with an effect on the page are defects 875 to 882; some lines differ only because the test page is poorer than a browser (an attribute selector on a value set as a property, `:checked`).
+- **P7-S5-2 (small differences, kept).** A blank name of a room, piece or texture is no name; labels have no `<html>` element; one repaint per change in the wizards; the preview of a model is let go with its dialog; the fields of a form are read when it is sent only where the base did so.
+- **P7-S5-3 (item 40).** No help view: `createHelpView` and `HelpController` stay absent until one is asked for.
+- **P7-S5-4 (`JSComboBox`, `ComboBoxModel`).** Generic in their values. The value selected is the one of the list that equals the one asked for.
+- **P7-S5-5 (what is left of `alert` and `prompt`).** `SweetHome3DJSApplication.js`, step 6.
+
+### Step 6: the application and the start of the page (2026-12-27)
+
+`SweetHome3DJSApplication.js` (640 lines), the last JavaScript source, is four strict files of `sh3djs/src/ui/`: `SweetHome3DJSApplication.ts` (the application), `LocalFileHomeController.ts` (Open and Save as with no backend), `FileDialogs.ts` (the progress and
+error dialogs of the files, shared with `BackendHomeController.ts`) and `EditorBootstrap.ts` (what `page/main.js` did: it reads the page's `editor-config` and starts the application). `page/main.js` is one call.
+
+- **P7-S6-1 (`alwaysStrict`).** On in every project: each script starts with `"use strict"`. `APPLICATION_SOURCES` and the `application` option of `loadCore` are gone.
+- **P7-S6-2 (no way back).** `strict-check.mjs --check` refuses a JavaScript file under `sh3djs/src`. The one exception is `three/three-entry.mjs`, the export list esbuild bundles three.js from.
+- **P7-S6-3 (`ResourceAction`).** Its third constructor form, a controller and the name of its method, had no caller left: removed, with the part of the signature audit that followed those names.
+- **P7-S6-4 (the cancel button).** The base hid it for a recorder with no worker. The page always has one, so the saving dialog always shows it.
+- **P7-S6-5 (what was wrong).** Defects 883 and 884.
+
+### The review of steps 2 to 6 (2026-12-27)
+
+Three reviews read the new files beside the base: the plan and the 3D view, the pane and the dialogs, the application and the saving. They found defects 885 to 894, each now with a test that failed before its fix.
+
+- **P7-R-1 (keys and dialogs).** `JSDialog.hasKeys()` is true from the moment a dialog is displayed until it closes; the pane, the plan and the 3D view leave the keys pressed then. A key released is still taken, so that Ctrl or Shift doesn't stay down.
+- **P7-R-2 (a change during a save).** The controllers count the undoable changes. When one was made since the save began, the home stays modified; undoing every change since the last save then still says "not modified", which was accepted: keys and pointer don't reach the home under the dialog.
+- **P7-R-3 (P7-S5-2 corrected).** A blank name of a room is an empty name, as at the base: no name would mean "leave the names as they are".
+- **P7-R-4 (kept).** The chooser of Open offers `.sh3d` and `.sh3x` files first (the base offered every file; the browser's own list still does). A size below the least length, or an elevation below 0, is shown as that least; the piece keeps its own until the user types.
+
+### The policy, narrowed (2026-12-27)
+
+With no inline script or style left in the sources, the page's content security policy was read again, source by source. It stays as it is: `img-src` and `connect-src` need `data:` (the wait and error images and the patterns: `TextureManager`, `ModelLoader`, `ImageTools`, `PlanComponent`, `HTMLCanvas3D`)
+and `blob:` (files the user just chose). `script-src` and `style-src` allow neither inline code nor `eval`.
+
+### The plan 7 closing account (2026-12-27)
+
+The page-code wave is done: no JavaScript source is left under `sh3djs/src`, and every page file is strict TypeScript. Measured at `d0b8a962`, against the base `edcffadb`:
+
+| what | base edcffadb | now | command |
+| --- | --- | --- | --- |
+| page `.js` files | 5 | 0 | `ls sh3djs/src/*.js` |
+| lines in them | 19 687 | 0 | the plan's text |
+| `innerHTML`, `outerHTML`, `insertAdjacentHTML` in `sh3djs/src` | 24 lines | 0 | `git grep -c -E 'innerHTML\|outerHTML\|insertAdjacentHTML' -- sh3djs/src` |
+| files in `sh3djs/src/ui/` | | 102 | `ls sh3djs/src/ui/*.ts \| wc -l` |
+| files in the coverage record | | 404 | `tests/unit/core/coverage.json` |
+| e2e tests | | 342 in 88 files, all passing | `node bin/lib/run-e2e.mjs --list` |
+| bundle, `sh3djs/dist/lib/sweethome3d.min.js` | 2 363 917 bytes | 2 269 423 bytes | `wc -c` |
+
+Defects 871 to 894 were found and fixed. Where the editor's markup lives (P6-C's open question) is answered by the host: it serves the build's own `page/index.html` and writes only the settings and the base address into it.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -4680,7 +4780,7 @@ follows ruling V1-FR-2.
     always fired: 362) and `:1500` (`RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`: 363) (batch-4 item 29).
     The same `setSupportedLanguages` compares `this.supportedLanguages != supportedLanguages` by identity too: item 45.
 15. The photo and video actions of `HomeController` (`createPhoto`, `createVideo`, `createPhotos`) and the photo and video views of
-    `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29).
+    `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29). *Kept (plan 7, step 5): the page makes no photo or video on this side; `JSViewFactory.ts` answers with a view that shows nothing.*
 16. *Closed by the Three.js drawing, Task 4: `HTMLCanvas3D.js` is gone (`ThreeScene` removes every listener it added, defect 845).* `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
     (`:631-644`), added for a name and so listed as a `PropertyChangeListenerProxy`; with defect 106's bridge the fix is one call,
     `getPropertyChangeListeners("COLOR")`, or reading `getListener().canvas3D` of each proxy (batch-4 item 40).
@@ -4771,7 +4871,7 @@ dialogs are stubs: item 15)
     by `!=` replace each other for 0 and -0, which `Float.equals` tells apart, so Java fires where a value comparison does not.
     `BackgroundImageWizardController.setScaleDistance` (defect 304) and `PhotosController.setFileCompressionQuality(Float)` (defect 311:
     `0f` then `-0f` fires `0.0 -> -0.0` in Java) compare with `Object.is`.
-33. The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
+33. *Closed (page-code wave, plan 7, step 5; defect 875): `WizardImage.ts` keeps or takes away the held image as Java does. An image of zero size is still taken.* The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
     `createImportedTextureWizardStepsView`, page code) handle an image that cannot be read otherwise than Java's Swing panels
     (`BackgroundImageWizardStepsPanel.java:480-561`, `ImportedTextureWizardStepsPanel.java:620-697`): Java keeps the image held when
     the file cannot be read (dialog `imageChoiceError`, with the file's name) and sets a null image only when the read content is not
@@ -4781,7 +4881,7 @@ dialogs are stubs: item 15)
     calls in the same order. An image of zero size: Java's `ImageIO` cannot read one (the format error); the page's `Image` takes it
     with a width of 0 and sets it. The controllers do not read contents: their part is pinned by the wizard tests (a null image keeps
     Next disabled at the first step, no edit). Steps 2 and 3 take the views.
-34. `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
+34. *Closed: the wizard was built 2026-12-22, and is `ImportedFurniturePanel.ts` since plan 7, step 5.* `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
     `FurnitureController.importFurniture` and `FurnitureCatalogController`'s import and modify actions cannot open it (its
     `getStepsView().getIcon()` would throw at `finish()`). The controller is tested on its own (Task 4); the view waits for Steps 2 and 3.
 
@@ -5020,7 +5120,7 @@ dialogs are stubs: item 15)
 73. *(Page code; plan 4, Task 6.) Closed: (a) in P3-T6 (defect 604), (b) in P3-T7 (defect 616) and (c) in P3-T7 (defect 611); their scenarios are in `scenarios.txt` and `divergences.txt` is gone.* `LengthUnit.js` (page code): (a) a length that is an exact tie of the format (a float such as 100.25) prints half up, `100.3`, where Java's `DecimalFormat` rounds half even, `100.2`; (b) NaN
     prints `NaN cm` where Java prints `NaN`; (c) in inches `footToCentimeter` is a double (the maximum length 99974.4 and the maximum elevation a tenth of it) where Java's is the float product 99974.40625. Found by the
     searches of Task 6 (the tool tip's ties are excluded from the generators, V4-T6-6); part (a) was `DecimalFormat`'s and is **closed in P3-T6 (defect 604)**: its scenario moved to `scenarios.txt`; part (b) is asserted by the divergence "the length of a wall in a tool tip is NaN without its unit ..." (`divergences.txt`, `java-divergences.txt`, `DIVERGENCES` of `PlanControllerScenarios.test.mjs`); (c) by "a typed wall length beyond the maximum in inches ..." (the clamp prints 99974.41 in Java, 99974.4 in the page; the same files).
-74. *(Page code; plan 4, Task 6; the e2e test `the plan view's pixel length is the double 1 / scale where Java's is a float (item 74)` pins it.)* `PlanComponent.prototype.getPixelLength` (`sh3djs/src/PlanComponent.js`)
+74. *Closed by plan 7, step 2 (ruling P7-S2-3): kept as the base has it.* *(Page code; plan 4, Task 6; the e2e test `the plan view's pixel length is the double 1 / scale where Java's is a float (item 74)` pins it.)* `PlanComponent.prototype.getPixelLength` (`sh3djs/src/PlanComponent.js`)
     returns the double `1 / getScale()` where Java's is the float `1 / getScale() / resolutionScale` (`PlanComponent.java:5862-5864`): the plan controller's magnetism and its snapping margins read it
     (`PlanController.java:3729`, `:9004`), through `LengthUnit.getMagnetizedLength`, where item 61 hides it. A fix is a `Math.fround` of the quotient; the e2e test then flips its expectation for the scales whose quotient is
     not a float (3, 0.7, 1.3 in the test).
@@ -5041,7 +5141,7 @@ dialogs are stubs: item 15)
 80. *Closed by Weatherglass task 2 (defect D1, `docs/UI-INVENTORY.md`): the 19 localization files carry a class and the stylesheet gives it the size and weight.* *(Page-code wave, P6 or P7; ruling P1-FR-3.)* `HomePane.about.message` holds a `style="..."` attribute in all 22 `localization*.json`: the toolbar's About breaks the policy (`style-src-attr`) and shows its title unstyled. Fix in the renderer of localized HTML or in `HomePane`; upstream text is never edited.
 81. *Done in plan 3 but for its last two clauses: the renamed bridges are read under their new names by `FOREIGN_SUPERCLASSES` and `TS_NAMES` (of the signature tables only `IllegalArgumentError`'s rows changed), `GeomInternalError` is made by `errorClass` in `core.min.js`, which loads first; the nine page JSDoc types and the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer` wait for the page file that reads them. Narrowed in plan 3b: the two `{java.awt.event.ActionEvent}` JSDoc types (`graphics2d.js`, `ResourceAction.js`) are the DOM `Event` of the converted files (P3b-A, P3b-J); the rest wait.* *(Page-code wave, P3; ruling P2-T6-2.)* A bridge of `core.js` that P3 renames (`IllegalArgumentException`, `EventObject`, the `javaException` family) is also renamed in `FOREIGN_SUPERCLASSES` and the `typeOf` switch of `bin/lib/java-signatures.mjs` (not in `TS_NAMES`), or the two tables are folded into one; `Path2DFloat` of `core.js` reads beside the DOM's `Path2D` and our `GeomPath2D.Float` and is a rename candidate; `GeomInternalError` and `IllegalPathStateException` are built at load by `core.js`'s `javaException`, so `core.min.js` loads before `sweethome3d.min.js`; nine page JSDoc types name non-library Java classes (a converted file gives them real types); converted page code does not reach the nested `Dasher.LengthIterator`, `Stroker.PolyStack` and `BasicStroke.Path2DConsumer`.
 82. *Closed in plan 3b, Task 1 (P3b-J, P3b-T1-2).* *(Page-code wave, plan 3 or later; ruling P3-T2-5.)* Remove the seven `(Object as unknown as { setPrototypeOf(...) })` casts and their comments (`IllegalHomonymException.ts`, `RecorderException.ts`, `ZipException.ts`, `CannotUndoException.ts`, `CannotRedoException.ts`, `SAXException.ts`, `SvgPathParser.ts`): `es-floor.d.ts` declares `Object.setPrototypeOf`.
-83. *(Page-code wave, the plan that converts `HomeComponent3D`; ruling P3-T3-6.)* 16 keys of `HomeComponent3D.js`'s input map (lines 1554, 1556, 1558, 1559, 1565, 1567, 1569, 1570, 1577, 1581, 1582, 1588, 1592, 1593, 1597, 1601) list their modifiers in an order `KeyStrokes.getKeyStrokeForEvent` never writes (it writes control, alt, meta, shift), so they never match. Normalise the order (the keys, or the event's text when the map is read) and fix it as a numbered defect with a test of each of the 16 keys.
+83. *Closed by plan 7, step 3 (ruling P7-S3-3).* *(Page-code wave, the plan that converts `HomeComponent3D`; ruling P3-T3-6.)* 16 keys of `HomeComponent3D.js`'s input map (lines 1554, 1556, 1558, 1559, 1565, 1567, 1569, 1570, 1577, 1581, 1582, 1588, 1592, 1593, 1597, 1601) list their modifiers in an order `KeyStrokes.getKeyStrokeForEvent` never writes (it writes control, alt, meta, shift), so they never match. Normalise the order (the keys, or the event's text when the map is read) and fix it as a numbered defect with a test of each of the 16 keys.
 84. *Done in page-code wave plan 4, Task 4 (defect 676, P4-T4-6): `Locales.getDefault` gives Java's `getLanguage()` and `getCountry()`.* *(Page-code wave, P3b or later; ruling P3-T3-10.)* `Locales.getDefault` returns null for a three-letter language (`fra`, `fil`) and `zh_HANT` / `sr_LATN` for a script tag, where Java's `Locale.toString` gives `fra`, `fil`, `zh_TW_#Hant`, `sr_RS_#Latn`. Decide what the bundle lookup of `UserPreferences` should receive, then fix it as a numbered defect. `ResourceAction` tolerates the null since plan 3b's Task 6 (defect 639, ruling P3b-T6-10; latent in the editor, whose `UserPreferences` always sets a supported default locale: `UserPreferences.js:93-96`, `:129-137`) and reads the language alone (defect 640); what `UserPreferences` receives stays open, carried to P5.
 85. *(Page-code wave, P3 final review or later; ruling P3-T6-2.)* Three kept differences of `DecimalFormat` from OpenJDK 21: French's grouping separator (U+00A0, Java's CLDR gives U+202F), the missing positive prefix of +0 (`0.000` where Java prints `N 0.000` with `N ##0.000;S ##0.000`) and an integer double from 2^53 to 2^63 (Java's long-path digits). `DecimalFormat.test.mjs` asserts each as ours with Java's value cited (`kept()` and the 2^53 test); fix them when a caller reads one. Also found by Task 7's review, not asserted: Sweden's minus sign is U+2212 in Java 21 (`\u221215 771,063`) and `-` here (`InchFractionFormat.parse`'s `negative` test reads Java's `getMinusSign()`, `LengthUnit.java:888-889`, where `LengthUnit.ts` compares with `-`); the long-path digits extend above 2^63 (Java `7,446,444,698,136,215,600`, here `7,446,444,698,136,216,000`).
 86. *(Page-code wave, P3 final review or later; ruling P3-T7-5.)* `DecimalFormat.parse` of the bridge never sets a parse position's error index and leave it -1 where Java's `DecimalFormat.parse` sets it to the index where the parse failed (`LengthUnit.java:748-765`, `:882-995`, the formats' parsers: 1 139 of the 6 116 typed lengths of `tests/unit/fixtures/page/length-unit/java-output.txt` fail and print that index, e.g. `abc` gives error index 0, `5'x` 2). `LengthUnit.test.mjs` asserts -1 as ours with Java's index cited; no caller reads it (the spinner reads only a null result). Fix it with the bridge when a caller reads one (one `setErrorIndex(parsePosition.getIndex())` before the `return null`).
@@ -5068,18 +5168,18 @@ dialogs are stubs: item 15)
 102. *(Page-code wave, plan 5, Task 5; ruling P5-T5-2.)* The bounds of a COLLADA model with nested transforms differ from Java's in the ninth digit (`dae-nested-transforms`: -100.00000762939453 for Java's -100.00000437113894): the page's `TransformGroup3D` stores its transform in a `Float32Array`, where Java3D's `TransformGroup` keeps a double `Transform3D`, so the product of the nested transforms is rounded at each group. Fixing it means `TransformGroup3D` and `scene3d.ts`'s `getTransform` working in doubles, with the drawing (`HTMLCanvas3D`) rounding once; a task of its own.
 104. *(Page-code wave, plan 5, Task 5; ruling P5-T5-13.)* The vertex count of a model made of line strips (`lightSource.zip`) is 144 where Java's is 105: `OBJLoader.ts` turns a strip into pairs of indices (an `IndexedLineArray3D`). Counting the strips needs the loader to keep them, or `ModelManager` to chain the pairs; neither moves a pixel today.
 105. *(Page-code wave, plan 5, Task 5b; ruling P5-T5b-9.)* A local `<instance_controller>` (a url that starts with `#`) pushes a group on `DAELoader`'s stack of the parent groups and nothing pops it (the end tag pops only for `<instance_geometry>`), as at the base (`DAELoader.js:321-335`, `:485`). Page effect, measured: the node that follows a node holding such a controller is built as a child of it, not as its sibling, so it inherits the first node's transform (a COLLADA model whose skinned mesh is followed by another node is drawn displaced) and every later pop is one group short. The fix is a pop in the end tag for the controller, with a test for its Java twin (`DAELoader.java` is not read here, so whether Java does the same is not measured) and the `dae-controller` case's scene checked; out of scope for task 5b (the owner asked for the instance_geometry only).
-106. *(Page-code wave, plan 5, Task 9; defect 841.)* A polyline of fewer than two points, which only a home file made elsewhere can hold, stops the drawing of the plan: `PlanComponent.paintPolylines` (JavaScript) reads the second point of its path (`TypeError: Cannot read properties of null (reading '1')`, at the base too). The 3D view draws nothing for it since defect 841; the plan should do the same.
-107. *(Page-code wave, plan 5, Task 9; found by its final review.)* `HomeComponent3D.updateBackgroundColorAndTexture` (JavaScript) sets the texture of the sky and of the ground at the horizon whenever it arrives, as the builders did before defects 837 and 840: a texture that arrives after a colour or another texture was chosen replaces it until the next update. The base does the same. `Object3DBranch.requestTexture` is the fix, once the file is TypeScript.
+106. *Closed by plan 7, step 2 (defect 871).* *(Page-code wave, plan 5, Task 9; defect 841.)* A polyline of fewer than two points, which only a home file made elsewhere can hold, stops the drawing of the plan: `PlanComponent.paintPolylines` (JavaScript) reads the second point of its path (`TypeError: Cannot read properties of null (reading '1')`, at the base too). The 3D view draws nothing for it since defect 841; the plan should do the same.
+107. *Closed by plan 7, step 3.* *(Page-code wave, plan 5, Task 9; found by its final review.)* `HomeComponent3D.updateBackgroundColorAndTexture` (JavaScript) sets the texture of the sky and of the ground at the horizon whenever it arrives, as the builders did before defects 837 and 840: a texture that arrives after a colour or another texture was chosen replaces it until the next update. The base does the same. `Object3DBranch.requestTexture` is the fix, once the file is TypeScript.
 108. *(Page-code wave, plan 5, Task 9; found by its final review. Measured again by the Three.js drawing, Task 5, on the home of P5-T9-10: the heap kept per opening and closing is 1.34 MB with the new drawing against 1.43 MB at the base, and the listeners and DOM nodes kept per cycle are the base's, 73 and 203; still open.)* Each opening and closing of a home keeps about 1.36 MB and 179 listeners of the preferences (from 568 to 9 518 after 50 of them, and the DOM listeners from 3 371 to 26 171), at the base and after plan 5 alike. Which views keep them was not traced.
-109. *(The 3D drawing on Three.js, preflight ruling.)* `HomeComponent3D.getClosestSelectableItemAt` reads an undeclared `component3D` (`HomeComponent3D.js:1803`) and throws, at the base and now; the e2e picks use `getClosestItemAt`. Fix it when `HomeComponent3D.js` is converted.
+109. *Closed by plan 7, step 3.* *(The 3D drawing on Three.js, preflight ruling.)* `HomeComponent3D.getClosestSelectableItemAt` reads an undeclared `component3D` (`HomeComponent3D.js:1803`) and throws, at the base and now; the e2e picks use `getClosestItemAt`. Fix it when `HomeComponent3D.js` is converted.
 110. *Closed (page-code wave, plan 6, Task 12; P6-T12-2, defect 867: `ThreeTextures` ends the wait of an image that fails to decode, whether its `error` is seen or it had failed before the scene asked, and never shows its texture).* *(The 3D drawing on Three.js, Tasks 3 and 4.)* An image that fails to decode (an `error` event, no `load`) never counts as loaded: `HTMLCanvas3D.isLoadingCompleted()` stays false, at the base and now. Treat `error` as an ended load when a page path shows it (`getImage` of a model preview waits for it).
 111. *Closed (page-code wave, plan 6, Task 5; P6-T5-3, no defect: the server's home is read by `BackendHomeRecorder`, a new class, and `DirectHomeRecorder` goes in Task 7).* *(The 3D drawing on Three.js, Task 8.)* A server home (`data/`) is read without the reader's content check that a file from the computer gets (`ComputerFiles.ts`, `isInsideCatalogue`): harmless while the server is the localhost harness, needed by Step 2's host.
 112. *(Task 8; final review A, M1.)* Open from computer refuses a home saved by the server of another origin (the bb90e71 fixture's `http://127.0.0.1:8295/lib/resources/...` links) with "The file refers to a content outside itself: <url>": map another origin's `/lib/resources/<path>` onto this page's catalogue, or say that the file was saved by another copy of the editor. Files made by Save to computer are self-contained.
 113. *(Task 8 and the final review's fix wave.)* Export to CSV follows `FurnitureTable.exportToCSV` (bb90e71) but for: the rows are in the order of `home.getFurniture()`, not the table's sort; the colour column is `#RRGGBB` where Java's `Integer.toHexString(color).substring(2)` drops the digits of a colour whose alpha is 0; the file starts with a byte order mark and ends its lines with CRLF; a field holding a tab, a quote or a line break is quoted (Java writes it as is, which breaks the row); a text cell starting with `=`, `+`, `-`, `@`, a tab or a CR gets a `'` (formula neutralisation).
 114. *(Task 8 review, minors 5 and 6.)* The tooltips and names of Open from computer and Save to computer exist in `localization.json` and the `de`, `es`, `fr`, `it` and `pt` files only (the 16 others fall back to English); the file name Save suggests after Open from computer is an expando property `suggestedName` on the `Home`, not typed and lost on a copy.
 115. *(Task 8 review, minor 4; final review A.)* `computer-files.spec.ts` removes the `data/` files it adds but does not restore a `data/userPreferences.json` that Import texture changed (harmless while the spec has its process to itself); its round trip leaves out level images and light sources (checked by hand in the final review: they come back), and its server Save checks that `data/<name>.sh3x` exists, not its entries.
-116. *(Final review A, a lead of the owner's check.)* Adding a text label in the plan gives 7 `style-src-attr` violations from `PlanComponent.js`'s tooltip (`innerHTML` with a `style` attribute), at the base too; `csp-guard.spec.ts` adds no label. For `PlanComponent.js`'s own plan.
-117. *(Task 6; final review A, M2.)* At a device pixel ratio of 2 the 3D canvas's backing store is 768 rows for a 383 CSS pixel box (the base had 384 for 383 at ratio 1): one row in 383 resampled. Size the backing store from `getBoundingClientRect()` times the ratio, rounded once.
+116. *Closed by plan 7, step 2 (ruling P7-S2-4): not reproducible.* *(Final review A, a lead of the owner's check.)* Adding a text label in the plan gives 7 `style-src-attr` violations from `PlanComponent.js`'s tooltip (`innerHTML` with a `style` attribute), at the base too; `csp-guard.spec.ts` adds no label. For `PlanComponent.js`'s own plan.
+117. *Closed by plan 7, step 3 (ruling P7-S3-6).* *(Task 6; final review A, M2.)* At a device pixel ratio of 2 the 3D canvas's backing store is 768 rows for a 383 CSS pixel box (the base had 384 for 383 at ratio 1): one row in 383 resampled. Size the backing store from `getBoundingClientRect()` times the ratio, rounded once.
 118. *(The Three.js drawing: the test and build minors of Tasks 1 to 3, each harmless today.)*
      - `tests/e2e/support/scene-page.ts:2` says the helpers moved "unchanged", but `setCamera` changed (it waits for the camera animation).
      - `scene-page.ts` exports `nextFrames`, which no spec uses.

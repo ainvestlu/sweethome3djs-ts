@@ -6,7 +6,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { casesOf, differences, javaCases, pageCases } from '../support/builder-oracle.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION } from '../support/scene-cases.mjs';
 
 const diffs = await differences('ground');
 const scenes = await pageCases('ground');
@@ -38,7 +37,7 @@ test('defect 807: the texture transform is computed in double precision from the
 });
 
 test('defect 809 (latent): the ground knows its home through getHome(): Java\'s Ground3D is an Object3DBranch of the home, the page\'s getHome() answered null (base: Ground3D.js:38; its user data was set on the next line)', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const ground = new page.Ground3D(home, -100, -100, 200, 200, true);
   assert.equal(ground.getHome(), home);
@@ -54,7 +53,7 @@ test('the ground is cut where a room is: the holes of the ground area are its ro
 
 /** The page's home, level and a ground whose images cannot be read: `build(home, page)` changes the home before the ground is made. */
 async function groundWith(build) {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   home.getEnvironment().setBackgroundImageVisibleOnGround3D(true);
   build(home, page);
@@ -89,7 +88,7 @@ test('a background image that cannot be read gives the error image to the backgr
 });
 
 test('the ground loads only the images an URL gives: a background image or a ground texture of another content shows the error image', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const content = { getURL: () => 'x', isJAREntry: () => false, openStream: () => null, getSize: () => 0 };
   const background = new page.Home();
   background.getEnvironment().setBackgroundImageVisibleOnGround3D(true);

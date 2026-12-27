@@ -42,7 +42,7 @@ which number to write), so a removed `any` can never be silently replaced by a n
 A file joins the list in its stage 3 commit (the last stage of a class refactoring, `docs/TESTING.md`), which also shows it as
 stage 3 in `npm run refactor:status`. It never leaves: a file stays strict-clean for good.
 
-The build stays non-strict (`alwaysStrict` would add `"use strict"` to the single concatenated output). `bin/lib/strict-check.mjs`
+The build itself compiles with `alwaysStrict` alone (each script starts with `"use strict"`; page-code wave, plan 7, step 6). `bin/lib/strict-check.mjs`
 runs a separate `--noEmit --strict` program for each project of the table `PROJECTS` (`bin/lib/core-files.mjs`: `sh3djs/tsconfig.bridges.json`, the bridges `core.min.js` is made of, `sh3djs/tsconfig.zip.json`, the zip library, `sh3djs/tsconfig.recorder.json`, the recorder project (since plan 4 also the storage module `StorageURLs` and `IndexedDBStore`, `HomeZipWriter` and the save worker `HomeZipWorker`, all in `recorderworker.min.js`), `sh3djs/tsconfig.triangulator.json`, the seventh project (plan 3c: `Triangulator.ts`, which no other project references), and `sh3djs/tsconfig.logic.json`, and the eighth project of the table, `sh3djs/tsconfig.three.json` (the plan "The 3D drawing on Three.js": `ThreeTextures`, `ThreeMaterials`, `ThreeScene` and `HTMLCanvas3D`, compiled into `sweethome3d.min.js` after the view project; it reads Three.js through `sh3djs/src/types/three-global.d.ts`, the page global `Three` typed from `@types/three` 0.187.0, and it alone has `skipLibCheck`, ruling T3-E: those declarations do not compile at the ES5 library level the page is built at, so a wrong third-party type goes unseen, while its own files are checked in full); each program holds the files of the projects it references), with `types: []` and keeps only the
 diagnostics of listed files of the project (`node bin/lib/strict-check.mjs --check`). `bin/check-build` runs it on the copy, and runs
 `--history` against the repository: every path of any committed version of the list must still be listed, unless the file no
@@ -66,14 +66,10 @@ Plan 6 converted, into strict TypeScript, the page toolkit and the small compone
 colour and texture pickers, the model preview and the furniture materials dialog, the furniture catalogue list and the furniture table (each a DOM half and a logic half) and the
 backend's page side (`BackendBanner`, `BackendHomeController`, `AutoRecoveryManager`, `RecoveryModel`). The backend contract's own files are in the logic project
 (`BackendSettings`, `BackendSession`, `BackendTexts`, `BackendHomeRecorder`, `BackendImageEncoder`). Every one is on the strict list, with no `any`, no directive and no ban of the page
-files (`innerHTML` and the rest: 24 uses left, all in the files below).
+files (`innerHTML` and the rest: none is left in `sh3djs/src`).
 
-**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `PlanComponent.js`
-(6 763 lines), `JSViewFactory.js` (5 985), `HomePane.js` (3 320), `HomeComponent3D.js` (2 977) and `SweetHome3DJSApplication.js` (635): 19 680 lines in five files, of 28 013 in
-13 at the base of plan 6. They are plan 7's, in this order (`docs/REFACTOR.md`, the plan 6 closing account): `PlanComponent` in six parts, `HomeComponent3D` in two, `HomePane` in
-three, `JSViewFactory` as one file per view, then the rest of `SweetHome3DJSApplication` and an `EditorBootstrap.ts` that replaces `dev/main.js`. Two rules wait for that last step:
-`APPLICATION_SOURCES` is then empty and `alwaysStrict` turns on (P1-C). A class converted in parts keeps its unconverted members as `X.prototype.m = function` in the `.js` file,
-declared to the class by an `interface X` merge typed exactly, which shrinks with each part and is gone at the last (the part's step checks `grep -c '^interface PlanComponent'` prints 0).
+**Nothing is JavaScript any more** (it was 28 013 lines in 13 files at the base of plan 6): `strict-check.mjs --check` refuses a `.js`, `.mjs` or `.cjs` file under `sh3djs/src`, but for `three/three-entry.mjs`, the export list three.js is bundled from.
+The page's own `page/main.js` is one call, `EditorBootstrap.start()`.
 
 ## Known limits of the declarations
 
@@ -113,4 +109,4 @@ declared to the class by an `interface X` merge typed exactly, which shrinks wit
     `Character.digit` and `Character.isDigit`: `Chars.isDecimal` of `sh3djs/src/bridges/Chars.ts`, which the parses and `new BigDecimal(String)` read
     their digits with), built at its first use so that an older browser still parses and loads the script.
 
-  The page's own scripts (`sh3djs/src/*.js`) and libraries have their own floor, not listed here.
+  The page's libraries have their own floor, not listed here.

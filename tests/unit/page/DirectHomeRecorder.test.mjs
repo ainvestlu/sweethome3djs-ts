@@ -3,7 +3,7 @@
 // DHR:<line> of the original file), played on the harness's stubs (tests/unit/support/browser-stubs.mjs: the asynchronous XMLHttpRequest, IndexedDB, localStorage and Blob).
 //  - the round trips: a home saved, listed, read and deleted by the base and by the new class, on a server, in localStorage and in IndexedDB, leaves the same requests, bodies and
 //    stored items (saved homes stay compatible);
-//  - the subclassing the page does (SweetHome3DJSApplication.js, AutoRecoveryRecorder: `HomeRecorder.call(this, ...)` and `Object.create(DirectHomeRecorder.prototype)`);
+//  - the subclassing the page does (as the base's SweetHome3DJSApplication.js did for its AutoRecoveryRecorder: `HomeRecorder.call(this, ...)` and `Object.create(DirectHomeRecorder.prototype)`);
 //  - the defects 724 to 736 (docs/FORK.md): each test fails on the base class. `DHR_BASE=1 node --test tests/unit/page/DirectHomeRecorder.test.mjs` runs the defect tests against
 //    BaseDirectHomeRecorder, which is how that was measured.
 import test from 'node:test';
@@ -200,9 +200,9 @@ test('the two scenarios do what a storage and a database are expected to: the co
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// The page's subclassing (SweetHome3DJSApplication.js:700-720, :917-925)
+// The base page's subclassing (its SweetHome3DJSApplication.js:700-720, :917-925)
 
-test('AutoRecoveryRecorder, built as the page builds it, keeps working: HomeRecorder.call and Object.create(DirectHomeRecorder.prototype), with its own XML handler (SweetHome3DJSApplication.js:703-716)', async () => {
+test('AutoRecoveryRecorder, built as the base page built it, keeps working: HomeRecorder.call and Object.create(DirectHomeRecorder.prototype), with its own XML handler (SweetHome3DJSApplication.js:703-716)', async () => {
   const page = newPage();
   const recorder = vm.runInContext(`(function() {
     function AutoRecoveryRecorder() {

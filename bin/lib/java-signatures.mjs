@@ -2697,7 +2697,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     }
     return false;
   }
-  const calls = { matched: 0, defect: 0, unverified: 0, direct: 0, byName: 0 };
+  const calls = { matched: 0, defect: 0, unverified: 0, direct: 0 };
   const unverified = [];
   const callCount = new Map();
   // a call site's key without its line (the committed inventory must not move when unrelated lines do): its file, the
@@ -2713,7 +2713,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     occurrences.set(k, occurrence);
     return { file, function: fn, call, occurrence };
   };
-  const record = (reachedKey, node, r, what, values, extra = {}) => {
+  const record = (reachedKey, node, r, what, values) => {
     const site = siteOf(node);
     if (values && r.result !== 'matched') r = { ...r, detail: `${r.detail}; arguments: (${values.map(kindText).join(', ')})` };
     if (r.result === 'matched') {
@@ -2722,11 +2722,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     } else if (r.result === 'defect') {
       calls.defect++;
       const at = where(node);
-      defects.push({ kind: 'call', at, site, detail: r.detail, ...extra, ...(live(at) ? {} : { live: false }) });
+      defects.push({ kind: 'call', at, site, detail: r.detail, ...(live(at) ? {} : { live: false }) });
     } else {
       calls.unverified++;
       const at = where(node);
-      unverified.push({ at, site, detail: r.detail, ...extra, ...(live(at) ? {} : { live: false }) });
+      unverified.push({ at, site, detail: r.detail, ...(live(at) ? {} : { live: false }) });
     }
   };
   const shortCall = (node) => node.getText().replace(/\s+/g, ' ').slice(0, 160);
@@ -2767,13 +2767,11 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
   /**
    * The outcome of a method call with argument values `values` on a receiver of class q (null: unknown), or null when the
    * call is not audited (not a core method, or not a wave-1 name): { r: dispatch result, key: the reached member's key }.
-   * `byName`: the method is named by a string (an action), so a missing method is a defect whatever the name.
    */
-  const evalMethodCall = (q, name, values, receiverKnown, isStatic = false, byName = false, site = null) => {
+  const evalMethodCall = (q, name, values, receiverKnown, isStatic = false, site = null) => {
     if (!receiverKnown) {
       const owners = [...tsClasses.values()].filter((c) => c.kind === 'class' && c.methods.has(name) && !c.methods.get(name).static).map((c) => c.qname);
-      if (byName && !owners.length) return { r: { result: 'unverified', detail: `the receiver has no known type, and no core class has a method ${name}` } };
-      if (!dispatcherNames.has(name)) return byName ? { r: { result: 'matched' } } : null;
+      if (!dispatcherNames.has(name)) return null;
       // every core class with an instance method of that name, dispatched or plain, may be the receiver
       const results = owners.map((o) => dispatch(tsClasses.get(o).methods.get(name), values, o, name, 0, site));
       if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
@@ -2784,16 +2782,15 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     if (cls.kind === 'interface') {
       // a call through an interface type: every core class implementing it that declares the method
       const impls = [...tsClasses.values()].filter((c) => c.kind === 'class' && ifacesOfClass(c.qname).includes(q) && tsMethod(c.qname, name));
-      if (!wave1Name(q, name) && !byName && !impls.some((c) => refactored(tsMethod(c.qname, name).method))) return null;
+      if (!wave1Name(q, name) && !impls.some((c) => refactored(tsMethod(c.qname, name).method))) return null;
       const results = impls.map((c) => { const f = tsMethod(c.qname, name); return dispatch(f.method, values, f.owner, name, 0, site); });
-      if (!results.length) return byName ? { r: { result: 'defect', detail: `no class implementing ${q.slice(PKG_PREFIX.length)} has a method ${name}` } } : null;
+      if (!results.length) return null;
       if (results.every((r) => r.result === 'matched')) return { r: { result: 'matched' } };
       if (results.every((r) => r.result === 'defect')) return { r: { result: 'defect', detail: results[0].detail + ` (every class implementing ${q.slice(PKG_PREFIX.length)})` } };
       return { r: { result: 'unverified', detail: `through interface ${q.slice(PKG_PREFIX.length)}: ${impls.map((c, i) => `${c.qname.slice(PKG_PREFIX.length)} ${results[i].result}`).join(', ')}` } };
     }
     const found = tsMethod(q, name, isStatic);
-    if (byName && !found) return { r: { result: 'defect', detail: `no method ${name} on ${q.slice(PKG_PREFIX.length)} or its superclasses: the action throws` } };
-    if (!wave1Name(q, name) && !(found && refactored(found.method))) return byName && found ? { r: { result: 'matched' } } : null;
+    if (!wave1Name(q, name) && !(found && refactored(found.method))) return null;
     if (!found) return null;
     let r = dispatch(found.method, values, found.owner, name, 0, site);
     // a plain number reaching a shape that takes a Java enum (also a number in JS): Java would have chosen the shape
@@ -2808,26 +2805,24 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     const key = r.result === 'matched' && r.reached ? `${r.reached.owner}#${memberId(r.reached.member)}` : null;
     return { r, key };
   };
-  const checkMethodCall = (q, name, args, node, receiverKnown, isStatic = false, byName = false) => {
+  const checkMethodCall = (q, name, args, node, receiverKnown, isStatic = false) => {
     const values = args.map((a) => valueOfArg(a));
-    const extra = byName ? { via: `action: ${name}` } : {};
-    if (byName) calls.byName++;
-    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node), null, extra); return; }
+    if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node), null); return; }
     if (name.includes('$')) {
       // a direct call of a JSweet implementation (`deriveStyle$float(...)`): a defect once stage 2 has removed it
       const gone = mangledGone(receiverKnown ? q : null, name);
-      if (gone) record(null, node, { result: 'defect', detail: gone }, shortCall(node), values, extra);
+      if (gone) record(null, node, { result: 'defect', detail: gone }, shortCall(node), values);
       else calls.direct++;
       return;
     }
-    const out = evalMethodCall(q, name, values, receiverKnown, isStatic, byName, node);
-    if (out) record(out.key || null, node, out.r, shortCall(node), values, extra);
+    const out = evalMethodCall(q, name, values, receiverKnown, isStatic, node);
+    if (out) record(out.key || null, node, out.r, shortCall(node), values);
   };
   // a receiver of a union type (x: Base | Sub): the call is dispatched in each class of the union
   const checkUnionMethodCall = (owners, name, args, node) => {
     const values = args.map((a) => valueOfArg(a));
     if (values.includes(null)) { record(null, node, { result: 'unverified', detail: 'spread argument' }, shortCall(node)); return; }
-    const outs = owners.map((o) => evalMethodCall(o.q, name, values, true, o.isStatic, false, node)).filter(Boolean);
+    const outs = owners.map((o) => evalMethodCall(o.q, name, values, true, o.isStatic, node)).filter(Boolean);
     if (!outs.length) return;
     if (outs.every((o) => o.r.result === 'matched')) {
       record(null, node, { result: 'matched' }, shortCall(node), values);
@@ -2836,14 +2831,6 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     else record(null, node, { result: 'unverified', detail: `the receiver is one of ${owners.map((o) => o.q.slice(PKG_PREFIX.length)).join(', ')}: ${outs.map((o) => o.r.result).join(', ')}` }, shortCall(node), values);
   };
 
-  // `pane.createAction(type, preferences, controller, "method", parameters...)` and
-  // `pane.createToggleAction(type, selected, group, preferences, controller, "method", parameters...)` (HomePane.js)
-  function byNameAction(n, name) {
-    const at = name === 'createAction' ? 2 : 4;
-    const method = n.arguments[at + 1];
-    if (!method || !ts.isStringLiteralLike(method) || !n.arguments[at]) return null;
-    return { controller: n.arguments[at], method: method.text, parameters: [...n.arguments].slice(at + 2) };
-  }
   for (const f of all) {
     if (f.path.endsWith('.d.ts')) continue;
     const sf = sourceFile(f.path);
@@ -2880,12 +2867,6 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
             const owner = enclosingClassQ(n);
             const sup = owner && superOf.get(owner);
             if (sup) checkMethodCall(sup, name, [...n.arguments], n, true);
-          } else if ((name === 'createAction' || name === 'createToggleAction') && byNameAction(n, name)) {
-            // HomePane's actions: ResourceAction.actionPerformed runs controller[method].apply(controller, parameters)
-            const { controller, method, parameters } = byNameAction(n, name);
-            const q = receiverClass(controller);
-            if (q && tsClasses.has(q)) checkMethodCall(q, method, parameters, n, true, false, true);
-            else checkMethodCall(null, method, parameters, n, false, false, true);
           } else {
             const symbol = checker.getSymbolAtLocation(callee.name);
             const owners = [];
@@ -2899,7 +2880,7 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
               const recvType = checker.getTypeAtLocation(recv);
               if (recvType.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) {
                 const q = receiverClass(recv);
-                if (q) checkMethodCall(q, name, [...n.arguments], n, true, false);
+                if (q) checkMethodCall(q, name, [...n.arguments], n, true);
                 else checkMethodCall(null, name, [...n.arguments], n, false);
               } else if (name.includes('$')) {
                 // a typed receiver whose type no longer declares the name: a removed JSweet implementation (stage 2)
@@ -3213,7 +3194,6 @@ function summarize(classes, audit, resolvedSites) {
     callsMatched: audit.calls.matched,
     callsDefect: audit.calls.defect,
     callsUnverified: audit.calls.unverified,
-    callsByName: audit.calls.byName,
     defects: audit.defects.filter((d) => d.live !== false).length,
     defectsNotLive: audit.defects.filter((d) => d.live === false).length,
     unverifiedLive: audit.unverified.filter((u) => u.live !== false).length,
@@ -3431,7 +3411,7 @@ function main(argv) {
     const record = generate({ at: opt('--at'), withLines: true });
     for (const d of record.defects) console.log(`DEFECT${d.live === false ? ' (not shipped)' : ''} ${d.kind} ${d.at}${d.member ? ' ' + d.member : ''}${d.call ? ` ${d.call} (in ${d.function})` : ''}${d.via ? ` [${d.via}]` : ''}: ${d.detail}`);
     for (const d of record.diagnostics) console.log(`DIAGNOSTIC ${d}`);
-    for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call} (in ${u.function})${u.via ? ` [${u.via}]` : ''}: ${u.detail}`);
+    for (const u of record.unverified) console.log(`UNVERIFIED${u.live === false ? ' (not shipped)' : ''} ${u.at} ${u.call} (in ${u.function}): ${u.detail}`);
     console.log(JSON.stringify(record.summary));
     return record.summary.defects || checkProblems(record).length ? 1 : 0;
   }

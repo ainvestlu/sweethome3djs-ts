@@ -39,9 +39,6 @@ export function buildScene(page, { kind, args }) {
   }
 }
 
-/** The page sources each kind needs, in page order. */
-export const APPLICATION = [];
-
 /** The kind of the cases of the pieces of furniture (run by piece-cases.mjs, which imports the model corpus that imports this file: so it is defined here). */
 export const PIECE_KINDS = ['pieces'];
 
@@ -57,10 +54,10 @@ export function dumpAll(page, cases = readCases().filter((c) => !STAGED_KINDS.in
 }
 
 /** The dump of the staged cases (the light builders) of the file, in the Java program's form: one case per stage, each on a page of its own. */
-export async function dumpStagedAll(application = APPLICATION, cases = readCases().filter((c) => STAGED_KINDS.includes(c.kind))) {
+export async function dumpStagedAll(cases = readCases().filter((c) => STAGED_KINDS.includes(c.kind))) {
   const out = [];
   for (const c of cases) {
-    for (const { id, text } of await runStaged(loadScenePage(application), { id: c.id, kind: c.kind, args: c.args })) {
+    for (const { id, text } of await runStaged(loadScenePage(), { id: c.id, kind: c.kind, args: c.args })) {
       out.push(dumpCase(id, text));
     }
   }
@@ -68,10 +65,10 @@ export async function dumpStagedAll(application = APPLICATION, cases = readCases
 }
 
 /** The dump of the cases of the wall and room builders: one case per stage, each on a page of its own. */
-export async function dumpHomeAll(application = APPLICATION, cases = readCases().filter((c) => HOME_KINDS.includes(c.kind))) {
+export async function dumpHomeAll(cases = readCases().filter((c) => HOME_KINDS.includes(c.kind))) {
   const out = [];
   for (const c of cases) {
-    for (const { id, text } of await runHomeCase(loadScenePage(application), c)) {
+    for (const { id, text } of await runHomeCase(loadScenePage(), c)) {
       out.push(dumpCase(id, text));
     }
   }
@@ -79,11 +76,11 @@ export async function dumpHomeAll(application = APPLICATION, cases = readCases()
 }
 
 /** The dump of the cases of the pieces of furniture: one case per stage, each on a page of its own. */
-export async function dumpPiecesAll(application = APPLICATION, cases = readCases().filter((c) => PIECE_KINDS.includes(c.kind))) {
+export async function dumpPiecesAll(cases = readCases().filter((c) => PIECE_KINDS.includes(c.kind))) {
   const { piecePage, runPieceCase } = await import('./piece-cases.mjs');
   const out = [];
   for (const c of cases) {
-    for (const { id, text } of await runPieceCase(piecePage(application), c)) {
+    for (const { id, text } of await runPieceCase(piecePage(), c)) {
       out.push(dumpCase(id, text));
     }
   }
@@ -104,7 +101,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } else if (command === 'program' && rest.length === 1) {
     process.stdout.write(`${programOf(fs.readFileSync(rest[0], 'utf8'))}\n`);
   } else if (command === 'js' && rest.length === 0) {
-    process.stdout.write(dumpAll(loadScenePage(APPLICATION)));
+    process.stdout.write(dumpAll(loadScenePage()));
     process.stdout.write(await dumpStagedAll());
     process.stdout.write(await dumpHomeAll());
     process.stdout.write(await dumpPiecesAll());

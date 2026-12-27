@@ -1,7 +1,7 @@
 // What the 3D view answers to a pick (plan 6, Task 1, recorded before the 3D drawing moves to Three.js): over a grid of points every 20 px of
 // the canvas, in the aerial and the visitor view of the built home, `getClosestItemAt(clientX, clientY)` (what the mouse handlers call) is compared
 // with fixtures/scene-picking/<home>-<view>.json (`RENDER_UPDATE_SCENE_PICKING=1 npm run e2e -- tests/e2e/scene-picking.spec.ts` rewrites them).
-// `getClosestSelectableItemAt` is not used: it reads an undeclared `component3D` (HomeComponent3D.js:1803) and throws.
+// `getClosestSelectableItemAt` gives the same answers for a point of the canvas (item 109; tests/unit/page/HomeComponent3D.test.mjs).
 //
 // The JSON is `{ "step", "origin", "columns", "rows", "picks" }`: the points are `origin + step * (column, row)` in canvas pixels, `picks` holds one
 // array per row, left to right, and each pick is `null` (nothing is hit) or `[kind, index]`: the item's class as a plain word (wall, room, piece,

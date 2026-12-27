@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict';
 import { loadCore, pageArray } from './core.mjs';
 import { archiveOf, corpusFolders } from './model-corpus.mjs';
-import { APPLICATION } from './scene-cases.mjs';
 import { javaDefaultPreferences } from './test-preferences.mjs';
 
 export const MODEL_URL = (n) => `http://models.test/door${n}.zip`;
@@ -23,7 +22,7 @@ export const brokenModel = () => archiveOf(corpusFolders().find((folder) => fold
 
 /** A page with the builders, the model manager, the textures and the timers (`page.timers`, run by `settle`). */
 export function wallPage() {
-  return loadCore({ application: APPLICATION, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
+  return loadCore({ stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
 }
 
 /** Runs what the page scheduled: the requests, then the timers, until nothing is left; a page that keeps scheduling work fails the test. */

@@ -156,8 +156,5 @@ test('the percentage the VAT spinner shows is the BigDecimal times 100, then its
   assert.equal(spinner('0.21'), 21);
   assert.equal(spinner('0.1'), 10);
   assert.equal(new BigDecimal(String(spinner('0.07') + 0.5)).divide(hundred).toString(), '0.075');
-  // the call sites of JSViewFactory.js (the dialog is not reachable without a DOM) multiply the BigDecimal, never the number
-  const source = readFileSync(new URL('../../../sh3djs/src/JSViewFactory.js', import.meta.url), 'utf8');
-  assert.equal(source.includes('getValueAddedTaxPercentage() * 100'), false);
-  assert.equal(source.split('getValueAddedTaxPercentage().multiply(new BigDecimal("100")).doubleValue()').length, 3);
+  // the furniture dialog does it: tests/unit/page/Dialogs.test.mjs, 'the VAT of a piece'
 });

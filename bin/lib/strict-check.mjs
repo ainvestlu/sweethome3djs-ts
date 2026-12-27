@@ -1,8 +1,8 @@
 // bin/lib/strict-check.mjs: the strict list of finished core and page files (docs/TYPING.md, "The strict list").
 //
 // sh3djs/strict-files.json lists, sorted, the core and page files that a stage 3 commit finished: each must compile with no
-// `tsc --strict` error, and never leaves the list. The build itself stays non-strict (`alwaysStrict` would add "use strict" to
-// the single concatenated output): the strict pass is a separate --noEmit program per project of the table PROJECTS (core-files.mjs: its files and
+// `tsc --strict` error, and never leaves the list. The build itself compiles without the other strict checks
+// (`alwaysStrict` alone is on, since no page file is JavaScript: each script starts with "use strict"): the strict pass is a separate --noEmit program per project of the table PROJECTS (core-files.mjs: its files and
 // those of the projects it references, from sh3djs/tsconfig.<project>.json) with `types: []`, keeping only the diagnostics whose
 // file is listed and its own.
 //
@@ -14,7 +14,7 @@
 //                                                     and, for the page .ts files (sh3djs/src/**/*.ts outside core/, P1-T2): every one is in exactly one project (sh3djs/tsconfig.*.json) and none holds
 //                                                     a ban of the page: any, innerHTML, outerHTML, insertAdjacentHTML, `style=` in a string, setAttribute("style") and of an on* attribute, alert, confirm, prompt, eval, Function, a string timeout, document.write and writeln,
 //                                                     DOMParser, createContextualFragment, setHTMLUnsafe, srcdoc, a write of .style (not `this.style`, a class's own field) or .style.cssText (P6-T1);
-//                                                     and the page's dev/*.html: no style, srcdoc or on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
+//                                                     and the page's page/*.html: no style, srcdoc or on* attribute, inline script (type="application/json" apart) or javascript: URL, templates included
 //   node bin/lib/strict-check.mjs --history [<repo>]  every path of any committed version of the list is still listed (needs .git)
 // Exit 0: fine; 1: problems, one per line; 2: usage.
 import { createRequire } from 'node:module';
@@ -22,7 +22,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { PROJECTS, coreFilesOnDisk, programFiles, projectFiles, pageFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
+import { PROJECTS, coreFilesOnDisk, programFiles, projectFiles, pageFilesOnDisk, scriptFilesOnDisk, readList, LIST_PATH } from './core-files.mjs';
 import { countAny } from './count-any.mjs';
 import { referencesIn } from './java-names.mjs';
 import { BRIDGE_NAMES, bridgeNameReferences } from './bridge-names.mjs';
@@ -66,6 +66,7 @@ export function projectProblems(root) {
     }
   }
   const out = [];
+  for (const f of scriptFilesOnDisk(root)) out.push(`${f}: a JavaScript file (the sources are TypeScript only)`);
   for (const f of coreFilesOnDisk(root)) {
     if (!count.has(f)) out.push(`${f}: a core .ts file that is in no project (list it in a sh3djs/tsconfig.<project>.json: a project's files are its config's, not a folder's)`);
   }
@@ -393,15 +394,15 @@ export function historyProblems(repo, list, core) {
     .map((p) => `${LIST_PATH}: ${p} was on the list and is missing now (a file never leaves it)`);
 }
 
-/** The page's HTML files (`dev/*.html`): no inline code of any kind, templates included (P6-T1; the page's policy allows only `'self'` scripts and styles). As `path:line: <label>`. */
+/** The page's HTML files (`page/*.html`): no inline code of any kind, templates included (P6-T1; the page's policy allows only `'self'` scripts and styles). As `path:line: <label>`. */
 export function pageHtmlProblems(root) {
-  const dir = join(root, 'dev');
+  const dir = join(root, 'page');
   const out = [];
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir).filter((n) => n.endsWith('.html')).sort()) {
     const text = readFileSync(join(dir, name), 'utf8');
     const lineOf = (pos) => text.slice(0, pos).split('\n').length;
-    const add = (pos, label) => out.push(`dev/${name}:${lineOf(pos)}: ${label}`);
+    const add = (pos, label) => out.push(`page/${name}:${lineOf(pos)}: ${label}`);
     // tags and comments, in order; a script's or style's body is skipped as text
     const TAG = /<!--[\s\S]*?-->|<([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
     const ATTR = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;

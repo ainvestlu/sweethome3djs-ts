@@ -1,5 +1,5 @@
 // What the interface-inventory specs share (docs/UI-INVENTORY.md, spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the page opener, the small home
-// they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
+// they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.ts).
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS, type GuardOptions, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
@@ -150,7 +150,7 @@ export const furnitureList = {
 /** The plan pane's drawing and the 3D view's. */
 export const plan = {
   canvas: (page: Page): Locator => page.locator('#home-plan canvas'),
-  /** The drop-down list of the home's levels over the plan (`<select id="level-selector">`, dev/index.html): the page shows it once the home has two levels. */
+  /** The drop-down list of the home's levels over the plan (`<select id="level-selector">`, page/index.html): the page shows it once the home has two levels. */
   levelSelector: (page: Page): Locator => page.locator('#level-selector'),
 };
 export const view3D = { canvas: (page: Page): Locator => page.locator('#home-3D-view') };
@@ -255,7 +255,7 @@ export async function chooseMenuItem(page: Page, label: string, subMenu?: string
 }
 
 // The dialogs (JSDialog, sh3djs/src/ui/JSDialog.ts): `.dialog-container` is shown with the class `visible`, its title is the `.title` span, its buttons are the OK / Cancel buttons of the
-// `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (dev/index.html `*-dialog-template`), and the field is the first
+// `.dialog-buttons` panel. A field has no `for`/`id` link to its label: the label is a text of the template (page/index.html `*-dialog-template`), and the field is the first
 // control inside that text's own `<label>` or the `<label>` around it (a check box, a radio button), or else the first control after it in the document.
 
 /** The open dialog whose title is exactly `title`. */
@@ -561,7 +561,7 @@ export async function addMannequin(page: Page): Promise<void> {
   });
 }
 
-/** The parts of the model transformations dialog ("Modify deformation", `JSViewFactory.js`): its explanation, the model preview, the reset and view buttons and the preset shapes list. */
+/** The parts of the model transformations dialog ("Modify deformation", `ModelTransformationsDialog.ts`): its explanation, the model preview, the reset and view buttons and the preset shapes list. */
 export function modelTransformations(dialog: Dialog): { explanation: Locator; canvas: Locator; reset: Locator; presets: Locator; front: Locator; side: Locator; top: Locator } {
   return {
     explanation: dialog.locator('[data-name="label-panel"]'),
@@ -595,7 +595,7 @@ export function baseboardButtons(dialog: Dialog): { left: Locator; right: Locato
 
 // The home and program dialogs, the pickers and the confirmations (docs/UI-INVENTORY.md, "Dialogs: home and program", "Pickers", "Confirmations").
 
-/** The control of a dialog template that has the given `name` attribute (dev/index.html): for a control whose label text shares its parent with other controls ("Icon size:"). */
+/** The control of a dialog template that has the given `name` attribute (page/index.html): for a control whose label text shares its parent with other controls ("Icon size:"). */
 export function fieldByName(dialog: Dialog, name: string): Locator {
   return dialog.locator(`[name="${name}"]`);
 }
@@ -667,47 +667,26 @@ export function materialsList(dialog: Dialog): { items: Locator; selected: Locat
 /** What a native browser dialog (alert, confirm, prompt) said. */
 interface NativeDialog { readonly type: string; readonly message: string; readonly defaultValue: string }
 
-/**
- * Installs the page's one handler of native dialogs and returns the function that expects one: `expectNative(answer, act, promptText?)` runs `act` (which opens the dialog),
- * answers the dialog that comes ('accept' with `promptText` for a prompt, or 'dismiss') and returns what it said. A dialog nobody expected goes to `guards.dialogs` (the guard
- * fails the test) and is dismissed. Waits for the dialog: `act` that opens none fails.
- */
-export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog> {
-  const installed = nativeWatchers.get(page);
-  if (installed !== undefined) return installed;
-  const waiting: { want?: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } } = {};
+/** Every native dialog goes to `guards.dialogs` (the guard fails the test) and is dismissed: the page asks and tells in its own dialogs. */
+export function watchNativeDialogs(page: Page, guards: Guards): void {
+  if (watched.has(page)) return;
+  watched.add(page);
   page.on('dialog', async (dialog) => {
-    const want = waiting.want;
-    if (want === undefined) {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-      return;
-    }
-    waiting.want = undefined;
-    want.seen = { type: dialog.type(), message: dialog.message(), defaultValue: dialog.defaultValue() };
-    if (want.answer === 'accept') await dialog.accept(want.promptText);
-    else await dialog.dismiss();
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
-  const expectNative = async (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string): Promise<NativeDialog> => {
-    const want: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } = { answer, promptText };
-    waiting.want = want;
-    try {
-      await act();
-      await expect.poll(() => want.seen, 'a native browser dialog came').not.toBeUndefined();
-    } finally {
-      // a dialog that came after a failed `act` is nobody's expected one: it reaches the guard
-      waiting.want = undefined;
-    }
-    const seen = want.seen;
-    if (seen === undefined) throw new Error('no native dialog came');
-    return seen;
-  };
-  nativeWatchers.set(page, expectNative);
-  return expectNative;
 }
 
-type NativeExpecter = (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog>;
-const nativeWatchers = new WeakMap<Page, NativeExpecter>();
+const watched = new WeakSet<Page>();
+
+/** The dialog that asks for the name of the current point of view, opened with the 3D view's menu, and its text field. */
+export async function askPointOfViewName(page: Page): Promise<{ dialog: Dialog; name: Locator }> {
+  await popupMenu(page, view3D.canvas(page));
+  await chooseMenuItem(page, 'Store point of view...');
+  const dialog = dialogByTitle(page, 'Store point of view');
+  await expect(dialog).toBeVisible();
+  return { dialog, name: dialog.locator('input[name="camera-name"]') };
+}
 
 /** Clicks the button of `dialog` whose text is exactly `label` (a confirmation's "Do not save", "Delete") and waits until the dialog is hidden. */
 export async function answerDialog(dialog: Dialog, label: string): Promise<void> {
@@ -762,7 +741,7 @@ export function optionsOf(select: Locator): Locator {
   return select.locator('option');
 }
 
-// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
+// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views `*WizardPanel.ts` and `ImportedFurniturePanel.ts`): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
 // of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Cancel".
 
 /** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Cancel"). */

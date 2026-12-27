@@ -40,6 +40,8 @@ interface Home {
  */
 class BackendHomeController extends HomeController {
     private readonly backendHome: Home;
+    /** How many changes were made to the home: one made while it is being saved is not in the file. */
+    private changes: number = 0;
     private readonly backendApplication: HomeApplication;
     private readonly backendRecorder: BackendHomeRecorder;
     private readonly backendSettings: BackendSettings;
@@ -69,6 +71,9 @@ class BackendHomeController extends HomeController {
         this.computerFileRecorder = computerFileRecorder === undefined ? (): HomeRecorder => {
             throw new IllegalStateError("BackendHomeController: no recorder of computer files");
         } : computerFileRecorder;
+        this.getUndoableEditSupport().addUndoableEditListener({undoableEditHappened: (): void => {
+            this.changes++;
+        }});
     }
 
     /** The home, named after its design (the name the backend gives it is what the title, the recent homes and a download show). */
@@ -120,42 +125,100 @@ class BackendHomeController extends HomeController {
 
     /**
      * Saves the design: the home goes to the backend, and is marked saved when the backend has it. A read-only design is not saved (its action is disabled).
+     * The first save of a copy that follows its library design separates it, so it is asked about: No saves nothing.
      * @param postSaveTask what to do once the home is saved (never after a failure)
      */
     public save(postSaveTask?: () => void): void {
         if (this.backendSettings.readOnly != null) {
             return;
         }
-        const preferences = this.backendApplication.getUserPreferences();
-        const texts = BackendTexts.get(preferences.getLanguage());
+        const copy = this.backendSettings.copy;
+        if (copy != null && copy.following) {
+            const texts = this.texts();
+            this.backendDialogs.ask(texts.detachTitle, texts.detachMessage, "", texts.detachYes, texts.keepEditing, (yes: boolean): void => {
+                if (yes) {
+                    this.write(postSaveTask);
+                }
+            });
+        } else {
+            this.write(postSaveTask);
+        }
+    }
+
+    private write(postSaveTask?: () => void): void {
+        const changes = this.changes;
+        this.during(this.texts().saving, (done: BackendHomeController.Done): AbortableOperation => this.backendRecorder.writeDesign(this.backendHome,
+            Object.assign({homeSaved: (): void => done((): void => {
+                this.markSaved(changes);
+                if (postSaveTask !== undefined) {
+                    postSaveTask();
+                }
+            })}, this.failures(done))));
+    }
+
+    /** The backend has the work of this page as it was after <code>changes</code> changes: a later one is still to be saved. */
+    private markSaved(changes: number): void {
         const home = this.backendHome;
+        if (changes === this.changes) {
+            home.setModified(false);
+        }
+        home.setRecovered(false);
+        // saved, the home is the design: the file it was opened from no longer names its downloads
+        home.suggestedName = undefined;
+    }
+
+    /**
+     * Compares this copy, with its unsaved work, with the changes of its library design since the version it was made from, and offers to take them one by one (nothing for
+     * a design with no such changes).
+     */
+    public compareWithLibrary(): void {
+        const comparing = this.backendRecorder.libraryChanges();
+        if (comparing != null) {
+            this.compare(comparing);
+        }
+    }
+
+    /** Shows the changes between the two files, then saves this home with the ticked ones and loads the page again: what it shows is then what was saved. */
+    private compare(comparing: BackendHomeRecorder.Comparing): void {
+        const changes = this.changes;
+        this.during(this.texts().comparing, (done: BackendHomeController.Done): AbortableOperation => this.backendRecorder.compare(comparing, this.backendHome,
+            Object.assign({compared: (comparison: HomeComparison): void => done((): void => this.backendDialogs.showChanges(comparison, (ticks: string[]): void =>
+                this.during(this.texts().saving, (saved: BackendHomeController.Done): AbortableOperation => this.backendRecorder.writeMerged(comparing, comparison, ticks,
+                    Object.assign({homeSaved: (): void => saved((): void => {
+                        this.markSaved(changes);
+                        this.backendNavigator.reload();
+                    })}, this.failures(saved))))))}, this.failures(done))));
+    }
+
+    private texts(): BackendTexts.Texts {
+        return BackendTexts.get(this.backendApplication.getUserPreferences().getLanguage());
+    }
+
+    /** Runs an operation under a dialog that says <code>message</code> and can cancel it; <code>start</code> is given what closes that dialog and then tells the outcome. */
+    private during(message: string, start: (done: BackendHomeController.Done) => AbortableOperation): void {
         const progress = {operation: null as AbortableOperation | null};
-        const dialog = this.progressDialog(texts.saving, (): void => {
+        const dialog = FileDialogs.progress(this.backendApplication.getUserPreferences(), message, (): void => {
             if (progress.operation != null) {
                 progress.operation.abort();
             }
         });
-        const done = (tell: () => void): void => {
+        progress.operation = start((tell: () => void): void => {
             progress.operation = null;
             dialog.close();
             tell();
-        };
-        progress.operation = this.backendRecorder.writeDesign(home, {
-            homeSaved: (): void => done((): void => {
-                home.setModified(false);
-                home.setRecovered(false);
-                // saved, the home is the design: the file it was opened from no longer names its downloads
-                home.suggestedName = undefined;
-                if (postSaveTask !== undefined) {
-                    postSaveTask();
-                }
-            }),
+        });
+    }
+
+    /** What every operation of the backend tells when it does not succeed. */
+    private failures(done: BackendHomeController.Done): BackendHomeRecorder.Failures {
+        const texts = this.texts();
+        return {
             conflict: (outcome: BackendHomeRecorder.Conflict): void => done((): void => this.reportConflict(outcome)),
             sessionEnded: (): void => done((): void => this.reportSessionEnded()),
             refused: (message: string, status: number): void => done((): void => this.reportFailure(message.length > 0
                 ? BackendTexts.format(texts.saveRefused, {message}) : BackendTexts.format(texts.saveFailed, {status: String(status)}))),
             failed: (message: string): void => done((): void => this.reportFailure(message))
-        });
+        };
     }
 
     /**
@@ -165,30 +228,11 @@ class BackendHomeController extends HomeController {
         if (this.backendSettings.readOnly != null || !this.backendSettings.canCreate || this.backendSettings.urls.promote == null) {
             return;
         }
-        const preferences = this.backendApplication.getUserPreferences();
-        const texts = BackendTexts.get(preferences.getLanguage());
-        const progress = {operation: null as AbortableOperation | null};
-        const dialog = this.progressDialog(texts.saving, (): void => {
-            if (progress.operation != null) {
-                progress.operation.abort();
-            }
-        });
-        const done = (tell: () => void): void => {
-            progress.operation = null;
-            dialog.close();
-            tell();
-        };
-        progress.operation = this.backendRecorder.promote(this.backendHome, {
-            promoted: (editorUrl: string): void => done((): void => {
+        this.during(this.texts().saving, (done: BackendHomeController.Done): AbortableOperation => this.backendRecorder.promote(this.backendHome,
+            Object.assign({promoted: (editorUrl: string): void => done((): void => {
                 // The page leaves for the new design's editor: a task for after the save has no page to run in
                 this.backendNavigator.go(editorUrl);
-            }),
-            conflict: (outcome: BackendHomeRecorder.Conflict): void => done((): void => this.reportConflict(outcome)),
-            sessionEnded: (): void => done((): void => this.reportSessionEnded()),
-            refused: (message: string, status: number): void => done((): void => this.reportFailure(message.length > 0
-                ? BackendTexts.format(texts.saveRefused, {message}) : BackendTexts.format(texts.saveFailed, {status: String(status)}))),
-            failed: (message: string): void => done((): void => this.reportFailure(message))
-        });
+            })}, this.failures(done))));
     }
 
     /**
@@ -261,11 +305,7 @@ class BackendHomeController extends HomeController {
      */
     private readComputerFile(file: File): void {
         const preferences = this.backendApplication.getUserPreferences();
-        const progress = this.progressDialog(preferences.getLocalizedString("HomeController", "openMessage"), null);
-        const cancel = progress.findElement(".dialog-cancel-button");
-        if (cancel != null) {
-            cancel.style.display = "none";
-        }
+        const progress = FileDialogs.progress(preferences, preferences.getLocalizedString("HomeController", "openMessage"), null);
         const fileURL = URL.createObjectURL(file);
         setTimeout((): void => {
             this.computerFileRecorder().readHome(fileURL, {
@@ -285,15 +325,7 @@ class BackendHomeController extends HomeController {
                     URL.revokeObjectURL(fileURL);
                     progress.close();
                     console.log(error);
-                    // The file name and the error come from the file: they are shown as text
-                    const errorDialog = this.messageDialog(preferences.getLocalizedString("HomePane", "error.title"),
-                        SwingHtml.format((parameters: string[]): string => preferences.getLocalizedString("HomeController", "openError", parameters[0]), [file.name]));
-                    const body = errorDialog.findElement(".dialog-body");
-                    if (body != null) {
-                        body.appendChild(document.createElement("br"));
-                        body.appendChild(document.createTextNode(String(error)));
-                    }
-                    errorDialog.displayView();
+                    FileDialogs.showOpenError(preferences, file.name, error);
                 }
             });
         }, 100);
@@ -303,35 +335,11 @@ class BackendHomeController extends HomeController {
      * Writes the home as a .sh3d file and gives it to the browser as a download, then runs <code>then</code> (null for nothing).
      */
     private writeComputerFile(then: (() => void) | null): void {
-        const preferences = this.backendApplication.getUserPreferences();
-        const fileName = this.downloadFileName();
-        const progress = {operation: null as AbortableOperation | null};
-        const dialog = this.progressDialog(preferences.getLocalizedString("HomeController", "saveMessage"), (): void => {
-            if (progress.operation != null) {
-                progress.operation.abort();
+        FileDialogs.download(this.backendApplication.getUserPreferences(), this.computerFileRecorder, this.backendHome, this.downloadFileName(), (): void => {
+            if (then != null) {
+                then();
             }
         });
-        // A little delay so that the dialog is displayed at once
-        setTimeout((): void => {
-            progress.operation = this.computerFileRecorder().writeHome(this.backendHome, fileName, {
-                homeSaved: (home: Home, data: HomeZipData): void => {
-                    progress.operation = null;
-                    dialog.close();
-                    ComputerFiles.download(BackendHomeController.blobOf(data), fileName);
-                    if (then != null) {
-                        then();
-                    }
-                },
-                homeError: (status: unknown, error: string): void => {
-                    progress.operation = null;
-                    dialog.close();
-                    console.log(String(status) + " " + error);
-                    this.messageDialog(preferences.getLocalizedString("HomePane", "error.title"),
-                        SwingHtml.format((parameters: string[]): string => preferences.getLocalizedString("HomeController", "saveError", parameters[0],
-                            parameters[1] + "<br>" + parameters[2]), [fileName, String(status), String(error)])).displayView();
-                }
-            });
-        }, 200);
     }
 
     /**
@@ -344,26 +352,20 @@ class BackendHomeController extends HomeController {
         this.pageView().dispose();
     }
 
-    /** The file a recorder wrote, as a blob (the recorder of computer files writes a blob; the other data types are kept for a recorder set up otherwise). */
-    private static blobOf(data: HomeZipData): Blob {
-        if (data instanceof Blob) {
-            return data;
-        }
-        return new Blob([typeof data === "string" || data instanceof ArrayBuffer || data instanceof Uint8Array ? data : new Uint8Array(data)]);
-    }
-
     private pageView(): BackendHomeController.PageView {
         const view: unknown = this.getView();
         return view as BackendHomeController.PageView;
     }
 
     /**
-     * Tells that a save found the design taken or changed, with the ways out that keep the unsaved work (the home stays modified): save as a new design, when the user
+     * Tells that a save found the design taken or changed, with the ways out that keep the unsaved work (the home stays modified): take the changes of the newer file, save as a new design, when the user
      * may make one, save to the computer, or keep editing.
      */
     private reportConflict(outcome: BackendHomeRecorder.Conflict): void {
         const settings = this.backendSettings;
+        const current = outcome.current;
         this.backendDialogs.showConflict(outcome, {
+            compare: outcome.error === "stale" && current != null ? (): void => this.compare(this.backendRecorder.storedChanges(current)) : null,
             saveAsNew: settings.readOnly == null && settings.canCreate && settings.urls.promote != null ? (): void => this.saveAs() : null,
             saveToComputer: (): void => this.saveToComputer()
         });
@@ -378,33 +380,7 @@ class BackendHomeController extends HomeController {
     }
 
     private reportFailure(message: string): void {
-        const texts = BackendTexts.get(this.backendApplication.getUserPreferences().getLanguage());
-        this.messageDialog(texts.saveFailedTitle, message).displayView();
-    }
-
-    /** A dialog whose body is a message (shown as a label, never as markup), with the Close button of a message dialog only. */
-    private messageDialog(title: string, message: string): JSDialog {
-        const dialog = new JSDialog(this.backendApplication.getUserPreferences(), title, null, {size: "small"});
-        dialog.setMessage(message);
-        return dialog;
-    }
-
-    /** A displayed dialog that says what is being done, with a cancel button that runs <code>cancelled</code> (none when null). */
-    private progressDialog(message: string, cancelled: (() => void) | null): JSDialog {
-        const preferences = this.backendApplication.getUserPreferences();
-        const dialog = new JSDialog(preferences, preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), null,
-            {size: "small", disposer: (): void => {
-                if (cancelled != null) {
-                    cancelled();
-                }
-            }});
-        dialog.setMessage(message);
-        const cancel = dialog.findElement(".dialog-cancel-button");
-        if (cancel != null) {
-            cancel.textContent = ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
-        }
-        dialog.displayView();
-        return dialog;
+        FileDialogs.message(this.backendApplication.getUserPreferences(), this.texts().saveFailedTitle, message).displayView();
     }
 }
 
@@ -412,7 +388,12 @@ namespace BackendHomeController {
     /** Leaves the page for a URL (<code>window.location.assign</code> in the page, a double in the tests). */
     export interface Navigator {
         go(url: string): void;
+        /** Loads the page again (<code>window.location.reload</code>). */
+        reload(): void;
     }
+
+    /** Ends the display of an operation, then runs what tells its outcome. */
+    export type Done = (tell: () => void) => void;
 
     /** What the page's home view does that <code>HomeView</code> does not say: the save question is asked with a callback, and the view is disposed. */
     export interface PageView {

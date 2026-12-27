@@ -223,21 +223,6 @@ test('getURL gives the script folder before a relative URL, an absolute one as i
   assert.throws(() => action.getURL('Visible'), (error) => error.name === 'TypeError');
 });
 
-test('actionPerformed calls the method of the controller named by controllerMethod, on the controller, with the parameters, and gives its result (JS:192-198)', () => {
-  const calls = [];
-  const controller = { open(...args) { calls.push([this === controller, args]); return 'done'; }, close() { calls.push(['close', arguments.length]); } };
-  const preferences = preferencesOf(SAVE);
-  assert.equal(new ResourceAction(preferences, 'HomePane', 'SAVE', true, controller, 'open', [1, 'two']).actionPerformed({ type: 'click' }), 'done');
-  new ResourceAction(preferences, 'HomePane', 'SAVE', true, controller, 'close').actionPerformed();
-  assert.deepEqual(calls, [[true, [1, 'two']], ['close', 0]]);
-});
-
-test('actionPerformed with no controller or no method throws an UnsupportedOperationError (RA:184-186), and a controller without that method a TypeError (JS:194)', () => {
-  const preferences = preferencesOf(SAVE);
-  const unsupported = (error) => javaClassOf(error) === 'java.lang.UnsupportedOperationException';
-  assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE').actionPerformed(), unsupported);
-  assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE', true, {}, undefined).actionPerformed(), unsupported);
-  assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE', true, undefined, 'open').actionPerformed({ type: 'click' }), unsupported);
-  assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE', true, { open: 1 }, 'open').actionPerformed(), (error) => error.name === 'TypeError');
-  assert.throws(() => new ResourceAction(preferences, 'HomePane', 'SAVE', true, {}, 'open').actionPerformed(), (error) => error.name === 'TypeError');
+test('actionPerformed is a subclass\'s: an action of its own throws an UnsupportedOperationError (RA:184-186)', () => {
+  assert.throws(() => new ResourceAction(preferencesOf(SAVE), 'HomePane', 'SAVE', true).actionPerformed({ type: 'click' }), (error) => javaClassOf(error) === 'java.lang.UnsupportedOperationException');
 });

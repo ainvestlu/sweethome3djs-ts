@@ -346,7 +346,8 @@ Two more defects, **fixed**, found while reviewing Task 7d: `Arrays.equals` conv
 
 Calls checked: `new X(...)`, `super(...)` (the base class's constructor), `x.m(...)`, `x['m'](...)`, `super.m(...)`,
 `X.call(this, ...)` (a JS subclass running a core constructor) and `X.prototype.m.call(this, ...)`, of a core constructor or of a
-method whose Java name is in wave 1; on a receiver of a union type, in each class of the union (all must take it). **Actions**:
+method whose Java name is in wave 1; on a receiver of a union type, in each class of the union (all must take it). **Actions**
+(until 2026-12-27: the home pane is typed since plan 7 and its actions call their controller, so this check and the count are gone):
 the menu and toolbar actions run a controller method named by a string (`ResourceAction.actionPerformed` calls
 `this.controller[this.controllerMethod].apply(this.controller, this.parameters)`, `ResourceAction.js`); they are made by
 `HomePane.createAction(type, preferences, controller, "method", parameters...)` and

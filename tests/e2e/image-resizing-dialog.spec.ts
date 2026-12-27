@@ -1,6 +1,6 @@
 // The question the wizards ask about a big image (JSImageResizingDialog; the page-code wave, plan 6, Task 9): a message, three buttons, and the answer reaches the one callback
 // that matches. No inventory spec reaches it (it shows only for an image over 10 million pixels, which the wizards' specs do not use), so it is built here as the wizards build it
-// (JSViewFactory.js, createBackgroundImageWizardStepsView), with the same keys of the localization.
+// (sh3djs/src/ui/WizardImage.ts), with the same keys of the localization.
 import { test, expect, type Page } from '@playwright/test';
 import type { Guards } from './support/guards';
 import { dialogBody, dialogByTitle, expectNothingOpen, openUi } from './support/ui';

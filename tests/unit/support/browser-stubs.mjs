@@ -26,7 +26,7 @@
 //   'navigator'     tests/unit/page/OperatingSystem.test.mjs: `navigator.platform` and `navigator.userAgent`, which OperatingSystem reads; a test sets them
 //                   on the page's navigator. The browser has both always, as strings (HTML Standard, NavigatorID)
 //   'document'      tests/unit/page/URLContent.test.mjs and ZIPTools.test.mjs: `document.getElementsByTagName("script")` (the one call URLContent.getURL and
-//                   ZIPTools.getScriptFolder make) answering the scripts of dev/index.html under SCRIPTS_ORIGIN, each with its `src` as the browser gives it (an
+//                   ZIPTools.getScriptFolder make) answering the scripts of page/index.html under SCRIPTS_ORIGIN, each with its `src` as the browser gives it (an
 //                   absolute URL, "" for a script without a src); `documentMode` is absent, as in every browser but Internet Explorer. tests/unit/page/CoreTools.test.mjs:
 //                   `document.fonts`, the FontFaceSet CoreTools.loadAvailableFontNames asks: `check(font)` answers true for any
 //                   font, as Chromium does (even for a family that cannot exist: measured by the fidelity case), `fonts.checked` records every font it was asked, `ready` is a resolved
@@ -1497,7 +1497,7 @@ const STUBS = {
     context.navigator = { platform: 'Linux x86_64', userAgent: USER_AGENT };
   },
   document(context) {
-    const scripts = scriptSources(fs.readFileSync(path.join(SH3DJS, '..', 'dev', 'index.html'), 'utf8'), SCRIPTS_ORIGIN);
+    const scripts = scriptSources(fs.readFileSync(path.join(SH3DJS, '..', 'page', 'index.html'), 'utf8'), SCRIPTS_ORIGIN);
     // Chromium 1243's FontFaceSet answers true for any family, one that cannot exist included (CSS Font Loading: no font of the list needs loading; the fidelity case measures it)
     const fonts = {
       checked: [],

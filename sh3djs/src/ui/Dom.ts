@@ -52,6 +52,25 @@ namespace Dom {
         return created;
     }
 
+    /**
+     * Returns the element of the page whose id is <code>id</code>, which the page must have.
+     */
+    export function byId(id: string): HTMLElement {
+        const found = document.getElementById(id);
+        if (found == null) {
+            throw new IllegalStateError("No element " + id + " in the page");
+        }
+        return found;
+    }
+
+    /** Returns the element around <code>element</code>, which must be in one. */
+    export function parentOf(element: Element): HTMLElement {
+        if (element.parentElement == null) {
+            throw new IllegalStateError("Element without a parent");
+        }
+        return element.parentElement;
+    }
+
     /** Removes every child of <code>element</code>. */
     export function clear(element: Element): void {
         element.textContent = "";

@@ -57,6 +57,42 @@ namespace BackendTexts {
         keepEditing: string;
         /** The banner of a newer stored file found by a renewal of the lock. */
         newerFile: string;
+        /** The same when it is a version the library published: <code>{version}</code>. */
+        newerVersion: string;
+        /** The question before the first save of a copy that follows its library design. */
+        detachTitle: string;
+        detachMessage: string;
+        detachYes: string;
+        /** The banner of a copy whose library published newer versions: <code>{version}</code> is the one it was made from. */
+        libraryChanged: string;
+        /** The button that compares the design with a newer version of it. */
+        compare: string;
+        comparing: string;
+        compareFailed: string;
+        /** The dialog of the changes that may be taken. */
+        changesTitle: string;
+        changesMessage: string;
+        noChanges: string;
+        saveChanges: string;
+        added: string;
+        changed: string;
+        deleted: string;
+        /** What a change's line adds: the project changed it too, <code>{name}</code> needs it, <code>{count}</code> objects of the project go with it, the level <code>{name}</code> comes back. */
+        alsoMine: string;
+        neededBy: string;
+        losing: string;
+        bringsLevel: string;
+        noName: string;
+        kindEnvironment: string;
+        kindCompass: string;
+        kindLevel: string;
+        kindFurniture: string;
+        kindWall: string;
+        kindRoom: string;
+        kindPolyline: string;
+        kindDimensionLine: string;
+        kindLabel: string;
+        kindCamera: string;
         /** The dialog of a save that failed: the host's <code>{message}</code> when it refused, the HTTP <code>{status}</code>, a file of the design that could not be sent (<code>{name}</code>). */
         saveFailedTitle: string;
         saveRefused: string;
@@ -99,6 +135,36 @@ namespace BackendTexts {
             saveToComputer: "Save to computer",
             keepEditing: "Keep editing",
             newerFile: "A newer version of this design has been saved. Saving now would be refused.",
+            newerVersion: "The library has published version {version}. Saving now would be refused.",
+            detachTitle: "Separate from the library?",
+            detachMessage: "Saving separates this copy from the library: it will no longer receive its new versions automatically.",
+            detachYes: "Save and separate",
+            libraryChanged: "The library has changed since version {version}, the one this copy was made from.",
+            compare: "Compare and take changes",
+            comparing: "Comparing…",
+            compareFailed: "The two versions could not be compared.",
+            changesTitle: "Changes of the newer version",
+            changesMessage: "The ticked changes are taken whole; everything else stays as it is in this page. Your unsaved work is saved with them.",
+            noChanges: "This page already has every change of the newer version.",
+            saveChanges: "Save with the ticked changes",
+            added: "Added",
+            changed: "Changed",
+            deleted: "Deleted",
+            alsoMine: "Also changed here: taking it replaces what this page has",
+            neededBy: "Needed by {name}",
+            losing: "Objects of this page that go with it: {count}",
+            bringsLevel: "Brings back the level {name}",
+            noName: "no name",
+            kindEnvironment: "Environment (ground, sky, light)",
+            kindCompass: "Compass",
+            kindLevel: "Levels",
+            kindFurniture: "Furniture",
+            kindWall: "Walls",
+            kindRoom: "Rooms",
+            kindPolyline: "Polylines",
+            kindDimensionLine: "Dimensions",
+            kindLabel: "Texts",
+            kindCamera: "Points of view",
             saveFailedTitle: "The design was not saved",
             saveRefused: "The server refused the design: {message}",
             saveFailed: "The server could not save the design (error {status}). Your changes are kept in this page: try again.",
@@ -133,6 +199,36 @@ namespace BackendTexts {
             saveToComputer: "Enregistrer sur l’ordinateur",
             keepEditing: "Continuer à modifier",
             newerFile: "Une version plus récente de ce projet a été enregistrée. Un enregistrement serait refusé.",
+            newerVersion: "La bibliothèque a publié la version {version}. Un enregistrement serait refusé.",
+            detachTitle: "Séparer de la bibliothèque\u00a0?",
+            detachMessage: "Enregistrer sépare cette copie de la bibliothèque\u00a0: elle ne recevra plus ses nouvelles versions automatiquement.",
+            detachYes: "Enregistrer et séparer",
+            libraryChanged: "La bibliothèque a changé depuis la version {version}, celle dont vient cette copie.",
+            compare: "Comparer et reprendre des changements",
+            comparing: "Comparaison…",
+            compareFailed: "Les deux versions n’ont pas pu être comparées.",
+            changesTitle: "Changements de la version plus récente",
+            changesMessage: "Les changements cochés sont repris en entier\u00a0; tout le reste demeure tel qu’il est dans cette page. Votre travail non enregistré est enregistré avec eux.",
+            noChanges: "Cette page a déjà tous les changements de la version plus récente.",
+            saveChanges: "Enregistrer avec les changements cochés",
+            added: "Ajouté",
+            changed: "Modifié",
+            deleted: "Supprimé",
+            alsoMine: "Modifié ici aussi\u00a0: le reprendre remplace ce qu’a cette page",
+            neededBy: "Nécessaire à {name}",
+            losing: "Objets de cette page qui partent avec lui\u00a0: {count}",
+            bringsLevel: "Rétablit le niveau {name}",
+            noName: "sans nom",
+            kindEnvironment: "Environnement (sol, ciel, lumière)",
+            kindCompass: "Boussole",
+            kindLevel: "Niveaux",
+            kindFurniture: "Mobilier",
+            kindWall: "Murs",
+            kindRoom: "Pièces",
+            kindPolyline: "Polylignes",
+            kindDimensionLine: "Cotes",
+            kindLabel: "Textes",
+            kindCamera: "Points de vue",
             saveFailedTitle: "Le projet n’a pas été enregistré",
             saveRefused: "Le serveur a refusé le projet\u00a0: {message}",
             saveFailed: "Le serveur n’a pas pu enregistrer le projet (erreur {status}). Vos modifications restent dans cette page\u00a0: réessayez.",
@@ -167,6 +263,36 @@ namespace BackendTexts {
             saveToComputer: "Guardar en el ordenador",
             keepEditing: "Seguir editando",
             newerFile: "Se ha guardado una versión más reciente de este diseño. Guardar ahora sería rechazado.",
+            newerVersion: "La biblioteca publicó la versión {version}. Guardar ahora sería rechazado.",
+            detachTitle: "¿Separar de la biblioteca?",
+            detachMessage: "Guardar separa esta copia de la biblioteca: ya no recibirá sus nuevas versiones automáticamente.",
+            detachYes: "Guardar y separar",
+            libraryChanged: "La biblioteca cambió desde la versión {version}, la que dio origen a esta copia.",
+            compare: "Comparar y traer cambios",
+            comparing: "Comparando…",
+            compareFailed: "No se pudieron comparar las dos versiones.",
+            changesTitle: "Cambios de la versión más reciente",
+            changesMessage: "Los cambios marcados se traen enteros; todo lo demás queda como está en esta página. Tu trabajo sin guardar se guarda con ellos.",
+            noChanges: "Esta página ya tiene todos los cambios de la versión más reciente.",
+            saveChanges: "Guardar con los cambios marcados",
+            added: "Añadido",
+            changed: "Cambiado",
+            deleted: "Eliminado",
+            alsoMine: "También cambiado aquí: traerlo sustituye lo que tiene esta página",
+            neededBy: "Lo necesita {name}",
+            losing: "Objetos de esta página que se van con él: {count}",
+            bringsLevel: "Recupera el nivel {name}",
+            noName: "sin nombre",
+            kindEnvironment: "Entorno (suelo, cielo, luz)",
+            kindCompass: "Brújula",
+            kindLevel: "Niveles",
+            kindFurniture: "Muebles",
+            kindWall: "Paredes",
+            kindRoom: "Habitaciones",
+            kindPolyline: "Polilíneas",
+            kindDimensionLine: "Cotas",
+            kindLabel: "Textos",
+            kindCamera: "Puntos de vista",
             saveFailedTitle: "El diseño no se guardó",
             saveRefused: "El servidor rechazó el diseño: {message}",
             saveFailed: "El servidor no pudo guardar el diseño (error {status}). Sus cambios se conservan en esta página: inténtelo de nuevo.",
@@ -201,6 +327,36 @@ namespace BackendTexts {
             saveToComputer: "Auf dem Computer speichern",
             keepEditing: "Weiter bearbeiten",
             newerFile: "Eine neuere Version dieses Entwurfs wurde gespeichert. Ein Speichern würde abgelehnt.",
+            newerVersion: "Die Bibliothek hat Version {version} veröffentlicht. Ein Speichern würde abgelehnt.",
+            detachTitle: "Von der Bibliothek trennen?",
+            detachMessage: "Speichern trennt diese Kopie von der Bibliothek: Sie erhält deren neue Versionen nicht mehr automatisch.",
+            detachYes: "Speichern und trennen",
+            libraryChanged: "Die Bibliothek hat sich seit Version {version} geändert, aus der diese Kopie stammt.",
+            compare: "Vergleichen und Änderungen übernehmen",
+            comparing: "Vergleich läuft…",
+            compareFailed: "Die beiden Versionen konnten nicht verglichen werden.",
+            changesTitle: "Änderungen der neueren Version",
+            changesMessage: "Die angekreuzten Änderungen werden ganz übernommen; alles andere bleibt, wie es auf dieser Seite ist. Ihre ungespeicherte Arbeit wird mit ihnen gespeichert.",
+            noChanges: "Diese Seite hat bereits alle Änderungen der neueren Version.",
+            saveChanges: "Mit den angekreuzten Änderungen speichern",
+            added: "Hinzugefügt",
+            changed: "Geändert",
+            deleted: "Gelöscht",
+            alsoMine: "Auch hier geändert: Übernehmen ersetzt, was diese Seite hat",
+            neededBy: "Benötigt von {name}",
+            losing: "Objekte dieser Seite, die damit wegfallen: {count}",
+            bringsLevel: "Stellt die Ebene {name} wieder her",
+            noName: "ohne Namen",
+            kindEnvironment: "Umgebung (Boden, Himmel, Licht)",
+            kindCompass: "Kompass",
+            kindLevel: "Ebenen",
+            kindFurniture: "Möbel",
+            kindWall: "Wände",
+            kindRoom: "Räume",
+            kindPolyline: "Polylinien",
+            kindDimensionLine: "Maße",
+            kindLabel: "Texte",
+            kindCamera: "Ansichtspunkte",
             saveFailedTitle: "Der Entwurf wurde nicht gespeichert",
             saveRefused: "Der Server hat den Entwurf abgelehnt: {message}",
             saveFailed: "Der Server konnte den Entwurf nicht speichern (Fehler {status}). Ihre Änderungen bleiben auf dieser Seite: versuchen Sie es erneut.",

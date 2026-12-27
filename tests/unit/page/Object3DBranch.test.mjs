@@ -5,9 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION } from '../support/scene-cases.mjs';
 
-const page = loadScenePage(APPLICATION);
+const page = loadScenePage();
 
 /** The area of a polygon with a square hole of `hole` sides in its middle, as an Area. */
 function squareWithHole(x, y, side, hole) {
