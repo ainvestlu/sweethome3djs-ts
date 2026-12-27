@@ -39,6 +39,11 @@ test('each tab shows its own pieces with its own search, and the list fills the 
   const gardenCount = await shown(page).count();
   expect(gardenCount).toBeGreaterThan(0);
   const search = page.locator('#furniture-search-field');
+  const lines = await shown(page).first().locator('.furniture-label').evaluate((label) => {
+    label.textContent = 'a very long name of a piece that would cover its own picture';
+    return label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight);
+  });
+  expect(lines, 'a long name keeps to two lines').toBeLessThan(2.5);
   await search.fill('zzzz');
   await expect(shown(page)).toHaveCount(0);
   await rest.click();

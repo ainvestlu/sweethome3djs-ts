@@ -92,6 +92,15 @@ the link and nothing else outside the run directory, with its foreign-host and c
 (`tests/e2e/fixtures/vegetation/`). A deployment of the editor serves `assets/polyhaven/` under the page's folder and lists its catalogue in the page's
 configuration, as the dev page does.
 
+**What a host may set.** A host that serves the page writes the JSON of its `editor-config` block (`EditorBootstrap.configurationOf`, `BackendSettings.read`; a wrong value
+stops the page, naming it). All of these are optional:
+
+- `language`: the language the editor starts in (`es`, `pt_BR`), before the browser's; a person's own choice in the preferences comes first.
+- `furnitureCatalogs`, `textureCatalogs`: lists of catalogue addresses, relative to the page's base, loaded after the editor's own.
+- `backend.exit`: `{"url": …, "label": …}`, a button before the tool bar that leads back to the host.
+- `backend.catalogTabs`: 2 to 6 of `{"label": …, "prefix": …}`, tabs over the furniture catalogue. A piece belongs to the first tab whose `prefix` starts its id; exactly
+  one tab has the prefix `null` and takes the rest. Each tab keeps its own search and category; an empty one cannot be chosen.
+
 **Refreshing the folder** from the output of the converter (a tool that is not part of this repository; its output is a `catalogue/` folder with
 `PolyHavenCatalog.json`, `models/` and `icons/`). The path is a parameter, never written into a tracked file:
 
