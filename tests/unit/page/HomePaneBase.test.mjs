@@ -40,7 +40,13 @@ const CORRECTED = {
   'the dialogs': (given) => {
     const unasked = given.lastIndexOf('div class="dialog-container buttons-2 visible" {display: block}', given.indexOf('false'));
     const plain = given.map((line) => line.replace(/ value="[01]"/, '').replace('deleteCameras([undefined])', 'deleteCameras([Camera Garden])'));
-    return [...plain.slice(0, unasked), 'no dialog', ...plain.slice(given.indexOf('false'))];
+    // the body of a message says it is one, so its text can be selected
+    let message = false;
+    const said = plain.map((line) => {
+      message = line.startsWith('div class="dialog-container') ? line.startsWith('div class="dialog-container small ') : message;
+      return message ? line.replace('class="dialog-body"', 'class="dialog-body dialog-message"') : line;
+    });
+    return [...said.slice(0, unasked), 'no dialog', ...said.slice(given.indexOf('false'))];
   },
   // the type says which answer it is; `true` was read as this one
   'what the pane answers alone': (given) => given.map((line) => (line === 'confirmOpenDamagedHome true' ? 'confirmOpenDamagedHome 1' : line)),

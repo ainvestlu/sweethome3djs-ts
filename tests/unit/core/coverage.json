@@ -100,16 +100,16 @@
   },
   "sh3djs/src/BackendSettings.ts": {
     "lines": {
-      "covered": 266,
-      "total": 266
+      "covered": 296,
+      "total": 296
     },
     "branches": {
-      "covered": 111,
-      "total": 111
+      "covered": 127,
+      "total": 127
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {
@@ -166,16 +166,16 @@
   },
   "sh3djs/src/ComputerFiles.ts": {
     "lines": {
-      "covered": 376,
-      "total": 376
+      "covered": 388,
+      "total": 388
     },
     "branches": {
-      "covered": 119,
-      "total": 120
+      "covered": 124,
+      "total": 125
     },
     "functions": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "setAside": {
       "branches": {
@@ -9637,16 +9637,16 @@
   },
   "sh3djs/src/ui/CatalogListModel.ts": {
     "lines": {
-      "covered": 222,
-      "total": 222
+      "covered": 255,
+      "total": 255
     },
     "branches": {
-      "covered": 61,
-      "total": 61
+      "covered": 79,
+      "total": 79
     },
     "functions": {
-      "covered": 13,
-      "total": 13
+      "covered": 15,
+      "total": 15
     },
     "setAside": {
       "branches": {
@@ -9938,8 +9938,8 @@
       "total": 128
     },
     "branches": {
-      "covered": 42,
-      "total": 42
+      "covered": 43,
+      "total": 43
     },
     "functions": {
       "covered": 5,
@@ -9967,8 +9967,8 @@
   },
   "sh3djs/src/ui/FileDialogs.ts": {
     "lines": {
-      "covered": 120,
-      "total": 120
+      "covered": 121,
+      "total": 121
     },
     "branches": {
       "covered": 30,
@@ -10033,16 +10033,16 @@
   },
   "sh3djs/src/ui/FurnitureCatalogListPanel.ts": {
     "lines": {
-      "covered": 517,
-      "total": 517
+      "covered": 611,
+      "total": 613
     },
     "branches": {
-      "covered": 110,
-      "total": 110
+      "covered": 139,
+      "total": 139
     },
     "functions": {
-      "covered": 26,
-      "total": 26
+      "covered": 30,
+      "total": 30
     },
     "setAside": {
       "branches": {
@@ -10363,12 +10363,12 @@
   },
   "sh3djs/src/ui/HomeDialogs.ts": {
     "lines": {
-      "covered": 149,
-      "total": 149
+      "covered": 152,
+      "total": 152
     },
     "branches": {
-      "covered": 36,
-      "total": 38
+      "covered": 37,
+      "total": 39
     },
     "functions": {
       "covered": 14,
@@ -10957,16 +10957,16 @@
   },
   "sh3djs/src/ui/JSDialog.ts": {
     "lines": {
-      "covered": 283,
-      "total": 283
+      "covered": 302,
+      "total": 302
     },
     "branches": {
-      "covered": 61,
-      "total": 61
+      "covered": 63,
+      "total": 64
     },
     "functions": {
-      "covered": 17,
-      "total": 17
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -11188,12 +11188,12 @@
   },
   "sh3djs/src/ui/JSViewFactory.ts": {
     "lines": {
-      "covered": 165,
-      "total": 165
+      "covered": 172,
+      "total": 172
     },
     "branches": {
-      "covered": 39,
-      "total": 39
+      "covered": 40,
+      "total": 40
     },
     "functions": {
       "covered": 31,
@@ -12145,12 +12145,12 @@
   },
   "sh3djs/src/ui/SweetHome3DJSApplication.ts": {
     "lines": {
-      "covered": 420,
-      "total": 420
+      "covered": 423,
+      "total": 423
     },
     "branches": {
-      "covered": 113,
-      "total": 113
+      "covered": 119,
+      "total": 119
     },
     "functions": {
       "covered": 39,
@@ -12182,8 +12182,8 @@
       "total": 311
     },
     "branches": {
-      "covered": 108,
-      "total": 108
+      "covered": 107,
+      "total": 107
     },
     "functions": {
       "covered": 14,

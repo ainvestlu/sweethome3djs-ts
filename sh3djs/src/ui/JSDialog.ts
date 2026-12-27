@@ -169,6 +169,24 @@ class JSDialog extends JSComponent {
     }
 
     /**
+     * Adds a button that copies the message of this dialog, as it is when the button is pressed, whatever the browser lets the user select.
+     */
+    public addCopyButton(): void {
+        const button = Dom.element("button", { className: "dialog-copy-button" }, [this.getLocalizedLabelText("HomePane", "COPY.Name")]);
+        this.registerEventListener(button, "click", (): void => {
+            const body = this.findElement(".dialog-body");
+            const text = Dom.element("textarea", { className: "dialog-copied-text" });
+            text.value = body == null ? "" : body.innerText;
+            this.getHTMLElement().appendChild(text);
+            text.select();
+            document.execCommand("copy");
+            text.remove();
+            button.focus();
+        });
+        this.buttonsPanel.insertBefore(button, this.buttonsPanel.firstChild);
+    }
+
+    /**
      * Returns the input that corresponds to the given name within this dialog.
      */
     public getInput(name: string): HTMLElement | null {

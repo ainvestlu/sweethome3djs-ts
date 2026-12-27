@@ -393,3 +393,20 @@ test('a content attribute the element does not have is no content, and nothing i
   const handler = new page.ComputerFileRecorder({}, PREFIX).getHomeXMLHandler();
   assert.equal(handler.parseContent('pieceOfFurniture', new Map(), 'icon'), null);
 });
+
+test('a home file may refer to what the backend stores by its content, and to nothing else of the backend', () => {
+  const { page } = newPage(false);
+  const stored = 'https://editor.test/render/recursos/';
+  const handler = new page.ComputerFileRecorder({}, PREFIX, stored).getHomeXMLHandler();
+  const parse = (url) => handler.parseContent('texture', new Map([['image', url]]), 'image');
+  const name = `${'a1'.repeat(32)}.jpg`;
+  assert.equal(parse(stored + name).getURL(), stored + name);
+  assert.equal(parse(`jar:${stored}${name}!/a/model.obj`).getJAREntryName(), 'a/model.obj');
+  assert.equal(parse(`https://editor.test/render-editor/../render/recursos/${name}`).getURL(), `https://editor.test/render-editor/../render/recursos/${name}`);
+  for (const url of [stored, `${stored}nota.jpg`, `${stored}${name}/../../salir`, `${stored}${name}?x=1`, `${stored}${name}#x`, `${stored}../disenos/${name}`,
+    `https://other.test/render/recursos/${name}`, `${stored}..%2f${name}`]) {
+    assert.throws(() => parse(url), /outside itself/, url);
+  }
+  const without = new page.ComputerFileRecorder({}, PREFIX).getHomeXMLHandler();
+  assert.throws(() => without.parseContent('texture', new Map([['image', stored + name]]), 'image'), /outside itself/);
+});

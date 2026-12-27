@@ -81,6 +81,22 @@ input {
   -webkit-user-select: text;
   -moz-user-select: text;
   user-select: text;
+  cursor: text;
+}
+
+/* A long address in a message stays inside its dialog */
+.dialog-body.dialog-message {
+  overflow-wrap: anywhere;
+}
+
+/* What the copy button copies from: in the page, never seen */
+.dialog-copied-text {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
 }
 
 input, textarea, keygen, select, button {

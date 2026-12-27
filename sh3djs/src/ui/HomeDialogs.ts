@@ -51,6 +51,9 @@ class HomeDialogs {
     public showMessage(message: string, error: boolean): void {
         const dialog = new JSDialog(this.preferences, this.text(error ? "error.title" : "message.title"), null, { size: "small" });
         dialog.setMessage(message);
+        if (error) {
+            dialog.addCopyButton();
+        }
         dialog.displayView();
     }
 

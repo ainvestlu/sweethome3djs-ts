@@ -39,6 +39,7 @@ class FakeDialog {
     page.dialogs.push(this);
   }
   setMessage(message) { this.message = message; }
+  addCopyButton() { this.copyButton = true; }
   findElement(selector) { return this.buttons[selector] ?? null; }
   displayView() { this.displayed = true; }
   close() { this.closed = true; }

@@ -315,14 +315,18 @@ namespace ComputerFiles {
 /**
  * The reader of a home file from the user's computer: a content of the home may be an entry of the file, or a file of the page's own
  * catalogue resources (<code>allowedUrlPrefix</code>, which the fixture homes saved by older versions of this page refer to), and nothing else.
+ * A file may also name what the backend stores by its content (<code>storedResources</code>, the address of those resources, followed by the name a sha256 gives one):
+ * such a file never changes and reading it does nothing else.
  * Any other URL (the page's PHP scripts, another site, a <code>../</code> out of the catalogue) is refused when the home is read, before anything is fetched.
  */
 class ComputerFileHomeXMLHandler extends HomeXMLHandler {
     private readonly allowedUrlPrefix: string;
+    private readonly storedResources: string | null;
 
-    public constructor(allowedUrlPrefix: string) {
+    public constructor(allowedUrlPrefix: string, storedResources: string | null) {
         super();
         this.allowedUrlPrefix = allowedUrlPrefix;
+        this.storedResources = storedResources;
     }
 
     protected parseContent(elementName: string | null, attributes: Map<string, string>, attributeName: string): Content | null {
@@ -355,7 +359,12 @@ class ComputerFileHomeXMLHandler extends HomeXMLHandler {
         const protocolAllowed = resolved.protocol === "http:" || resolved.protocol === "https:";
         const path = resolved.pathname;
         const plainPath = fetched.indexOf("\\") < 0 && !/%(2f|5c|25|3b)|;/i.test(path);
-        return protocolAllowed && plainPath && resolved.href.indexOf(this.allowedUrlPrefix) === 0;
+        return protocolAllowed && plainPath && (resolved.href.indexOf(this.allowedUrlPrefix) === 0 || this.isStoredResource(resolved.href));
+    }
+
+    private isStoredResource(href: string): boolean {
+        return this.storedResources != null && href.indexOf(this.storedResources) === 0
+            && BackendHomeRecorder.STORED_NAME.test(href.substring(this.storedResources.length));
     }
 }
 
@@ -364,13 +373,16 @@ class ComputerFileHomeXMLHandler extends HomeXMLHandler {
  */
 class ComputerFileRecorder extends HomeRecorder {
     private readonly allowedUrlPrefix: string;
+    private readonly storedResources: string | null;
 
-    public constructor(configuration: HomeRecorderConfiguration, allowedUrlPrefix: string) {
+    /** @param storedResources the address, with its last slash, of the resources the backend stores by their content, if the page has a backend */
+    public constructor(configuration: HomeRecorderConfiguration, allowedUrlPrefix: string, storedResources: string | null = null) {
         super(configuration);
         this.allowedUrlPrefix = allowedUrlPrefix;
+        this.storedResources = storedResources;
     }
 
     protected getHomeXMLHandler(): HomeXMLHandler {
-        return new ComputerFileHomeXMLHandler(this.allowedUrlPrefix);
+        return new ComputerFileHomeXMLHandler(this.allowedUrlPrefix, this.storedResources);
     }
 }

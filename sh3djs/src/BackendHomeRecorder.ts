@@ -912,14 +912,14 @@ namespace BackendHomeRecorder {
     /**
      * The reader of a design's file: a content may be a stored resource (<code>resources/&lt;sha256&gt;.&lt;ext&gt;</code>, or
      * <code>jar:resources/&lt;sha256&gt;.&lt;ext&gt;!/&lt;entry&gt;</code>, read from the resource base), an entry of the file (any other relative name, as Java's) or,
-     * for a home saved before the backend, a file of the page's own catalogue; any other absolute URL is refused, naming it (carry item 111).
+     * for a home saved before the backend, a file of the page's own catalogue, or a stored resource by its whole address; any other absolute URL is refused, naming it (carry item 111).
      */
     export class Handler extends ComputerFileHomeXMLHandler {
         private readonly resourcePrefix: string;
         private readonly resourceBase: string;
 
         public constructor(catalogueUrl: string, resourcePrefix: string, resourceBase: string) {
-            super(catalogueUrl);
+            super(catalogueUrl, new URL(resourceBase, document.baseURI).href);
             this.resourcePrefix = resourcePrefix;
             this.resourceBase = resourceBase;
         }

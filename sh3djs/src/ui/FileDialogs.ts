@@ -31,6 +31,7 @@ namespace FileDialogs {
     export function message(preferences: UserPreferences, title: string, text: string): JSDialog {
         const dialog = new JSDialog(preferences, title, null, {size: "small"});
         dialog.setMessage(text);
+        dialog.addCopyButton();
         return dialog;
     }
 

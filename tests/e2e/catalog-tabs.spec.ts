@@ -78,8 +78,23 @@ test('a banner is light on dark, and the text of a message can be selected', asy
   });
   const body = page.locator('.dialog-container.visible .dialog-body');
   await expect(body).toHaveText('What went wrong');
-  await body.selectText();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  // as a user does: the mouse over the text, then the keys
+  const box = await body.locator('xpath=.').boundingBox();
+  if (box === null) {
+    throw new Error('the message is not drawn');
+  }
+  await page.mouse.move(box.x + 2, box.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height - 2, { steps: 5 });
+  await page.mouse.up();
   expect(await page.evaluate(() => getSelection()?.toString().trim())).toBe('What went wrong');
+  await page.keyboard.press('Control+c');
+  await expect.poll(async () => (await copied()).trim(), 'the keys copy the selected text').toBe('What went wrong');
+  await page.evaluate(() => navigator.clipboard.writeText(''));
+  await page.locator('.dialog-container.visible .dialog-copy-button').click();
+  await expect.poll(copied, 'the button copies the message').toBe('What went wrong');
   const styles = await page.evaluate(() => {
     const line = document.createElement('div');
     line.className = 'backend-banner-line';

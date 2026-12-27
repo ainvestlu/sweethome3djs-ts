@@ -34,8 +34,12 @@ class JSViewFactory implements ViewFactory {
         },
     };
 
+    private readonly catalogTabs: readonly CatalogListModel.Tab[];
+
     /** @param catalogTabs the tabs of the furniture catalogue, none by default */
-    public constructor(private readonly catalogTabs: readonly CatalogListModel.Tab[] = []) {}
+    public constructor(catalogTabs: readonly CatalogListModel.Tab[] = []) {
+        this.catalogTabs = catalogTabs;
+    }
 
     public createFurnitureCatalogView(catalog: FurnitureCatalog, preferences: UserPreferences, controller: FurnitureCatalogController): View {
         return new FurnitureCatalogListPanel("furniture-catalog", catalog, preferences, controller, this.catalogTabs);

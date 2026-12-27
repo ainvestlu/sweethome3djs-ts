@@ -260,12 +260,13 @@ class SweetHome3DJSApplication extends HomeApplication {
      */
     public getComputerFileRecorder(): ComputerFileRecorder {
         if (this.computerFileRecorder == null) {
+            const backend = this.getBackend();
             // Reads only homes whose contents are inside the file or in the page's own catalogue resources (ComputerFileHomeXMLHandler)
             this.computerFileRecorder = new ComputerFileRecorder({
                 writeHomeWithWorker: true,
                 compressionLevel: this.configuration !== undefined && this.configuration.compressionLevel !== undefined ? this.configuration.compressionLevel : 5,
                 includeAllContent: true
-            }, new URL("lib/resources/", document.baseURI).href);
+            }, new URL("lib/resources/", document.baseURI).href, backend == null ? null : new URL(backend.recorder.resourceUrl(""), document.baseURI).href);
         }
         return this.computerFileRecorder;
     }

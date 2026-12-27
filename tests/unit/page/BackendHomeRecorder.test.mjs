@@ -240,7 +240,7 @@ test('a name under the resource prefix that is not a hash and an extension is re
 });
 
 test('an absolute URL of another origin is refused when the design is read, naming it (item 111), and nothing is requested for it', async () => {
-  for (const url of ['https://other.test/lib/resources/x.png', `${ORIGIN}/writeData.php?path=x`, `${ORIGIN}/resources/${HASH_A}.png`, 'jar:https://other.test/m.zip!/a.obj', 'file:///etc/passwd']) {
+  for (const url of ['https://other.test/lib/resources/x.png', `${ORIGIN}/writeData.php?path=x`, `${ORIGIN}/resources/nota.png`, `${ORIGIN}/other/${HASH_A}.png`, 'jar:https://other.test/m.zip!/a.obj', 'file:///etc/passwd']) {
     const rigged = rig();
     rigged.page.xhr.files.set(FILE, homeFile(HOME_PIECE(url, 'model.obj'), [{ name: 'model.obj', data: Buffer.from('m') }]));
     const told = await read(rigged);

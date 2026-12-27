@@ -215,6 +215,10 @@ test('a design\'s unsaved work can be kept once the recovery is launched, and th
   controller.keepWork((done) => kept.push(done));
   assert.deepEqual(kept, [false, true]);
   assert.ok(controller.computerFileRecorder() === application.getComputerFileRecorder());
+  // a file that names a resource of the backend by its whole address opens: what the backend stores by its content is as good as an entry of the file
+  const url = new page.URL(application.getHomeRecorder().resourceUrl(`${'0f'.repeat(32)}.jpg`), page.document.baseURI).href;
+  const handler = application.getComputerFileRecorder().getHomeXMLHandler();
+  assert.equal(handler.parseContent('texture', new Map([['image', url]]), 'image').getURL(), url);
 });
 
 test('autoRecovery launches the manager once the page is made; a tab that is hidden keeps its unsaved work at once (defect 869)', () => {

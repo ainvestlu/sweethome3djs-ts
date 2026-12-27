@@ -274,6 +274,34 @@ test('Enter clicks the top dialog\'s default button once: not from a text area, 
   closeAll();
 });
 
+test('the copy button is the first one, copies the message shown when it is pressed, and leaves nothing in the page', () => {
+  const dialog = dialogOf();
+  const copied = [];
+  const body = dialog.findElement('.dialog-body');
+  Object.defineProperty(body, 'innerText', { get: () => body.textContent });
+  const createElement = page.document.createElement;
+  const areas = [];
+  page.document.createElement = (tag) => {
+    const made = createElement.call(page.document, tag);
+    if (tag === 'textarea') {
+      areas.push(made);
+      made.select = () => { made.selected = true; };
+      made.remove = () => made.parentNode.removeChild(made);
+    }
+    return made;
+  };
+  page.document.execCommand = (command) => { copied.push([command, areas.at(-1).value, areas.at(-1).selected]); return true; };
+  dialog.setMessage('What went wrong');
+  dialog.addCopyButton();
+  const button = dialog.findElement('.dialog-copy-button');
+  assert.ok(button.parentNode.firstChild === button);
+  button.click();
+  assert.deepEqual(copied, [['copy', 'What went wrong', true]]);
+  assert.equal(areas[0].parentNode, null);
+  page.document.createElement = createElement;
+  closeAll();
+});
+
 test('setMessage shows a label as Swing does, never as markup; a dialog without a body shows nothing', () => {
   const dialog = dialogOf();
   dialog.setMessage('<html>one<br><b>two</b> <img src=x onerror=1>');
