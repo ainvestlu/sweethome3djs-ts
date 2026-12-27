@@ -9085,6 +9085,17 @@ is answered) and recovered work; each but the first can be closed, and all are p
 work is written to the recovery store) and the question of recovered work. `AutoRecoveryManager` is TypeScript (`ui/AutoRecoveryManager.ts`, with `ui/RecoveryModel.ts`): a design's work is kept under `design-<id>` with the file it started from, and a recovered home
 saves from that file. The words are `BackendTexts`' (en, fr, es, de). Rulings: `docs/REFACTOR.md`, P6-T8. The e2e specs are `tests/e2e/backend-session.spec.ts`, `backend-lock.spec.ts`, `backend-banner.spec.ts`, `backend-recovery.spec.ts` and `backend-stale.spec.ts`.
 
+## Copies of a library design, and taking changes by hand (2026-12-27)
+
+A host may give a design as a copy of a library design (new code, no Java original). The settings then carry `copy` (`{following, base, latest}`: whether the copy still follows the library, the version it was made from and the
+library's last one) and the addresses `urls.library` (`?version=<n>`: the file of that published version) and `urls.pull`; for any other design `copy` is null, and the three may be left out. The first save of a following copy asks,
+because it detaches the copy; the lock's answer may give `newerVersion`, told instead of "a newer file".
+`HomeComparison` (`sh3djs/src/HomeComparison.ts`, no DOM) compares three `Home.xml` texts by the ids of their objects: the one both started from, the newer one and the page's. It lists what the newer one added, changed and deleted,
+with what each change needs (a level, a group), which were also changed in the page and what taking it loses; `merge(ticks)` returns the text with the ticked changes. `ui/HomeChangesDialog.ts` shows the list
+(`backend-changes-template`). It opens from the banner of a detached copy whose library moved on, and from the 409 dialog ("Compare"). `BackendHomeRecorder.writeMerged` saves the merged home: to `urls.pull` with
+`X-Library-Version` for a library version, as an ordinary save started from the stored file after a 409. The page then loads the design again.
+The e2e specs are `tests/e2e/backend-copy.spec.ts` and `tests/e2e/backend-pull.spec.ts`.
+
 ## The wizard, the popup menu and the combo box in TypeScript (2026-12-25, page-code wave plan 6, Task 9; defect 864)
 
 `JSWizardDialog`, `JSImageResizingDialog`, `JSPopupMenu` (with its `Builder`) and `JSComboBox` are `sh3djs/src/ui/*.ts`; their logic halves are `PopupMenuModel` (the separators that stay, the item an arrow reaches, where a menu and a sub menu are put, how a shortcut is written), `ComboBoxModel`

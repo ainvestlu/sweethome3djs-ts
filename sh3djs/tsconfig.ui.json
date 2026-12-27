@@ -62,6 +62,7 @@
     "src/ui/RecoveryModel.ts",
     "src/ui/AutoRecoveryManager.ts",
     "src/ui/BackendBanner.ts",
+    "src/ui/HomeChangesDialog.ts",
     "src/ui/BackendDialogs.ts",
     "src/ui/BackendHomeController.ts"
   ]

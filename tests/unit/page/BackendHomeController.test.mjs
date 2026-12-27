@@ -78,10 +78,15 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   const view = new Proxy(own, { get: (target, name) => (name in target ? target[name] : () => {}) });
   const recorder = {
     writeDesign: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.writes.push({ home: written, observer, operation }); return operation; },
-    promote: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.promotes.push({ home: written, observer, operation }); return operation; }
+    promote: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.promotes.push({ home: written, observer, operation }); return operation; },
+    libraryChanges: () => log.libraryChanges ?? null,
+    storedChanges: (current) => ({ stored: current }),
+    compare: (comparing, compared, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.compares.push({ comparing, home: compared, observer, operation }); return operation; },
+    writeMerged: (comparing, comparison, ticks, observer) => { log.merges.push({ comparing, comparison, ticks, observer }); return { abort() {} }; }
   };
+  Object.assign(log, { compares: [], merges: [], shown: [], reloads: 0 });
   const settings = { ...SETTINGS, ...overrides };
-  const navigator = { go: (url) => log.went.push(url) };
+  const navigator = { go: (url) => log.went.push(url), reload: () => { log.reloads++; } };
   const computerRecorder = {
     writeHome: (written, name, observer) => { log.computerWrites.push({ home: written, name, observer }); return { abort() {} }; },
     readHome: (url, observer) => { log.computerReads.push({ url, observer }); }
@@ -90,6 +95,7 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   // the dialogs of the contract are BackendDialogs' (run in Chromium by the e2e suite): the controller tells them what happened and what the choices do
   const dialogs = {
     ask: (title, message, note, yes, no, answer) => log.asked.push({ title, message, note, yes, no, answer }),
+    showChanges: (comparison, save) => log.shown.push({ comparison, save }),
     showConflict: (outcome, choices) => log.conflicts.push({ outcome, choices }),
     showSessionEnded: (loginUrl, keep, saveToComputer) => log.ended.push({ loginUrl, keep, saveToComputer })
   };
@@ -579,4 +585,62 @@ test('a separate copy, a design that is no copy, and Save as are never asked abo
   controller.saveAs();
   assert.equal(log.asked.length, 0);
   assert.equal(log.promotes.length, 1);
+});
+
+test('a copy behind its library: compareWithLibrary compares the open home, shows the changes, saves the ticked ones and loads the page again; nothing for a design with none', () => {
+  const none = rig();
+  none.controller.compareWithLibrary();
+  assert.equal(none.log.compares.length, 0);
+
+  const { controller, home, log, settings } = rig({ copy: { following: false, base: 1, latest: 2 } }, { modified: true });
+  log.libraryChanges = { url: 'pull' };
+  controller.compareWithLibrary();
+  assert.equal(log.compares[0].home, home);
+  assert.equal(log.compares[0].comparing, log.libraryChanges);
+  assert.equal(page.dialogs.at(-1).message, 'Comparing…');
+  const comparison = {};
+  log.compares[0].observer.compared(comparison);
+  assert.equal(page.dialogs.at(-1).closed, true);
+  assert.equal(log.shown[0].comparison, comparison);
+  assert.equal(home.isModified(), true);
+  log.shown[0].save(['label/a']);
+  assert.deepEqual([log.merges[0].comparing, log.merges[0].comparison, log.merges[0].ticks], [log.libraryChanges, comparison, ['label/a']]);
+  assert.equal(log.reloads, 0);
+  log.merges[0].observer.homeSaved(3);
+  assert.equal(home.isModified(), false);
+  assert.equal(log.reloads, 1);
+  assert.equal(settings.copy.following, false);
+});
+
+test('a comparison or its save that fails says why and keeps the work; its cancel button aborts it', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  log.libraryChanges = {};
+  controller.compareWithLibrary();
+  page.dialogs.at(-1).behavior.disposer();
+  assert.equal(log.compares[0].operation.aborted, true);
+  controller.compareWithLibrary();
+  log.compares[1].observer.failed('why');
+  assert.equal(page.dialogs.at(-1).message, 'why');
+  controller.compareWithLibrary();
+  log.compares[2].observer.compared({});
+  log.shown[0].save([]);
+  log.merges[0].observer.conflict({ kind: 'conflict', error: 'lock', current: 4, holder: 'Ana', since: null });
+  assert.equal(log.conflicts.length, 1);
+  assert.equal(home.isModified(), true);
+  assert.equal(log.reloads, 0);
+});
+
+test('a save refused because a newer file is stored offers to compare with it; one refused for a lock does not', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  controller.save();
+  log.writes[0].observer.conflict({ kind: 'conflict', error: 'stale', current: 9, holder: null, since: null });
+  log.conflicts[0].choices.compare();
+  assert.deepEqual(log.compares[0].comparing, { stored: 9 });
+  assert.equal(log.compares[0].home, home);
+  controller.save();
+  log.writes[1].observer.conflict({ kind: 'conflict', error: 'lock', current: 9, holder: 'Ana', since: null });
+  assert.equal(log.conflicts[1].choices.compare, null);
+  controller.save();
+  log.writes[2].observer.conflict({ kind: 'conflict', error: 'stale', current: null, holder: null, since: null });
+  assert.equal(log.conflicts[2].choices.compare, null);
 });

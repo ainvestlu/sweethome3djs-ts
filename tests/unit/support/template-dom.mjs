@@ -23,7 +23,7 @@ export function installTemplateDom(page) {
   /** Whether `element` matches one compound selector: a tag, classes, #id, [attribute='value'] and :not(.class). */
   function matches(element, compound) {
     let rest = compound;
-    const tag = /^[a-z]+/.exec(rest);
+    const tag = /^[a-z][a-z0-9]*/.exec(rest);
     if (tag !== null) {
       if (element.tagName.toLowerCase() !== tag[0]) return false;
       rest = rest.slice(tag[0].length);

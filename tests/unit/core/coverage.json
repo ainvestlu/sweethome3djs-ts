@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 788,
-      "total": 788
+      "covered": 917,
+      "total": 917
     },
     "branches": {
-      "covered": 311,
-      "total": 313
+      "covered": 350,
+      "total": 352
     },
     "functions": {
-      "covered": 62,
-      "total": 62
+      "covered": 81,
+      "total": 81
     },
     "setAside": {
       "branches": {
@@ -67,16 +67,16 @@
   },
   "sh3djs/src/BackendSession.ts": {
     "lines": {
-      "covered": 290,
-      "total": 290
+      "covered": 297,
+      "total": 297
     },
     "branches": {
-      "covered": 85,
-      "total": 85
+      "covered": 84,
+      "total": 84
     },
     "functions": {
-      "covered": 16,
-      "total": 16
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -100,16 +100,16 @@
   },
   "sh3djs/src/BackendSettings.ts": {
     "lines": {
-      "covered": 217,
-      "total": 217
+      "covered": 247,
+      "total": 247
     },
     "branches": {
-      "covered": 79,
-      "total": 79
+      "covered": 96,
+      "total": 96
     },
     "functions": {
-      "covered": 7,
-      "total": 7
+      "covered": 8,
+      "total": 8
     },
     "setAside": {
       "branches": {
@@ -133,8 +133,8 @@
   },
   "sh3djs/src/BackendTexts.ts": {
     "lines": {
-      "covered": 288,
-      "total": 288
+      "covered": 444,
+      "total": 444
     },
     "branches": {
       "covered": 36,
@@ -388,6 +388,39 @@
     "emitted": {
       "superReturn": 0,
       "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/HomeComparison.ts": {
+    "lines": {
+      "covered": 648,
+      "total": 648
+    },
+    "branches": {
+      "covered": 264,
+      "total": 265
+    },
+    "functions": {
+      "covered": 47,
+      "total": 47
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
     },
     "leftovers": {
       "dispatchChain": 0,
@@ -1754,8 +1787,8 @@
       "total": 1892
     },
     "branches": {
-      "covered": 507,
-      "total": 508
+      "covered": 508,
+      "total": 509
     },
     "functions": {
       "covered": 60,
@@ -6044,8 +6077,8 @@
       "total": 791
     },
     "branches": {
-      "covered": 154,
-      "total": 154
+      "covered": 155,
+      "total": 155
     },
     "functions": {
       "covered": 70,
@@ -9373,16 +9406,16 @@
   },
   "sh3djs/src/ui/BackendBanner.ts": {
     "lines": {
-      "covered": 151,
-      "total": 151
+      "covered": 168,
+      "total": 168
     },
     "branches": {
-      "covered": 30,
-      "total": 30
+      "covered": 35,
+      "total": 35
     },
     "functions": {
-      "covered": 13,
-      "total": 13
+      "covered": 14,
+      "total": 14
     },
     "setAside": {
       "branches": {
@@ -9406,16 +9439,16 @@
   },
   "sh3djs/src/ui/BackendDialogs.ts": {
     "lines": {
-      "covered": 181,
-      "total": 181
+      "covered": 193,
+      "total": 193
     },
     "branches": {
-      "covered": 27,
-      "total": 27
+      "covered": 29,
+      "total": 29
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 16,
+      "total": 16
     },
     "setAside": {
       "branches": {
@@ -9439,16 +9472,16 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 423,
-      "total": 423
+      "covered": 468,
+      "total": 468
     },
     "branches": {
-      "covered": 116,
-      "total": 116
+      "covered": 130,
+      "total": 130
     },
     "functions": {
-      "covered": 45,
-      "total": 45
+      "covered": 49,
+      "total": 49
     },
     "setAside": {
       "branches": {
@@ -9779,6 +9812,39 @@
     "functions": {
       "covered": 27,
       "total": 27
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeChangesDialog.ts": {
+    "lines": {
+      "covered": 154,
+      "total": 154
+    },
+    "branches": {
+      "covered": 44,
+      "total": 44
+    },
+    "functions": {
+      "covered": 10,
+      "total": 10
     },
     "setAside": {
       "branches": {

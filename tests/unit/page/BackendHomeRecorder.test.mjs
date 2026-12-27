@@ -1083,3 +1083,104 @@ test('Task 8: a recovered home saves from the file its work started from: setCur
   await write({ page, recorder, server }, homeOf(page, []));
   assert.equal(posts(server, FILE)[1].headers['X-Started-From'], 'none');
 });
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// comparing and taking changes
+
+const COPY = { copy: { following: false, base: 1, latest: 3 }, urls: { ...BACKEND.urls, library: '/designs/1/library', pull: '/designs/1/pull' } };
+const LABELS = (...labels) => `<?xml version='1.0'?><home version='7400' name='stored'>${labels.map(([id, text]) => `<label id='${id}' x='1' y='2'><text>${text}</text></label>`).join('')}</home>`;
+
+/** compare(comparing, home) told: the names of the methods called, with their argument. */
+async function compareHomes(rigged, comparing, home) {
+  const told = [];
+  const operation = rigged.recorder.compare(comparing, home, { compared: (comparison) => told.push(['compared', comparison]), conflict: (outcome) => told.push(['conflict', outcome]),
+    sessionEnded: () => told.push(['sessionEnded']), refused: (message) => told.push(['refused', message]), failed: (message) => told.push(['failed', message]) });
+  await settle(rigged.page, 60);
+  return { told, operation };
+}
+
+test('libraryChanges: a customised copy behind its library compares the two published versions and saves to the pull URL; any other design has none', () => {
+  const { recorder } = rig({ overrides: { ...COPY, currentFile: 7 } });
+  assert.deepEqual({ ...recorder.libraryChanges(), headers: { ...recorder.libraryChanges().headers } }, {
+    base: `${ORIGIN}/designs/1/library?version=1`, newer: `${ORIGIN}/designs/1/library?version=3`, url: `${ORIGIN}/designs/1/pull`, headers: { 'X-Started-From': '7', 'X-Library-Version': '3' } });
+  for (const overrides of [{}, { ...COPY, copy: null }, { ...COPY, copy: { following: true, base: 1, latest: 3 } }, { ...COPY, copy: { following: false, base: 3, latest: 3 } },
+    { ...COPY, readOnly: { reason: 'frozen', holder: null, since: null } }, { ...COPY, urls: BACKEND.urls }, { ...COPY, urls: { ...COPY.urls, pull: null } }]) {
+    assert.equal(rig({ overrides }).recorder.libraryChanges(), null, JSON.stringify(overrides));
+  }
+});
+
+test('storedChanges: a stale save compares the file the page started from with the one stored since, and saves starting from that one', () => {
+  const { recorder } = rig({ overrides: { currentFile: 7 } });
+  const plainOf = (comparing) => ({ ...comparing, headers: { ...comparing.headers } });
+  assert.deepEqual(plainOf(recorder.storedChanges(9)), { base: `${FILE}?version=7`, newer: `${FILE}?version=9`, url: FILE, headers: { 'X-Started-From': '9' } });
+  recorder.setCurrentFile(null);
+  assert.equal(recorder.storedChanges(9).base, null);
+});
+
+test('compare reads the two files and tells the changes; writeMerged saves the ticked ones with the page\'s own work, contents stored, and the next save starts from that file', async () => {
+  const rigged = rig({ overrides: { ...COPY, currentFile: 7 } });
+  const { page, recorder, server } = rigged;
+  const icon = `resources/${sha(PNG)}.png`;
+  server.stored.add(`${sha(PNG)}.png`);
+  page.xhr.files.set(`${ORIGIN}/designs/1/library?version=1`, homeFile(LABELS(['a', 'old'])));
+  page.xhr.files.set(`${ORIGIN}/designs/1/library?version=3`, homeFile(LABELS(['a', 'new'], ['b', 'added']).replace('<label', `<pieceOfFurniture id='p1' name='P' icon='${icon}' model='${icon}' x='0' y='0' width='60' depth='60' height='60'/><label`)));
+  page.xhr.files.set(FILE, homeFile(LABELS(['a', 'old'], ['m', 'mine'])));
+  const [[, home]] = await read(rigged);
+  const comparing = recorder.libraryChanges();
+  const { told } = await compareHomes(rigged, comparing, home);
+  assert.equal(told.length, 1);
+  assert.equal(told[0][0], 'compared');
+  const comparison = told[0][1];
+  assert.deepEqual([...comparison.changes].map((change) => change.id), ['furniture/p1', 'label/a', 'label/b']);
+  const saved = [];
+  server.answer = (call) => (call.url === `${ORIGIN}/designs/1/pull` ? json(200, { file: 12 }) : undefined);
+  recorder.writeMerged(comparing, comparison, ['furniture/p1', 'label/a'], { homeSaved: (file) => saved.push(file) });
+  await settle(page, 60);
+  assert.deepEqual(saved, [12]);
+  const [post] = posts(server, `${ORIGIN}/designs/1/pull`);
+  assert.equal(post.headers['X-Started-From'], '7');
+  assert.equal(post.headers['X-Library-Version'], '3');
+  assert.equal(post.headers['X-CSRF-TOKEN'], 'tok');
+  const xml = archiveOf(page, await bytesOfBlob(post.body)).entry('Home.xml').text();
+  assert.match(xml, new RegExp(`id='p1'[^>]*icon='${icon}'`));
+  assert.match(xml, /<text>new<\/text>/);
+  assert.match(xml, /<text>mine<\/text>/);
+  assert.doesNotMatch(xml, /added/);
+  assert.match(xml, /name='My design'/);
+  assert.equal(recorder.getCurrentFile(), 12);
+  assert.equal(home.getLabels().length, 2, 'the open home is left as it is');
+});
+
+test('compare of a page that started from no file; a file that is missing or no home, a login that ended and an abort', async () => {
+  const none = rig();
+  none.page.xhr.files.set(`${FILE}?version=9`, homeFile(LABELS(['a', 'theirs'])));
+  const first = await compareHomes(none, none.recorder.storedChanges(9), new none.page.Home(250));
+  assert.ok([...first.told[0][1].changes].some((change) => change.id === 'label/a'));
+
+  const missing = rig({ overrides: { currentFile: 7 } });
+  assert.deepEqual((await compareHomes(missing, missing.recorder.storedChanges(9), new missing.page.Home(250))).told, [['failed', 'The two versions could not be compared.']]);
+
+  const damaged = rig();
+  damaged.page.xhr.files.set(`${FILE}?version=9`, Buffer.from('no zip'));
+  assert.deepEqual((await compareHomes(damaged, damaged.recorder.storedChanges(9), new damaged.page.Home(250))).told, [['failed', 'The two versions could not be compared.']]);
+
+  const ended = rig();
+  ended.recorder.readHome = (url, observer) => observer.homeError(pageError(ended.page, '401 while requesting x'));
+  assert.deepEqual((await compareHomes(ended, ended.recorder.storedChanges(9), new ended.page.Home(250))).told, [['sessionEnded']]);
+
+  const aborted = rig();
+  aborted.page.xhr.files.set(`${FILE}?version=9`, homeFile(LABELS(['a', 'theirs'])));
+  const told = [];
+  const tell = (name) => () => told.push(name);
+  aborted.recorder.compare(aborted.recorder.storedChanges(9), new aborted.page.Home(250), { compared: tell('compared'), conflict: tell('conflict'), sessionEnded: tell('sessionEnded'), refused: tell('refused'), failed: tell('failed') }).abort();
+  await settle(aborted.page, 60);
+  assert.deepEqual(told, []);
+});
+
+test('writeMerged refuses a text that holds no home, before anything is sent', () => {
+  const { page, recorder, server } = rig();
+  const handlerOf = recorder.getHomeXMLHandler.bind(recorder);
+  recorder.getHomeXMLHandler = () => Object.assign(handlerOf(), { getHome: () => null });
+  assert.throws(() => recorder.writeMerged(recorder.storedChanges(9), { merge: () => LABELS() }, [], {}), page.IllegalStateError);
+  assert.equal(server.calls.length, 0);
+});

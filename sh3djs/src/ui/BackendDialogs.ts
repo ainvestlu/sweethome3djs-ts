@@ -34,17 +34,20 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
     private readonly preferences: UserPreferences;
     private readonly template: HTMLTemplateElement;
     private readonly navigator: BackendHomeController.Navigator;
+    private readonly changesTemplate: HTMLTemplateElement;
     /** Whether a log-in dialog is open: a second report of the ended login (a save answered 401, then a renewal) does not stack another one. */
     private sessionEndedOpen: boolean = false;
 
     /**
      * @param template the page's <code>backend-notice-template</code>
      * @param navigator leaves the page for the login URL
+     * @param changesTemplate the page's <code>backend-changes-template</code>
      */
-    public constructor(preferences: UserPreferences, template: HTMLTemplateElement, navigator: BackendHomeController.Navigator) {
+    public constructor(preferences: UserPreferences, template: HTMLTemplateElement, navigator: BackendHomeController.Navigator, changesTemplate: HTMLTemplateElement) {
         this.preferences = preferences;
         this.template = template;
         this.navigator = navigator;
+        this.changesTemplate = changesTemplate;
     }
 
     /**
@@ -56,6 +59,9 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
         const words = BackendTexts.conflictText(texts, outcome.error, outcome.holder, outcome.since);
         const dialog = this.notice(words.title, words.message, "");
         this.relabelClose(dialog, texts.keepEditing);
+        if (choices.compare != null) {
+            this.addButton(dialog, texts.compare, choices.compare);
+        }
         if (choices.saveAsNew != null) {
             this.addButton(dialog, texts.saveAsNew, choices.saveAsNew);
         }
@@ -116,6 +122,11 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
         dialog.displayView();
     }
 
+    /** Shows the changes of <code>comparison</code>, ticked as it says; <code>save</code> is told the ticked ones, and nothing happens when the dialog is closed any other way. */
+    public showChanges(comparison: HomeComparison, save: (ticks: string[]) => void): void {
+        new HomeChangesDialog(this.preferences, this.changesTemplate, comparison, save).displayView();
+    }
+
     /** Tells <code>message</code> in a dialog with a Close button. */
     public tell(title: string, message: string): void {
         this.notice(title, message, "").displayView();
@@ -173,8 +184,9 @@ class BackendDialogs implements AutoRecoveryManager.Dialogs {
 }
 
 namespace BackendDialogs {
-    /** The ways out of a conflict that keep the unsaved work: <code>saveAsNew</code> is null when the user may not make designs. */
+    /** The ways out of a conflict that keep the unsaved work: <code>compare</code> is null unless a newer file was stored, <code>saveAsNew</code> when the user may not make designs. */
     export interface ConflictChoices {
+        compare: (() => void) | null;
         saveAsNew: (() => void) | null;
         saveToComputer: () => void;
     }

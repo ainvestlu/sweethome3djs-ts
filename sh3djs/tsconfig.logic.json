@@ -201,6 +201,7 @@
     "src/BackendSettings.ts",
     "src/BackendSession.ts",
     "src/BackendTexts.ts",
+    "src/HomeComparison.ts",
     "src/core/model/HomeRecorder.ts",
     "src/DirectHomeRecorder.ts",
     "src/ComputerFiles.ts",

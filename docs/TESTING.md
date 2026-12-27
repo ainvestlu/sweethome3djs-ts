@@ -431,6 +431,8 @@ replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2
 | `backend-editor.spec.ts` | save, reload, open, promote a design from the editor |
 | `backend-save-error.spec.ts` | a refused save tells why and keeps the work |
 | `backend-lock.spec.ts`, `backend-session.spec.ts` | the lock taken, renewed, lost or expired; a login that ended; the second user's read-only view |
+| `backend-copy.spec.ts` | a copy that follows its library design: its first save asks before it is detached, and a version published meanwhile is told by its number |
+| `backend-pull.spec.ts` | a detached copy takes the ticked changes of a newer library version; a refused save compares with the stored file and saves both works together |
 | `backend-recovery.spec.ts`, `backend-stale.spec.ts` | the work recovered after a crash; a newer file stored meanwhile |
 | `backend-closed-tab.spec.ts` | a hidden page keeps its unsaved work (defect 869) |
 | `backend-bare-model.spec.ts` | a model stored as a file of its own, no archive, loads when the design is reopened (defect 870) |

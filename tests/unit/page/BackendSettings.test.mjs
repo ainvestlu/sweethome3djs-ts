@@ -38,7 +38,7 @@ test('reads the mock\'s settings', () => {
     file: 'http://127.0.0.1:8320/designs/1/file', lock: 'http://127.0.0.1:8320/designs/1/lock',
     lockRelease: 'http://127.0.0.1:8320/designs/1/lock/release', resources: 'http://127.0.0.1:8320/resources',
     preferences: 'http://127.0.0.1:8320/preferences', list: 'http://127.0.0.1:8320/designs', login: 'http://127.0.0.1:8320/login',
-    promote: 'http://127.0.0.1:8320/designs/1/promote'
+    promote: 'http://127.0.0.1:8320/designs/1/promote', library: null, pull: null
   });
 });
 
@@ -191,4 +191,18 @@ test('refuses a copy that is not {following, base, latest}, its versions from 1 
   for (const bad of ['x', 1, [], {}, { following: 1, base: 1, latest: 1 }, { following: true, base: 0, latest: 1 }, { following: true, base: 1 }, { following: true, base: 1.5, latest: 2 }, { following: true, base: 3, latest: 2 }]) {
     assert.throws(() => BackendSettings.read(withField('copy', bad), PAGE), /BackendSettings: copy must be null or/, JSON.stringify(bad));
   }
+});
+
+test('the library and pull endpoints of a copy are resolved like the others; without them, or null, they are null', () => {
+  const page = { BackendSettings: load() };
+  const read = (urls) => {
+    const json = { designId: 1, designName: 'D', csrfToken: 'tok', currentFile: null, readOnly: null, canCreate: false,
+      urls: { file: '/f', lock: '/l', lockRelease: '/r', resources: '/s', preferences: '/p', list: '/d', login: '/in', ...urls } };
+    return page.BackendSettings.read(json, 'https://editor.test/x').urls;
+  };
+  assert.deepEqual([read({}).library, read({}).pull], [null, null]);
+  assert.deepEqual([read({ library: null, pull: null }).library, read({ library: null, pull: null }).pull], [null, null]);
+  assert.deepEqual([read({ library: '/lib', pull: '/pull' }).library, read({ library: '/lib', pull: '/pull' }).pull], ['https://editor.test/lib', 'https://editor.test/pull']);
+  assert.throws(() => read({ library: 'https://other.test/lib' }), /urls\.library/);
+  assert.throws(() => read({ pull: 5 }), /urls\.pull/);
 });

@@ -341,6 +341,12 @@ SweetHome3DJSApplication.prototype.openDesign = function() {
       homeLoaded: function(home) {
         application.addHome(home);
         backend.session.start();
+        if (backend.recorder.libraryChanges() !== null) {
+          // the home is asked for at each press: one recovered or opened from the computer meanwhile has another controller
+          application.getBanner().libraryChanged(backend.settings.copy.base, function() {
+              application.getHomeController(application.getHomes() [0]).compareWithLibrary();
+            });
+        }
       },
       noFile: function() {
         var home = application.createHome();
@@ -415,12 +421,12 @@ SweetHome3DJSApplication.prototype.getBackend = function() {
 
 /**
  * Returns what leaves the page for a URL: the configuration's <code>navigator</code>, or <code>window.location.assign</code>.
- * @return {{go: function(string)}}
+ * @return {{go: function(string), reload: function()}}
  * @private
  */
 SweetHome3DJSApplication.prototype.getNavigator = function() {
   return this.configuration.navigator !== undefined ? this.configuration.navigator
-      : {go: function(url) { window.location.assign(url); }};
+      : {go: function(url) { window.location.assign(url); }, reload: function() { window.location.reload(); }};
 }
 
 /**
@@ -442,7 +448,8 @@ SweetHome3DJSApplication.prototype.getBanner = function() {
  */
 SweetHome3DJSApplication.prototype.getDialogs = function() {
   if (this.dialogs === undefined) {
-    this.dialogs = new BackendDialogs(this.getUserPreferences(), document.getElementById("backend-notice-template"), this.getNavigator());
+    this.dialogs = new BackendDialogs(this.getUserPreferences(), document.getElementById("backend-notice-template"), this.getNavigator(),
+        document.getElementById("backend-changes-template"));
   }
   return this.dialogs;
 }

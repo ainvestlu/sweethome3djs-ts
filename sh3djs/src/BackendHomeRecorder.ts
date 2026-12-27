@@ -92,7 +92,119 @@ class BackendHomeRecorder extends HomeRecorder {
      */
     public readDesign(version: number | null, observer: BackendHomeRecorder.ReadObserver): void {
         const fileUrl = this.settings.urls.file;
-        const url = version == null ? fileUrl : fileUrl + (fileUrl.indexOf("?") >= 0 ? "&" : "?") + "version=" + version;
+        this.readFile(version == null ? fileUrl : BackendHomeRecorder.versionUrl(fileUrl, version), observer);
+    }
+
+    /**
+     * Returns what the library changed since the version this copy was last made from, null for a design that has no such changes to take: one that is no copy, that
+     * still follows its library, that has its latest version or that can't be saved.
+     */
+    public libraryChanges(): BackendHomeRecorder.Comparing | null {
+        const copy = this.settings.copy;
+        const urls = this.settings.urls;
+        if (this.settings.readOnly != null || copy == null || copy.following || copy.base === copy.latest || urls.library == null || urls.pull == null) {
+            return null;
+        }
+        return {
+            base: BackendHomeRecorder.versionUrl(urls.library, copy.base), newer: BackendHomeRecorder.versionUrl(urls.library, copy.latest), url: urls.pull,
+            headers: {"X-Started-From": this.startedFrom(), "X-Library-Version": String(copy.latest)}
+        };
+    }
+
+    /**
+     * Returns what was stored since the file this page started from: <code>current</code> is the design's file a refused save (409) named. Saved, the home starts from that one.
+     */
+    public storedChanges(current: number): BackendHomeRecorder.Comparing {
+        const url = this.settings.urls.file;
+        return {
+            base: this.currentFile == null ? null : BackendHomeRecorder.versionUrl(url, this.currentFile), newer: BackendHomeRecorder.versionUrl(url, current), url,
+            headers: {"X-Started-From": String(current)}
+        };
+    }
+
+    /**
+     * Compares the two files <code>comparing</code> names, and <code>home</code> with them (its contents are stored first, so that a content has one name in the three).
+     * The home is not changed. Exactly one method of <code>observer</code> is told, unless the returned operation was aborted.
+     */
+    public compare(comparing: BackendHomeRecorder.Comparing, home: Home, observer: BackendHomeRecorder.CompareObserver): AbortableOperation {
+        const state = {aborted: false};
+        const failed = (): void => observer.failed(this.text((texts: BackendTexts.Texts): string => texts.compareFailed, {}));
+        const textOf = (url: string, done: (xml: string) => void): void => {
+            this.readFile(url, {
+                homeLoaded: (read: Home): void => this.homeText(read, observer, state, done),
+                noFile: (): void => this.unless(state, failed),
+                sessionEnded: (): void => this.unless(state, (): void => observer.sessionEnded()),
+                homeError: (error: Error): void => this.unless(state, (): void => {
+                    console.log(error);
+                    failed();
+                })
+            });
+        };
+        const compareWith = (base: string | null): void => textOf(comparing.newer, (newer: string): void => {
+            // The open home is written and read once, as the two files were: the three texts are then the exporter's for the same reader
+            this.homeText(home, observer, state, (mine: string): void => this.homeText(this.homeOf(mine), observer, state, (again: string): void => {
+                observer.compared(new HomeComparison(base, newer, again));
+            }));
+        });
+        if (comparing.base == null) {
+            compareWith(null);
+        } else {
+            textOf(comparing.base, compareWith);
+        }
+        return {
+            abort(): void {
+                state.aborted = true;
+            }
+        };
+    }
+
+    /**
+     * Saves the open home with the changes <code>ticks</code> names, as the design's next file. The open home is not changed: the page is to be loaded again.
+     */
+    public writeMerged(comparing: BackendHomeRecorder.Comparing, comparison: HomeComparison, ticks: string[], observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
+        return this.sendFile(this.homeOf(comparison.merge(ticks)), comparing.url, comparing.headers, observer);
+    }
+
+    /** Runs <code>tell</code> unless the operation was aborted. */
+    private unless(state: {aborted: boolean}, tell: () => void): void {
+        if (!state.aborted) {
+            tell();
+        }
+    }
+
+    /** Tells <code>done</code> the Home.xml of <code>home</code>, its contents named as the backend stores them. */
+    private homeText(home: Home, observer: BackendHomeRecorder.Failures, state: {aborted: boolean}, done: (xml: string) => void): void {
+        const snapshot = home.clone();
+        this.store(snapshot, observer, state, (names: Record<string, string>): void => {
+            const writer = new StringWriter();
+            const exporter = this.getHomeXMLExporter();
+            exporter.setSavedContentNames(names);
+            exporter.writeElement(new XMLWriter(writer), snapshot);
+            done(writer.toString());
+        });
+    }
+
+    /** Returns the home of a Home.xml whose contents are all stored resources. */
+    private homeOf(xml: string): Home {
+        const handler = this.getHomeXMLHandler();
+        handler.homeUrl = this.settings.urls.file;
+        XmlReader.parse(xml, handler);
+        const home = handler.getHome();
+        if (home == null) {
+            throw new IllegalStateError("BackendHomeRecorder: no home in the compared text");
+        }
+        return home;
+    }
+
+    private static versionUrl(url: string, version: number): string {
+        return url + (url.indexOf("?") >= 0 ? "&" : "?") + "version=" + version;
+    }
+
+    private startedFrom(): string {
+        return this.currentFile == null ? "none" : String(this.currentFile);
+    }
+
+    private readFile(url: string, observer: BackendHomeRecorder.ReadObserver): void {
         // The file of a design changes under the same URL: an archive kept from a former read is not this one
         ZIPTools.disposeZIP(url);
         this.readHome(url, {
@@ -118,7 +230,11 @@ class BackendHomeRecorder extends HomeRecorder {
      * <code>X-Started-From</code>. Exactly one method of <code>observer</code> is told. Returns the operation whose <code>abort</code> tells nothing more.
      */
     public writeDesign(home: Home, observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
-        return this.send(home, this.settings.urls.file, {"X-Started-From": this.currentFile == null ? "none" : String(this.currentFile)}, observer,
+        return this.sendFile(home, this.settings.urls.file, {"X-Started-From": this.startedFrom()}, observer);
+    }
+
+    private sendFile(home: Home, url: string, startHeaders: Record<string, string>, observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
+        return this.send(home, url, startHeaders, observer,
             (json: unknown): void => {
                 const file = BackendHomeRecorder.positiveIntegerOf(json, "file");
                 if (file == null) {
@@ -740,6 +856,19 @@ namespace BackendHomeRecorder {
     /** What <code>writeDesign</code> tells: the id of the file saved, or one of the <code>Failures</code>. */
     export interface WriteObserver extends Failures {
         homeSaved(fileId: number): void;
+    }
+
+    /** Two files of a design to compare with the open home (<code>base</code>, the one it started from, null for none; <code>newer</code>), and where and how the result is saved. */
+    export interface Comparing {
+        base: string | null;
+        newer: string;
+        url: string;
+        headers: Record<string, string>;
+    }
+
+    /** What <code>compare</code> tells: the comparison, or one of the <code>Failures</code>. */
+    export interface CompareObserver extends Failures {
+        compared(comparison: HomeComparison): void;
     }
 
     /** What <code>storeResource</code> tells: the file name the backend stores the resource as (<code>&lt;sha256&gt;.&lt;ext&gt;</code>), or the HTTP status (0 when none) and the text of a failure. */
