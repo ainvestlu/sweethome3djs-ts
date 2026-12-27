@@ -4684,6 +4684,22 @@ Three reviews read the new files beside the base: the plan and the 3D view, the 
 With no inline script or style left in the sources, the page's content security policy was read again, source by source. It stays as it is: `img-src` and `connect-src` need `data:` (the wait and error images and the patterns: `TextureManager`, `ModelLoader`, `ImageTools`, `PlanComponent`, `HTMLCanvas3D`)
 and `blob:` (files the user just chose). `script-src` and `style-src` allow neither inline code nor `eval`.
 
+### The plan 7 closing account (2026-12-27)
+
+The page-code wave is done: no JavaScript source is left under `sh3djs/src`, and every page file is strict TypeScript. Measured at `d0b8a962`, against the base `edcffadb`:
+
+| what | base edcffadb | now | command |
+| --- | --- | --- | --- |
+| page `.js` files | 5 | 0 | `ls sh3djs/src/*.js` |
+| lines in them | 19 687 | 0 | the plan's text |
+| `innerHTML`, `outerHTML`, `insertAdjacentHTML` in `sh3djs/src` | 24 lines | 0 | `git grep -c -E 'innerHTML\|outerHTML\|insertAdjacentHTML' -- sh3djs/src` |
+| files in `sh3djs/src/ui/` | | 102 | `ls sh3djs/src/ui/*.ts \| wc -l` |
+| files in the coverage record | | 404 | `tests/unit/core/coverage.json` |
+| e2e tests | | 342 in 88 files, all passing | `node bin/lib/run-e2e.mjs --list` |
+| bundle, `sh3djs/dist/lib/sweethome3d.min.js` | 2 363 917 bytes | 2 269 423 bytes | `wc -c` |
+
+Defects 871 to 894 were found and fixed. Where the editor's markup lives (P6-C's open question) is answered by the host: it serves the build's own `page/index.html` and writes only the settings and the base address into it.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

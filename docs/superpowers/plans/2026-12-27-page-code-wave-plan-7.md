@@ -18,4 +18,4 @@
 - [x] 4. `HomePane` in three parts; the native dialogs of `showError`, `showMessage`, `showStoreCameraDialog` replaced (P6-D).
 - [x] 5. `JSViewFactory`, one file per view; items 15, 33, 40.
 - [x] 6. The application's rest and `EditorBootstrap.ts`; `alwaysStrict` on.
-- [ ] 7. The close: the policy narrowed, the documents, the whole wave reviewed, a new import into the host.
+- [x] 7. The close: the policy read again, the documents, the whole wave reviewed (defects 885 to 894). The import into the host is a commit of the host's repository.
