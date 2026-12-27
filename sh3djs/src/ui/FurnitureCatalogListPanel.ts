@@ -30,6 +30,15 @@ class FurnitureCatalogListPanel {
     private readonly catalog: FurnitureCatalog;
     /** The element of the page that holds the labels, the separators and the pieces. */
     private readonly list: HTMLElement;
+    private readonly tabs: readonly CatalogListModel.Tab[];
+    /** The bar of the tabs, <code>null</code> when the host asks for none. */
+    private readonly tabBar: HTMLElement | null;
+    private readonly tabButtons: HTMLButtonElement[] = [];
+    /** What the user typed and chose in each tab. */
+    private readonly tabFilters: FurnitureCatalogListPanel.TabFilter[] = [];
+    private tab = 0;
+    /** <code>true</code> once the user or a selection opened a tab: until then the first one that has a piece is open. */
+    private tabChosen = false;
     private readonly toolTipDiv: HTMLElement;
     private readonly filteringDiv: HTMLElement;
     private readonly categorySelector: HTMLSelectElement;
@@ -53,8 +62,10 @@ class FurnitureCatalogListPanel {
      * @param catalog the furniture catalogue
      * @param preferences the user preferences
      * @param controller the controller of the catalogue's selection
+     * @param tabs the tabs that share the pieces out, none by default
      */
-    public constructor(containerId: string, catalog: FurnitureCatalog, preferences: UserPreferences, controller: FurnitureCatalogController) {
+    public constructor(containerId: string, catalog: FurnitureCatalog, preferences: UserPreferences, controller: FurnitureCatalogController,
+                       tabs: readonly CatalogListModel.Tab[] = []) {
         const container = document.getElementById(containerId);
         if (container == null) {
             throw new TypeError("Cannot read properties of null (the page has no element \"" + containerId + "\")");
@@ -68,6 +79,7 @@ class FurnitureCatalogListPanel {
         this.controller = controller;
         this.preferences = preferences;
         this.catalog = catalog;
+        this.tabs = tabs;
 
         this.toolTipDiv = Dom.element("div", { className: "furniture-tooltip" });
         this.toolTipDiv.style.display = "none";
@@ -85,7 +97,14 @@ class FurnitureCatalogListPanel {
         for (const category of catalog.getCategories()) {
             this.categorySelector.appendChild(this.createCategoryOption(CatalogListModel.optionTextOf(category)));
         }
-        const filterChangeHandler = (): void => this.filterCatalog(this.categorySelector.selectedIndex, this.searchInput.value);
+        this.tabBar = this.createTabBar();
+        const filterChangeHandler = (): void => {
+            if (this.tabs.length > 0) {
+                const index = this.categorySelector.selectedIndex;
+                this.tabFilters[this.tab] = { search: this.searchInput.value, category: index > 0 ? this.shownCategories()[index - 1] : null };
+            }
+            this.filterCatalog(this.categorySelector.selectedIndex, this.searchInput.value);
+        };
         this.categorySelector.addEventListener("change", filterChangeHandler);
         this.categorySelector.addEventListener("mousemove", (ev: MouseEvent): void => {
             this.hideTooltip();
@@ -167,6 +186,64 @@ class FurnitureCatalogListPanel {
         return this.container;
     }
 
+    /** Puts the tabs before the filter, if there are any. */
+    private createTabBar(): HTMLElement | null {
+        if (this.tabs.length === 0) {
+            return null;
+        }
+        const tabBar = Dom.element("div", { className: "furniture-tabs" });
+        tabBar.setAttribute("role", "tablist");
+        this.tabs.forEach((tab: CatalogListModel.Tab, index: number): void => {
+            const button = Dom.element("button", { type: "button", className: "furniture-tab" }, [tab.label]);
+            button.setAttribute("role", "tab");
+            button.addEventListener("click", (): void => {
+                this.tabChosen = true;
+                this.showTab(index);
+            });
+            tabBar.appendChild(button);
+            this.tabButtons.push(button);
+            this.tabFilters.push({ search: "", category: null });
+        });
+        tabBar.addEventListener("mousemove", (ev: MouseEvent): void => {
+            this.hideTooltip();
+            ev.stopPropagation();
+        });
+        this.container.insertBefore(tabBar, this.filteringDiv);
+        return tabBar;
+    }
+
+    /** Returns the categories the selector offers, in its order: with tabs, those of the open one. */
+    private shownCategories(): FurnitureCategory[] {
+        const categories = this.catalog.getCategories();
+        return this.tabs.length === 0 ? categories : CatalogListModel.categoriesOfTab(categories, this.tabs, this.tab);
+    }
+
+    /** Opens the tab <code>tab</code> with the category and the search it had; a category that left the catalogue since is no longer chosen. */
+    private showTab(tab: number): void {
+        this.tab = tab;
+        this.tabButtons.forEach((button: HTMLButtonElement, index: number): void => button.setAttribute("aria-selected", String(index === tab)));
+        const categories = this.shownCategories();
+        Dom.clear(this.categorySelector);
+        this.categorySelector.appendChild(this.noCategoryOption);
+        for (const category of categories) {
+            this.categorySelector.appendChild(this.createCategoryOption(CatalogListModel.optionTextOf(category)));
+        }
+        const filter = this.tabFilters[tab];
+        this.categorySelector.selectedIndex = filter.category == null ? 0 : categories.indexOf(filter.category) + 1;
+        this.searchInput.value = filter.search;
+        this.filterCatalog(this.categorySelector.selectedIndex, filter.search);
+    }
+
+    /** After a change of the catalogue: a tab without a piece cannot be chosen, and the open one shows what it has now. */
+    private updateTabs(): void {
+        const categories = this.catalog.getCategories();
+        const filled = this.tabs.map((tab: CatalogListModel.Tab, index: number): boolean => CatalogListModel.categoriesOfTab(categories, this.tabs, index).length > 0);
+        this.tabButtons.forEach((button: HTMLButtonElement, index: number): void => {
+            button.disabled = !filled[index];
+        });
+        this.showTab(this.tabChosen && filled[this.tab] ? this.tab : Math.max(0, filled.indexOf(true)));
+    }
+
     private setSearchPlaceholder(): void {
         this.searchInput.placeholder = ResourceAction.getLocalizedLabelText(this.preferences, "FurnitureCatalogListPanel", "searchLabel.text").replace(":", "");
     }
@@ -235,7 +312,9 @@ class FurnitureCatalogListPanel {
         for (let i = 0; i < options.length; i++) {
             values.push(options[i].value);
         }
-        if (this.catalog.getCategories().indexOf(category) === -1) {
+        if (this.tabs.length > 0) {
+            // the rebuild below makes the selector of the open tab again
+        } else if (this.catalog.getCategories().indexOf(category) === -1) {
             const index = CatalogListModel.optionToRemove(values, category.getName());
             if (index >= 0) {
                 this.categorySelector.removeChild(options[index]);
@@ -271,7 +350,7 @@ class FurnitureCatalogListPanel {
         }
 
         // Show all elements that are not filtered out
-        for (const match of CatalogListModel.visible(this.catalog.getCategories(), categoryIndex, search)) {
+        for (const match of CatalogListModel.visible(this.shownCategories(), categoryIndex, search, this.tabs, this.tab)) {
             for (const entry of this.entries) {
                 if (entry.category === match.category && CatalogListModel.showsEntry(match, entry.kind === "piece" ? entry.piece : undefined)) {
                     entry.element.style.display = "";
@@ -314,6 +393,9 @@ class FurnitureCatalogListPanel {
                 this.entries.push({ kind: "separator", element: categorySeparator, category });
             }
         }
+        if (this.tabs.length > 0) {
+            this.updateTabs();
+        }
         // A selection made before this rebuild (an import adds its piece, then selects it) had no container to scroll to
         this.showSelectedFurniture(this.scrollPending);
         this.scrollPending = false;
@@ -325,19 +407,24 @@ class FurnitureCatalogListPanel {
      */
     private showSelectedFurniture(scroll: boolean): void {
         const selectedFurniture = this.controller.getSelectedFurniture();
-        let firstSelected: HTMLElement | null = null;
+        let firstSelected: FurnitureCatalogListPanel.PieceEntry | null = null;
         for (const entry of this.entries) {
             if (entry.kind === "piece") {
                 const selected = selectedFurniture.indexOf(entry.piece) !== -1;
                 entry.element.classList.toggle("selected", selected);
                 if (selected && firstSelected == null) {
-                    firstSelected = entry.element;
+                    firstSelected = entry;
                 }
             }
         }
         if (scroll) {
             if (firstSelected != null) {
-                firstSelected.scrollIntoView({ block: "nearest" });
+                const tab = CatalogListModel.tabOf(firstSelected.piece, this.tabs);
+                if (tab !== this.tab) {
+                    this.tabChosen = true;
+                    this.showTab(tab);
+                }
+                firstSelected.element.scrollIntoView({ block: "nearest" });
             } else if (selectedFurniture.length > 0) {
                 // The piece is not in the list yet: the rebuild that follows scrolls to it
                 this.scrollPending = true;
@@ -493,6 +580,9 @@ class FurnitureCatalogListPanel {
         this.controller.removeSelectionListener(this.selectionListener);
         this.preferences.removePropertyChangeListener("LANGUAGE", this.languageChangeListener);
         this.clearFurnitureCatalog();
+        if (this.tabBar != null) {
+            this.container.removeChild(this.tabBar);
+        }
         this.container.removeChild(this.filteringDiv);
         this.container.ownerDocument.body.removeChild(this.toolTipDiv);
     }
@@ -511,6 +601,12 @@ namespace FurnitureCatalogListPanel {
         readonly element: HTMLElement;
         readonly category: FurnitureCategory;
         readonly piece: CatalogPieceOfFurniture;
+    }
+
+    /** The search and the category of a tab, <code>null</code> for all of them. */
+    export interface TabFilter {
+        readonly search: string;
+        readonly category: FurnitureCategory | null;
     }
 
     export type Entry = LabelEntry | PieceEntry;

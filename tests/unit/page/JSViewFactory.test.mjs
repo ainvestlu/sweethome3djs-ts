@@ -39,6 +39,12 @@ test('each place of the page has its view, made with what its controller has', (
   undo.addUndoableEditListener({ undoableEditHappened: () => { edits += 1; } });
   compass.modifyCompass();
   assert.equal(edits, 1);
+  // the tabs of the catalogue are the ones the factory was given, none by default
+  assert.equal(made[0][5].length, 0);
+  const tabs = [{ label: 'A', prefix: 'a#' }, { label: 'B', prefix: null }];
+  made.length = 0;
+  new page.JSViewFactory(tabs).createFurnitureCatalogView(catalog, preferences, controller);
+  assert.equal(made[0][5], tabs);
   names.forEach((name, index) => { page[name] = real[index]; });
 });
 

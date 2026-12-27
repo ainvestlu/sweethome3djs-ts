@@ -147,6 +147,17 @@ test('openDesign puts the button back to the host first in the tool bar; with no
   page.document.body.removeChild(toolBar);
 });
 
+test('the view factory gets the catalogue tabs of the backend, none without them', () => {
+  const real = page.JSViewFactory;
+  const given = [];
+  page.JSViewFactory = class { constructor(...args) { given.push(JSON.parse(JSON.stringify(args))); } };
+  const tabs = [{ label: 'A', prefix: 'a#' }, { label: 'B', prefix: null }];
+  design({ block: { catalogTabs: tabs } }).application.getViewFactory();
+  design().application.getViewFactory();
+  page.JSViewFactory = real;
+  assert.deepEqual(given, [[tabs], []]);
+});
+
 test('a design with no file yet opens as a new home of its name', () => {
   const { application, log } = design();
   application.openDesign();

@@ -74,6 +74,15 @@ input {
   user-select:text;
 }
 
+/* What the page tells the user can be copied: a message (JSDialog.setMessage) and the banner */
+.dialog-body.dialog-message,
+.dialog-body.dialog-message *,
+.backend-banner-line span {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
 input, textarea, keygen, select, button {
   font-size: 0.9em;
   font-family: inherit;
@@ -595,6 +604,43 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 #furniture-filter {
   width: 100%;
   position: relative;
+}
+
+/* The tabs a host may ask for, above the filter */
+.furniture-tabs {
+  display: flex;
+  flex: none;
+}
+
+.furniture-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-family: var(--wg-font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.furniture-tab:hover:not(:disabled) {
+  background-color: var(--wg-panel-2);
+}
+
+.furniture-tab[aria-selected="true"] {
+  border-bottom-color: var(--wg-accent);
+  opacity: 1;
+}
+
+.furniture-tab:disabled {
+  cursor: default;
+  opacity: 0.35;
 }
 
 /* search.gif is dark line art: drawn on its own element at the field's left edge so that only it is inverted (never the field) */
@@ -3057,6 +3103,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   background-color: var(--wg-dialog);
   border: 1px solid var(--wg-line);
   border-left: 4px solid var(--wg-accent);
+  /* `*` gives every element a dark ink of its own: the line does not inherit the banner's */
+  color: var(--wg-text);
   border-radius: var(--wg-radius);
   box-shadow: 0 8px 24px rgba(0,0,0,0.5);
 }

@@ -163,6 +163,7 @@ class JSDialog extends JSComponent {
     public setMessage(label: string): void {
         const body = this.findElement(".dialog-body");
         if (body != null) {
+            body.classList.add("dialog-message");
             Dom.swingLabel(body, label);
         }
     }

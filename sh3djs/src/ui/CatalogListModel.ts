@@ -29,6 +29,15 @@ namespace CatalogListModel {
         getName(): string | null;
     }
 
+    /**
+     * A tab of the catalogue, as the host asks for them (<code>BackendSettings.catalogTabs</code>): it holds the pieces whose catalogue id starts with <code>prefix</code>;
+     * the one tab with a <code>null</code> prefix holds the pieces of no other tab. Not of the base.
+     */
+    export interface Tab {
+        readonly label: string;
+        readonly prefix: string | null;
+    }
+
     /** A category of the selector with the pieces of it that a search keeps. */
     export interface Match {
         readonly category: FurnitureCategory;
@@ -76,6 +85,30 @@ namespace CatalogListModel {
             (category == null || piece.getCategory() === category) && (valueToSearch == "" || holdsWords(piece, words)));
     }
 
+    /** Returns the index in <code>tabs</code> of the tab that holds <code>piece</code>. */
+    export function tabOf(piece: CatalogPieceOfFurniture, tabs: readonly Tab[]): number {
+        if (tabs.length === 0) {
+            return 0;
+        }
+        const id = piece.getId();
+        let rest = 0;
+        for (let i = 0; i < tabs.length; i++) {
+            const prefix = tabs[i].prefix;
+            if (prefix == null) {
+                rest = i;
+            } else if (id != null && id.indexOf(prefix) === 0) {
+                return i;
+            }
+        }
+        return rest;
+    }
+
+    /** Returns the categories of <code>categories</code> that have a piece in the tab <code>tab</code> of <code>tabs</code>. */
+    export function categoriesOfTab(categories: FurnitureCategory[], tabs: readonly Tab[], tab: number): FurnitureCategory[] {
+        return categories.filter((category: FurnitureCategory): boolean =>
+            category.getFurniture().some((piece: CatalogPieceOfFurniture): boolean => tabOf(piece, tabs) === tab));
+    }
+
     function holdsWords(piece: CatalogPieceOfFurniture, words: string[]): boolean {
         const pieceCategory = categoryOf(piece);
         const tags = piece.getTags();
@@ -98,10 +131,10 @@ namespace CatalogListModel {
 
     /**
      * Returns, for each category the selector's <code>categoryIndex</code> chooses (0 chooses all of them, <code>n</code> the <code>n</code>th) that keeps a piece for
-     * <code>search</code>, its pieces; every category when the index is 0, one when not (FCL:291-299).
+     * <code>search</code>, its pieces; every category when the index is 0, one when not (FCL:291-299). With tabs, only the pieces of the tab <code>tab</code> count.
      * @throws TypeError if the index names no category (the base read the missing category's furniture)
      */
-    export function visible(categories: FurnitureCategory[], categoryIndex: number, search: string): Match[] {
+    export function visible(categories: FurnitureCategory[], categoryIndex: number, search: string, tabs: readonly Tab[] = [], tab: number = 0): Match[] {
         let chosen: FurnitureCategory[];
         if (categoryIndex === 0) {
             chosen = categories;
@@ -114,7 +147,7 @@ namespace CatalogListModel {
         }
         const matches: Match[] = [];
         for (const category of chosen) {
-            const pieces = filter(category.getFurniture(), category, search);
+            const pieces = filter(category.getFurniture(), category, search).filter((piece: CatalogPieceOfFurniture): boolean => tabOf(piece, tabs) === tab);
             if (pieces.length > 0) {
                 matches.push({ category, pieces, showLabel: chosen.length > 1 });
             }

@@ -355,7 +355,9 @@ class SweetHome3DJSApplication extends HomeApplication {
     /** Returns the view factory which will create the views associated to their controllers. */
     public getViewFactory(): ViewFactory {
         if (this.viewFactory == null) {
-            this.viewFactory = new JSViewFactory();
+            const backend = this.getBackend();
+            const tabs = backend == null ? null : backend.settings.catalogTabs;
+            this.viewFactory = tabs == null ? new JSViewFactory() : new JSViewFactory(tabs);
         }
         return this.viewFactory;
     }

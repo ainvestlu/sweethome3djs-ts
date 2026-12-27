@@ -67,6 +67,25 @@ test('the way back to the host is optional: an address of the page\'s origin and
   }
 });
 
+test('the tabs of the catalogue are optional: two to six, each with a text, the start of its pieces\' ids, and exactly one for the rest', () => {
+  const BackendSettings = load();
+  const read = (catalogTabs) => BackendSettings.read(withField('catalogTabs', catalogTabs), PAGE).catalogTabs;
+  assert.equal(BackendSettings.read(mockJson(), PAGE).catalogTabs, null);
+  assert.equal(read(null), null);
+  const tabs = [{ label: 'Elements <b>', prefix: 'element#' }, { label: 'Decoration', prefix: null }];
+  assert.deepEqual(JSON.parse(JSON.stringify(read(tabs))), tabs);
+  const rest = { label: 'Rest', prefix: null };
+  for (const bad of ['x', {}, [], [rest], [tabs[0], tabs[0]], [rest, rest], [rest, 'x'], [...Array.from({ length: 6 }, (_, i) => ({ label: `${i}`, prefix: `${i}#` })), rest]]) {
+    assert.throws(() => read(bad), /catalogTabs must be null or/, JSON.stringify(bad));
+  }
+  for (const label of [undefined, '', 'x'.repeat(41), 5]) {
+    assert.throws(() => read([{ label, prefix: 'a' }, rest]), /catalogTabs\.label/, String(label));
+  }
+  for (const prefix of [undefined, '', 'x'.repeat(101), 5]) {
+    assert.throws(() => read([{ label: 'A', prefix }, rest]), /catalogTabs\.prefix/, String(prefix));
+  }
+});
+
 test('the optional fields have their defaults', () => {
   const BackendSettings = load();
   const json = mockJson();

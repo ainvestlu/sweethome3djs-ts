@@ -52,6 +52,8 @@ interface BackendSettings {
     copy: BackendSettings.Copy | null;
     /** The way back to the host: a button of the tool bar with the host's own words; null without one. */
     exit: BackendSettings.Exit | null;
+    /** The tabs that share out the furniture catalogue, with the host's own words; null for one list. */
+    catalogTabs: BackendSettings.CatalogTab[] | null;
     urls: BackendSettings.Urls;
 }
 
@@ -80,6 +82,12 @@ namespace BackendSettings {
     export interface Exit {
         url: string;
         label: string;
+    }
+
+    /** A tab of the furniture catalogue: the pieces whose id starts with <code>prefix</code>, or with null, in one tab, the pieces of no other. */
+    export interface CatalogTab {
+        label: string;
+        prefix: string | null;
     }
 
     /** The endpoints, resolved against the page's URL. */
@@ -189,6 +197,27 @@ namespace BackendSettings {
         return {url: resolveUrl("exit.url", value.url, page), label: textOf("exit.label", value.label, 60)};
     }
 
+    function catalogTabsOf(value: unknown): CatalogTab[] | null {
+        if (value == null) {
+            return null;
+        }
+        const rule = "must be null or 2 to 6 of {label, prefix}, exactly one with the prefix null";
+        if (!Array.isArray(value) || value.length < 2 || value.length > 6) {
+            throw fail("catalogTabs", rule);
+        }
+        const given: unknown[] = value;
+        const tabs = given.map((tab: unknown): CatalogTab => {
+            if (!isRecord(tab)) {
+                throw fail("catalogTabs", rule);
+            }
+            return {label: textOf("catalogTabs.label", tab.label, 40), prefix: tab.prefix === null ? null : textOf("catalogTabs.prefix", tab.prefix, 100)};
+        });
+        if (tabs.filter((tab: CatalogTab): boolean => tab.prefix == null).length !== 1) {
+            throw fail("catalogTabs", rule);
+        }
+        return tabs;
+    }
+
     /**
      * Returns the settings of <code>json</code> (the <code>backend</code> member of the page's configuration), its URLs resolved against
      * <code>pageUrl</code>.
@@ -227,6 +256,7 @@ namespace BackendSettings {
         const readOnly = readOnlyOf(json.readOnly);
         const copy = copyOf(json.copy);
         const exit = exitOf(json.exit, page);
+        const catalogTabs = catalogTabsOf(json.catalogTabs);
         const canCreate = json.canCreate;
         if (typeof canCreate !== "boolean") {
             throw fail("canCreate", "must be true or false");
@@ -259,7 +289,7 @@ namespace BackendSettings {
         const library = urls.library == null ? null : resolveUrl("urls.library", urls.library, page);
         const pull = urls.pull == null ? null : resolveUrl("urls.pull", urls.pull, page);
         return {
-            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy, exit,
+            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy, exit, catalogTabs,
             urls: {file, lock, lockRelease, resources, preferences, list, login, promote, library, pull}
         };
     }

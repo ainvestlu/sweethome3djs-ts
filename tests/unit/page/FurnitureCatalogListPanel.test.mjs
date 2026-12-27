@@ -53,8 +53,8 @@ const iconLoads = [];
 let iconAnswer = (content, observer) => observer.textureUpdated(imageOf(content.getURL()));
 TextureManager.getInstance = () => ({ loadTexture: (content, observer) => { iconLoads.push(content.getURL()); iconAnswer(content, observer); } });
 
-function piece(name, { tags = [], creator = null, modelSize = null, icon = new URLContent(`http://x.test/${name}.png`) } = {}) {
-  return { getName: () => name, getTags: () => tags, getCreator: () => creator, getWidth: () => 100, getDepth: () => 60, getHeight: () => 80, getModelSize: () => modelSize, getIcon: () => icon,
+function piece(name, { tags = [], creator = null, modelSize = null, icon = new URLContent(`http://x.test/${name}.png`), id = null } = {}) {
+  return { getId: () => id, getName: () => name, getTags: () => tags, getCreator: () => creator, getWidth: () => 100, getDepth: () => 60, getHeight: () => 80, getModelSize: () => modelSize, getIcon: () => icon,
     category: null, getCategory() { return this.category; } };
 }
 function categoryOf(name, ...pieces) {
@@ -64,7 +64,7 @@ function categoryOf(name, ...pieces) {
 }
 
 let panelCount = 0;
-function makePanel({ categories, selected = [], pointerEvents = false } = {}) {
+function makePanel({ categories, selected = [], tabs } = {}) {
   const chair = piece('Chair', { tags: ['seat'], creator: 'Ana', modelSize: 5000 });
   const stool = piece('Stool');
   const bed = piece('Bed');
@@ -92,15 +92,15 @@ function makePanel({ categories, selected = [], pointerEvents = false } = {}) {
   const preferences = new StringPreferences();
   timers.clear();
   const before = page.windowListeners('mousemove').length;
-  const panel = new FurnitureCatalogListPanel(id, catalog, preferences, controller);
+  const panel = new FurnitureCatalogListPanel(id, catalog, preferences, controller, tabs);
   const windowMove = page.windowListeners('mousemove')[before];
-  const select = container.childNodes[0].childNodes[0];
-  const search = container.childNodes[0].childNodes[1];
+  const filterDiv = container.childNodes[tabs === undefined ? 0 : 1];
+  const [select, search] = filterDiv.childNodes;
   const entries = () => list.childNodes;
   // an element of a browser shows with `style.display` "" until a filter hides it (the stub has none)
-  for (const entry of entries()) entry.style.display = '';
+  for (const entry of entries()) entry.style.display ??= '';
   const shownNames = () => entries().filter((one) => one.style.display !== 'none').map((one) => one.childNodes[0] === undefined ? '' : one.textContent.replace(/\s/g, ''));
-  return { panel, container, list, catalog, controller, controllerListeners, preferences, select, search, entries, told, windowMove, chair, stool, bed, catA, catB, id, shownNames, filterDiv: container.childNodes[0] };
+  return { panel, container, list, catalog, controller, controllerListeners, preferences, select, search, entries, told, windowMove, chair, stool, bed, catA, catB, id, shownNames, filterDiv };
 }
 const classes = (element) => element.className.split(' ');
 
@@ -432,4 +432,106 @@ test('a category with no name shows as the base showed it: "null" in the selecto
   catalog.categories.length = 0;
   for (const listener of catalog.listeners) listener({ getItem: () => added, getType: () => CollectionEvent.Type.DELETE });
   assert.equal(select.options.length, 3);
+});
+
+// The tabs a host asks for (BackendSettings.catalogTabs): not of the base
+const TABS = [{ label: 'Elements', prefix: 'element#' }, { label: 'Decoration', prefix: null }];
+function tabbed({ withElements = true, selected } = {}) {
+  const sink = piece('Sink', { id: 'element#S1' });
+  const hob = piece('Hob', { id: 'element#H1' });
+  const vase = piece('Vase', { id: 'x#vase' });
+  const lamp = piece('Lamp');
+  const kitchen = withElements ? categoryOf('Kitchen', sink, hob, vase) : categoryOf('Kitchen', vase);
+  const light = categoryOf('Light', lamp);
+  const made = makePanel({ categories: [kitchen, light], tabs: TABS, selected });
+  const buttons = made.container.childNodes[0].childNodes;
+  const names = () => made.entries().filter((one) => one.style.display !== 'none' && classes(one)[0] === 'furniture').map((one) => one.childNodes[0].textContent);
+  const options = () => made.select.options.map((option) => option.value);
+  const change = (item, type) => { for (const listener of made.catalog.listeners) listener({ getItem: () => item, getType: () => type }); };
+  return { ...made, buttons, names, options, change, sink, hob, vase, lamp, kitchen, light, pressed: () => buttons.map((one) => one.getAttribute('aria-selected')) };
+}
+
+test('tabs: each shows its own pieces and categories, the first one that has a piece opens, and a host that asks for none gets none', () => {
+  const { container, buttons, names, options, pressed } = tabbed();
+  assert.equal(container.childNodes[0].getAttribute('role'), 'tablist');
+  assert.deepEqual(buttons.map((one) => one.textContent), ['Elements', 'Decoration']);
+  assert.deepEqual(pressed(), ['true', 'false']);
+  assert.deepEqual(names(), ['Sink', 'Hob']);
+  assert.deepEqual(options(), ['categoryFilterComboBox.noCategory', 'Kitchen']);
+  buttons[1].dispatch('click');
+  assert.deepEqual(pressed(), ['false', 'true']);
+  assert.deepEqual(names(), ['Vase', 'Lamp']);
+  assert.deepEqual(options(), ['categoryFilterComboBox.noCategory', 'Kitchen', 'Light']);
+  assert.equal(classes(makePanel().container.childNodes[0])[0], '');
+});
+
+test('tabs: each keeps its own search and category', () => {
+  const { buttons, names, select, search } = tabbed();
+  search.value = 'hob';
+  search.dispatch('input');
+  assert.deepEqual(names(), ['Hob']);
+  buttons[1].dispatch('click');
+  assert.equal(search.value, '');
+  select.selectedIndex = 2;
+  select.dispatch('change');
+  assert.deepEqual(names(), ['Lamp']);
+  buttons[0].dispatch('click');
+  assert.equal(search.value, 'hob');
+  assert.equal(select.selectedIndex, 0);
+  assert.deepEqual(names(), ['Hob']);
+  buttons[1].dispatch('click');
+  assert.equal(select.selectedIndex, 2);
+  assert.deepEqual(names(), ['Lamp']);
+});
+
+test('tabs: one without a piece cannot be chosen; pieces that come later enable it, and it opens unless the user chose a tab', () => {
+  const { buttons, names, pressed, change, catalog, kitchen, sink, options } = tabbed({ withElements: false });
+  assert.deepEqual(pressed(), ['false', 'true']);
+  assert.deepEqual(buttons.map((one) => one.disabled), [true, false]);
+  sink.category = kitchen;
+  kitchen.furniture.push(sink);
+  change(sink, CollectionEvent.Type.ADD);
+  runTimers(0);
+  assert.deepEqual(buttons.map((one) => one.disabled), [false, false]);
+  assert.deepEqual(pressed(), ['true', 'false']);
+  assert.deepEqual(names(), ['Sink']);
+  // the user chose the second: a change of the catalogue leaves it, with its category, and a category that left goes back to all of them
+  buttons[1].dispatch('click');
+  const [, , light] = options();
+  assert.equal(light, 'Light');
+  catalog.categories.length = 1;
+  change(sink, CollectionEvent.Type.ADD);
+  runTimers(0);
+  assert.deepEqual(pressed(), ['false', 'true']);
+  assert.deepEqual(options(), ['categoryFilterComboBox.noCategory', 'Kitchen']);
+  assert.deepEqual(names(), ['Vase']);
+});
+
+test('tabs: a category of the chosen tab stays chosen when the catalogue changes, and one that left does not', () => {
+  const { buttons, names, select, change, catalog, lamp } = tabbed();
+  buttons[1].dispatch('click');
+  select.selectedIndex = 2;
+  select.dispatch('change');
+  change(lamp, CollectionEvent.Type.ADD);
+  runTimers(0);
+  assert.equal(select.selectedIndex, 2);
+  assert.deepEqual(names(), ['Lamp']);
+  catalog.categories.length = 1;
+  change(lamp, CollectionEvent.Type.DELETE);
+  runTimers(0);
+  assert.equal(select.selectedIndex, 0);
+  assert.deepEqual(names(), ['Vase']);
+});
+
+test('tabs: a piece the controller selects opens its tab, and the tabs leave with the panel', () => {
+  const { panel, controller, controllerListeners, pressed, vase, entries, container, buttons } = tabbed();
+  const bar = container.childNodes[0];
+  scrolled.length = 0;
+  controller.selection = [vase];
+  controllerListeners[0].selectionChanged({});
+  assert.deepEqual(pressed(), ['false', 'true']);
+  assert.equal(scrolled[0][0], entries()[3]);
+  assert.equal(buttons.length, 2);
+  panel.dispose();
+  assert.equal(container.childNodes.includes(bar), false);
 });
