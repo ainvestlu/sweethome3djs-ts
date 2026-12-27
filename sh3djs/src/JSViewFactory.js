@@ -21,7 +21,7 @@
 // Requires SweetHome3D.js
 // Requires UserPreferences.js
 // Requires ui/PlanComponent.ts
-// Requires HomeComponent3D.js
+// Requires ui/HomeComponent3D.ts
 // Requires HomePane.js
 
 /**

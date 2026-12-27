@@ -427,18 +427,24 @@ test('the viewport follows the canvas\'s bounds, the canvas\'s own size when the
   near(view.getVirtualWorldToImageTransform(page.mat4.create()), baseTransform(page, view, { viewportWidth: 320, viewportHeight: 240 }));
 });
 
-test('fix round 1, finding 2: a canvas whose bounds are fractional gets the size the browser gives the canvas, truncated, not the rounded one (HC3D:366-367, 1051): Three.js\'s setSize floors the canvas but rounds the viewport', () => {
-  const { canvas, record, page } = setup();
-  const view = new page.HTMLCanvas3D('view');
-  record.length = 0;
-  canvas.resize(400.6, 300.7);
-  view.updateViewportSize();
-  assert.deepEqual(record, [['setSize', 400, 300, false]]);
-  record.length = 0;
-  canvas.resize(401.5, 300.5);
-  view.updateViewportSize();
-  assert.deepEqual(record, [['setSize', 401, 300, false]]);
-});
+/** The rows and columns Three.js's setSize(width, height) gives the canvas, and those of its viewport (three.module.js: the canvas is floored, the viewport rounded). */
+const drawn = (record, ratio) => {
+  const [, width, height] = record.filter((c) => c[0] === 'setSize').at(-1);
+  return { canvas: [width, height].map((size) => Math.floor(size * ratio)), viewport: [width, height].map((size) => Math.round(size * ratio)) };
+};
+
+for (const ratio of [1, 1.1, 1.25, 1.5, 1.75, 2]) {
+  test(`item 117: at ratio ${ratio} the canvas has the pixels of its box on the screen, rounded once, and the viewport covers exactly them`, () => {
+    const env = setup({ ratio });
+    const view = new env.page.HTMLCanvas3D('view');
+    for (const [width, height] of [[400.6, 383.4], [401.5, 300.5], [383, 767], [1023.2, 611.9], ...Array.from({ length: 200 }, (_, index) => [300 + index, 500.3 + index])]) {
+      env.canvas.resize(width, height);
+      view.updateViewportSize();
+      const pixels = [Math.round(width * ratio), Math.round(height * ratio)];
+      assert.deepEqual(drawn(env.record, ratio), { canvas: pixels, viewport: pixels }, `${width} x ${height}`);
+    }
+  });
+}
 
 // --- Task 6, step 2: the drawing at the screen's device pixel ratio (up to 2) --------------------------------------------------------------------------------------------------
 
@@ -1272,7 +1278,7 @@ test('the renderer a cleared view makes again has the size of the viewport', () 
   view.setScene(kit.branch());
   record.length = 0;
   runTimers();
-  assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 300, 100, false]], 'the truncated size, as updateViewportSize gives it');
+  assert.deepEqual(record.filter((c) => c[0] === 'setSize'), [['setSize', 301, 101, false]], 'the pixels of the box, as updateViewportSize gives them (item 117)');
 });
 
 test('isLoadingCompleted is the textures\' (HC3D:1412-1430): true with none, false while an image of the scene loads', () => {

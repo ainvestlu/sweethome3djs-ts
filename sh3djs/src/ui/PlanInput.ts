@@ -26,13 +26,11 @@
 class PlanInput {
     private readonly plan: PlanComponent;
     private readonly controller: PlanController;
-    private readonly overlay: PlanTouchOverlay;
-    private initialPointerLocation: PlanInput.Point | null = null;
-    private lastPointerLocation: PlanInput.Point | null = null;
+    private readonly overlay: TouchOverlay;
+    private readonly tracker: Gestures.Tracker;
+    private initialPointerLocation: Gestures.Point | null = null;
+    private lastPointerLocation: Gestures.Point | null = null;
     private touchEventType: boolean = false;
-    private readonly pointerTouches: { [pointerId: string]: PlanInput.Touch } = {};
-    private lastTouchStarted: boolean = false;
-    private lastTargetTouches: PlanInput.Touch[] = [];
     private distanceLastPinch: number | null = null;
     private panningAfterPinch: boolean = false;
     private firstTouchStartedTimeStamp: number = 0;
@@ -44,20 +42,21 @@ class PlanInput {
     private contextMenuEventType: boolean = false;
     private pointerType: View.PointerType = View.PointerType.MOUSE;
     /** Where the finger is on the canvas, <code>null</code> with no finger or several. */
-    private lastTouch: PlanInput.Point | null = null;
+    private lastTouch: Gestures.Point | null = null;
     /** Where the last finger left the canvas. */
-    private lastTouchEnd: PlanInput.Point | null = null;
+    private lastTouchEnd: Gestures.Point | null = null;
 
-    public constructor(plan: PlanComponent, controller: PlanController, overlay: PlanTouchOverlay) {
+    public constructor(plan: PlanComponent, controller: PlanController, overlay: TouchOverlay) {
         this.plan = plan;
         this.controller = controller;
         this.overlay = overlay;
+        this.tracker = new Gestures.Tracker(plan.canvas);
     }
 
     /** Adds the listeners to the canvas and the window. */
     public install(): void {
         const canvas = this.plan.canvas;
-        if (PlanInput.pointerEvents()) {
+        if (Gestures.usesPointerEvents()) {
             // Multi touch support for IE and Edge
             canvas.addEventListener("pointerdown", this.pointerPressed);
             canvas.addEventListener("mousedown", this.pointerMousePressed);
@@ -80,7 +79,7 @@ class PlanInput {
 
     /** Removes the listeners of the window (those of the canvas go with it). */
     public uninstall(): void {
-        if (PlanInput.pointerEvents()) {
+        if (Gestures.usesPointerEvents()) {
             window.removeEventListener("pointermove", this.windowPointerMoved);
             window.removeEventListener("pointerup", this.windowPointerReleased);
         } else {
@@ -89,22 +88,18 @@ class PlanInput {
         }
     }
 
-    private static pointerEvents(): boolean {
-        return OperatingSystem.isInternetExplorerOrLegacyEdge() && window.PointerEvent !== undefined;
-    }
-
     /** Returns whether the last event came from the mouse or a finger. */
     public getPointerType(): View.PointerType {
         return this.pointerType;
     }
 
     /** Returns where the finger is on the canvas, <code>null</code> with no finger, with several, or on the first column or row. */
-    public getTouchLocation(): PlanInput.Point | null {
+    public getTouchLocation(): Gestures.Point | null {
         return PlanInput.offEdges(this.lastTouch);
     }
 
     /** The base tested each coordinate as a condition, which 0 fails. */
-    private static offEdges(point: PlanInput.Point | null): PlanInput.Point | null {
+    private static offEdges(point: Gestures.Point | null): Gestures.Point | null {
         return point != null && point.x !== 0 && point.y !== 0 ? point : null;
     }
 
@@ -142,11 +137,11 @@ class PlanInput {
             || mode === PlanController.Mode.DIMENSION_LINE_CREATION;
     }
 
-    private toModel(point: PlanInput.Point): PlanInput.Point {
+    private toModel(point: Gestures.Point): Gestures.Point {
         return {x: this.plan.convertXPixelToModel(point.x), y: this.plan.convertYPixelToModel(point.y)};
     }
 
-    private pressTouch(point: PlanInput.Point, clickCount: number): void {
+    private pressTouch(point: Gestures.Point, clickCount: number): void {
         this.controller.pressMouse(point.x, point.y, clickCount, false, false, false, false, View.PointerType.TOUCH);
     }
 
@@ -169,31 +164,10 @@ class PlanInput {
             this.lastPointerLocation = location;
             this.actionStartedInPlanComponent = true;
             const point = this.toModel(location);
-            this.controller.pressMouse(point.x, point.y, clickCount, PlanInput.isShiftDown(ev), PlanInput.isAlignmentActivated(ev),
-                PlanInput.isDuplicationActivated(ev), PlanInput.isMagnetismToggled(ev));
+            this.controller.pressMouse(point.x, point.y, clickCount, Gestures.isShiftDown(ev), Gestures.isAlignmentActivated(ev),
+                Gestures.isDuplicationActivated(ev), Gestures.isMagnetismToggled(ev));
         }
         ev.stopPropagation();
-    }
-
-    private static isShiftDown(ev: PlanInput.Modifiers): boolean {
-        return ev.shiftKey && !ev.altKey && !ev.ctrlKey && !ev.metaKey;
-    }
-
-    private static isAlignmentActivated(ev: PlanInput.Modifiers): boolean {
-        return OperatingSystem.isWindows() || OperatingSystem.isMacOSX()
-            ? ev.shiftKey
-            : ev.shiftKey && !ev.altKey;
-    }
-
-    private static isDuplicationActivated(ev: PlanInput.Modifiers): boolean {
-        return OperatingSystem.isMacOSX() ? ev.altKey : ev.ctrlKey;
-    }
-
-    private static isMagnetismToggled(ev: PlanInput.Modifiers): boolean {
-        if (OperatingSystem.isWindows()) {
-            return ev.altKey;
-        }
-        return OperatingSystem.isMacOSX() ? ev.metaKey : ev.shiftKey && ev.altKey;
     }
 
     private readonly windowMouseMoved = (ev: MouseEvent): void => {
@@ -202,7 +176,7 @@ class PlanInput {
             const location = this.locateMouse(ev);
             if (this.lastPointerLocation != null) {
                 if (this.autoScroll == null
-                        && !this.isInCanvas(location)) {
+                        && !this.tracker.isInCanvas(location)) {
                     this.autoScroll = window.setInterval(() => {
                         if (this.actionStartedInPlanComponent) {
                             window.dispatchEvent(new MouseEvent("mousemove", {bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY}));
@@ -211,7 +185,7 @@ class PlanInput {
                         }
                     }, 10);
                 }
-                if (this.isInCanvas(location)) {
+                if (this.tracker.isInCanvas(location)) {
                     this.stopAutoScroll();
                 }
                 this.lastPointerLocation = location;
@@ -223,7 +197,7 @@ class PlanInput {
                 this.initialPointerLocation = null;
             }
             if (this.initialPointerLocation == null
-                    && (ev.buttons === 0 && this.isInCanvas(location)
+                    && (ev.buttons === 0 && this.tracker.isInCanvas(location)
                         || this.actionStartedInPlanComponent)
                     && this.plan.isEnabled()) {
                 const point = this.toModel(location);
@@ -262,7 +236,7 @@ class PlanInput {
             this.mousePressed(ev);
         } else {
             // Multi touch support for IE and Edge
-            this.touchStarted(this.gestureOfPointer(ev, false), false);
+            this.touchStarted(this.tracker.ofPointer(ev, false), false);
         }
     };
 
@@ -276,7 +250,7 @@ class PlanInput {
             this.windowMouseMoved(ev);
         } else {
             // Multi touch support for IE and Edge
-            this.touchMoved(this.gestureOfPointer(ev, false));
+            this.touchMoved(this.tracker.ofPointer(ev, false));
         }
     };
 
@@ -286,7 +260,7 @@ class PlanInput {
         } else {
             ev.preventDefault();
             // Multi touch support for IE and legacy Edge
-            this.touchEnded(this.gestureOfPointer(ev, true));
+            this.touchEnded(this.tracker.ofPointer(ev, true));
         }
     };
 
@@ -295,43 +269,18 @@ class PlanInput {
     };
 
     private readonly touchStartedByTouches = (ev: TouchEvent): void => {
-        this.touchStarted(PlanInput.gestureOfTouches(ev), true);
+        this.touchStarted(Gestures.ofTouches(ev), true);
     };
 
     private readonly touchMovedByTouches = (ev: TouchEvent): void => {
-        this.touchMoved(PlanInput.gestureOfTouches(ev));
+        this.touchMoved(Gestures.ofTouches(ev));
     };
 
     private readonly touchEndedByTouches = (ev: TouchEvent): void => {
-        this.touchEnded(PlanInput.gestureOfTouches(ev));
+        this.touchEnded(Gestures.ofTouches(ev));
     };
 
-    /** Returns the touches of an event, copied because old iOS reuse the same list between events. */
-    private static gestureOfTouches(ev: TouchEvent): PlanInput.Gesture {
-        return {ev: ev, targetTouches: PlanInput.copy(ev.targetTouches), changedTouches: PlanInput.copy(ev.changedTouches)};
-    }
-
-    private static copy(touches: ArrayLike<PlanInput.Touch>): PlanInput.Touch[] {
-        const copied: PlanInput.Touch[] = [];
-        for (let i = 0; i < touches.length; i++) {
-            copied.push({clientX: touches[i].clientX, clientY: touches[i].clientY});
-        }
-        return copied;
-    }
-
-    /** Returns the touches that the pointers of IE and Edge make together. */
-    private gestureOfPointer(ev: PointerEvent, touchEnded: boolean): PlanInput.Gesture {
-        const changedTouches: PlanInput.Touch[] = [];
-        if (touchEnded) {
-            changedTouches.push(this.pointerTouches[ev.pointerId]);
-            delete this.pointerTouches[ev.pointerId];
-        } else {
-            this.pointerTouches[ev.pointerId] = {clientX: ev.clientX, clientY: ev.clientY};
-        }
-        return {ev: ev, targetTouches: Object.keys(this.pointerTouches).map((id) => this.pointerTouches[id]), changedTouches: changedTouches};
-    }
-
-    private touchStarted(gesture: PlanInput.Gesture, touchEventType: boolean): void {
+    private touchStarted(gesture: Gestures.Gesture, touchEventType: boolean): void {
         const controller = this.controller;
         const ev = gesture.ev;
         // Track touch event types to avoid them to be managed also for mousedown and dblclick events
@@ -352,7 +301,7 @@ class PlanInput {
             if (location != null) {
                 let clickCount = 1;
                 if (this.initialPointerLocation != null
-                        && PlanInput.distance(location, this.initialPointerLocation) < 5
+                        && Gestures.distance(location, this.initialPointerLocation) < 5
                         && ev.timeStamp - this.firstTouchStartedTimeStamp <= PlanComponent.DOUBLE_TOUCH_DELAY) {
                     clickCount = 2;
                     this.firstTouchStartedTimeStamp = 0;
@@ -372,8 +321,8 @@ class PlanInput {
                 }
 
                 const point = this.toModel(location);
-                controller.pressMouse(point.x, point.y, clickCount, PlanInput.isShiftDown(ev), PlanInput.isAlignmentActivated(ev),
-                    PlanInput.isDuplicationActivated(ev), PlanInput.isMagnetismToggled(ev), View.PointerType.TOUCH);
+                controller.pressMouse(point.x, point.y, clickCount, Gestures.isShiftDown(ev), Gestures.isAlignmentActivated(ev),
+                    Gestures.isDuplicationActivated(ev), Gestures.isMagnetismToggled(ev), View.PointerType.TOUCH);
             } else {
                 // Additional touch allows to escape current modification
                 controller.escape();
@@ -381,17 +330,17 @@ class PlanInput {
                 if (gesture.targetTouches.length === 2) {
                     this.actionStartedInPlanComponent = true;
                     this.initialPointerLocation = null;
-                    this.distanceLastPinch = PlanInput.pinchDistance(gesture);
+                    this.distanceLastPinch = Gestures.pinchDistance(gesture);
                 }
             }
         }
     }
 
-    private awaitLongTouch(location: PlanInput.Point): void {
+    private awaitLongTouch(location: Gestures.Point): void {
         const controller = this.controller;
         let character = "2";
         if (controller.getMode() === PlanController.Mode.SELECTION) {
-            character = PlanTouchOverlay.SHIFT_KEY;
+            character = TouchOverlay.SHIFT_KEY;
         } else if (controller.getMode() === PlanController.Mode.POLYLINE_CREATION
                 && !controller.isModificationState()) {
             character = "S";
@@ -410,7 +359,7 @@ class PlanInput {
         this.longTouchStartTime = Date.now();
     }
 
-    private touchMoved(gesture: PlanInput.Gesture): void {
+    private touchMoved(gesture: Gestures.Gesture): void {
         const controller = this.controller;
         if (this.actionStartedInPlanComponent
                 && this.plan.isEnabled()) {
@@ -424,7 +373,7 @@ class PlanInput {
                 const location = located.location;
                 if (location != null) {
                     if (this.lastPointerLocation != null) {
-                        if (this.isInCanvas(location)) {
+                        if (this.tracker.isInCanvas(location)) {
                             this.stopAutoScroll();
                         } else if (this.autoScroll == null
                                 && controller.getMode() !== PlanController.Mode.PANNING) {
@@ -456,7 +405,7 @@ class PlanInput {
                     }
                 } else if (gesture.targetTouches.length === 2
                         && this.distanceLastPinch != null) {
-                    const newDistance = PlanInput.pinchDistance(gesture);
+                    const newDistance = Gestures.pinchDistance(gesture);
                     const rect = this.plan.canvas.getBoundingClientRect();
                     const [touch1, touch2] = gesture.targetTouches;
                     this.zoom(newDistance / this.distanceLastPinch,
@@ -467,7 +416,7 @@ class PlanInput {
         }
     }
 
-    private touchEnded(gesture: PlanInput.Gesture): void {
+    private touchEnded(gesture: Gestures.Gesture): void {
         const controller = this.controller;
         if (this.actionStartedInPlanComponent
                 && this.plan.isEnabled()) {
@@ -502,7 +451,7 @@ class PlanInput {
             } else if (gesture.targetTouches.length === 2
                     && this.distanceLastPinch != null) {
                 // If the user keeps 2 finger on screen after releasing other fingers
-                this.distanceLastPinch = PlanInput.pinchDistance(gesture);
+                this.distanceLastPinch = Gestures.pinchDistance(gesture);
             }
 
             this.lastTouchEnd = this.lastTouch;
@@ -510,7 +459,7 @@ class PlanInput {
         }
     }
 
-    private releaseTouch(point: PlanInput.Point): void {
+    private releaseTouch(point: Gestures.Point): void {
         const controller = this.controller;
         controller.releaseMouse(point.x, point.y);
         if (controller.getMode() !== PlanController.Mode.SELECTION) {
@@ -530,58 +479,22 @@ class PlanInput {
         }
     }
 
-    private locateMouse(ev: MouseEvent): PlanInput.Point {
+    private locateMouse(ev: MouseEvent): Gestures.Point {
         this.lastTouch = null;
         this.pointerType = View.PointerType.MOUSE;
-        const rect = this.plan.canvas.getBoundingClientRect();
-        return {x: ev.clientX - rect.left, y: ev.clientY - rect.top};
+        return this.tracker.locate(ev);
     }
 
-    /**
-     * Returns where the only finger of a gesture is, <code>null</code> with several, and whether it moved: a finger that shakes stays where it was.
-     */
-    private locateTouch(gesture: PlanInput.Gesture, step: "started" | "moved" | "ended"): { location: PlanInput.Point | null; updated: boolean } {
-        this.lastTouch = null;
+    private locateTouch(gesture: Gestures.Gesture, step: "started" | "moved" | "ended"): { location: Gestures.Point | null; updated: boolean } {
+        const located = this.tracker.locateTouch(gesture, step);
+        this.lastTouch = located.location;
         this.pointerType = View.PointerType.TOUCH;
-        const targets = gesture.targetTouches;
-        const compared = step === "moved" && targets.length === 1
-            ? targets[0]
-            : (step === "ended" && targets.length === 0 ? gesture.changedTouches[0] : null);
-        const updated = compared == null
-            || PlanInput.touchDistance(this.lastTargetTouches[0], compared) >= (this.lastTouchStarted ? 5 : 1.5);
-        let touches = this.lastTargetTouches;
-        if (updated) {
-            touches = targets.length === 0 ? gesture.changedTouches : targets;
-            this.lastTouchStarted = step === "started";
-            this.lastTargetTouches = touches;
-        }
-        if (touches.length === 1) {
-            const rect = this.plan.canvas.getBoundingClientRect();
-            this.lastTouch = {x: touches[0].clientX - rect.left, y: touches[0].clientY - rect.top};
-        }
-        return {location: this.lastTouch, updated: updated};
+        return located;
     }
 
     private isLongTouch(dragging: boolean): boolean {
         return Date.now() - this.longTouchStartTime
             > (dragging ? PlanComponent.LONG_TOUCH_DELAY_WHEN_DRAGGING : PlanComponent.LONG_TOUCH_DELAY) + PlanComponent.LONG_TOUCH_DURATION_AFTER_DELAY;
-    }
-
-    private static distance(point1: PlanInput.Point, point2: PlanInput.Point): number {
-        return Math.sqrt(Math.pow(point2.x - point1.x, 2) + Math.pow(point2.y - point1.y, 2));
-    }
-
-    private static touchDistance(touch1: PlanInput.Touch, touch2: PlanInput.Touch): number {
-        return PlanInput.distance({x: touch1.clientX, y: touch1.clientY}, {x: touch2.clientX, y: touch2.clientY});
-    }
-
-    private static pinchDistance(gesture: PlanInput.Gesture): number {
-        return PlanInput.touchDistance(gesture.targetTouches[0], gesture.targetTouches[1]);
-    }
-
-    private isInCanvas(point: PlanInput.Point): boolean {
-        return point.x >= 0 && point.x < this.plan.canvas.clientWidth
-            && point.y >= 0 && point.y < this.plan.canvas.clientHeight;
     }
 
     private readonly mouseWheelMoved = (ev: Event): void => {
@@ -600,7 +513,7 @@ class PlanInput {
     };
 
     /** Zooms the plan and keeps what is at <code>location</code> of the canvas where it is. */
-    private zoom(factor: number, location: PlanInput.Point): void {
+    private zoom(factor: number, location: Gestures.Point): void {
         const plan = this.plan;
         const point = this.toModel(location);
         const oldScale = plan.getScale();
@@ -614,31 +527,5 @@ class PlanInput {
             const mouseDeltaY = location.y - plan.convertYModelToPixel(point.y);
             plan.moveView(-plan.convertPixelToLength(mouseDeltaX), -plan.convertPixelToLength(mouseDeltaY));
         }
-    }
-}
-
-namespace PlanInput {
-    export interface Point {
-        readonly x: number;
-        readonly y: number;
-    }
-
-    export interface Touch {
-        readonly clientX: number;
-        readonly clientY: number;
-    }
-
-    /** The fingers on the canvas, and those an event moved or took away. */
-    export interface Gesture {
-        readonly ev: TouchEvent | PointerEvent;
-        readonly targetTouches: Touch[];
-        readonly changedTouches: Touch[];
-    }
-
-    export interface Modifiers {
-        readonly shiftKey: boolean;
-        readonly altKey: boolean;
-        readonly ctrlKey: boolean;
-        readonly metaKey: boolean;
     }
 }

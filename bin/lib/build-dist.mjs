@@ -39,7 +39,6 @@ const ESBUILD = path.join(ROOT, 'node_modules', '.bin', 'esbuild');
 // The application, in order (applicationConcat): the compiled logic project (the core, then the converted page files), the compiled view project
 // (the converted view files), the three project, the ui project (the converted DOM code), then these files of sh3djs/src
 const APPLICATION_SOURCES = [
-  'HomeComponent3D.js',
   'HomePane.js',
   'JSViewFactory.js', 'SweetHome3DJSApplication.js',
 ];

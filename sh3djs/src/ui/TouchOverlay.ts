@@ -21,27 +21,27 @@
  */
 
 /**
- * The disc the plan shows above a finger: the time left before a long touch counts, or what a drag of the touched handle does.
+ * The disc the plan and the 3D view show above a finger: the time left before a long touch counts, or what a drag of the touched handle does.
  */
-class PlanTouchOverlay {
+class TouchOverlay {
     /** The arrow of the shift key: a long touch in selection mode acts as that key. */
     public static readonly SHIFT_KEY: string = "\u21EA";
 
     private readonly canvas: HTMLCanvasElement;
-    private readonly tooltip: HTMLElement;
+    private readonly tooltip: HTMLElement | null;
     private readonly content: HTMLElement;
     private readonly overlay: HTMLElement;
     private postTask: number | undefined;
 
     /**
-     * @param canvas   the canvas of the plan, which the places are relative to
-     * @param tooltip  the tool tip of the plan, which moves up when the disc would cover it
+     * @param canvas   the canvas the places are relative to
+     * @param tooltip  the tool tip of the plan, which moves up when the disc would cover it; <code>null</code> without one
      * @param foreground  the colour of the text
      */
-    public constructor(canvas: HTMLCanvasElement, tooltip: HTMLElement, foreground: string) {
+    public constructor(canvas: HTMLCanvasElement, tooltip: HTMLElement | null, foreground: string) {
         this.canvas = canvas;
         this.tooltip = tooltip;
-        this.content = Dom.element("div", {id: "plan-touch-overlay-timer-content", className: "touch-overlay-timer-content"});
+        this.content = Dom.element("div", {className: "touch-overlay-timer-content"});
         this.content.style.color = foreground;
         const parts = [this.content];
         for (const className of ["touch-overlay-timer-bg", "touch-overlay-timer-hidder", "touch-overlay-timer-loader1", "touch-overlay-timer-loader2"]) {
@@ -68,7 +68,7 @@ class PlanTouchOverlay {
      */
     public startLongTouch(x: number, y: number, character: string, postTask?: () => void): void {
         this.show(x, y, Dom.element("span", {
-            className: character === PlanTouchOverlay.SHIFT_KEY ? "touch-overlay-timer-glyph" : "touch-overlay-timer-character"
+            className: character === TouchOverlay.SHIFT_KEY ? "touch-overlay-timer-glyph" : "touch-overlay-timer-character"
         }, [character]), "animated", "indicator");
         if (postTask !== undefined) {
             this.postTask = window.setTimeout(postTask, PlanComponent.LONG_TOUCH_DURATION_AFTER_DELAY);
@@ -89,7 +89,8 @@ class PlanTouchOverlay {
         const canvasBounds = this.canvas.getBoundingClientRect();
         this.overlay.style.left = (canvasBounds.left + x - this.overlay.clientWidth / 2) + "px";
         this.overlay.style.top = (canvasBounds.top + y - this.overlay.clientHeight - 40) + "px";
-        if (this.tooltip.style.visibility === "visible"
+        if (this.tooltip != null
+                && this.tooltip.style.visibility === "visible"
                 && this.tooltip.getBoundingClientRect().top < canvasBounds.top + y) {
             this.tooltip.style.marginTop = -(this.tooltip.clientHeight + 70) + "px";
         }

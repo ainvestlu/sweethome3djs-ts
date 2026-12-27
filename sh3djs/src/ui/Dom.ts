@@ -52,6 +52,14 @@ namespace Dom {
         return created;
     }
 
+    /** Returns the element around <code>element</code>, which must be in one. */
+    export function parentOf(element: Element): HTMLElement {
+        if (element.parentElement == null) {
+            throw new IllegalStateError("Element without a parent");
+        }
+        return element.parentElement;
+    }
+
     /** Removes every child of <code>element</code>. */
     export function clear(element: Element): void {
         element.textContent = "";

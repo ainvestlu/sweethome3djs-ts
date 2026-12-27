@@ -125,15 +125,16 @@ export const nextFrames = (page: Page): Promise<unknown> => page.evaluate(() => 
 // Runs in the page: resolves when the 3D view's camera animation (75 ms of wall-clock time, started by the camera change in a timer) has ended
 // and two frames were drawn after it. Two frames alone end before it on a fast machine: a pick then reads a view half way to the camera.
 const CAMERA_SETTLED = `
-  new Promise((resolve) => {
+  new Promise((resolve, reject) => {
     const component = window.application.getHomeController(window.application.getHomes()[0]).getHomeController3D().getView();
     const frames = (count, then) => requestAnimationFrame(() => (count > 1 ? frames(count - 1, then) : then()));
     const wait = () => {
-      const interpolator = component.cameraInterpolator;
-      if (interpolator !== undefined && interpolator.alpha !== null && interpolator.alpha < 1) requestAnimationFrame(wait);
+      const move = component.camera.move;
+      if (move === undefined) throw new Error('View3DCamera has no member move any more: wait for its animation another way');
+      if (move !== null && move.alpha < 1) requestAnimationFrame(wait);
       else frames(2, resolve);
     };
-    frames(2, wait);
+    frames(2, () => { try { wait(); } catch (error) { reject(error); } });
   })`;
 
 /** Sets the camera of the home (`top` is the aerial view, `observer` the virtual visitor) and returns when the camera has arrived and the frame is drawn. */

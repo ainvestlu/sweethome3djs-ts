@@ -39,8 +39,8 @@ test('KeyStrokes.getKeyStrokeForEvent writes the key and the modifiers of a keyd
     const bridge = split(text.split(' '));
     assert.deepEqual([...bridge.modifiers].sort(), [...java.modifiers].sort(), `${row.dom} ${row.bits}: ${text}`);
     assert.deepEqual(bridge.rest, java.rest, `${row.dom} ${row.bits}: ${text}`);
-    // not Java's: the bridge keeps upstream's order control, alt, meta, shift where Java's toString prints shift, ctrl, meta, alt (P3-T3-6; the 16 keys of
-    // HomeComponent3D.js written in another order never match, carry item 83)
+    // not Java's: the bridge keeps upstream's order control, alt, meta, shift where Java's toString prints shift, ctrl, meta, alt (P3-T3-6; 16 keys of
+    // the base's HomeComponent3D.js, written in another order, never matched: View3DKeys.ts writes them in this one, item 83)
     const order = ['control', 'alt', 'meta', 'shift'];
     assert.deepEqual(bridge.modifiers, order.filter((modifier) => bridge.modifiers.includes(modifier)));
   }

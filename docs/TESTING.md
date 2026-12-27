@@ -437,6 +437,7 @@ replaces upstream's PHP scripts, which were deleted. The specs, all in `tests/e2
 | `backend-closed-tab.spec.ts` | a hidden page keeps its unsaved work (defect 869) |
 | `backend-bare-model.spec.ts` | a model stored as a file of its own, no archive, loads when the design is reopened (defect 870) |
 | `plan-pixels.spec.ts`, `plan-view.spec.ts` | the plan's 16 pictures, compared byte for byte; a polyline of one point (defect 871) and the plan's tool tips under the page's policy |
+| `view-3d.spec.ts` | the arrows over the 3D view, a key with its modifiers (item 83), and the pixels of the canvas at a screen ratio of 2 (item 117) |
 | `backend-resource-base.spec.ts` | a design reopens when the page's resources are served from another base |
 | `backend-banner.spec.ts` | the banner's lines, and that the read-only line stays inside the 3D view and covers no control, at 1280x720 and 700x632 |
 

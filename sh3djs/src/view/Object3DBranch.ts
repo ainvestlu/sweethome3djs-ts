@@ -75,8 +75,8 @@ class Object3DBranch extends BranchGroup3D {
      * it is loaded, or the error image when it cannot be loaded (an image that is not given by an URL cannot be loaded). <code>current</code> is false
      * when the appearance was given another texture or none in the meantime: the image is not for it any more.
      */
-    protected static requestTexture(appearance: Appearance3D, image: Content | null, waitTextureLoadingEnd: boolean,
-                                    imageLoaded: (textureImage: TextureManager.TextureImage, current: boolean) => void): void {
+    public static requestTexture(appearance: Appearance3D, image: Content | null, waitTextureLoadingEnd: boolean,
+                                 imageLoaded: (textureImage: TextureManager.TextureImage, current: boolean) => void): void {
         const request = {};
         Object3DBranch.textureRequests.set(appearance, request);
         const textureUpdated = (textureImage: TextureManager.TextureImage): void =>
@@ -95,7 +95,7 @@ class Object3DBranch extends BranchGroup3D {
     /**
      * Cancels the request of the texture <code>appearance</code> waits for, if any: its image will be ignored when it arrives.
      */
-    protected static cancelTextureRequest(appearance: Appearance3D): void {
+    public static cancelTextureRequest(appearance: Appearance3D): void {
         Object3DBranch.textureRequests.set(appearance, {});
     }
 

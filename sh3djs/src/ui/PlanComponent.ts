@@ -53,7 +53,7 @@ class PlanComponent implements PlanView {
     /** The element as wide and high as the whole plan. */
     private readonly view: HTMLElement;
     private readonly tooltip: HTMLElement;
-    private readonly touchOverlay: PlanTouchOverlay;
+    private readonly touchOverlay: TouchOverlay;
     /** The mouse and the fingers, <code>null</code> for a plan without a controller. */
     private readonly input: PlanInput | null = null;
     private readonly inputMap: PlanKeys.InputMap = PlanKeys.defaultKeys(PlanComponent.getSystem());
@@ -178,7 +178,7 @@ class PlanComponent implements PlanView {
 
         window.addEventListener("resize", this.windowResizeListener);
         this.tooltip = this.createTooltip();
-        this.touchOverlay = new PlanTouchOverlay(this.canvas, this.tooltip, this.getForeground());
+        this.touchOverlay = new TouchOverlay(this.canvas, this.tooltip, this.getForeground());
 
         this.preferencesListener = {propertyChange: (ev: PropertyChangeEvent): void => this.preferenceChanged(ev.getPropertyName())};
         this.addModelListeners(home, preferences, controller);
@@ -259,7 +259,8 @@ class PlanComponent implements PlanView {
         }
     }
 
-    private static getSystem(): PlanKeys.System {
+    /** Returns the operating system, as the keys tell them apart. */
+    public static getSystem(): PlanKeys.System {
         if (OperatingSystem.isWindows()) {
             return "windows";
         }
