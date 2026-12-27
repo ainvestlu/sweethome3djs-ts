@@ -1184,3 +1184,78 @@ test('writeMerged refuses a text that holds no home, before anything is sent', (
   assert.throws(() => recorder.writeMerged(recorder.storedChanges(9), { merge: () => LABELS() }, [], {}), page.IllegalStateError);
   assert.equal(server.calls.length, 0);
 });
+
+/** The calls of a write that has to tell nothing. */
+const SILENT = Object.fromEntries(['homeSaved', 'promoted', 'conflict', 'sessionEnded', 'refused', 'failed'].map((name) => [name, () => assert.fail(`told ${name}`)]));
+
+test('a save with the changes of another file, cancelled while it is posted, leaves the next save starting from the old file: it is stale, never written over what the page does not show (defect 885)', async () => {
+  const rigged = rig({ overrides: { currentFile: 7 } });
+  const { page, server, recorder } = rigged;
+  const home = homeOf(page, []);
+  page.xhr.files.set(`${FILE}?version=7`, homeFile(LABELS(['a', 'old'])));
+  page.xhr.files.set(`${FILE}?version=9`, homeFile(LABELS(['a', 'theirs'])));
+  const comparing = recorder.storedChanges(9);
+  const { told } = await compareHomes(rigged, comparing, home);
+  server.hold = true;
+  const operation = recorder.writeMerged(comparing, told[0][1], ['label/a'], SILENT);
+  await settle(page, 60);
+  assert.equal(posts(server, FILE).length, 1);
+  operation.abort();
+  server.held();
+  server.hold = false;
+  await settle(page);
+  assert.equal(recorder.getCurrentFile(), 7);
+  await write(rigged, home);
+  assert.equal(posts(server, FILE)[1].headers['X-Started-From'], '7');
+});
+
+test('a save, or a Save as, cancelled while its zip is written is never posted (defect 884)', async () => {
+  for (const [method, url] of [['writeDesign', FILE], ['promote', `${ORIGIN}/designs/1/promote`]]) {
+    const { page, server, recorder } = rig();
+    const written = [];
+    recorder.writeHomeToZip = (home, name, contents, names, type, observer) => { written.push(() => observer.homeSaved(home, new page.Blob(['zip']))); };
+    const operation = recorder[method](homeOf(page, []), SILENT);
+    await settle(page);
+    assert.equal(written.length, 1);
+    operation.abort();
+    written[0]();
+    await settle(page);
+    assert.equal(posts(server, url).length, 0, method);
+  }
+});
+
+test('a save made while a cancelled one is still on its way waits for its answer, and starts from the file it made: no conflict with one\'s own save (defect 886)', async () => {
+  const rigged = rig({ overrides: { currentFile: 7 } });
+  const { page, server, recorder } = rigged;
+  server.hold = true;
+  const first = recorder.writeDesign(homeOf(page, []), SILENT);
+  await settle(page);
+  first.abort();
+  const dropped = recorder.writeDesign(homeOf(page, []), SILENT);
+  const saved = [];
+  recorder.writeDesign(homeOf(page, []), { ...SILENT, homeSaved: (file) => saved.push(file) });
+  await settle(page);
+  assert.equal(posts(server, FILE).length, 1, 'the others wait');
+  dropped.abort();
+  server.hold = false;
+  server.held();
+  await settle(page);
+  assert.deepEqual(posts(server, FILE).map((post) => post.headers['X-Started-From']), ['7', '12']);
+  assert.deepEqual(saved, [13]);
+});
+
+test('the first file stored of a copy that followed its library separates it, also when the save was cancelled meanwhile (defect 887)', async () => {
+  const rigged = rig({ overrides: { ...COPY, copy: { following: true, base: 3, latest: 3 } } });
+  const { page, server, recorder } = rigged;
+  server.answer = (call) => (call.url === FILE ? json(500, {}) : undefined);
+  await write(rigged, homeOf(page, []));
+  assert.equal(recorder.settings.copy.following, true, 'a refused save separates nothing');
+  server.answer = () => undefined;
+  server.hold = true;
+  const operation = recorder.writeDesign(homeOf(page, []), SILENT);
+  await settle(page);
+  operation.abort();
+  server.held();
+  await settle(page);
+  assert.equal(recorder.settings.copy.following, false);
+});

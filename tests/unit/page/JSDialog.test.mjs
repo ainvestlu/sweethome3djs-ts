@@ -302,3 +302,14 @@ test('setTitle(null) empties the title, as the base did (a wizard\'s title can b
   assert.equal(dialog.findElement('.title').textContent, '');
   closeAll();
 });
+
+test('the keys belong to a dialog from the moment it is displayed until it closes (defect 888)', () => {
+  assert.equal(JSDialog.hasKeys(), false);
+  const dialog = dialogOf({});
+  assert.equal(JSDialog.hasKeys(), false, 'made, not displayed');
+  dialog.displayView();
+  assert.equal(JSDialog.hasKeys(), true, 'at once, before it is visible');
+  dialog.close();
+  assert.equal(JSDialog.hasKeys(), false);
+  runTimers();
+});

@@ -196,3 +196,25 @@ test('the file a recorder wrote is downloaded whatever its type: a blob as it is
   assert.ok(log.downloads[0][0] === blob);
   assert.ok(log.downloads.every(([data]) => data instanceof page.Blob));
 });
+
+test('a change made while the home is being saved is still to be saved (defect 888)', () => {
+  const { controller, home, log } = rig({ modified: true });
+  controller.getView();
+  controller.save();
+  settle();
+  controller.getUndoableEditSupport().postEdit(new page.AbstractUndoableEdit());
+  log.writes[0].observer.homeSaved(home, 'zip');
+  assert.equal(home.isModified(), true);
+  settle();
+});
+
+test('what a recorder answers after the cancel is not told: no download, no next step, no error (defect 884)', () => {
+  const { controller, log } = rig();
+  let after = 0;
+  controller.save(() => { after++; });
+  press(dialog(), '.dialog-cancel-button');
+  log.writes[0].observer.homeSaved(null, 'zip');
+  log.writes[0].observer.homeError(500, 'late');
+  assert.deepEqual([log.downloads.length, after], [0, 0]);
+  assert.ok(dialog() === null);
+});

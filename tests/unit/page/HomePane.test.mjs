@@ -163,3 +163,17 @@ test('a splitter whose panes are not displayed starts at the edge', () => {
   assert.equal(at('furniture-plan-splitter').style.left, '0px');
   pane.dispose();
 });
+
+test('a page opened with a mouse, then used with a finger, opens the application menu and not the catalogue\'s (defect 893)', () => {
+  const { pane, at, fire } = paneOf();
+  page.coarse = true;
+  fire(at('application-menu-toolbar').querySelector('button'), 'click');
+  const words = tree(page.JSPopupMenu.current.getHTMLElement()).join(' ');
+  page.JSPopupMenu.closeOpenedMenu();
+  pane.dispose();
+  const touch = paneOf({ coarse: true });
+  touch.fire(touch.at('application-menu-toolbar').querySelector('button'), 'click');
+  assert.equal(words, tree(page.JSPopupMenu.current.getHTMLElement()).join(' '));
+  page.JSPopupMenu.closeOpenedMenu();
+  touch.pane.dispose();
+});

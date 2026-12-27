@@ -41,7 +41,9 @@ class RoomDialog extends JSDialog implements DialogView {
         });
         this.controller = controller;
         this.form = new FormControls(this, controller, "RoomPanel");
-        const name = this.form.textField("name-input", { property: "NAME", get: (): string | null => controller.getName(), set: (typed): void => controller.setName(typed) });
+        // an emptied name is given as such: none would leave the rooms the names they have
+        const name = this.form.trimmedTextField("name-input",
+            { property: "NAME", get: (): string | null => controller.getName(), set: (typed): void => controller.setName(typed == null ? "" : typed) });
         this.showEditable("NAME", [Dom.parentOf(name)]);
         this.checkBox("area-visible-checkbox", "AREA_VISIBLE", { property: "AREA_VISIBLE", get: (): boolean | null => controller.getAreaVisible(), set: (visible): void => controller.setAreaVisible(visible) });
         this.initFloor();

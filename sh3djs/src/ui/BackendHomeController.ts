@@ -40,6 +40,8 @@ interface Home {
  */
 class BackendHomeController extends HomeController {
     private readonly backendHome: Home;
+    /** How many changes were made to the home: one made while it is being saved is not in the file. */
+    private changes: number = 0;
     private readonly backendApplication: HomeApplication;
     private readonly backendRecorder: BackendHomeRecorder;
     private readonly backendSettings: BackendSettings;
@@ -69,6 +71,9 @@ class BackendHomeController extends HomeController {
         this.computerFileRecorder = computerFileRecorder === undefined ? (): HomeRecorder => {
             throw new IllegalStateError("BackendHomeController: no recorder of computer files");
         } : computerFileRecorder;
+        this.getUndoableEditSupport().addUndoableEditListener({undoableEditHappened: (): void => {
+            this.changes++;
+        }});
     }
 
     /** The home, named after its design (the name the backend gives it is what the title, the recent homes and a download show). */
@@ -141,23 +146,22 @@ class BackendHomeController extends HomeController {
     }
 
     private write(postSaveTask?: () => void): void {
+        const changes = this.changes;
         this.during(this.texts().saving, (done: BackendHomeController.Done): AbortableOperation => this.backendRecorder.writeDesign(this.backendHome,
             Object.assign({homeSaved: (): void => done((): void => {
-                this.markSaved();
+                this.markSaved(changes);
                 if (postSaveTask !== undefined) {
                     postSaveTask();
                 }
             })}, this.failures(done))));
     }
 
-    /** The backend has the work of this page. */
-    private markSaved(): void {
+    /** The backend has the work of this page as it was after <code>changes</code> changes: a later one is still to be saved. */
+    private markSaved(changes: number): void {
         const home = this.backendHome;
-        // kept in the settings, which outlive this controller (a home opened from the computer gets another one)
-        if (this.backendSettings.copy != null) {
-            this.backendSettings.copy.following = false;
+        if (changes === this.changes) {
+            home.setModified(false);
         }
-        home.setModified(false);
         home.setRecovered(false);
         // saved, the home is the design: the file it was opened from no longer names its downloads
         home.suggestedName = undefined;
@@ -176,11 +180,12 @@ class BackendHomeController extends HomeController {
 
     /** Shows the changes between the two files, then saves this home with the ticked ones and loads the page again: what it shows is then what was saved. */
     private compare(comparing: BackendHomeRecorder.Comparing): void {
+        const changes = this.changes;
         this.during(this.texts().comparing, (done: BackendHomeController.Done): AbortableOperation => this.backendRecorder.compare(comparing, this.backendHome,
             Object.assign({compared: (comparison: HomeComparison): void => done((): void => this.backendDialogs.showChanges(comparison, (ticks: string[]): void =>
                 this.during(this.texts().saving, (saved: BackendHomeController.Done): AbortableOperation => this.backendRecorder.writeMerged(comparing, comparison, ticks,
                     Object.assign({homeSaved: (): void => saved((): void => {
-                        this.markSaved();
+                        this.markSaved(changes);
                         this.backendNavigator.reload();
                     })}, this.failures(saved))))))}, this.failures(done))));
     }

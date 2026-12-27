@@ -174,3 +174,18 @@ test('the arrows of the navigation panel have the names the page\'s map can be r
 test('an element alone has no parent to give', () => {
   assert.throws(() => page.Dom.parentOf(page.document.createElement('div')), /Element without a parent/);
 });
+
+test('a key pressed under a dialog does not reach the view; released, it does (defect 888)', () => {
+  const { controller, canvas } = shown();
+  const seen = [];
+  controller.setDuplicationActivated = (activated) => seen.push(activated);
+  const press = (type, more = {}) => canvas.dispatch(type, new page.KeyboardEvent(type, { keyCode: 17, ...more }));
+  const { hasKeys } = page.JSDialog;
+  page.JSDialog.hasKeys = () => true;
+  press('keydown', { ctrlKey: true });
+  press('keyup');
+  assert.deepEqual(seen, [false]);
+  page.JSDialog.hasKeys = hasKeys;
+  press('keydown', { ctrlKey: true });
+  assert.deepEqual(seen, [false, true]);
+});

@@ -165,3 +165,29 @@ test('the selection colour is the page\'s, the system\'s when the page has none,
   }
   PlanComponent.shared.defaultSelectionColor = null;
 });
+
+test('a key pressed under a dialog does not reach the plan; released, it does (defect 888)', () => {
+  const { view, controller } = planOf(page);
+  const seen = [];
+  controller.deleteSelection = () => seen.push('delete');
+  controller.setDuplicationActivated = (activated) => seen.push(`duplication ${activated}`);
+  const press = (type, keyCode, more = {}) => view.getHTMLElement().dispatch(type, new page.KeyboardEvent(type, { keyCode, ...more }));
+  const { hasKeys } = page.JSDialog;
+  page.JSDialog.hasKeys = () => true;
+  press('keydown', 46);
+  press('keydown', 17, { ctrlKey: true });
+  press('keyup', 17);
+  assert.deepEqual(seen, ['duplication false']);
+  page.JSDialog.hasKeys = hasKeys;
+  press('keydown', 46);
+  assert.deepEqual(seen, ['duplication false', 'delete']);
+});
+
+test('a background image already read is in the first drawing (defect 889)', () => {
+  const home = new page.Home();
+  home.setBackgroundImage(new page.BackgroundImage(new page.URLContent('http://h/plan.png'), 100, 0, 0, 100, 0, 0, 0));
+  const { view } = planOf(page, { home });
+  view.backgroundImageCache = null;
+  const image = view.readBackgroundImage(home.getBackgroundImage().getImage());
+  assert.equal(image.src, 'http://h/plan.png');
+});

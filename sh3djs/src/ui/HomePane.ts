@@ -40,6 +40,9 @@ class HomePane implements HomeView {
     private readonly toolBar: HomeToolBar;
     private readonly menuBar: HomeMenuBar;
     private readonly popupMenus: JSPopupMenu[];
+    private readonly makeApplicationMenu: (menuButton: HTMLElement) => JSPopupMenu;
+    /** The one menu of a touch screen; a computer can become one after the page was opened, and it's made then. */
+    private applicationMenu: JSPopupMenu | null = null;
     private readonly layout: HomeLayout;
     private readonly dragAndDrop: CatalogDragAndDrop;
     private readonly levelSelector: HomeLevelSelector | null;
@@ -56,7 +59,14 @@ class HomePane implements HomeView {
         this.container.addEventListener("focusin", this.focusChanged);
         this.toolBar = new HomeToolBar(home, preferences, this.actions);
         const menus = new HomeMenus(home, preferences, controller, this.actions);
-        this.popupMenus = this.createPopupMenus(menus);
+        this.makeApplicationMenu = (menuButton): JSPopupMenu => new JSPopupMenu(this.preferences, menuButton, (builder: JSPopupMenu.Builder): void =>
+            menus.buildApplicationMenu(builder, this.toolBar.getFileTypes(), window.getComputedStyle(this.views.furniture.getHTMLElement()).display !== "none"));
+        if (this.toolBar.menuButton != null && this.toolBar.isMenuUsed()) {
+            this.applicationMenu = this.makeApplicationMenu(this.toolBar.menuButton);
+            this.popupMenus = [];
+        } else {
+            this.popupMenus = this.createPopupMenus(menus);
+        }
 
         // The menu bar before the splitters: they are measured in the geometry the mode gives the panes
         this.menuBar = new HomeMenuBar(preferences, menus);
@@ -80,7 +90,7 @@ class HomePane implements HomeView {
     public dispose(): void {
         this.setTransferEnabled(false);
         this.views.dispose();
-        for (const menu of this.popupMenus) {
+        for (const menu of this.applicationMenu == null ? this.popupMenus : [this.applicationMenu].concat(this.popupMenus)) {
             menu.dispose();
             document.body.removeChild(menu.getHTMLElement());
         }
@@ -109,13 +119,8 @@ class HomePane implements HomeView {
         return this.actions.find(type);
     }
 
-    /** The right-click menus of the four views, or the one menu of a touch screen. */
+    /** The right-click menus of the four views. */
     private createPopupMenus(menus: HomeMenus): JSPopupMenu[] {
-        const menuButton = this.toolBar.menuButton;
-        if (menuButton != null && this.toolBar.isMenuUsed()) {
-            return [new JSPopupMenu(this.preferences, menuButton, (builder: JSPopupMenu.Builder): void =>
-                menus.buildApplicationMenu(builder, this.toolBar.getFileTypes(), window.getComputedStyle(this.views.furniture.getHTMLElement()).display !== "none"))];
-        }
         return [
             new JSPopupMenu(this.preferences, this.views.catalog.getHTMLElement(), (builder: JSPopupMenu.Builder): void => menus.buildCatalogMenu(builder)),
             new JSPopupMenu(this.preferences, this.views.furniture.getHTMLElement(), (builder: JSPopupMenu.Builder): void => menus.buildFurnitureMenu(builder)),
@@ -128,8 +133,11 @@ class HomePane implements HomeView {
     private showApplicationMenu(): void {
         const menuButton = this.toolBar.menuButton;
         if (menuButton != null && this.toolBar.isMenuUsed()) {
+            if (this.applicationMenu == null) {
+                this.applicationMenu = this.makeApplicationMenu(menuButton);
+            }
             const rect = menuButton.getBoundingClientRect();
-            this.popupMenus[0].show(menuButton, rect.left + rect.width / 2, rect.top + rect.height / 2);
+            this.applicationMenu.show(menuButton, rect.left + rect.width / 2, rect.top + rect.height / 2);
         }
     }
 
@@ -145,7 +153,7 @@ class HomePane implements HomeView {
 
     private readonly keyPressed = (ev: KeyboardEvent): void => {
         const menu = JSPopupMenu.current;
-        if (JSDialog.getTopMostDialog() != null || menu != null && ev.target instanceof Node && menu.getHTMLElement().contains(ev.target)) {
+        if (JSDialog.hasKeys() || JSDialog.getTopMostDialog() != null || menu != null && ev.target instanceof Node && menu.getHTMLElement().contains(ev.target)) {
             // A key pressed in a dialog or in an open menu is theirs: Delete or Ctrl+Z there must not reach the plan
             return;
         }

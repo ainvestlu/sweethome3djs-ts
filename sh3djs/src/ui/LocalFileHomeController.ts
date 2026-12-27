@@ -31,6 +31,8 @@ class LocalFileHomeController extends HomeController {
     private readonly fileHome: Home;
     private readonly fileApplication: HomeApplication;
     private readonly defaultHomeName: string | undefined;
+    /** How many changes were made to the home: one made while it is being saved is not in the file. */
+    private changes: number = 0;
 
     /**
      * @param defaultHomeName the name the application gives its new homes, if any: a home still called so was never saved
@@ -40,6 +42,9 @@ class LocalFileHomeController extends HomeController {
         this.fileHome = home;
         this.fileApplication = application;
         this.defaultHomeName = defaultHomeName;
+        this.getUndoableEditSupport().addUndoableEditListener({undoableEditHappened: (): void => {
+            this.changes++;
+        }});
     }
 
     /**
@@ -116,8 +121,11 @@ class LocalFileHomeController extends HomeController {
         }
         const preferences = this.fileApplication.getUserPreferences();
         const fileName = name.replace(preferences.getLocalizedString("FileContentManager", "homeExtension"), this.fileExtension()); // .sh3d, .sh3x
+        const changes = this.changes;
         FileDialogs.download(preferences, (): HomeRecorder => this.fileApplication.getHomeRecorder(), this.fileHome, fileName, (): void => {
-            this.fileHome.setModified(false);
+            if (changes === this.changes) {
+                this.fileHome.setModified(false);
+            }
             this.fileHome.setRecovered(false);
             if (postSaveTask !== undefined) {
                 postSaveTask();

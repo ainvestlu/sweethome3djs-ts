@@ -1,16 +1,16 @@
 {
   "sh3djs/src/BackendHomeRecorder.ts": {
     "lines": {
-      "covered": 917,
-      "total": 917
+      "covered": 944,
+      "total": 944
     },
     "branches": {
-      "covered": 350,
-      "total": 352
+      "covered": 362,
+      "total": 364
     },
     "functions": {
-      "covered": 81,
-      "total": 81
+      "covered": 83,
+      "total": 83
     },
     "setAside": {
       "branches": {
@@ -401,8 +401,8 @@
       "total": 648
     },
     "branches": {
-      "covered": 264,
-      "total": 265
+      "covered": 265,
+      "total": 266
     },
     "functions": {
       "covered": 47,
@@ -2315,8 +2315,8 @@
       "total": 100
     },
     "branches": {
-      "covered": 20,
-      "total": 20
+      "covered": 21,
+      "total": 21
     },
     "functions": {
       "covered": 11,
@@ -4064,8 +4064,8 @@
       "total": 290
     },
     "branches": {
-      "covered": 90,
-      "total": 90
+      "covered": 89,
+      "total": 89
     },
     "functions": {
       "covered": 13,
@@ -7133,8 +7133,8 @@
       "total": 406
     },
     "branches": {
-      "covered": 66,
-      "total": 69
+      "covered": 67,
+      "total": 70
     },
     "functions": {
       "covered": 38,
@@ -9472,16 +9472,16 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 399,
-      "total": 399
+      "covered": 404,
+      "total": 404
     },
     "branches": {
-      "covered": 114,
-      "total": 114
+      "covered": 115,
+      "total": 115
     },
     "functions": {
-      "covered": 43,
-      "total": 43
+      "covered": 44,
+      "total": 44
     },
     "setAside": {
       "branches": {
@@ -9538,8 +9538,8 @@
   },
   "sh3djs/src/ui/BaseboardChoiceComponent.ts": {
     "lines": {
-      "covered": 87,
-      "total": 87
+      "covered": 88,
+      "total": 88
     },
     "branches": {
       "covered": 21,
@@ -9967,12 +9967,12 @@
   },
   "sh3djs/src/ui/FileDialogs.ts": {
     "lines": {
-      "covered": 114,
-      "total": 114
+      "covered": 120,
+      "total": 120
     },
     "branches": {
-      "covered": 25,
-      "total": 25
+      "covered": 30,
+      "total": 30
     },
     "functions": {
       "covered": 9,
@@ -10330,12 +10330,12 @@
   },
   "sh3djs/src/ui/HomeComponent3D.ts": {
     "lines": {
-      "covered": 290,
-      "total": 290
+      "covered": 292,
+      "total": 292
     },
     "branches": {
-      "covered": 41,
-      "total": 41
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 22,
@@ -10627,16 +10627,16 @@
   },
   "sh3djs/src/ui/HomePane.ts": {
     "lines": {
-      "covered": 342,
-      "total": 342
+      "covered": 350,
+      "total": 350
     },
     "branches": {
-      "covered": 95,
-      "total": 95
+      "covered": 100,
+      "total": 100
     },
     "functions": {
-      "covered": 52,
-      "total": 52
+      "covered": 53,
+      "total": 53
     },
     "setAside": {
       "branches": {
@@ -10792,16 +10792,16 @@
   },
   "sh3djs/src/ui/ImportedTextureWizardPanel.ts": {
     "lines": {
-      "covered": 207,
-      "total": 207
+      "covered": 217,
+      "total": 217
     },
     "branches": {
-      "covered": 68,
-      "total": 68
+      "covered": 71,
+      "total": 71
     },
     "functions": {
-      "covered": 24,
-      "total": 24
+      "covered": 25,
+      "total": 25
     },
     "setAside": {
       "branches": {
@@ -10957,16 +10957,16 @@
   },
   "sh3djs/src/ui/JSDialog.ts": {
     "lines": {
-      "covered": 275,
-      "total": 275
+      "covered": 283,
+      "total": 283
     },
     "branches": {
-      "covered": 57,
-      "total": 57
+      "covered": 61,
+      "total": 61
     },
     "functions": {
-      "covered": 16,
-      "total": 16
+      "covered": 17,
+      "total": 17
     },
     "setAside": {
       "branches": {
@@ -11258,8 +11258,8 @@
       "total": 130
     },
     "branches": {
-      "covered": 48,
-      "total": 49
+      "covered": 49,
+      "total": 50
     },
     "functions": {
       "covered": 21,
@@ -11320,16 +11320,16 @@
   },
   "sh3djs/src/ui/LocalFileHomeController.ts": {
     "lines": {
-      "covered": 174,
-      "total": 174
+      "covered": 182,
+      "total": 182
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 38,
+      "total": 38
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 16,
+      "total": 16
     },
     "setAside": {
       "branches": {
@@ -11749,12 +11749,12 @@
   },
   "sh3djs/src/ui/PlanComponent.ts": {
     "lines": {
-      "covered": 4553,
-      "total": 4553
+      "covered": 4556,
+      "total": 4556
     },
     "branches": {
-      "covered": 1220,
-      "total": 1221
+      "covered": 1221,
+      "total": 1222
     },
     "functions": {
       "covered": 201,
@@ -12079,12 +12079,12 @@
   },
   "sh3djs/src/ui/RoomDialog.ts": {
     "lines": {
-      "covered": 153,
-      "total": 153
+      "covered": 155,
+      "total": 155
     },
     "branches": {
-      "covered": 52,
-      "total": 53
+      "covered": 54,
+      "total": 55
     },
     "functions": {
       "covered": 43,

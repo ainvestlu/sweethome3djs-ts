@@ -274,3 +274,14 @@ test('the icon keeps its preview when its step is shown again', () => {
   assert.equal(page.previews.length, count);
   controller.viewClosed();
 });
+
+test('a texture of the catalogue whose image the browser can\'t load is taken away and said, unless it was already (defect 894)', () => {
+  const { controller, root, error, fire } = wizard(true, ({ preferences, factory, content }) =>
+    new page.ImportedTextureWizardController(new page.CatalogTexture('gone', 'Gone', new page.URLContent('test://gone.png'), 30, 15, 'Ana', true), preferences, factory, content));
+  const preview = root.querySelectorAll('img').find((one) => one.getAttribute('src') === 'test://gone.png');
+  fire(preview, 'error');
+  assert.ok(controller.getImage() === null);
+  assert.ok(error() !== null);
+  fire(preview, 'error');
+  assert.ok(error() === null);
+});

@@ -89,12 +89,18 @@ namespace FileDialogs {
             }
             writing.operation = recorder().writeHome(home, fileName, {
                 homeSaved: (_home: Home, data: HomeZipData): void => {
+                    if (writing.closed) {
+                        return;
+                    }
                     writing.operation = null;
                     dialog.close();
                     ComputerFiles.download(blobOf(data), fileName);
                     saved();
                 },
                 homeError: (status: unknown, error: string): void => {
+                    if (writing.closed) {
+                        return;
+                    }
                     writing.operation = null;
                     dialog.close();
                     console.log(String(status) + " " + error);

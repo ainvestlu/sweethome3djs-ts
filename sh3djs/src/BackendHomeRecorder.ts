@@ -53,6 +53,8 @@ class BackendHomeRecorder extends HomeRecorder {
     private readonly transport: BackendTransport;
     /** The file the next save starts from: the page's, then each file this recorder saved. */
     private currentFile: number | null;
+    /** The posts of zips not answered yet, the one on its way first. */
+    private readonly posts: (() => void)[] = [];
     /** The name of the resource each key of an upload was stored as, kept for the life of the recorder (the same content is not read and hashed again by the next save). */
     private readonly storedNames: Map<string, string> = new Map<string, string>();
     /** What turns the bytes of an image the contract has no kind for (GIF, BMP, WebP...) into PNG or JPEG bytes. */
@@ -162,7 +164,8 @@ class BackendHomeRecorder extends HomeRecorder {
      * Saves the open home with the changes <code>ticks</code> names, as the design's next file. The open home is not changed: the page is to be loaded again.
      */
     public writeMerged(comparing: BackendHomeRecorder.Comparing, comparison: HomeComparison, ticks: string[], observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
-        return this.sendFile(this.homeOf(comparison.merge(ticks)), comparing.url, comparing.headers, observer);
+        // Cancelled, the merged file may be stored all the same, and the page does not show it: the next save still starts from the old file, and is told that it is stale
+        return this.sendFile(this.homeOf(comparison.merge(ticks)), comparing.url, (): Record<string, string> => comparing.headers, observer, false);
     }
 
     /** Runs <code>tell</code> unless the operation was aborted. */
@@ -230,10 +233,11 @@ class BackendHomeRecorder extends HomeRecorder {
      * <code>X-Started-From</code>. Exactly one method of <code>observer</code> is told. Returns the operation whose <code>abort</code> tells nothing more.
      */
     public writeDesign(home: Home, observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
-        return this.sendFile(home, this.settings.urls.file, {"X-Started-From": this.startedFrom()}, observer);
+        return this.sendFile(home, this.settings.urls.file, (): Record<string, string> => ({"X-Started-From": this.startedFrom()}), observer, true);
     }
 
-    private sendFile(home: Home, url: string, startHeaders: Record<string, string>, observer: BackendHomeRecorder.WriteObserver): AbortableOperation {
+    /** Posts <code>home</code> as the design's next file; <code>own</code> when it holds the page's work and nothing else. */
+    private sendFile(home: Home, url: string, startHeaders: () => Record<string, string>, observer: BackendHomeRecorder.WriteObserver, own: boolean): AbortableOperation {
         return this.send(home, url, startHeaders, observer,
             (json: unknown): void => {
                 const file = BackendHomeRecorder.positiveIntegerOf(json, "file");
@@ -242,11 +246,15 @@ class BackendHomeRecorder extends HomeRecorder {
                 } else {
                     observer.homeSaved(file);
                 }
-            }, (json: unknown): void => {
+            }, (json: unknown, aborted: boolean): void => {
                 // The file the backend stored is the next save's start, even when this save was aborted meanwhile (the next one would be a stale 409 against its own file)
                 const file = BackendHomeRecorder.positiveIntegerOf(json, "file");
-                if (file != null) {
+                if (file != null && (own || !aborted)) {
                     this.currentFile = file;
+                    if (this.settings.copy != null) {
+                        // the first file of its own separates a copy from its library
+                        this.settings.copy.following = false;
+                    }
                 }
             });
     }
@@ -261,7 +269,7 @@ class BackendHomeRecorder extends HomeRecorder {
         if (promoteUrl == null) {
             throw new IllegalStateError("BackendHomeRecorder: this design cannot be copied");
         }
-        return this.send(home, promoteUrl, {}, observer, (json: unknown): void => {
+        return this.send(home, promoteUrl, (): Record<string, string> => ({}), observer, (json: unknown): void => {
             const editor = BackendHomeRecorder.textOf(json, "editor");
             const editorUrl = editor == null ? null : this.sameOriginUrl(editor);
             if (editorUrl == null || BackendHomeRecorder.positiveIntegerOf(json, "design") == null) {
@@ -378,25 +386,28 @@ class BackendHomeRecorder extends HomeRecorder {
     /**
      * Stores the contents of a copy of <code>home</code> taken now (a content added meanwhile is in the next save, never named by its absolute URL), then posts the
      * zip of that copy to <code>url</code> and tells <code>answered</code> the JSON of a 200 (unless the save was aborted); <code>recorded</code>, when given, is told
-     * that JSON even then. Every other end is told to <code>observer</code>.
+     * that JSON even then. Every other end is told to <code>observer</code>. One zip is posted at a time: a save made while a cancelled one is on its way waits for its
+     * answer, and <code>startHeaders</code> is asked when the zip is posted. A save aborted before that is not posted.
      */
-    private send(home: Home, url: string, startHeaders: Record<string, string>, observer: BackendHomeRecorder.Failures,
-                 answered: (json: unknown) => void, recorded?: (json: unknown) => void): AbortableOperation {
+    private send(home: Home, url: string, startHeaders: () => Record<string, string>, observer: BackendHomeRecorder.Failures,
+                 answered: (json: unknown) => void, recorded?: (json: unknown, aborted: boolean) => void): AbortableOperation {
         const state = {aborted: false};
         const snapshot = home.clone();
         this.store(snapshot, observer, state, (names: Record<string, string>): void => {
             this.writeHomeToZip(snapshot, this.settings.designName, [], names, "blob", {
-                homeSaved: (savedHome: Home, data: HomeZipData): void => {
-                    const headers = this.session.headers();
-                    for (const name of Object.keys(startHeaders)) {
-                        headers[name] = startHeaders[name];
+                homeSaved: (savedHome: Home, data: HomeZipData): void => this.queue((): void => {
+                    if (state.aborted) {
+                        this.postNext();
+                        return;
                     }
+                    const headers = Object.assign(this.session.headers(), startHeaders());
                     headers["Content-Type"] = "application/zip";
                     this.transport.send("POST", url, data as Blob, headers, (response: BackendResponse): void => {
                         const outcome = BackendSession.classify(response);
                         if (outcome.kind === "ok" && recorded !== undefined) {
-                            recorded(outcome.json);
+                            recorded(outcome.json, state.aborted);
                         }
+                        this.postNext();
                         if (!state.aborted) {
                             if (outcome.kind === "ok") {
                                 answered(outcome.json);
@@ -405,7 +416,7 @@ class BackendHomeRecorder extends HomeRecorder {
                             }
                         }
                     });
-                },
+                }),
                 homeError: (status: unknown, error: string): void => {
                     if (!state.aborted) {
                         observer.failed(error);
@@ -418,6 +429,22 @@ class BackendHomeRecorder extends HomeRecorder {
                 state.aborted = true;
             }
         };
+    }
+
+    /** Runs <code>post</code> once the posts before it are over; it ends with <code>postNext</code>. */
+    private queue(post: () => void): void {
+        this.posts.push(post);
+        if (this.posts.length === 1) {
+            post();
+        }
+    }
+
+    /** The post at the head of the queue is over: runs the next one. */
+    private postNext(): void {
+        this.posts.shift();
+        if (this.posts.length > 0) {
+            this.posts[0]();
+        }
     }
 
     /**

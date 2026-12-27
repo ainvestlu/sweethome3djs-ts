@@ -4670,6 +4670,20 @@ error dialogs of the files, shared with `BackendHomeController.ts`) and `EditorB
 - **P7-S6-4 (the cancel button).** The base hid it for a recorder with no worker. The page always has one, so the saving dialog always shows it.
 - **P7-S6-5 (what was wrong).** Defects 883 and 884.
 
+### The review of steps 2 to 6 (2026-12-27)
+
+Three reviews read the new files beside the base: the plan and the 3D view, the pane and the dialogs, the application and the saving. They found defects 885 to 894, each now with a test that failed before its fix.
+
+- **P7-R-1 (keys and dialogs).** `JSDialog.hasKeys()` is true from the moment a dialog is displayed until it closes; the pane, the plan and the 3D view leave the keys pressed then. A key released is still taken, so that Ctrl or Shift doesn't stay down.
+- **P7-R-2 (a change during a save).** The controllers count the undoable changes. When one was made since the save began, the home stays modified; undoing every change since the last save then still says "not modified", which was accepted: keys and pointer don't reach the home under the dialog.
+- **P7-R-3 (P7-S5-2 corrected).** A blank name of a room is an empty name, as at the base: no name would mean "leave the names as they are".
+- **P7-R-4 (kept).** The chooser of Open offers `.sh3d` and `.sh3x` files first (the base offered every file; the browser's own list still does). A size below the least length, or an elevation below 0, is shown as that least; the piece keeps its own until the user types.
+
+### The policy, narrowed (2026-12-27)
+
+With no inline script or style left in the sources, the page's content security policy was read again, source by source. It stays as it is: `img-src` and `connect-src` need `data:` (the wait and error images and the patterns: `TextureManager`, `ModelLoader`, `ImageTools`, `PlanComponent`, `HTMLCanvas3D`)
+and `blob:` (files the user just chose). `script-src` and `style-src` allow neither inline code nor `eval`.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

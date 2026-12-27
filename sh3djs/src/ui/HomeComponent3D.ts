@@ -198,7 +198,9 @@ class HomeComponent3D implements View3D {
     };
 
     private readonly keyDown = (ev: KeyboardEvent): void => {
-        this.callAction(ev, KeyStrokes.getKeyStrokeForEvent(ev, "keydown"));
+        if (!JSDialog.hasKeys()) {
+            this.callAction(ev, KeyStrokes.getKeyStrokeForEvent(ev, "keydown"));
+        }
     };
 
     private readonly keyUp = (ev: KeyboardEvent): void => {

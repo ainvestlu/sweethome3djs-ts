@@ -52,6 +52,7 @@ class ImportedTextureWizardPanel extends JSComponent implements View {
         });
         this.choice.showTexts(texture != null);
         this.initImageSearch();
+        this.initPreview();
         this.initAttributes();
         this.form.onChange("STEP", (): void => this.showStep());
         this.form.onChange("IMAGE", (): void => this.showImage());
@@ -77,6 +78,15 @@ class ImportedTextureWizardPanel extends JSComponent implements View {
         }
         const ratio = width / height;
         return ratio < 0.5 || ratio > 2 ? Math.sqrt(size * size / (width * height)) : size / Math.max(width, height);
+    }
+
+    /** Says that the image can't be shown when the browser can't load it: the address of a texture of the catalogue may lead to nothing. */
+    private initPreview(): void {
+        this.registerEventListener(this.form.find("[imageStep] [preview] img"), "error", (): void => {
+            if (this.controller.getImage() != null) {
+                this.choice.refuse();
+            }
+        });
     }
 
     private initImageSearch(): void {

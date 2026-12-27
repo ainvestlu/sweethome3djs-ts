@@ -130,6 +130,14 @@ class JSDialog extends JSComponent {
         return top < 0 ? null : displayed[top];
     }
 
+    /** Returns whether the keys belong to a dialog: one is displayed, visible yet or not, and is not closing. */
+    public static hasKeys(): boolean {
+        return JSDialog.opened.some((dialog: JSDialog): boolean => {
+            const element = dialog.getHTMLElement();
+            return element.style.display === "block" && !element.classList.contains("closing") && document.body.contains(element);
+        });
+    }
+
     /**
      * Handles an Enter key pressed while a dialog is shown, as <code>DialogModel.enterAnswer</code> decides: the topmost dialog's default button is clicked.
      */

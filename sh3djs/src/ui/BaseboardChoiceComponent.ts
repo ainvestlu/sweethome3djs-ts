@@ -68,7 +68,8 @@ class BaseboardChoiceComponent extends JSComponent implements View {
         const unit = this.preferences.getLengthUnit();
         const highest = (): number => {
             const maxHeight = controller.getMaxHeight();
-            return maxHeight == null ? unit.getMaximumLength() / 10 : maxHeight;
+            // a wall that starts at the floor has no height there
+            return maxHeight == null ? unit.getMaximumLength() / 10 : Math.max(unit.getMinimumLength(), maxHeight);
         };
         this.form.unitLabel("height-label", "heightLabel.text");
         const height = this.form.length("height-input", { minimum: unit.getMinimumLength(), maximum: highest() },

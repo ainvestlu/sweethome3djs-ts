@@ -77,15 +77,17 @@ function rig(overrides = {}, { modified = false, named = 'Casa 4' } = {}) {
   // every other method of the home view (setTransferEnabled, setActionTipMessage...) does nothing
   const view = new Proxy(own, { get: (target, name) => (name in target ? target[name] : () => {}) });
   const recorder = {
-    writeDesign: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.writes.push({ home: written, observer, operation }); return operation; },
+    writeDesign: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.writes.push({ home: written, observer: separating(observer), operation }); return operation; },
     promote: (written, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.promotes.push({ home: written, observer, operation }); return operation; },
     libraryChanges: () => log.libraryChanges ?? null,
     storedChanges: (current) => ({ stored: current }),
     compare: (comparing, compared, observer) => { const operation = { aborted: false, abort() { this.aborted = true; } }; log.compares.push({ comparing, home: compared, observer, operation }); return operation; },
-    writeMerged: (comparing, comparison, ticks, observer) => { log.merges.push({ comparing, comparison, ticks, observer }); return { abort() {} }; }
+    writeMerged: (comparing, comparison, ticks, observer) => { log.merges.push({ comparing, comparison, ticks, observer: separating(observer) }); return { abort() {} }; }
   };
   Object.assign(log, { compares: [], merges: [], shown: [], reloads: 0 });
   const settings = { ...SETTINGS, ...overrides };
+  // the recorder separates a copy from its library when a file of it is stored
+  const separating = (observer) => ({ ...observer, homeSaved: (file) => { if (settings.copy) { settings.copy.following = false; } observer.homeSaved(file); } });
   const navigator = { go: (url) => log.went.push(url), reload: () => { log.reloads++; } };
   const computerRecorder = {
     writeHome: (written, name, observer) => { log.computerWrites.push({ home: written, name, observer }); return { abort() {} }; },
@@ -641,4 +643,29 @@ test('a save refused because a newer file is stored offers to compare with it; o
   controller.save();
   log.writes[2].observer.conflict({ kind: 'conflict', error: 'stale', current: null, holder: null, since: null });
   assert.equal(log.conflicts[2].choices.compare, null);
+});
+
+/** Changes the home as an action of the editor does. */
+const edit = (controller) => controller.getUndoableEditSupport().postEdit(new page.AbstractUndoableEdit());
+
+test('a change made while the design is being saved is still to be saved (defect 888)', () => {
+  const { controller, home, log } = rig({}, { modified: true });
+  controller.save();
+  edit(controller);
+  log.writes[0].observer.homeSaved(12);
+  assert.equal(home.isModified(), true);
+  controller.save();
+  log.writes[1].observer.homeSaved(13);
+  assert.equal(home.isModified(), false);
+});
+
+test('a change made while the changes of the library are compared is still to be saved (defect 888)', () => {
+  const { controller, home, log } = rig({ copy: { following: false, base: 1, latest: 2 } }, { modified: true });
+  log.libraryChanges = {};
+  controller.compareWithLibrary();
+  edit(controller);
+  log.compares[0].observer.compared({});
+  log.shown[0].save([]);
+  log.merges[0].observer.homeSaved(3);
+  assert.equal(home.isModified(), true);
 });

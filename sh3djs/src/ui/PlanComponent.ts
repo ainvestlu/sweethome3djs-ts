@@ -243,7 +243,9 @@ class PlanComponent implements PlanView {
     };
 
     private readonly keyDownListener = (ev: KeyboardEvent): void => {
-        this.callAction(ev, "keydown");
+        if (!JSDialog.hasKeys()) {
+            this.callAction(ev, "keydown");
+        }
     };
 
     private readonly keyUpListener = (ev: KeyboardEvent): void => {
@@ -1404,7 +1406,8 @@ class PlanComponent implements PlanView {
                 this.repaint();
             }
         });
-        return waitImage;
+        // An image read before is given at once
+        return this.backgroundImageCache;
     }
 
     /** Returns a content the page can read: every content of a home in the browser has a URL. */

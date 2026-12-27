@@ -72,8 +72,8 @@ class LabelDialog extends JSDialog implements DialogView {
         let names: string[] = [];
         const show = (): void => {
             const name = controller.getFontName();
-            // labels of several fonts show none
-            fontSelect.selectedIndex = controller.isFontNameSet() ? names.indexOf(name == null ? LabelDialog.SYSTEM_FONT : name) : -1;
+            // labels of several fonts show none; the controller tells the font chosen for them before it says that they have one
+            fontSelect.selectedIndex = controller.isFontNameSet() || name != null ? names.indexOf(name == null ? LabelDialog.SYSTEM_FONT : name) : -1;
         };
         this.registerEventListener(fontSelect, "change", (): void => controller.setFontName(fontSelect.value === LabelDialog.SYSTEM_FONT ? null : fontSelect.value));
         this.form.onChange("FONT_NAME", show);

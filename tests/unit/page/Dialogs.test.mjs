@@ -416,3 +416,37 @@ test('a page without what a dialog needs says what is missing', () => {
   assert.throws(() => page.PatternDrawings.address(new page.CatalogTexture('Oak', {}, 1, 1)), /The pattern Oak has no address/);
   assert.equal(new page.PatternDrawings({ getPatternsCatalog: () => null }).values.length, 0);
 });
+
+test('an emptied room name takes the name away; a typed one has no spaces around it, and rooms of several names keep them until one is typed (defect 890)', () => {
+  const named = (world) => { world.home.getRooms()[0].setName('Salon'); return roomOf(world); };
+  const emptied = open(named);
+  const type = ({ named: find, fire }, text) => { const input = find('name-input'); input.value = text; fire(input, 'input'); };
+  type(emptied, '  ');
+  emptied.ok();
+  assert.ok(!emptied.home.getRooms()[0].getName(), String(emptied.home.getRooms()[0].getName()));
+  const spaced = open(named);
+  type(spaced, ' Casa ');
+  spaced.ok();
+  assert.equal(spaced.home.getRooms()[0].getName(), 'Casa');
+  const untouched = open(named);
+  untouched.ok();
+  assert.equal(untouched.home.getRooms()[0].getName(), 'Salon');
+});
+
+test('a wall that starts at the floor is made rectangular without an error, and its baseboards keep a height they can have (defect 891)', () => {
+  const { controller, named, fire } = open((world) => { const [wall] = world.home.getWalls(); wall.setHeight(0); wall.setHeightAtEnd(250); return wallOf(world); });
+  assert.equal(controller.getShape(), page.WallController.WallShape.SLOPING_WALL);
+  for (const side of ['left', 'right']) fire(named(`${side}-side-modify-baseboard-button`), 'click', 'Mouse');
+  controller.setShape(page.WallController.WallShape.RECTANGULAR_WALL);
+  assert.equal(controller.getShape(), page.WallController.WallShape.RECTANGULAR_WALL);
+});
+
+test('the font chosen for labels of several fonts is shown (defect 892)', () => {
+  const { controller, named, fire } = open(labelOf, { before: (one) => { one.fontName = null; one.fontNameSet = false; } });
+  const select = named('font-select');
+  assert.equal(select.selectedIndex, -1);
+  select.selectedIndex = 1;
+  fire(select, 'change');
+  assert.equal(controller.getFontName(), select.options[1].value);
+  assert.equal(select.selectedIndex, 1);
+});

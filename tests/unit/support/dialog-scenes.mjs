@@ -157,7 +157,7 @@ function goThrough({ page, controller, root, step }) {
   }
   step('a photo dropped', () => {
     const preview = root().querySelectorAll('*').find((one) => one.hasAttribute('preview'));
-    const target = preview.querySelector('img').listenersOf === undefined ? preview : preview.querySelector('img');
+    const target = preview.querySelector('img').listenersOf?.has('drop') !== true ? preview : preview.querySelector('img');
     page.say(`over ${page.fire(target, 'dragover', {}, 'Drag').defaultPrevented}`);
     page.say(`drop ${page.fire(target, 'drop', { dataTransfer: { files: [FILES['a photo']] } }, 'Drag').defaultPrevented}`);
   });

@@ -377,50 +377,32 @@
 @@ -3717 +3748 @@
 -       div class="whole-line"
 +       div class="whole-line" {display: initial}
-@@ -3812,3 +3843,3 @@
--+ getName = "Typed <i>text</i>"
+@@ -3813,2 +3844,2 @@
 -+ input name="name-input" type="text" value=Typed <i>text</i>
 -+ control 0 input room-dialog/name-and-area-panel/name-input: "Typed <i>text</i>"
-++ getName = " Typed <i>text</i> "
 ++ input name="name-input" type="text" value= Typed <i>text</i>
 ++ control 0 input room-dialog/name-and-area-panel/name-input: " Typed <i>text</i> "
-@@ -3816,4 +3847,4 @@
--- getName = "Typed <i>text</i>"
+@@ -3817,2 +3848,2 @@
 -- input name="name-input" type="text" value=Typed <i>text</i>
 -- control 0 input room-dialog/name-and-area-panel/name-input: "Typed <i>text</i>"
--+ getName = ""
-+- getName = " Typed <i>text</i> "
 +- input name="name-input" type="text" value= Typed <i>text</i>
 +- control 0 input room-dialog/name-and-area-panel/name-input: " Typed <i>text</i> "
-++ getName = null
-@@ -4053 +4084 @@
--- getName = ""
-+- getName = null
 @@ -4213 +4244 @@
 -       div class="whole-line"
 +       div class="whole-line" {display: initial}
 @@ -4262 +4293 @@
 -       div class="whole-line"
 +       div class="whole-line" {display: initial}
-@@ -4357,3 +4388,3 @@
--+ getName = "Typed <i>text</i>"
+@@ -4358,2 +4389,2 @@
 -+ input name="name-input" type="text" value=Typed <i>text</i>
 -+ control 0 input room-dialog/name-and-area-panel/name-input: "Typed <i>text</i>"
-++ getName = " Typed <i>text</i> "
 ++ input name="name-input" type="text" value= Typed <i>text</i>
 ++ control 0 input room-dialog/name-and-area-panel/name-input: " Typed <i>text</i> "
-@@ -4361,4 +4392,4 @@
--- getName = "Typed <i>text</i>"
+@@ -4362,2 +4393,2 @@
 -- input name="name-input" type="text" value=Typed <i>text</i>
 -- control 0 input room-dialog/name-and-area-panel/name-input: "Typed <i>text</i>"
--+ getName = ""
-+- getName = " Typed <i>text</i> "
 +- input name="name-input" type="text" value= Typed <i>text</i>
 +- control 0 input room-dialog/name-and-area-panel/name-input: " Typed <i>text</i> "
-++ getName = null
-@@ -4596 +4627 @@
--- getName = ""
-+- getName = null
 @@ -4937,0 +4969 @@
 +- control 10 input polyline-dialog/visible-in-3D-checkbox:  off
 @@ -4939,0 +4972 @@
