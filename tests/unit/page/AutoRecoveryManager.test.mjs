@@ -19,7 +19,7 @@ const intervals = [];
 const cleared = [];
 const consoleLines = [];
 const page = loadCore({
-  application: ['HomePane.js', 'SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'],
+  application: ['SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'],
   prepare: (context) => {
     context.URL = URL;
     context.console = { log: (...parts) => consoleLines.push(parts.join(' ')) };

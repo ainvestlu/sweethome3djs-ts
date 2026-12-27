@@ -1,4 +1,4 @@
-// The Import furniture wizard of the dev page (the "computer-files" toolbar group of sh3djs/src/HomePane.js, JSViewFactory.createImportedFurnitureWizardStepsView,
+// The Import furniture wizard of the dev page (the "computer-files" toolbar group of sh3djs/src/ui/HomeToolBar.ts, JSViewFactory.createImportedFurnitureWizardStepsView,
 // ModelPreviewComponent.js), on the server-mode page (bin/dev-serve). Spec docs/superpowers/specs/2026-12-22-import-wizard-design.md, section 8, tests 1, 2 and 4:
 //   1. the toolbar button opens the four steps; Finish puts the piece in the home with its name and size, selected; Undo removes it;
 //   2. Cancel and Escape add nothing, and the wizard's three WebGL contexts are released (later wizards still draw);

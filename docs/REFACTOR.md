@@ -4632,6 +4632,20 @@ Plan: `docs/superpowers/plans/2026-12-27-page-code-wave-plan-7.md`. Base of the 
 - **P7-S3-5 (dead code left out).** The page-given markup of the navigation panel (`navigationPanel.innerHTML`: no resource has it), simulated keys of elements outside the panel, the null preferences and null controller, `createSceneTree` without listeners, the old `wheelDelta`.
 - **P7-S3-6 (item 117).** `HTMLCanvas3D.sizeFor` gives Three.js the size whose floor and round are both the box's pixels at the screen's ratio, rounded once; before, the canvas had the floored CSS size times the ratio.
 
+### Step 4: the home's pane (2026-12-27)
+
+`HomePane.js` (3 320 lines) is 14 strict files of `sh3djs/src/ui/`: `HomePane.ts` (the view the controller speaks to, keys and focus), `HomeAction.ts` and `HomeActions.ts` (every action, with what it calls and when it is on), `HomeClipboard.ts`,
+`HomeMenus.ts` (what each menu holds), `HomeMenuBar.ts`, `HomeToolBar.ts`, `HomeSplitter.ts` and `HomeLayout.ts` (the places of the panes), `CatalogDragAndDrop.ts` and `View3DDropLocation.ts` (a piece dragged to the plan or the 3D view), `HomeLevelSelector.ts`,
+`HomeDialogs.ts`, and `HomeViews.ts` (the four views with what the pane needs of them).
+
+- **P7-S4-1 (how the behaviour was held).** `tests/unit/page/HomePaneBase.test.mjs` compares the pane with the base's in the 54 scenes of `home-pane-scenes.mjs` against `tests/unit/fixtures/page/home-pane/base-output.txt.gz`. Its table `CORRECTED` lists every line that differs, with why.
+- **P7-S4-2 (P6-D, no native dialog).** `showError`, `showMessage` and `showStoreCameraDialog` are dialogs of the page. The last one stores the point of view when it is answered and gives the controller null, as the other questions do. A message that is not Swing's HTML is text.
+  What is left of `alert` and `prompt` is in `JSViewFactory.js` and `SweetHome3DJSApplication.js` (steps 5 and 6).
+- **P7-S4-3 (one listener for the catalogue).** The catalogue itself listens for a finger on its pieces; the base gave each piece its own listener, and a piece added later had none for 100 ms.
+- **P7-S4-4 (what the pane leaves).** `dispose` also ends the listeners the pane had put on the home's levels, the preferences and the popup menus' elements; the base left them.
+- **P7-S4-5 (dead code left out).** The tests for views that do not exist, the action `EscapeDragFromFurnitureCatalog`, a tool bar icon of an action (no resource has one), the mouse sent to the plan at 0, 0 while a piece is over the furniture list, `button.action`.
+- **P7-S4-6 (actions are functions).** `HomeActions` gives each action a function, checked by the compiler; `bin/lib/java-signatures.mjs` no longer reads actions named by a string. `ResourceAction` keeps its controller and method name until `JSViewFactory.js` is converted.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten

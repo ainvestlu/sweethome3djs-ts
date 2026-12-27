@@ -37,7 +37,7 @@ export function planPage({ stubs = [] } = {}) {
   vm.runInContext('Date', page).now = () => page.now;
   page.WheelEvent = class WheelEvent extends page.Event {};
   page.TouchEvent = class TouchEvent extends page.Event {};
-  page.PointerEvent = class PointerEvent extends page.Event {};
+  page.PointerEvent = class PointerEvent extends page.MouseEvent {};
   page.dispatchEvent = (event) => { for (const listener of page.windowListeners(event.type)) listener(event); };
   // a canvas is an element of the tree that draws with the recording canvas of the 'canvas' stub
   const createElement = page.document.createElement;

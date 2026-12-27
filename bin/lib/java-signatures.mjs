@@ -2836,14 +2836,6 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
     else record(null, node, { result: 'unverified', detail: `the receiver is one of ${owners.map((o) => o.q.slice(PKG_PREFIX.length)).join(', ')}: ${outs.map((o) => o.r.result).join(', ')}` }, shortCall(node), values);
   };
 
-  // `pane.createAction(type, preferences, controller, "method", parameters...)` and
-  // `pane.createToggleAction(type, selected, group, preferences, controller, "method", parameters...)` (HomePane.js)
-  function byNameAction(n, name) {
-    const at = name === 'createAction' ? 2 : 4;
-    const method = n.arguments[at + 1];
-    if (!method || !ts.isStringLiteralLike(method) || !n.arguments[at]) return null;
-    return { controller: n.arguments[at], method: method.text, parameters: [...n.arguments].slice(at + 2) };
-  }
   for (const f of all) {
     if (f.path.endsWith('.d.ts')) continue;
     const sf = sourceFile(f.path);
@@ -2880,12 +2872,6 @@ export function auditTypeScript({ inventory, ts: tsFiles, js = [], keepTests = n
             const owner = enclosingClassQ(n);
             const sup = owner && superOf.get(owner);
             if (sup) checkMethodCall(sup, name, [...n.arguments], n, true);
-          } else if ((name === 'createAction' || name === 'createToggleAction') && byNameAction(n, name)) {
-            // HomePane's actions: ResourceAction.actionPerformed runs controller[method].apply(controller, parameters)
-            const { controller, method, parameters } = byNameAction(n, name);
-            const q = receiverClass(controller);
-            if (q && tsClasses.has(q)) checkMethodCall(q, method, parameters, n, true, false, true);
-            else checkMethodCall(null, method, parameters, n, false, false, true);
           } else {
             const symbol = checker.getSymbolAtLocation(callee.name);
             const owners = [];

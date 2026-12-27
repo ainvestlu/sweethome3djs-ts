@@ -880,31 +880,7 @@ test('auditTypeScript takes a subclass method of the types its superclass binds 
     ['com.eteks.sweethome3d.model.Sub#other(java.lang.Object) (inherited from model.Base)']);
 });
 
-// ---- review fixes: string-dispatched actions, stable call-site keys, union receivers, superclasses ----
-
-test('auditTypeScript checks the actions HomePane creates with a method name, as calls of that method on the controller', () => {
-  const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });
-  const js = `function Pane() {}
-Pane.prototype.createAction = function(actionType, preferences, controller, method) {};
-Pane.prototype.createToggleAction = function(actionType, selected, group, preferences, controller, method) {};
-/** @param {Sub} sub */
-Pane.prototype.createActions = function(sub) {
-  this.createAction("A", null, sub, "shared", "x");
-  this.createAction("B", null, sub, "shared", true);
-  this.createToggleAction("C", false, null, null, sub, "shared", 3);
-  this.createAction("D", null, sub, "noSuchMethod");
-};
-`;
-  const audit = auditTypeScript({ inventory, ts: TS_FILES, js: [{ path: 'sh3djs/src/Pane.js', text: js }] });
-  const paneDefects = audit.defects.filter((d) => d.at && d.at.startsWith('sh3djs/src/Pane.js'));
-  // "shared" with true: no branch of Sub's dispatcher; "noSuchMethod": the controller has no such method (the action throws)
-  assert.deepEqual(paneDefects.map((d) => d.at), ['sh3djs/src/Pane.js:7', 'sh3djs/src/Pane.js:9']);
-  assert.match(paneDefects[1].detail, /no method noSuchMethod/);
-  assert.equal(audit.calls.byName, 4);
-  // "shared" with "x" reaches Sub.shared(String), with 3 Base.shared(int) through Sub's super branch
-  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Sub', 'shared(java.lang.String)').calls, 2);
-  assert.equal(memberOf(audit.inventory, 'com.eteks.sweethome3d.model.Base', 'shared(int)').calls, 2);
-});
+// ---- review fixes: stable call-site keys, union receivers, superclasses ----
 
 test('auditTypeScript gives each call site a key without its line: file, enclosing function, call text, occurrence', () => {
   const inventory = buildInventory({ java: JAVA, adapters: ADAPTERS });

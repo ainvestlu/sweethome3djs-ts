@@ -467,8 +467,8 @@
       "total": 78
     },
     "branches": {
-      "covered": 12,
-      "total": 12
+      "covered": 13,
+      "total": 13
     },
     "functions": {
       "covered": 3,
@@ -1556,8 +1556,8 @@
       "total": 90
     },
     "branches": {
-      "covered": 22,
-      "total": 22
+      "covered": 23,
+      "total": 23
     },
     "functions": {
       "covered": 3,
@@ -2150,8 +2150,8 @@
       "total": 474
     },
     "branches": {
-      "covered": 143,
-      "total": 144
+      "covered": 144,
+      "total": 145
     },
     "functions": {
       "covered": 29,
@@ -3437,8 +3437,8 @@
       "total": 111
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 37,
+      "total": 37
     },
     "functions": {
       "covered": 14,
@@ -6803,8 +6803,8 @@
       "total": 1841
     },
     "branches": {
-      "covered": 383,
-      "total": 400
+      "covered": 384,
+      "total": 401
     },
     "functions": {
       "covered": 115,
@@ -6935,8 +6935,8 @@
       "total": 2078
     },
     "branches": {
-      "covered": 538,
-      "total": 544
+      "covered": 541,
+      "total": 547
     },
     "functions": {
       "covered": 139,
@@ -6968,8 +6968,8 @@
       "total": 1496
     },
     "branches": {
-      "covered": 386,
-      "total": 389
+      "covered": 389,
+      "total": 392
     },
     "functions": {
       "covered": 116,
@@ -7463,8 +7463,8 @@
       "total": 14942
     },
     "branches": {
-      "covered": 3467,
-      "total": 3533
+      "covered": 3474,
+      "total": 3540
     },
     "functions": {
       "covered": 1036,
@@ -9503,6 +9503,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/CatalogDragAndDrop.ts": {
+    "lines": {
+      "covered": 254,
+      "total": 254
+    },
+    "branches": {
+      "covered": 77,
+      "total": 77
+    },
+    "functions": {
+      "covered": 17,
+      "total": 17
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/CatalogListModel.ts": {
     "lines": {
       "covered": 222,
@@ -9703,16 +9736,16 @@
   },
   "sh3djs/src/ui/Dom.ts": {
     "lines": {
-      "covered": 148,
-      "total": 148
+      "covered": 159,
+      "total": 159
     },
     "branches": {
-      "covered": 43,
-      "total": 43
+      "covered": 46,
+      "total": 46
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -9866,6 +9899,72 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/HomeAction.ts": {
+    "lines": {
+      "covered": 84,
+      "total": 84
+    },
+    "branches": {
+      "covered": 20,
+      "total": 21
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeActions.ts": {
+    "lines": {
+      "covered": 424,
+      "total": 424
+    },
+    "branches": {
+      "covered": 179,
+      "total": 180
+    },
+    "functions": {
+      "covered": 25,
+      "total": 25
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/HomeChangesDialog.ts": {
     "lines": {
       "covered": 154,
@@ -9878,6 +9977,39 @@
     "functions": {
       "covered": 10,
       "total": 10
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeClipboard.ts": {
+    "lines": {
+      "covered": 45,
+      "total": 45
+    },
+    "branches": {
+      "covered": 8,
+      "total": 8
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
     },
     "setAside": {
       "branches": {
@@ -9932,6 +10064,39 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/HomeDialogs.ts": {
+    "lines": {
+      "covered": 149,
+      "total": 149
+    },
+    "branches": {
+      "covered": 36,
+      "total": 38
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/HomeExtent.ts": {
     "lines": {
       "covered": 173,
@@ -9965,6 +10130,138 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/ui/HomeLayout.ts": {
+    "lines": {
+      "covered": 157,
+      "total": 157
+    },
+    "branches": {
+      "covered": 31,
+      "total": 31
+    },
+    "functions": {
+      "covered": 16,
+      "total": 16
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeLevelSelector.ts": {
+    "lines": {
+      "covered": 91,
+      "total": 91
+    },
+    "branches": {
+      "covered": 19,
+      "total": 19
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeMenuBar.ts": {
+    "lines": {
+      "covered": 195,
+      "total": 195
+    },
+    "branches": {
+      "covered": 59,
+      "total": 59
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeMenus.ts": {
+    "lines": {
+      "covered": 285,
+      "total": 285
+    },
+    "branches": {
+      "covered": 77,
+      "total": 78
+    },
+    "functions": {
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 1
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/ui/HomeObjects3D.ts": {
     "lines": {
       "covered": 468,
@@ -9977,6 +10274,138 @@
     "functions": {
       "covered": 37,
       "total": 37
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomePane.ts": {
+    "lines": {
+      "covered": 342,
+      "total": 342
+    },
+    "branches": {
+      "covered": 95,
+      "total": 95
+    },
+    "functions": {
+      "covered": 52,
+      "total": 52
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeSplitter.ts": {
+    "lines": {
+      "covered": 177,
+      "total": 177
+    },
+    "branches": {
+      "covered": 47,
+      "total": 47
+    },
+    "functions": {
+      "covered": 14,
+      "total": 14
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeToolBar.ts": {
+    "lines": {
+      "covered": 209,
+      "total": 209
+    },
+    "branches": {
+      "covered": 60,
+      "total": 60
+    },
+    "functions": {
+      "covered": 18,
+      "total": 18
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/HomeViews.ts": {
+    "lines": {
+      "covered": 92,
+      "total": 92
+    },
+    "branches": {
+      "covered": 15,
+      "total": 15
+    },
+    "functions": {
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {
@@ -10235,8 +10664,8 @@
       "total": 630
     },
     "branches": {
-      "covered": 182,
-      "total": 183
+      "covered": 186,
+      "total": 187
     },
     "functions": {
       "covered": 23,
@@ -10763,8 +11192,8 @@
       "total": 164
     },
     "branches": {
-      "covered": 47,
-      "total": 47
+      "covered": 48,
+      "total": 48
     },
     "functions": {
       "covered": 9,
@@ -10862,8 +11291,8 @@
       "total": 311
     },
     "branches": {
-      "covered": 106,
-      "total": 106
+      "covered": 108,
+      "total": 108
     },
     "functions": {
       "covered": 14,
@@ -11099,6 +11528,39 @@
     "functions": {
       "covered": 12,
       "total": 12
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/View3DDropLocation.ts": {
+    "lines": {
+      "covered": 99,
+      "total": 99
+    },
+    "branches": {
+      "covered": 34,
+      "total": 34
+    },
+    "functions": {
+      "covered": 7,
+      "total": 7
     },
     "setAside": {
       "branches": {
@@ -11687,8 +12149,8 @@
       "total": 197
     },
     "branches": {
-      "covered": 41,
-      "total": 41
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 7,

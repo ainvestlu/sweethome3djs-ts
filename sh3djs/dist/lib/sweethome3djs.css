@@ -245,7 +245,7 @@ button:disabled {
 }
 
 /*
- * The icon is the button's own background image, set by the page's code (HomePane.js). It is dark line art, so it is drawn again on ::before (the button's
+ * The icon is the button's own background image, set by the page's code (HomeToolBar.ts). It is dark line art, so it is drawn again on ::before (the button's
  * own image is cancelled with background-size: 0 0) and only that copy takes filter: invert(1) hue-rotate(180deg), which shows it light on the dark chrome and
  * keeps its hues. The button itself carries no filter: its border, fill and focus ring have their real token colours.
  */

@@ -21,7 +21,6 @@
 // Requires SweetHome3D.js
 // Requires HomeRecorder.js
 // Requires UserPreferences.js
-// Requires HomePane.js
 // Requires JSViewFactory.js
 
 /**

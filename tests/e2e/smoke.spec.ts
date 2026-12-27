@@ -271,14 +271,15 @@ test('ResourceAction is a global made by the view project in sweethome3d.min.js,
     const ResourceActionClass: unknown = Reflect.get(window, 'ResourceAction');
     const AbstractActionClass: unknown = Reflect.get(window, 'AbstractAction');
     const button = document.getElementById('toolbar-button-NEW_HOME');
-    const action: unknown = button === null ? null : Reflect.get(button, 'action');
+    const editor = Reflect.get(window, 'application');
+    const action: unknown = editor.getHomeController(editor.getHomes()[0]).getView().getAction('NEW_HOME');
     const call = (name: string, ...args: unknown[]): unknown => Reflect.apply(Reflect.get(Object(action), name), action, args);
     const prototypeOf = (cls: unknown): unknown => (typeof cls === 'function' ? Reflect.get(cls, 'prototype') : null);
     return {
       defined,
       name: typeof ResourceActionClass === 'function' ? ResourceActionClass.name : null,
       extendsAbstractAction: Reflect.getPrototypeOf(Object(prototypeOf(ResourceActionClass))) === prototypeOf(AbstractActionClass),
-      isInstance: Reflect.getPrototypeOf(Object(action)) === prototypeOf(ResourceActionClass),
+      isInstance: typeof ResourceActionClass === 'function' && action instanceof ResourceActionClass,
       prefix: call('getValue', 'ResourcePrefix'),
       label: call('getValue', 'Name'),
       description: call('getValue', 'ShortDescription'),

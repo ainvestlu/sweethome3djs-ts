@@ -1,5 +1,5 @@
 // What the interface-inventory specs share (docs/UI-INVENTORY.md, spec docs/superpowers/specs/2026-12-22-ui-inventory-design.md): the page opener, the small home
-// they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.js).
+// they select from, and the toolbar's locators. A class name or an element structure is read only here, and only one the page's own code creates (HomePane.ts).
 import { expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { attachGuards, EN_404_PATHS, type GuardOptions, type Guards } from './guards';
 import { gotoEditor } from './scene-page';
@@ -667,47 +667,26 @@ export function materialsList(dialog: Dialog): { items: Locator; selected: Locat
 /** What a native browser dialog (alert, confirm, prompt) said. */
 interface NativeDialog { readonly type: string; readonly message: string; readonly defaultValue: string }
 
-/**
- * Installs the page's one handler of native dialogs and returns the function that expects one: `expectNative(answer, act, promptText?)` runs `act` (which opens the dialog),
- * answers the dialog that comes ('accept' with `promptText` for a prompt, or 'dismiss') and returns what it said. A dialog nobody expected goes to `guards.dialogs` (the guard
- * fails the test) and is dismissed. Waits for the dialog: `act` that opens none fails.
- */
-export function watchNativeDialogs(page: Page, guards: Guards): (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog> {
-  const installed = nativeWatchers.get(page);
-  if (installed !== undefined) return installed;
-  const waiting: { want?: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } } = {};
+/** Every native dialog goes to `guards.dialogs` (the guard fails the test) and is dismissed: the page asks and tells in its own dialogs. */
+export function watchNativeDialogs(page: Page, guards: Guards): void {
+  if (watched.has(page)) return;
+  watched.add(page);
   page.on('dialog', async (dialog) => {
-    const want = waiting.want;
-    if (want === undefined) {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-      return;
-    }
-    waiting.want = undefined;
-    want.seen = { type: dialog.type(), message: dialog.message(), defaultValue: dialog.defaultValue() };
-    if (want.answer === 'accept') await dialog.accept(want.promptText);
-    else await dialog.dismiss();
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
-  const expectNative = async (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string): Promise<NativeDialog> => {
-    const want: { answer: 'accept' | 'dismiss'; promptText?: string; seen?: NativeDialog } = { answer, promptText };
-    waiting.want = want;
-    try {
-      await act();
-      await expect.poll(() => want.seen, 'a native browser dialog came').not.toBeUndefined();
-    } finally {
-      // a dialog that came after a failed `act` is nobody's expected one: it reaches the guard
-      waiting.want = undefined;
-    }
-    const seen = want.seen;
-    if (seen === undefined) throw new Error('no native dialog came');
-    return seen;
-  };
-  nativeWatchers.set(page, expectNative);
-  return expectNative;
 }
 
-type NativeExpecter = (answer: 'accept' | 'dismiss', act: () => Promise<void>, promptText?: string) => Promise<NativeDialog>;
-const nativeWatchers = new WeakMap<Page, NativeExpecter>();
+const watched = new WeakSet<Page>();
+
+/** The dialog that asks for the name of the current point of view, opened with the 3D view's menu, and its text field. */
+export async function askPointOfViewName(page: Page): Promise<{ dialog: Dialog; name: Locator }> {
+  await popupMenu(page, view3D.canvas(page));
+  await chooseMenuItem(page, 'Store point of view...');
+  const dialog = dialogByTitle(page, 'Store point of view');
+  await expect(dialog).toBeVisible();
+  return { dialog, name: dialog.locator('input[name="camera-name"]') };
+}
 
 /** Clicks the button of `dialog` whose text is exactly `label` (a confirmation's "Do not save", "Delete") and waits until the dialog is hidden. */
 export async function answerDialog(dialog: Dialog, label: string): Promise<void> {

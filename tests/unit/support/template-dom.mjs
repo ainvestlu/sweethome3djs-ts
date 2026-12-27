@@ -70,7 +70,7 @@ export function installTemplateDom(page) {
     querySelectorAll(selector) { return Object.assign(new page.NodeList(), select(this, selector)); },
     addEventListener(type, listener) { (this.listenersOf ??= new Map()).set(type, [...(this.listenersOf.get(type) ?? []), listener]); },
     removeEventListener(type, listener) { this.listenersOf?.set(type, (this.listenersOf.get(type) ?? []).filter((one) => one !== listener)); },
-    dispatch(type, event = {}) { for (const listener of this.listenersOf?.get(type) ?? []) listener(event); },
+    dispatch(type, event = {}) { for (const listener of this.listenersOf?.get(type) ?? []) listener.call(this, event); },
     click() { this.dispatch('click'); },
     insertBefore(child, reference) {
       child.parentNode?.removeChild(child);
@@ -89,6 +89,7 @@ export function installTemplateDom(page) {
   const kindOf = (tag) => class { static [Symbol.hasInstance](value) { return value !== null && typeof value === 'object' && value.tagName === tag; } };
   page.HTMLTextAreaElement = kindOf('TEXTAREA');
   page.HTMLButtonElement = kindOf('BUTTON');
+  page.HTMLSelectElement = kindOf('SELECT');
   page.document.body = page.document.createElement('body');
   return { tokens };
 }

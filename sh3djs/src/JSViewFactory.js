@@ -22,7 +22,6 @@
 // Requires UserPreferences.js
 // Requires ui/PlanComponent.ts
 // Requires ui/HomeComponent3D.ts
-// Requires HomePane.js
 
 /**
  * A view default factory that is use to create all the views in the application.
