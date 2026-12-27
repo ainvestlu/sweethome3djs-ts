@@ -561,7 +561,7 @@ export async function addMannequin(page: Page): Promise<void> {
   });
 }
 
-/** The parts of the model transformations dialog ("Modify deformation", `JSViewFactory.js`): its explanation, the model preview, the reset and view buttons and the preset shapes list. */
+/** The parts of the model transformations dialog ("Modify deformation", `ModelTransformationsDialog.ts`): its explanation, the model preview, the reset and view buttons and the preset shapes list. */
 export function modelTransformations(dialog: Dialog): { explanation: Locator; canvas: Locator; reset: Locator; presets: Locator; front: Locator; side: Locator; top: Locator } {
   return {
     explanation: dialog.locator('[data-name="label-panel"]'),
@@ -741,7 +741,7 @@ export function optionsOf(select: Locator): Locator {
   return select.locator('option');
 }
 
-// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views of JSViewFactory.js): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
+// The wizards (JSWizardDialog, sh3djs/src/ui/JSWizardDialog.ts; the steps views `*WizardPanel.ts` and `ImportedFurniturePanel.ts`): a dialog with a step icon, one step panel shown at a time (each panel is marked by an attribute
 // of its own: `choiceStep`, `scaleStep`, `imageStep`, `modelStep`, ...) and the buttons "< Go back", "Continue >" / "Finish" and "Cancel".
 
 /** The wizard's three buttons: Back ("< Go back"), Next ("Continue >", "Finish" on the last step) and Cancel (its text is "Cancel"). */

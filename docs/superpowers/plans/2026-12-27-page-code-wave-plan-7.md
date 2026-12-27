@@ -16,6 +16,6 @@
 - [x] 2. `PlanComponent` in six parts; items 74, 106, 116.
 - [x] 3. `HomeComponent3D` in two parts; items 83, 107, 109, 117.
 - [x] 4. `HomePane` in three parts; the native dialogs of `showError`, `showMessage`, `showStoreCameraDialog` replaced (P6-D).
-- [ ] 5. `JSViewFactory`, one file per view; items 15, 33, 40.
+- [x] 5. `JSViewFactory`, one file per view; items 15, 33, 40.
 - [ ] 6. The application's rest and `EditorBootstrap.ts`; `alwaysStrict` on.
 - [ ] 7. The close: the policy narrowed, the documents, the whole wave reviewed, a new import into the host.

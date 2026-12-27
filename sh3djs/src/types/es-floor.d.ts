@@ -115,3 +115,12 @@ declare namespace Intl {
         formatToParts(date: number): { type: string; value: string }[];
     }
 }
+
+declare namespace Intl {
+    /** Names languages in a language: the browser's own ES2020 <code>Intl.DisplayNames</code>; the caller handles a browser without it. */
+    class DisplayNames {
+        constructor(locales: string[], options: { type: "language" });
+        /** Returns the name of <code>code</code>, or <code>undefined</code> or the code itself when there's none. */
+        of(code: string): string | undefined;
+    }
+}

@@ -1357,11 +1357,11 @@
         <div previewSlot></div>
         <div>@{ImportedFurnitureWizardStepsPanel.perspectiveViewLabel.text}</div>
         <div class='buttons'>
-          <button type='button' turnLeft></button>
-          <button type='button' turnRight></button>
-          <button type='button' turnUp></button>
-          <button type='button' turnDown></button>
-          <button type='button' defaultOrientation></button>
+          <button type='button' turnLeft data-name='turnLeft'></button>
+          <button type='button' turnRight data-name='turnRight'></button>
+          <button type='button' turnUp data-name='turnUp'></button>
+          <button type='button' turnDown data-name='turnDown'></button>
+          <button type='button' defaultOrientation data-name='defaultOrientation'></button>
         </div>
       </div>
       <div views>
@@ -1372,39 +1372,39 @@
     </div>
     <div description>@{ImportedFurnitureWizardStepsPanel.backFaceShownLabel.text}</div>
     <div options>
-      <label><input type='checkbox' backFaceShown /> @{ImportedFurnitureWizardStepsPanel.backFaceShownCheckBox.text}</label>
-      <label><input type='checkbox' edgeColorMaterialHidden /> @{ImportedFurnitureWizardStepsPanel.edgeColorMaterialHiddenCheckBox.text}</label>
+      <label><input type='checkbox' backFaceShown data-name='backFaceShown' /> @{ImportedFurnitureWizardStepsPanel.backFaceShownCheckBox.text}</label>
+      <label><input type='checkbox' edgeColorMaterialHidden data-name='edgeColorMaterialHidden' /> @{ImportedFurnitureWizardStepsPanel.edgeColorMaterialHiddenCheckBox.text}</label>
     </div></div><div attributesStep>
     <div description>@{ImportedFurnitureWizardStepsPanel.attributesLabel.text}</div>
     <div form>
       <div previewSlot></div>
       <div>@{ImportedFurnitureWizardStepsPanel.nameLabel.text}</div>
-      <div><input type='text' pieceName /></div>
+      <div><input type='text' pieceName data-name='pieceName' /></div>
       <div homePieceOnly></div>
-      <div homePieceOnly><label><input type='checkbox' addToCatalog /> @{ImportedFurnitureWizardStepsPanel.addToCatalogCheckBox.text}</label></div>
+      <div homePieceOnly><label><input type='checkbox' addToCatalog data-name='addToCatalog' /> @{ImportedFurnitureWizardStepsPanel.addToCatalogCheckBox.text}</label></div>
       <div>@{ImportedFurnitureWizardStepsPanel.categoryLabel.text}</div>
-      <div><input type='text' category list='imported-furniture-categories' /><datalist id='imported-furniture-categories'></datalist></div>
+      <div><input type='text' category data-name='category' list='imported-furniture-categories' /><datalist id='imported-furniture-categories'></datalist></div>
       <div>@{ImportedFurnitureWizardStepsPanel.creatorLabel.text}</div>
-      <div><input type='text' creator /></div>
-      <div widthLabel></div>
-      <div><span width></span></div>
-      <div depthLabel></div>
-      <div><span depth></span></div>
-      <div heightLabel></div>
-      <div><span height></span></div>
-      <div elevationLabel></div>
-      <div><span elevation></span></div>
+      <div><input type='text' creator data-name='creator' /></div>
+      <div widthLabel data-name='widthLabel'></div>
+      <div><span width data-name='width'></span></div>
+      <div depthLabel data-name='depthLabel'></div>
+      <div><span depth data-name='depth'></span></div>
+      <div heightLabel data-name='heightLabel'></div>
+      <div><span height data-name='height'></span></div>
+      <div elevationLabel data-name='elevationLabel'></div>
+      <div><span elevation data-name='elevation'></span></div>
       <div></div>
-      <div><label><input type='checkbox' keepProportions /> @{ImportedFurnitureWizardStepsPanel.keepProportionsCheckBox.text}</label></div>
+      <div><label><input type='checkbox' keepProportions data-name='keepProportions' /> @{ImportedFurnitureWizardStepsPanel.keepProportionsCheckBox.text}</label></div>
       <div></div>
-      <div><label><input type='checkbox' movable /> @{ImportedFurnitureWizardStepsPanel.movableCheckBox.text}</label></div>
+      <div><label><input type='checkbox' movable data-name='movable' /> @{ImportedFurnitureWizardStepsPanel.movableCheckBox.text}</label></div>
       <div></div>
-      <div><label><input type='checkbox' doorOrWindow /> @{ImportedFurnitureWizardStepsPanel.doorOrWindowCheckBox.text}</label></div>
+      <div><label><input type='checkbox' doorOrWindow data-name='doorOrWindow' /> @{ImportedFurnitureWizardStepsPanel.doorOrWindowCheckBox.text}</label></div>
       <div></div>
-      <div><label><input type='checkbox' staircase /> @{ImportedFurnitureWizardStepsPanel.staircaseCheckBox.text}</label></div>
+      <div><label><input type='checkbox' staircase data-name='staircase' /> @{ImportedFurnitureWizardStepsPanel.staircaseCheckBox.text}</label></div>
       <div>@{ImportedFurnitureWizardStepsPanel.colorLabel.text}</div>
-      <div><span colorButton></span>
-        <button type='button' clearColor>@{ImportedFurnitureWizardStepsPanel.clearColorButton.text}</button></div>
+      <div><span colorButton data-name='colorButton'></span>
+        <button type='button' clearColor data-name='clearColor'>@{ImportedFurnitureWizardStepsPanel.clearColorButton.text}</button></div>
     </div></div><div iconStep>
     <div description>@{ImportedFurnitureWizardStepsPanel.iconLabel.text}</div>
     <div iconBox><canvas iconPreview width='128' height='128'></canvas></div></div>

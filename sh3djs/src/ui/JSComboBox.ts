@@ -23,20 +23,21 @@
 
 /**
  * A combo box component which allows any type of content (e.g. images). Which value a request selects and when two values are the same is <code>ComboBoxModel</code>'s.
+ * <br>The type parameter <code>V</code> is the type of the values offered.
  * @author Louis Grignon
  */
-class JSComboBox extends JSComponent {
-    /** The combo box whose selection panel is open, if any. */
-    private static readonly opened: { comboBox: JSComboBox | null } = { comboBox: null };
+class JSComboBox<V> extends JSComponent {
+    /** What closes the selection panel that is open, if any. */
+    private static readonly opened: { close: (() => void) | null } = { close: null };
 
     private readonly nullable: boolean;
-    private readonly availableValues: unknown[];
-    private readonly renderCell: (value: unknown, element: HTMLElement) => void;
-    private readonly selectionChanged: ((newValue: unknown) => void) | undefined;
+    private readonly availableValues: V[];
+    private readonly renderCell: (value: V | null, element: HTMLElement) => void;
+    private readonly selectionChanged: ((newValue: V) => void) | undefined;
     private readonly button: HTMLButtonElement;
     private readonly preview: HTMLElement;
     private readonly selectionPanel: HTMLElement;
-    private selectedItem: unknown = undefined;
+    private selectedItem: V | null;
     private closeSelectionPanelListener: (() => void) | null = null;
 
     /**
@@ -49,7 +50,7 @@ class JSComboBox extends JSComponent {
      * - renderCell: a function which builds displayed element for a given value - defaults to setting textContent to the value's text
      * - selectionChanged: called with new value when selected by user
      */
-    public constructor(preferences: UserPreferences, selectElement: HTMLElement, options: JSComboBox.Options) {
+    public constructor(preferences: UserPreferences, selectElement: HTMLElement, options: JSComboBox.Options<V>) {
         super(preferences, selectElement, true);
 
         if (options.availableValues.length <= 0) {
@@ -57,7 +58,7 @@ class JSComboBox extends JSComponent {
         }
         this.nullable = options.nullable === true;
         this.availableValues = options.availableValues;
-        this.renderCell = options.renderCell !== undefined ? options.renderCell : (value: unknown, element: HTMLElement): void => {
+        this.renderCell = options.renderCell !== undefined ? options.renderCell : (value: V | null, element: HTMLElement): void => {
             element.textContent = value == null ? "" : String(value);
         };
         this.selectionChanged = options.selectionChanged;
@@ -79,7 +80,8 @@ class JSComboBox extends JSComponent {
             }
         });
 
-        this.setSelectedItem(options.value);
+        this.selectedItem = ComboBoxModel.select(this.availableValues, this.nullable, options.value);
+        this.updateUI();
     }
 
     private initSelectionPanel(): HTMLElement {
@@ -93,7 +95,7 @@ class JSComboBox extends JSComponent {
                 this.selectedItem = value;
                 this.updateUI();
                 if (this.selectionChanged !== undefined) {
-                    this.selectionChanged(this.selectedItem);
+                    this.selectionChanged(value);
                 }
             });
             selectionPanel.appendChild(itemElement);
@@ -107,14 +109,14 @@ class JSComboBox extends JSComponent {
     /**
      * Returns the value selected in this combo box.
      */
-    public getSelectedItem(): unknown {
+    public getSelectedItem(): V | null {
         return this.selectedItem;
     }
 
     /**
      * Selects <code>selectedItem</code> in this combo box: the available value equal to it, else none (the first value when this combo box is not nullable).
      */
-    public setSelectedItem(selectedItem: unknown): void {
+    public setSelectedItem(selectedItem: V | null | undefined): void {
         const selected = ComboBoxModel.select(this.availableValues, this.nullable, selectedItem);
         if (!ComboBoxModel.areEqual(selected, this.selectedItem)) {
             this.selectedItem = selected;
@@ -133,8 +135,8 @@ class JSComboBox extends JSComponent {
      * Opens the combo box's selection panel.
      */
     private openSelectionPanel(pageX: number, pageY: number): void {
-        if (JSComboBox.opened.comboBox != null) {
-            JSComboBox.opened.comboBox.closeSelectionPanel();
+        if (JSComboBox.opened.close != null) {
+            JSComboBox.opened.close();
         }
 
         const closeSelectionPanelListener = (): void => this.closeSelectionPanel();
@@ -146,7 +148,7 @@ class JSComboBox extends JSComponent {
         this.selectionPanel.style.left = pageX + "px";
         this.selectionPanel.style.top = ComboBoxModel.panelTop(pageY, this.selectionPanel.clientHeight, window.innerHeight) + "px";
         window.addEventListener("click", closeSelectionPanelListener);
-        JSComboBox.opened.comboBox = this;
+        JSComboBox.opened.close = closeSelectionPanelListener;
     }
 
     /**
@@ -159,7 +161,7 @@ class JSComboBox extends JSComponent {
         this.selectionPanel.style.opacity = "0";
         this.selectionPanel.style.display = "none";
         this.closeSelectionPanelListener = null;
-        JSComboBox.opened.comboBox = null;
+        JSComboBox.opened.close = null;
     }
 
     /**
@@ -167,8 +169,8 @@ class JSComboBox extends JSComponent {
      * @return <code>true</code> if a panel was open
      */
     public static closeOpenedSelectionPanel(): boolean {
-        if (JSComboBox.opened.comboBox != null) {
-            JSComboBox.opened.comboBox.closeSelectionPanel();
+        if (JSComboBox.opened.close != null) {
+            JSComboBox.opened.close();
             return true;
         }
         return false;
@@ -185,11 +187,11 @@ class JSComboBox extends JSComponent {
 
 namespace JSComboBox {
     /** What a combo box is made of: see the constructor. */
-    export interface Options {
+    export interface Options<V> {
         nullable?: boolean;
-        value?: unknown;
-        availableValues: unknown[];
-        renderCell?: (value: unknown, element: HTMLElement) => void;
-        selectionChanged?: (newValue: unknown) => void;
+        value?: V | null;
+        availableValues: V[];
+        renderCell?: (value: V | null, element: HTMLElement) => void;
+        selectionChanged?: (newValue: V) => void;
     }
 }

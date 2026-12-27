@@ -21,7 +21,6 @@
 // Requires SweetHome3D.js
 // Requires HomeRecorder.js
 // Requires UserPreferences.js
-// Requires JSViewFactory.js
 
 /**
  * Creates a dialog whose body is a localized message, shown as Swing shows a label (<code>JSDialog.setMessage</code>): never as markup.
@@ -605,7 +604,7 @@ SweetHome3DJSApplication.findTexture = function(catalog, id) {
  */
 SweetHome3DJSApplication.prototype.getViewFactory = function() {
   if (this.viewFactory == null) {
-    this.viewFactory = new JSViewFactory(this);
+    this.viewFactory = new JSViewFactory();
   }
   return this.viewFactory;
 }

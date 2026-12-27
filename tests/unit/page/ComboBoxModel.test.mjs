@@ -19,9 +19,9 @@ test('two values are equal when their JSON text is: records by their content, a 
 
 test('a requested value selects the available value equal to it; else none, or the first value when the combo box is not nullable', () => {
   const values = [{ start: 0 }, { start: 1 }, 'x'];
-  // the requested value itself is kept (not the available one)
+  // the available value is the one selected, not the value equal to it
   const requested = { start: 1 };
-  assert.equal(ComboBoxModel.select(values, false, requested), requested);
+  assert.equal(ComboBoxModel.select(values, false, requested), values[1]);
   assert.equal(ComboBoxModel.select(values, true, 'x'), 'x');
   // not available: none, or the first value
   assert.equal(ComboBoxModel.select(values, true, 'y'), null);

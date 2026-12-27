@@ -4646,6 +4646,19 @@ Plan: `docs/superpowers/plans/2026-12-27-page-code-wave-plan-7.md`. Base of the 
 - **P7-S4-5 (dead code left out).** The tests for views that do not exist, the action `EscapeDragFromFurnitureCatalog`, a tool bar icon of an action (no resource has one), the mouse sent to the plan at 0, 0 while a piece is over the furniture list, `button.action`.
 - **P7-S4-6 (actions are functions).** `HomeActions` gives each action a function, checked by the compiler; `bin/lib/java-signatures.mjs` no longer reads actions named by a string. `ResourceAction` keeps its controller and method name until `JSViewFactory.js` is converted.
 
+### Step 5: the dialogs and the wizards (2026-12-27)
+
+`JSViewFactory.js` (5 984 lines) is 27 strict files of `sh3djs/src/ui/`: `JSViewFactory.ts` (what the controllers ask for), one file per dialog (`CompassDialog`, `ObserverCameraDialog`, `Home3DAttributesDialog`, `LevelDialog`, `PolylineDialog`, `DimensionLineDialog`,
+`LabelDialog`, `WallDialog`, `BaseboardDialog` with `BaseboardChoiceComponent`, `RoomDialog`, `HomeFurnitureDialog` with `ModelTransformationsDialog`, `UserPreferencesDialog`), one per wizard (`BackgroundImageWizardPanel`, `ImportedTextureWizardPanel`,
+`ImportedFurniturePanel`), and what they share: `FormControls` (a control bound to a property of a controller, both ways), `WizardImage`, `WizardCanvas`, `ModelFiles`, `ModelStills`, `ModelTurnButtons`, `PatternDrawings`, `PolylineStyleDrawings`, `PreferenceNames`.
+
+- **P7-S5-1 (how the behaviour was held).** `tests/unit/page/DialogsBase.test.mjs` plays 26 scenes (every dialog and wizard, each control used once, each property changed from outside) against the lines the JavaScript gave (`fixtures/page/dialogs/base-output.txt.gz`).
+  `corrections.diff` holds every line that differs. Those with an effect on the page are defects 875 to 882; some lines differ only because the test page is poorer than a browser (an attribute selector on a value set as a property, `:checked`).
+- **P7-S5-2 (small differences, kept).** A blank name of a room, piece or texture is no name; labels have no `<html>` element; one repaint per change in the wizards; the preview of a model is let go with its dialog; the fields of a form are read when it is sent only where the base did so.
+- **P7-S5-3 (item 40).** No help view: `createHelpView` and `HelpController` stay absent until one is asked for.
+- **P7-S5-4 (`JSComboBox`, `ComboBoxModel`).** Generic in their values. The value selected is the one of the list that equals the one asked for.
+- **P7-S5-5 (what is left of `alert` and `prompt`).** `SweetHome3DJSApplication.js`, step 6.
+
 ## Next: carried from the viewcontroller wave
 
 Written at the end of Step 1d (2026-11-27, plan 4's Task 9, as "Next wave (io, then viewcontroller): carried from Step 1d"), rewritten
@@ -4726,7 +4739,7 @@ follows ruling V1-FR-2.
     always fired: 362) and `:1500` (`RecordedUserPreferences` took the `rulersVisible` default from `isMagnetismEnabled()`: 363) (batch-4 item 29).
     The same `setSupportedLanguages` compares `this.supportedLanguages != supportedLanguages` by identity too: item 45.
 15. The photo and video actions of `HomeController` (`createPhoto`, `createVideo`, `createPhotos`) and the photo and video views of
-    `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29).
+    `JSViewFactory` are empty stubs (defect 11's reach; batch-4 item 29). *Kept (plan 7, step 5): the page makes no photo or video on this side; `JSViewFactory.ts` answers with a view that shows nothing.*
 16. *Closed by the Three.js drawing, Task 4: `HTMLCanvas3D.js` is gone (`ThreeScene` removes every listener it added, defect 845).* `HTMLCanvas3D.removeNodeListeners` (`HTMLCanvas3D.js:903-914`) never removes the `COLOR` listener of a removed `Light3D`
     (`:631-644`), added for a name and so listed as a `PropertyChangeListenerProxy`; with defect 106's bridge the fix is one call,
     `getPropertyChangeListeners("COLOR")`, or reading `getListener().canvas3D` of each proxy (batch-4 item 40).
@@ -4817,7 +4830,7 @@ dialogs are stubs: item 15)
     by `!=` replace each other for 0 and -0, which `Float.equals` tells apart, so Java fires where a value comparison does not.
     `BackgroundImageWizardController.setScaleDistance` (defect 304) and `PhotosController.setFileCompressionQuality(Float)` (defect 311:
     `0f` then `-0f` fires `0.0 -> -0.0` in Java) compare with `Object.is`.
-33. The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
+33. *Closed (page-code wave, plan 7, step 5; defect 875): `WizardImage.ts` keeps or takes away the held image as Java does. An image of zero size is still taken.* The page's background image and texture wizard views (`sh3djs/src/JSViewFactory.js`, `createBackgroundImageWizardStepsView` and
     `createImportedTextureWizardStepsView`, page code) handle an image that cannot be read otherwise than Java's Swing panels
     (`BackgroundImageWizardStepsPanel.java:480-561`, `ImportedTextureWizardStepsPanel.java:620-697`): Java keeps the image held when
     the file cannot be read (dialog `imageChoiceError`, with the file's name) and sets a null image only when the read content is not
@@ -4827,7 +4840,7 @@ dialogs are stubs: item 15)
     calls in the same order. An image of zero size: Java's `ImageIO` cannot read one (the format error); the page's `Image` takes it
     with a width of 0 and sets it. The controllers do not read contents: their part is pinned by the wizard tests (a null image keeps
     Next disabled at the first step, no edit). Steps 2 and 3 take the views.
-34. `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
+34. *Closed: the wizard was built 2026-12-22, and is `ImportedFurniturePanel.ts` since plan 7, step 5.* `JSViewFactory.createImportedFurnitureWizardStepsView` returns null: the furniture import wizard has no view in the page, so
     `FurnitureController.importFurniture` and `FurnitureCatalogController`'s import and modify actions cannot open it (its
     `getStepsView().getIcon()` would throw at `finish()`). The controller is tested on its own (Task 4); the view waits for Steps 2 and 3.
 

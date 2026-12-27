@@ -84,7 +84,7 @@ namespace DialogModel {
         return [colors[0], colors.length === 2 ? colors[1] : DEFAULT_STEP_ICON_COLORS[1]];
     }
 
-    /** Returns the URL of a wizard step's icon: a path is read from the folder of the page's scripts, an absolute URL as it is. */
+    /** Returns the URL of an icon of a wizard: a path is read from the folder of the page's scripts, an absolute URL as it is. */
     export function stepIconUrl(icon: string, scriptFolder: string): string {
         return icon.indexOf("://") === -1 ? scriptFolder + icon : icon;
     }

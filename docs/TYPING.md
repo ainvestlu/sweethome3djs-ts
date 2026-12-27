@@ -66,12 +66,10 @@ Plan 6 converted, into strict TypeScript, the page toolkit and the small compone
 colour and texture pickers, the model preview and the furniture materials dialog, the furniture catalogue list and the furniture table (each a DOM half and a logic half) and the
 backend's page side (`BackendBanner`, `BackendHomeController`, `AutoRecoveryManager`, `RecoveryModel`). The backend contract's own files are in the logic project
 (`BackendSettings`, `BackendSession`, `BackendTexts`, `BackendHomeRecorder`, `BackendImageEncoder`). Every one is on the strict list, with no `any`, no directive and no ban of the page
-files (`innerHTML` and the rest: 24 uses left, all in the files below).
+files (`innerHTML` and the rest: none is left in `sh3djs/src`).
 
-**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `JSViewFactory.js` (5 984
-lines) and `SweetHome3DJSApplication.js` (641): 6 625 lines in two files, of 28 013 in
-13 at the base of plan 6. They are plan 7's, in this order (`docs/REFACTOR.md`, "The page-code wave, plan 7"; `PlanComponent`, `HomeComponent3D` and `HomePane` are done):
-`JSViewFactory` as one file per view, then the rest of `SweetHome3DJSApplication` and an `EditorBootstrap.ts` that replaces `page/main.js`. Two rules wait for that last step:
+**What is still JavaScript** (`sh3djs/src/*.js`, loaded after `ui`, listed in `APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`; `ls sh3djs/src/*.js`, `wc -l`): `SweetHome3DJSApplication.js` (640 lines), of 28 013
+in 13 files at the base of plan 6. What is left of plan 7 (`docs/REFACTOR.md`, "The page-code wave, plan 7"): that file and an `EditorBootstrap.ts` that replaces `page/main.js`. Two rules wait for that last step:
 `APPLICATION_SOURCES` is then empty and `alwaysStrict` turns on (P1-C). A class converted in parts keeps its unconverted members as `X.prototype.m = function` in the `.js` file,
 declared to the class by an `interface X` merge typed exactly, which shrinks with each part and is gone at the last.
 

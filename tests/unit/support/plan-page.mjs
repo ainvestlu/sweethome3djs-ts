@@ -47,8 +47,8 @@ export function planPage({ stubs = [] } = {}) {
     const element = createElement('plan-canvas');
     Object.defineProperties(element, {
       tagName: { value: 'CANVAS' },
-      width: { get: () => drawn.width, set: (width) => { drawn.width = width; } },
-      height: { get: () => drawn.height, set: (height) => { drawn.height = height; } },
+      width: { get: () => drawn.width, set: (width) => { drawn.width = Math.trunc(width); } },
+      height: { get: () => drawn.height, set: (height) => { drawn.height = Math.trunc(height); } },
       pixels: { get: () => drawn.pixels },
       getContext: { value: (kind) => {
         if (kind !== '2d') return page.webGL ? {} : null;

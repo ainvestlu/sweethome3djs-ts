@@ -75,6 +75,8 @@ test('T4-E: the time zones offered are the bridge\'s, less Java\'s five synonyms
   const custom = Array.from(LocationModel.timeZoneIds('GMT+01:30'));
   assert.ok(custom.includes('GMT+01:30'));
   assert.deepEqual(custom, [...custom].sort());
+  // homes of several zones: no zone is added
+  assert.deepEqual(Array.from(LocationModel.timeZoneIds(null)), ids);
 });
 
 test('T4-E: the texts in English, Spanish, French and German, else English', () => {

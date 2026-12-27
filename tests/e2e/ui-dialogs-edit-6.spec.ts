@@ -93,7 +93,7 @@ test('posture dialog fields', async () => {
 test('posture Cancel and OK', async () => {
   await markUnmodified(page);
   expect(await mannequinPose()).toBe('none');
-  // Choosing a preset at once is safe: the select's change handler (JSViewFactory.js, the model transformations dialog) sets the transformations on the previewed piece synchronously,
+  // Choosing a preset at once is safe: the select's change handler (ModelTransformationsDialog.ts) sets the transformations on the previewed piece synchronously,
   // and the OK button reads them back from that piece (getModelTransformations), so nothing here waits for the WebGL drawing.
   // Cancel in the posture dialog, then in the furniture dialog: a chosen shape is dropped
   let { furniture, posture } = await openPosture();
