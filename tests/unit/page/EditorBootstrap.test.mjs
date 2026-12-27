@@ -47,6 +47,8 @@ test('a bad configuration stops the page, naming what is wrong', () => {
   assert.throws(read({}), { message: 'editor-config: unknown mode undefined' });
   assert.throws(read({ mode: 'cloud' }), { message: 'editor-config: unknown mode cloud' });
   assert.throws(read({ mode: 'local-file', furnitureCatalogs: 'x.json' }), { message: 'editor-config: furnitureCatalogs is not a list' });
+  assert.throws(read({ mode: 'local-file', textureCatalogs: 'x.json' }), { message: 'editor-config: textureCatalogs is not a list' });
+  assert.deepEqual([...read({ mode: 'local-file', textureCatalogs: ['../host/textures.json'] })().texturesCatalogURLs].slice(-1).map((url) => url.replace(/^.*\/\.\./, '..')), ['../host/textures.json']);
   assert.throws(read({ mode: 'local-file', furnitureCatalogs: ['x.json', 3] }), { message: 'editor-config: furnitureCatalogs holds 3' });
   for (const language of ['Spanish', 'es-ES', '', 5, null]) assert.throws(read({ mode: 'local-file', language }), { message: `editor-config: unknown language ${language}` });
   assert.throws(read({ mode: 'backend' }), (error) => /backend/.test(error.message));

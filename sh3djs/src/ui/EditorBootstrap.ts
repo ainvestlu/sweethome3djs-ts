@@ -81,11 +81,11 @@ namespace EditorBootstrap {
         }
         const urlBase = baseURI.substring(0, baseURI.lastIndexOf("/") + 1);
         const configuration: SweetHome3DJSApplication.Configuration = {
-            furnitureCatalogURLs: ["lib/resources/DefaultFurnitureCatalog.json", "lib/resources/GardenCatalog.json"].concat(catalogsOf(editorConfig.furnitureCatalogs))
+            furnitureCatalogURLs: ["lib/resources/DefaultFurnitureCatalog.json", "lib/resources/GardenCatalog.json"].concat(catalogsOf("furnitureCatalogs", editorConfig.furnitureCatalogs))
                 .map((path: string): string => urlBase + path),
             furnitureResourcesURLBase: urlBase,
             texturesCatalogURLs: [urlBase + "lib/resources/DefaultTexturesCatalog.json", urlBase + "lib/resources/NaturalTexturesCatalog.json",
-                urlBase + "lib/resources/MaterialTexturesCatalog.json"],
+                urlBase + "lib/resources/MaterialTexturesCatalog.json"].concat(catalogsOf("textureCatalogs", editorConfig.textureCatalogs).map((path: string): string => urlBase + path)),
             texturesResourcesURLBase: urlBase,
             writeHomeWithWorker: true,
             compressionLevel: 5
@@ -111,16 +111,16 @@ namespace EditorBootstrap {
     }
 
     /** The paths of the catalogues a configuration adds, none when it names none. */
-    function catalogsOf(value: unknown): string[] {
+    function catalogsOf(member: string, value: unknown): string[] {
         if (value === undefined) {
             return [];
         }
         if (!Array.isArray(value)) {
-            throw new IllegalArgumentError("editor-config: furnitureCatalogs is not a list");
+            throw new IllegalArgumentError("editor-config: " + member + " is not a list");
         }
         return value.map((path: unknown): string => {
             if (typeof path !== "string") {
-                throw new IllegalArgumentError("editor-config: furnitureCatalogs holds " + String(path));
+                throw new IllegalArgumentError("editor-config: " + member + " holds " + String(path));
             }
             return path;
         });
