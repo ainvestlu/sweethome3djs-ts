@@ -49,7 +49,6 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-const promptAnswers: string[] = [];
 let exportedHome: Buffer = Buffer.alloc(0);
 const texturesLoaded: { url: string; status: number }[] = [];
 
@@ -66,15 +65,10 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
       texturesLoaded.push({ url: response.url(), status: response.status() });
     }
   });
-  // Upstream asks for home names with prompt(); each expected prompt has its answer queued by expectPrompt()
+  // no dialog of the browser is expected: the page asks in dialogs of its own
   page.on('dialog', async (dialog) => {
-    const answer = promptAnswers.shift();
-    if (dialog.type() === 'prompt' && answer !== undefined) {
-      await dialog.accept(answer);
-    } else {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-    }
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
 });
 
@@ -86,12 +80,7 @@ test.afterAll(async () => {
 
 test.afterEach(async () => {
   await guards.expectClean();
-  expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
-
-function expectPrompt(answer: string): void {
-  promptAnswers.push(answer);
-}
 
 /** Loads a page of the editor and waits until the toolbar, the catalogue and the new home are there. */
 async function openEditor(url: string): Promise<void> {
@@ -749,7 +738,7 @@ test('save as makes a new design and opens it', async () => {
 });
 
 test('export', async () => {
-  // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The downloadLink path of SweetHome3DJSApplication.js belongs to
+  // The backend page saves to the backend (BackendHomeController): its Save as makes a new design. The download of FileDialogs.ts belongs to
   // upstream's local-file mode (LocalFileHomeController), used when the configuration names no backend. page/main.js picks that mode
   // from the "mode" of the page's JSON configuration: this test serves the static page (index.html, whose configuration is the backend's) with
   // "local-file" there, opens the home saved above from a file with its Open button, and exports it with Save as.
@@ -776,11 +765,11 @@ test('export', async () => {
   })).toEqual([4, 1, 1]);
   await expectNoDialog();
 
-  expectPrompt(HOME_NAME);
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.locator('#toolbar-button-SAVE_AS').click(),
-  ]);
+  // the name is asked in a dialog of the page, ready to be typed; Enter is OK
+  await page.locator('#toolbar-button-SAVE_AS').click();
+  await expect(openDialog().locator('input[name="home-name"]')).toBeFocused();
+  await page.keyboard.type(HOME_NAME);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
   expect(download.suggestedFilename()).toBe(`${HOME_NAME}.sh3x`);
   const exported = fs.readFileSync(await download.path());
   expect(exported.subarray(0, 2).toString('latin1')).toBe('PK');

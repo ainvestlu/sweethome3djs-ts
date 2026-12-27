@@ -1,4 +1,4 @@
-// SweetHome3DJSApplication.createHome (sh3djs/src/SweetHome3DJSApplication.js, page code kept as JavaScript): what a new home of the page starts with. The lighting design,
+// SweetHome3DJSApplication.createHome (sh3djs/src/ui/SweetHome3DJSApplication.ts): what a new home of the page starts with. The lighting design,
 // docs/superpowers/specs/2026-12-21-lighting-design.md, section 10 and ruling L-O: "New homes get the Grass texture as ground texture
 // (SweetHome3DJSApplication.createHome); existing homes keep their ground"; the controller's ruling P-F22: the texture is looked up by its catalogue id,
 // polyhaven#leafy_grass, in the loaded textures catalogue, and without it the ground stays as today; the owner's decision of 2026-12-21 (ruling T4-E): a new
@@ -7,18 +7,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../support/core.mjs';
 
-const page = loadCore({ three: true, application: ['SweetHome3DJSApplication.js'] });
+const page = loadCore({ three: true });
+// the application's constructor installs the document's listeners: the page has no window or document to listen to here
+page.addEventListener = () => {};
+page.document = { addEventListener() {} };
 const { VegetationLayout, SweetHome3DJSApplication, TexturesCatalog, TexturesCategory, CatalogTexture, URLContent, Home } = page;
 
-/** An application whose preferences hold a textures catalogue of <textures> ([category, id, name] each); the page's createHome is called on it. */
+/** An application whose preferences hold a textures catalogue of <textures> ([category, id, name] each); its new home. */
 function newHome(textures, configuration = undefined) {
   const catalog = new TexturesCatalog();
   for (const [category, id, name] of textures) {
     catalog.add(new TexturesCategory(category), new CatalogTexture(id, name, new URLContent(`http://x/${name}.jpg`), 200, 150, 'Poly Haven'));
   }
   const preferences = { getNewWallHeight: () => 250, getTexturesCatalog: () => catalog };
-  const application = { configuration, getUserPreferences: () => preferences };
-  return { home: SweetHome3DJSApplication.prototype.createHome.call(application), catalog };
+  const application = new SweetHome3DJSApplication(configuration);
+  application.getUserPreferences = () => preferences;
+  return { home: application.createHome(), catalog };
 }
 
 test('S10, ruling P-F22: a new home\'s ground texture is the catalogue\'s natural Grass (found by its id), with its image and size', () => {

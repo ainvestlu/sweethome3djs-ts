@@ -36,9 +36,7 @@ The harness is `tests/unit/support/core.mjs`: `loadCore()` returns a fresh globa
 pre-core scripts of `page/index.html` loaded in its order, then the core. `plain()` and `pageArray()` move arrays between the test's
 realm and the page's; `pageObject(page, entries)` makes an Object of the page's realm (what a Java Map is in the JS edition: the core's
 dispatchers test `instanceof Object` of the page's realm) and `pageError(page, message?)` an Error of that realm (its `.constructor` is the
-page's Error, for `instanceof`). `loadCore({ application: ['UserPreferences.js'] })` also runs, after the core, the named hand-written sources
-that `sweethome3d.min.js` appends to it (`APPLICATION_SOURCES` of `bin/lib/build-dist.mjs`, read from there), in their page order: for a
-core class that needs one, such as a controller, whose preferences must be a `UserPreferences`. c8 does not measure them. Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`). `loadCore({ prepare })` runs `prepare(context)` on the new global object before any script of the page: `tests/unit/core/runtime-floor.test.mjs` removes a built-in there, as an older browser lacks it (`docs/TYPING.md`, "Known limits of the declarations").
+page's Error, for `instanceof`). Browser APIs are stubbed minimally in `tests/unit/support/browser-stubs.mjs`; a test that needs a stub names it (`loadCore({ stubs: [...] })`). `loadCore({ prepare })` runs `prepare(context)` on the new global object before any script of the page: `tests/unit/core/runtime-floor.test.mjs` removes a built-in there, as an older browser lacks it (`docs/TYPING.md`, "Known limits of the declarations").
 `npm test` runs with `TZ=UTC`; a test of code that must not depend on the browser's time zone (ruling U-2: camera time) is declared with
 `testInZones(name, page, body)` of `tests/unit/support/process-zone.mjs`, which runs it once per zone of `PROCESS_ZONES` (`UTC`, then
 `Pacific/Kiritimati`, UTC+14), checks that the page sees each zone and restores the previous one.
@@ -60,7 +58,7 @@ suite and the changed record together. No retries, skips, sleeps or `any`.
 The bridges (`sh3djs/src/bridges/*.ts`, the project `sh3djs/tsconfig.bridges.json`, compiled as `core.min.js`, the first script of the page: page-code wave, plan 3) are loaded by `loadCore()` before everything else; their suites stay in `tests/unit/core/` under the Java class they pin (`Float.test.mjs` tests `Floats`, `Integer.test.mjs` `Ints`, `JavaString.test.mjs` `Strings`; ruling P3-F), and call the bridges by their plain names. `bin/lib/bridge-names.mjs` (`npm run names:bridges`) counts any old Java-style name still used as code.
 
 A converted page file that holds logic (page-code wave: `sh3djs/src/<File>.ts`, listed in `sh3djs/tsconfig.logic.json` after the core) is compiled with
-the core, so `loadCore()` has it with no `application` option; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
+the core, so `loadCore()` has it; its suite is `tests/unit/page/<File>.test.mjs` and its fixtures are in
 `tests/unit/fixtures/page/`. The coverage record, the strict list and the other gates see it (`projectFiles` of `bin/lib/core-files.mjs`, which reads the table of projects).
 
 The other compiled projects of the page (page-code wave, plan 3b: `zip`, `recorder`, `graphics2d` and `view`; plan 3c: `triangulator`, tested by `tests/unit/page/Triangulator.test.mjs` against the Java3D oracle below, on the compiled project and on the built `triangulator.min.js`, each its own `sh3djs/tsconfig.<project>.json`

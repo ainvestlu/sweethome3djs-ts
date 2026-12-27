@@ -28,7 +28,6 @@ let page: Page;
 let guards: Guards;
 let fileDir: string;
 let restoreData: () => void;
-const promptAnswers: string[] = [];
 /** Every console message of the page that is a WebGL error or warning ("WebGL: INVALID_OPERATION: texImage3D: FLIP_Y or PREMULTIPLY_ALPHA isn't allowed ..."). */
 const webglMessages: string[] = [];
 
@@ -51,13 +50,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
     }
   });
   page.on('dialog', async (dialog) => {
-    const answer = promptAnswers.shift();
-    if (dialog.type() === 'prompt' && answer !== undefined) {
-      await dialog.accept(answer);
-    } else {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-    }
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
   await page.goto('/');
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
@@ -73,7 +67,6 @@ test.afterAll(async () => {
 test.afterEach(async () => {
   await guards.expectClean();
   expect(webglMessages, 'WebGL warnings').toEqual([]);
-  expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
 function openDialog(extraClass = ''): Locator {

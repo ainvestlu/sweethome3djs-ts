@@ -47,7 +47,7 @@ export function areaOf(path) {
   if ((path.startsWith('sh3djs/src/core/types/') || path.startsWith('sh3djs/src/types/')) && path.endsWith('.d.ts')) return 'd.ts';
   if (path.startsWith('sh3djs/src/core/')) return 'core TS';
   if (path.startsWith('sh3djs/src/bridges/')) return 'bridges TS';
-  if (path.startsWith('sh3djs/src/') || path.startsWith('dev/') || path.startsWith('page/')) return 'page JS'; // the page's .js files, ShapeTools.ts and page/main.js
+  if (path.startsWith('sh3djs/src/') || path.startsWith('dev/') || path.startsWith('page/')) return 'page JS'; // the page's .ts files (the .js ones of older commits too) and page/main.js
   if (path.startsWith('tests/')) return 'tests';
   return 'tools';
 }

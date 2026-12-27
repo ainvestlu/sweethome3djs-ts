@@ -302,7 +302,7 @@ test('FurnitureCategory.hashCode() is its name\'s String.hashCode (FG:121-124)',
 // Review Focus 2: the page subclasses FurnitureCatalog as sh3djs/src/DefaultFurnitureCatalog.ts does,
 // `FurnitureCatalog.call(this)` then `DefaultFurnitureCatalog.prototype = Object.create(FurnitureCatalog.prototype)`. The page file
 // is loaded read-only (its two-argument form with no catalog URL reads nothing).
-const pageWithCatalog = loadCore({ application: [] });
+const pageWithCatalog = loadCore();
 
 function defaultCatalog() {
   return new pageWithCatalog.DefaultFurnitureCatalog(pageArray(pageWithCatalog, []), 'test://furniture/');

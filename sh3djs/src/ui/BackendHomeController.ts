@@ -192,7 +192,7 @@ class BackendHomeController extends HomeController {
     /** Runs an operation under a dialog that says <code>message</code> and can cancel it; <code>start</code> is given what closes that dialog and then tells the outcome. */
     private during(message: string, start: (done: BackendHomeController.Done) => AbortableOperation): void {
         const progress = {operation: null as AbortableOperation | null};
-        const dialog = this.progressDialog(message, (): void => {
+        const dialog = FileDialogs.progress(this.backendApplication.getUserPreferences(), message, (): void => {
             if (progress.operation != null) {
                 progress.operation.abort();
             }
@@ -300,11 +300,7 @@ class BackendHomeController extends HomeController {
      */
     private readComputerFile(file: File): void {
         const preferences = this.backendApplication.getUserPreferences();
-        const progress = this.progressDialog(preferences.getLocalizedString("HomeController", "openMessage"), null);
-        const cancel = progress.findElement(".dialog-cancel-button");
-        if (cancel != null) {
-            cancel.style.display = "none";
-        }
+        const progress = FileDialogs.progress(preferences, preferences.getLocalizedString("HomeController", "openMessage"), null);
         const fileURL = URL.createObjectURL(file);
         setTimeout((): void => {
             this.computerFileRecorder().readHome(fileURL, {
@@ -324,15 +320,7 @@ class BackendHomeController extends HomeController {
                     URL.revokeObjectURL(fileURL);
                     progress.close();
                     console.log(error);
-                    // The file name and the error come from the file: they are shown as text
-                    const errorDialog = this.messageDialog(preferences.getLocalizedString("HomePane", "error.title"),
-                        SwingHtml.format((parameters: string[]): string => preferences.getLocalizedString("HomeController", "openError", parameters[0]), [file.name]));
-                    const body = errorDialog.findElement(".dialog-body");
-                    if (body != null) {
-                        body.appendChild(document.createElement("br"));
-                        body.appendChild(document.createTextNode(String(error)));
-                    }
-                    errorDialog.displayView();
+                    FileDialogs.showOpenError(preferences, file.name, error);
                 }
             });
         }, 100);
@@ -342,35 +330,11 @@ class BackendHomeController extends HomeController {
      * Writes the home as a .sh3d file and gives it to the browser as a download, then runs <code>then</code> (null for nothing).
      */
     private writeComputerFile(then: (() => void) | null): void {
-        const preferences = this.backendApplication.getUserPreferences();
-        const fileName = this.downloadFileName();
-        const progress = {operation: null as AbortableOperation | null};
-        const dialog = this.progressDialog(preferences.getLocalizedString("HomeController", "saveMessage"), (): void => {
-            if (progress.operation != null) {
-                progress.operation.abort();
+        FileDialogs.download(this.backendApplication.getUserPreferences(), this.computerFileRecorder, this.backendHome, this.downloadFileName(), (): void => {
+            if (then != null) {
+                then();
             }
         });
-        // A little delay so that the dialog is displayed at once
-        setTimeout((): void => {
-            progress.operation = this.computerFileRecorder().writeHome(this.backendHome, fileName, {
-                homeSaved: (home: Home, data: HomeZipData): void => {
-                    progress.operation = null;
-                    dialog.close();
-                    ComputerFiles.download(BackendHomeController.blobOf(data), fileName);
-                    if (then != null) {
-                        then();
-                    }
-                },
-                homeError: (status: unknown, error: string): void => {
-                    progress.operation = null;
-                    dialog.close();
-                    console.log(String(status) + " " + error);
-                    this.messageDialog(preferences.getLocalizedString("HomePane", "error.title"),
-                        SwingHtml.format((parameters: string[]): string => preferences.getLocalizedString("HomeController", "saveError", parameters[0],
-                            parameters[1] + "<br>" + parameters[2]), [fileName, String(status), String(error)])).displayView();
-                }
-            });
-        }, 200);
     }
 
     /**
@@ -381,14 +345,6 @@ class BackendHomeController extends HomeController {
         this.backendHome.setRecovered(false);
         this.backendApplication.deleteHome(this.backendHome);
         this.pageView().dispose();
-    }
-
-    /** The file a recorder wrote, as a blob (the recorder of computer files writes a blob; the other data types are kept for a recorder set up otherwise). */
-    private static blobOf(data: HomeZipData): Blob {
-        if (data instanceof Blob) {
-            return data;
-        }
-        return new Blob([typeof data === "string" || data instanceof ArrayBuffer || data instanceof Uint8Array ? data : new Uint8Array(data)]);
     }
 
     private pageView(): BackendHomeController.PageView {
@@ -419,32 +375,7 @@ class BackendHomeController extends HomeController {
     }
 
     private reportFailure(message: string): void {
-        this.messageDialog(this.texts().saveFailedTitle, message).displayView();
-    }
-
-    /** A dialog whose body is a message (shown as a label, never as markup), with the Close button of a message dialog only. */
-    private messageDialog(title: string, message: string): JSDialog {
-        const dialog = new JSDialog(this.backendApplication.getUserPreferences(), title, null, {size: "small"});
-        dialog.setMessage(message);
-        return dialog;
-    }
-
-    /** A displayed dialog that says what is being done, with a cancel button that runs <code>cancelled</code> (none when null). */
-    private progressDialog(message: string, cancelled: (() => void) | null): JSDialog {
-        const preferences = this.backendApplication.getUserPreferences();
-        const dialog = new JSDialog(preferences, preferences.getLocalizedString("ThreadedTaskPanel", "threadedTask.title"), null,
-            {size: "small", disposer: (): void => {
-                if (cancelled != null) {
-                    cancelled();
-                }
-            }});
-        dialog.setMessage(message);
-        const cancel = dialog.findElement(".dialog-cancel-button");
-        if (cancel != null) {
-            cancel.textContent = ResourceAction.getLocalizedLabelText(preferences, "ThreadedTaskPanel", "cancelButton.text");
-        }
-        dialog.displayView();
-        return dialog;
+        FileDialogs.message(this.backendApplication.getUserPreferences(), this.texts().saveFailedTitle, message).displayView();
     }
 }
 

@@ -745,7 +745,7 @@ test('16 arguments with doorOrWindow (CPF:133-139) keeps the prices', () => {
 // constructor the page calls, which stores each argument as given (CPF:612-628 for the piece, CDW:594-615, CL:522-545, CS:78-99).
 // The creation date and the model flags are left out here: tests/unit/page/DefaultCatalogs.test.mjs compares them with Java's reader
 // (defects 668 and 669); the entries below give none.
-const catalogPage = loadCore({ application: [] });
+const catalogPage = loadCore();
 
 /** The piece the page's reader makes of the given entries of one piece (index 1). */
 function readByPage(entries) {

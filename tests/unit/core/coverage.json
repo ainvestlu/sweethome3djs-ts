@@ -104,8 +104,8 @@
       "total": 247
     },
     "branches": {
-      "covered": 96,
-      "total": 96
+      "covered": 105,
+      "total": 105
     },
     "functions": {
       "covered": 8,
@@ -236,8 +236,8 @@
       "total": 842
     },
     "branches": {
-      "covered": 157,
-      "total": 158
+      "covered": 158,
+      "total": 159
     },
     "functions": {
       "covered": 25,
@@ -599,8 +599,8 @@
       "total": 1056
     },
     "branches": {
-      "covered": 183,
-      "total": 183
+      "covered": 184,
+      "total": 184
     },
     "functions": {
       "covered": 93,
@@ -9472,16 +9472,16 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 468,
-      "total": 468
+      "covered": 399,
+      "total": 399
     },
     "branches": {
-      "covered": 130,
-      "total": 130
+      "covered": 114,
+      "total": 114
     },
     "functions": {
-      "covered": 49,
-      "total": 49
+      "covered": 43,
+      "total": 43
     },
     "setAside": {
       "branches": {
@@ -9905,8 +9905,74 @@
       "total": 159
     },
     "branches": {
-      "covered": 46,
-      "total": 46
+      "covered": 47,
+      "total": 47
+    },
+    "functions": {
+      "covered": 9,
+      "total": 9
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/EditorBootstrap.ts": {
+    "lines": {
+      "covered": 115,
+      "total": 115
+    },
+    "branches": {
+      "covered": 33,
+      "total": 33
+    },
+    "functions": {
+      "covered": 5,
+      "total": 5
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/FileDialogs.ts": {
+    "lines": {
+      "covered": 114,
+      "total": 114
+    },
+    "branches": {
+      "covered": 25,
+      "total": 25
     },
     "functions": {
       "covered": 9,
@@ -10891,12 +10957,12 @@
   },
   "sh3djs/src/ui/JSDialog.ts": {
     "lines": {
-      "covered": 268,
-      "total": 268
+      "covered": 275,
+      "total": 275
     },
     "branches": {
-      "covered": 56,
-      "total": 56
+      "covered": 57,
+      "total": 57
     },
     "functions": {
       "covered": 16,
@@ -11244,6 +11310,39 @@
     },
     "emitted": {
       "superReturn": 1,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/LocalFileHomeController.ts": {
+    "lines": {
+      "covered": 174,
+      "total": 174
+    },
+    "branches": {
+      "covered": 36,
+      "total": 36
+    },
+    "functions": {
+      "covered": 15,
+      "total": 15
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
       "namespaceMerge": 0
     },
     "leftovers": {
@@ -12023,6 +12122,39 @@
     "functions": {
       "covered": 17,
       "total": 17
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ui/SweetHome3DJSApplication.ts": {
+    "lines": {
+      "covered": 401,
+      "total": 401
+    },
+    "branches": {
+      "covered": 107,
+      "total": 107
+    },
+    "functions": {
+      "covered": 38,
+      "total": 38
     },
     "setAside": {
       "branches": {
@@ -13036,16 +13168,16 @@
   },
   "sh3djs/src/view/ResourceAction.ts": {
     "lines": {
-      "covered": 197,
-      "total": 197
+      "covered": 154,
+      "total": 154
     },
     "branches": {
-      "covered": 42,
-      "total": 42
+      "covered": 37,
+      "total": 37
     },
     "functions": {
-      "covered": 7,
-      "total": 7
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {

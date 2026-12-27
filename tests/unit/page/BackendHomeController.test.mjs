@@ -185,13 +185,13 @@ test('cancelling the progress dialog aborts the write; a write that ended is no 
   const { controller, log } = rig({}, { modified: true });
   controller.save();
   const progress = page.dialogs[page.dialogs.length - 1];
-  progress.behavior.disposer(progress);
+  progress.behavior.closing();
   assert.equal(log.writes[0].operation.aborted, true);
   const second = rig({}, { modified: true });
   second.controller.save();
   const dialog = page.dialogs[page.dialogs.length - 1];
   second.log.writes[0].observer.homeSaved(3);
-  dialog.behavior.disposer(dialog);
+  dialog.behavior.closing();
   assert.equal(second.log.writes[0].operation.aborted, false);
 });
 
@@ -476,23 +476,21 @@ test('Task 7: cancelling the progress dialog of Save as, or of Save to computer,
   const promoting = rig({}, { modified: true });
   promoting.controller.saveAs();
   const promoteDialog = page.dialogs[page.dialogs.length - 1];
-  promoteDialog.behavior.disposer(promoteDialog);
+  promoteDialog.behavior.closing();
   assert.equal(promoting.log.promotes[0].operation.aborted, true);
   const ended = rig({}, { modified: true });
   ended.controller.saveAs();
   const endedDialog = page.dialogs[page.dialogs.length - 1];
   ended.log.promotes[0].observer.failed('boom');
-  endedDialog.behavior.disposer(endedDialog);
+  endedDialog.behavior.closing();
   assert.equal(ended.log.promotes[0].operation.aborted, false);
 
   const writing = rig({}, { modified: true });
   writing.controller.saveToComputer();
   const early = page.dialogs[page.dialogs.length - 1];
-  early.behavior.disposer(early);
+  early.behavior.closing();
   page.timers.pop()[0]();
-  const during = page.dialogs[page.dialogs.length - 1];
-  during.behavior.disposer(during);
-  assert.equal(writing.log.computerWrites.length, 1);
+  assert.equal(writing.log.computerWrites.length, 0, 'cancelled before the write began: nothing is written (defect 884)');
 });
 
 test('Task 7: Save to computer gives the browser the file whatever data type the recorder wrote (a blob, a text, an ArrayBuffer, a Uint8Array, another array of bytes)', () => {
@@ -616,7 +614,7 @@ test('a comparison or its save that fails says why and keeps the work; its cance
   const { controller, home, log } = rig({}, { modified: true });
   log.libraryChanges = {};
   controller.compareWithLibrary();
-  page.dialogs.at(-1).behavior.disposer();
+  page.dialogs.at(-1).behavior.closing();
   assert.equal(log.compares[0].operation.aborted, true);
   controller.compareWithLibrary();
   log.compares[1].observer.failed('why');

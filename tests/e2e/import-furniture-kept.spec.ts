@@ -29,7 +29,6 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 let guards: Guards;
-const promptAnswers: string[] = [];
 /** Puts the run's data/ back as this file found it: the other specs share it and expect to find it as it was. */
 let restoreData: () => void;
 
@@ -41,13 +40,8 @@ test.beforeAll(async ({ browser, baseURL, locale, viewport }) => {
   await page.goto('/');
   await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   page.on('dialog', async (dialog) => {
-    const answer = promptAnswers.shift();
-    if (dialog.type() === 'prompt' && answer !== undefined) {
-      await dialog.accept(answer);
-    } else {
-      guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
-      await dialog.dismiss();
-    }
+    guards.dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+    await dialog.dismiss();
   });
 });
 
@@ -58,7 +52,6 @@ test.afterAll(async () => {
 
 test.afterEach(async () => {
   await guards.expectClean();
-  expect(promptAnswers, 'prompts that never came').toEqual([]);
 });
 
 test('Kept: the catalogue piece after a reload; the home piece after Save and reopen and in Save to computer', async () => {

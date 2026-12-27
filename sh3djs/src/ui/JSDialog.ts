@@ -31,6 +31,7 @@ class JSDialog extends JSComponent {
 
     private readonly applier: ((dialog: JSDialog) => void) | undefined;
     private readonly disposer: ((dialog: JSDialog) => void) | undefined;
+    private readonly closing: (() => void) | undefined;
     protected readonly buttonsPanel: HTMLElement;
     private displayIndex: number = -1;
 
@@ -45,6 +46,7 @@ class JSDialog extends JSComponent {
         super(preferences, template, false);
         this.applier = behavior.applier;
         this.disposer = behavior.disposer;
+        this.closing = behavior.closing;
 
         const element = this.getHTMLElement();
         element.classList.add("dialog-container");
@@ -193,6 +195,9 @@ class JSDialog extends JSComponent {
      * Closes the dialog and discard the associated DOM.
      */
     public close(): void {
+        if (this.closing !== undefined) {
+            this.closing();
+        }
         const element = this.getHTMLElement();
         element.classList.add("closing");
         // Let 500ms before releasing the dialog so that the closing animation can apply
@@ -263,6 +268,8 @@ namespace JSDialog {
     export interface Behavior {
         applier?: (dialog: JSDialog) => void;
         disposer?: (dialog: JSDialog) => void;
+        /** Runs as soon as the dialog is closed, however it is; the disposer runs once it has faded. */
+        closing?: () => void;
         size?: "small" | "medium" | "default";
     }
 }

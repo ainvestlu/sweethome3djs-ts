@@ -41,7 +41,7 @@ test('the shipped page scripts declare no top-level name twice, nor do the worke
   assert.deepEqual(sharedNameProblems(['zip.min.js', 'recorderworker.min.js'].map(shipped), "the worker's chain", SHARED), []);
   // the helpers exist: each compiled script starts with its pair
   for (const script of ['core.min.js', 'zip.min.js', 'recorderworker.min.js', 'sweethome3d.min.js']) {
-    assert.match(shipped(script).text, /\nvar [\w$]+=Object\.defineProperty;var [\w$]+=\(/, script);
+    assert.match(shipped(script).text, /\n"use strict";var [\w$]+=Object\.defineProperty;var [\w$]+=\(/, script);
   }
 });
 
@@ -49,6 +49,8 @@ const HELPERS = (a, b) => `\nvar ${a}=Object.defineProperty;var ${b}=(t,n)=>${a}
 
 test('keepNamesHelpers reads the pair at the top of a script, and nothing from one without', () => {
   assert.deepEqual(keepNamesHelpers(`// licence${HELPERS('i', 'o')}var x=1;`), ['i', 'o']);
+  // after the directive of a strict script
+  assert.deepEqual(keepNamesHelpers(`// licence${HELPERS('i', 'o').replace('\n', '\n"use strict";')}var x=1;`), ['i', 'o']);
   assert.deepEqual(keepNamesHelpers('var x=Object.defineProperty;var y=2;'), []);
 });
 

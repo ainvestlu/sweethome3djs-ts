@@ -23,7 +23,7 @@
 /**
  * Creates an action with properties retrieved from a resource bundle
  * in which key starts with <code>actionPrefix</code>.
- * The first form creates a disabled action, the second one an action enabled or not at creation, which may run a method of a controller.
+ * The action is disabled at creation unless told otherwise.
  * @author Emmanuel Puybaret
  */
 class ResourceAction extends AbstractAction {
@@ -37,38 +37,19 @@ class ResourceAction extends AbstractAction {
     public static readonly TOGGLE_BUTTON_GROUP: string = "ToggleButtonGroup";
     public static readonly TOOL_BAR_ICON: string = "ToolBarIcon";
 
-    private readonly controller: ResourceAction.Target | undefined;
-    private readonly controllerMethod: string | undefined;
-    private readonly parameters: unknown[] | undefined;
-
-    /**
-     * @param preferences   user preferences used to retrieve localized description of the action
-     * @param resourceClass the class used as a context to retrieve localized properties of the action, or a resource family
-     * @param actionPrefix  prefix used in resource bundle to search action properties
-     */
-    public constructor(preferences: UserPreferences, resourceClass: string | ClassOf<Controller>, actionPrefix: string);
     /**
      * @param preferences   user preferences used to retrieve localized description of the action
      * @param resourceClass the class used as a context to retrieve localized properties of the action, or a resource family
      * @param actionPrefix  prefix used in resource bundle to search action properties
      * @param enabled <code>true</code> if the action should be enabled at creation
-     * @param controller the controller object holding the method to invoke
-     * @param controllerMethod the controller method to invoke
-     * @param parameters action parameters
      */
-    public constructor(preferences: UserPreferences, resourceClass: string | ClassOf<Controller>, actionPrefix: string, enabled: boolean,
-                       controller?: ResourceAction.Target, controllerMethod?: string, parameters?: unknown[]);
-    public constructor(preferences: UserPreferences, resourceClass: string | ClassOf<Controller>, actionPrefix: string, enabled: boolean = false,
-                       controller?: ResourceAction.Target, controllerMethod?: string, parameters?: unknown[]) {
+    public constructor(preferences: UserPreferences, resourceClass: string | ClassOf<Controller>, actionPrefix: string, enabled: boolean = false) {
         super();
         this.putValue(ResourceAction.RESOURCE_CLASS, resourceClass);
         this.putValue(ResourceAction.RESOURCE_PREFIX, actionPrefix);
         this.putValue(ResourceAction.VISIBLE, true);
         this.readActionProperties(preferences, resourceClass, actionPrefix);
         this.setEnabled(enabled);
-        this.controller = controller;
-        this.controllerMethod = controllerMethod;
-        this.parameters = parameters;
         preferences.addPropertyChangeListener("LANGUAGE", {
             propertyChange: (ev: PropertyChangeEvent): void => {
                 this.readActionProperties(ev.getSource() as UserPreferences,
@@ -169,29 +150,5 @@ class ResourceAction extends AbstractAction {
             throw new TypeError("The value of " + propertyKey + " is not a URL");
         }
         return url.indexOf("://") === -1 ? ZIPTools.getScriptFolder() + url : url;
-    }
-
-    /**
-     * Calls the method on the controller given in constructor.
-     * Unsupported operation without a controller. Subclasses should override this method if they want
-     * to associate a real action to this class.
-     */
-    public actionPerformed(ev?: Event): unknown {
-        if (this.controller != null && this.controllerMethod != null) {
-            const method = this.controller[this.controllerMethod];
-            if (typeof method !== "function") {
-                throw new TypeError(this.controllerMethod + " is not a function of the controller");
-            }
-            return method.apply(this.controller, this.parameters);
-        } else {
-            return super.actionPerformed(ev);
-        }
-    }
-}
-
-namespace ResourceAction {
-    /** The controller an action calls a method of by name. */
-    export interface Target {
-        [method: string]: unknown;
     }
 }

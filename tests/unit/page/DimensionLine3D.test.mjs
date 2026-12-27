@@ -6,7 +6,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { casesOf, differences, pageCases } from '../support/builder-oracle.mjs';
 import { dumpScene, loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION } from '../support/scene-cases.mjs';
 import { placementsOf } from '../support/builder-compare.mjs';
 import { javaDefaultPreferences } from '../support/test-preferences.mjs';
 
@@ -45,7 +44,7 @@ test('defect 808: the transforms are computed in double precision as Java 3D\'s 
 });
 
 test('defect 810: building dimension lines leaves no global behind: the transform group of the length label is a local', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const line = new page.DimensionLine(0, 0, 100, 0, 20);
   line.setVisibleIn3D(true);
@@ -72,7 +71,7 @@ test('the label turns to face the camera: from below the line the text is turned
 });
 
 test('a dimension line shown in 3D needs its home and the user preferences', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const line = new page.DimensionLine(0, 0, 100, 0, 20);
   line.setVisibleIn3D(true);
@@ -81,7 +80,7 @@ test('a dimension line shown in 3D needs its home and the user preferences', () 
 });
 
 test('a dimension line on a level follows the camera while its level is viewable and visible, and does not once the level is hidden', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const level = new page.Level('Ground', 0, 12, 250);
   home.addLevel(level);
@@ -138,19 +137,19 @@ function visibleLine(page) {
 }
 
 test('a dimension line keeps one listener on the camera, on the home\'s camera and on its dimension lines while it is shown', () => {
-  const { held } = visibleLine(loadScenePage(APPLICATION));
+  const { held } = visibleLine(loadScenePage());
   assert.deepEqual([held.camera.length, held.homeCamera.length, held.lines.length], [1, 1, 1]);
 });
 
 test('every listener is removed when the dimension line is deleted from the home', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const { home, line, held } = visibleLine(page);
   home.deleteDimensionLine(line);
   assert.deepEqual([held.camera.length, held.homeCamera.length, held.lines.length], [0, 0, 0]);
 });
 
 test('every listener is removed when the dimension line stops being shown in 3D, and added again when it is shown again', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const { line, line3D, held } = visibleLine(page);
   line.setVisibleIn3D(false);
   line3D.update();
@@ -161,7 +160,7 @@ test('every listener is removed when the dimension line stops being shown in 3D,
 });
 
 test('the camera the home replaces loses the listener, and the new camera gets it', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const { home, held } = visibleLine(page);
   const old = home.getCamera();
   const oldHeld = held.camera.slice();
@@ -186,7 +185,7 @@ function transformEvents(page, node, counter = { count: 0, seen: new Set() }) {
 }
 
 test('defect 808 must not make an unchanged matrix look changed: 100 camera moves with the length text turned and 10 updates with nothing changed fire no TRANSFORM event, and a real change fires its event', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const { home, line, line3D } = visibleLine(page);
   const camera = home.getCamera();
   camera.setX(300);

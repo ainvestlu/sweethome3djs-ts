@@ -1,4 +1,4 @@
-// AutoRecoveryManager (sh3djs/src/SweetHome3DJSApplication.js, page code kept as JavaScript): the order of its operations on the recovery store (defect 850,
+// AutoRecoveryManager (sh3djs/src/ui/AutoRecoveryManager.ts): the order of its operations on the recovery store (defect 850,
 // docs/FORK.md). Java's manager runs every save and every delete of a recovered home on one single-thread executor (AutoRecoveryManager.java at bb90e71:85-91,
 // :108-121, :265-273), so a delete asked after a save is done after it. The page's saves are asynchronous (the home's contents, then its zip, written by a worker,
 // then the record), and at the base its deletes and its listing did not wait for them: a record deleted while it was being written (the home renamed by Save as,
@@ -19,7 +19,7 @@ const intervals = [];
 const cleared = [];
 const consoleLines = [];
 const page = loadCore({
-  application: ['SweetHome3DJSApplication.js'], stubs: ['setTimeout', 'indexedDB'],
+  stubs: ['setTimeout', 'indexedDB'],
   prepare: (context) => {
     context.URL = URL;
     context.console = { log: (...parts) => consoleLines.push(parts.join(' ')) };
@@ -611,9 +611,8 @@ test('the store is not emptied while the application\'s other homes still have a
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// The page's own wiring (SweetHome3DJSApplication.js): the session's listener and the manager's backend options, run on a HomeApplication that borrows the page's prototype methods
+// The page's own wiring (sh3djs/src/ui/SweetHome3DJSApplication.ts): the session's listener and the manager's backend options
 
-const proto = page.SweetHome3DJSApplication.prototype;
 const SETTINGS_BLOCK = {
   designId: 5, designName: 'My design', csrfToken: 'tok', currentFile: 4, readOnly: null, canCreate: true,
   urls: { file: '/designs/5/file', lock: '/designs/5/lock', lockRelease: '/designs/5/lock/release', resources: '/resources', preferences: '/preferences', list: '/designs', login: '/login', promote: '/designs/5/promote' },
@@ -626,18 +625,23 @@ function bannerDouble() {
   return { told, lockLost: record('lockLost'), sessionEnded: record('sessionEnded'), newerFile: record('newerFile'), renewalFailed: record('renewalFailed'), renewed: record('renewed'), recovered: record('recovered'), showReadOnly: record('showReadOnly') };
 }
 
-/** An application with the page's getBackend, a banner double, and one open home whose controller records reportSessionEnded. */
-function pageApplication() {
-  const application = new page.HomeApplication();
+/** The page's application with `configuration`, on a page whose document only listens. */
+function applicationWith(configuration) {
+  page.addEventListener = () => {};
+  page.document = { addEventListener() {} };
+  return new page.SweetHome3DJSApplication(configuration);
+}
+
+/** The page's application for a design, a banner double, and one open home whose controller records reportSessionEnded. */
+function pageApplication(configuration = {}) {
+  const application = applicationWith({ backend: page.BackendSettings.read(SETTINGS_BLOCK, 'https://editor.test/'), ...configuration });
   const banner = bannerDouble();
   const reported = [];
   const home = new page.Home();
-  application.configuration = { backend: page.BackendSettings.read(SETTINGS_BLOCK, 'https://editor.test/') };
   application.getBanner = () => banner;
-  application.getHomeController = (given) => ({ reportSessionEnded: () => reported.push(given) });
+  application.createHomeController = (given) => Object.assign(Object.create(page.BackendHomeController.prototype), { getView() {}, reportSessionEnded: () => reported.push(given) });
   application.addHome(home);
-  application.getBackend = proto.getBackend;
-  return { application, banner, reported, home, backend: proto.getBackend.call(application) };
+  return { application, banner, reported, home, backend: application.getBackend() };
 }
 
 test('Task 8: the page\'s session listener tells the banner a lost lock, a failed renewal, an answered one and a newer file, and for an ended login tells the banner and the first home\'s controller', () => {
@@ -663,15 +667,12 @@ test('Task 8: an ended login with no home open still tells the banner', () => {
 });
 
 test('Task 8: the manager the page makes for a design keeps its work under the design\'s key, saves from the recorder\'s file, and tells the banner what was recovered (older work adds the newer-file line)', () => {
-  const { application, banner } = pageApplication();
+  const { application, banner } = pageApplication({ silentAutoRecovery: true, autoRecoveryDatabase: 'Copies', autoRecoveryObjectstore: 'Records' });
   const preferences = newApplication().preferences;
   application.getUserPreferences = () => preferences;
   const dialogs = dialogsDouble();
   application.getDialogs = () => dialogs;
-  application.configuration.silentAutoRecovery = true;
-  application.configuration.autoRecoveryDatabase = 'Copies';
-  application.configuration.autoRecoveryObjectstore = 'Records';
-  const manager = proto.createAutoRecoveryManager.call(application);
+  const manager = application.createAutoRecoveryManager(application.configuration);
   assert.equal(manager.keys.keyOf('whatever'), 'design-5');
   assert.equal(manager.files, application.getBackend().recorder);
   assert.equal(manager.dialogs, dialogs);
@@ -684,13 +685,11 @@ test('Task 8: the manager the page makes for a design keeps its work under the d
 });
 
 test('Task 8: without a backend the manager the page makes keeps a home under its name and has no file to follow', () => {
-  const application = new page.HomeApplication();
-  application.getBackend = () => null;
-  application.configuration = {};
+  const application = applicationWith({});
   const preferences = newApplication().preferences;
   application.getUserPreferences = () => preferences;
   application.getDialogs = () => dialogsDouble();
-  const manager = proto.createAutoRecoveryManager.call(application);
+  const manager = application.createAutoRecoveryManager(application.configuration);
   assert.equal(manager.keys.keyOf('Casa'), 'Casa');
   assert.equal(manager.files, undefined);
   assert.equal(manager.recovered, undefined);

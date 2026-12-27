@@ -328,7 +328,7 @@ test('HomeController.LanguageChangeListener(HomeController) refreshes the undo a
 });
 
 // The main I/O methods the JS edition replaces with empty bodies (adapter substituteExecutable, SweetHome3DJSweetAdapter.java:690-717): the controllers of the application
-// (SweetHome3DJSApplication.js) override them. open(), close(), save() and saveAs() are tested above, the others here.
+// (BackendHomeController.ts, LocalFileHomeController.ts) override them. open(), close(), save() and saveAs() are tested above, the others here.
 const EMPTY_BODIES = [
   ['newHomeFromExample', 'HC:2010'], ['saveAndCompress', 'HC:2554'], ['saveAsAndCompress', 'HC:2564'], ['exportToCSV', 'HC:2666'], ['exportToSVG', 'HC:2699'],
   ['exportToOBJ', 'HC:2732'], ['createPhotos', 'HC:2765'], ['createPhoto', 'HC:2774'], ['createVideo', 'HC:2783'], ['setupPage', 'HC:2794'],

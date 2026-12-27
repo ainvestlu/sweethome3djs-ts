@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "strict": true,
-    "alwaysStrict": false,
+    "alwaysStrict": true,
     "composite": true,
     "declaration": true,
     "skipLibCheck": true,
@@ -117,10 +117,14 @@
     "src/ui/HomePane.ts",
     "src/ui/JSViewFactory.ts",
     "src/ui/RecoveryModel.ts",
+    "src/ui/FileDialogs.ts",
     "src/ui/AutoRecoveryManager.ts",
     "src/ui/BackendBanner.ts",
     "src/ui/HomeChangesDialog.ts",
     "src/ui/BackendDialogs.ts",
-    "src/ui/BackendHomeController.ts"
+    "src/ui/BackendHomeController.ts",
+    "src/ui/LocalFileHomeController.ts",
+    "src/ui/SweetHome3DJSApplication.ts",
+    "src/ui/EditorBootstrap.ts"
   ]
 }

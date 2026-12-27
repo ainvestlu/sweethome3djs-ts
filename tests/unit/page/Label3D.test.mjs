@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { casesOf, differences, pageCases } from '../support/builder-oracle.mjs';
 import { placementsOf } from '../support/builder-compare.mjs';
 import { loadScenePage } from '../support/scene-dump.mjs';
-import { APPLICATION } from '../support/scene-cases.mjs';
 import { javaDefaultPreferences } from '../support/test-preferences.mjs';
 
 const diffs = await differences('label');
@@ -65,7 +64,7 @@ test('the placement of a label is its position, its pitch and its angle, whateve
 
 /** A page whose canvases give no 2D context after `good` canvases that do (what a browser that refuses canvas does). */
 function pageWithBrokenCanvas(good) {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const make = page.document.elements.canvas;
   let made = 0;
   page.document.elements.canvas = () => {
@@ -93,7 +92,7 @@ test('a browser with no 2D canvas context refuses the label with an error, at th
 });
 
 test('defect 811: a label of a home file that has no <text> has a null text and is not drawn, where the base threw from text.replace (Label3D.js:90)', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const preferences = javaDefaultPreferences(page);
   const handler = new page.HomeXMLHandler(preferences);
   handler.homeUrl = 'test://home.sh3d';
@@ -107,7 +106,7 @@ test('defect 811: a label of a home file that has no <text> has a null text and 
 });
 
 test('defect 808 must not make an unchanged matrix look changed: 10 updates of a label with nothing changed fire no TRANSFORM event, and a moved label fires one', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const label = new page.Label('Text', 0, 0);
   label.setStyle(new page.TextStyle('Serif', 18, false, false, page.TextStyle.Alignment.CENTER));
@@ -128,7 +127,7 @@ test('defect 808 must not make an unchanged matrix look changed: 10 updates of a
 });
 
 test('the text is drawn from the last line up, each line aligned, filled with the label\'s colour and then stroked with its outline colour (Label3D.java drawing calls)', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const label = new page.Label('a\nbb\nccc', 0, 0);
   label.setStyle(new page.TextStyle('Serif', 20, false, false, page.TextStyle.Alignment.RIGHT));
@@ -152,6 +151,6 @@ test('the text is drawn from the last line up, each line aligned, filled with th
 });
 
 test('Task 6 fix round 1 (I1): a label is drawn in the colour the user chose, so its branch says its shapes are not tone mapped', () => {
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   assert.equal(labelOn(page)().isToneMapped(), false);
 });

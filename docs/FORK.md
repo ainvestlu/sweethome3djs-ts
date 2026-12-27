@@ -189,7 +189,7 @@ Since this step `bin/build` runs no Ant and no Java: `node_modules/.bin/tsc -p s
 `node bin/lib/build-dist.mjs <scratch>/SweetHome3D.js <scratch>/dist-build`, which does what `applicationDist` of
 `sh3djs/build.xml` did: the concatenation lists of `applicationConcat` and `recorderWorkerConcat`, esbuild 0.25.12 `--minify
 --log-level=warning` on each file, each minified file preceded by the licence header Ant's filterchains wrote (the first 24, 41
-or 19 lines of `core.js`, `Triangulator.js`, `graphics2d.js` or `SweetHome3DJSApplication.js` with the file name replaced by
+or 19 lines of `core.js`, `Triangulator.js`, `graphics2d.js` or upstream's `SweetHome3DJSApplication.js` (its header is kept in `ui/SweetHome3DJSApplication.ts`) with the file name replaced by
 `<name>.min.js  version 7.5.2`; the JSweet line of each vendored file; lines 15–17 of `THIRDPARTY-LICENSE-BATIK.TXT` between
 `/*` and `*/`), the files of `sh3djs/lib/`, `sh3djs/resources/` as `dist/lib/resources/`, and `licenses/` as `dist/licenses/`.
 Every file is handled as bytes. Two differences in how esbuild is called, neither changing a byte: the input is given on stdin
@@ -1169,6 +1169,8 @@ the 15 counted are, in order:
 | 880 | Page-code wave plan 7, step 5 (page effect: in the furniture dialog the size fields of a piece that cannot be resized took numbers all the same, and an unknown VAT was shown as 0): `HomeFurnitureDialog.ts` disables the fields and leaves an unknown VAT empty. `tests/unit/page/Dialogs.test.mjs` | `git log --grep "defects 875"` |
 | 881 | Page-code wave plan 7, step 5 (page effect: for walls of several patterns the wall dialog showed one of them as if all had it, and a baseboard dialog closed once did not follow the wall when it was opened again): `WallDialog.ts` shows no pattern then, and lets the baseboard's panel go with its own dialog only. `tests/unit/page/Dialogs.test.mjs` | `git log --grep "defects 875"` |
 | 882 | Page-code wave plan 7, step 5 (page effect: the origin step of the background image wizard drew with an infinite scale while the length of the line was not known, so a click gave the plan an origin that is not a number): `BackgroundImageWizardPanel.ts` draws and takes the pointer once the length is known. `tests/unit/page/Wizards.test.mjs` | `git log --grep "defects 875"` |
+| 883 | Page-code wave plan 7, step 6 (page effect, on a page with no backend: a file that could not be opened was told in the browser's own `alert`, and "Save as" asked for the name in the browser's `prompt`, both of which a browser may suppress): the two are dialogs of the page (`FileDialogs.ts`, `LocalFileHomeController.ts`), and an error's text is shown as text. `tests/unit/page/LocalFileHomeController.test.mjs`, `tests/e2e/smoke.spec.ts` | `git log --grep "defects 883"` |
+| 884 | Page-code wave plan 7, step 6 (page effect: a save cancelled in its progress dialog was stopped only when the dialog had faded, 500 ms later, so a short one ended all the same: "Save as" made the new design and left for it, "Save to computer" gave the file): the operation is stopped at once, and one cancelled before it began does not begin (`JSDialog.Behavior.closing`, `FileDialogs.ts`, `BackendHomeController.ts`). `tests/unit/page/LocalFileHomeController.test.mjs`, `BackendHomeController.test.mjs` | `git log --grep "defects 883"` |
 
 The vegetation plan (2026-12-22) found no defect in upstream or in the code of earlier plans: the numbers stay at 851 (ruling V-P, `docs/REFACTOR.md`, "Vegetation").
 

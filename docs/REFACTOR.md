@@ -2448,7 +2448,7 @@ logic; the first one is `sh3djs/src/ShapeTools.ts` (defects 601 and 602, `docs/F
 - **P1-B, the logic project is `tsconfig.core.json` widened** (renamed `tsconfig.logic.json`), not a second project, until a DOM file is converted:
   TypeScript refuses a project with no inputs (TS18003), so the view project is created by the plan that converts its first file. Cost: none; the split is a rename plus a reference.
 - **P1-C, "use strict" stays a check, not an emit,** while JavaScript files remain in the bundle (implicit globals in `HomePane.js` and `scene3d.js` would throw).
-  P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then.
+  P8 turns `alwaysStrict` on once the last JavaScript file is gone. Cost: none until then. *Done (plan 7, step 6, 2026-12-27): every script starts with `"use strict"`.*
 - **P1-D, deletions.** `viewHome.js` and `viewModel.js` (in no bundle) go in this plan, closing carry item 65; `IncrementalHomeRecorder.js` goes in P5 with the
   section-5 contract; only "Export .sh3x" stays (P8). Cost if wrong: the upstream embeds come back from git history.
 - **P1-E, the page's CSP (amended by P1-E1: a third `blob:` allowance, `connect-src`, and a dev-only `report-uri`).** The dev router serves every HTML page under a strict policy (`default-src 'self'; script-src 'self'; style-src 'self'; ...`), with
@@ -4658,6 +4658,17 @@ Plan: `docs/superpowers/plans/2026-12-27-page-code-wave-plan-7.md`. Base of the 
 - **P7-S5-3 (item 40).** No help view: `createHelpView` and `HelpController` stay absent until one is asked for.
 - **P7-S5-4 (`JSComboBox`, `ComboBoxModel`).** Generic in their values. The value selected is the one of the list that equals the one asked for.
 - **P7-S5-5 (what is left of `alert` and `prompt`).** `SweetHome3DJSApplication.js`, step 6.
+
+### Step 6: the application and the start of the page (2026-12-27)
+
+`SweetHome3DJSApplication.js` (640 lines), the last JavaScript source, is four strict files of `sh3djs/src/ui/`: `SweetHome3DJSApplication.ts` (the application), `LocalFileHomeController.ts` (Open and Save as with no backend), `FileDialogs.ts` (the progress and
+error dialogs of the files, shared with `BackendHomeController.ts`) and `EditorBootstrap.ts` (what `page/main.js` did: it reads the page's `editor-config` and starts the application). `page/main.js` is one call.
+
+- **P7-S6-1 (`alwaysStrict`).** On in every project: each script starts with `"use strict"`. `APPLICATION_SOURCES` and the `application` option of `loadCore` are gone.
+- **P7-S6-2 (no way back).** `strict-check.mjs --check` refuses a JavaScript file under `sh3djs/src`. The one exception is `three/three-entry.mjs`, the export list esbuild bundles three.js from.
+- **P7-S6-3 (`ResourceAction`).** Its third constructor form, a controller and the name of its method, had no caller left: removed, with the part of the signature audit that followed those names.
+- **P7-S6-4 (the cancel button).** The base hid it for a recorder with no worker. The page always has one, so the saving dialog always shows it.
+- **P7-S6-5 (what was wrong).** Defects 883 and 884.
 
 ## Next: carried from the viewcontroller wave
 

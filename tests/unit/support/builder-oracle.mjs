@@ -1,7 +1,7 @@
 // What the tests of the light 3D builders (page-code wave, plan 5, Task 6) share: the page's staged cases, run once, and Java's lines for them.
 import fs from 'node:fs';
 import { parseDump, loadScenePage } from './scene-dump.mjs';
-import { APPLICATION, JAVA_OUTPUT, PIECE_KINDS, readCases } from './scene-cases.mjs';
+import { JAVA_OUTPUT, PIECE_KINDS, readCases } from './scene-cases.mjs';
 import { runStaged } from './builder-cases.mjs';
 import { compareBoxCase, compareBuilderCase } from './builder-compare.mjs';
 import { HOME_KINDS, runHomeCase } from './home-cases.mjs';
@@ -18,7 +18,7 @@ export async function pageCases(kind) {
   const out = new Map();
   for (const c of casesOf(kind)) {
     const pieces = PIECE_KINDS.includes(kind);
-    for (const { id, text } of await (pieces ? runPieceCase : HOME_KINDS.includes(kind) ? runHomeCase : runStaged)(pieces ? piecePage(APPLICATION) : loadScenePage(APPLICATION), c)) {
+    for (const { id, text } of await (pieces ? runPieceCase : HOME_KINDS.includes(kind) ? runHomeCase : runStaged)(pieces ? piecePage() : loadScenePage(), c)) {
       out.set(id, text.split('\n'));
     }
   }

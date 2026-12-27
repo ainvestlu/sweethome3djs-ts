@@ -1465,7 +1465,7 @@ class HomeController implements Controller {
 
     /*
      * The JS edition replaces the main I/O methods of HomeController with empty bodies, which the application's controller overrides
-     * (SweetHome3DJSweetAdapter.java:690-717; the page's controllers: SweetHome3DJSApplication.js).
+     * (SweetHome3DJSweetAdapter.java:690-717; the page's controllers: BackendHomeController.ts, LocalFileHomeController.ts).
      */
     public newHomeFromExample(): void {
     }

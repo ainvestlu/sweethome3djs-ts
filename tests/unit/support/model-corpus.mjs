@@ -14,7 +14,6 @@ import { fileURLToPath } from 'node:url';
 import { zipOf } from './zip-builder.mjs';
 import { dumpScene } from './scene-dump.mjs';
 import { loadCore } from './core.mjs';
-import { APPLICATION } from './scene-cases.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const CORPUS_DIR = path.join(ROOT, 'tests', 'unit', 'fixtures', 'page', 'models');
@@ -100,7 +99,7 @@ export function summaryOf(result) {
 export const digestOf = (result) => (result.scene === undefined ? '-' : createHash('sha256').update(result.scene).digest('hex').slice(0, 16));
 
 /** A page for one model: the loaders, the manager and the stubs they read (a page per model: the manager caches what it loaded). */
-export const modelPage = () => loadCore({ application: APPLICATION, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
+export const modelPage = () => loadCore({ stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
 
 /** The snapshot lines (`name<TAB>summary<TAB>digest`) of the hand-written corpus and of the catalogue, as the base loads them. */
 export const corpusLines = () => corpusFolders().map(({ name, files }) => {

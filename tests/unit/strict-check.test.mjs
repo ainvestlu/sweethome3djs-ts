@@ -676,6 +676,13 @@ test('projectProblems: a page .ts file in no project and one listed twice (in a 
   } finally { rmSync(root, { recursive: true }); }
 });
 
+test('projectProblems: a JavaScript file under sh3djs/src is a problem, in whatever folder; the repo has none (page-code wave, plan 7, step 6)', () => {
+  const { root } = tree({ 'sh3djs/src/ui/Old.js': 'var a = 1;\n', 'sh3djs/src/core/Old.mjs': 'export {};\n', 'sh3djs/src/three/three-entry.mjs': "export { Mesh } from 'three';\n" });
+  const about = (dir) => projectProblems(dir).filter((problem) => /JavaScript/.test(problem));
+  assert.deepEqual(about(root), ['sh3djs/src/core/Old.mjs: a JavaScript file (the sources are TypeScript only)', 'sh3djs/src/ui/Old.js: a JavaScript file (the sources are TypeScript only)']);
+  assert.deepEqual(about(new URL('../..', import.meta.url).pathname), []);
+});
+
 test('--check refuses a page .ts file that no project lists, the way main wires projectProblems (P1-T2)', () => {
   const { root, put } = tree({ [PAGE]: 'var a = 1;\n', [GOOD]: 'var g = 1;\n' });
   try {

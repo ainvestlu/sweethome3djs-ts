@@ -107,8 +107,8 @@ export function writeCases(dir) {
 }
 
 /** The page of a model's loading: the loaders, the manager and the stubs they read. */
-export function modelPage(application = []) {
-  return loadCore({ application, stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
+export function modelPage() {
+  return loadCore({ stubs: ['asyncXMLHttpRequest', 'document', 'canvas', 'getComputedStyle', 'blob', 'setTimeout'] });
 }
 
 /** Runs what the page scheduled until nothing is left. */

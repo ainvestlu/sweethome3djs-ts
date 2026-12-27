@@ -1,7 +1,7 @@
 // bin/lib/core-files.mjs: helpers shared by coverage-record.mjs and strict-check.mjs, which both need them and so must not
 // import each other: the table of projects, their files and the strict list's path and reader.
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 export const LIST_PATH = 'sh3djs/strict-files.json';
 
@@ -53,6 +53,18 @@ export function coreFilesOnDisk(root) {
     if (e.code !== 'ENOENT') throw e;
   }
   return out.sort();
+}
+
+/** The list of three.js classes that bin/lib/build-three.mjs bundles: an export list for esbuild, no code of ours, and never loaded by the page as it is. */
+const THREE_ENTRY = 'sh3djs/src/three/three-entry.mjs';
+
+/** The JavaScript files under sh3djs/src/ on disk but THREE_ENTRY, repo-relative, sorted: none may be there, the sources are TypeScript only. */
+export function scriptFilesOnDisk(root) {
+  return readdirSync(join(root, 'sh3djs/src'), { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && /\.[cm]?js$/.test(e.name))
+    .map((e) => relative(root, join(e.parentPath, e.name)).split(sep).join('/'))
+    .filter((f) => f !== THREE_ENTRY)
+    .sort();
 }
 
 /**

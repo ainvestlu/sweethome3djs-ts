@@ -2,11 +2,7 @@
 // project of the table PROJECTS of bin/lib/core-files.mjs). It runs, in a Node vm context, what the page page/index.html runs before its own inline script: the <script src>
 // tags of its <head>, in their order, up to and including lib/sweethome3d.min.js, each mapped back to the sources
 // bin/build makes it from (see SOURCES; core.min.js is the compiled bridges alone, zip.min.js the compiled zip library alone).
-// sweethome3d.min.js is the compiled core followed by the hand-written view sources
-// (bin/lib/build-dist.mjs, APPLICATION_SOURCES); the harness runs the compiled core, the first part of that file, and stops
-// there: the view code is not under unit test (it needs the DOM and WebGL; the e2e suite covers it). A test whose core class
-// needs one of the hand-written sources that follow (SweetHome3DJSApplication.js, say) asks
-// for it by name (loadCore's application option), and the harness runs those files after the core, in their page order.
+// sweethome3d.min.js is the compiled logic, view, three and ui projects, the whole page code: the harness runs them all.
 //
 // The projects (the bridges, the zip library, the core) are compiled by tsc from their sh3djs/tsconfig.<project>.json, exactly as bin/build
 // compiles them (bin/lib/compile-projects.mjs), plus --sourceMap, into .test-build/ (git-ignored): the JavaScript is the same, with a
@@ -23,9 +19,6 @@
 //   loadCore()                           a fresh global object of the page with the libraries and the core loaded
 //   loadCore({ stubs: [...] })           the same with the named optional browser stubs of browser-stubs.mjs ('XMLHttpRequest',
 //                                        'localStorage', 'setTimeout', 'crypto', 'worker', 'clock'), for the test that names them
-//   loadCore({ application: [...] })     the same, then the named hand-written sources of sh3djs/src/ that follow the core in
-//                                        sweethome3d.min.js, in their page order (for a core class that needs one, such as
-//                                        SweetHome3DJSApplication.js); not measured by c8, which reports the core only
 //   loadCore({ three: true })            the same, also running lib/three.min.js (the committed build, the global `Three`)
 //   loadCore({ prepare })                the same, after prepare(context) has run on the new global object, before any script of the
 //                                        page (the test of the runtime floor removes a built-in there, as an older browser lacks it)
@@ -61,7 +54,7 @@ export const compiledOf = (name) => path.join(TEST_BUILD, PROJECTS.find((project
 export const COMPILED_CORE = compiledOf('logic');
 const DIGEST = path.join(TEST_BUILD, 'inputs.sha256');
 
-// The last script of the page the harness runs: the compiled core and view projects (with the hand-written view sources, not run, after them)
+// The last script of the page the harness runs: the compiled logic, view, three and ui projects
 const CORE_SCRIPT = 'lib/sweethome3d.min.js';
 const THREE_SCRIPT = 'lib/three.min.js';
 // Each script of the page (its src, relative to sh3djs/dist/) and the files of sh3djs/ it is made from, concatenated in this
@@ -74,16 +67,7 @@ export const SOURCES = {
   ...Object.fromEntries(PROJECTS.filter((project) => `lib/${project.script}` !== CORE_SCRIPT).map((project) => [`lib/${project.script}`, []])),
 };
 
-// The hand-written sources that follow the compiled core in sweethome3d.min.js, in their order: APPLICATION_SOURCES of
-// bin/lib/build-dist.mjs, read from its text (importing it would run the build)
 const BUILD_DIST = path.join(ROOT, 'bin', 'lib', 'build-dist.mjs');
-function applicationSources() {
-  const list = fs.readFileSync(BUILD_DIST, 'utf8').match(/const APPLICATION_SOURCES = \[([^\]]*)\];/);
-  if (!list) {
-    return fail(`${path.relative(ROOT, BUILD_DIST)} has no APPLICATION_SOURCES list`);
-  }
-  return Array.from(list[1].matchAll(/'([^']+)'/g), (match) => match[1]);
-}
 
 // Each page returned by loadCore() and its Array constructor (pageArray)
 const PAGE_ARRAYS = new WeakMap();
@@ -149,8 +133,7 @@ function run(context, code, filename) {
   new vm.Script(code, { filename }).runInContext(context);
 }
 
-// Runs one script of the page in the context: its compiled projects (when it has any), then its hand-written sources (the core's follow in
-// `application`)
+// Runs one script of the page in the context: its compiled projects (when it has any), then its hand-written sources
 function runScript(context, script) {
   if (!COMPILED.has(script) && !Object.hasOwn(SOURCES, script)) {
     fail(`page/index.html loads ${script}, which has no known source: add it to SOURCES in tests/unit/support/core.mjs`);
@@ -203,26 +186,13 @@ export function loadWorker() {
 /**
  * Returns a new global object of the page (a vm context) in which the page's libraries and the core have run, in the page's
  * order. Each call starts from scratch.
- * @param {{ application?: string[], stubs?: string[], prepare?: (context: import('node:vm').Context) => void, three?: boolean }} [options]
- *   application: hand-written sources of sh3djs/src/ to run after the core, a subset of the ones sweethome3d.min.js appends to it, in
- *   that order (a test needing one names it); stubs: optional browser stubs of browser-stubs.mjs to install before the page's scripts
+ * @param {{ stubs?: string[], prepare?: (context: import('node:vm').Context) => void, three?: boolean }} [options]
+ *   stubs: optional browser stubs of browser-stubs.mjs to install before the page's scripts
  *   run (a test needing one names it); prepare: run on the new global object after the stubs, before the page's scripts;
  *   three: also run lib/three.min.js (the global `Three`; sh3djs/dist, as built), which the core's own tests do not need
  * @returns {import('node:vm').Context}
  */
-export function loadCore({ application = [], stubs = [], prepare = () => {}, three = false } = {}) {
-  const order = applicationSources();
-  let previous = -1;
-  for (const file of application) {
-    const index = order.indexOf(file);
-    if (index < 0) {
-      fail(`${file} is not one of the sources sweethome3d.min.js appends to the core (APPLICATION_SOURCES)`);
-    }
-    if (index <= previous) {
-      fail(`${file} comes before ${order[previous]} in the page: list the application sources in page order`);
-    }
-    previous = index;
-  }
+export function loadCore({ stubs = [], prepare = () => {}, three = false } = {}) {
   requireCompiled();
   const context = vm.createContext({});
   installBrowserStubs(context, stubs);
@@ -235,10 +205,6 @@ export function loadCore({ application = [], stubs = [], prepare = () => {}, thr
       continue;
     }
     runScript(context, script);
-  }
-  for (const file of application) {
-    const source = path.join(SH3DJS, 'src', file);
-    run(context, fs.readFileSync(source, 'utf8'), source);
   }
   // The page's own Array (its built-ins are not properties that can be read from outside the context)
   PAGE_ARRAYS.set(context, vm.runInContext('Array', context));

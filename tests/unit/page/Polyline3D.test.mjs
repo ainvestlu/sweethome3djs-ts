@@ -54,9 +54,8 @@ test('defect 841: a polyline of fewer than two points draws nothing, where the b
   // base: Polyline3D.js:87 `Math.atan2(firstPoint[1] - secondPoint[1], ...)` with secondPoint null: a TypeError; HomeComponent3D.updateObjects clears its queue after the last update, so
   // one that throws left every 3D update that followed undone
   const { loadScenePage } = await import('../support/scene-dump.mjs');
-  const { APPLICATION } = await import('../support/scene-cases.mjs');
   const { javaDefaultPreferences } = await import('../support/test-preferences.mjs');
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const home = new page.Home();
   const build = (points, setup = () => {}) => {
     const polyline = new page.Polyline(points);
@@ -81,9 +80,8 @@ test('defect 841: a polyline of fewer than two points draws nothing, where the b
 
 test('Task 6 fix round 1 (I1): a polyline is drawn in the colour the user chose, so its branch says its shapes are not tone mapped', async () => {
   const { loadScenePage } = await import('../support/scene-dump.mjs');
-  const { APPLICATION } = await import('../support/scene-cases.mjs');
   const { javaDefaultPreferences } = await import('../support/test-preferences.mjs');
-  const page = loadScenePage(APPLICATION);
+  const page = loadScenePage();
   const polyline = new page.Polyline([[0, 0], [100, 0]]);
   assert.equal(new page.Polyline3D(polyline, new page.Home(), javaDefaultPreferences(page), true).isToneMapped(), false);
 });
