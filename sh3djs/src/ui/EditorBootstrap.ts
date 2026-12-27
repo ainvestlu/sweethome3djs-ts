@@ -28,7 +28,8 @@
  * execute, and opens the first home. Its "mode" is "backend" (the editor of one design of a backend: the "backend" settings of the design are in the block the backend serves) or
  * "local-file" (no backend: Open and Save as work on files). Its optional "furnitureCatalogs" lists more furniture catalogues (paths from the page's folder), loaded after the
  * default one and the garden catalogue (so the trees, shrubs and plants they carry under those categories are the only copy of their ids); the natural ground textures come
- * after the default textures (the lighting design, section 10).
+ * after the default textures (the lighting design, section 10). Its optional "language" ("es", "pt_BR") is the one the editor starts in, before the browser's; a person's own choice in the
+ * preferences comes first.
  */
 namespace EditorBootstrap {
     /** Starts the page and returns its application. A missing or bad configuration stops it, naming what is wrong. */
@@ -38,7 +39,11 @@ namespace EditorBootstrap {
             throw new IllegalStateError("editor-config is missing");
         }
         const editorConfig: unknown = JSON.parse(String(element.textContent));
-        const application = new SweetHome3DJSApplication(configurationOf(editorConfig, document.baseURI, window.location.href));
+        const configuration = configurationOf(editorConfig, document.baseURI, window.location.href);
+        if (configuration.language !== undefined) {
+            Locales.setDefault(configuration.language);
+        }
+        const application = new SweetHome3DJSApplication(configuration);
         const backend = application.getBackend();
         if (backend == null) {
             setTimeout((): void => application.addHome(application.createHome()));
@@ -84,6 +89,13 @@ namespace EditorBootstrap {
             writeHomeWithWorker: true,
             compressionLevel: 5
         };
+        const language = editorConfig.language;
+        if (language !== undefined) {
+            if (typeof language !== "string" || !/^[a-z]{2}(_[A-Z]{2})?$/.test(language)) {
+                throw new IllegalArgumentError("editor-config: unknown language " + String(language));
+            }
+            configuration.language = language;
+        }
         if (mode === "local-file") {
             configuration.includeAllContent = true;
         } else {

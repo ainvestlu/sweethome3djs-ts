@@ -45,6 +45,11 @@ The lighting rows and limits were added 2026-12-21 (`docs/REFACTOR.md`, "Lightin
   with the page's move to the backend contract. The router accepts only `127.0.0.1`/`localhost` and same-origin requests, and answers 404 to every `.php` path. Never expose
   this harness. Replacing it is Step 2.
 - **No real login.** The mock has two fixed users, `dev` and `other` (`/login?user=`); the bare address opens design 1.
+- **What a host page may add to the editor's configuration (since 2026-12-27).** Both are optional, and the mock gives neither.
+  `backend.exit` (`{"url", "label"}`, an address of the page's own origin and 1 to 60 characters) puts a button with that label first in the tool bar;
+  it asks about unsaved work, then goes there. `language` (`"es"`, `"pt_BR"`), beside `mode`, is the language the editor starts in whatever the
+  browser's; without it the browser's is used, and English when the editor has no texts for it (Catalan, for example). A person's own choice in the
+  preferences comes first. A bad value stops the page, naming it. Not translated yet: the names of the garden, natural texture and Poly Haven catalogues.
 - **Files to and from the computer (since 2026-12-21).** Upstream's server-mode page offered Save, Save as, Open and Delete against the server
   only; it now also has Open from computer, Save to computer, Import texture and Export to CSV (`docs/FORK.md`, "The file buttons"). Upstream's
   `.sh3x` export stays in its `LocalFileHomeController` mode, which the `export` test reaches by swapping the application's constructor configuration.

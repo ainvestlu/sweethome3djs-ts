@@ -51,6 +51,22 @@ test('urls are resolved against the page, relative or absolute on its origin', (
   assert.equal(BackendSettings.read(withUrl('list', 'https://example.test/designs'), 'https://example.test/x').urls.list, 'https://example.test/designs');
 });
 
+test('the way back to the host is optional: an address of the page\'s origin and a text of 1 to 60 characters', () => {
+  const BackendSettings = load();
+  assert.equal(BackendSettings.read(mockJson(), PAGE).exit, null);
+  assert.equal(BackendSettings.read(withField('exit', null), PAGE).exit, null);
+  assert.deepEqual({ ...BackendSettings.read(withField('exit', { url: '/quotes/7', label: 'Back <b>' }), PAGE).exit }, { url: 'http://127.0.0.1:8320/quotes/7', label: 'Back <b>' });
+  for (const bad of ['/x', 1, []]) {
+    assert.throws(() => BackendSettings.read(withField('exit', bad), PAGE), /exit must be null or/, String(bad));
+  }
+  for (const url of [undefined, '', 'https://elsewhere.test/', 'javascript:alert(1)']) {
+    assert.throws(() => BackendSettings.read(withField('exit', { url, label: 'Back' }), PAGE), /exit\.url/, String(url));
+  }
+  for (const label of [undefined, '', 'x'.repeat(61), 5]) {
+    assert.throws(() => BackendSettings.read(withField('exit', { url: '/', label }), PAGE), /exit\.label/, String(label));
+  }
+});
+
 test('the optional fields have their defaults', () => {
   const BackendSettings = load();
   const json = mockJson();

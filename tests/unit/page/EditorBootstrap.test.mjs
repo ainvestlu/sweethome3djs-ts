@@ -48,12 +48,14 @@ test('a bad configuration stops the page, naming what is wrong', () => {
   assert.throws(read({ mode: 'cloud' }), { message: 'editor-config: unknown mode cloud' });
   assert.throws(read({ mode: 'local-file', furnitureCatalogs: 'x.json' }), { message: 'editor-config: furnitureCatalogs is not a list' });
   assert.throws(read({ mode: 'local-file', furnitureCatalogs: ['x.json', 3] }), { message: 'editor-config: furnitureCatalogs holds 3' });
+  for (const language of ['Spanish', 'es-ES', '', 5, null]) assert.throws(read({ mode: 'local-file', language }), { message: `editor-config: unknown language ${language}` });
   assert.throws(read({ mode: 'backend' }), (error) => /backend/.test(error.message));
 });
 
 /** Runs page/main.js with `config` in the page's element (none: no element) on an application that records what it is asked. */
 function started(config) {
   const calls = [];
+  let language;
   const listeners = {};
   const listen = (where) => (type, listener, capture) => { listeners[`${where} ${type}`] = { listener, capture }; };
   page.timers.length = 0;
@@ -61,14 +63,14 @@ function started(config) {
   page.document = { baseURI: 'https://host.test/editor/', addEventListener: listen('document'), getElementById: (id) => (id === 'editor-config' && config !== undefined ? { textContent: JSON.stringify(config) } : null) };
   const session = { noteInput: () => calls.push('input'), stop: () => calls.push('stop') };
   page.SweetHome3DJSApplication = class {
-    constructor(configuration) { this.configuration = configuration; }
+    constructor(configuration) { this.configuration = configuration; language = page.window.defaultLocaleLanguageAndCountry; }
     getBackend() { return this.configuration.backend === undefined ? null : { session }; }
     createHome() { return 'new home'; }
     addHome(home) { calls.push(`add ${home}`); }
     openDesign() { calls.push('open design'); }
   };
   vm.runInContext(readFileSync(new URL('../../../page/main.js', import.meta.url), 'utf8'), page);
-  return { calls, listeners, application: page.application };
+  return { calls, listeners, language, application: page.application };
 }
 
 test('main.js starts the page: with no backend a new home is opened once the page is ready, and nothing holds a lock', () => {
@@ -78,6 +80,12 @@ test('main.js starts the page: with no backend a new home is opened once the pag
   page.timers.forEach(([task]) => task());
   assert.deepEqual(calls, ['add new home']);
   assert.deepEqual(Object.keys(listeners), []);
+});
+
+test('main.js starts the page in the language its host names, before the application reads its texts; with none the browser\'s is kept', () => {
+  assert.equal(started({ mode: 'local-file' }).language, undefined);
+  assert.equal(started({ mode: 'local-file', language: 'es' }).language, 'es');
+  assert.equal(started({ mode: 'local-file', language: 'pt_BR' }).language, 'pt_BR');
 });
 
 test('main.js starts the page: the design of a backend is opened; a person\'s input keeps its lock, a script\'s does not, and a page that is left lets it go', () => {

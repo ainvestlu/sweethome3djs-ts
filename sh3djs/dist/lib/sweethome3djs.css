@@ -3133,3 +3133,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .backend-notice-note:empty {
   display: none;
 }
+
+/* The way back to the host page, first in the tool bar (BackendSettings.exit): the host's own words, so a button with a text among the icons */
+.host-exit {
+  flex-shrink: 0; /* the tool bar is a flex row: it would be cut down to its padding */
+  box-sizing: border-box;
+  height: 24px;
+  max-width: 260px;
+  margin: 0 8px 0 4px;
+  padding: 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  border: 1px solid var(--wg-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--wg-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.host-exit:hover {
+  border-color: currentColor;
+}

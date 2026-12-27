@@ -124,6 +124,16 @@ class BackendHomeController extends HomeController {
     }
 
     /**
+     * Leaves for the place of the host its settings name (the button back to it), after the save question; nothing without one.
+     */
+    public exit(): void {
+        const exit = this.backendSettings.exit;
+        if (exit != null) {
+            this.askToSave((): void => this.backendNavigator.go(exit.url));
+        }
+    }
+
+    /**
      * Saves the design: the home goes to the backend, and is marked saved when the backend has it. A read-only design is not saved (its action is disabled).
      * The first save of a copy that follows its library design separates it, so it is asked about: No saves nothing.
      * @param postSaveTask what to do once the home is saved (never after a failure)

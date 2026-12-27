@@ -50,6 +50,8 @@ interface BackendSettings {
     resourcePrefix: string;
     /** How a project's copy of a library design stands towards it, null for a design that is no copy. */
     copy: BackendSettings.Copy | null;
+    /** The way back to the host: a button of the tool bar with the host's own words; null without one. */
+    exit: BackendSettings.Exit | null;
     urls: BackendSettings.Urls;
 }
 
@@ -72,6 +74,12 @@ namespace BackendSettings {
         following: boolean;
         base: number;
         latest: number;
+    }
+
+    /** Where the button back to the host goes, and what it says. */
+    export interface Exit {
+        url: string;
+        label: string;
     }
 
     /** The endpoints, resolved against the page's URL. */
@@ -171,6 +179,16 @@ namespace BackendSettings {
         return {following: value.following, base: value.base, latest: value.latest};
     }
 
+    function exitOf(value: unknown, page: URL): Exit | null {
+        if (value == null) {
+            return null;
+        }
+        if (!isRecord(value)) {
+            throw fail("exit", "must be null or {url, label}");
+        }
+        return {url: resolveUrl("exit.url", value.url, page), label: textOf("exit.label", value.label, 60)};
+    }
+
     /**
      * Returns the settings of <code>json</code> (the <code>backend</code> member of the page's configuration), its URLs resolved against
      * <code>pageUrl</code>.
@@ -208,6 +226,7 @@ namespace BackendSettings {
         }
         const readOnly = readOnlyOf(json.readOnly);
         const copy = copyOf(json.copy);
+        const exit = exitOf(json.exit, page);
         const canCreate = json.canCreate;
         if (typeof canCreate !== "boolean") {
             throw fail("canCreate", "must be true or false");
@@ -240,7 +259,7 @@ namespace BackendSettings {
         const library = urls.library == null ? null : resolveUrl("urls.library", urls.library, page);
         const pull = urls.pull == null ? null : resolveUrl("urls.pull", urls.pull, page);
         return {
-            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy,
+            designId, designName, csrfToken, csrfHeader, currentFile, readOnly, canCreate, pingSeconds, resourcePrefix, copy, exit,
             urls: {file, lock, lockRelease, resources, preferences, list, login, promote, library, pull}
         };
     }

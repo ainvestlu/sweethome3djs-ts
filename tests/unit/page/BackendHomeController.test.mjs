@@ -152,6 +152,17 @@ test('new home and open ask the save question of a modified home, then go to the
   }
 });
 
+test('the way back to the host asks the same question, then goes to the host\'s address; without one it does nothing', () => {
+  const back = rig({ exit: { url: 'http://h/quotes/7', label: 'Back' } }, { modified: true });
+  back.controller.exit();
+  assert.deepEqual(back.log.went, []);
+  back.log.questions[0].answer(false);
+  assert.deepEqual(back.log.went, ['http://h/quotes/7']);
+  const none = rig({ exit: null }, { modified: true });
+  none.controller.exit();
+  assert.deepEqual([none.log.went.length, none.log.questions.length], [0, 0]);
+});
+
 test('close asks the same question and goes to the list; a recovered home counts as modified', () => {
   const recovered = rig();
   recovered.home.setRecovered(true);

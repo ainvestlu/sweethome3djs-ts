@@ -98,6 +98,9 @@ class SweetHome3DJSApplication extends HomeApplication {
             // a design that cannot be saved says why from the start; no lock is taken and none is renewed (ruling P6-J)
             this.getBanner().showReadOnly(backend.settings.readOnly);
         }
+        if (backend.settings.exit != null) {
+            this.showExit(backend.settings.exit);
+        }
         const open = (home: Home): void => {
             this.addHome(home);
             backend.session.start();
@@ -123,6 +126,20 @@ class SweetHome3DJSApplication extends HomeApplication {
                 FileDialogs.showOpenError(this.getUserPreferences(), backend.settings.designName, error.message);
             }
         });
+    }
+
+    /** Puts the button back to the host first in the page's tool bar, before the home's own buttons. A design that could not be opened has nothing to ask about. */
+    private showExit(exit: BackendSettings.Exit): void {
+        const toolBar = Dom.byId("home-pane-toolbar");
+        const button = Dom.element("button", {className: "host-exit", id: "toolbar-button-HOST_EXIT", title: exit.label}, ["\u2190 " + exit.label]);
+        button.addEventListener("click", (): void => {
+            if (this.homeControllers.length > 0) {
+                this.withDesignController((controller: BackendHomeController): void => controller.exit());
+            } else {
+                this.getNavigator().go(exit.url);
+            }
+        });
+        toolBar.insertBefore(button, toolBar.firstChild);
     }
 
     /** Runs <code>task</code> with the controller of the design's home, if one is open. */
@@ -386,6 +403,8 @@ namespace SweetHome3DJSApplication {
         silentAutoRecovery?: boolean;
         /** The name of a new home. */
         defaultHomeName?: string;
+        /** The language the host names ("es", "pt_BR"), which the page starts in unless the person's preferences hold another; the browser's by default (<code>EditorBootstrap.start</code>). */
+        language?: string;
     }
 
     /** What the application keeps for the design of its backend. */

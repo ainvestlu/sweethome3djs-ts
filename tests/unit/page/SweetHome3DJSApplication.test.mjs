@@ -128,6 +128,25 @@ test('openDesign offers nothing for a copy with no change to take', () => {
   assert.deepEqual(log.banner, []);
 });
 
+test('openDesign puts the button back to the host first in the tool bar; with no design open it leaves at once, with one it asks its controller', () => {
+  const toolBar = page.document.createElement('div');
+  toolBar.id = 'home-pane-toolbar';
+  page.document.body.appendChild(toolBar);
+  toolBar.appendChild(page.document.createElement('span'));
+  const { application, log, controllers } = design({ block: { exit: { url: '/designs?from=editor', label: 'Volver <b>' } } });
+  application.openDesign();
+  const button = toolBar.firstChild;
+  assert.deepEqual([button.id, button.className, button.textContent, button.title, toolBar.childNodes.length], ['toolbar-button-HOST_EXIT', 'host-exit', '\u2190 Volver <b>', 'Volver <b>', 2]);
+  button.dispatch('click', new page.Event('click'));
+  assert.deepEqual(log.went, ['https://editor.test/designs?from=editor']);
+  log.reads[0].observer.homeLoaded(new Home(250));
+  let asked = 0;
+  controllers[0].exit = () => { asked++; };
+  button.dispatch('click', new page.Event('click'));
+  assert.deepEqual([asked, log.went.length], [1, 1]);
+  page.document.body.removeChild(toolBar);
+});
+
 test('a design with no file yet opens as a new home of its name', () => {
   const { application, log } = design();
   application.openDesign();

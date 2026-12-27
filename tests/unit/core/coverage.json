@@ -100,16 +100,16 @@
   },
   "sh3djs/src/BackendSettings.ts": {
     "lines": {
-      "covered": 247,
-      "total": 247
+      "covered": 266,
+      "total": 266
     },
     "branches": {
-      "covered": 105,
-      "total": 105
+      "covered": 111,
+      "total": 111
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -9472,16 +9472,16 @@
   },
   "sh3djs/src/ui/BackendHomeController.ts": {
     "lines": {
-      "covered": 404,
-      "total": 404
+      "covered": 414,
+      "total": 414
     },
     "branches": {
-      "covered": 115,
-      "total": 115
+      "covered": 118,
+      "total": 118
     },
     "functions": {
-      "covered": 44,
-      "total": 44
+      "covered": 45,
+      "total": 45
     },
     "setAside": {
       "branches": {
@@ -9934,12 +9934,12 @@
   },
   "sh3djs/src/ui/EditorBootstrap.ts": {
     "lines": {
-      "covered": 115,
-      "total": 115
+      "covered": 127,
+      "total": 127
     },
     "branches": {
-      "covered": 33,
-      "total": 33
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 5,
@@ -12145,16 +12145,16 @@
   },
   "sh3djs/src/ui/SweetHome3DJSApplication.ts": {
     "lines": {
-      "covered": 401,
-      "total": 401
+      "covered": 420,
+      "total": 420
     },
     "branches": {
-      "covered": 107,
-      "total": 107
+      "covered": 113,
+      "total": 113
     },
     "functions": {
-      "covered": 38,
-      "total": 38
+      "covered": 39,
+      "total": 39
     },
     "setAside": {
       "branches": {
