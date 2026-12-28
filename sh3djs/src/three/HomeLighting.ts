@@ -41,6 +41,8 @@ class HomeLighting {
     private aerial: boolean | null = null;
     private lampsKey = "";
     private slots: ThreeTypes.PointLight[] = [];
+    /** How many of the slots cast shadows at High: it grows with the lamps of the home and never goes down, as each change makes the programs again. */
+    private casting = 0;
     private lampRooms: Float32Array = new Float32Array(0);
     private level: LightingSettings.Level | null = null;
     private materialChanges = -1;
@@ -520,7 +522,7 @@ class HomeLighting {
         // scene, so that its haze meets the scene's ground's at the far edge of the ground
         HomeLighting.setColor(this.backgroundFog.color, state.horizon);
         this.backgroundFog.density = state.hazeDensity * Math.max(0, this.home.getCamera().getZ()) / HomeLighting.BACKGROUND_GROUND_DEPTH;
-        this.updateLamps(camera, scale);
+        this.updateLamps(camera, scale, renderer.capabilities);
         if (materials != null && materials.getChanges() !== this.materialChanges) {
             // a mesh shown or hidden, made transparent or opaque, or given a texture with holes (here too, the changes of this frame's tags and glow counted)
             this.materialChanges = materials.getChanges();
@@ -541,6 +543,12 @@ class HomeLighting {
             if (renderer.shadowMap.enabled) {
                 // the sun's map is drawn again where a caster changed, the same pixels as all of it (ShadowRegion); a lamp's casting at High all of it
                 this.shadowRegion.prepare(this.sun, this.meshes);
+                for (const light of this.slots) {
+                    // a slot without a lamp has its map drawn once, to be there
+                    if (light.castShadow && (light.intensity > 0 || light.shadow.map == null)) {
+                        light.shadow.needsUpdate = true;
+                    }
+                }
                 renderer.shadowMap.needsUpdate = true;
                 this.shadowUpdates++;
             }
@@ -558,6 +566,9 @@ class HomeLighting {
         this.environment = null;
         this.environmentRenderer = null;
         this.shadowRegion.forget();
+        for (const light of this.slots) {
+            light.shadow.needsUpdate = true;
+        }
         this.shadowsDirty = true;
     }
 
@@ -574,7 +585,7 @@ class HomeLighting {
 
     /**
      * Sets the light slots and the shadows of <code>level</code> (section 8): no slot and no shadow at Low; 4 slots and the sun's shadow map of 2048 with a PCF radius of 1
-     * at Medium; 8 slots, the first {@link HomeLighting.LAMP_SHADOWS} casting cube shadow maps, and the sun's map of 4096 with a radius of 3 at High.
+     * at Medium; 8 slots, the first {@link #casting} casting cube shadow maps, and the sun's map of 4096 with a radius of 3 at High.
      */
     private applyLevel(level: LightingSettings.Level): void {
         for (const light of this.slots) {
@@ -585,9 +596,10 @@ class HomeLighting {
         const count = this.evenLight ? 0 : LampBudget.SLOTS[level];
         for (let i = 0; i < count; i++) {
             const light = new Three.PointLight(0xFFFFFF, 0, 0, HomeLighting.LAMP_DECAY);
-            if (level === "high" && i < HomeLighting.LAMP_SHADOWS) {
+            if (level === "high" && i < this.casting) {
                 const shadow = HomeLighting.LAMP_SHADOW;
                 light.castShadow = true;
+                light.shadow.autoUpdate = false;
                 light.shadow.mapSize.set(shadow.size, shadow.size);
                 light.shadow.camera.near = shadow.near;
                 light.shadow.camera.far = shadow.far;
@@ -625,12 +637,19 @@ class HomeLighting {
      * Gives the light slots the lamps {@link LampBudget.choose} picks for <code>camera</code> (their places, colours, intensities and rooms, an unused slot at intensity 0),
      * after the room tags and the glow of the meshes were computed again when the scene or the lamps changed. A shadow casting slot that moves asks the shadow maps again.
      */
-    private updateLamps(camera: ThreeTypes.PerspectiveCamera, scale: number[]): void {
+    private updateLamps(camera: ThreeTypes.PerspectiveCamera, scale: number[], capabilities: LampBudget.Capabilities): void {
         if (this.threeScene == null) {
             return;
         }
         const lightColor = this.home.getEnvironment().getLightColor();
         let lamps = LampBudget.lampsOf(this.home, lightColor, this.tagger);
+        if (this.level === "high") {
+            const casting = LampBudget.castingSlots(lamps.length, capabilities);
+            if (casting > this.casting) {
+                this.casting = casting;
+                this.applyLevel(this.level);
+            }
+        }
         // a lamp switched on or off, or of another power: its bulb glows otherwise
         const key = lamps.map((lamp: LampBudget.Lamp): string => lamp.light.getId() + ":" + lamp.light.getPower()).join(",");
         if (key !== this.lampsKey) {
@@ -1069,8 +1088,6 @@ namespace HomeLighting {
     /** The levels' properties that change what the sun's shadow is fitted to and the rooms the observer is in (fix round 1 of Task 3, review item 3). */
     export const LEVEL_PROPERTIES: readonly string[] = ["VISIBLE", "VIEWABLE", "ELEVATION", "ELEVATION_INDEX", "HEIGHT"];
 
-    /** The slots whose lamps cast shadows at High: the nearest ones (section 6). */
-    export const LAMP_SHADOWS = 2;
     /** The shadows of a lamp (section 6): a cube map of 512, near 5 cm, far 3000 cm (past it nothing would stop the light), bias -0.0007, normal bias 2, PCF radius 2. */
     export const LAMP_SHADOW = {size: 512, near: 5, far: 3000, bias: -0.0007, normalBias: 2, radius: 2};
     /** How a lamp's light falls with the distance: physically, with no cut-off distance (section 6). */

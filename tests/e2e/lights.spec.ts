@@ -326,3 +326,25 @@ test('01:00, High: a lamp in a closed room lights the ground outside its window,
   expect(Math.abs(wall - wallDark), JSON.stringify(ground)).toBeLessThanOrEqual(0.01);
   await guards.expectClean();
 });
+
+test('01:00, High: three lamps light the ground outside their window together, the same from every side', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, HIGH);
+  await openEditor(page);
+  await setSkyClock(page, '2026-12-21T01:00');
+  await build(page, `${WINDOWED_ROOM(0.7)} lamp(100, 330, 200, 0.7); lamp(300, 330, 200, 0.7);`);
+  const seen: number[][] = [];
+  // from the south-west, the south-east and above: another lamp is the nearest each time
+  for (const [x, y, z, yaw, pitch] of [[-500, 1000, 500, -3 * Math.PI / 4, 0.5], [900, 1000, 500, 3 * Math.PI / 4, 0.5], [200, 1100, 600, Math.PI, 0.7]]) {
+    await setCamera(page, 'observer', x, y, z, yaw, pitch);
+    await settle(page);
+    const shot = await picture(page);
+    seen.push([patch(shot, await pixelOf(page, 120, 0, 600)), patch(shot, await pixelOf(page, 280, 0, 600))]);
+  }
+  for (const place of [0, 1]) {
+    const lights = seen.map((view) => view[place]);
+    expect(Math.min(...lights), JSON.stringify(seen)).toBeGreaterThan(0.02);
+    expect(Math.max(...lights) / Math.min(...lights), JSON.stringify(seen)).toBeLessThan(1.1);
+  }
+  await guards.expectClean();
+});

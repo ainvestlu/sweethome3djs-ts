@@ -150,9 +150,25 @@ test('S6: choose: 10 lamps in a row in view and 4 slots give the 4 nearest; a ne
   assert.deepEqual([...LampBudget.choose(lamps, 2, cameraAt([0, 0, -650])).map((lamp) => lamp.tag)], [3, 4], 'the lamps at 700 and 600: 50 cm away each, the earlier first');
 });
 
-test('S6: choose: fewer lamps than slots leave null in the rest; 0 slots none; the same input gives the same order', () => {
+test('choose: lamps that all fit in the slots keep them in the home\'s order wherever the camera is, one behind it included, and leave null in the rest: what they light together never depends on the view', () => {
+  const lamps = [...row([300, 100, 200]), { light: null, position: [0, 0, 5000], color: [1, 1, 1], intensity: 1, tag: 'behind' }];
+  const tags = (slots, camera) => [...LampBudget.choose(lamps, slots, camera).map((lamp) => (lamp === null ? null : lamp.tag))];
+  assert.deepEqual(tags(8, cameraAt()), [0, 1, 2, 'behind', null, null, null, null]);
+  assert.deepEqual(tags(8, cameraAt([0, 0, -650])), tags(8, cameraAt()));
+  assert.deepEqual(tags(4, cameraAt()), [0, 1, 2, 'behind']);
+});
+
+test('castingSlots: 2, 4 or 8 slots that cast, the fewest that hold the lamps, no more than the graphics card has textures and varyings for, 2 at least', () => {
+  const roomy = { maxTextures: 32, maxVaryings: 30 };
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 8, 20].map((lamps) => LampBudget.castingSlots(lamps, roomy)), [2, 2, 2, 4, 4, 8, 8, 8]);
+  assert.equal(LampBudget.castingSlots(8, { maxTextures: 16, maxVaryings: 30 }), 8);
+  assert.equal(LampBudget.castingSlots(8, { maxTextures: 15, maxVaryings: 30 }), 4);
+  assert.equal(LampBudget.castingSlots(8, { maxTextures: 32, maxVaryings: 14 }), 4);
+  assert.equal(LampBudget.castingSlots(8, { maxTextures: 8, maxVaryings: 8 }), 2);
+});
+
+test('S6: choose: 0 slots none; the same input gives the same order', () => {
   const lamps = row([300, 100, 200]);
-  assert.deepEqual([...LampBudget.choose(lamps, 8, cameraAt()).map((lamp) => (lamp === null ? null : lamp.tag))], [1, 2, 0, null, null, null, null, null]);
   assert.deepEqual([...LampBudget.choose(lamps, 0, cameraAt())], []);
   const ties = row([300, 300, 300, 300]);
   const first = [...LampBudget.choose(ties, 2, cameraAt()).map((lamp) => lamp.tag)];

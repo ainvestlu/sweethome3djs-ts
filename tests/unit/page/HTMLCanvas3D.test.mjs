@@ -55,7 +55,7 @@ class FakeCanvas {
 /** A renderer that records what it is told, in `calls` (a snapshot of the cameras and of the materials of the scene at each `render`), and answers a read of pixels with `pixel`. */
 function recordingRenderer(page, record) {
   const renderer = {
-    autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
+    autoClear: true, outputColorSpace: 'srgb', toneMapping: 0, toneMappingExposure: 1, maxAnisotropy: 16, capabilities: { maxTextures: 16, maxVaryings: 30, getMaxAnisotropy: () => renderer.maxAnisotropy }, opaqueSort: null, transparentSort: null, pixel: [255, 255, 255, 255], disposed: 0, calls: record,
     shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false }, info: { programs: null, memory: { textures: 0 }, autoReset: true, render: { calls: 0, triangles: 0 }, resets: 0, reset() { this.resets++; } },
     setPixelRatio(ratio) { record.push(['setPixelRatio', ratio]); },
     setSize(width, height, updateStyle) { record.push(['setSize', width, height, updateStyle]); },

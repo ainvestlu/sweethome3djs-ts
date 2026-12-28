@@ -12,6 +12,12 @@
  * moves. A namespace of functions: nothing to make.
  */
 namespace LampBudget {
+    /** What a graphics card lets one shader read (Three.js's <code>WebGLCapabilities</code>). */
+    export interface Capabilities {
+        maxTextures: number;
+        maxVaryings: number;
+    }
+
     /** A lamp: its light, its position in the scene, its linear colour, its intensity (Three.js's candela, decay 2) and its room tag (section 7). */
     export interface Lamp {
         light: HomeLight;
@@ -23,6 +29,10 @@ namespace LampBudget {
 
     /** The light slots of each quality (section 8). */
     export const SLOTS: Readonly<Record<LightingSettings.Level, number>> = {low: 0, medium: 4, high: 8};
+    /** The textures of a card a lamp's shadow never takes: a material's colour, normals and roughness, the environment and its table, the sun's shadow, and two spare. */
+    export const TEXTURES_KEPT = 8;
+    /** The varyings a lamp's shadow never takes: the view position, the normal, the texture places, the colour, the haze and the sun's shadow. */
+    export const VARYINGS_KEPT = 7;
     /** The intensity of a lamp of power 1 with one source (section 6; scene units are centimetres). */
     export const LAMP_INTENSITY = 120000;
     /** The radius (cm) of the sphere around a lamp that must meet the camera's frustum for the lamp to take a slot. */
@@ -113,10 +123,33 @@ namespace LampBudget {
     }
 
     /**
-     * Returns the lamps of the <code>slots</code> of a frame seen by <code>camera</code> (section 6): the lamps whose sphere of {@link REACH} cm meets the camera's
-     * frustum, the nearest first (the earlier of <code>lamps</code> first at the same distance), then <code>null</code> for each slot left.
+     * Returns how many slots cast shadows at High for a home of <code>lamps</code> lamps: 2, 4 or 8, the fewest that hold them all, since a slot's shadow costs time in each
+     * pixel; no more than the graphics card has room for beside the 6 textures and the varyings a material may use, and 2 at least.
+     */
+    export function castingSlots(lamps: number, capabilities: Capabilities): number {
+        const room = Math.min(SLOTS.high, capabilities.maxTextures - TEXTURES_KEPT, capabilities.maxVaryings - VARYINGS_KEPT);
+        let casting = 2;
+        while (casting < lamps && casting * 2 <= room) {
+            casting *= 2;
+        }
+        return casting;
+    }
+
+    /**
+     * Returns the lamps of the <code>slots</code> of a frame seen by <code>camera</code>: all of <code>lamps</code> in their order when they fit, so that what they light
+     * together, through the windows too, never depends on the view; else (section 6) the lamps whose sphere of {@link REACH} cm meets the camera's frustum, the nearest first (the earlier of <code>lamps</code> first at the same distance), then <code>null</code> for each slot left.
      */
     export function choose(lamps: Lamp[], slots: number, camera: ThreeTypes.PerspectiveCamera): (Lamp | null)[] {
+        const taken = lamps.length <= slots ? lamps : nearest(lamps, camera);
+        const chosen: (Lamp | null)[] = [];
+        for (let i = 0; i < slots; i++) {
+            chosen.push(i < taken.length ? taken[i] : null);
+        }
+        return chosen;
+    }
+
+    /** Returns the lamps in view of <code>camera</code>, the nearest first. */
+    function nearest(lamps: Lamp[], camera: ThreeTypes.PerspectiveCamera): Lamp[] {
         const frustum = new Three.Frustum().setFromProjectionMatrix(new Three.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
         const eye = new Three.Vector3().setFromMatrixPosition(camera.matrixWorld);
         const sphere = new Three.Sphere(new Three.Vector3(), REACH);
@@ -128,10 +161,6 @@ namespace LampBudget {
             }
         });
         seen.sort((a: {distance: number; index: number}, b: {distance: number; index: number}): number => a.distance - b.distance || a.index - b.index);
-        const chosen: (Lamp | null)[] = [];
-        for (let i = 0; i < slots; i++) {
-            chosen.push(i < seen.length ? seen[i].lamp : null);
-        }
-        return chosen;
+        return seen.map((one: {lamp: Lamp}): Lamp => one.lamp);
     }
 }

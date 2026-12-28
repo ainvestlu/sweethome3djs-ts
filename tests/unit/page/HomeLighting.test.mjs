@@ -32,7 +32,7 @@ const storageOf = (values) => {
 };
 
 /** A renderer as HomeLighting uses it: the tone mapping, the exposure, the shadow map. */
-const rendererOf = () => ({ toneMapping: 0, toneMappingExposure: 1, outputColorSpace: 'srgb', shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false } });
+const rendererOf = () => ({ toneMapping: 0, toneMappingExposure: 1, outputColorSpace: 'srgb', capabilities: { maxTextures: 16, maxVaryings: 30 }, shadowMap: { enabled: false, autoUpdate: true, needsUpdate: false } });
 
 /**
  * A home at a place and both of its cameras at a time; the lighting of it with a storage, configured on a scene; environment maps made by a recording generator (its
@@ -1163,12 +1163,12 @@ test('ruling FW-1 (final review A, I1): the sun\'s shadow reaches the ground as 
   }
 });
 
-test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose picks (the nearest first), their places, colours, intensities and rooms; the rooms are the lampRooms uniform of the physical materials, a mesh\'s tags the roomTags uniform after a frame; an unused slot is dark', () => {
+test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose picks (all of them when they fit, wherever the camera is), their places, colours, intensities and rooms; the rooms are the lampRooms uniform of the physical materials, a mesh\'s tags the roomTags uniform after a frame; an unused slot is dark', () => {
   const kit = lampKit();
   try {
     kit.render();
     const slots = kit.slots();
-    closeAll(slots[0].position.toArray(), [200, 80, 200], 'a, the nearest', 1e-3);
+    closeAll(slots[0].position.toArray(), [200, 80, 200], 'a', 1e-3);
     closeAll(slots[1].position.toArray(), [600, 80, 200], 'b', 1e-3);
     close(slots[0].intensity, LampBudget.LAMP_INTENSITY * 0.25 * LampBudget.POWER_SCALE, 'the intensity', 1e-3);
     closeAll(rgb(slots[0].color), [1, 1, 1], 'white at the light colour 0xD0D0D0', 1e-6);
@@ -1182,12 +1182,19 @@ test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose
     assert.notEqual(rooms[1], rooms[0]);
     assert.ok(rooms[0] >= 0 && rooms[1] >= 0);
     assert.deepEqual([rooms[2], rooms[3]], [RoomTags.OUTDOORS, RoomTags.OUTDOORS]);
-    // the camera moves near b: b first
+    // the camera moves near b: nothing changes
     kit.camera.position.set(600, 150, 300);
     kit.camera.updateMatrixWorld(true);
     kit.render();
-    closeAll(slots[0].position.toArray(), [600, 80, 200], 'b, now the nearest', 1e-3);
-    assert.equal(floorUniforms.lampRooms.value[1], floorUniforms.roomTags.value[0], 'the rooms follow the slots');
+    closeAll(slots[0].position.toArray(), [200, 80, 200], 'a still', 1e-3);
+    closeAll(slots[1].position.toArray(), [600, 80, 200], 'b still', 1e-3);
+    // more lamps than slots: the nearest ones, the rooms with them
+    const others = [0, 1, 2].map((i) => lampAt(600, 260 + 20 * i));
+    others.forEach((lamp) => kit.home.addPieceOfFurniture(lamp));
+    kit.render();
+    assert.ok(slots.every((slot) => slot.position.x === 600), 'b and the others, a too far');
+    assert.notEqual(floorUniforms.lampRooms.value[0], floorUniforms.roomTags.value[0], 'the rooms follow the slots');
+    others.forEach((lamp) => kit.home.deletePieceOfFurniture(lamp));
     // a lamp switched off leaves its slot dark; the light colour tints the lamps
     kit.b.setPower(0);
     kit.home.getEnvironment().setLightColor(0x6868D0);
@@ -1195,6 +1202,54 @@ test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose
     closeAll(slots[0].position.toArray(), [200, 80, 200], 'a alone', 1e-3);
     closeAll(rgb(slots[0].color), [0.5, 0.5, 1], 'tinted', 1e-6);
     assert.equal(slots[1].intensity, 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('at High every lamp casts, 2, 4 or 8 slots as the home has lamps: they light together, and the slots never go down again', () => {
+  const kit = lampKit(HIGH);
+  try {
+    const casting = () => kit.slots().filter((light) => light.castShadow).length;
+    kit.render();
+    assert.equal(casting(), 2);
+    const third = lampAt(100, 100);
+    kit.home.addPieceOfFurniture(third);
+    kit.render();
+    assert.equal(casting(), 4);
+    assert.equal(kit.slots().length, 8);
+    const rooms = compiled(kit.meshOf(kit.floor.getChild(0)).material).lampRooms.value;
+    assert.deepEqual(Array.from(rooms).slice(0, 4), [RoomTags.EVERYWHERE, RoomTags.EVERYWHERE, RoomTags.EVERYWHERE, RoomTags.OUTDOORS]);
+    assert.deepEqual(kit.slots().slice(0, 4).map((light) => light.intensity > 0), [true, true, true, false]);
+    kit.home.deletePieceOfFurniture(third);
+    kit.render();
+    assert.equal(casting(), 4);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('at High the cube map of a slot without a lamp is drawn once, to be there, and not again; those of the lamps with each change of the scene', () => {
+  const kit = lampKit(HIGH);
+  try {
+    kit.b.setPower(0);
+    kit.render();
+    const [lit, dark] = kit.slots();
+    assert.deepEqual([lit.shadow.autoUpdate, dark.shadow.autoUpdate], [false, false]);
+    assert.deepEqual([lit.shadow.needsUpdate, dark.shadow.needsUpdate], [true, true], 'the first frame');
+    const drawn = () => [lit, dark].forEach((light) => { light.shadow.map = light.shadow.map ?? { dispose() {} }; light.shadow.needsUpdate = false; });
+    drawn();
+    kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
+    kit.render();
+    assert.deepEqual([lit.shadow.needsUpdate, dark.shadow.needsUpdate], [true, false], 'a shape moved');
+    drawn();
+    kit.lighting.contextRestored();
+    kit.render();
+    assert.deepEqual([lit.shadow.needsUpdate, dark.shadow.needsUpdate], [true, true], 'the context lost took both');
+    lit.shadow.map = null;
+    dark.shadow.map = null;
   } finally {
     kit.lighting.dispose();
     kit.restore();
@@ -1271,17 +1326,21 @@ test('S8, ruling P-F9: the shadow maps are drawn again after a change of the sce
     renderer.shadowMap.needsUpdate = false;
     kit.render();
     assert.equal(renderer.shadowMap.needsUpdate, false, 'nothing changed');
-    // a camera move that keeps the order of the lamps
+    // a camera move
     kit.camera.position.set(210, 150, 310);
     kit.camera.updateMatrixWorld(true);
     kit.render();
     assert.equal(renderer.shadowMap.needsUpdate, false, 'a camera move');
     assert.equal(lighting.getShadowUpdates(), count);
-    // a camera move that swaps the casting slots: the lamps the cube maps follow move
+    // to the other lamp: the slots stay
     kit.camera.position.set(600, 150, 300);
     kit.camera.updateMatrixWorld(true);
     kit.render();
-    assert.equal(renderer.shadowMap.needsUpdate, true, 'the casting lamps changed place');
+    assert.equal(renderer.shadowMap.needsUpdate, false, 'nearer the other lamp');
+    // a lamp moved
+    kit.a.setX(210);
+    kit.render();
+    assert.equal(renderer.shadowMap.needsUpdate, true, 'a casting lamp changed place');
     renderer.shadowMap.needsUpdate = false;
     // a moved shape
     kit.moving.setTransform([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 10, 0, 0, 1]);
@@ -1300,7 +1359,7 @@ test('S8, ruling P-F9: the shadow maps are drawn again after a change of the sce
     assert.equal(renderer.shadowMap.needsUpdate, true);
     assert.equal(kit.slots().length, 8);
     assert.equal(kit.slots()[0].castShadow, true);
-    closeAll(kit.slots()[0].position.toArray(), [600, 80, 200], 'the lamps lit again', 1e-3);
+    closeAll(kit.slots()[0].position.toArray(), [210, 80, 200], 'the lamps lit again', 1e-3);
     assert.ok(kit.slots()[0].intensity > 0);
   } finally {
     kit.lighting.dispose();

@@ -838,7 +838,7 @@ namespace HTMLCanvas3D {
         outputColorSpace: string;
         toneMapping: number;
         toneMappingExposure: number;
-        capabilities: {getMaxAnisotropy(): number};
+        capabilities: LampBudget.Capabilities & {getMaxAnisotropy(): number};
         shadowMap: {enabled: boolean; autoUpdate: boolean; needsUpdate: boolean};
         info: {programs: unknown[] | null; memory: {textures: number}; autoReset: boolean; render: {calls: number; triangles: number}; reset(): void};
         setPixelRatio(ratio: number): void;
