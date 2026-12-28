@@ -107,7 +107,7 @@ test('bin/dev-serve serves the committed catalogue by default: assets/polyhaven 
     assert.equal(realpathSync(join(served.run, 'assets', 'polyhaven')), realpathSync(join(ROOT, 'assets', 'polyhaven')));
     assert.ok(existsSync(join(served.run, 'assets', 'polyhaven', 'PolyHavenCatalog.json')));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });
 
@@ -119,7 +119,7 @@ test('bin/dev-serve --no-polyhaven: the page is the dev page as it is and nothin
     assert.equal(readFileSync(join(plain.run, 'index.html'), 'utf8'), PAGE);
     assert.ok(!existsSync(join(plain.run, 'assets')), 'nothing of the catalogue is served with --no-polyhaven');
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });
 
@@ -181,7 +181,7 @@ test('bin/dev-serve: the linked catalogue is served over HTTP (the catalogue, a 
     assert.equal(inspected.foreign.status, 403);
     assert.equal(inspected.cross.status, 403);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });
 
@@ -192,6 +192,6 @@ test('bin/dev-serve: --assets is gone (exit 2): the catalogue comes from the rep
     assert.equal(gone.code, 2);
     assert.match(gone.stderr, /--assets/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 });
