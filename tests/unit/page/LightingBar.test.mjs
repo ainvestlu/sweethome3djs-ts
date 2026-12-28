@@ -97,7 +97,7 @@ function barOf({ iso = '2026-06-21T14:30', language = 'en', storage = keeping(),
     vegetation: { fieldset: one(element, 'lighting-bar-vegetation'), radios: all(element).filter((e) => e.type === 'radio' && e.name.endsWith('-vegetation')), newLayout: one(element, 'lighting-bar-new-layout'), woody: one(element, 'lighting-bar-woody') },
     pin: one(element, 'lighting-bar-location'), place: one(element, 'lighting-bar-place'), panel: one(element, 'lighting-bar-location-panel'),
     latitude: one(element, 'lighting-bar-latitude'), longitude: one(element, 'lighting-bar-longitude'),
-    zone: one(element, 'lighting-bar-time-zone'),
+    zone: one(element, 'lighting-bar-time-zone'), north: one(element, 'lighting-bar-north'),
   };
 }
 
@@ -375,7 +375,7 @@ function placedBarOf(options) {
 const degrees = (radians) => radians * 180 / Math.PI;
 
 test('T4-E: the location button shows the home\'s place after a pin, once the bar can make compass controllers; its panel holds the latitude, the longitude and the time zone', () => {
-  const { bar, pin, place, panel, latitude, longitude, zone } = barOf();
+  const { bar, pin, place, panel, latitude, longitude, zone, north } = barOf();
   assert.equal(pin.tagName, 'BUTTON');
   assert.equal(pin.type, 'button');
   assert.equal(pin.hidden, true, 'hidden: no way to edit the compass yet');
@@ -393,11 +393,12 @@ test('T4-E: the location button shows the home\'s place after a pin, once the ba
   assert.equal(panel.getAttribute('role'), 'group');
   assert.equal(panel.getAttribute('aria-label'), 'Location');
   assert.deepEqual(panel.children.filter((row) => row.tagName === 'LABEL' && row.children[0].className === 'lighting-bar-field-text').map((row) => [row.children[0].textContent, row.children[1]]),
-    [['Latitude', latitude], ['Longitude', longitude], ['Time zone', zone]]);
+    [['Latitude', latitude], ['Longitude', longitude], ['Time zone', zone], ['Orientation (north, °)', north]]);
   assert.deepEqual(panel.children.map((row) => row.tagName + '.' + row.className.split(' ')[0]), ['OUTPUT.lighting-bar-sun-readout', 'LABEL.lighting-bar-field', 'LABEL.lighting-bar-field', 'P.lighting-bar-warning',
-    'LABEL.lighting-bar-field', 'P.lighting-bar-hint', 'DIV.lighting-bar-noons', 'LABEL.lighting-bar-option']);
+    'LABEL.lighting-bar-field', 'P.lighting-bar-hint', 'LABEL.lighting-bar-field', 'DIV.lighting-bar-noons', 'LABEL.lighting-bar-option']);
   assert.deepEqual([latitude.tagName, latitude.type, latitude.value], ['INPUT', 'text', 'N 40.417']);
   assert.deepEqual([longitude.tagName, longitude.type, longitude.value], ['INPUT', 'text', 'W 3.704']);
+  assert.deepEqual([north.tagName, north.type, north.value], ['INPUT', 'number', '0']);
   assert.equal(zone.tagName, 'SELECT');
   assert.deepEqual(zone.children.map((o) => o.value), Array.from(LocationModel.timeZoneIds('Europe/Madrid')));
   assert.deepEqual(zone.children.map((o) => o.textContent), zone.children.map((o) => LocationModel.zoneLabel(o.value)));
@@ -487,6 +488,32 @@ test('T4-E: a typed latitude, longitude or zone changes the compass through a ne
   assert.equal(latitude.value, 'N 40.417');
   assert.equal(undo.canUndo(), false);
   assert.equal(kit.date.style.getPropertyValue('--lighting-bar-track'), track);
+});
+
+test('the orientation: a typed number of degrees turns the compass\'s north, one undoable edit, the rest of the compass kept; the field follows the compass turned elsewhere; no number changes nothing', () => {
+  const { home, north, latitude, made, undo } = placedBarOf();
+  const compass = home.getCompass();
+  north.value = '25';
+  fire(north, 'change');
+  assert.equal(made.count, 1);
+  assert.ok(Math.abs(degrees(compass.getNorthDirection()) - 25) < 1e-4);
+  assert.equal(north.value, '25');
+  assert.equal(latitude.value, 'N 40.417');
+  assert.deepEqual([compass.getX(), compass.getY(), compass.getDiameter(), compass.isVisible(), compass.getTimeZone()], [-100, 50, 100, true, 'Europe/Madrid']);
+  north.value = '-25';
+  fire(north, 'change');
+  assert.equal(north.value, '335');
+  undo.undo();
+  assert.equal(north.value, '25');
+  undo.undo();
+  assert.equal(north.value, '0');
+  assert.equal(undo.canUndo(), false);
+  compass.setNorthDirection(Math.PI / 2);
+  assert.equal(north.value, '90', 'turned with the compass dialog or its handle in the plan');
+  north.value = '';
+  fire(north, 'change');
+  assert.equal(made.count, 2);
+  assert.equal(north.value, '90');
 });
 
 test('T4-E: a typed text that is no latitude or longitude changes nothing and shows the compass again; so does a change before the bar can make controllers', () => {

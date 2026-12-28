@@ -209,6 +209,34 @@ const sunElevation = (page: Page): Promise<number> => page.evaluate(`(() => {
   const home = window.application.getHomes()[0];
   return Math.asin(Astronomy.sunDirection(home.getCompass(), home.getCamera().getTime())[1]) * 180 / Math.PI;
 })()`);
+test('the orientation typed on the bar turns the sun and the shadows, not the plan; it is the compass dialog\'s north and it undoes', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, LOW);
+  await open(page);
+  await page.evaluate(`(() => { const home = window.application.getHomes()[0]; home.addWall(new Wall(0, 0, 400, 0, 10, 250)); home.getTopCamera().setTime(Date.UTC(2026, 5, 21, 9)); })()`);
+  // the angle of the sun's light seen from above, in degrees, and the wall of the plan
+  const sun = (): Promise<number> => page.evaluate(`(() => { const home = window.application.getHomes()[0]; const d = Astronomy.sunDirection(home.getCompass(), home.getTopCamera().getTime()); return Math.atan2(d[2], d[0]) * 180 / Math.PI; })()`);
+  const wall = (): Promise<number[]> => page.evaluate(`(() => { const w = window.application.getHomes()[0].getWalls()[0]; return [w.getXStart(), w.getYStart(), w.getXEnd(), w.getYEnd()]; })()`);
+  const before = await sun();
+  await page.locator('.lighting-bar-location').click();
+  const north = page.locator('.lighting-bar-north');
+  await expect(north).toHaveValue('0');
+  await north.fill('25');
+  await north.press('Enter');
+  await expect(north).toHaveValue('25');
+  expect((await sun() - before + 360) % 360).toBeCloseTo(25, 1);
+  expect(await wall()).toEqual([0, 0, 400, 0]);
+  await page.evaluate(() => Reflect.get(window, 'application').getHomeController(Reflect.get(window, 'application').getHomes()[0]).getPlanController().modifyCompass());
+  const dialog = page.locator('.dialog-container.visible:not(.closing)');
+  await expect(dialog.locator('[data-name="north-direction-input"] input')).toHaveValue('25');
+  await dialog.locator('.dialog-ok-button').click();
+  await page.locator('#toolbar-button-UNDO').click();
+  await page.locator('#toolbar-button-UNDO').click();
+  await expect(north).toHaveValue('0');
+  expect((await sun() - before + 360) % 360).toBeCloseTo(0, 1);
+  await guards.expectClean();
+});
+
 /** The home's compass: latitude and longitude in degrees, 2 decimals, and the zone. */
 const place = (page: Page): Promise<[number, number, string]> => page.evaluate(() => {
   const compass = Reflect.get(window, 'application').getHomes()[0].getCompass();

@@ -86,6 +86,7 @@ test('T4-E: the texts in English, Spanish, French and German, else English', () 
   assert.deepEqual(four(LocationModel.textsOf('fr_FR')), ['Emplacement', 'Latitude', 'Longitude', 'Fuseau horaire']);
   assert.deepEqual(four(LocationModel.textsOf('de')), ['Standort', 'Breitengrad', 'Längengrad', 'Zeitzone']);
   assert.deepEqual({ ...LocationModel.textsOf('it') }, { ...LocationModel.textsOf('en') });
+  assert.deepEqual(['en', 'es', 'fr', 'de'].map((code) => LocationModel.textsOf(code).north), ['Orientation (north, °)', 'Orientación (norte, °)', 'Orientation (nord, °)', 'Ausrichtung (Norden, °)']);
   // the sun's, the noons' and the warning's words: one of each in every language
   for (const code of ['en', 'es', 'fr', 'de']) {
     const t = LocationModel.textsOf(code);
@@ -112,4 +113,10 @@ test('part B: the sun readout, the unset test, the suggested offset and its hint
   assert.equal(LocationModel.zoneLabel('Etc/GMT+10'), 'Etc/GMT+10 (UTC-10)');
   assert.equal(LocationModel.zoneLabel('Europe/Madrid'), 'Europe/Madrid');
   assert.equal(LocationModel.zoneLabel('Etc/GMT'), 'Etc/GMT');
+});
+
+test('the orientation: the compass\'s north in degrees from 0 up to 360, one decimal at most; a typed number is brought into that turn, anything else is null', () => {
+  assert.deepEqual([0, 25, 25.000001, 12.34, -25, 360, 359.97, 385, -0.01].map(LocationModel.northText), ['0', '25', '25', '12.3', '335', '0', '0', '25', '0']);
+  assert.deepEqual(['0', ' 25 ', '12.5', '12,5', '-25', '360', '385', '-385'].map(LocationModel.parseNorth), [0, 25, 12.5, 12.5, 335, 0, 25, 335]);
+  assert.deepEqual(['', ' ', 'north', '1e999', '12.5.1'].map(LocationModel.parseNorth), [null, null, null, null, null]);
 });

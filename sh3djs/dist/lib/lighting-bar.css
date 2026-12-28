@@ -351,7 +351,7 @@
   fill: #ff9b85;
 }
 
-/* The location panel: the settings menu's glass, three labelled rows. */
+/* The location panel: the settings menu's glass, four labelled rows. */
 .lighting-bar-location-panel {
   display: grid;
   row-gap: 8px;

@@ -255,7 +255,7 @@ class LightingBar {
         const compass = this.home.getCompass();
         this.location.updateSun();
         this.glyph.setAttribute("class", "lighting-bar-glyph " + LightingBarModel.glyphOf(compass, time));
-        const key = LightingBarModel.withMinutes(time, 0) + "," + compass.getLatitude() + "," + compass.getLongitude() + "," + compass.getTimeZone();
+        const key = LightingBarModel.withMinutes(time, 0) + "," + compass.getLatitude() + "," + compass.getLongitude() + "," + compass.getTimeZone() + "," + compass.getNorthDirection();
         if (key !== this.tracksKey) {
             this.tracksKey = key;
             this.time.style.setProperty("--lighting-bar-track", LightingBarModel.timeGradient(compass, time));

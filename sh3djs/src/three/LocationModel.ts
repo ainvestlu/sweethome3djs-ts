@@ -19,6 +19,8 @@ namespace LocationModel {
         latitude: string;
         longitude: string;
         timeZone: string;
+        /** The house's orientation: the angle of the compass's north. */
+        north: string;
         /** The sun readout's words ("Sun 63.8° · az 180.2°"). */
         sun: string;
         azimuth: string;
@@ -33,13 +35,13 @@ namespace LocationModel {
     }
 
     const TEXTS: Record<string, Texts> = {
-        en: {location: "Location", latitude: "Latitude", longitude: "Longitude", timeZone: "Time zone", sun: "Sun", azimuth: "az", summerNoon: "Summer solstice noon",
+        en: {location: "Location", latitude: "Latitude", longitude: "Longitude", timeZone: "Time zone", north: "Orientation (north, °)", sun: "Sun", azimuth: "az", summerNoon: "Summer solstice noon",
             equinoxNoon: "Equinox noon", winterNoon: "Winter solstice noon", notSet: "Location not set", suggested: "Suggested"},
-        es: {location: "Ubicación", latitude: "Latitud", longitude: "Longitud", timeZone: "Zona horaria", sun: "Sol", azimuth: "az", summerNoon: "Mediodía del solsticio de verano",
+        es: {location: "Ubicación", latitude: "Latitud", longitude: "Longitud", timeZone: "Zona horaria", north: "Orientación (norte, °)", sun: "Sol", azimuth: "az", summerNoon: "Mediodía del solsticio de verano",
             equinoxNoon: "Mediodía del equinoccio", winterNoon: "Mediodía del solsticio de invierno", notSet: "Ubicación sin definir", suggested: "Sugerida"},
-        fr: {location: "Emplacement", latitude: "Latitude", longitude: "Longitude", timeZone: "Fuseau horaire", sun: "Soleil", azimuth: "az", summerNoon: "Midi du solstice d'été",
+        fr: {location: "Emplacement", latitude: "Latitude", longitude: "Longitude", timeZone: "Fuseau horaire", north: "Orientation (nord, °)", sun: "Soleil", azimuth: "az", summerNoon: "Midi du solstice d'été",
             equinoxNoon: "Midi de l'équinoxe", winterNoon: "Midi du solstice d'hiver", notSet: "Emplacement non défini", suggested: "Suggéré"},
-        de: {location: "Standort", latitude: "Breitengrad", longitude: "Längengrad", timeZone: "Zeitzone", sun: "Sonne", azimuth: "Az", summerNoon: "Mittag der Sommersonnenwende",
+        de: {location: "Standort", latitude: "Breitengrad", longitude: "Längengrad", timeZone: "Zeitzone", north: "Ausrichtung (Norden, °)", sun: "Sonne", azimuth: "Az", summerNoon: "Mittag der Sommersonnenwende",
             equinoxNoon: "Mittag der Tagundnachtgleiche", winterNoon: "Mittag der Wintersonnenwende", notSet: "Standort nicht festgelegt", suggested: "Vorgeschlagen"}
     };
 
@@ -140,6 +142,22 @@ namespace LocationModel {
     /** Returns the longitude typed in <code>text</code> ("6.13", "6.13 E", "W 70,5", "-70.5"), -180 to 180, or null. */
     export function parseLongitude(text: string): number | null {
         return parse(text, "E", "W", 180);
+    }
+
+    /** Returns <code>degrees</code> brought into one turn, from 0 up to 360, with one decimal at most. */
+    function turn(degrees: number): number {
+        return Math.round((degrees % 360 + 360) % 360 * 10) / 10 % 360;
+    }
+
+    /** Returns the orientation field's text: the angle of the compass's north in degrees, clockwise from the top of the plan ("25", "335" for -25). */
+    export function northText(north: number): string {
+        return String(turn(north));
+    }
+
+    /** Returns the orientation typed in <code>text</code> ("25", "12,5", "-25" for 335), from 0 up to 360, or null when it is no number. */
+    export function parseNorth(text: string): number | null {
+        const degrees = Number(text.replace(",", "."));
+        return text.trim() === "" || !isFinite(degrees) ? null : turn(degrees);
     }
 
     /**

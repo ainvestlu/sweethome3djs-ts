@@ -8,7 +8,7 @@
  */
 
 /**
- * The location button of the bar, showing the home's place ("49.61° N 6.13° E" after a pin), and its panel: the latitude, the longitude and the time zone of the home's
+ * The location button of the bar, showing the home's place ("49.61° N 6.13° E" after a pin), and its panel: the latitude, the longitude, the time zone and the north of the home's
  * compass. A change is made through a new <code>CompassController</code> of the home, as the compass dialog makes it: one undoable edit, the home modified. The
  * button stays hidden until the bar is given how to make those controllers ({@link #setCompassControllers}). The bar opens and closes the panel.
  */
@@ -23,6 +23,8 @@ class LocationPanel {
     private readonly latitude: HTMLInputElement;
     private readonly longitude: HTMLInputElement;
     private readonly timeZone: HTMLSelectElement;
+    /** The house's orientation: the angle of the compass's north, which turns the sun and leaves the plan as it is. */
+    private readonly north: HTMLInputElement;
     /** The sun's elevation and azimuth at the camera's time. */
     private readonly readout: HTMLElement;
     /** "Location not set", shown while the latitude and the longitude are both 0. */
@@ -93,6 +95,15 @@ class LocationPanel {
             });
         });
         this.hint = this.create("p", "lighting-bar-hint", this.panel);
+        this.north = this.field(texts.north, "lighting-bar-north", this.create("input", "lighting-bar-input lighting-bar-north", null));
+        this.north.type = "number";
+        this.north.step = "any";
+        this.north.addEventListener("change", (): void => {
+            const value = LocationModel.parseNorth(this.north.value);
+            this.modify(value == null ? null : (controller: CompassController): void => {
+                controller.setNorthDirectionInDegrees(value);
+            });
+        });
         const noons = this.create("div", "lighting-bar-noons", this.panel);
         for (const noon of [{kind: "summer", label: texts.summerNoon}, {kind: "equinox", label: texts.equinoxNoon}, {kind: "winter", label: texts.winterNoon}] as const) {
             const button = this.create("button", "lighting-bar-noon lighting-bar-noon-" + noon.kind, noons);
@@ -135,6 +146,7 @@ class LocationPanel {
         this.button.setAttribute("aria-label", this.texts.location + ": " + place);
         this.latitude.value = LocationModel.latitudeText(latitude);
         this.longitude.value = LocationModel.longitudeText(longitude);
+        this.north.value = LocationModel.northText(Angles.toDegrees(compass.getNorthDirection()));
         if (!this.zones.some((option: HTMLOptionElement): boolean => option.value === zone)) {
             for (const option of this.zones) {
                 this.timeZone.removeChild(option);
