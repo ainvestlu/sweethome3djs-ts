@@ -28,6 +28,7 @@ class CatalogDragAndDrop {
     private readonly preferences: UserPreferences;
     private readonly controller: HomeController;
     private readonly views: HomeViews;
+    private readonly pieceWalls: PieceWalls;
     private enabled: boolean = false;
     private drag: CatalogDragAndDrop.Drag | null = null;
     /** Set when the menu of the catalogue is asked for: nothing is dragged until the button is released. */
@@ -38,6 +39,7 @@ class CatalogDragAndDrop {
         this.preferences = preferences;
         this.controller = controller;
         this.views = views;
+        this.pieceWalls = new PieceWalls(home, preferences, controller);
     }
 
     public setEnabled(enabled: boolean): void {
@@ -223,13 +225,13 @@ class CatalogDragAndDrop {
         const place = this.getPointInPlan(point);
         if (place != null) {
             this.controller.getPlanController().stopDraggedItems();
-            this.controller.drop([this.createPiece(drag)], plan, place[0], place[1]);
+            this.pieceWalls.place([drag.piece], (): void => this.controller.drop([this.createPiece(drag)], plan, place[0], place[1]));
             plan.setCursor("default");
         } else if (this.preferences.isEditingIn3DViewEnabled() && HomeViews.contains(view3D.getHTMLElement(), point)) {
             const rect = view3D.getHTMLElement().getBoundingClientRect();
             const piece = this.createPiece(drag);
             const location = new View3DDropLocation(this.home, view3D, piece, point.clientX - rect.left, point.clientY - rect.top);
-            this.controller.drop([piece], view3D, location.level, location.x, location.y, location.elevation);
+            this.pieceWalls.place([drag.piece], (): void => this.controller.drop([piece], view3D, location.level, location.x, location.y, location.elevation));
         }
     }
 }

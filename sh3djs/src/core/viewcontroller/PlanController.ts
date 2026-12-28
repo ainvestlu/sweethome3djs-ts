@@ -1179,6 +1179,7 @@ class PlanController extends FurnitureController implements Controller {
                 wall.setArcExtent(-arcExtent);
             }
             PlanController.reverseWallSidesStyle(wall);
+            WallLayers.reverse(wall);
         } else if (item instanceof Room) {
             const room = item;
             const points: number[][] = room.getPoints();
@@ -2281,6 +2282,7 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const margin = Math.fround(PlanController.PIXEL_MARGIN / this.getScale());
         const selectedLevel = this.planHome.getSelectedLevel();
+        const groundBefore = PieceShell.getGroundAt(this.planHome, selectedLevel, piece.getX(), piece.getY());
         const piecePoints: number[][] = piece.getPoints();
         const includeBaseboards = !piece.isDoorOrWindow() && piece.getElevation() === 0;
         const wallsArea = this.getWallsArea(includeBaseboards);
@@ -2461,6 +2463,10 @@ class PlanController extends FurnitureController implements Controller {
             piece.setY(yPiece);
             if (piece instanceof HomeDoorOrWindow) {
                 piece.setBoundToWall(referenceWallArcExtent == null || referenceWallArcExtent === 0);
+            }
+            // On the other side of the wall of a container the ground is higher or lower: its floor, or the level
+            if (!PieceShell.isShell(piece) && (piece.getElevation() === 0 || piece.getElevation() === groundBefore)) {
+                piece.setElevation(PieceShell.getGroundAt(this.planHome, selectedLevel, xPiece, yPiece));
             }
             return referenceWall;
         }
@@ -2741,7 +2747,7 @@ class PlanController extends FurnitureController implements Controller {
         let referencePiecePoints: number[][] | null = null;
         for (const homePiece of this.planHome.getFurniture()) {
             const homePieceElevation = homePiece.getGroundElevation();
-            if (homePiece !== piece && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())) {
+            if (homePiece !== piece && !(piece.isDoorOrWindow() && PieceShell.isShell(homePiece)) && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())) {
                 const points: number[][] = homePiece.getPoints();
                 let marginArea: Area | undefined;
                 if (doorOrWindowBoundToWall && homePiece.isDoorOrWindow()) {
@@ -3163,7 +3169,12 @@ class PlanController extends FurnitureController implements Controller {
         this.addLevelWithSameElevation(true);
     }
 
-    private addLevelWithSameElevation(sameElevation: boolean): void {
+    /** Adds a level at an elevation, whose floor has the given thickness, and selects it (no Java original: PieceWalls.ts). */
+    public addLevelAt(elevation: number, floorThickness: number): void {
+        this.addLevelWithSameElevation(false, { elevation, floorThickness });
+    }
+
+    private addLevelWithSameElevation(sameElevation: boolean, place: { elevation: number, floorThickness: number } | null = null): void {
         const allLevelsSelection = this.planHome.isAllLevelsSelection();
         const oldSelectedItems: Selectable[] = this.planHome.getSelectedItems();
         const oldSelection: Selectable[] = oldSelectedItems.slice(0);
@@ -3189,6 +3200,8 @@ class PlanController extends FurnitureController implements Controller {
             const referencedLevel = level0 != null ? level0 : this.planHome.getSelectedLevel();
             Objects.requireTarget(referencedLevel, "com.eteks.sweethome3d.model.Level.getElevation()", "referencedLevel");
             newLevel = this.createLevel(newLevelName, referencedLevel.getElevation(), referencedLevel.getFloorThickness(), referencedLevel.getHeight());
+        } else if (place != null) {
+            newLevel = this.createLevel(newLevelName, place.elevation, place.floorThickness, newWallHeight);
         } else {
             const newLevelElevation = Math.fround(levels[levels.length - 1].getElevation() + newWallHeight) + newFloorThickness;
             newLevel = this.createLevel(newLevelName, newLevelElevation, newFloorThickness, newWallHeight);
@@ -4118,7 +4131,7 @@ class PlanController extends FurnitureController implements Controller {
         for (let i = furniture.length - 1; i >= 0; i--) {
             const piece = furniture[i];
             if ((!basePlanLocked || !this.isItemPartOfBasePlan(piece)) && this.isPieceOfFurnitureVisibleAtSelectedLevel(piece)) {
-                if (piece.containsPoint(x, y, margin)) {
+                if (piece.containsPoint(x, y, margin) && !(PieceShell.isShell(piece) && PieceShell.isInside(piece, x, y, margin))) {
                     foundFurniture.push(piece);
                     if (foundPiece == null || piece.getGroundElevation() > foundPiece.getGroundElevation()) {
                         foundPiece = piece;
@@ -4966,6 +4979,11 @@ class PlanController extends FurnitureController implements Controller {
      * Selects the given <code>item</code>.
      */
     public selectItem(item: Selectable): void {
+        if (item instanceof HomePieceOfFurniture && PieceShell.isShell(item)) {
+            const contents = ShellJoint.getContents(this.planHome, item);
+            this.selectItems(this.planHome.isBasePlanLocked() ? this.getItemsNotPartOfBasePlan(contents) : contents);
+            return;
+        }
         this.selectItems([item]);
     }
 

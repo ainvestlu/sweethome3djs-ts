@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>plan/plan-join-containers</title>
+    <rect x="1.5" y="1.5" width="13" height="13" fill="#FFFFFF" stroke="none"></rect>
+    <path d="M1.5,6.5 L1.5,1.5 L14.5,1.5 L14.5,6.5 M1.5,9.5 L1.5,14.5 L14.5,14.5 L14.5,9.5 M1.5,6.5 L1.5,9.5 M14.5,6.5 L14.5,9.5" fill="none" stroke="#000000" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+    <path d="M3.5,8 L5,8 M11,8 L12.5,8" fill="none" stroke="#888888" stroke-linecap="round"></path>
+    <path d="M8,3.5 L8,6.8 M6.6,5.5 L8,7 L9.4,5.5 M8,12.5 L8,9.2 M6.6,10.5 L8,9 L9.4,10.5" fill="none" stroke="#000000" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

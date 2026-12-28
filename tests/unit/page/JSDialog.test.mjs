@@ -298,6 +298,16 @@ test('the copy button is the first one, copies the message shown when it is pres
   button.click();
   assert.deepEqual(copied, [['copy', 'What went wrong', true]]);
   assert.equal(areas[0].parentNode, null);
+  // a dialog without a body has nothing to copy
+  class Bodyless extends JSDialog {
+    createContainer() {
+      return element('div', {}, [element('div', { class: 'dialog-buttons' })]);
+    }
+  }
+  const bodyless = new Bodyless(preferences, null, null, {});
+  bodyless.addCopyButton();
+  bodyless.findElement('.dialog-copy-button').click();
+  assert.deepEqual(copied[1], ['copy', '', true]);
   page.document.createElement = createElement;
   closeAll();
 });

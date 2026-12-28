@@ -463,6 +463,8 @@ test('tabs: each shows its own pieces and categories, the first one that has a p
   assert.deepEqual(names(), ['Vase', 'Lamp']);
   assert.deepEqual(options(), ['categoryFilterComboBox.noCategory', 'Kitchen', 'Light']);
   assert.equal(classes(makePanel().container.childNodes[0])[0], '');
+  // the pointer over the tabs is not over a piece: the list does not see it
+  assert.equal(page.fire(container.childNodes[0], 'mousemove').stopped, true);
 });
 
 test('tabs: each keeps its own search and category', () => {

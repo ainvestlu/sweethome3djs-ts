@@ -1090,11 +1090,20 @@ test('pre-review fix (a) of Task 3: setCasting(mesh, false) keeps an opaque mesh
   materials.setCasting(ceiling, true);
   assert.equal(ceiling.castShadow, true);
   assert.ok(materials.getChanges() > before);
-  materials.setCasting(new Three.Mesh(), false);
-  // a transparent mesh allowed to cast still does not
+  // held back is what would cast otherwise: not a mesh that casts, nor one that never does, nor one the materials do not know
+  assert.equal(materials.isWithheld(ceiling), false);
+  materials.setCasting(ceiling, false);
+  assert.equal(materials.isWithheld(ceiling), true);
+  materials.setCasting(ceiling, true);
   const glass = new Appearance3D();
   glass.setTransparency(0.5);
   const pane = make(glass);
+  materials.setCasting(pane, false);
+  assert.equal(materials.isWithheld(pane), false);
+  assert.equal(materials.isWithheld(new Three.Mesh()), false);
+  before = materials.getChanges();
+  materials.setCasting(new Three.Mesh(), false);
+  // a transparent mesh allowed to cast still does not
   materials.setCasting(pane, true);
   assert.equal(pane.castShadow, false);
 });

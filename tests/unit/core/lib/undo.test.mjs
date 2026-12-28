@@ -360,7 +360,7 @@ test('every undoable edit class of the page answers implementsInterface(edit, "j
       }
     }
   }
-  assert.equal(edits.length, 91);
+  assert.equal(edits.length, 93);
   for (const [name, edit] of edits) {
     assert.equal(page.Objects.implementsInterface(Object.create(edit.prototype), 'javax.swing.undo.UndoableEdit'), true, name);
   }

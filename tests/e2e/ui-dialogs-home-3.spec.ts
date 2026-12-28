@@ -103,11 +103,11 @@ test('texture picker opens and cancels', async () => {
   await expectDialogChrome(picker);
   const chooser = textureChooser(picker);
   await expectTexts(picker, ['X offset (%):', 'Y offset (%):', 'Angle (\u00b0):', 'Scale (%):']);
-  // the search field, the 31 catalogue textures, the recent ones, the preview
+  // the search field, the 126 catalogue textures, the recent ones, the preview
   await expectShown(chooser.search, 'the search field');
   await expect(chooser.search).toBeEnabled();
   await expect(chooser.search).toHaveAttribute('placeholder', 'Search');
-  await expectAllShown(chooser.items, 31, 'the catalogue textures');
+  await expectAllShown(chooser.items, 126, 'the catalogue textures');
   await expectAllShown(chooser.recentItems, await chooser.recentItems.count(), 'the recent textures');
   await expectShown(chooser.preview, 'the preview');
   await expect(chooser.selectedItems).toHaveCount(0);
@@ -124,7 +124,7 @@ test('texture picker opens and cancels', async () => {
   await chooser.search.fill('zzzz-no-texture');
   await expect.poll(() => chooser.items.evaluateAll((items) => items.filter((item) => item.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length)).toBe(0);
   await chooser.search.fill('');
-  await expectAllShown(chooser.items, 31, 'the catalogue textures after the search is cleared');
+  await expectAllShown(chooser.items, 126, 'the catalogue textures after the search is cleared');
   await chooser.items.first().click();
   await expect(chooser.selectedItems).toHaveCount(1);
   await expect.poll(() => inlineStyle(chooser.preview, 'backgroundImage')).toMatch(/^url\(/);

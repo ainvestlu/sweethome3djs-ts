@@ -210,7 +210,7 @@ namespace BackendSettings {
             if (!isRecord(tab)) {
                 throw fail("catalogTabs", rule);
             }
-            return {label: textOf("catalogTabs.label", tab.label, 40), prefix: tab.prefix === null ? null : textOf("catalogTabs.prefix", tab.prefix, 100)};
+            return {label: textOf("catalogTabs.label", tab.label, 40), prefix: tab.prefix !== undefined && tab.prefix == null ? null : textOf("catalogTabs.prefix", tab.prefix, 100)};
         });
         if (tabs.filter((tab: CatalogTab): boolean => tab.prefix == null).length !== 1) {
             throw fail("catalogTabs", rule);

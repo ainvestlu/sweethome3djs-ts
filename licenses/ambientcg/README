@@ -1,0 +1,39 @@
+ambientCG assets
+================
+
+These realistic materials in sh3djs/resources/textures/materials/ (sh3djs/resources/MaterialTexturesCatalog.json) are resized copies of ambientCG
+textures; that of Concrete034 has its relief lowered:
+
+  WoodFloor051          https://ambientcg.com/a/WoodFloor051
+  WoodFloor039          https://ambientcg.com/a/WoodFloor039
+  WoodFloor036          https://ambientcg.com/a/WoodFloor036
+  WoodFloor034          https://ambientcg.com/a/WoodFloor034
+  WoodFloor057          https://ambientcg.com/a/WoodFloor057
+  WoodFloor044          https://ambientcg.com/a/WoodFloor044
+  Concrete034           https://ambientcg.com/a/Concrete034
+  Terrazzo013           https://ambientcg.com/a/Terrazzo013
+  Tiles062              https://ambientcg.com/a/Tiles062
+  Tiles131              https://ambientcg.com/a/Tiles131
+  Tiles107              https://ambientcg.com/a/Tiles107
+  Tiles029              https://ambientcg.com/a/Tiles029
+  Tiles136A             https://ambientcg.com/a/Tiles136A
+  Tiles132A             https://ambientcg.com/a/Tiles132A
+  Plaster001            https://ambientcg.com/a/Plaster001
+  Plaster003            https://ambientcg.com/a/Plaster003
+  Planks009             https://ambientcg.com/a/Planks009
+  CorrugatedSteel007A   https://ambientcg.com/a/CorrugatedSteel007A
+  Rust007               https://ambientcg.com/a/Rust007
+  Metal009              https://ambientcg.com/a/Metal009
+  Wood094               https://ambientcg.com/a/Wood094
+  Wood095               https://ambientcg.com/a/Wood095
+  Marble012             https://ambientcg.com/a/Marble012
+  Marble016             https://ambientcg.com/a/Marble016
+  Marble021             https://ambientcg.com/a/Marble021
+  Granite002A           https://ambientcg.com/a/Granite002A
+  Planks029S            https://ambientcg.com/a/Planks029S
+  Fabric036             https://ambientcg.com/a/Fabric036
+  Leather023            https://ambientcg.com/a/Leather023
+
+The original file names and sizes are listed in sh3djs/resources/textures/materials/SOURCES.json.
+
+Licence: CC0 1.0 Universal (public domain dedication), https://docs.ambientcg.com/license/

@@ -52,7 +52,7 @@ test('chrome', async () => {
 
 test('toolbar states stay visible', async () => {
   await select(page, 'nothing');
-  const buttons = page.locator('#home-pane-toolbar button');
+  const buttons = page.locator('#home-pane-toolbar button:not([hidden])'); // the containers' two are hidden in a home without one
   const count = await buttons.count();
   expect(count).toBeGreaterThan(20);
   for (let i = 0; i < count; i++) {

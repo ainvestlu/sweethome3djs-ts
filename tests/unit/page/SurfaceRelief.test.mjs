@@ -36,10 +36,11 @@ function scripted(catalog, run) {
 const image = (url) => ({ url, width: 512, height: 512 });
 
 test('RM 2: the maps of a Poly Haven texture are the files beside its colour map in the catalogue, <name>-normal and <name>-roughness', () => {
-  const catalog = catalogOf(['polyhaven#gravel_floor', `${BASE}gravel.jpg`], ['polyhaven#oak', 'http://x/materials/oak.v2.jpg'], ['polyhaven#bare', 'bare.jpg']);
+  const catalog = catalogOf(['polyhaven#gravel_floor', `${BASE}gravel.jpg`], ['polyhaven#oak', 'http://x/materials/oak.v2.jpg'], ['polyhaven#bare', 'bare.jpg'], ['ambientcg#Tiles107', 'tiles.jpg']);
   const urls = (id) => JSON.parse(JSON.stringify(SurfaceRelief.urlsOf(id, catalog)));
   assert.deepEqual(urls('polyhaven#gravel_floor'), { normal: `${BASE}gravel-normal.jpg`, roughness: `${BASE}gravel-roughness.jpg` });
   assert.deepEqual(urls('polyhaven#oak'), { normal: 'http://x/materials/oak.v2-normal.jpg', roughness: 'http://x/materials/oak.v2-roughness.jpg' });
+  assert.deepEqual(urls('ambientcg#Tiles107'), { normal: 'tiles-normal.jpg', roughness: 'tiles-roughness.jpg' });
   assert.deepEqual(urls('polyhaven#bare'), { normal: 'bare-normal.jpg', roughness: 'bare-roughness.jpg' });
 });
 
@@ -103,10 +104,10 @@ test('the page\'s loader asks the texture manager for the URL\'s image: the imag
   }
 });
 
-test('RM 1: every texture of the shipped Poly Haven catalogues has its colour map and its two maps, and its name and category in Spanish, French and German', () => {
+test('RM 1: every texture of the shipped Poly Haven and ambientCG catalogues has its colour map and its two maps, and its name and category in Spanish, French and German', () => {
   const resources = new URL('../../../sh3djs/resources/', import.meta.url);
   const read = (name) => JSON.parse(readFileSync(new URL(name, resources), 'utf8'));
-  for (const [name, count] of [['NaturalTexturesCatalog', 5], ['MaterialTexturesCatalog', 48]]) {
+  for (const [name, count] of [['NaturalTexturesCatalog', 5], ['MaterialTexturesCatalog', 95]]) {
     const catalog = read(`${name}.json`);
     const ids = Object.keys(catalog).filter((key) => key.startsWith('id#'));
     assert.equal(ids.length, count);
@@ -117,7 +118,7 @@ test('RM 1: every texture of the shipped Poly Haven catalogues has its colour ma
       for (const file of [colour, colour.replace('.jpg', '-normal.jpg'), colour.replace('.jpg', '-roughness.jpg')]) {
         assert.ok(existsSync(new URL(file, resources)), file);
       }
-      assert.ok(catalog[key].startsWith('polyhaven#') && Number(catalog[`width#${n}`]) > 0 && Number(catalog[`height#${n}`]) > 0, catalog[key]);
+      assert.ok(/^(polyhaven|ambientcg)#/.test(catalog[key]) && Number(catalog[`width#${n}`]) > 0 && Number(catalog[`height#${n}`]) > 0, catalog[key]);
       for (const language of ['es', 'fr', 'de']) {
         const translated = read(`${name}_${language}.json`);
         assert.ok(translated[`name#${n}`] && translated[`category#${n}`], `${catalog[key]} in ${language}`);

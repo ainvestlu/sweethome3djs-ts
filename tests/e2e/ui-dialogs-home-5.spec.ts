@@ -72,7 +72,7 @@ test('failed open asks', async () => {
   await expect(dialogBody(dialog)).toContainText('Can\'t open home "not-a-home.sh3d"');
   await expect(dialogBody(dialog)).toContainText('not a zip archive');
   await expect(okButton(dialog)).toHaveCount(0);
-  await expect(dialogButtons(dialog)).toHaveText(['Close']);
+  await expect(dialogButtons(dialog)).toHaveText(['Copy', 'Close']);
   await answerDialog(dialog, 'Close');
   expect(await page.evaluate(() => Reflect.get(window, 'application').getHomes()[0] === Reflect.get(window, 'markedHome'))).toBe(true);
 });

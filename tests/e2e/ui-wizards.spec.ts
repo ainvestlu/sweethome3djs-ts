@@ -54,7 +54,7 @@ const TEXTURE_ICON = 'importedTextureWizard.png';
 const TEXTURE_TEXTS = {
   choose: `To create a texture, ${CHOOSE_TEXT} Choose image... Find images...`,
   change: 'Change the image used for the texture if necessary. Change image... Find images...',
-  attributes: "If the following information isn't correct, update it. The width and the height of the texture should match the size of its image in real life. Name: Category: Floor Ground Sky Wall User Creator: Width (cm): + - Height (cm): + -",
+  attributes: "If the following information isn't correct, update it. The width and the height of the texture should match the size of its image in real life. Name: Category: Floor Ground Realistic fabric and leather Realistic floors Realistic sheet metal Realistic walls and façades Realistic wood for furniture Realistic worktops Sky Wall User Creator: Width (cm): + - Height (cm): + -",
 };
 
 const BACKGROUND_PANELS = ['choiceStep', 'scaleStep', 'originStep'] as const;
@@ -267,7 +267,8 @@ test('texture wizard steps', async () => {
   await expectFieldList(dialog, [['Name:', 0, 'texture', 'on'], ['Category:', 0, 'User', 'on'], ['Creator:', 0, '', 'on'], ['Width (cm):', 0, '20', 'on'], ['Height (cm):', 0, '20', 'on']]);
   await expectSteppers(fieldByLabel(dialog, 'Width (cm):'));
   await expectSteppers(fieldByLabel(dialog, 'Height (cm):'));
-  await expect(optionsOf(fieldByLabel(dialog, 'Category:'))).toHaveText(['Floor', 'Ground', 'Sky', 'Wall', 'User']);
+  await expect(optionsOf(fieldByLabel(dialog, 'Category:'))).toHaveText(['Floor', 'Ground', 'Realistic fabric and leather', 'Realistic floors', 'Realistic sheet metal',
+    'Realistic walls and façades', 'Realistic wood for furniture', 'Realistic worktops', 'Sky', 'Wall', 'User']);
   await expectShown(wizardTexturePreview(dialog, 'attributesStep'), 'the texture preview');
   await expect.poll(() => inlineStyle(wizardTexturePreview(dialog, 'attributesStep'), 'backgroundImage'), 'the preview tiles the image').toMatch(/^url\("blob:/);
   // the same fields the OK path changes

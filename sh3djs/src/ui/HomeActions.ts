@@ -45,6 +45,7 @@ class HomeActions {
             this.put("OPEN_FROM_COMPUTER", new HomeAction(preferences, "OPEN_FROM_COMPUTER", true, (): void => controller.openFromComputer()));
             this.put("SAVE_TO_COMPUTER", new HomeAction(preferences, "SAVE_TO_COMPUTER", true, (): void => controller.saveToComputer()));
         }
+        this.addShellActions(controller);
         this.addCatalogActions(controller.getFurnitureCatalogController());
         this.add(ActionType.HELP, (): void => controller.help());
         this.add(ActionType.ABOUT, (): void => controller.about());
@@ -148,7 +149,9 @@ class HomeActions {
 
     private addFurnitureActions(controller: HomeController, furniture: FurnitureController): void {
         const ActionType = HomeView.ActionType;
-        this.add(ActionType.ADD_HOME_FURNITURE, (): void => controller.addHomeFurniture());
+        const pieceWalls = new PieceWalls(this.home, this.preferences, controller);
+        this.add(ActionType.ADD_HOME_FURNITURE, (): void =>
+            pieceWalls.place(controller.getFurnitureCatalogController().getSelectedFurniture(), (): void => controller.addHomeFurniture()));
         this.add(ActionType.ADD_FURNITURE_TO_GROUP, (): void => controller.addFurnitureToGroup());
         this.add(ActionType.DELETE_HOME_FURNITURE, (): void => furniture.deleteSelection());
         this.add(ActionType.MODIFY_FURNITURE, (): void => controller.modifySelectedFurniture());
@@ -259,6 +262,24 @@ class HomeActions {
         this.add(ActionType.EXPORT_TO_OBJ, (): void => controller.exportToOBJ());
     }
 
+    /** The actions that join and turn containers: shown in a home that has some, and enabled when a selected one can be joined or turned. */
+    private addShellActions(controller: HomeController): void {
+        const joining = new ShellJoining(this.home, this.preferences, controller);
+        const join = this.put("JOIN_SHELLS", new HomeAction(this.preferences, "JOIN_SHELLS", false, (): void => joining.join()));
+        const turn = this.put("TURN_SHELLS", new HomeAction(this.preferences, "TURN_SHELLS", false, (): void => joining.turn()));
+        const update = (): void => {
+            const hasShells = this.home.getFurniture().some((piece: HomePieceOfFurniture): boolean => PieceShell.isShell(piece));
+            join.setVisible(hasShells);
+            join.setEnabled(joining.canJoin());
+            turn.setVisible(hasShells);
+            turn.setEnabled(joining.canTurn());
+        };
+        this.home.addSelectionListener({ selectionChanged: update });
+        this.home.addFurnitureListener(update);
+        controller.getUndoableEditSupport().addUndoableEditListener({ undoableEditHappened: update });
+        update();
+    }
+
     /**
      * The actions of the catalogue's popup menu: Sweet Home 3D's keys IMPORT_FURNITURE and MODIFY_FURNITURE name the actions of the home, so these two have names of
      * their own and take their label from the same resources.
@@ -364,7 +385,7 @@ class HomeActions {
 
 namespace HomeActions {
     /** The names of the actions this page adds to Sweet Home 3D's. */
-    export type PageAction = "OPEN_FROM_COMPUTER" | "SAVE_TO_COMPUTER" | "IMPORT_FURNITURE_TO_CATALOG" | "MODIFY_CATALOG_FURNITURE" | "SHOW_APPLICATION_MENU";
+    export type PageAction = "OPEN_FROM_COMPUTER" | "SAVE_TO_COMPUTER" | "JOIN_SHELLS" | "TURN_SHELLS" | "IMPORT_FURNITURE_TO_CATALOG" | "MODIFY_CATALOG_FURNITURE" | "SHOW_APPLICATION_MENU";
 
     export type Type = HomeView.ActionType | PageAction;
 

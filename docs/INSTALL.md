@@ -97,6 +97,15 @@ stops the page, naming it). All of these are optional:
 
 - `language`: the language the editor starts in (`es`, `pt_BR`), before the browser's; a person's own choice in the preferences comes first.
 - `furnitureCatalogs`, `textureCatalogs`: lists of catalogue addresses, relative to the page's base, loaded after the editor's own.
+  A piece may be a building, a container or a prefabricated house: with `wallsThickness#n` (cm, from its outline inwards, so all of it is counted), placing it also adds, in one
+  undoable step, its floor and four joined walls, so doors and windows go in its sides; the plan shows the piece as an outline, and a click on the outline takes all it holds.
+  Optional: `wallsFloorThickness#n` (cm: its floor is this much above its level; give the same as `dropOnTopElevation#n`, so furniture and doors stand on it),
+  `wallsCeilingThickness#n` (cm: its ceiling is the floor of the level above, made when there is none, so its own level shows its inside), `wallsInset#n` (cm between the outline
+  and the walls), `wallsLayers#n` (from outside to inside, `25 50:#e3b84f 15:#b98a55 10`: shares of the thickness, the layers between the two outer ones with their colour; shown
+  where the wall is cut and along its top) and `wallsOutside#n`, `wallsInside#n`, `wallsFloor#n` (a texture id of the catalogues or `#rrggbb`).
+  Such pieces have two buttons in the tool bar, shown in a home that has one. *Join containers* makes one space of the selected one and the nearest beside it (less than 30 cm
+  apart, as high, on the same level): it is moved against the other, the walls between them go and the floors and ceilings meet; from then on they are taken together.
+  *Turn container* turns it, or those joined, a quarter with all it holds.
 - `backend.exit`: `{"url": …, "label": …}`, a button before the tool bar that leads back to the host.
 - `backend.catalogTabs`: 2 to 6 of `{"label": …, "prefix": …}`, tabs over the furniture catalogue. A piece belongs to the first tab whose `prefix` starts its id; exactly
   one tab has the prefix `null` and takes the rest. Each tab keeps its own search and category; an empty one cannot be chosen.

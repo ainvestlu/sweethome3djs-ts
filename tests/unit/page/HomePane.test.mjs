@@ -2,6 +2,7 @@
 // of a point of view are asked in the page and not by the browser's own boxes, a piece added to the catalogue is dragged at once, and a page that lacks what the pane needs says so.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { pageArray } from '../support/core.mjs';
 import { homePaneOf, homePanePage, tree } from '../support/home-pane-page.mjs';
 
 const page = homePanePage();
@@ -176,4 +177,21 @@ test('a page opened with a mouse, then used with a finger, opens the application
   assert.equal(words, tree(page.JSPopupMenu.current.getHTMLElement()).join(' '));
   page.JSPopupMenu.closeOpenedMenu();
   touch.pane.dispose();
+});
+
+test('the containers\' buttons show while the home has a container, and can be pressed once one is selected', () => {
+  const { pane, at, controller } = paneOf();
+  const home = controller.home;
+  const states = () => ['JOIN_SHELLS', 'TURN_SHELLS'].map((name) => { const button = at(`toolbar-button-${name}`); return [button.hidden, button.disabled]; });
+  assert.deepEqual(states(), [[true, true], [true, true]]);
+  const box = new page.HomePieceOfFurniture(new page.CatalogPieceOfFurniture(null, 'Box', null, null, null, null, null, null, null, null, null, 600, 240, 260, 0, 1, true, null, null,
+    false, null, null, true, true, true, true, null, null, null, { wallsThickness: '15' }, null), pageArray(page, ['wallsThickness']));
+  home.addPieceOfFurniture(box);
+  home.setSelectedItems([]);
+  assert.deepEqual(states(), [[false, true], [false, true]]);
+  home.setSelectedItems([box]);
+  assert.deepEqual(states(), [[false, true], [false, false]], 'nothing to join it with');
+  home.deletePieceOfFurniture(box);
+  assert.deepEqual(states(), [[true, true], [true, true]]);
+  pane.dispose();
 });

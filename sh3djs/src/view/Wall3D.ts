@@ -36,7 +36,13 @@ class Wall3D extends Object3DBranch {
     /** The front areas computed for the models of doors and windows, for each model, rotation and cut out shape. */
     private static readonly rotatedModelsFrontAreas: Wall3D.RotatedModelFrontArea[] = [];
 
+    /** The place of the first inner layer among the children: after the parts of the two sides and the selection shape. */
+    private static readonly FIRST_LAYER_CHILD: number = 9;
+
     private readonly wallHome: Home;
+
+    /** The shapes of the layers between the two outer ones (WallLayers), none for a wall without layers. */
+    private readonly layerShapes: Shape3D[] = [];
 
     /**
      * Creates the 3D wall matching the given home <code>wall</code>.
@@ -57,8 +63,25 @@ class Wall3D extends Object3DBranch {
         wallSelectionShape.setCapability(Shape3D.ALLOW_GEOMETRY_WRITE);
         this.addChild(wallSelectionShape);
 
+        const layers = WallLayers.of(wall);
+        for (let i = 0; layers != null && i < layers.colors.length; i++) {
+            const layerShape = this.createWallPartShape();
+            this.layerShapes.push(layerShape);
+            this.addChild(layerShape);
+        }
+
         this.updateWallGeometry(waitModelAndTextureLoadingEnd);
         this.updateWallAppearance(waitModelAndTextureLoadingEnd);
+    }
+
+    /**
+     * Returns the layers this wall is drawn with, <code>null</code> for a wall drawn in two halves: one without layers, or bent.
+     */
+    private getLayers(): WallLayers | null {
+        const wall = this.getUserData() as Wall;
+        const arcExtent = wall.getArcExtent();
+        const layers = arcExtent == null || arcExtent === 0 ? WallLayers.of(wall) : null;
+        return layers != null && layers.colors.length === this.layerShapes.length ? layers : null;
     }
 
     /**
@@ -85,12 +108,38 @@ class Wall3D extends Object3DBranch {
     private updateWallGeometry(waitDoorOrWindowModelsLoadingEnd: boolean): void {
         this.updateWallSideGeometry(Wall3D.WALL_LEFT_SIDE, waitDoorOrWindowModelsLoadingEnd);
         this.updateWallSideGeometry(Wall3D.WALL_RIGHT_SIDE, waitDoorOrWindowModelsLoadingEnd);
+        for (let i = 0; i < this.layerShapes.length; i++) {
+            this.updateLayerGeometry(i, waitDoorOrWindowModelsLoadingEnd);
+        }
         this.setPickable(this.wallHome.getEnvironment().getWallsAlpha() === 0);
 
         const wallSelectionShape = this.getChild(8) as Shape3D;
         wallSelectionShape.addGeometry(this.createWallSelectionGeometry());
         if (wallSelectionShape.getGeometries().length > 1) {
             wallSelectionShape.removeGeometry(0);
+        }
+    }
+
+    /**
+     * Sets the geometry of the inner layer <code>index</code>: what the top, the ends and the holes of the wall show of it, in one shape.
+     */
+    private updateLayerGeometry(index: number, waitDoorOrWindowModelsLoadingEnd: boolean): void {
+        const wall = this.getUserData() as Wall;
+        const level = wall.getLevel();
+        const layerShape = this.layerShapes[index];
+        const currentGeometriesCount = layerShape.getGeometries().length;
+        if (this.getLayers() != null && (level == null || level.isViewable())) {
+            const geometries: (IndexedGeometryArray3D | null)[] = [];
+            // The surroundings of a window that is not rectangular are drawn by the two sides, up to the middle of the wall
+            this.createWallGeometries(geometries, geometries, geometries, Wall3D.FIRST_LAYER_CHILD + index, null, null, waitDoorOrWindowModelsLoadingEnd, null);
+            for (const geometry of geometries) {
+                if (geometry != null) {
+                    layerShape.addGeometry(geometry);
+                }
+            }
+        }
+        for (let j = currentGeometriesCount - 1; j >= 0; j--) {
+            layerShape.removeGeometry(j);
         }
     }
 
@@ -160,7 +209,7 @@ class Wall3D extends Object3DBranch {
     private createWallGeometries(bottomGeometries: (IndexedGeometryArray3D | null)[], sideGeometries: (IndexedGeometryArray3D | null)[],
                                  topGeometries: (IndexedGeometryArray3D | null)[], wallSide: number,
                                  baseboard: Baseboard | null, texture: HomeTexture | null, waitDoorOrWindowModelsLoadingEnd: boolean,
-                                 requests: Wall3D.ModelRequests): void {
+                                 requests: Wall3D.ModelRequests | null): void {
         const wall = this.getUserData() as Wall;
         const wallShape = this.getShape(wall.getPoints());
         const wallSidePoints = this.getWallSidePoints(wallSide);
@@ -413,7 +462,7 @@ class Wall3D extends Object3DBranch {
         }
 
         // Generate geometry around non rectangular doors and windows placed in straight walls along the same axis
-        if (!roundWall && intersectingDoorOrWindows.length > 0) {
+        if (!roundWall && intersectingDoorOrWindows.length > 0 && requests != null) {
             const epsilon = Math.PI / 720; // Quarter of a degree
             // A wall that waits for its models has them at once, and keeps its own list; the others share the list of the side
             const missingModels = waitDoorOrWindowModelsLoadingEnd ? [] : requests.missing;
@@ -556,6 +605,16 @@ class Wall3D extends Object3DBranch {
     private getWallSidePoints(wallSide: number): number[][] {
         const wall = this.getUserData() as Wall;
         const wallPoints = wall.getPoints();
+        const layers = this.getLayers();
+        if (layers != null) {
+            const [start, end] = Wall3D.getLayerBounds(layers, wallSide);
+            // The points of the left side, then the ones of the right side in the opposite order
+            return wallPoints.map((point: number[], i: number): number[] => {
+                const opposite = wallPoints[wallPoints.length - i - 1];
+                const fraction = i < wallPoints.length / 2 ? start : 1 - end;
+                return [point[0] + (opposite[0] - point[0]) * fraction, point[1] + (opposite[1] - point[1]) * fraction];
+            });
+        }
 
         if (wallSide === Wall3D.WALL_LEFT_SIDE) {
             for (let i = (wallPoints.length / 2 | 0); i < wallPoints.length; i++) {
@@ -569,6 +628,16 @@ class Wall3D extends Object3DBranch {
             }
         }
         return wallPoints;
+    }
+
+    /**
+     * Returns where the layer drawn as <code>wallSide</code> (a side, or the place of an inner layer among the children) starts and ends in the thickness, from the left.
+     */
+    private static getLayerBounds(layers: WallLayers, wallSide: number): [number, number] {
+        const bounds = [0].concat(layers.bounds, 1);
+        const index = wallSide === Wall3D.WALL_LEFT_SIDE ? 0
+            : wallSide === Wall3D.WALL_RIGHT_SIDE ? bounds.length - 2 : wallSide - Wall3D.FIRST_LAYER_CHILD + 1;
+        return [bounds[index], bounds[index + 1]];
     }
 
     /**
@@ -648,18 +717,29 @@ class Wall3D extends Object3DBranch {
                 distanceSqToWallMiddle[i] *= distanceSqToWallMiddle[i];
             }
         }
+        // The faces inside the wall are not drawn: the one in its middle, or with layers the ones between a layer and the next
+        let facesInside: (index: number, nextIndex: number) => boolean = (index: number, nextIndex: number): boolean =>
+            distanceSqToWallMiddle[index] <= 0.001 && distanceSqToWallMiddle[nextIndex] <= 0.001;
+        const layers = this.getLayers();
+        if (layers != null) {
+            const thickness = wall.getThickness();
+            // How far each point is from the left side, in the thickness
+            const places = points.map((point: number[]): number =>
+                0.5 + ((point[1] - yStart) * cosWallYawAngle - (point[0] - xStart) * sinWallYawAngle) / thickness);
+            const isAt = (index: number, bound: number): boolean => Math.abs(places[index] - bound) * thickness < 0.03;
+            facesInside = (index: number, nextIndex: number): boolean =>
+                layers.bounds.some((bound: number): boolean => isAt(index, bound) && isAt(nextIndex, bound));
+        }
         let rectanglesCount = points.length;
         const usedRectangle: boolean[] = new Array(points.length);
         if (baseboard == null) {
             for (let i = 0; i < points.length - 1; i++) {
-                usedRectangle[i] = distanceSqToWallMiddle[i] > 0.001
-                    || distanceSqToWallMiddle[i + 1] > 0.001;
+                usedRectangle[i] = !facesInside(i, i + 1);
                 if (!usedRectangle[i]) {
                     rectanglesCount--;
                 }
             }
-            usedRectangle[usedRectangle.length - 1] = distanceSqToWallMiddle[0] > 0.001
-                || distanceSqToWallMiddle[points.length - 1] > 0.001;
+            usedRectangle[usedRectangle.length - 1] = !facesInside(points.length - 1, 0);
             if (!usedRectangle[usedRectangle.length - 1]) {
                 rectanglesCount--;
             }
@@ -1293,6 +1373,11 @@ class Wall3D extends Object3DBranch {
                 this.updateFilledWallSideAppearance(leftAppearance, null, waitTextureLoadingEnd, wallsTopColor, 0);
                 this.updateFilledWallSideAppearance(rightAppearance, null, waitTextureLoadingEnd, wallsTopColor, 0);
             }
+        }
+
+        const layers = WallLayers.of(wall);
+        for (let i = 0; layers != null && i < this.layerShapes.length; i++) {
+            this.updateFilledWallSideAppearance(this.layerShapes[i].getAppearance() as Appearance3D, null, waitTextureLoadingEnd, layers.colors[i], 0);
         }
 
         const selectionShapeAppearance = (this.getChild(8) as Shape3D).getAppearance() as Appearance3D;

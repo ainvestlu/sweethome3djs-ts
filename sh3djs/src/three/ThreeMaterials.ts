@@ -228,6 +228,17 @@ class ThreeMaterials {
         }
     }
 
+    /** Returns whether <code>mesh</code> would cast a shadow had {@link #setCasting} not stopped it. */
+    public isWithheld(mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): boolean {
+        const entry = this.entryOf(mesh);
+        return entry !== undefined && !entry.casting && ThreeMaterials.canCast(entry, mesh);
+    }
+
+    /** An opaque mesh casts, a cutout too; the ground (drawn with a depth bias), a glowing bulb and a line do not. */
+    private static canCast(entry: ThreeMaterials.Entry, mesh: ThreeTypes.Mesh | ThreeTypes.LineSegments): boolean {
+        return mesh instanceof Three.Mesh && !entry.shared.material.transparent && !entry.depthBias && entry.glow == null;
+    }
+
     /**
      * Sets whether <code>mesh</code> is drawn for the shadow maps only: it belongs to a level the view hides (above the selected level), which still shades the
      * levels under it, the sun not caring which level the editor shows. Its material writes no colour and no depth. A mesh the materials do not know changes nothing.

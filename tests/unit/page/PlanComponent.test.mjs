@@ -191,3 +191,18 @@ test('a background image already read is in the first drawing (defect 889)', () 
   const image = view.readBackgroundImage(home.getBackgroundImage().getImage());
   assert.equal(image.src, 'http://h/plan.png');
 });
+
+test('a piece that brings its walls (PieceWalls.ts) is drawn as an outline, that hides neither them nor what stands inside', () => {
+  const home = new page.Home();
+  const [source] = furnish(page).home.getFurniture();
+  const piece = new page.HomePieceOfFurniture(source);
+  home.addPieceOfFurniture(piece);
+  setWebGL(page, false);
+  const shown = planOf(page, { home });
+  const icons = () => drawing(shown).filter((line) => /drawImage/.test(line)).length;
+  drawing(shown);
+  page.runTimers();
+  const drawn = icons();
+  piece.setProperty('wallsThickness', '13');
+  assert.deepEqual([drawn > 0, icons()], [true, 0]);
+});

@@ -183,7 +183,7 @@ class HomeMenus {
 
     private readonly addItemActions = (builder: JSPopupMenu.Builder): void => {
         const ActionType = HomeView.ActionType;
-        this.fill(builder, [ActionType.MODIFY_COMPASS, ActionType.MODIFY_WALL, ActionType.JOIN_WALLS, ActionType.REVERSE_WALL_DIRECTION, ActionType.SPLIT_WALL,
+        this.fill(builder, [ActionType.MODIFY_COMPASS, "JOIN_SHELLS", "TURN_SHELLS", ActionType.MODIFY_WALL, ActionType.JOIN_WALLS, ActionType.REVERSE_WALL_DIRECTION, ActionType.SPLIT_WALL,
             ActionType.MODIFY_ROOM, ActionType.MODIFY_POLYLINE, ActionType.MODIFY_DIMENSION_LINE, ActionType.MODIFY_LABEL]);
     };
 

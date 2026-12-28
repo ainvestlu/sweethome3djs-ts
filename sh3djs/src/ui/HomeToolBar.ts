@@ -59,7 +59,7 @@ class HomeToolBar {
         this.addGroup([ActionType.VIEW_FROM_TOP, ActionType.VIEW_FROM_OBSERVER]);
         this.addGroup([ActionType.UNDO, ActionType.REDO]);
         this.addGroup([ActionType.DELETE_SELECTION, ActionType.CUT, ActionType.COPY, ActionType.PASTE]);
-        this.addGroup([ActionType.ADD_HOME_FURNITURE]);
+        this.addGroup([ActionType.ADD_HOME_FURNITURE, "JOIN_SHELLS", "TURN_SHELLS"]);
         this.addGroup(HomeActions.TOOLS.map((tool: HomeActions.Tool): HomeView.ActionType => tool.type));
         const magnetism = this.createPairButton(ActionType.DISABLE_MAGNETISM, ActionType.ENABLE_MAGNETISM, (): boolean => preferences.isMagnetismEnabled());
         this.magnetismListener = magnetism.update;
@@ -180,9 +180,12 @@ class HomeToolBar {
         const button = Dom.element("button", { className: action.isInGroup() ? "toolbar-button toggle" : "toolbar-button",
             id: "toolbar-button-" + action.getText(ResourceAction.RESOURCE_PREFIX), tabIndex: -1 });
         button.disabled = !action.isEnabled();
+        button.hidden = action.getValue(ResourceAction.VISIBLE) === false;
         action.addPropertyChangeListener((ev: PropertyChangeEvent): void => {
             if (ev.getPropertyName() === "enabled") {
                 button.disabled = !action.isEnabled();
+            } else if (ev.getPropertyName() === ResourceAction.VISIBLE) {
+                button.hidden = !action.isVisible();
             } else if (ev.getPropertyName() === AbstractAction.SHORT_DESCRIPTION) {
                 button.title = action.getText(AbstractAction.SHORT_DESCRIPTION);
             }

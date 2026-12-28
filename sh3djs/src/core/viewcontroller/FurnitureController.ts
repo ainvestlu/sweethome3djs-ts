@@ -1140,6 +1140,7 @@ class FurnitureController implements Controller {
         const surroundingFurniture: HomePieceOfFurniture[] = [];
         for (const homePiece of this.getFurnitureInSameGroup(piece)) {
             if (homePiece !== piece
+                && !(PieceShell.isShell(piece) && PieceShell.isShell(homePiece))
                 && ignoredFurniture.indexOf(homePiece) < 0
                 && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece)
                 && (homePiece.getDropOnTopElevation() >= 0

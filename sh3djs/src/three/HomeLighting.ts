@@ -210,7 +210,8 @@ class HomeLighting {
                     for (const id of Object.keys(this.meshes)) {
                         const mesh = this.meshes[Number(id)];
                         if (mesh instanceof Three.Mesh) {
-                            entries.push({mesh: mesh as ThreeTypes.Mesh, item: threeScene.ownerOf(mesh).item});
+                            entries.push({mesh: mesh as ThreeTypes.Mesh, item: threeScene.ownerOf(mesh).item,
+                                isWithheld: this.materials != null && this.materials.isWithheld(mesh)});
                         }
                     }
                 }
@@ -672,6 +673,8 @@ class HomeLighting {
         this.tagsDirty = false;
         this.tagger.invalidate();
         const sources: Record<string, number[][]> = {};
+        // a container seen from above with its roof hidden is seen open: neither the roof, nor the ceilings in it, nor what is on the levels above shades it
+        const open = this.aerial === true ? PieceShell.getOpenShells(this.home) : [];
         for (const id of Object.keys(this.meshes)) {
             const mesh = this.meshes[Number(id)];
             const owner = threeScene.ownerOf(mesh);
@@ -680,8 +683,8 @@ class HomeLighting {
             materials.setRoomTags(mesh, tags, this.tagger.isCovered(tags));
             // every visible ceiling casts, the aerial view's included (a closed house is dark inside from above); a level the view hides (above the selected one)
             // still casts, for the shadow maps only: the sun does not care which level the editor shows
-            materials.setCasting(mesh, true);
             const hidden = HomeLighting.isHiddenLevel(owner.item);
+            materials.setCasting(mesh, !HomeLighting.isLifted(owner.item, hidden, open));
             materials.setShadowOnly(mesh, hidden);
             threeScene.setShadowOnly(mesh, hidden);
             // and on a layer only the sun's shadow camera sees, so that the main pass does not even walk them
@@ -707,6 +710,18 @@ class HomeLighting {
             materials.setGlow(mesh, glow);
         }
         return true;
+    }
+
+    /** Returns whether <code>item</code> shades nothing because of the containers seen <code>open</code>: it is on a hidden level at their top or higher, or a room in one. */
+    private static isLifted(item: object | null, hidden: boolean, open: HomePieceOfFurniture[]): boolean {
+        return open.some((shell: HomePieceOfFurniture): boolean => {
+            if (hidden && (item instanceof Wall || item instanceof Room || item instanceof HomePieceOfFurniture)) {
+                const level = item.getLevel();
+                return level != null && level.getElevation() >= shell.getGroundElevation() + shell.getHeight() - 1;
+            }
+            return item instanceof Room && item.getLevel() === shell.getLevel()
+                && item.getPoints().every((point: number[]): boolean => PieceShell.isInside(shell, point[0], point[1], -1));
+        });
     }
 
     /** Returns whether <code>item</code> is a wall, a room or a piece of furniture of a level that is viewable but hidden from the view. */

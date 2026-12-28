@@ -189,7 +189,7 @@ class ShadowLines {
         const glass: Record<string, ThreeTypes.Mesh[]> = {};
         for (const entry of this.host.entries()) {
             entry.mesh.updateWorldMatrix(true, false);
-            if (entry.mesh.castShadow && ShadowLines.shown(entry.mesh)) {
+            if ((entry.mesh.castShadow || entry.isWithheld === true) && ShadowLines.shown(entry.mesh)) {
                 casters.push({entry: entry, box: ShadowLines.boxOf(entry.mesh)});
             } else if (entry.item instanceof HomeDoorOrWindow && ShadowLines.isGlass(entry.mesh)) {
                 const id = entry.item.getId();
@@ -590,6 +590,8 @@ namespace ShadowLines {
     export interface Entry {
         mesh: ThreeTypes.Mesh;
         item: object | null;
+        /** Set for a mesh that shades in truth, and only not in the view (<code>ThreeMaterials.isWithheld</code>): the hours of sun of a window count it. */
+        isWithheld?: boolean;
     }
 
     export interface Caster {

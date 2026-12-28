@@ -2654,7 +2654,8 @@ class PlanComponent implements PlanView {
                                 viewedFromTop = PlanComponent.isWebGLAvailable();
                             }
                         }
-                        if (paintIcon && viewedFromTop) {
+                        const paintPiece = paintIcon && !PieceShell.isShell(piece);
+                        if (paintPiece && viewedFromTop) {
                             if (piece instanceof HomeDoorOrWindow) {
                                 g2D.setPaint(backgroundColor);
                                 g2D.fill(pieceShape2D);
@@ -2671,7 +2672,7 @@ class PlanComponent implements PlanView {
                                 g2D.draw(pieceShape);
                             }
                         } else {
-                            if (paintIcon) {
+                            if (paintPiece) {
                                 this.paintPieceOfFurnitureIcon(g2D, piece, null, pieceShape2D, planScale,
                                         backgroundColor);
                             }

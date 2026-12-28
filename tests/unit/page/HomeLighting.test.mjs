@@ -1532,6 +1532,64 @@ test('floor-shadow fix: a room of a level the view hides is drawn for the shadow
   }
 });
 
+test('a container seen from above with its roof hidden is not shaded by it, nor by its own ceiling or a level above; the visitor inside is, and so is all once the roof is shown', () => {
+  const kit = roomKit();
+  const { Level, HomePieceOfFurniture, CatalogPieceOfFurniture, PieceShell } = page;
+  try {
+    const [ground, above] = [new Level('0', 0, 12, 250), new Level('1', 260, 12, 250)];
+    kit.home.addLevel(ground);
+    kit.home.addLevel(above);
+    const properties = { wallsThickness: '15', wallsCeilingThickness: '12' };
+    const container = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Box', null, null, null, null, null, null, null, null, null, 2000, 2000, 260, 0, 1, true, null, null,
+      false, null, null, true, true, true, true, null, null, null, properties, null), pageArray(page, Object.keys(properties)));
+    kit.roomA.setLevel(ground);
+    kit.home.setSelectedLevel(ground);
+    const shades = () => { kit.render(); const ceilings = kit.meshesOf(Room3D.CEILING_PART); return ceilings.length > 0 && ceilings.every((m) => m.castShadow); };
+    above.setVisible(false);
+    assert.equal(shades(), true, 'an ordinary house');
+    kit.home.addPieceOfFurniture(container);
+    container.setX(200);
+    container.setY(200);
+    // drawn, as the view draws every piece that is added: the scene has changed
+    const box = new Object3DBranch(container);
+    box.addChild(shapeAround([200, 130, 200]));
+    kit.threeScene.setRoot(branch(kit.floor, kit.room3D, box));
+    assert.equal(shades(), false, 'a container');
+    kit.home.setCamera(kit.observer);
+    assert.equal(shades(), true, 'the visitor inside');
+    kit.home.setCamera(kit.home.getTopCamera());
+    assert.equal(shades(), false, 'from above again');
+    above.setVisible(true);
+    assert.equal(shades(), true, 'the roof is shown');
+    // The roof itself, and what stands on the levels above it
+    kit.roomA.setLevel(above);
+    kit.roomA.setProperty(PieceShell.CEILING_PROPERTY, 'true');
+    assert.equal(shades(), true);
+    above.setVisible(false);
+    assert.equal(shades(), false, 'the hidden roof');
+    // What stands on the hidden roof shades nothing either
+    const chest = new HomePieceOfFurniture(new CatalogPieceOfFurniture(null, 'Chest', null, null, null, null, null, null, null, null, null, 50, 50, 50, 0, 1, true, null, null,
+      false, null, null, true, true, true, true, null, null, null, null, null));
+    kit.home.addPieceOfFurniture(chest);
+    chest.setLevel(above);
+    const node = new Object3DBranch(chest);
+    node.addChild(shapeAround([200, 290, 200]));
+    kit.threeScene.setRoot(branch(kit.floor, kit.room3D, box, node));
+    const chestCasts = () => { kit.render(); return objects(kit.threeScene.scene, (o) => o.isMesh && kit.threeScene.getNode(o) === node.getChild(0)).map((m) => m.castShadow); };
+    assert.deepEqual(chestCasts(), [false]);
+    above.setVisible(true);
+    assert.deepEqual(chestCasts(), [true]);
+    // Below the roof only: a hidden level under it still shades
+    above.setVisible(true);
+    ground.setVisible(false);
+    kit.roomA.setLevel(ground);
+    assert.equal(shades(), true, 'no roof hidden');
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
 test('sun accuracy review: a room with a visible ceiling and no wall (a pergola, a carport) keeps its ceiling inside the sun\'s fit: the fit reaches the home\'s wall height; with the ceiling hidden it stays on the floor', () => {
   for (const [ceiling, y] of [[true, 125], [false, 0]]) {
     const kit = setup({ settings: MEDIUM });

@@ -6,9 +6,9 @@ import { barItem, buildSelectionHome, catalog, furnitureList, MENUS, openBarMenu
 
 const SELECTIONS: readonly Selection[] = ['nothing', 'wall', 'room', 'piece'];
 
-/** The toolbar's buttons, by the name of their action (the page gives each button the id `toolbar-button-<ACTION>`). */
+/** The toolbar's buttons that show (those of the containers do not in a home without one), by the name of their action (the page gives each button the id `toolbar-button-<ACTION>`). */
 async function toolbarActions(page: Page): Promise<string[]> {
-  return page.locator('#home-pane-toolbar button').evaluateAll((buttons) => buttons.map((button) => button.id.replace(/^toolbar-button-/, '')));
+  return page.locator('#home-pane-toolbar button:not([hidden])').evaluateAll((buttons) => buttons.map((button) => button.id.replace(/^toolbar-button-/, '')));
 }
 
 /** The labels of the entries of the right-click menu opened on `target`, a sub menu's entries as `<sub menu> > <entry>`; the menu is closed again. */

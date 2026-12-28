@@ -152,6 +152,9 @@ class Room3D extends Object3DBranch {
                 && roomLevel != null
                 && roomElevation !== firstLevelElevation;
 
+            // The floor of a container is as thick as its insulation (PieceShell.ts, no Java original)
+            const floorThickness = Number(room.getProperty(PieceShell.FLOOR_PROPERTY)) || 0;
+
             const roomsAtSameElevation: Room[] = [];
             const ceilingsAtSameFloorBottomElevation: Room[] = [];
             const rooms = this.roomHome.getRooms();
@@ -256,7 +259,7 @@ class Room3D extends Object3DBranch {
                     const roomPartPointElevations: number[] = new Array(roomPartPoints.length);
                     for (let j = 0; j < roomPartPoints.length; j++) {
                         roomPartPointElevations[j] = roomPart === Room3D.FLOOR_PART
-                            ? roomElevation
+                            ? roomElevation + floorThickness
                             : this.getRoomHeightAt(roomPartPoints[j][0], roomPartPoints[j][1]);
                         if (roomAtSameElevation && j > 0) {
                             roomAtSameElevation = roomPartPointElevations[j] === roomPartPointElevations[j - 1];

@@ -85,6 +85,8 @@
     "src/ui/HomeSplitter.ts",
     "src/ui/HomeLayout.ts",
     "src/ui/View3DDropLocation.ts",
+    "src/ui/PieceWalls.ts",
+    "src/ui/ShellJoining.ts",
     "src/ui/CatalogDragAndDrop.ts",
     "src/ui/HomeLevelSelector.ts",
     "src/ui/HomeDialogs.ts",

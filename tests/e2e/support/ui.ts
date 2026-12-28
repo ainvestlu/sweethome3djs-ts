@@ -76,13 +76,13 @@ export function toolbarButton(page: Page, tooltip: string): Locator {
   return page.locator('#home-pane-toolbar').getByTitle(tooltip, { exact: true });
 }
 
-/** The toolbar's tooltips in order, '|' between two groups of buttons. */
+/** The tooltips of the toolbar's shown buttons in order, '|' between two groups of buttons. */
 export function toolbarTooltips(page: Page): Promise<readonly (string | '|')[]> {
   return page.locator('#home-pane-toolbar').evaluate((toolbar) => {
     const result: string[] = [];
     for (const group of Array.from(toolbar.children)) {
       if (result.length > 0) result.push('|');
-      for (const button of Array.from(group.children)) result.push(button.getAttribute('title') ?? '');
+      for (const button of Array.from(group.querySelectorAll('button:not([hidden])'))) result.push(button.getAttribute('title') ?? '');
     }
     return result;
   });

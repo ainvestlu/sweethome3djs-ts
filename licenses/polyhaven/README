@@ -12,9 +12,9 @@ sh3djs/resources/NaturalTexturesCatalog.json) are resized copies of Poly Haven t
 
 The original file names and sizes are listed in sh3djs/resources/textures/natural/SOURCES.json.
 
-The realistic materials in sh3djs/resources/textures/materials/ (floors, walls and façades, sheet metal, wood, fabric and
-leather of sh3djs/resources/MaterialTexturesCatalog.json) are resized copies of 44 Poly Haven textures, some repainted or
-with a lowered relief: sh3djs/resources/textures/materials/SOURCES.json names each source, file and change.
+The realistic materials in sh3djs/resources/textures/materials/ (floors, walls and façades, sheet metal, wood, worktops,
+fabric and leather of sh3djs/resources/MaterialTexturesCatalog.json) are resized copies of 54 Poly Haven textures, some
+repainted or with a lowered relief, and of 29 of ambientCG (licenses/ambientcg/README): sh3djs/resources/textures/materials/SOURCES.json names each source, file and change.
 
 The models in assets/polyhaven/ (521 pieces: models/<id>.zip, icons/<id>.png and PolyHavenCatalog.json, each model at
 https://polyhaven.com/a/<id>) are Poly Haven models converted to OBJ; the trees, shrubs and plants named in

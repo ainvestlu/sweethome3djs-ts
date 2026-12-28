@@ -812,6 +812,12 @@ test('lines of windows are computed against a level that is hidden too (hidden l
   level.setViewable(false);
   lines.compute();
   near(lines.getResults()[0].seasons[1].share, 0.2, 0.006, 'the roof of a hidden level still casts');
+  // the roof of a container seen open from above shades nothing in the view: the hours of sun of the windows count it all the same
+  roof.castShadow = false;
+  entries[entries.length - 1].isWithheld = true;
+  lines.invalidate();
+  lines.compute();
+  near(lines.getResults()[0].seasons[1].share, 0.2, 0.006, 'a withheld roof counts');
   // north turned by 90 degrees: the window whose back looked to the compass south now looks east: the sun is due south, gamma 90, no direct sun
   home.getCompass().setNorthDirection(Math.PI / 2);
   lines.invalidate();

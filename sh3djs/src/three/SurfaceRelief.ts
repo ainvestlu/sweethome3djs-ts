@@ -15,9 +15,13 @@
 class SurfaceRelief {
     /** What is known of each id asked for: its two images as they come, its maps once both are there. */
     private readonly records = new Map<string, SurfaceRelief.Loading>();
+    private readonly catalog: TexturesCatalog | null;
+    private readonly loaded: (id: string) => void;
 
     /** Makes the relief of a view; <code>loaded</code> is told the id of a texture once its two maps are there. */
-    public constructor(private readonly catalog: TexturesCatalog | null, private readonly loaded: (id: string) => void) {
+    public constructor(catalog: TexturesCatalog | null, loaded: (id: string) => void) {
+        this.catalog = catalog;
+        this.loaded = loaded;
     }
 
     /**
@@ -53,11 +57,11 @@ class SurfaceRelief {
     }
 
     /**
-     * Returns the URLs of the maps of the texture <code>id</code> of <code>catalog</code>, <code>null</code> when it is not a Poly Haven texture of the catalogue whose
+     * Returns the URLs of the maps of the texture <code>id</code> of <code>catalog</code>, <code>null</code> when it is not a Poly Haven or ambientCG texture of the catalogue whose
      * image is a file: <code>oak.jpg</code> has <code>oak-normal.jpg</code> and <code>oak-roughness.jpg</code>.
      */
     public static urlsOf(id: string, catalog: TexturesCatalog | null): SurfaceRelief.Urls | null {
-        const parts = catalog != null && id.indexOf(SurfaceRelief.LIBRARY) === 0 ? /^(.*)(\.[^./]+)$/.exec(SurfaceRelief.imageUrlOf(id, catalog)) : null;
+        const parts = catalog != null && SurfaceRelief.LIBRARIES.test(id) ? /^(.*)(\.[^./]+)$/.exec(SurfaceRelief.imageUrlOf(id, catalog)) : null;
         return parts != null ? {normal: parts[1] + "-normal" + parts[2], roughness: parts[1] + "-roughness" + parts[2]} : null;
     }
 
@@ -77,7 +81,7 @@ class SurfaceRelief {
 
 namespace SurfaceRelief {
     /** What the catalogue ids of the textures that have maps begin with. */
-    export const LIBRARY = "polyhaven#";
+    export const LIBRARIES = /^(polyhaven|ambientcg)#/;
 
     /**
      * Loads the image at <code>url</code> and tells <code>done</code> with it, or with <code>null</code> when it cannot be loaded: through the page's texture manager

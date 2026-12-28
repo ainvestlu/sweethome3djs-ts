@@ -56,6 +56,10 @@ const askedOnce = without((line, index, given) => line.startsWith('pick ') && li
 /** An element made by Dom has its type and its source as attributes, one the base made as properties. */
 const plain = (line) => line.replace(/ type="?button"?/g, '').replace(/ src="([^"]*)"/g, ' src=$1');
 
+/** What the pane has besides the base's: the actions of the containers (PlanComponent.test.mjs and ShellJoining.test.mjs), a line of their own each and a word in the lists of all of them. */
+const ADDED = /^\s*(-- |button .*toolbar-button-)?(JOIN|TURN)_SHELLS\b/;
+const withoutAdded = (given) => given.filter((line) => !ADDED.test(line)).map((line) => line.replace(/ (JOIN|TURN)_SHELLS[+-]/g, ''));
+
 /** Whether two lines are the same but for the last digits of the float a number was kept in. */
 function same(line, expected) {
   if (line === expected) return true;
@@ -71,7 +75,7 @@ test('the fixture holds every scene', () => {
 for (const scene of SCENES) {
   test(`as at the base: ${scene.name}`, () => {
     const expected = (CORRECTED[scene.name] ?? ((given) => given))(askedOnce(base.get(scene.name))).map(plain);
-    const drawn = sceneLines(page, scene).flatMap((line) => line.split('\n')).map(plain);
+    const drawn = withoutAdded(sceneLines(page, scene).flatMap((line) => line.split('\n'))).map(plain);
     const at = Array.from({ length: Math.max(drawn.length, expected.length) }).findIndex((_, index) => !same(drawn[index], expected[index]));
     assert.equal(at, -1, `line ${at}: ${drawn[at]} where the base has ${expected[at]}`);
   });
