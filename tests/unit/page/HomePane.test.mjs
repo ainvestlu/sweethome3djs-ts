@@ -195,3 +195,30 @@ test('the containers\' buttons show while the home has a container, and can be p
   assert.deepEqual(states(), [[true, true], [true, true]]);
   pane.dispose();
 });
+
+test('Ctrl+S saves the home, from a text field too, once however long it is held; the browser never saves the page, not even when there is nothing to save or a dialog is open', () => {
+  const { pane, controller, at, fire, dialog } = paneOf();
+  const saved = [];
+  controller.save = () => saved.push('saved');
+  const save = pane.getAction('SAVE');
+  assert.equal(save.getValue(page.AbstractAction.ACCELERATOR_KEY), 'control S');
+  const press = (init = {}) => fire(page, 'keydown', { keyCode: 83, ctrlKey: true, target: at('home-plan'), ...init }, 'Keyboard');
+  save.setEnabled(true);
+  const event = press();
+  assert.deepEqual([saved.length, event.defaultPrevented, event.stopped], [1, true, true]);
+  press({ target: page.document.createElement('input') });
+  assert.equal(saved.length, 2);
+  assert.equal(press({ repeat: true }).defaultPrevented, true);
+  assert.equal(press({ ctrlKey: false }).defaultPrevented, false);
+  save.setEnabled(false);
+  assert.equal(press().defaultPrevented, true);
+  save.setEnabled(true);
+  pane.showMessage('Wait');
+  assert.ok(dialog() !== null);
+  assert.equal(press().defaultPrevented, true);
+  assert.equal(saved.length, 2);
+  dialog().close();
+  pane.dispose();
+  assert.equal(press().defaultPrevented, false);
+  assert.equal(saved.length, 2);
+});

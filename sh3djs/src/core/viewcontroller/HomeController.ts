@@ -95,7 +95,7 @@ class HomeController implements Controller {
         this.home = home;
         this.viewFactory = viewFactory;
         this.contentManager = contentManager;
-        this.undoSupport = new HomeController.SignificantEditSupport();
+        this.undoSupport = new HomeController.SignificantEditSupport(home, this.preferences);
         this.undoManager = new UndoManager();
         this.undoSupport.addUndoableEditListener(this.undoManager);
         this.notUndoableModifications = home.isModified();
@@ -1794,14 +1794,23 @@ class HomeController implements Controller {
 }
 namespace HomeController {
     /**
-     * An undoable edit support that ignores the compound edits that are not significant.
+     * An undoable edit support that ignores the compound edits that are not significant. Not in Java: with each edit it puts the buildings on their stands (ShellStands.ts).
      */
     export class SignificantEditSupport extends UndoableEditSupport {
         public static readonly __class: string = "com.eteks.sweethome3d.viewcontroller.HomeController.SignificantEditSupport";
 
+        private readonly home: Home;
+        private readonly preferences: UserPreferences;
+
+        public constructor(home: Home, preferences: UserPreferences) {
+            super();
+            this.home = home;
+            this.preferences = preferences;
+        }
+
         _postEdit(edit: UndoableEdit): void {
             if (!(edit instanceof CompoundEdit) || edit.isSignificant()) {
-                super._postEdit(edit);
+                super._postEdit(ShellStands.settle(this.home, this.preferences.getFurnitureCatalog(), edit));
             }
         }
     }

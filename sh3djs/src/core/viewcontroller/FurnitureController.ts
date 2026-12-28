@@ -1141,6 +1141,7 @@ class FurnitureController implements Controller {
         for (const homePiece of this.getFurnitureInSameGroup(piece)) {
             if (homePiece !== piece
                 && !(PieceShell.isShell(piece) && PieceShell.isShell(homePiece))
+                && !ShellStands.isStand(homePiece)
                 && ignoredFurniture.indexOf(homePiece) < 0
                 && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece)
                 && (homePiece.getDropOnTopElevation() >= 0

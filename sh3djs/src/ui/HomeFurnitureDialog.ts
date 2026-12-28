@@ -110,7 +110,8 @@ class HomeFurnitureDialog extends JSDialog implements DialogView {
         const anywhere = { minimum: -unit.getMaximumLength(), maximum: unit.getMaximumLength() };
         this.length("x", "X", anywhere, { property: "X", get: (): number | null => controller.getX(), set: (x): void => controller.setX(x) });
         this.length("y", "Y", anywhere, { property: "Y", get: (): number | null => controller.getY(), set: (y): void => controller.setY(y) });
-        this.length("elevation", "ELEVATION", { minimum: 0, maximum: unit.getMaximumElevation() },
+        // What is on the ground beside a building on its stands is lower than their level (ShellStands.ts)
+        this.length("elevation", "ELEVATION", { minimum: Math.min(0, controller.getElevation() || 0), maximum: unit.getMaximumElevation() },
             { property: "ELEVATION", get: (): number | null => controller.getElevation(), set: (elevation): void => controller.setElevation(elevation) });
         const mirrored = this.form.checkBox("mirrored-model-checkbox",
             { property: "MODEL_MIRRORED", get: (): boolean | null => controller.getModelMirrored(), set: (chosen): void => controller.setModelMirrored(chosen) });

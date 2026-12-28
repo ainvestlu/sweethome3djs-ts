@@ -106,6 +106,9 @@ stops the page, naming it). All of these are optional:
   Such pieces have two buttons in the tool bar, shown in a home that has one. *Join containers* makes one space of the selected one and the nearest beside it (less than 30 cm
   apart, as high, on the same level): it is moved against the other, the walls between them go and the floors and ceilings meet; from then on they are taken together.
   *Turn container* turns it, or those joined, a quarter with all it holds.
+  A piece with `standHeight#n` (cm: how high above the ground is what rests on it) is a stand: feet, wheels, a trailer. The containers of a level with a stand under one of them go up
+  to the highest of these, with all they hold and the levels above, in the same undoable step, whichever was placed first; without a stand they come down. The stands and what is
+  outside stay on the ground, but walls and floors drawn outside on that level go up with it. The height is the catalogue's at each change, in proportion for a stand that was resized.
 - `backend.exit`: `{"url": …, "label": …}`, a button before the tool bar that leads back to the host.
 - `backend.catalogTabs`: 2 to 6 of `{"label": …, "prefix": …}`, tabs over the furniture catalogue. A piece belongs to the first tab whose `prefix` starts its id; exactly
   one tab has the prefix `null` and takes the rest. Each tab keeps its own search and category; an empty one cannot be chosen.

@@ -33,6 +33,8 @@ namespace PieceShell {
     export const CEILING_PROPERTY: string = "sweethome3djs-ts.ceiling";
     /** On the room that is the floor of a shell: how far above its level it is, in centimetres. */
     export const FLOOR_PROPERTY: string = "sweethome3djs-ts.floorThickness";
+    /** On a level: how far what its buildings stand on lifts it ({@link ShellStands}), in centimetres. */
+    export const LIFT_PROPERTY: string = "sweethome3djs-ts.lift";
     /** Two levels closer than this, in centimetres, are the same. */
     const SAME_ELEVATION: number = 0.5;
 
@@ -61,14 +63,38 @@ namespace PieceShell {
         return Math.abs(dx * cos + dy * sin) < piece.getWidth() / 2 - margin && Math.abs(dy * cos - dx * sin) < piece.getDepth() / 2 - margin;
     }
 
-    /** How far above <code>level</code> what stands at a point stands, in centimetres: on the floor of the shell that is there, or on the level. */
+    /** How far above <code>level</code> what stands at a point stands, in centimetres: on the floor of the shell that is there, on the level, or on the ground under a level that is lifted. */
     export function getGroundAt(home: Home, level: Level | null, x: number, y: number): number {
         for (const piece of home.getFurniture()) {
             if (isShell(piece) && piece.isAtLevel(level) && isInside(piece, x, y, 0)) {
                 return Math.fround(numberOf(piece, "wallsFloorThickness"));
             }
         }
-        return 0;
+        const lift = getLift(level);
+        return lift === 0 || isOnRoom(home, level, x, y) ? 0 : Math.fround(-lift);
+    }
+
+    export function getLift(level: Level | null): number {
+        const lift = level != null ? Number(level.getProperty(LIFT_PROPERTY)) : 0;
+        return lift > 0 ? lift : 0;
+    }
+
+    /** What a piece at <code>level</code> stands on, as {@link getGroundAt}; a door outside is in a wall, which stands on the level. */
+    export function getGroundUnder(home: Home, level: Level | null, piece: HomePieceOfFurniture): number {
+        const ground = getGroundAt(home, level, piece.getX(), piece.getY());
+        return piece.isDoorOrWindow() ? Math.max(0, ground) : ground;
+    }
+
+    /** Whether the elevation of a piece, no building itself, is one of what stands on the ground: none, that of a lifted level's ground, or that of the floor of a shell of the level. */
+    export function isOnGround(home: Home, level: Level | null, piece: HomePieceOfFurniture): boolean {
+        const elevation = piece.getElevation();
+        return !isShell(piece) && (elevation === 0 || elevation === Math.fround(-getLift(level))
+            || home.getFurniture().some((shell: HomePieceOfFurniture): boolean =>
+                isShell(shell) && shell.isAtLevel(level) && elevation === Math.fround(numberOf(shell, "wallsFloorThickness"))));
+    }
+
+    export function isOnRoom(home: Home, level: Level | null, x: number, y: number): boolean {
+        return home.getRooms().some((room: Room): boolean => room.getLevel() === level && room.containsPoint(x, y, 0));
     }
 
     /** The level whose floor is the top of <code>shell</code>, or null when the home has none there. */

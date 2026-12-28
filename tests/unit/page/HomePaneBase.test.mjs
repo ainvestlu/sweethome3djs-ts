@@ -68,6 +68,12 @@ const inAdded = (line, index, given) => {
 };
 const withoutAdded = (given) => given.filter((line, index) => !ADDED.test(line) && !inAdded(line, index, given) && !inClick(line, index, given)).map((line) => line.replace(/ ((JOIN|TURN)_SHELLS|EXPORT_TO_DXF)[+-]/g, ''));
 
+/** The key of Save, which the base left to the browser (HomePane.test.mjs). */
+const withoutSaveKey = (line) => (/^SAVE: /.test(line) ? line.replace(' AcceleratorKey=control S |', '') : line.replace(/ aria-keyshortcuts="Control\+S"/, ''));
+
+/** The shortcut shown in its item of the menu, and its text. */
+const inSaveKey = (line, index, all) => [0, 1].some((back) => /class="shortcut"/.test(all[index - back]) && all.slice(0, index).findLast((one) => /^\s*li /.test(one)).includes('data-action="SAVE"'));
+
 /** Whether two lines are the same but for the last digits of the float a number was kept in. */
 function same(line, expected) {
   if (line === expected) return true;
@@ -83,7 +89,7 @@ test('the fixture holds every scene', () => {
 for (const scene of SCENES) {
   test(`as at the base: ${scene.name}`, () => {
     const expected = (CORRECTED[scene.name] ?? ((given) => given))(askedOnce(base.get(scene.name))).map(plain);
-    const drawn = withoutAdded(sceneLines(page, scene).flatMap((line) => line.split('\n'))).map(plain);
+    const drawn = withoutAdded(sceneLines(page, scene).flatMap((line) => line.split('\n'))).map(plain).filter((line, index, all) => !inSaveKey(line, index, all)).map(withoutSaveKey);
     const at = Array.from({ length: Math.max(drawn.length, expected.length) }).findIndex((_, index) => !same(drawn[index], expected[index]));
     assert.equal(at, -1, `line ${at}: ${drawn[at]} where the base has ${expected[at]}`);
   });

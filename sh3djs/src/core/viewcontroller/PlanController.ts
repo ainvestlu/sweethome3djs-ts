@@ -2260,6 +2260,10 @@ class PlanController extends FurnitureController implements Controller {
     adjustMagnetizedPieceOfFurniture(piece: HomePieceOfFurniture, x: number, y: number): void {
         x = Math.fround(x);
         y = Math.fround(y);
+        // What stands on the ground, whatever its height under the level or in a container, is put where it is from none (no Java original: PieceShell.ts)
+        if (PieceShell.isOnGround(this.planHome, this.planHome.getSelectedLevel(), piece)) {
+            piece.setElevation(0);
+        }
         const pieceElevationAdjusted = this.adjustPieceOfFurnitureElevation(piece, false, 3.4028235E38) != null;
         const magnetWall = this.adjustPieceOfFurnitureOnWallAt(piece, x, y, true);
         let referencePiece: HomePieceOfFurniture | null = null;
@@ -2268,6 +2272,9 @@ class PlanController extends FurnitureController implements Controller {
         }
         if (referencePiece == null) {
             this.adjustPieceOfFurnitureInShelfBox(piece, magnetWall == null);
+        }
+        if (piece.getElevation() === 0 && !PieceShell.isShell(piece)) {
+            piece.setElevation(PieceShell.getGroundUnder(this.planHome, this.planHome.getSelectedLevel(), piece));
         }
     }
 
@@ -2282,7 +2289,6 @@ class PlanController extends FurnitureController implements Controller {
         y = Math.fround(y);
         const margin = Math.fround(PlanController.PIXEL_MARGIN / this.getScale());
         const selectedLevel = this.planHome.getSelectedLevel();
-        const groundBefore = PieceShell.getGroundAt(this.planHome, selectedLevel, piece.getX(), piece.getY());
         const piecePoints: number[][] = piece.getPoints();
         const includeBaseboards = !piece.isDoorOrWindow() && piece.getElevation() === 0;
         const wallsArea = this.getWallsArea(includeBaseboards);
@@ -2465,8 +2471,8 @@ class PlanController extends FurnitureController implements Controller {
                 piece.setBoundToWall(referenceWallArcExtent == null || referenceWallArcExtent === 0);
             }
             // On the other side of the wall of a container the ground is higher or lower: its floor, or the level
-            if (!PieceShell.isShell(piece) && (piece.getElevation() === 0 || piece.getElevation() === groundBefore)) {
-                piece.setElevation(PieceShell.getGroundAt(this.planHome, selectedLevel, xPiece, yPiece));
+            if (PieceShell.isOnGround(this.planHome, selectedLevel, piece)) {
+                piece.setElevation(PieceShell.getGroundUnder(this.planHome, selectedLevel, piece));
             }
             return referenceWall;
         }
@@ -2747,7 +2753,7 @@ class PlanController extends FurnitureController implements Controller {
         let referencePiecePoints: number[][] | null = null;
         for (const homePiece of this.planHome.getFurniture()) {
             const homePieceElevation = homePiece.getGroundElevation();
-            if (homePiece !== piece && !(piece.isDoorOrWindow() && PieceShell.isShell(homePiece)) && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())) {
+            if (homePiece !== piece && !(piece.isDoorOrWindow() && PieceShell.isShell(homePiece)) && !(ShellStands.isStand(piece) && PieceShell.isShell(homePiece)) && !(PieceShell.isShell(piece) && ShellStands.isStand(homePiece)) && this.isPieceOfFurnitureVisibleAtSelectedLevel(homePiece) && pieceElevation < Math.fround(homePieceElevation + homePiece.getHeightInPlan()) && Math.fround(pieceElevation + piece.getHeightInPlan()) > homePieceElevation && (!doorOrWindowBoundToWall || homePiece.isDoorOrWindow())) {
                 const points: number[][] = homePiece.getPoints();
                 let marginArea: Area | undefined;
                 if (doorOrWindowBoundToWall && homePiece.isDoorOrWindow()) {

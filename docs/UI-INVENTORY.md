@@ -175,7 +175,7 @@ Tests: "menus File, Edit and Furniture". The tests open each menu with each of t
 | 2 | 2 | Open... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 3 | 3 | Open from computer... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 4 | — | separator | — | — | — | — | "menus File, Edit and Furniture" |
-| 5 | 4 | Save | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
+| 5 | 4 | Save, shortcut Ctrl+S (in a text field too; the browser never saves the page) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 6 | 5 | Save as... | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 7 | 6 | Save to computer | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |
 | 8 | 6 | Export to AutoCAD (DXF) | enabled | enabled | enabled | enabled | "menus File, Edit and Furniture" |

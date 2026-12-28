@@ -628,16 +628,16 @@
   },
   "sh3djs/src/PieceShell.ts": {
     "lines": {
-      "covered": 108,
-      "total": 108
+      "covered": 134,
+      "total": 134
     },
     "branches": {
-      "covered": 40,
-      "total": 40
+      "covered": 61,
+      "total": 61
     },
     "functions": {
-      "covered": 9,
-      "total": 9
+      "covered": 13,
+      "total": 13
     },
     "setAside": {
       "branches": {
@@ -783,6 +783,39 @@
     },
     "emitted": {
       "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/ShellStands.ts": {
+    "lines": {
+      "covered": 211,
+      "total": 211
+    },
+    "branches": {
+      "covered": 67,
+      "total": 68
+    },
+    "functions": {
+      "covered": 19,
+      "total": 19
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 1,
       "namespaceMerge": 0
     },
     "leftovers": {
@@ -7030,12 +7063,12 @@
   },
   "sh3djs/src/core/viewcontroller/FurnitureController.ts": {
     "lines": {
-      "covered": 1842,
-      "total": 1842
+      "covered": 1843,
+      "total": 1843
     },
     "branches": {
-      "covered": 386,
-      "total": 403
+      "covered": 387,
+      "total": 404
     },
     "functions": {
       "covered": 115,
@@ -7162,8 +7195,8 @@
   },
   "sh3djs/src/core/viewcontroller/HomeController.ts": {
     "lines": {
-      "covered": 2078,
-      "total": 2078
+      "covered": 2087,
+      "total": 2087
     },
     "branches": {
       "covered": 541,
@@ -7690,12 +7723,12 @@
   },
   "sh3djs/src/core/viewcontroller/PlanController.ts": {
     "lines": {
-      "covered": 14960,
-      "total": 14960
+      "covered": 14966,
+      "total": 14966
     },
     "branches": {
-      "covered": 3495,
-      "total": 3561
+      "covered": 3501,
+      "total": 3567
     },
     "functions": {
       "covered": 1037,
@@ -8911,12 +8944,12 @@
   },
   "sh3djs/src/three/HomeLighting.ts": {
     "lines": {
-      "covered": 1123,
-      "total": 1123
+      "covered": 1140,
+      "total": 1140
     },
     "branches": {
-      "covered": 291,
-      "total": 292
+      "covered": 299,
+      "total": 300
     },
     "functions": {
       "covered": 72,
@@ -8977,16 +9010,16 @@
   },
   "sh3djs/src/three/LampBudget.ts": {
     "lines": {
-      "covered": 137,
-      "total": 137
+      "covered": 166,
+      "total": 166
     },
     "branches": {
-      "covered": 35,
-      "total": 35
+      "covered": 42,
+      "total": 42
     },
     "functions": {
-      "covered": 4,
-      "total": 4
+      "covered": 6,
+      "total": 6
     },
     "setAside": {
       "branches": {
@@ -10660,8 +10693,8 @@
   },
   "sh3djs/src/ui/HomeFurnitureDialog.ts": {
     "lines": {
-      "covered": 267,
-      "total": 267
+      "covered": 268,
+      "total": 268
     },
     "branches": {
       "covered": 112,
@@ -10858,16 +10891,16 @@
   },
   "sh3djs/src/ui/HomePane.ts": {
     "lines": {
-      "covered": 350,
-      "total": 350
+      "covered": 365,
+      "total": 365
     },
     "branches": {
-      "covered": 100,
-      "total": 100
+      "covered": 107,
+      "total": 107
     },
     "functions": {
-      "covered": 53,
-      "total": 53
+      "covered": 54,
+      "total": 54
     },
     "setAside": {
       "branches": {

@@ -23,6 +23,7 @@
   "sh3djs/src/ResourceBundleTools.ts",
   "sh3djs/src/ShapeTools.ts",
   "sh3djs/src/ShellJoint.ts",
+  "sh3djs/src/ShellStands.ts",
   "sh3djs/src/UserPreferences.ts",
   "sh3djs/src/WallLayers.ts",
   "sh3djs/src/bridges/Angles.ts",

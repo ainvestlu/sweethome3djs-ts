@@ -27,6 +27,7 @@ const CATALOGUE = {
   'wallsThickness#1': '15', 'wallsInset#1': '0.5', 'wallsLayers#1': '25 50:#e3b84f 15:#b98a55 10',
   'wallsFloorThickness#1': '14', 'dropOnTopElevation#1': '14', 'wallsCeilingThickness#1': '12', 'wallsOutside#1': 'polyhaven#container_side_white', 'wallsInside#1': '#f4f2ec', 'wallsFloor#1': 'polyhaven#plywood',
   ...piece(2, 'window', 'Host', [200, 8, 120, 90], true), ...piece(3, 'door', 'Host', [90, 8, 210, 0], true), ...piece(4, 'sofa', 'Host', [160, 80, 80, 0], false),
+  ...piece(5, 'wheels', 'Host', [500, 180, 62, 0], false), 'standHeight#5': '62',
 };
 
 const HOME = 'application.getHomes()[0]';
@@ -197,5 +198,32 @@ test('two containers a little apart become one space with the join button, and o
   const edge = await planPoint(page, x, y);
   await page.mouse.click(plan.x + edge.x, plan.y + edge.y);
   await expect.poll(() => counts(page)).toEqual([2, 6, 4, 12]);
+  await guards.expectClean();
+});
+
+test('a container goes up on the wheels dropped under it, or that it is dropped on, and Ctrl+S saves it', async ({ page, request }) => {
+  const guards = await attachGuards(page, [...EN_404_PATHS, '/host/catalogue_en_US.json', '/host/catalogue_en.json']);
+  const design = await seedDesign(request, null, 'Container on wheels');
+  const address = designAddress(design);
+  await open(page, address);
+  await noVegetation(page);
+  const heights = () => page.evaluate(`[${HOME}.getLevels().map((level) => level.getElevation()), ${HOME}.getFurniture().map((piece) => piece.getGroundElevation())]`);
+  await dragToPlan(page, 'Host box', 400, 300);
+  await dragToPlan(page, 'Host wheels', 400, 300);
+  await expect.poll(heights).toEqual([[62, 321], [62, 0]]);
+  await page.locator('#toolbar-button-UNDO').click();
+  await expect.poll(heights).toEqual([[0, 259], [0]]);
+  await page.locator('#toolbar-button-UNDO').click();
+  await dragToPlan(page, 'Host wheels', 400, 300);
+  await dragToPlan(page, 'Host box', 400, 300);
+  await expect.poll(heights).toEqual([[62, 321], [0, 62]]);
+  // dropped in the container, on its floor; beside it, on the ground
+  await dragToPlan(page, 'Host sofa', 620, 460);
+  await dragToPlan(page, 'Host sofa', 400, 700);
+  await expect.poll(heights).toEqual([[62, 321], [0, 62, 76, 0]]);
+  await page.locator('#furniture-search-field').press('Control+s');
+  await expect.poll(() => page.evaluate(`${HOME}.isModified()`)).toBe(false);
+  await open(page, address);
+  await expect.poll(heights).toEqual([[62, 321], [0, 62, 76, 0]]);
   await guards.expectClean();
 });

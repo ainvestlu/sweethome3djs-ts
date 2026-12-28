@@ -15,7 +15,7 @@ const always = (labels: readonly string[]): Expected[] => labels.map((label) => 
 
 const FILE: Expected[] = [
   ['New', 'eeee'], ['Open...', 'eeee'], ['Open from computer...', 'eeee'], '-',
-  ['Save', 'eeee'], ['Save as...', 'eeee'], ['Save to computer', 'eeee'], ['Export to AutoCAD (DXF)', 'eeee'], '-',
+  ['Save  Ctrl+S', 'eeee'], ['Save as...', 'eeee'], ['Save to computer', 'eeee'], ['Export to AutoCAD (DXF)', 'eeee'], '-',
   ['Preferences...', 'eeee'],
 ];
 const EDIT: Expected[] = [

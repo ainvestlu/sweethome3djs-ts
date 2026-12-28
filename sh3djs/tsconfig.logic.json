@@ -201,6 +201,7 @@
     "src/RecordedUserPreferences.ts",
     "src/PieceShell.ts",
     "src/ShellJoint.ts",
+    "src/ShellStands.ts",
     "src/WallLayers.ts",
     "src/BackendSettings.ts",
     "src/BackendSession.ts",

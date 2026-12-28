@@ -80,6 +80,7 @@ class HomePane implements HomeView {
             }
         });
         document.addEventListener("keydown", this.keyPressed, false);
+        window.addEventListener("keydown", this.saveKeyPressed, true);
         this.restoreScroll(home);
         const selector = document.getElementById("level-selector");
         this.levelSelector = selector instanceof HTMLSelectElement ? new HomeLevelSelector(home, controller.getPlanController(), selector) : null;
@@ -98,6 +99,7 @@ class HomePane implements HomeView {
             this.levelSelector.dispose();
         }
         document.removeEventListener("keydown", this.keyPressed);
+        window.removeEventListener("keydown", this.saveKeyPressed, true);
         this.stopListeningToMenuMode();
         this.menuBar.hide();
         this.layout.dispose();
@@ -148,6 +150,19 @@ class HomePane implements HomeView {
                 this.controller.focusedViewChanged(view);
                 return;
             }
+        }
+    };
+
+    /** The key of the action Save saves wherever the focus is, and is never the browser's, which would save the page: it is taken before all others. */
+    private readonly saveKeyPressed = (ev: KeyboardEvent): void => {
+        const save = this.actions.get(HomeView.ActionType.SAVE);
+        if (KeyStrokes.getKeyStrokeForEvent(ev) !== save.getValue(AbstractAction.ACCELERATOR_KEY)) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (save.isEnabled() && !ev.repeat && !JSDialog.hasKeys() && JSDialog.getTopMostDialog() == null) {
+            save.actionPerformed();
         }
     };
 

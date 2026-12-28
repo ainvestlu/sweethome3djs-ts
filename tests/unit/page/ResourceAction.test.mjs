@@ -146,8 +146,9 @@ test('with the real preferences and resources the action has the English texts a
   assert.equal(action.getValue('ResourceClass'), HomePane);
   assert.deepEqual([action.getValue('Name'), action.getValue('ShortDescription'), action.getValue('SmallIcon'), action.getValue('MnemonicKey'), action.getValue('LongDescription')],
     [english['HomePane.SAVE.Name'], english['HomePane.SAVE.ShortDescription'], english['HomePane.SAVE.SmallIcon'], english['HomePane.SAVE.MnemonicKey'], null]);
-  assert.equal(Object.hasOwn(english, 'HomePane.SAVE.AcceleratorKey'), false);
-  assert.equal(action.getValue('AcceleratorKey'), null);
+  // the key of Save is this fork's: the original had none
+  assert.equal(action.getValue('AcceleratorKey'), 'control S');
+  assert.equal(new ResourceAction(preferences, HomePane, 'SAVE_AS', true).getValue('AcceleratorKey'), null);
   const events = [];
   action.addPropertyChangeListener((ev) => events.push(ev.getPropertyName()));
   preferences.setLanguage('fr');

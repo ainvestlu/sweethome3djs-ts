@@ -377,6 +377,8 @@
   "HomePane.DISTRIBUTE_FURNITURE_VERTICALLY.MnemonicKey": "V",
   "UserPreferencesPanel.unitComboBox.millimeter.text": "Millimeter",
   "HomePane.UNDO.AcceleratorKey": "control Z",
+  "HomePane.SAVE.AcceleratorKey": "control S",
+  "HomePane.SAVE.AcceleratorKey.Mac OS X": "meta S",
   "ColorChooser.rgb.textAndMnemonic": "R&GB",
   "Home3DAttributesPanel.skyTextureRadioButton.mnemonic": "X",
   "AppletApplication.IMPORT_FROM_SH3D.MnemonicKey": "S",
