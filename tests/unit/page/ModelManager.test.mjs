@@ -942,3 +942,17 @@ test('a model unloaded while it loads tells nobody, and caches what arrived (JS:
   settle(lost);
   assert.equal(other.log.errors.length, 0);
 });
+
+test('the frame of a container is drawn just under its ceiling, which is at its top: the two never share a plane', () => {
+  const { page, mm } = loadedModel('chest.zip');
+  const made = (properties) => {
+    const piece = new page.HomePieceOfFurniture(new page.CatalogPieceOfFurniture(null, 'p', null, null, new page.URLContent('http://x.test/model'), 600, 240, 260, 0, true, false,
+      [[1, 0, 0], [0, 1, 0], [0, 0, 1]], null, true, null, null));
+    for (const [name, value] of Object.entries(properties)) piece.setProperty(name, value);
+    const transform = mm.getPieceOfFurnitureNormalizedModelTransformation(piece);
+    return [transform[13] - transform[5] / 2, transform[13] + transform[5] / 2];
+  };
+  assert.deepEqual(made({}), [0, 260], 'an ordinary piece keeps its height');
+  assert.deepEqual(made({ wallsThickness: '15' }), [0, 260], 'so does one that brings no ceiling');
+  assert.deepEqual(made({ wallsThickness: '15', wallsCeilingThickness: '12' }), [0, 258], 'its foot stays on the ground');
+});
