@@ -45,6 +45,7 @@ class HomeActions {
             this.put("OPEN_FROM_COMPUTER", new HomeAction(preferences, "OPEN_FROM_COMPUTER", true, (): void => controller.openFromComputer()));
             this.put("SAVE_TO_COMPUTER", new HomeAction(preferences, "SAVE_TO_COMPUTER", true, (): void => controller.saveToComputer()));
         }
+        this.put("EXPORT_TO_DXF", new HomeAction(preferences, "EXPORT_TO_DXF", true, (): void => this.exportToDxf()));
         this.addShellActions(controller);
         this.addCatalogActions(controller.getFurnitureCatalogController());
         this.add(ActionType.HELP, (): void => controller.help());
@@ -378,6 +379,12 @@ class HomeActions {
         return item instanceof DimensionLine ? [this.styleOf(DimensionLine, item.getLengthStyle())] : [];
     }
 
+    /** Downloads the plan as a DXF file, named after the home. */
+    private exportToDxf(): void {
+        const name = ComputerFiles.homeNameFromFile(ComputerFiles.homeFileName(this.home.getName(), undefined, undefined));
+        ComputerFiles.download(new Blob([DxfDrawing.toBytes(DxfPlan.of(this.home, this.preferences.getLanguage()))], {type: "application/dxf"}), name + ".dxf");
+    }
+
     private styleOf(itemClass: ClassOf<Selectable>, style: TextStyle | null): TextStyle {
         return style == null ? this.preferences.getDefaultTextStyle(itemClass) : style;
     }
@@ -385,7 +392,7 @@ class HomeActions {
 
 namespace HomeActions {
     /** The names of the actions this page adds to Sweet Home 3D's. */
-    export type PageAction = "OPEN_FROM_COMPUTER" | "SAVE_TO_COMPUTER" | "JOIN_SHELLS" | "TURN_SHELLS" | "IMPORT_FURNITURE_TO_CATALOG" | "MODIFY_CATALOG_FURNITURE" | "SHOW_APPLICATION_MENU";
+    export type PageAction = "OPEN_FROM_COMPUTER" | "SAVE_TO_COMPUTER" | "EXPORT_TO_DXF" | "JOIN_SHELLS" | "TURN_SHELLS" | "IMPORT_FURNITURE_TO_CATALOG" | "MODIFY_CATALOG_FURNITURE" | "SHOW_APPLICATION_MENU";
 
     export type Type = HomeView.ActionType | PageAction;
 

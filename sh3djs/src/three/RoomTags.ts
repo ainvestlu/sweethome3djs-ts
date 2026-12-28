@@ -18,6 +18,8 @@ namespace RoomTags {
     export const OUTDOORS = -1;
     /** The tag of the doors and windows: lit by every lamp (a lamp never has it). */
     export const ALL = -2;
+    /** The place, instead of its room, of a lamp that casts shadows: it lights whatever it reaches, through the windows too, since the walls stop its light. */
+    export const EVERYWHERE = -3;
     /**
      * How far outside a wall side the points that find its rooms are (cm), in the order they are tried at each place along it: the first inside a room of the wall's
      * level wins, so that a hand-drawn room that stops short of its walls still takes them (the pre-review fix of the lighting plan's Task 3 amended section 7's single

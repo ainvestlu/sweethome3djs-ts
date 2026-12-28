@@ -118,16 +118,16 @@ test('the toolbar has the five buttons after the file buttons, each with a toolt
   await expect(page.locator('#toolbar-button-CREATE_WALLS')).toBeVisible();
   await expect.poll(() => page.evaluate(() => application.getHomes().length)).toBe(1);
   const ids = await page.locator('#home-pane-toolbar button').evaluateAll((buttons) => buttons.map((b) => b.id));
-  expect(ids.slice(0, 9)).toEqual([
+  expect(ids.slice(0, 10)).toEqual([
     'toolbar-button-NEW_HOME', 'toolbar-button-OPEN', 'toolbar-button-SAVE', 'toolbar-button-SAVE_AS',
     'toolbar-button-OPEN_FROM_COMPUTER', 'toolbar-button-SAVE_TO_COMPUTER', 'toolbar-button-IMPORT_TEXTURE',
-    'toolbar-button-IMPORT_FURNITURE', 'toolbar-button-EXPORT_TO_CSV',
+    'toolbar-button-IMPORT_FURNITURE', 'toolbar-button-EXPORT_TO_CSV', 'toolbar-button-EXPORT_TO_DXF',
   ]);
   const titles = await page.locator('#home-pane-toolbar button').evaluateAll(
-    (buttons) => buttons.slice(4, 9).map((b) => b instanceof HTMLButtonElement ? [b.title, b.disabled, b.style.backgroundImage] : []));
+    (buttons) => buttons.slice(4, 10).map((b) => b instanceof HTMLButtonElement ? [b.title, b.disabled, b.style.backgroundImage] : []));
   expect(titles.map((t) => t[0])).toEqual([
     'Open a home file from this computer (.sh3d, .sh3x)', 'Download the home as a .sh3d file with all its contents',
-    'Import texture', 'Import furniture', 'Export to CSV format',
+    'Import texture', 'Import furniture', 'Export to CSV format', 'Download the plan of each floor as a DXF file, one layer for each kind of thing',
   ]);
   for (const [, disabled, icon] of titles) {
     expect(disabled).toBe(false);

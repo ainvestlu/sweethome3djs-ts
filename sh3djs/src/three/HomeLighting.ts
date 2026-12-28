@@ -651,7 +651,7 @@ class HomeLighting {
                 light.position.set(position[0], position[1], position[2]);
                 light.color.setRGB(lamp.color[0], lamp.color[1], lamp.color[2]);
                 light.intensity = lamp.intensity;
-                this.lampRooms[i] = lamp.tag;
+                this.lampRooms[i] = light.castShadow ? RoomTags.EVERYWHERE : lamp.tag;
             } else {
                 light.intensity = 0;
                 this.lampRooms[i] = RoomTags.OUTDOORS;
@@ -1071,8 +1071,8 @@ namespace HomeLighting {
 
     /** The slots whose lamps cast shadows at High: the nearest ones (section 6). */
     export const LAMP_SHADOWS = 2;
-    /** The shadows of a lamp (section 6): a cube map of 512, near 5 cm, far 1000 cm, bias -0.002, normal bias 2, PCF radius 2. */
-    export const LAMP_SHADOW = {size: 512, near: 5, far: 1000, bias: -0.002, normalBias: 2, radius: 2};
+    /** The shadows of a lamp (section 6): a cube map of 512, near 5 cm, far 3000 cm (past it nothing would stop the light), bias -0.0007, normal bias 2, PCF radius 2. */
+    export const LAMP_SHADOW = {size: 512, near: 5, far: 3000, bias: -0.0007, normalBias: 2, radius: 2};
     /** How a lamp's light falls with the distance: physically, with no cut-off distance (section 6). */
     export const LAMP_DECAY = 2;
     /** The sun's (or the moon's) shadow map at Medium and High (section 8). */

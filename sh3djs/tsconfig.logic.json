@@ -209,6 +209,10 @@
     "src/core/model/HomeRecorder.ts",
     "src/DirectHomeRecorder.ts",
     "src/ComputerFiles.ts",
+    "src/DxfDrawing.ts",
+    "src/DxfTexts.ts",
+    "src/DxfServices.ts",
+    "src/DxfPlan.ts",
     "src/BackendImageEncoder.ts",
     "src/BackendHomeRecorder.ts",
     "src/MenuMode.ts"
