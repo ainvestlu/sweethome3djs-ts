@@ -8977,16 +8977,16 @@
   },
   "sh3djs/src/three/LocationModel.ts": {
     "lines": {
-      "covered": 158,
-      "total": 158
+      "covered": 176,
+      "total": 176
     },
     "branches": {
-      "covered": 57,
-      "total": 57
+      "covered": 63,
+      "total": 63
     },
     "functions": {
-      "covered": 15,
-      "total": 15
+      "covered": 18,
+      "total": 18
     },
     "setAside": {
       "branches": {
@@ -9010,12 +9010,12 @@
   },
   "sh3djs/src/three/LocationPanel.ts": {
     "lines": {
-      "covered": 207,
-      "total": 207
+      "covered": 219,
+      "total": 219
     },
     "branches": {
-      "covered": 34,
-      "total": 34
+      "covered": 37,
+      "total": 37
     },
     "functions": {
       "covered": 9,
