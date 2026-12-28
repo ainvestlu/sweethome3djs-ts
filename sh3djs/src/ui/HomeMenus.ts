@@ -132,7 +132,7 @@ class HomeMenus {
         const ActionType = HomeView.ActionType;
         switch (name) {
             case "FILE_MENU":
-                this.fill(builder, [ActionType.NEW_HOME, ActionType.OPEN, "OPEN_FROM_COMPUTER", null, ActionType.SAVE, ActionType.SAVE_AS, "SAVE_TO_COMPUTER", null, ActionType.PREFERENCES]);
+                this.fill(builder, [ActionType.NEW_HOME, ActionType.OPEN, "OPEN_FROM_COMPUTER", null, ActionType.SAVE, ActionType.SAVE_AS, "SAVE_TO_COMPUTER", "EXPORT_TO_DXF", null, ActionType.PREFERENCES]);
                 break;
             case "EDIT_MENU":
                 this.fill(builder, [ActionType.UNDO, ActionType.REDO, null,

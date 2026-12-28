@@ -36,6 +36,14 @@ namespace PieceShell {
     /** Two levels closer than this, in centimetres, are the same. */
     const SAME_ELEVATION: number = 0.5;
 
+    /** How far under its ceiling, in centimetres, the piece itself is drawn: in one plane the two would show through each other. */
+    const FRAME_GAP: number = 2;
+
+    /** The height <code>piece</code> is drawn with: its own, less a little for a shell with a ceiling, which is at its top. */
+    export function getDrawnHeight(piece: HomePieceOfFurniture): number {
+        return isShell(piece) && numberOf(piece, "wallsCeilingThickness") > FRAME_GAP ? piece.getHeight() - FRAME_GAP : piece.getHeight();
+    }
+
     export function isShell(piece: PieceOfFurniture): boolean {
         return numberOf(piece, "wallsThickness") > 0;
     }

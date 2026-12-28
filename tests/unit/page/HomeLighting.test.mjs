@@ -983,7 +983,7 @@ test('no shade, at Low in a covered room: the viewer\'s light reaches the surfac
   }
 });
 
-test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias half a texel of the map (sun accuracy, defect D4: it was 1.5 cm); High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 1000, bias -0.002, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
+test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no cut-off distance, no shadow) and the sun\'s 2048 map, PCF radius 1, bias -0.0005, normal bias half a texel of the map (sun accuracy, defect D4: it was 1.5 cm); High 8 slots, the 2 first casting 512 cube maps (S6, ruling P-F23: near 5, far 3000, bias -0.0007, normal bias 2, radius 2), and the sun\'s 4096 map, radius 3', () => {
   for (const [settings, count] of [[LOW, 0], [MEDIUM, 4], [HIGH, 8]]) {
     const kit = lampKit(settings);
     try {
@@ -1015,7 +1015,7 @@ test('S8: Low has no light slot and no shadow map; Medium 4 slots (decay 2, no c
         assert.deepEqual(slots.map((light) => light.castShadow), [true, true, false, false, false, false, false, false]);
         for (const light of slots.slice(0, 2)) {
           const shadow = light.shadow;
-          assert.deepEqual([shadow.mapSize.x, shadow.mapSize.y, shadow.camera.near, shadow.camera.far, shadow.bias, shadow.normalBias, shadow.radius], [512, 512, 5, 1000, -0.002, 2, 2]);
+          assert.deepEqual([shadow.mapSize.x, shadow.mapSize.y, shadow.camera.near, shadow.camera.far, shadow.bias, shadow.normalBias, shadow.radius], [512, 512, 5, 3000, -0.0007, 2, 2]);
         }
         assert.deepEqual([sun.shadow.mapSize.x, sun.shadow.radius], [4096, 3]);
         close(sun.shadow.normalBias, 0.5 * 2 * sun.shadow.camera.right / 4096, 'the normal bias at High: half a texel of the 4096 map', 1e-9);
@@ -1195,6 +1195,18 @@ test('S6, S7, ruling P-F6: each frame the slots take the lamps LampBudget.choose
     closeAll(slots[0].position.toArray(), [200, 80, 200], 'a alone', 1e-3);
     closeAll(rgb(slots[0].color), [0.5, 0.5, 1], 'tinted', 1e-6);
     assert.equal(slots[1].intensity, 0);
+  } finally {
+    kit.lighting.dispose();
+    kit.restore();
+  }
+});
+
+test('at High the two lamps that cast shadows light whatever they reach, through the windows too: the walls stop their light, not their room', () => {
+  const kit = lampKit(HIGH);
+  try {
+    kit.render();
+    const rooms = compiled(kit.meshOf(kit.floor.getChild(0)).material).lampRooms.value;
+    assert.deepEqual(Array.from(rooms).slice(0, 3), [RoomTags.EVERYWHERE, RoomTags.EVERYWHERE, RoomTags.OUTDOORS]);
   } finally {
     kit.lighting.dispose();
     kit.restore();

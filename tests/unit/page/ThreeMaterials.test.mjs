@@ -971,7 +971,7 @@ test('ruling FW-11: setRoomTags takes whether the mesh is under a shown ceiling 
   assert.equal(indoors.material, terrace.material, 'the ceiling hidden: the terrace\'s material');
 });
 
-test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun); ruling FW-11: a room\'s tag only when its mesh is covered (roomCovered)', () => {
+test('S7: a lamp lights its own room: in the loop over the point lights, after getPointLightInfo, the light of slot i is kept only when lampRooms[ i ] is one of the mesh\'s tags (ruling T3-R4) or its tag is -2 (doors and windows), or the slot casts shadows (-3); lampRooms is one uniform shared by every physical material, set by setLampRooms, declared when there are point lights; ruling FW-2: the sun reaches a room\'s tag or -2 only while the shared interiorSun is 1 (setInteriorSun); ruling FW-11: a room\'s tag only when its mesh is covered (roomCovered)', () => {
   const { materials, make } = setup();
   materials.setPhysical(true);
   const mesh = make(new Appearance3D());
@@ -992,7 +992,7 @@ test('S7: a lamp lights its own room: in the loop over the point lights, after g
   const text = shader.fragmentShader;
   assert.ok(!text.includes('#include <lights_fragment_begin>'), 'the chunk written in, patched');
   assert.ok(text.includes('#if NUM_POINT_LIGHTS > 0\nuniform float lampRooms[ NUM_POINT_LIGHTS ];\n#endif'));
-  const line = 'directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );';
+  const line = 'directLight.color *= float( roomTags.x == -2.0 || lampRooms[ i ] == -3.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );';
   assert.ok(!line.includes('}'), 'no brace: Three.js unrolls the loop up to the first one');
   assert.equal(text.split(line).length, 2, 'once');
   assert.ok(text.indexOf(line) > text.indexOf('getPointLightInfo( pointLight, geometryPosition, directLight );'));
@@ -1005,7 +1005,7 @@ test('S7: a lamp lights its own room: in the loop over the point lights, after g
   }
   assert.ok(!/lampRooms\[ i \]/.test(unrolled), 'every [ i ] written out');
   // the spot and directional lights (the sun) are not touched
-  assert.equal(unrolled.split('lampRooms[').length - 1, 1 + 3, 'the declaration and the 3 point lights');
+  assert.equal(unrolled.split('lampRooms[').length - 1, 1 + 6, 'the declaration and the 3 point lights, twice each');
   // ruling FW-2, amended by FW-11: in the loop over the directional lights, after getDirectionalLightInfo, the sun reaches a covered room's mesh (roomCovered 1) or -2 only
   // while interiorSun is 1; any other mesh (outdoors, a room whose ceiling is hidden) always
   assert.ok(text.includes('uniform float interiorSun;'));

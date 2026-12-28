@@ -56,9 +56,17 @@ const askedOnce = without((line, index, given) => line.startsWith('pick ') && li
 /** An element made by Dom has its type and its source as attributes, one the base made as properties. */
 const plain = (line) => line.replace(/ type="?button"?/g, '').replace(/ src="([^"]*)"/g, ' src=$1');
 
-/** What the pane has besides the base's: the actions of the containers (PlanComponent.test.mjs and ShellJoining.test.mjs), a line of their own each and a word in the lists of all of them. */
-const ADDED = /^\s*(-- |button .*toolbar-button-)?(JOIN|TURN)_SHELLS\b/;
-const withoutAdded = (given) => given.filter((line) => !ADDED.test(line)).map((line) => line.replace(/ (JOIN|TURN)_SHELLS[+-]/g, ''));
+/** What the pane has besides the base's: the actions of the containers (PlanComponent.test.mjs and ShellJoining.test.mjs) and the plan as a DXF file (DxfPlan.test.mjs), a line of their own each and a word in the lists of all of them. */
+const ADDED = /^\s*(-- |button .*toolbar-button-|li .*data-action=")?((JOIN|TURN)_SHELLS|EXPORT_TO_DXF)\b/;
+const indent = (line) => line.length - line.trimStart().length;
+/** The button of the DXF plan, clicked by a scene: its line and what follows it, up to the next button's. */
+const inClick = (line, index, given) => given.slice(0, index + 1).findLast((one) => one.startsWith('-- ')) === '-- toolbar-button-EXPORT_TO_DXF';
+/** An item of a menu goes with what is in it, the lines further to the right. */
+const inAdded = (line, index, given) => {
+  const item = given.slice(0, index).findLastIndex((one) => /^\s*li /.test(one));
+  return item >= 0 && indent(given[item]) < indent(line) && ADDED.test(given[item]);
+};
+const withoutAdded = (given) => given.filter((line, index) => !ADDED.test(line) && !inAdded(line, index, given) && !inClick(line, index, given)).map((line) => line.replace(/ ((JOIN|TURN)_SHELLS|EXPORT_TO_DXF)[+-]/g, ''));
 
 /** Whether two lines are the same but for the last digits of the float a number was kept in. */
 function same(line, expected) {

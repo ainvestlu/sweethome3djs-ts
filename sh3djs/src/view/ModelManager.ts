@@ -430,7 +430,9 @@ class ModelManager {
         if (piece.isModelMirrored()) {
             pieceWidth *= -1;
         }
-        const scale = DoubleMatrix.scaling(pieceWidth, piece.getHeight(), piece.getDepth());
+        // The frame of a container ends under its ceiling (PieceShell.ts, no Java original)
+        const pieceHeight = PieceShell.getDrawnHeight(piece);
+        const scale = DoubleMatrix.scaling(pieceWidth, pieceHeight, piece.getDepth());
 
         let modelTransform: DoubleMatrix.Matrix;
         let height: number;
@@ -454,7 +456,7 @@ class ModelManager {
             height = Math.fround(Math.max(this.getMinimumSize(), rotatedModelBounds.upper[1] - rotatedModelBounds.lower[1]));
         } else {
             modelTransform = scale;
-            height = piece.getHeight();
+            height = pieceHeight;
         }
 
         // Change its angle around y axis

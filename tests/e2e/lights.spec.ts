@@ -296,3 +296,33 @@ test('(e) High, 21:30, a lamp: the context lost and given back draws the same pi
   expect(warnings, 'console warnings').toEqual([]);
   await guards.expectClean();
 });
+
+/** A room 400 x 400 cm, closed by a ceiling, with a lamp in it and a window in the middle of its south wall, but none in its east wall. */
+const WINDOWED_ROOM = (power: number): string => `
+  walls([[0, 0], [400, 0], [400, 400], [0, 400]], 250);
+  room([[0, 0], [400, 0], [400, 400], [0, 400]]);
+  const window_ = new HomeDoorOrWindow(pieces.find((p) => p.isDoorOrWindow() && /window/i.test(p.getName())));
+  window_.setWidth(200); window_.setHeight(150); window_.setX(200); window_.setY(400); window_.setElevation(60);
+  home.addPieceOfFurniture(window_);
+  lamp(200, 200, 200, ${power});
+`;
+
+test('01:00, High: a lamp in a closed room lights the ground outside its window, and not the ground behind a wall', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, HIGH);
+  const ground: Record<string, number[]> = {};
+  for (const power of [1, 0]) {
+    await openEditor(page);
+    await setSkyClock(page, '2026-12-21T01:00');
+    await build(page, WINDOWED_ROOM(power));
+    // from the south-east, looking north-west and down at the corner of the room
+    await setCamera(page, 'observer', 900, 900, 500, 3 * Math.PI / 4, 0.6);
+    await settle(page);
+    const shot = await picture(page);
+    ground[power] = [patch(shot, await pixelOf(page, 150, 0, 700)), patch(shot, await pixelOf(page, 520, 0, 200))];
+  }
+  const [[window, wall], [windowDark, wallDark]] = [ground['1'], ground['0']];
+  expect(window, JSON.stringify(ground)).toBeGreaterThanOrEqual(1.3 * windowDark);
+  expect(Math.abs(wall - wallDark), JSON.stringify(ground)).toBeLessThanOrEqual(0.01);
+  await guards.expectClean();
+});

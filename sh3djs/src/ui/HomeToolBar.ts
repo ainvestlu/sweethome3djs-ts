@@ -54,7 +54,7 @@ class HomeToolBar {
         }
         if (this.element.classList.contains("computer-files") && actions.find("OPEN_FROM_COMPUTER") != null) {
             // The files that go to and come from the user's computer, in their own group
-            this.addGroup(["OPEN_FROM_COMPUTER", "SAVE_TO_COMPUTER", ActionType.IMPORT_TEXTURE, ActionType.IMPORT_FURNITURE, ActionType.EXPORT_TO_CSV]);
+            this.addGroup(["OPEN_FROM_COMPUTER", "SAVE_TO_COMPUTER", ActionType.IMPORT_TEXTURE, ActionType.IMPORT_FURNITURE, ActionType.EXPORT_TO_CSV, "EXPORT_TO_DXF"]);
         }
         this.addGroup([ActionType.VIEW_FROM_TOP, ActionType.VIEW_FROM_OBSERVER]);
         this.addGroup([ActionType.UNDO, ActionType.REDO]);

@@ -541,8 +541,8 @@ class ThreeMaterials {
     private static readonly INTERIOR_FILL_LINES = "\nif ( roomTags.x == -2.0 || any( greaterThan( roomTags, vec4( -0.5 ) ) ) ) {\n\tconst vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );\n"
         + "\tiblIrradiance = vec3( dot( iblIrradiance, luma ) * " + SkyModel.INTERIOR_FILL.toFixed(3) + " );\n"
         + "\tradiance = vec3( dot( radiance, luma ) * " + SkyModel.INTERIOR_FILL.toFixed(3) + " );\n}";
-    /** The line after it: the light of a slot reaches the meshes one of whose tags is its room, and the doors and windows (-2); no brace (Three.js's unroll). */
-    private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTags.x == -2.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );";
+    /** The line after it: the light of a slot reaches the meshes one of whose tags is its room, and the doors and windows (-2), and that of a slot with shadows (-3) every mesh; no brace (Three.js's unroll). */
+    private static readonly LAMP_ROOM_LINE = "directLight.color *= float( roomTags.x == -2.0 || lampRooms[ i ] == -3.0 || any( lessThan( abs( roomTags - lampRooms[ i ] ), vec4( 0.5 ) ) ) );";
     private static readonly DIRECTIONAL_LIGHT_LINE = "getDirectionalLightInfo( directionalLight, directLight );";
     /**
      * The line after it: the sun (or the moon) reaches the meshes under a shown ceiling (<code>roomCovered</code>, ruling FW-11) and the doors and windows only while
