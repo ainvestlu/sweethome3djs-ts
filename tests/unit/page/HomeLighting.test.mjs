@@ -1945,6 +1945,22 @@ test('ruling T5-C of the lighting plan: the meshes of a piece of furniture cast 
   }
 });
 
+test('a room off the ground casts from both sides, or a lamp would shine through its floor; one of a level on the ground keeps the default', () => {
+  for (const [elevation, side] of [[62, Three.DoubleSide], [0, null]]) {
+    const kit = lampKit();
+    try {
+      const level = new page.Level('raised', elevation, 12, 250);
+      kit.home.addLevel(level);
+      kit.roomA.setLevel(level);
+      kit.render();
+      assert.equal(kit.meshOf(kit.floor.getChild(0)).material.shadowSide, side, `at ${elevation} cm`);
+    } finally {
+      kit.lighting.dispose();
+      kit.restore();
+    }
+  }
+});
+
 // ----- the vegetation (the vegetation plan, Task 2; design: docs/superpowers/specs/2026-12-22-vegetation-design.md, section 5)
 
 /** A conifer standing out of the home at (x, y), `height` high: a plan that gives it alone, for the tests of the fit and the shadows. */

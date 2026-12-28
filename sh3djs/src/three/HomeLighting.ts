@@ -715,7 +715,8 @@ class HomeLighting {
                 mesh.layers.disable(ShadowRegion.SHADOW_ONLY_LAYER);
             }
             // a piece of furniture casts from both sides, its open geometry (leaves) included (ruling T5-C)
-            materials.setFurniture(mesh, owner.item instanceof HomePieceOfFurniture);
+            // and so does a room off the ground, or a lamp would shine through its floor, which has only a face up (a container on its stands)
+            materials.setBothSidesCast(mesh, owner.item instanceof HomePieceOfFurniture || HomeLighting.isRaisedRoom(owner.item));
             let glow: ThreeMaterials.Glow | null = null;
             const item = owner.item;
             if (item instanceof HomeLight && item.getPower() > 0 && mesh instanceof Three.Mesh) {
@@ -741,6 +742,12 @@ class HomeLighting {
             return item instanceof Room && item.getLevel() === shell.getLevel()
                 && item.getPoints().every((point: number[]): boolean => PieceShell.isInside(shell, point[0], point[1], -1));
         });
+    }
+
+    /** Returns whether <code>item</code> is a room whose floor is above the ground. */
+    private static isRaisedRoom(item: object | null): boolean {
+        const level = item instanceof Room ? item.getLevel() : null;
+        return level != null && level.getElevation() > 0;
     }
 
     /** Returns whether <code>item</code> is a wall, a room or a piece of furniture of a level that is viewable but hidden from the view. */

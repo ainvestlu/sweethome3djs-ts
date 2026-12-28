@@ -349,3 +349,32 @@ test('01:00, High: five lamps light the ground outside their window together, th
   }
   await guards.expectClean();
 });
+
+test('01:00, High: the lamp of a room raised off the ground does not shine through its floor', async ({ page }) => {
+  const guards = await attachGuards(page, EN_404_PATHS);
+  await setLightingSettings(page, HIGH);
+  const ground: Record<string, number[]> = {};
+  for (const power of [1, 0]) {
+    await openEditor(page);
+    await setSkyClock(page, '2026-12-21T01:00');
+    await build(page, `
+      const level = new Level('raised', 0, 12, 250);
+      home.addLevel(level);
+      home.setSelectedLevel(level);
+      walls([[0, 0], [400, 0], [400, 400], [0, 400]], 250);
+      room([[0, 0], [400, 0], [400, 400], [0, 400]]);
+      lamp(200, 200, 200, ${power});
+    `);
+    // raised once it is drawn, as a container is by the stands put under it
+    await page.evaluate(`window.application.getHomes()[0].getLevels()[0].setElevation(62)`);
+    await setCamera(page, 'observer', 900, 900, 500, 3 * Math.PI / 4, 0.6);
+    await settle(page);
+    const shot = await picture(page);
+    // the ground beside the room, which a ray from the lamp through the edge of the floor reaches
+    ground[power] = [patch(shot, await pixelOf(page, 235, 0, 440)), patch(shot, await pixelOf(page, 440, 0, 235))];
+  }
+  for (const place of [0, 1]) {
+    expect(Math.abs(ground['1'][place] - ground['0'][place]), JSON.stringify(ground)).toBeLessThanOrEqual(0.01);
+  }
+  await guards.expectClean();
+});

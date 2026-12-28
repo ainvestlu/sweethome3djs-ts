@@ -409,7 +409,7 @@ class HomeVegetation {
         scene.scene.traverse((object: ThreeTypes.Object3D): void => {
             if (object instanceof Three.Mesh) {
                 const mesh = object as ThreeTypes.Mesh;
-                materials.setFurniture(mesh, true);
+                materials.setBothSidesCast(mesh, true);
                 const local = new Three.Matrix4().multiplyMatrices(placed, mesh.matrixWorld);
                 mesh.geometry.computeBoundingBox();
                 const box = new Three.Box3().copy(mesh.geometry.boundingBox as ThreeTypes.Box3).applyMatrix4(local);
