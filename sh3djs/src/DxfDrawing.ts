@@ -65,8 +65,11 @@ class DxfDrawing {
         this.add("ARC", layer, this.at(10, center).concat([[40, DxfDrawing.metres(radius)], [50, DxfDrawing.number(degrees[0])], [51, DxfDrawing.number(degrees[1])]]));
     }
 
-    /** A line of text whose middle is <code>center</code>, <code>height</code> centimetres high, turned by <code>angle</code> as the plan turns it. */
+    /** A line of text whose middle is <code>center</code>, <code>height</code> centimetres high, turned by <code>angle</code> as the plan turns it; nothing for an empty one. */
     public addText(layer: string, center: number[], height: number, text: string, angle: number = 0): void {
+        if (text === "") {
+            return;
+        }
         this.add("TEXT", layer, this.at(10, center).concat([[40, DxfDrawing.metres(height)], [1, DxfDrawing.encode(text)], [50, DxfDrawing.number(-angle * 180 / Math.PI)], [72, "1"], [73, "2"]],
             this.at(11, center)));
     }

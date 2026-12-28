@@ -397,12 +397,12 @@
   },
   "sh3djs/src/DxfDrawing.ts": {
     "lines": {
-      "covered": 157,
-      "total": 157
+      "covered": 160,
+      "total": 160
     },
     "branches": {
-      "covered": 40,
-      "total": 40
+      "covered": 42,
+      "total": 42
     },
     "functions": {
       "covered": 17,
@@ -430,12 +430,12 @@
   },
   "sh3djs/src/DxfPlan.ts": {
     "lines": {
-      "covered": 315,
+      "covered": 319,
       "total": 319
     },
     "branches": {
-      "covered": 107,
-      "total": 112
+      "covered": 115,
+      "total": 115
     },
     "functions": {
       "covered": 22,
@@ -463,15 +463,15 @@
   },
   "sh3djs/src/DxfServices.ts": {
     "lines": {
-      "covered": 354,
-      "total": 356
+      "covered": 355,
+      "total": 355
     },
     "branches": {
-      "covered": 117,
-      "total": 122
+      "covered": 124,
+      "total": 124
     },
     "functions": {
-      "covered": 29,
+      "covered": 30,
       "total": 30
     },
     "setAside": {

@@ -336,18 +336,17 @@ class DxfServices {
         return line.slice(1).reduce((sum: number, point: number[], i: number): number => sum + DxfDrawing.distance(point[0] - line[i][0], point[1] - line[i][1]), 0);
     }
 
-    /** The point <code>distance</code> along a line, its end when the line is shorter. */
+    /** The point <code>distance</code> along a line, on its last part when the line is shorter. */
     private static along(line: readonly number[][], distance: number): number[] {
         let left = distance;
-        for (let i = 1; i < line.length; i++) {
-            const [from, to] = [line[i - 1], line[i]];
-            const length = DxfDrawing.distance(to[0] - from[0], to[1] - from[1]);
-            if (left <= length && length > 0) {
-                return [from[0] + (to[0] - from[0]) * left / length, from[1] + (to[1] - from[1]) * left / length];
-            }
-            left -= length;
+        let i = 1;
+        while (i < line.length - 1 && left > DxfServices.lengthOf([line[i - 1], line[i]])) {
+            left -= DxfServices.lengthOf([line[i - 1], line[i]]);
+            i++;
         }
-        return line[line.length - 1];
+        const [from, to] = [line[i - 1], line[i]];
+        const share = left / Math.max(DxfServices.lengthOf([from, to]), 1e-6);
+        return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
     }
 }
 

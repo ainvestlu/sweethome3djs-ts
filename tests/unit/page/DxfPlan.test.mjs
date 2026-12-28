@@ -296,3 +296,75 @@ test('an empty home is a file that opens, and a language with no words of its ow
     layers.forEach((name) => assert.match(name, /^[A-Z0-9_]{1,31}$/));
   }
 });
+
+test('what has no name or no text is drawn with none, and a door that is no real one with its outline only', () => {
+  const { page, home, piece, dxf } = rig();
+  piece(null, 0, 0, 90, 60);
+  home.addLabel(new page.Label('', 100, 200));
+  const gate = piece('Gate', 300, 0, 90, 10);
+  gate.isDoorOrWindow = () => true;
+  const { on, texts } = dxf();
+  assert.equal(on('FURNITURE', 'POLYLINE').length, 1);
+  assert.equal(on('DOORS').length, 1);
+  assert.deepEqual(texts('TEXTS').filter((t) => t === 'null' || t === ''), []);
+});
+
+test('a wall with layers that is in no container has its steel on its left', () => {
+  const { wall, dxf } = rig();
+  wall(0, 0, 400, 0, 15, '25 50:#e3b84f 15:#b98a55 10');
+  const { on, box } = dxf();
+  assert.ok(box(on('STEEL')[0])[1] > box(on('INNER_FINISH')[0])[1], 'the left of a wall drawn to the right is above it');
+});
+
+test('a dimension drawn from right to left is not read upside down', () => {
+  const { page, home, dxf } = rig();
+  home.addDimensionLine(new page.DimensionLine(325, 0, 0, 0, 40));
+  const [text] = dxf().on('DIMENSIONS', 'TEXT');
+  near(Math.cos((text[50] ?? 0) * Math.PI / 180), 1);
+});
+
+test('a short wall has no socket, a high window leaves the one under it, and hot water comes from the boiler', () => {
+  const { page, home, box, opening, piece, dxf } = rig();
+  box(600, 300);
+  opening('Window', 450, -5, 100, 90);
+  const before = dxf().on('ELEC_POWER', 'ARC').length;
+  assert.ok(dxf().on('ELEC_POWER', 'ARC').some((arc) => Math.abs(arc[10] - 4.5) < 0.01 && Math.abs(arc[20]) < 0.01), 'a socket under the window');
+  home.addWall(new page.Wall(300, 120, 300, 180, 10, 250));
+  assert.equal(dxf().on('ELEC_POWER', 'ARC').length, before);
+  piece('Lavabo', 300, 25, 55, 40);
+  piece('Termo', 100, 25, 50, 50);
+  const { on, box: boxOf } = dxf();
+  assert.equal(on('WATER_HOT', 'CIRCLE').length, 2);
+  const [run] = on('WATER_HOT', 'POLYLINE');
+  near(boxOf(run)[0], 1.06, 'from the boiler');
+  near(boxOf(run)[2], 3.06, 'to the basin');
+});
+
+test('the lamp of a room with no door goes to the nearest of the switched ones', () => {
+  const { page, home, box, opening, dxf } = rig();
+  box(600, 300);
+  opening('Door', 200, 305, 90);
+  const room = (x) => home.addRoom(new page.Room(pageArray(page, [[x, 0], [x + 290, 0], [x + 290, 300], [x, 300]].map((p) => pageArray(page, p)))));
+  room(610);
+  home.addWall(new page.Wall(610, 305, 900, 305, 10, 250));
+  opening('Door', 750, 305, 90);
+  room(1000);
+  room(-400);
+  const runs = dxf().on('ELEC_LIGHTING', 'POLYLINE').map((run) => run.points.map((p) => p[10]));
+  assert.ok(runs.some((xs) => Math.abs(xs[0] - 7.55) < 0.02 && Math.abs(xs.at(-1) - 11.45) < 0.02), JSON.stringify(runs));
+  assert.ok(runs.some((xs) => Math.abs(xs[0] - 3) < 0.02 && Math.abs(xs.at(-1) + 2.55) < 0.02), JSON.stringify(runs));
+});
+
+test('a room with lamps has them on the plan, and none in its middle', () => {
+  const { page, home, box, dxf } = rig();
+  box(600, 300);
+  const lamp = new page.HomeLight(new page.CatalogLight('lamp', 'Lamp', 'A lamp', null, pageArray(page, []), null, null, null, null, null, 20, 20, 20, 200, 1, true,
+    pageArray(page, []), null, null, false, null, null, true, true, true, true, null, null, null));
+  lamp.setX(100);
+  lamp.setY(200);
+  home.addPieceOfFurniture(lamp);
+  const circles = dxf().on('ELEC_LIGHTING', 'CIRCLE');
+  assert.equal(circles.length, 1);
+  near(circles[0][10], 1);
+  near(circles[0][20], -2);
+});
