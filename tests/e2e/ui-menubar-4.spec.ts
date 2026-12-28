@@ -49,7 +49,7 @@ test('every toolbar and right-click action is in the bar, once', async ({ browse
     const swapped: Record<string, string> = { DISABLE_MAGNETISM: 'MAGNETISM', ENABLE_MAGNETISM: 'MAGNETISM', LOCK_BASE_PLAN: 'BASE_PLAN_LOCK', UNLOCK_BASE_PLAN: 'BASE_PLAN_LOCK' };
     const key = (action: string): string => swapped[action] ?? action;
     const toolbar = await toolbarActions(page);
-    expect(toolbar, 'the toolbar has its 37 buttons').toHaveLength(37);
+    expect(toolbar, 'the toolbar has its 38 buttons').toHaveLength(38);
     for (const action of toolbar) {
       expect(actions.filter((found) => key(found) === key(action)), `the toolbar button ${action} is once in the bar`).toHaveLength(1);
     }

@@ -395,6 +395,138 @@
       "fieldDefault": 0
     }
   },
+  "sh3djs/src/DxfDrawing.ts": {
+    "lines": {
+      "covered": 157,
+      "total": 157
+    },
+    "branches": {
+      "covered": 40,
+      "total": 40
+    },
+    "functions": {
+      "covered": 17,
+      "total": 17
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/DxfPlan.ts": {
+    "lines": {
+      "covered": 315,
+      "total": 319
+    },
+    "branches": {
+      "covered": 107,
+      "total": 112
+    },
+    "functions": {
+      "covered": 22,
+      "total": 22
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/DxfServices.ts": {
+    "lines": {
+      "covered": 354,
+      "total": 356
+    },
+    "branches": {
+      "covered": 117,
+      "total": 122
+    },
+    "functions": {
+      "covered": 29,
+      "total": 30
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
+  "sh3djs/src/DxfTexts.ts": {
+    "lines": {
+      "covered": 82,
+      "total": 82
+    },
+    "branches": {
+      "covered": 9,
+      "total": 9
+    },
+    "functions": {
+      "covered": 3,
+      "total": 3
+    },
+    "setAside": {
+      "branches": {
+        "fieldDefault": 0,
+        "dispatch": 0,
+        "lazyStatic": 0,
+        "overloadThrow": 0
+      },
+      "lines": 0,
+      "functions": 0
+    },
+    "emitted": {
+      "superReturn": 0,
+      "namespaceMerge": 0
+    },
+    "leftovers": {
+      "dispatchChain": 0,
+      "lazyStatic": 0,
+      "fieldDefault": 0
+    }
+  },
   "sh3djs/src/HomeComparison.ts": {
     "lines": {
       "covered": 648,
@@ -496,16 +628,16 @@
   },
   "sh3djs/src/PieceShell.ts": {
     "lines": {
-      "covered": 100,
-      "total": 100
+      "covered": 108,
+      "total": 108
     },
     "branches": {
-      "covered": 36,
-      "total": 36
+      "covered": 40,
+      "total": 40
     },
     "functions": {
-      "covered": 8,
-      "total": 8
+      "covered": 9,
+      "total": 9
     },
     "setAside": {
       "branches": {
@@ -8783,8 +8915,8 @@
       "total": 1123
     },
     "branches": {
-      "covered": 289,
-      "total": 290
+      "covered": 291,
+      "total": 292
     },
     "functions": {
       "covered": 72,
@@ -9043,8 +9175,8 @@
   },
   "sh3djs/src/three/RoomTags.ts": {
     "lines": {
-      "covered": 297,
-      "total": 297
+      "covered": 299,
+      "total": 299
     },
     "branches": {
       "covered": 88,
@@ -10330,16 +10462,16 @@
   },
   "sh3djs/src/ui/HomeActions.ts": {
     "lines": {
-      "covered": 445,
-      "total": 445
+      "covered": 452,
+      "total": 452
     },
     "branches": {
-      "covered": 185,
-      "total": 186
+      "covered": 187,
+      "total": 188
     },
     "functions": {
-      "covered": 27,
-      "total": 27
+      "covered": 28,
+      "total": 28
     },
     "setAside": {
       "branches": {
@@ -13201,8 +13333,8 @@
   },
   "sh3djs/src/view/ModelManager.ts": {
     "lines": {
-      "covered": 1785,
-      "total": 1785
+      "covered": 1787,
+      "total": 1787
     },
     "branches": {
       "covered": 451,
