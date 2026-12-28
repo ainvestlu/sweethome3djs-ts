@@ -27,7 +27,10 @@
     "typescript": "5.9.3"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.9",
     "lodash": "4.18.1",
-    "lodash-es": "4.18.1"
+    "lodash-es": "4.18.1",
+    "minimatch": "11.0.11"
   }
 }
