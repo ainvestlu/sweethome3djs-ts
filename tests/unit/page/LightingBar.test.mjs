@@ -169,6 +169,12 @@ test('S9: the labels in the page language: es "21 jun", fr "21 juin"', () => {
   assert.equal(fr.menu.children[2].children[2].children[1].textContent, 'Couleur unie');
 });
 
+test('the height of the 3D view goes to the stylesheet, which keeps the location panel under its top', () => {
+  const { bar, element } = barOf();
+  bar.setViewHeight(258);
+  assert.equal(element.style.getPropertyValue('--lighting-bar-view-height'), '258px');
+});
+
 test('S9: a leap year\'s date slider ends at 366', () => {
   const { date, dateLabel } = barOf({ iso: '2024-12-31T09:00' });
   assert.equal(date.max, '366');

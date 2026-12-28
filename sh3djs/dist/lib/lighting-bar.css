@@ -355,7 +355,7 @@
 .lighting-bar-location-panel {
   display: grid;
   row-gap: 8px;
-  max-height: min(60vh, calc(100vh - 160px));
+  max-height: min(60vh, max(120px, calc(var(--lighting-bar-view-height, 100vh) - 98px))); /* under it the bar with its margin (56px) and 8px, over it 12px, and its own padding */
   overflow-y: auto;
 }
 

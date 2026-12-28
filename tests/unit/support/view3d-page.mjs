@@ -56,6 +56,7 @@ export function view3DPage() {
     dispose() { say('lighting disposed'); }
   };
   page.LightingBar = class {
+    setViewHeight() {}
     constructor(home, lighting, container, language) { say(`bar in ${container.tagName} ${language}`); }
     dispose() { say('bar disposed'); }
   };

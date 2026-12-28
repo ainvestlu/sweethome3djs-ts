@@ -194,6 +194,11 @@ class LightingBar {
         this.location.setCompassControllers(controllers);
     }
 
+    /** Says how high the 3D view is, in pixels: the location panel scrolls rather than pass its top (the stylesheet reads the custom property). */
+    public setViewHeight(height: number): void {
+        this.element.style.setProperty("--lighting-bar-view-height", height + "px");
+    }
+
     /** Removes the bar from its container, every listener it added to the home, its cameras, its compass, the lighting and the document, and the frame it asked. */
     public dispose(): void {
         if (!this.disposed) {

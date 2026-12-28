@@ -72,6 +72,7 @@ class HomeComponent3D implements View3D {
         this.lighting.addChangeListener(this.lightingChanged);
         this.canvas3D.setLighting(this.lighting);
         this.lightingBar = new LightingBar(home, this.lighting, Dom.parentOf(canvas), preferences.getLanguage());
+        this.lightingBar.setViewHeight(canvas.clientHeight);
 
         this.landscape = new View3DLandscape(home);
         this.objects = new HomeObjects3D(home, object3dFactory ?? new Object3DBranchFactory(preferences), extent, this.landscape.updateGround);
@@ -128,6 +129,7 @@ class HomeComponent3D implements View3D {
 
     private readonly windowResized = (): void => {
         this.revalidate();
+        this.lightingBar.setViewHeight(this.canvas3D.getHTMLElement().clientHeight);
     };
 
     private setNavigationPanelVisible(visible: boolean): void {
